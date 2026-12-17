@@ -99,7 +99,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
   document.documentElement.classList.add('js-tabs'); let current = null;
   const route = () => {
     let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { id = ''; }
-    const alias = { 'tab-alerts': 'tab-act', 'tab-badges': 'tab-act', 'tab-guidance': 'tab-act', 'tab-signals': 'tab-understand', 'tab-vibe': 'tab-understand' };   // the names of the tabs before they were merged
+    const alias = { 'tab-alerts': 'tab-act', 'tab-badges': 'tab-act', 'tab-guidance': 'tab-act', 'tab-signals': 'tab-understand', 'tab-vibe': 'tab-understand', 'tab-folders': 'folders', 'tab-members': 'members' };   // the names of the tabs before they were merged
     if (alias[id]) id = alias[id];
     const el = id && document.getElementById(id);
     const inside = el && el.closest('.tabpanel');
@@ -110,6 +110,30 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
     if (el && el !== panel) el.scrollIntoView({ block: 'start' });
   };
   window.addEventListener('hashchange', route); route();
+})();
+
+// Workplace page: the pencil beside the name, the + of the folders and the pencil of a folder open a small form in a dialog; the minus of a folder asks before it removes.
+(() => {
+  const show = (d) => { if (!d || d.open) return; if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); };
+  document.querySelectorAll('[data-dialog]').forEach((b) => b.addEventListener('click', () => show(document.getElementById(b.dataset.dialog))));
+  if (/[?&]look=1\b/.test(location.search)) show(document.getElementById('wp-look'));           // the pencil of the Workplaces list arrives here
+  document.querySelectorAll('dialog.wp-dialog').forEach((d) => {
+    d.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => d.close()));
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });                      // a click on the dimmed page behind it closes it
+  });
+  const edit = document.getElementById('fo-edit');
+  if (edit) document.querySelectorAll('[data-fo-edit]').forEach((b) => b.addEventListener('click', () => {
+    const f = edit.querySelector('form'), name = f.elements.namedItem('name');
+    f.action = appPath(b.dataset.action); name.value = b.dataset.name;                                   // the one dialog is filled with the folder that was chosen
+    f.querySelectorAll('input[name=icon]').forEach((r) => { r.checked = r.value === b.dataset.icon; });
+    f.querySelectorAll('input[name=color]').forEach((r) => { r.checked = r.value === b.dataset.color; });
+    show(edit); name.focus();
+  }));
+  const fadd = document.getElementById('fo-add');
+  if (fadd) document.querySelectorAll('[data-fo-add]').forEach((b) => b.addEventListener('click', () => {
+    const f = fadd.querySelector('form'); f.action = appPath(b.dataset.action); f.reset(); show(fadd); f.elements.namedItem('name').focus();
+  }));
+  document.querySelectorAll('[data-fo-no]').forEach((b) => b.addEventListener('click', () => { const d = b.closest('details'); if (d) { d.open = false; d.querySelector('summary').focus(); } }));
 })();
 
 // Settings: the theme choice (system, light or dark), kept in this browser.
@@ -126,7 +150,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 
 // Badges and alerts: the Dashboard / Trends switch, and the "Compare to" menu that reloads with its choice.
 (() => {
-  document.querySelectorAll('select[data-submit], input[type=file][data-submit]').forEach((s) => s.addEventListener('change', () => s.form.submit()));
+  document.querySelectorAll('select[data-submit], input[type=file][data-submit]:not([data-voice])').forEach((s) => s.addEventListener('change', () => s.form.submit()));
   document.querySelectorAll('[data-act]').forEach((box) => {
     const buttons = [...box.querySelectorAll('[data-act-view]')];
     buttons.forEach((b) => b.addEventListener('click', () => {
@@ -147,13 +171,17 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 })();
 
 
-// Phone: the menu button slides the side menu in; the dark area, a link or Escape closes it.
+// Side menu: the menu button folds it away (the page then uses the whole window) and opens it again. It is open on a computer and closed on a phone at the start of a visit; the button opens it, the arrow folds it, and the choice is kept for the visit.
 (() => {
-  const btn = document.querySelector('[data-menu]'); if (!btn) return;
-  const set = (open) => { document.body.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', String(open)); };
-  btn.addEventListener('click', () => set(!document.body.classList.contains('menu-open')));
-  document.querySelectorAll('[data-menu-close], .sidebar a').forEach((el) => el.addEventListener('click', () => set(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+  const btns = [...document.querySelectorAll('[data-menu]')]; if (!btns.length) return;
+  const root = document.documentElement;
+  const paint = () => btns.forEach((b) => b.setAttribute('aria-expanded', String(root.dataset.side === 'open')));
+  const set = (open) => { root.dataset.side = open ? 'open' : 'folded'; try { sessionStorage.setItem('phantom-side', open ? 'open' : 'folded'); } catch (e) { /* the choice is only kept for the visit */ } paint(); };
+  btns.forEach((b) => b.addEventListener('click', () => set(root.dataset.side !== 'open')));
+  document.querySelectorAll('#side a.side-link').forEach((l) => l.addEventListener('click', () => { if (window.innerWidth <= 900) { try { sessionStorage.setItem('phantom-side', 'folded'); } catch (e) { /* kept for the visit only */ } } }));   // on a phone the menu covers the page: choosing a page closes it for the next one
+  document.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => set(false)));     // the dark area beside the phone menu
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && window.innerWidth <= 900 && root.dataset.side === 'open') set(false); });
+  paint();
 })();
 
 // The Track dropdown in the results row closes when anything else is tapped.
@@ -172,7 +200,7 @@ document.addEventListener('click', e => { document.querySelectorAll('.rn-more[op
 // High Risk, Over time: tapping a bar opens that day's exact messages.
 document.addEventListener('click', e => {
   const g = e.target.closest && e.target.closest('.hr-bar'); if (!g) return;
-  if (g.dataset.href) { window.location.href = g.dataset.href; return; }
+  if (g.dataset.href) { window.location.href = appPath(g.dataset.href); return; }
   const box = document.getElementById('hr-days'), day = document.getElementById('hr-day-' + g.dataset.day);
   if (box) box.open = true; if (day) { day.open = true; day.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });
@@ -256,4 +284,223 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; buttons.forEach((b) => { b.hidden = false; }); });
   window.addEventListener('appinstalled', () => { offer = null; buttons.forEach((b) => { b.hidden = true; }); });
   buttons.forEach((b) => b.addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; b.hidden = true; }));
+})();
+
+// Side menu: switch between light and dark mode (the choice is kept in this browser, as on the Settings page).
+(() => {
+  const btn = document.querySelector('[data-theme-switch]'); if (!btn) return;
+  const root = document.documentElement, label = btn.querySelector('.ts-label');
+  const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const paint = () => { btn.setAttribute('aria-pressed', dark() ? 'true' : 'false'); if (label) label.textContent = dark() ? 'Light mode' : 'Dark mode'; };
+  btn.addEventListener('click', () => {
+    const next = dark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('felixa-theme', next); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+
+// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the Felixa Infinity logo plays or pauses (paused when the person asks the browser for less motion).
+(() => {
+  const side = document.getElementById('side'), all = document.getElementById('sx-all'), res = document.getElementById('g-res'); if (!side || !all || !res) return;
+  const body = document.getElementById(res.getAttribute('aria-controls'));
+  const setOpen = (open) => { res.setAttribute('aria-expanded', String(open)); if (body) body.hidden = !open; all.textContent = open ? 'Collapse all' : 'Expand all'; };
+  res.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
+  all.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
+  setOpen(res.getAttribute('aria-expanded') === 'true');
+  const v = document.getElementById('sx-logo');
+  if (v && v.tagName === 'VIDEO') {
+    const label = () => v.setAttribute('aria-label', v.paused ? 'Play Felixa Infinity' : 'Pause Felixa Infinity');
+    const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+    v.addEventListener('click', toggle); v.tabIndex = 0; v.setAttribute('role', 'button');
+    v.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    v.addEventListener('pause', label); v.addEventListener('play', label);
+    try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); } } catch (e) { /* the logo just plays */ }
+    label();
+  }
+})();
+
+// Add a community: with no place chosen, say so beside the question and take the person to it (a hidden radio cannot show the browser's own message).
+(() => {
+  const form = document.querySelector('form.np-form'); if (!form) return;
+  const err = document.getElementById('np-err'), where = document.getElementById('np-where');
+  form.addEventListener('submit', (e) => {
+    if (form.querySelector('input[name=platform]:checked')) return;
+    e.preventDefault(); err.hidden = false; where.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  form.querySelectorAll('input[name=platform]').forEach((r) => r.addEventListener('change', () => { err.hidden = true; }));
+})();
+
+// Choose a source: a folded card in the Upload window. It always opens on the list, every view has a way back, and a guide bubble
+// walks through the chosen way to add messages one step at a time.
+(() => {
+  const box = document.querySelector('[data-sources]');
+  if (!box) return;
+  const data = document.getElementById('src-guides');
+  let GUIDES = {};
+  try { GUIDES = JSON.parse(data ? data.textContent : '{}'); } catch (e) { GUIDES = {}; }
+  const card = box.closest('details'), list = box.querySelector('.src-list'), view = box.querySelector('.src-view');
+  const rows = [...box.querySelectorAll('.src-row')], panels = [...box.querySelectorAll('.src-panel')];
+  const q = box.querySelector('[data-src-q]'), none = box.querySelector('.src-none'), want = new Set();
+  const METHODS = {
+    u: { name: 'Upload', input: '.dropzone' },
+    p: { name: 'Paste', input: 'textarea[name=raw_text]' },
+    t: { name: 'Transcribe', input: '.an-voicebox .an-btn' },
+    s: { name: 'Scrape', input: 'textarea[name=links]' },
+  };
+  const AUDIO_FROM_EXPORT = ['zoom', 'meet', 'voice'];      // for these, the steps that fetch the file are also the steps for the recording
+
+  const filter = () => {
+    const t = q.value.trim().toLowerCase();
+    rows.forEach(r => { r.hidden = !((!t || r.dataset.q.includes(t)) && [...want].every(k => r.dataset.opts.includes(k))); });
+    box.querySelectorAll('.src-group').forEach(g => { g.hidden = !g.querySelector('.src-row:not([hidden])'); });
+    none.hidden = rows.some(r => !r.hidden);
+  };
+  const showList = () => { view.hidden = true; panels.forEach(p => { p.hidden = true; }); list.hidden = false; };
+  q.addEventListener('input', filter);
+  box.querySelectorAll('.src-f').forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    on ? want.add(b.dataset.f) : want.delete(b.dataset.f);
+    filter();
+  }));
+  rows.forEach(r => r.addEventListener('click', () => {
+    list.hidden = true; view.hidden = false;
+    panels.forEach(p => { p.hidden = p.id !== r.dataset.view; });
+    const back = view.querySelector('.src-panel:not([hidden]) .src-back'); if (back) back.focus();
+  }));
+  box.querySelectorAll('[data-src-list]').forEach(b => b.addEventListener('click', () => { showList(); q.focus(); }));
+  box.querySelectorAll('[data-src-close]').forEach(b => b.addEventListener('click', () => { card.open = false; const s = card.querySelector('summary'); if (s) s.focus(); }));
+  card.addEventListener('toggle', () => { if (!card.open) showList(); });   // folded again: next time it opens on the list
+
+  // "Guide me step by step" is remembered and shared by every source.
+  const KEY = 'phantom-source-guide';
+  const guideBoxes = [...box.querySelectorAll('[data-src-guide]')];
+  let guideOn = true;
+  try { guideOn = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+  guideBoxes.forEach(c => {
+    c.checked = guideOn;
+    c.addEventListener('change', () => {
+      guideOn = c.checked;
+      guideBoxes.forEach(o => { o.checked = guideOn; });
+      try { localStorage.setItem(KEY, guideOn ? '1' : '0'); } catch (e) {}
+    });
+  });
+
+  // What to do, one step at a time, for a source and a way of adding it.
+  const stepsFor = (key, way) => {
+    const g = GUIDES[key]; if (!g) return [];
+    const n = g.n, out = [], go = g.go || [];
+    if (way === 'u' || (way === 't' && AUDIO_FROM_EXPORT.includes(key) && (g.u || []).length)) {
+      (g.u && g.u.length ? g.u : ['Get the export file from ' + n + '.']).forEach(x => out.push({ x }));
+      if (way === 'u') out.push({ t: 'Drop the file here', x: 'Drop it in the box, or click the box to choose it. It is read on this computer.', a: 'input' });
+      else out.push({ t: 'Choose the recording', x: 'Press Choose a recording. It is turned into text on this computer. Nothing is uploaded.', a: 'input' });
+    } else if (way === 'p') {
+      out.push({ x: 'Open ' + n + ' and select the messages you want read.' }, { x: 'Copy them. On a Mac press Cmd+C, on Windows press Ctrl+C.' },
+        { t: 'Paste them here', x: 'One message per line. Then press Add text.', a: 'input' });
+    } else if (way === 's') {
+      out.push({ x: 'Open the public page on ' + n + '.' }, { x: 'Copy its address from the top of your browser.' },
+        { t: 'Paste the address here', x: 'One address per line, up to 5. Then press the button under the box.' + (g.js ? ' ' + n + ' loads many comments after the page opens, so a link may read only the post itself. For every comment, paste them or upload an export.' : ''), a: 'input' });
+    } else {
+      out.push({ x: 'Find the audio or video file you want read.' },
+        { t: 'Choose the recording', x: 'Press Choose a recording. It is turned into text on this computer. Nothing is uploaded.', a: 'input' });
+    }
+    if (go.length && (way === 'u' || way === 't')) out[0].go = go;
+    return out;
+  };
+
+  // The bubble.
+  let bubble = null, cur = null;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const clearHl = () => document.querySelectorAll('.gb-hl').forEach(e => e.classList.remove('gb-hl'));
+  const end = done => {
+    if (!bubble || bubble.hidden) return;
+    const input = done && cur ? cur.card.querySelector(METHODS[cur.way].input) : null;
+    bubble.hidden = true; clearHl(); cur = null;
+    if (input && input.matches('textarea')) input.focus();
+  };
+  const place = () => {
+    if (!cur || bubble.hidden) return;
+    const r = cur.target.getBoundingClientRect(), w = Math.min(350, window.innerWidth - 24);
+    bubble.style.width = w + 'px';
+    const h = bubble.offsetHeight;
+    const below = r.bottom + 16 + h <= window.innerHeight || r.top - 16 - h < 0;
+    const left = Math.max(12, Math.min(r.left + 20, window.innerWidth - w - 12));
+    bubble.style.top = (window.scrollY + (below ? r.bottom + 16 : r.top - 16 - h)) + 'px';
+    bubble.style.left = (window.scrollX + left) + 'px';
+    bubble.dataset.side = below ? 'below' : 'above';
+    bubble.querySelector('.gb-arrow').style.left = Math.max(16, Math.min(r.left + 44 - left, w - 32)) + 'px';
+  };
+  const build = () => {
+    bubble = el('div', 'gb'); bubble.setAttribute('role', 'dialog'); bubble.setAttribute('aria-label', 'Step by step guide'); bubble.hidden = true;
+    bubble.append(el('span', 'gb-arrow'), el('p', 'gb-kicker'), el('h5', 'gb-title'), el('p', 'gb-text'), el('div', 'gb-links'));
+    const x = el('button', 'gb-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the guide');
+    const dots = el('span', 'gb-dots'), btns = el('span', 'gb-btns'), foot = el('div', 'gb-foot');
+    const back = el('button', 'gb-back', 'Back'), next = el('button', 'gb-next', 'Next');
+    back.type = 'button'; next.type = 'button';
+    btns.append(back, next); foot.append(dots, btns); bubble.append(x, foot);
+    document.body.appendChild(bubble);
+    x.addEventListener('click', () => end(false));
+    back.addEventListener('click', () => cur && step(cur.i - 1));
+    next.addEventListener('click', () => { if (!cur) return; cur.i === cur.steps.length - 1 ? end(true) : step(cur.i + 1); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bubble.hidden) end(false); });
+    window.addEventListener('resize', place);
+  };
+  const step = i => {
+    cur.i = i;
+    const s = cur.steps[i], last = i === cur.steps.length - 1, g = GUIDES[cur.key];
+    cur.target = (s.a === 'input' && cur.card.querySelector(METHODS[cur.way].input)) || cur.card.querySelector('.an-from') || cur.card.querySelector('summary');
+    clearHl(); cur.target.classList.add('gb-hl');
+    bubble.querySelector('.gb-kicker').textContent = g.n + ' · ' + METHODS[cur.way].name + ' · step ' + (i + 1) + ' of ' + cur.steps.length;
+    const title = bubble.querySelector('.gb-title'); title.textContent = s.t || ''; title.hidden = !s.t;
+    bubble.querySelector('.gb-text').textContent = s.x;
+    const links = bubble.querySelector('.gb-links'); links.textContent = '';
+    (s.go || []).forEach(([label, url]) => {
+      if (!/^https:\/\//.test(url)) return;
+      const a = el('a', '', label + ' ↗'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.appendChild(a);
+    });
+    const dots = bubble.querySelector('.gb-dots'); dots.textContent = '';
+    cur.steps.forEach((_, k) => { const d = el('i'); if (k === i) d.className = 'on'; dots.appendChild(d); });
+    bubble.querySelector('.gb-back').hidden = i === 0;
+    bubble.querySelector('.gb-next').textContent = last ? 'Done' : 'Next';
+    bubble.hidden = false;
+    cur.target.scrollIntoView({ block: 'center' });
+    place();
+    bubble.querySelector('.gb-next').focus({ preventScroll: true });
+  };
+  const start = (key, way, cardEl) => {
+    if (!bubble) build();
+    const steps = stepsFor(key, way);
+    if (!steps.length) return;
+    cur = { key, way, card: cardEl, steps, i: 0, target: null };
+    step(0);
+  };
+
+  // A small strip at the top of the chosen card says where the messages come from and can bring the guide back.
+  const tag = (cardEl, key, way) => {
+    document.querySelectorAll('.an-from').forEach(e => e.remove());
+    const g = GUIDES[key], strip = el('div', 'an-from'), t = el('span', 'an-from-t', 'Adding from '), b = el('b', '', g.n);
+    t.appendChild(b);
+    const how = el('button', 'an-from-how', 'Show me how'), x = el('button', 'an-from-x', '×');
+    how.type = 'button'; x.type = 'button'; x.setAttribute('aria-label', 'Clear the source');
+    how.addEventListener('click', () => start(key, way, cardEl));
+    x.addEventListener('click', () => { strip.remove(); end(false); });
+    strip.append(t, how, x);
+    cardEl.querySelector('summary').after(strip);
+    const ta = cardEl.querySelector('textarea[name=links]');
+    if (ta) { if (!ta.dataset.ph0) ta.dataset.ph0 = ta.placeholder; ta.placeholder = (way === 's' && g.ph) || ta.dataset.ph0; }
+  };
+  box.querySelectorAll('.src-way').forEach(b => b.addEventListener('click', () => {
+    const panel = b.closest('.src-panel'), cardEl = document.getElementById(b.dataset.open);
+    if (!cardEl) return;
+    const key = panel.dataset.key, way = b.dataset.way;
+    cardEl.open = true;                                           // the Choose a source card folds: the cards share one name
+    tag(cardEl, key, way);
+    setTimeout(() => {                                            // wait for the folded card to leave the page
+      if (guideOn) start(key, way, cardEl);
+      else { cardEl.scrollIntoView({ block: 'nearest' }); const f = cardEl.querySelector(METHODS[way].input); if (f && f.matches('textarea')) f.focus({ preventScroll: true }); }
+    }, 80);
+  }));
+  document.querySelectorAll('details[name=upmethod]').forEach(d => d.addEventListener('toggle', () => { if (cur && !cur.card.open) end(false); }));
 })();

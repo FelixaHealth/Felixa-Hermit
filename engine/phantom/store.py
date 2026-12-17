@@ -19,10 +19,12 @@ import json
 import math
 import os
 import re
+import secrets
 import time
 import sqlite3
 import threading
 
+import communities
 import config
 from vibe_check.common import parse_ts
 from vibe_check.forecast import source_key
@@ -52,6 +54,15 @@ CREATE TABLE IF NOT EXISTS analyses(
   model_used TEXT,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS folders(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  analysis_id INTEGER NOT NULL,
+  parent_id INTEGER,
+  name TEXT NOT NULL,
+  icon TEXT,
+  color TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS sources(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -166,9 +177,9 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'")], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
                  'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
-                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT')]}
+                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
 
 
 @contextlib.contextmanager
@@ -198,6 +209,11 @@ def init_db():
             for name, decl in cols:
                 if name not in have:
                     c.execute(f'ALTER TABLE {table} ADD COLUMN {name} {decl}')
+        for r in c.execute('SELECT id FROM analyses WHERE wid IS NULL').fetchall():       # a workplace made before the id existed gets one, for good
+            c.execute('UPDATE analyses SET wid=? WHERE id=?', (new_wid(), r['id']))
+        for r in c.execute("SELECT id, channel FROM analyses WHERE platform IS NULL OR platform = ''").fetchall():   # a workplace made before communities has its platform worked out from where its people talk
+            c.execute('UPDATE analyses SET platform=? WHERE id=?', (communities.from_channel(r['channel']), r['id']))
+        c.execute('UPDATE analyses SET incognito=0 WHERE incognito')           # there is no Incognito switch any more: names are always replaced
         fingerprint_history(c)
     with contextlib.suppress(OSError):          # the file holds the messages: owner only. The -wal and -shm files beside it take its mode
         os.chmod(config.db_path(), 0o600)
@@ -250,13 +266,34 @@ def set_setting(key, value):
         c.execute('INSERT INTO app_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (key, str(value)))
 
 
+def new_wid() -> str:
+    """The id the Felixa master knows a workplace by: random, 17 characters, the same for the workplace's whole life, and different on every device."""
+    return 'w' + secrets.token_hex(8)
+
+
+def wid_exists(wid) -> bool:
+    with db() as c:
+        return c.execute('SELECT 1 FROM analyses WHERE wid=?', (wid,)).fetchone() is not None
+
+
 def create_analysis() -> int:
     """A new workplace, with the app-wide defaults of the Settings page: how strict the check is and whether names are removed."""
     sens = setting('default_sensitivity')
     with db() as c:
-        aid = c.execute('INSERT INTO analyses DEFAULT VALUES').lastrowid
+        aid = c.execute('INSERT INTO analyses(wid) VALUES(?)', (new_wid(),)).lastrowid
         if sens in SENSITIVITIES:
             c.execute('UPDATE analyses SET vibe_sensitivity=? WHERE id=?', (sens, aid))
+    return aid
+
+
+def create_community(name, platform, icon='', color='', connection='upload') -> int:
+    """A new community of the organization: a ready workplace of the chosen platform, named by the person, with the app-wide defaults and nothing else asked.
+    Returns its id; messages are added afterwards."""
+    key = platform if platform in communities.BY_KEY else 'other'
+    aid = create_analysis()
+    ic, col = look(icon, color, 'building')
+    update_analysis(aid, person_name=' '.join(str(name or '').split())[:200], platform=key, connection='live' if connection == 'live' else 'upload', channel=communities.get(key)['label'], subject_type='Online community',
+                    goals_json=json.dumps(['Is my community healthy?']), goal_text='', icon=ic, color=col, status='ready')
     return aid
 
 
@@ -273,6 +310,8 @@ def update_analysis(aid, **fields):
     bad = set(fields) - allowed
     if bad:
         raise ValueError('Unknown analysis column: ' + ', '.join(sorted(bad)))
+    if 'channel' in fields and 'platform' not in fields and communities.from_channel(fields['channel']):       # where people talk decides the platform the pages draw
+        fields['platform'] = communities.from_channel(fields['channel'])
     fields['updated_at'] = now()
     keys = list(fields)
     with db() as c:
@@ -280,9 +319,9 @@ def update_analysis(aid, **fields):
 
 
 def workplace_names(limit=50) -> list:
-    """The workplaces that have been set up, for the side tab: id and name only, in the order they were created."""
+    """The workplaces that have been set up, for the side tab and the Workplaces list: id, name, icon and colour, in the order they were created."""
     with db() as c:
-        return [dict(r) for r in c.execute("SELECT id, person_name AS name FROM analyses WHERE status != 'draft' AND person_name IS NOT NULL AND person_name != '' "
+        return [dict(r) for r in c.execute("SELECT id, person_name AS name, icon, color FROM analyses WHERE status != 'draft' AND person_name IS NOT NULL AND person_name != '' "
                                            "ORDER BY id LIMIT ?", (limit,)).fetchall()]
 
 
@@ -383,10 +422,10 @@ def timestamp_span(aid):
 def scope(aid) -> dict:
     """What an analysis covers, for the top of the results pages: {'platform', 'sources': [{'name', 'n'}], 'source_count', 'comments', 'rated', 'members', 'first', 'last', 'span', 'dated'}.
     Only the messages inside the review period count. Anything that is not known is None (members when no message names its writer, the time frame when no message has a date).
-    Under Incognito the writers are only counted and the sources only counted, never named; the time frame is days, never clock times."""
+    """
     a = get_analysis(aid)
     units = units_for(aid, in_period=True)
-    hidden = bool(a and a['incognito'])
+    hidden = False                                              # names are replaced when messages are imported, so the aliases may be counted and shown
     senders = {str(u['sender']).strip() for u in units if u.get('sender')}
     by_source: dict = {}
     for u in units:
@@ -460,36 +499,22 @@ def count_units(aid) -> int:
         return c.execute('SELECT COUNT(*) n FROM communication_units WHERE analysis_id=?', (aid,)).fetchone()['n']
 
 
-def _label_of(text):
-    """Who wrote a chat line, from its speaker label ("Alice: ..." or a WhatsApp "12/03/2026, 10:15 - Alice Brown: ..."), or None."""
-    import privacy
-    m = privacy.LABEL.match(str(text or ''))
-    if not m:
-        return None
-    name = m.group('name').strip()
-    return None if (name.lower() in privacy.NOT_NAMES or len(name) > 40) else name
-
-
-def _mention_of(text):
-    """Who a message answers or addresses: the first @mention in it, or None."""
-    import privacy
-    m = privacy.MENTION.search(str(text or ''))
-    return m.group(0).lstrip('@').strip('<>!&@') if m else None
-
-
 def add_units(aid, units, source_type: str) -> int:
-    """Inserts vibe_check-style units ({'text','source','timestamp','role','external_id'}). Returns how many were stored,
-    never exceeding the per-analysis cap."""
+    """Inserts vibe_check-style units ({'text','source','timestamp','role','external_id'}). Every unit is made confidential first (confidential.protect): speakers and
+    names become aliases (P1, P2 ...), contact details are masked and the IDs are new. Returns how many were stored, never exceeding the per-analysis cap."""
+    import confidential
     import timestamps
     room = max(0, config.max_units() - count_units(aid))
-    rows = []
-    start = count_units(aid)
     units = timestamps.normalize(units[:room])['units']        # dates such as 25/03/2026 10:15 become ISO, so the time views can read them
-    for i, u in enumerate(units, 1):
+    with db() as c:
+        senders = [r['sender'] for r in c.execute('SELECT DISTINCT sender FROM communication_units WHERE analysis_id=?', (aid,))]
+        ids = [r['external_id'] for r in c.execute('SELECT external_id FROM communication_units WHERE analysis_id=?', (aid,))]
+    first_label, first_id = confidential.next_numbers(senders, ids)
+    rows = []
+    for u in confidential.protect(units, first_label, first_id):
         role = str(u.get('role') or '').upper()   # no role stays NULL: a chat with many authors is not 'the person'
-        sender, reply_to = u.get('sender') or _label_of(u['text']), u.get('reply_to') or _mention_of(u['text'])
-        rows.append((aid, str(u.get('external_id') or f'U{start + i:05d}')[:80], role if role in ('SUBJECT', 'AUDIENCE') else None,
-                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], sender, reply_to))
+        rows.append((aid, u['external_id'], role if role in ('SUBJECT', 'AUDIENCE') else None,
+                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], u['sender'], u['reply_to']))
     if rows:
         with db() as c:
             c.executemany('INSERT INTO communication_units(analysis_id,external_id,actor_role,source_type,source_label,timestamp,text,sender,reply_to) '
@@ -542,7 +567,7 @@ def rated_text_units(aid) -> list:
 def evidence_by_source(aid) -> list:
     with db() as c:
         return [dict(r) for r in c.execute(
-            "SELECT source_label, source_type, COUNT(*) n, MIN(NULLIF(timestamp, '')) first_ts, MAX(NULLIF(timestamp, '')) last_ts "
+            "SELECT source_label, source_type, MAX(folder_id) folder_id, COUNT(*) n, MIN(NULLIF(timestamp, '')) first_ts, MAX(NULLIF(timestamp, '')) last_ts "
             "FROM communication_units WHERE analysis_id=? GROUP BY source_label, source_type ORDER BY MIN(id)", (aid,))]
 
 
@@ -592,7 +617,7 @@ def search_messages(text, limit=40) -> list:
     with db() as c:
         rows = c.execute("SELECT cu.analysis_id, a.person_name, cu.text, cu.timestamp FROM communication_units cu JOIN analyses a ON a.id=cu.analysis_id "
                          "WHERE a.status != 'draft' AND cu.text LIKE ? ESCAPE '\\' ORDER BY cu.analysis_id DESC, cu.id LIMIT ?", (like, limit)).fetchall()
-    return [{'analysis_id': r['analysis_id'], 'workplace': r['person_name'] or 'Workplace', 'text': r['text'], 'timestamp': r['timestamp'] or ''} for r in rows]
+    return [{'analysis_id': r['analysis_id'], 'workplace': r['person_name'] or 'Community', 'text': r['text'], 'timestamp': r['timestamp'] or ''} for r in rows]
 
 
 def delete_everything() -> tuple:
@@ -611,38 +636,18 @@ def delete_analysis(aid) -> bool:
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
     empty_log()
     return True
 
 
-def anonymise_units(aid) -> int:
-    """Incognito mode: replaces names in the stored messages (see privacy.scrub) and in the sender and reply-to columns, for good. Returns how many messages changed."""
-    import privacy
-    names, changed = privacy.Pseudonyms(), 0
-
-    def hide(name):
-        return name if (not name or privacy.MEMBER.fullmatch(name.strip())) else names.label(name)
-    with db() as c:
-        rows = c.execute('SELECT id, text, sender, reply_to FROM communication_units WHERE analysis_id=? ORDER BY id', (aid,)).fetchall()
-        for row in rows:
-            clean = privacy.scrub(row['text'], names)
-            sender, reply_to = hide(row['sender']), hide(row['reply_to'])
-            if clean != row['text'] or sender != row['sender'] or reply_to != row['reply_to']:
-                c.execute('UPDATE communication_units SET text=?, sender=?, reply_to=? WHERE id=?', (clean, sender, reply_to, row['id']))
-                changed += 1
-    if changed:
-        empty_log()                                     # the old text must not linger in the write-ahead log
-    return changed
-
-
 def new_check(aid):
     """Starts a check from nothing: the messages and results of the last one go, its settings reset. The workplace and the numbers of earlier checks
     (scores and counts, never messages, names or file names; see `clear_evidence`) stay."""
     clear_evidence(aid)
-    update_analysis(aid, check_volume=None, incognito=int(setting('default_incognito') == '1'), engine=None, cloud_ok=0, period_start='', period_end='', period_tz=None)
+    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, period_start='', period_end='', period_tz=None)
 
 
 # ---- jobs ------------------------------------------------------------------------
@@ -959,3 +964,98 @@ def measure_history(aid) -> list:
         if snap:
             out.append(snap)
     return out
+
+
+# ---- names, icons, colours and folders ---------------------------------------------------
+ICONS = ('building', 'users', 'chat', 'folder', 'heart', 'shield', 'award', 'spark', 'home', 'target', 'chart', 'layers')
+COLORS = ('#242e22', '#4a6b45', '#2d6cdf', '#7c4dbd', '#c2410c', '#b91c1c', '#b7791f', '#0e7490')
+MAX_DEPTH = 4
+
+
+def look(icon, color, default_icon='building'):
+    """An icon and a colour as picked on a form: only the ones on offer are kept, anything else falls back to the default."""
+    return (icon if icon in ICONS else default_icon), (color if color in COLORS else COLORS[0])
+
+
+def org_name() -> str:
+    """The name of the organisation the whole account belongs to (Settings). Blank until it is set."""
+    return setting('org_name').strip()
+
+
+def folder_rows(aid) -> list:
+    with db() as c:
+        return [dict(r) for r in c.execute('SELECT id, parent_id, name, icon, color FROM folders WHERE analysis_id=? ORDER BY id', (aid,))]
+
+
+def folder_tree(aid) -> list:
+    """The folders of one workplace, depth first, each with its depth and how many sources sit directly in it."""
+    rows = folder_rows(aid)
+    counts = {}
+    for e in evidence_by_source(aid):
+        counts[e['folder_id']] = counts.get(e['folder_id'], 0) + 1
+    kids = {}
+    for r in rows:
+        kids.setdefault(r['parent_id'], []).append(r)
+    out = []
+
+    def walk(parent, depth):
+        for r in kids.get(parent, []):
+            out.append({**r, 'depth': depth, 'sources': counts.get(r['id'], 0)})
+            walk(r['id'], depth + 1)
+    walk(None, 0)
+    return out
+
+
+def folder_depth(aid, fid) -> int:
+    by_id = {r['id']: r for r in folder_rows(aid)}
+    depth = 0
+    while fid in by_id and depth < 50:
+        fid = by_id[fid]['parent_id']
+        depth += 1
+    return depth
+
+
+def add_folder(aid, name, parent_id=None, icon='', color=''):
+    """A new folder in a workplace, at the top or inside another folder of the same workplace. Returns its id, or None when the name is blank,
+    the parent is not in this workplace, or the folders would nest deeper than MAX_DEPTH."""
+    name = ' '.join(str(name or '').split())[:80]
+    parent_id = parent_id or None
+    if not name:
+        return None
+    if parent_id is not None and (parent_id not in {r['id'] for r in folder_rows(aid)} or folder_depth(aid, parent_id) >= MAX_DEPTH):
+        return None
+    icon, color = look(icon, color, 'folder')
+    with db() as c:
+        return c.execute('INSERT INTO folders(analysis_id, parent_id, name, icon, color) VALUES(?,?,?,?,?)', (aid, parent_id, name, icon, color)).lastrowid
+
+
+def edit_folder(aid, fid, name, icon, color) -> bool:
+    name = ' '.join(str(name or '').split())[:80]
+    if not name or fid not in {r['id'] for r in folder_rows(aid)}:
+        return False
+    icon, color = look(icon, color, 'folder')
+    with db() as c:
+        c.execute('UPDATE folders SET name=?, icon=?, color=? WHERE id=? AND analysis_id=?', (name, icon, color, fid, aid))
+    return True
+
+
+def delete_folder(aid, fid) -> bool:
+    """Removes a folder. What was inside (folders and sources) moves up to the folder's own parent; no message is deleted."""
+    by_id = {r['id']: r for r in folder_rows(aid)}
+    if fid not in by_id:
+        return False
+    up = by_id[fid]['parent_id']
+    with db() as c:
+        c.execute('UPDATE folders SET parent_id=? WHERE parent_id=? AND analysis_id=?', (up, fid, aid))
+        c.execute('UPDATE communication_units SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
+        c.execute('DELETE FROM folders WHERE id=? AND analysis_id=?', (fid, aid))
+    return True
+
+
+def move_source(aid, label, folder_id) -> bool:
+    """Puts one source (an uploaded file or chat, by its label) in a folder of the workplace, or back at the top when `folder_id` is None."""
+    if folder_id is not None and folder_id not in {r['id'] for r in folder_rows(aid)}:
+        return False
+    with db() as c:
+        c.execute('UPDATE communication_units SET folder_id=? WHERE analysis_id=? AND source_label IS ?', (folder_id, aid, label))
+    return True

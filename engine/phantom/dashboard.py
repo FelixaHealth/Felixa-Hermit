@@ -19,7 +19,7 @@ RANGES = (('30', 'Last 30 days', 30), ('90', 'Last 90 days', 90), ('365', 'Last 
 CATEGORY_ROLES = ('cat1', 'cat2', 'cat3', 'cat4', 'cat5', 'cat6')        # one colour per workplace, in a fixed order; a seventh workplace repeats them with a marker shape
 MAX_LINES = 6
 MAX_ROWS = 300
-BEHAVIOUR = (('conflict', 'Conflict', 'crit'), ('empathy', 'Empathy', 'cat3'), ('passive', 'Passive-aggressive', 'cat2'), ('heated', 'Heated messages', 'cat5'))
+BEHAVIOUR = (('empathy', 'Empathy', 'cat3'), ('passive', 'Passive-aggressive', 'cat2'), ('heated', 'Heated messages', 'cat5'))
 
 
 # ---- reading the checks ---------------------------------------------------------------
@@ -274,7 +274,7 @@ def build(args, today=None) -> dict:
 
     figs, tables = {}, {}
     health = per_workplace('health')
-    figs['health'] = figure(lambda w: lines(health, title='Health score', desc='Health score at each check, out of 100, one line for each workplace.', y_max=100, ticks=[0, 25, 50, 75, 100], unit='', width=w)) if health else ''
+    figs['health'] = figure(lambda w: lines(health, title='Health score', desc='Health score at each check, out of 100, one line for each community.', y_max=100, ticks=[0, 25, 50, 75, 100], unit='', width=w)) if health else ''
     vibe = per_workplace('vibe')
     figs['vibe'] = figure(lambda w: lines(vibe, title='Vibe Check score', desc='Vibe Check score at each check, out of 10.', y_max=10, ticks=[0, 2, 4, 6, 8, 10], places=1, unit='/10', width=w)) if vibe else ''
     members = per_workplace('members')
@@ -302,25 +302,23 @@ def build(args, today=None) -> dict:
         base = [r for r in rows if str(r['aid']) == one] if one else rows
         last = [r for r in _latest_per_workplace(base)]
         items = []
-        for key, label, role in (('conflict', 'Openly hostile', 'crit'), ('empathy', 'Caring', 'cat3'), ('passive', 'Sarcastic', 'cat2'), ('heated', 'Heated', 'cat5')):
+        for key, label, role in (('empathy', 'Caring', 'cat3'), ('passive', 'Sarcastic', 'cat2'), ('heated', 'Heated', 'cat5')):
             vals = [(r[key], r['n']) for r in last if r[key] is not None]
             if vals:
                 items.append((label, sum(v * n for v, n in vals) / sum(n for _v, n in vals), role))
-        figs['behaviour'] = figure(lambda w: hbars(items, title='Messages per 100', desc='Messages per 100 that showed conflict, caring, sarcastic or heated in the latest checks.', places=1, width=w)) if items else ''
+        figs['behaviour'] = figure(lambda w: hbars(items, title='Messages per 100', desc='Messages per 100 that showed caring, sarcastic or heated in the latest checks.', places=1, width=w)) if items else ''
         behaviour_bars = True
     else:
         behaviour_bars = False
         bmax = nice_ticks(max([v for s in behaviour for _t, v in s['points']] + [10]), 4)
-        figs['behaviour'] = figure(lambda w: lines(behaviour, title='Messages per 100', desc='Messages per 100 that showed conflict, caring, sarcastic or heated, at each check.',
+        figs['behaviour'] = figure(lambda w: lines(behaviour, title='Messages per 100', desc='Messages per 100 that showed caring, sarcastic or heated, at each check.',
                                                   y_max=bmax[-1], ticks=bmax, width=w))
     figs['compare_health'] = figure(lambda w: hbars([(r['workplace'], r['health'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Health score',
-                                                    desc='Health score of the latest check of each workplace, out of 100.', vmax=100, width=w)) if len(latest) > 1 else ''
+                                                    desc='Health score of the latest check of each community, out of 100.', vmax=100, width=w)) if len(latest) > 1 else ''
     figs['compare_vibe'] = figure(lambda w: hbars([(r['workplace'], r['vibe'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Vibe Check score',
-                                                  desc='Vibe Check score of the latest check of each workplace, out of 10.', vmax=10, places=1, unit='/10', width=w)) if len(latest) > 1 else ''
-    figs['compare_conflict'] = figure(lambda w: hbars([(r['workplace'], r['conflict'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Openly hostile per 100',
-                                                      desc='Messages per 100 that showed conflict in the latest check of each workplace.', places=1, width=w)) if len(latest) > 1 else ''
+                                                  desc='Vibe Check score of the latest check of each community, out of 10.', vmax=10, places=1, unit='/10', width=w)) if len(latest) > 1 else ''
     figs['compare_empathy'] = figure(lambda w: hbars([(r['workplace'], r['empathy'], roles.get(r['workplace'], 'cat1')) for r in latest], title='Care per 100',
-                                                     desc='Messages per 100 that showed care in the latest check of each workplace.', places=1, width=w)) if len(latest) > 1 else ''
+                                                     desc='Messages per 100 that showed care in the latest check of each community.', places=1, width=w)) if len(latest) > 1 else ''
 
     # all workplaces together, by week: the average health score and the share of friendly, neutral and unfriendly messages
     week = lambda r: r['when'].date() - _dt.timedelta(days=r['when'].weekday())      # noqa: E731
@@ -333,8 +331,8 @@ def build(args, today=None) -> dict:
             if same:
                 pts.append((noon(start), sum(r['health'] * r['n'] for r in same) / sum(r['n'] for r in same)))
         if pts:
-            health = [{'name': 'All workplaces', 'role': 'forest', 'points': pts}] + health[:MAX_LINES - 1]
-            figs['health'] = figure(lambda w: lines(health, title='Health score', desc='Health score over time out of 100: the average of all workplaces and one line for each workplace.',
+            health = [{'name': 'All communities', 'role': 'forest', 'points': pts}] + health[:MAX_LINES - 1]
+            figs['health'] = figure(lambda w: lines(health, title='Health score', desc='Health score over time out of 100: the average of all communities and one line for each community.',
                                                     y_max=100, ticks=[0, 25, 50, 75, 100], width=w))
     shares = {'friendly': [], 'neutral': [], 'unfriendly': []}
     for start in weeks:
@@ -352,8 +350,8 @@ def build(args, today=None) -> dict:
 
     checks = list(reversed(rows))[:MAX_ROWS]
     check_rows = [[long_date(r['when'].isoformat()), r['workplace'], r['platform'] or '–', f'{r["n"]:,}', _cell(r['members']), _cell(r['health']), _cell(r['vibe'], 1),
-                   _cell(r['conflict'], 1), _cell(r['empathy'], 1), _cell(r['passive'], 1), _cell(r['heated'], 1), _cell(r['episodes'])] for r in checks]
-    head = ['Date', 'Workplace', 'Platform', 'Messages rated', 'Members', 'Health score', 'Vibe Check', 'Hostile per 100', 'Care per 100', 'Sarcasm per 100', 'Heated per 100', 'Heated moments']
+                   _cell(r['empathy'], 1), _cell(r['passive'], 1), _cell(r['heated'], 1), _cell(r['episodes'])] for r in checks]
+    head = ['Date', 'Community', 'Platform', 'Messages rated', 'Members', 'Health score', 'Vibe Check', 'Care per 100', 'Sarcasm per 100', 'Heated per 100', 'Heated moments']
     tables['checks'] = data_table(head, check_rows, f'All checks ({len(check_rows)} in this view, newest first)') if check_rows else ''
 
     # the tiles
@@ -366,7 +364,7 @@ def build(args, today=None) -> dict:
             first_last = mine[-1]['health'] - mine[0]['health']
     members_now = sum(r['members'] or 0 for r in latest) if any(r['members'] for r in latest) else None
     friendly_pct = round(100.0 * mix[0] / sent_total) if sent_total else None
-    kpis = [{'icon': 'building', 'label': 'Workplaces', 'value': f'{len({r["aid"] for r in rows}):,}', 'sub': 'in this view'},
+    kpis = [{'icon': 'building', 'label': 'Communities', 'value': f'{len({r["aid"] for r in rows}):,}', 'sub': 'in this view'},
             {'icon': 'chart', 'label': 'Analytics', 'value': f'{len(rows):,}', 'sub': 'checks run'},
             {'icon': 'chat', 'label': 'Comments analysed', 'value': f'{sum(r["n"] for r in rows):,}', 'sub': 'messages rated'},
             {'icon': 'pulse', 'label': 'Vibe Check', 'value': '–' if vibe_now is None else f'{vibe_now:.1f}', 'sub': 'out of 10, latest checks'},
@@ -375,10 +373,10 @@ def build(args, today=None) -> dict:
             {'icon': 'users', 'label': 'Sentiment', 'value': '–' if friendly_pct is None else f'{friendly_pct}%', 'sub': 'of messages read as friendly'}]
 
     latest_rows = [[r['workplace'], r['platform'] or '–', r['kind'] or '–', long_date(r['when'].isoformat()), f'{r["n"]:,}', _cell(r['members']), _cell(r['health']),
-                    _cell(r['vibe'], 1), _cell(r['conflict'], 1), _cell(r['empathy'], 1), _cell(r['heated'], 1)] for r in latest]
+                    _cell(r['vibe'], 1), _cell(r['empathy'], 1), _cell(r['heated'], 1)] for r in latest]
     detail = None
     if one and rows:
         detail = {'aid': int(one), 'name': names.get(int(one), '')}
-    return {'f': f, 'ranges': RANGES, 'kpis': kpis, 'figs': figs, 'tables': tables, 'latest': latest_rows, 'latest_head': ['Workplace', 'Platform', 'Kind', 'Last check', 'Messages', 'Members', 'Health', 'Vibe', 'Hostile /100', 'Care /100', 'Heated /100'],
+    return {'f': f, 'ranges': RANGES, 'kpis': kpis, 'figs': figs, 'tables': tables, 'latest': latest_rows, 'latest_head': ['Community', 'Platform', 'Kind', 'Last check', 'Messages', 'Members', 'Health', 'Vibe', 'Care /100', 'Heated /100'],
             'checks_n': len(rows), 'shown_n': len(check_rows), 'legend': [(names[a], roles[names[a]]) for a in dict.fromkeys(r['aid'] for r in rows)][:MAX_LINES],
             'behaviour_bars': behaviour_bars, 'detail': detail, 'empty': not everything, 'none_in_view': bool(everything) and not rows, 'esc': _html.escape}

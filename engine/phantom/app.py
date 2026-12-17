@@ -26,6 +26,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Annotated, List, Optional
+from html import escape as html_escape
 from urllib.parse import quote, unquote, urlsplit
 
 from fastapi.exceptions import RequestValidationError
@@ -39,6 +40,8 @@ from starlette.formparsers import MultiPartException
 import actview
 import analysis
 import bei_charts
+import communities
+import organization
 import config
 import dashboard
 import deescalation
@@ -54,6 +57,8 @@ import licence
 import vault
 from starlette.concurrency import run_in_threadpool
 import timeframes
+import ask
+import demo_data
 import pipeline
 import prices
 import track
@@ -66,6 +71,7 @@ import cloud
 import linkfetch
 import progress_report
 import voice
+import whisper_models
 import workplace
 from model import local_model_ready, local_models
 import vibe_check
@@ -227,11 +233,11 @@ def login_page(error=False, wait=0):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#242e22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.16) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
+    background:#242e22}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
-    .logo{display:block;width:min(300px,76vw);height:auto;margin:0 auto 6px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .logo{display:block;width:min(210px,60vw);height:min(210px,60vw);margin:0 auto -10px}.flogo{object-fit:cover}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .tag{margin:0 0 20px;font-size:15px;color:#e6efe8;text-wrap:balance}form{text-align:left}
     input[type=text],input[type=password]{box-sizing:border-box;width:100%;padding:13px 15px;margin:0 0 10px;font:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.28);color:#fff}
     input::placeholder{color:rgba(255,255,255,.6)}input:focus{outline:2px solid #fbe9a6}
@@ -240,7 +246,7 @@ def login_page(error=False, wait=0):
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     [role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
     #plain-http{background:rgba(0,0,0,.3);color:#ffe3a0;padding:12px 16px;border-radius:10px;font-size:15px;text-align:left}</style></head>
-    <body><main><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="300" height="255"><h1 class="sr">Sign in</h1>
+    <body><main><img class="logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="210" height="210"><h1 class="sr">Sign in</h1>
     <p class="tag">Felixa Phantom monitors your community to keep people safe online.</p>
     <p id="plain-http" role="alert" hidden>Sign-in needs a secure connection. This page is open over plain http, so your browser would not keep
     your sign-in and you would land back here. Open the app over https, or on the computer that runs it at http://127.0.0.1 (same port).</p>""" + message + """
@@ -271,42 +277,184 @@ def login_post(request: Request, username: str = Form(''), password: str = Form(
     return response
 
 
+# the key on the passkey buttons: the same key as on the Hermit sign-in, drawn in the button's own text colour
+KEY_ICON = ('<svg class="kicon" viewBox="0 0 76 36" width="34" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'
+            '<circle cx="14" cy="18" r="11"/><circle cx="14" cy="12.4" r="3"/><circle cx="9.1" cy="20.8" r="3"/><circle cx="18.9" cy="20.8" r="3"/><path d="M25 18H71M30 12v12M71 18v10M63 18v8M55 18v11M47 18v7"/></g></svg>')
+
+
 def vault_page(error='', paused=''):
     """The page where a visit opens its workspace: from this device (a script sends it) or a new one."""
     message = f'<p role="alert">{error}</p>' if error else ''
     lic = licence.enabled()
     ask = licence.request_url()
-    ask_link = f'<a class="file" href="{ask}">I need a code: request access</a>' if ask else ''
-    code_box = ('''<div id="lic-code" hidden><p>Enter the code the Felixa team sent you.</p>
-    <input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX XXXX XXXX" maxlength="14">
-    <button type="button" id="lic-go">Continue</button><button type="button" class="file" id="lic-lost-open">I lost my code</button>''' + ask_link + '''</div>
-    <div id="lic-lost" hidden><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
-    <input id="lic-mail" type="email" autocomplete="email" placeholder="you@example.com" style="letter-spacing:0">
-    <button type="button" id="lic-lost-go">E-mail me a new code</button><button type="button" class="file" id="lic-lost-back">Back</button></div>
-    <div id="lic-lock" hidden><p>This device is locked with your passkey.</p><button type="button" id="lic-unlock">Unlock with passkey</button>
-    <button type="button" class="file" id="lic-forget">Use a code instead</button></div>
-    <div id="lic-paused" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
-    <button type="button" id="lic-again">Enter a new code</button></div>''') if lic else ''
+    ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
+    code_box = ('''<div id="lic-setup" class="si" hidden><h1 class="sr">Felixa Phantom</h1><p id="su-days" class="sr">Try Phantom free. No card needed.</p>
+    <button type="button" id="su-go" class="pri">Start free trial</button>
+    <div class="or" id="su-or"><span>or</span></div>
+    <button type="button" id="su-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Request access</span></button>
+    <button type="button" id="su-dl" class="alt"><img src="/apple-touch-icon.png" alt="" width="44" height="44" style="border-radius:10px"><span>Install app</span></button><div id="su-steps" class="steps" hidden></div>
+    <a class="back" href="https://www.felixahealth.com/phantom/">\u2190 Back to the website</a></div>
+    <form id="lic-trial" hidden novalidate><h1 class="lk-h">Start free trial</h1><p id="su-trial-p">Your trial starts now. You can add people later.</p>
+    <label class="fl" for="su-name">Your name</label><input id="su-name" autocomplete="name" maxlength="80">
+    <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
+    <label class="fl" for="su-org">Organisation name (optional)</label><input id="su-org" autocomplete="organization" maxlength="80">
+    <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
+    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
+    <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
+    <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
+    <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
+    <form id="lic-ask" class="si sg" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
+    <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
+    <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
+    <label class="fl" for="rq-org">Organisation</label><input id="rq-org" autocomplete="organization" maxlength="80" style="letter-spacing:0">
+    <label class="fl" for="rq-note">Note (optional)</label><input id="rq-note" maxlength="300" style="letter-spacing:0">
+    <fieldset id="rq-opts" class="opts" hidden></fieldset>
+    <div id="rq-confirm" class="ask-box" role="alert" hidden><span id="rq-confirm-t"></span><button type="button" id="rq-yes">Yes, send it</button><button type="button" class="file" id="rq-no">No</button></div>
+    <div class="hr"><button type="submit" id="rq-go" class="pri">Continue</button><button type="button" id="rq-back">Back</button></div></form>
+    <div id="lic-wait" class="si sg" hidden><h1 class="lk-h">Set up Phantom</h1><p id="wt-p">Your request was sent. Waiting for the Felixa team to approve it. You can leave this page open or come back later.</p>
+    <p class="lk-msg" id="wt-msg" role="status" aria-live="polite"></p>
+    <div id="wt-cancel" class="ask-box" role="alert" hidden><span>Cancel your request? You can send a new one later.</span><button type="button" id="wt-yes">Yes, cancel it</button><button type="button" class="file" id="wt-no">No, keep waiting</button></div>
+    <div class="hr"><button type="button" id="wt-check" class="pri">Check now</button><button type="button" id="wt-stop">Cancel the request</button></div></div>
+    <div id="lic-code" class="si sg" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
+    <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
+    <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="lic-code-back">Back</button><button type="button" id="mem-open" hidden>Sign in</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
+    <form id="lic-member" class="si" hidden novalidate><h1 class="lk-h sr">Sign in</h1>
+    <label class="fl" for="mem-mail">Email</label><input id="mem-mail" type="email" autocomplete="username">
+    <div class="pwhead"><label class="fl" for="mem-pw">Password</label><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
+    <div class="pwwrap"><input id="mem-pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="mem-eye" aria-label="Show password"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <button type="submit" id="mem-go" class="pri">Sign in</button>
+    <div class="or"><span>or</span></div>
+    <button type="button" id="mem-pk" class="alt"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
+    <button type="button" id="mem-back" class="alt"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
+    <button type="button" id="mem-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Request access</span></button>
+    <button type="button" class="back" id="mem-set">&larr; Back</button></form>
+    <form id="lic-forgot" class="si sg" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
+    <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
+    <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
+    <div class="hr"><button type="submit" id="fg-go" class="pri">Send link</button><button type="button" id="fg-back">Back</button></div></form>
+    <form id="lic-passcode" class="si sg" hidden novalidate><h1 class="lk-h">One more step</h1><p>Enter the 6 digits from your authenticator app.</p>
+    <label class="fl" for="mem-code">Passcode</label><input id="mem-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <div class="hr"><button type="submit" id="mem-code-go" class="pri">Continue</button><button type="button" id="mem-code-back">Back</button></div></form>
+    <div id="lic-lost" class="si sg" hidden><h1 class="lk-h">I lost my code</h1><p>Enter the e-mail address you asked for access with. If it is on file, a new code is on its way.</p>
+    <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
+    <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
+    <div id="lic-pk" class="si sg" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
+    <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
+    <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
+    <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
+    <div id="lic-paused" class="si sg" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
+    <button type="button" id="lic-again">Enter a new code</button><button type="button" id="lic-ask-full">Ask for full access</button></div>
+    <style>
+#vault-msg:empty{display:none}
+main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
+#lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
+.si{display:flex!important;flex-direction:column!important;gap:0!important;text-align:left!important}
+.si h1{margin:18px 0 14px!important;font:800 36px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important;background:none!important;-webkit-text-fill-color:#fff2c8!important}
+.si label{display:block!important;margin:14px 0 8px!important;font:700 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;color:#fff!important}
+.si input{box-sizing:border-box!important;width:100%!important;min-height:58px!important;padding:8px 16px!important;border-radius:14px!important;border:2px solid #6e6e6e!important;background:#0d0d0d!important;color:#fff!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-align:left!important;box-shadow:none!important;margin:0!important}
+.si input:focus,.si input:focus-visible{border-color:#ffe81a!important;outline:none!important}
+.si .pwhead{display:flex!important;justify-content:space-between!important;align-items:center!important}.si .pwhead label{margin:14px 0 8px!important}.si .pwhead .lnk{margin:14px 0 8px!important}
+.si .lnk{width:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#ffe81a!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:underline!important;text-underline-offset:4px!important;cursor:pointer}
+.si .pwwrap{position:relative!important}.si .pwwrap input{padding-right:60px!important}
+.si .eye{position:absolute!important;right:6px!important;top:0!important;bottom:0!important;width:50px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}
+.si .pri,.si .alt,.si .back{display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;box-sizing:border-box!important;width:100%!important;flex:none!important;min-height:64px!important;margin:0!important;padding:8px 16px!important;border-radius:999px!important;color:#fff!important;font:700 24px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:none!important;cursor:pointer;box-shadow:none!important}
+.si .pri{margin-top:28px!important;border:2px solid #ffb02e!important;background:linear-gradient(180deg,#c98a35 0%,#6f4413 100%)!important}
+.si .alt{margin-top:14px!important;min-height:58px!important;font-size:22px!important;border:2px solid #e9cf3a!important;background:transparent!important}
+.si .back{margin-top:22px!important;border:0!important;background:none!important;color:#d8d8d8!important;font-size:20px!important}
+.si .or{display:flex!important;align-items:center!important;gap:18px!important;margin:22px 0 8px!important;color:#d8d8d8!important;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
+.si .or:before,.si .or:after{content:'';flex:1;height:2px;background:#8a8a8a}
+.si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
+.si button:disabled{opacity:.5}.si[hidden],.si [hidden]{display:none!important}
+.sil{display:none}
+#lic-member label{font-size:19px!important}
+#lic-member input{border-color:#7a7a7a!important}
+#lic-member input:focus,#lic-member input:focus-visible{border-color:#f5c518!important}
+#lic-member .lnk{color:#f5c518!important;text-decoration:none!important;font-weight:600!important;font-size:17px!important}
+#lic-member .pri{margin-top:26px!important;min-height:66px!important;color:#1a1204!important;font-weight:800!important;font-size:26px!important;border:2px solid #e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+#lic-member .or{color:#fff!important;font-size:21px!important}
+#lic-member .or:before,#lic-member .or:after{background:#f5c518!important;height:1.5px!important}
+#lic-member .alt{border:2px solid #f5c518!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
+#lic-member .back{color:#cfcfcf!important}
+@media(max-width:600px),(max-height:800px){
+#lic-member label{font-size:16px!important;margin:8px 0 5px!important}
+#lic-member .pwhead label,#lic-member .pwhead .lnk{margin:8px 0 5px!important}
+#lic-member .lnk{font-size:15px!important}
+#lic-member input{min-height:46px!important;font-size:16px!important;padding:4px 14px!important;border-radius:12px!important}
+#lic-member .eye{width:42px!important}
+#lic-member .pri{margin-top:14px!important;min-height:52px!important;font-size:21px!important}
+#lic-member .or{margin:12px 0 2px!important;font-size:17px!important}
+#lic-member .alt{margin-top:9px!important;min-height:48px!important;font-size:18px!important;gap:10px!important}
+#lic-member .alt svg{width:24px!important;height:24px!important}
+#lic-member .back{margin-top:8px!important;min-height:40px!important;font-size:17px!important}
+}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#242e22!important;align-content:start!important;place-items:start center!important}
+main img.logo{display:none!important}
+.sil{display:none!important}
+.flogo{object-fit:cover}
+.sil-logo{display:block!important;width:240px!important;height:240px!important;margin:0 auto -34px!important}
+@media(max-width:600px),(max-height:800px){.sil-logo{width:180px!important;height:180px!important;margin:0 auto -26px!important}}
+.sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
+.sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
+.sg label{margin:10px 0 5px!important;font-size:16px!important}
+.sg input,.sg select,.sg textarea{min-height:46px!important;font-size:16px!important;padding:6px 14px!important;border-radius:12px!important}
+.sg .hr{display:flex!important;gap:10px!important;flex-wrap:wrap!important;margin-top:14px!important}
+.sg .hr>button,.sg>button,.sg>a.file{flex:1 1 140px;box-sizing:border-box;min-height:48px;padding:8px 14px;border-radius:999px;border:2px solid #f5c518;background:transparent;color:#fff;font:700 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.sg .hr>button.pri{border-color:#e2a92c;color:#1a1204;font-weight:800;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)}
+.sg .hr>button[hidden],.sg>button[hidden]{display:none!important}
+.sg .hr>button{margin:0!important;min-height:48px!important;font-size:17px!important}
+.sg .hr>button.pri,.si.sg .pri,.si.sg form>.pri{margin:0!important;min-height:48px!important;font-size:18px!important;color:#1a1204!important;font-weight:800!important;border:2px solid #e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+.sg>button,.sg>a.file{flex:none!important;width:100%!important;margin:8px 0 0!important;min-height:46px!important}
+.sg>button.lnk{width:auto!important;min-height:0!important;background:none!important;border:0!important}
+.sg form>.pri{margin-top:14px!important;min-height:48px!important;font-size:18px!important}
+.sg .lk-key{margin-top:8px}.sg .lnk{align-self:center;margin-top:6px!important;color:#f5c518!important;font-size:16px!important}
+.si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+
+#lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
+#lic-forgot .lk-msg{margin:0;min-height:0}
+#lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
+#lic-code p,#lic-member p,#lic-passcode p,#lic-lost p,#lic-forgot p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
+#lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h,#lic-forgot h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
+#lic-trial .fl,#lic-login .fl,#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
+#lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input,#lic-trial input,#lic-login input,#lic-ask input:not([type=checkbox]){width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
+#lic-trial input:focus-visible,#lic-login input:focus-visible,#lic-ask input:focus-visible,#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
+.hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.hr button{flex:1 1 150px;box-sizing:border-box;width:auto;min-height:46px;margin:0;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-shadow:none;cursor:pointer}
+.hr button.pri{border-color:#ffd04a;background:linear-gradient(180deg,rgba(255,208,74,.55),rgba(255,208,74,.25))}
+.hr button:disabled{opacity:.5;cursor:not-allowed}
+</style>''') if lic else ''
     if paused:
         message = f'<p role="alert">{paused}</p>'
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f4a2e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#242e22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
-    background:linear-gradient(115deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.22) 40%,rgba(255,255,255,0) 52%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,rgba(0,0,0,.04) 1px 3px),linear-gradient(180deg,#58c08f 0%,#2f9a6a 26%,#1f7d52 55%,#27895a 78%,#14603d 100%)}
+    background:#242e22}
     main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
     p{line-height:1.5;color:#eef6f0;margin:0 0 14px}[role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px}
     button,.file{box-sizing:border-box;display:block;width:100%;padding:13px;margin:10px 0 0;font:700 17px system-ui,sans-serif;border-radius:12px;cursor:pointer;text-align:center;color:#2a1d03;border:1px solid #9a7008;
     background:linear-gradient(180deg,#fbe9a6 0%,#e8c14e 38%,#b8860b 52%,#e9c65c 78%,#f7e29a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.35)}
     .file{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.4);box-shadow:none}.file input{display:none}[hidden]{display:none!important}
+    .big{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;box-sizing:border-box;width:100%;margin:12px 0 0;padding:16px 18px;border-radius:18px;cursor:pointer;color:#fff;font:700 19px system-ui,sans-serif;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);box-shadow:none}
+    .big svg{flex:none;width:26px;height:26px}.big small{display:block;margin-top:3px;font:400 15px/1.4 system-ui,sans-serif;color:#d6e6dc}.big.ask{border-color:#ffd04a;background:rgba(40,28,6,.55)}
+    select{box-sizing:border-box;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 17px system-ui,sans-serif;color:#222}
+    .pill{display:block;box-sizing:border-box;width:100%;margin:14px 0 0;padding:15px;border-radius:999px;text-align:center;text-decoration:none;cursor:pointer;color:#fff;font:700 18px system-ui,sans-serif;background:rgba(40,28,6,.55);border:1px solid #ffd04a}
+    .pill.quiet{background:transparent;border-color:rgba(255,255,255,.25);font-size:16px;font-weight:600;padding:12px}.pill.plain{background:transparent;border-color:rgba(255,255,255,.35)}.steps{text-align:left;font-size:15.5px;line-height:1.5;margin-top:10px;color:#eef6f0}.steps ol{margin:8px 0;padding-left:22px}
+    fieldset.opts{border:0;margin:6px 0 0;padding:0;text-align:left}fieldset.opts legend{font:700 16px system-ui,sans-serif;color:#fff2c8;padding:0 0 6px}label.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font:400 15px/1.35 system-ui,sans-serif}label.opt input{width:auto;margin:3px 0 0}label.opt .ot{flex:1}label.opt small{display:block;color:#d6e6dc}label.opt .op{white-space:nowrap;color:#ffd04a;font-size:14px}
+    .ask-box{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.35);color:#ffe3a0;text-align:left}
+    #vault-msg:empty{display:none}button[disabled]{opacity:.6;cursor:default}
+    .lk-h{margin:18px 0 10px;font:800 25px/1.1 'Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,#fff6b8 0%,#ffd04a 50%,#ffb02e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+    .lk-b{font-weight:700;color:#fff;margin-bottom:6px}button.lk-key{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px}.lk-key svg{flex:none;width:34px;height:16px}
+    button.lnk{width:auto;margin:16px auto 0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#ffe9a0;font:600 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+    .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body><main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo flogo" src="/logo-anim.webp" alt="Felixa Phantom" width="210" height="210"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
     <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
     <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
     <button type="button" id="vault-new">Start a new workspace</button>
     <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
-    <script src="/static/vault.js"></script></body></html>""", status_code=200)
+    <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome-parallel.js" defer></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
 @app.get('/vault/open', response_class=HTMLResponse)
@@ -338,6 +486,192 @@ async def vault_activate(request: Request):
     return JSONResponse({'error': why.get(status, 'The code could not be used.')}, status_code=400 if status else 503)
 
 
+def _profile_in(b: dict) -> dict:
+    """The form's profile (goals, group size, admins, devices, features) goes on to the master, which keeps only what is valid. Only a small object passes."""
+    p = b.get('profile')
+    return {'profile': p} if isinstance(p, dict) and len(json.dumps(p)) <= 3000 else {}
+
+
+@app.post('/vault/signup')
+async def vault_signup(request: Request):
+    """A new organisation starts its free trial. The master sets it up; the device token that comes back goes to the browser and is not kept here."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    try:
+        b = await request.json()
+    except ValueError:
+        b = {}
+    b = b if isinstance(b, dict) else {}
+    body = {k: str(b.get(k, '')).strip()[:120] for k in ('org_name', 'contact_name', 'contact_email', 'region', 'workplace')}
+    status, answer = licence.signup({**body, 'want_code': True, **_profile_in(b)})
+    if status == 201 and (answer.get('code') or answer.get('mailed')):           # the code is mailed to the address; with no mail set up at the master it is shown on the screen
+        return JSONResponse({'mailed': bool(answer.get('mailed')), **({'code': str(answer['code'])} if answer.get('code') else {})})
+    if status == 201 and answer.get('token'):
+        return JSONResponse({'token': answer['token'], 'status': licence.summary(answer)})
+    why = {400: 'The Felixa team did not accept these details. Check them.', 403: 'Self set-up is switched off. Ask for access instead.',
+           409: 'That e-mail already has an organisation. Choose Back, then "I have a code".', 429: 'Too many tries. Wait a little and try again.',
+           0: 'The Felixa team cannot be reached. Try again soon.'}
+    return JSONResponse({'error': why.get(status, 'That did not work. Try again.')}, status_code=400 if status else 503)
+
+
+def _clean_options(v) -> list[str] | None:
+    if v in (None, ''):
+        return []
+    if not isinstance(v, list) or len(v) > 20:
+        return None
+    out = [x for x in v if isinstance(x, str) and re.fullmatch(r'[a-z]{2,20}', x)]
+    return out if len(out) == len(v) and len(set(out)) == len(out) else None
+
+
+@app.get('/vault/options')
+async def vault_options():
+    """The choices of the request form, from the master (the page cannot call the master itself)."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    status, answer = licence.options()
+    return JSONResponse(answer if status == 200 and isinstance(answer, dict) else {}, status_code=200 if status == 200 else 503)
+
+
+@app.post('/vault/request')
+async def vault_request(request: Request):
+    """Someone asks the Felixa team for access. Only the form's fields go on; the master decides."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    b = await json_dict(request)
+    body = {k: str(b.get(k, '')).strip()[:300] for k in ('name', 'email', 'org_name', 'note')}
+    opts = _clean_options(b.get('options'))
+    if opts is None:
+        return JSONResponse({'error': 'The Felixa team did not accept these details.'}, status_code=400)
+    if opts:
+        body['options'] = opts
+    body.update(_profile_in(b))
+    status, answer = licence.request_access(body)
+    if status == 201 and answer.get('request_id'):
+        return JSONResponse({'request_id': str(answer['request_id']), 'poll_secret': str(answer.get('poll_secret', ''))})
+    why = {400: 'The Felixa team did not accept these details. Check them.', 429: 'Too many requests. Wait a little and try again.',
+           0: 'The Felixa team cannot be reached. Try again soon.'}
+    return JSONResponse({'error': why.get(status, 'That did not work. Try again.')}, status_code=400 if status else 503)
+
+
+@app.post('/vault/request/poll')
+async def vault_request_poll(request: Request):
+    """Has the Felixa team answered the request? Approved carries the code."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    b = await json_dict(request)
+    rid, secret = str(b.get('id', '')), str(b.get('secret', ''))
+    if not re.fullmatch(r'[A-Za-z0-9-]{4,24}', rid) or not re.fullmatch(r'[A-Za-z0-9_-]{8,80}', secret):
+        return JSONResponse({'status': 'unknown'}, status_code=404)
+    status, answer = licence.request_poll(rid, secret)
+    if status == 200 and answer.get('status') == 'approved' and answer.get('code'):
+        return JSONResponse({'status': 'approved', 'code': str(answer['code'])})
+    if status == 200 and answer.get('status') == 'denied':
+        return JSONResponse({'status': 'denied'})
+    if status == 200:
+        return JSONResponse({'status': 'pending'})
+    if status == 404:
+        return JSONResponse({'status': 'unknown'}, status_code=404)
+    return JSONResponse({'status': 'unreachable'}, status_code=503)
+
+
+async def json_dict(request: Request) -> dict:
+    try:
+        body = await request.json()
+    except ValueError:
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
+def master_fail(status: int, answer: dict):
+    """The master's own plain words for a refusal (or ours when it said none); 503 when it cannot be reached."""
+    if status == 0:
+        return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
+    return JSONResponse({'error': str(answer.get('error') or 'That did not work. Try again.')[:200], 'code': answer.get('code')}, status_code=status if 400 <= status < 500 else 502)
+
+
+def member_signed_in(status: int, answer: dict):
+    """The passcode step, or the device token for the browser: the same thing the code gives, plus who the person is."""
+    if status == 200 and answer.get('step') == 'code' and answer.get('ticket'):
+        return JSONResponse({'step': 'code', 'ticket': answer['ticket']})
+    if status == 200 and answer.get('token'):
+        return JSONResponse({'token': answer['token'], 'status': licence.summary(answer), 'you': answer.get('you')})
+    return master_fail(status if status != 200 else 502, answer)
+
+
+@app.post('/vault/member/signin')
+async def vault_member_signin(request: Request):
+    """A person signs in with e-mail and password. The master checks them; nothing about people is kept here."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    return member_signed_in(*await run_in_threadpool(licence.member_signin, str(body.get('email', ''))[:200], str(body.get('password', ''))[:200]))
+
+
+@app.post('/vault/member/forgot')
+async def vault_member_forgot(request: Request):
+    """Forgot password: the master mails a link; this app only passes the address on."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    status, answer = await run_in_threadpool(licence.member_forgot, str(body.get('email', ''))[:200])
+    if status == 200:
+        return JSONResponse({'ok': True, 'mail': answer.get('mail', True)})
+    return JSONResponse({'error': 'Too many tries. Wait a little and try again.' if status == 429 else 'That did not work. Try again in a minute.'}, status_code=429 if status == 429 else 503)
+
+
+@app.post('/vault/member/setup')
+async def vault_member_setup(request: Request):
+    """The first login of a new trial: e-mail (the contact's) and a password, made at the master with this device's token."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    token = request.headers.get('x-phantom-licence', '')
+    status, answer = await run_in_threadpool(licence.member_setup, token, str(body.get('password', ''))[:200])
+    if status == 200 and answer.get('ok'):
+        return JSONResponse({'ok': True})
+    msg = str(answer.get('error', '')) if status in (400, 409) else ''
+    return JSONResponse({'error': msg or ('Sign in with the code again.' if status == 401 else 'That did not work. Try again in a minute.')}, status_code=status if status in (400, 401, 409) else 503)
+
+
+@app.post('/vault/member/code')
+async def vault_member_code(request: Request):
+    """The passcode of the person's authenticator app."""
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    return member_signed_in(*await run_in_threadpool(licence.member_code, str(body.get('ticket', ''))[:600], str(body.get('code', ''))[:20]))
+
+
+@app.get('/vault/join', response_class=HTMLResponse)
+def vault_join_page(request: Request):
+    """Where the link of an invitation lands: the person chooses a password and adds the app to their authenticator."""
+    if not (licence.enabled() and vault.enabled()):
+        return RedirectResponse('/', status_code=303)
+    return templates.TemplateResponse(request=request, name='join.html', context={'request': request})
+
+
+@app.post('/vault/member/invitation')
+async def vault_member_invitation(request: Request):
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    status, answer = await run_in_threadpool(licence.invitation, str(body.get('token', ''))[:200])
+    if status == 200:
+        return JSONResponse({k: answer.get(k) for k in ('email', 'organization', 'min_password', 'passcode')})
+    return master_fail(status, answer)
+
+
+@app.post('/vault/member/accept')
+async def vault_member_accept(request: Request):
+    if not licence.enabled():
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    body = await json_dict(request)
+    status, answer = await run_in_threadpool(licence.accept, str(body.get('token', ''))[:200], str(body.get('password', ''))[:200])
+    if status == 200:
+        return JSONResponse({k: answer[k] for k in ('ok', 'email', 'organization', 'secret', 'uri') if k in answer})
+    return master_fail(status, answer)
+
+
 @app.post('/vault/open')
 async def vault_open_post(request: Request):
     """Starts a visit. The body is the workspace file kept on the device (or empty for a new workspace)."""
@@ -358,13 +692,16 @@ async def vault_open_post(request: Request):
         status, answer = licence.status(device) if device else (401, {})
         if status == 0:
             return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
-        if status != 200 or answer.get('product') not in (None, licence.PRODUCT):
-            return JSONResponse({'error': 'code_needed'}, status_code=401)
+        if status in (401, 403, 404) or (status == 200 and answer.get('product') not in (None, licence.PRODUCT)):
+            return JSONResponse({'error': 'code_needed'}, status_code=401)          # the master does not know this device (any more): only now is the saved activation dropped
+        if status != 200:                                                           # busy, restarting or limiting: the device keeps its activation and tries again
+            return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
         gate = licence.Gate(device, answer, time.monotonic())
         if gate.locked:
             return JSONResponse({'error': 'paused', 'status': licence.summary(answer)}, status_code=402)
     try:
-        token = vault.open_session(body or None, gate)
+        trial = bool(gate and not body and gate.st.get('state') == 'trial')            # a new workspace of a trial starts with the demo in it, ready to explore
+        token = vault.open_session(body or None, gate, demo_data.load if trial else None)
     except ValueError as why:
         return JSONResponse({'error': str(why)}, status_code=400)
     response = JSONResponse({'ok': True, 'status': licence.summary(gate.st) if gate else None})
@@ -416,7 +753,7 @@ def script_hash(text):
 
 
 # The Vibe Check charts ship their own small script inline (the hover tooltips); it is allowed by its hash, so nothing else inline can run.
-CSP = ("default-src 'self'; script-src 'self' " + script_hash(LOGIN_SCRIPT) + ' ' + script_hash(vibe_check.JS) + "; "
+CSP = ("default-src 'self'; media-src 'self' data:; script-src 'self' 'wasm-unsafe-eval' " + script_hash(LOGIN_SCRIPT) + ' ' + script_hash(vibe_check.JS) + "; "
        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'")
 
 
@@ -435,7 +772,7 @@ def harden(response, path, request=None):
     response.headers['Content-Security-Policy'] = csp()
     if request is not None and request.headers.get('x-forwarded-proto', request.url.scheme).split(',')[0].strip().lower() == 'https':
         response.headers['Strict-Transport-Security'] = 'max-age=31536000'
-    if not path.startswith('/static/'):
+    if not path.startswith(('/static/', '/whisper-models/')):             # the speech model files hold nothing private: a device keeps them
         response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -550,7 +887,7 @@ class BodyLimit:
 app.add_middleware(BodyLimit)
 
 
-PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png',
+PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png', '/logo-video.mp4': 'felixa-logo.mp4', '/logo-video-poster.webp': 'felixa-logo-poster.webp', '/logo-anim.webp': 'felixa-logo-anim.webp',
                 '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/manifest.webmanifest': 'manifest.webmanifest',
                 '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js', '/pwa.js': 'pwa.js'}
 
@@ -569,7 +906,7 @@ async def device_vault(request: Request, call_next):
     visit = vault.get(request.cookies.get(vault.COOKIE, ''))
     if visit is None:
         if request.method == 'GET' and 'text/html' in request.headers.get('accept', 'text/html'):
-            return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/'), status_code=303)
+            return RedirectResponse('/vault/open?next=' + quote(path if path.startswith('/') and not path.startswith('//') else '/', safe='/') + ('&trial=1' if request.query_params.get('trial') == '1' else '') + ('&start=1' if request.query_params.get('start') == '1' else ''), status_code=303)
         return JSONResponse({'error': 'vault_closed'}, status_code=401)
     gate = visit.gate
     if gate is not None:
@@ -600,8 +937,17 @@ def contrib_master() -> str:
     """The master address for training sharing, or '' when it is off for this visit (no master, or the option is not switched on in the organisation's setup)."""
     gate = CURRENT_GATE.get()
     return licence.master() if licence.enabled() and gate is not None and gate.allows('teach') and gate.st.get('state') in ('trial', 'active') else ''
+
+
+def members_on() -> bool:
+    """Settings shows the people of the organisation when this visit has a licence."""
+    return CURRENT_GATE.get() is not None
+
+
 LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analysis'), (re.compile(r'^/new$'), 'analysis'),
-                    (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-text|upload|raw-csv)$'), 'upload'),
+                    (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-transcript|add-text|upload|raw-csv)$'), 'upload'),
+                    (re.compile(r'^/analysis/[^/]+/track/escalation'), 'heated'), (re.compile(r'^/analysis/[^/]+/track/empathy'), 'empathy'),
+                    (re.compile(r'^/analysis/[^/]+/vibe$'), 'vibe'), (re.compile(r'^/analysis/[^/]+/sentiment$'), 'sentiment'), (re.compile(r'^/analysis/[^/]+/alerts$'), 'badges'),
                     (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
                     (re.compile(r'^/analysis/[^/]+/(report\.pdf|flagged\.csv)$'), 'pdf'),
                     (re.compile(r'^/analysis/[^/]+/share\.json$'), 'teach'))
@@ -650,11 +996,14 @@ async def protect_online_workspace(request: Request, call_next):
 
 # ---- templates and helpers -----------------------------------------------------------
 app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
+from vibe_check.common import long_date as _long_date  # noqa: E402
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
+templates.env.filters['long'] = lambda d: _long_date(d.isoformat())
 templates.env.globals.update(
-    vault_on=vault.enabled, contrib_master=contrib_master, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
+    org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()
@@ -727,8 +1076,20 @@ def error_response(request, status, heading, message, back=None):
     accept = request.headers.get('accept', '')
     if 'application/json' in accept and 'text/html' not in accept:
         return JSONResponse({'detail': message}, status_code=status)
+    focus = None                                                           # an error page keeps the side menu of the workplace it was about, so the menu never changes under the person
+    m = re.match(r'/analysis/(\d+)(?:/|$)', request.url.path)
+    if m and int(m.group(1)) < 2 ** 63:
+        try:
+            focus = store.get_analysis(int(m.group(1)))
+        except Exception:
+            focus = None
+    try:
+        names = store.workplace_names()
+    except Exception:       # a visit with no workspace yet (the hosted vault) has no tables: the error page still opens, with an empty menu
+        names = []
     return templates.TemplateResponse(request=request, name='error.html', status_code=status, context={
-        'request': request, 'status': status, 'heading': heading, 'message': message, 'back': back})
+        'request': request, 'status': status, 'heading': heading, 'message': message, 'back': back,
+        'top_workplaces': names, 'safety_on': safety_module.AVAILABLE, 'cur': current_workplace(focus, names), 'update_ready': updater.cached_newer(), 'rail': {'steps': [], 'foot': None, 'setup': False}})
 
 
 @app.exception_handler(PageError)
@@ -760,7 +1121,7 @@ def report_context(aid, what):
     if not ctx:
         not_found()
     if not ctx['has_results']:
-        raise PageError(404, 'No results yet', f'Run a check on the workplace page to create this {what}.',
+        raise PageError(404, 'No results yet', f'Run a check on the community page to create this {what}.',
                         back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
     return ctx
 
@@ -775,7 +1136,7 @@ def setup_rows(a):
     goals = [g for g in json.loads(a['goals_json'] or '[]') if g] + ([a['goal_text']] if a['goal_text'] else [])
     you = ', '.join(x for x in (a['user_name'], a['user_role']) if x)
     members = f'{int(a["members"]):,}' if str(a['members'] or '').isdigit() else str(a['members'] or '')
-    return [('users', 'Environment', a['subject_type']), ('target', 'Workplace', a['person_name']), ('users', 'Members', members), ('clock', 'Time zone', a['time_zone']),
+    return [('users', 'Environment', a['subject_type']), ('target', 'Community', a['person_name']), ('users', 'Members', members), ('clock', 'Time zone', a['time_zone']),
             ('gauge', 'Area', a['person_role']), ('chat', 'Chat', a['channel']), ('person', 'You', you), ('check', 'Goals', '; '.join(goals))]
 
 
@@ -791,9 +1152,9 @@ def setup_context(a, step):
             'env': env, 'env_other': env_other, 'area': area, 'area_other': area_other, 'channels_on': channels_on, 'channel_other': channel_other,
             'role': role, 'role_other': role_other, 'goals': goals, 'goal_other': a['goal_text'] or '', 'time_zones': workplace.time_zones(),
             'members_text': a['members'] or '',
-            'summary_title': 'Your workplace', 'summary_rows': setup_rows(a),
+            'summary_title': 'Your community', 'summary_rows': setup_rows(a),
             'rail': wizard_rail(a['id'], workplace.SETUP_STEPS, f'/analysis/{a["id"]}/step', step,
-                                foot={'icon': 'eye', 'label': 'Workplace', 'href': f'/analysis/{a["id"]}/workspace'} if a['status'] != 'draft' else None)}
+                                foot={'icon': 'eye', 'label': 'Community', 'href': f'/analysis/{a["id"]}/workspace'} if a['status'] != 'draft' else None)}
 
 
 CHIP_WORDS = {'none': 'Low', 'small': 'Low', 'clear': 'Moderate', 'steep': 'High', 'early': 'Early', 'Rare': 'Low', 'Some': 'Moderate', 'Often': 'High'}
@@ -819,7 +1180,7 @@ def home_view(aid):
     if not ctx['has_results']:                    # the same cards, empty, until the first analysis has run
         return {'ctx': {'answers': [], 'families': None}, 'kpi': {}, 'vibe': None, 'health': None, 'sentiment': None, 'alerts': 0, 'badges': 0, 'flagged': 0, 'read': 0, 'sources': 0,
                 'model': '', 'empty': True, 'modules': [{'key': k, 'name': n, 'value': None, 'chip': '', 'tone': 'none', 'line': '', 'area': ''}
-                                                         for k, n in (('escalation', 'Heated language'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('passive', 'Passive-aggressive'))]}
+                                                         for k, n in (('escalation', 'Heated language'), ('empathy', 'Empathy'), ('passive', 'Passive-aggressive'))]}
     ms, vibe = ctx.get('measures'), ctx['vibe'] if ctx['vibe'] and ctx['vibe'].get('status') == 'ok' else None
     kp = {}
     if ctx.get('measures'):
@@ -837,6 +1198,8 @@ def home_view(aid):
         o = ms['m']['overall']
         n = o['n'] or 1
         for card in ms['cards']:
+            if card['key'] == 'conflict':                              # Conflict is not shown in this app
+                continue
             rate_pct = round(100.0 * o[card['kind']] / n)
             line, area = sparkline(card['series'])
             view['modules'].append({'key': card['key'], 'name': card['name'], 'value': rate_pct, 'chip': CHIP_WORDS.get(card.get('word') or card['level'], card['level']), 'tone': card['tone'],
@@ -848,22 +1211,152 @@ def home_view(aid):
 
 @app.get('/ask', response_class=HTMLResponse)
 def ask_page(request: Request):
-    return render(request, 'ask.html')
+    """Ask Felixa opens on the current workplace; with none, it says where to start."""
+    names = store.workplace_names()
+    cur = current_workplace(None, names)
+    if cur:
+        return redirect(f'/analysis/{cur["id"]}/ask')
+    return render(request, 'ask.html', a=None, aid=0, suggestions=ask.SUGGESTIONS, ready=False)
+
+
+@app.get('/analysis/{aid}/ask', response_class=HTMLResponse)
+def ask_workplace(request: Request, aid: AnalysisId):
+    a = store.get_analysis(aid)
+    if not a or a['status'] == 'draft':
+        return not_found()
+    return render(request, 'ask.html', a=a, aid=aid, suggestions=ask.SUGGESTIONS, ready=ask.facts(aid) is not None)
+
+
+@app.post('/analysis/{aid}/ask')
+async def ask_answer(request: Request, aid: AnalysisId):
+    """One question in, one answer out. Nothing is kept: the page holds the conversation and sends the last few turns back with each question."""
+    a = store.get_analysis(aid)
+    if not a or a['status'] == 'draft':
+        return JSONResponse({'error': 'not_found'}, status_code=404)
+    try:
+        body = await request.json()
+    except ValueError:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    question = body.get('question')
+    if not isinstance(question, str) or not question.strip():
+        return JSONResponse({'error': 'Type a question first.'}, status_code=400)
+    history = body.get('history') if isinstance(body.get('history'), list) else []
+    gate = licence_gate()
+    result = await run_in_threadpool(ask.answer, aid, question, history, gate.st.get('engine') if gate is not None else None)      # the master assigns the engine
+    return JSONResponse({'text': result['text'], 'pages': result['pages'], 'by': result['by']}, headers={'Cache-Control': 'no-store'})
 
 
 @app.get('/', response_class=HTMLResponse)
 def index(request: Request, w: int = 0):
     names = store.workplace_names()
-    if not w and names:                                # Home is the overview of all workplaces; a workplace is chosen from the top bar
-        return dashboard_response(request)
+    if not w and names:                                # Home is the organization: its communities, its score and the comparisons
+        return organization_response(request)
     focus = store.get_analysis(w) if w else None
     cur = current_workplace(focus, names)
     home = home_view(cur['id']) if cur else None
     return render(request, 'index.html', home=home, focus=focus, alert_count=home['alerts'] if home else 0, scope=store.scope(cur['id']) if cur else None)
 
 
+def organization_response(request):
+    items = organization.cards()
+    score, change = organization.organization_score(items)
+    return render(request, 'organization.html', org=organization.organization(), cards=items, score=score, change=change, total_messages=sum(c['messages'] for c in items),
+                  total_folders=sum(c['folders'] for c in items), min_history=organization.MIN_HISTORY)
+
+
+@app.get('/organization', response_class=HTMLResponse)
+def organization_page(request: Request):
+    return organization_response(request)
+
+
+@app.post('/organization/edit')
+async def organization_edit(request: Request):
+    """The organization's name, icon and colour, changed on their own."""
+    form = await request.form()
+    logo = None if form.get('logo') is None else str(form.get('logo'))
+    organization.set_organization(form.get('org_name', ''), str(form.get('icon', '')), str(form.get('color', '')), logo)
+    return redirect('/organization', 'Name, icon and colour saved.')
+
+
+@app.get('/communities', response_class=HTMLResponse)
+def communities_page(request: Request):
+    """The Community tab: one row for each community; a row opens that community's folder in the database."""
+    return render(request, 'communities.html', cards=organization.cards())
+
+
+@app.get('/communities/new', response_class=HTMLResponse)
+def community_new(request: Request, platform: str = ''):
+    return render(request, 'community_new.html', groups=communities.groups(), chosen=platform if platform in communities.BY_KEY else '', typed='')
+
+
+@app.post('/communities/new')
+async def community_create(request: Request):
+    """Makes a community of the chosen platform and opens the page where its messages are added."""
+    form = await request.form()
+    key = str(form.get('platform', ''))
+    if key not in communities.BY_KEY:
+        return redirect('/communities/new', 'Choose where this community talks.')
+    name = ' '.join(str(form.get('name', '')).split())[:200] or communities.get(key)['label']
+    connection = 'live' if str(form.get('connection', '')) == 'live' else 'upload'
+    aid = store.create_community(name, key, connection=connection)
+    share_workplace(aid)
+    note = f'{name} is created. Open Upload Data below to add its messages.' if connection == 'upload' else f'{name} is created. Live connections are not ready yet, so add its messages by upload for now.'
+    return redirect(f'/analysis/{aid}/analytics', note)
+
+
+@app.get('/database', response_class=HTMLResponse)
+def database_page(request: Request):
+    """The communities database: a month calendar and one folder for each community, each listing its analytics."""
+    import database
+    return render(request, 'database.html', v=database.view(dict(request.query_params)))
+
+
+COMPARE_MODES = ('communities', 'timeframes')
+
+
+@app.get('/compare', response_class=HTMLResponse)
+def compare_page(request: Request, mode: str = 'communities', days: int = 30, against: str = 'previous', community: str = ''):
+    """Competitive analysis: communities side by side, or one timeframe against another (the organization, or one community)."""
+    mode = mode if mode in COMPARE_MODES else 'communities'
+    days = days if days in dict(organization.PERIODS) else 30
+    against = against if against in ('previous', 'year') else 'previous'
+    rows = dashboard.all_checks()
+    items = organization.cards(rows)
+    which = int(community) if community.isdigit() and int(community) in {c['aid'] for c in items} else None
+
+    def link(**kw):
+        q = {'mode': mode, 'days': days, 'against': against, **({'community': which} if which else {}), **kw}
+        return '/compare?' + '&'.join(f'{k}={quote(str(v))}' for k, v in q.items())
+    comp = organization.communities_compare(days, rows=rows) if mode == 'communities' else []
+    tf = organization.timeframes_compare(days, against, which, rows=rows) if mode == 'timeframes' else None
+    chart = ''
+    if mode == 'communities':
+        names = {c['aid']: c['name'] for c in items}
+        roles = dashboard._roles(list(names.values()))
+        series = []
+        for aid in names:
+            pts = [(r['when'], r['health']) for r in rows if r['aid'] == aid and r['health'] is not None]
+            if pts:
+                series.append({'name': names[aid], 'role': roles.get(names[aid], 'cat1'), 'points': pts})
+        if series:
+            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each community.',
+                                                               y_max=100, ticks=[0, 25, 50, 75, 100], width=w))
+    return render(request, 'compare.html', mode=mode, days=days, against=against, which=which, cards=items, comp=comp, tf=tf, periods=organization.PERIODS, measures=organization.MEASURES,
+                  link=link, chart=chart, assets=vibe_check.assets_html(), any_data=any(c['now']['checks'] for c in comp), tone=organization.tone,
+                  t3d=organization.t3d_communities(comp) if mode == 'communities' else (organization.t3d_timeframes(tf) if tf else None))
+
+
+@app.post('/demo/remove')
+def remove_demo():
+    """Takes the demo workplaces out of the workspace again. Workplaces of the person's own are never touched."""
+    gone = demo_data.remove()
+    return redirect('/', 'The demo communities are removed.' if gone else 'There was no demo data to remove.')
+
+
 @app.get('/new')
 def new_workplace():
+    """The long setup (six steps). The pages link to /communities/new, which asks only where people talk and what to call it."""
     return redirect(f'/analysis/{store.create_analysis()}/step/1')
 
 
@@ -873,9 +1366,27 @@ def onboarding_get(request: Request, aid: AnalysisId, step: int):
     if not a:
         return not_found()
     if not 1 <= step <= SETUP_LAST:
-        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up a workplace has steps 1 to {SETUP_LAST}.',
+        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up a community has steps 1 to {SETUP_LAST}.',
                         back=(f'/analysis/{aid}/step/1', 'Go to step 1'))
     return render(request, 'onboarding.html', **setup_context(a, step))
+
+
+def share_workplace(aid):
+    """Tells the felixa master the workplace answers as they are now (labels and numbers only). Does nothing without a master or a visit."""
+    gate = licence_gate()
+    row = store.get_analysis(aid) if gate else None
+    if row:
+        licence.send_workplace(gate.token, row)
+
+
+def unshare_workplaces(rows):
+    """After a delete: tells the felixa master about each of these workplaces (wid, name) that is gone from the device. The demo was never sent."""
+    gate = licence_gate()
+    if not gate:
+        return
+    for wid, name in rows:
+        if name not in demo_data.NAMES and wid and not store.wid_exists(wid):
+            licence.send_workplace_removed(gate.token, wid)
 
 
 def setup_saved(aid, step, error, **fields):
@@ -883,6 +1394,7 @@ def setup_saved(aid, step, error, **fields):
     if error:
         return redirect(f'/analysis/{aid}/step/{step}', error)
     store.update_analysis(aid, **fields)
+    share_workplace(aid)
     return redirect(f'/analysis/{aid}/step/{step + 1}')
 
 
@@ -902,7 +1414,7 @@ async def step2(request: Request, aid: AnalysisId):
     name = ' '.join(str(form.get('workplace_name', '')).split())[:200]
     members, e1 = workplace.read_members(form)
     zone, e2 = workplace.read_time_zone(form)
-    return setup_saved(aid, 2, ('' if name else 'Give the workplace a name.') or e1 or e2, person_name=name, members=members, time_zone=zone or None)
+    return setup_saved(aid, 2, ('' if name else 'Give the community a name.') or e1 or e2, person_name=name, members=members, time_zone=zone or None)
 
 
 @app.post('/analysis/{aid}/step/3')
@@ -939,6 +1451,7 @@ async def step6(request: Request, aid: AnalysisId):
     if error:
         return redirect(f'/analysis/{aid}/step/6', error)
     store.update_analysis(aid, goals_json=json.dumps(goals), goal_text=other, status='ready')
+    share_workplace(aid)
     return redirect(f'/analysis/{aid}/workspace')
 
 
@@ -1113,7 +1626,7 @@ def go(to: str = ''):
     """The workplace picker of the top bar without JavaScript: a workplace id opens its page, anything else opens the comparison of all of them."""
     if to.isdigit() and any(str(w['id']) == to for w in store.workplace_names()):
         return RedirectResponse(f'/?w={int(to)}', status_code=303)
-    return RedirectResponse('/', status_code=303)
+    return RedirectResponse('/organization', status_code=303)
 
 
 def engine_choices():
@@ -1141,10 +1654,41 @@ def settings_page(request: Request):
         current = ''
     return render(request, 'settings.html', rail={'steps': [], 'foot': None, 'setup': False}, engine_choices=choices, default_engine=current,
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
-                  default_incognito=store.setting('default_incognito') == '1', sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
+                  sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
                   login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), codex_offered=cloud.codex_offered(), codex_ready=cloud.codex_available(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
                   retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
+
+
+MEMBER_ACTIONS = ('add', 'update', 'remove', 'invite')
+
+
+async def members_call(request: Request, call):
+    """Passes a request about the people to the master with this visit's device token, and its answer back. The master decides who may do what."""
+    gate = CURRENT_GATE.get()
+    if gate is None:
+        return JSONResponse({'error': 'This app has no people to manage.'}, status_code=404)
+    status, answer = await run_in_threadpool(call, gate.token)
+    if status == 200:
+        return JSONResponse(answer)
+    if status == 401:                                          # the master no longer knows this device (the person was removed): the visit ends
+        vault.close(request.cookies.get(vault.COOKIE, ''))
+        return JSONResponse({'error': 'vault_closed'}, status_code=401)
+    return master_fail(status, answer)
+
+
+@app.get('/settings/members.json')
+async def settings_members(request: Request):
+    return await members_call(request, licence.members)
+
+
+@app.post('/settings/members/{action}')
+async def settings_members_change(request: Request, action: str):
+    if action not in MEMBER_ACTIONS:
+        return JSONResponse({'error': 'Not found'}, status_code=404)
+    body = await json_dict(request)
+    asked = {k: body[k] for k in ('name', 'email', 'role') if k in body}
+    return await members_call(request, lambda token: licence.change_members(token, action, asked))
 
 
 @app.post('/update')
@@ -1177,21 +1721,22 @@ async def settings_switches(request: Request):
 @app.post('/settings')
 async def settings_save(request: Request):
     form = await request.form()
+    full = 'default_engine' in form          # the page no longer has the engine list: a form that still sends it is read as before, one that does not leaves the saved engine as it is
     engine = str(form.get('default_engine', '')).strip()
-    if engine not in {v for v, _l, _g in engine_choices()}:
+    if full and engine not in {v for v, _l, _g in engine_choices()}:
         return redirect('/settings', 'Choose one of the engines in the list.')
     sens = str(form.get('default_sensitivity', 'medium'))
     if sens not in store.SENSITIVITIES:
         return redirect('/settings', 'Choose how strict the check should be.')
-    store.set_setting('default_engine', engine)
+    if full:
+        store.set_setting('default_engine', engine)
     store.set_setting('default_sensitivity', sens)
-    store.set_setting('default_incognito', '1' if form.get('default_incognito') else '0')
     if 'retention_days' in form:
         keep = str(form.get('retention_days', '')).strip()
         if not keep.isdigit() or int(keep) not in store.RETENTION_CHOICES:
             return redirect('/settings', 'Choose how long messages are kept from the list.')
         store.set_setting('retention_days', keep)
-    return redirect('/settings', 'Settings saved. New workplaces and new checks start with them.')
+    return redirect('/settings', 'Settings saved. New communities and new checks start with them.')
 
 
 @app.post('/settings/delete-selected')
@@ -1202,10 +1747,12 @@ async def settings_delete_selected(request: Request):
     known = {w['id'] for w in store.workplaces(limit=1000)}
     ids = [int(x) for x in form.getlist('ids') if str(x).isdigit() and int(x) in known]
     if not ids:
-        return redirect('/settings#danger', 'Nothing was deleted. Tick the workplaces to delete.')
+        return redirect('/settings#danger', 'Nothing was deleted. Tick the communities to delete.')
+    before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, ids) if r]
     done = sum(1 for aid in ids if store.delete_analysis(aid))
+    unshare_workplaces(before)
     left = len(ids) - done
-    return redirect('/settings#danger', f'Deleted {done} workplace{"" if done == 1 else "s"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    return redirect('/settings#danger', f'Deleted {done} {"community" if done == 1 else "communities"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.post('/settings/delete-all')
@@ -1213,8 +1760,10 @@ async def settings_delete_all(request: Request):
     form = await request.form()
     if str(form.get('confirm', '')).strip().lower() != 'delete everything':
         return redirect('/settings', 'Nothing was deleted. Type delete everything in the box to confirm.')
+    before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, [w['id'] for w in store.workplaces(limit=100000)]) if r]
     done, left = store.delete_everything()
-    return redirect('/settings', f'Deleted {done} workplace{"" if done == 1 else "s"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    unshare_workplaces(before)
+    return redirect('/settings', f'Deleted {done} {"community" if done == 1 else "communities"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.get('/dashboard', response_class=HTMLResponse)
@@ -1249,7 +1798,7 @@ def read_setup(form):
     user = ' '.join(str(form.get('user_name', '')).split())[:120]
     role, e_role = workplace.pick(form, 'user_role', workplace.USER_ROLES, 'your role')
     goals, other, e_goals = workplace.read_goals(form)
-    errors = [e for e in (e_env, '' if name else 'Give the workplace a name.', e_members, e_zone, e_area, e_channel, '' if user else 'Tell us your name.', e_role, e_goals) if e]
+    errors = [e for e in (e_env, '' if name else 'Give the community a name.', e_members, e_zone, e_area, e_channel, '' if user else 'Tell us your name.', e_role, e_goals) if e]
     fields = {'subject_type': env, 'person_name': name, 'members': members, 'time_zone': zone or None, 'person_role': area, 'channel': channel, 'user_name': user,
               'user_role': role, 'goals_json': json.dumps(goals), 'goal_text': other}
     return fields, errors
@@ -1276,7 +1825,72 @@ async def edit_post(request: Request, aid: AnalysisId):
         typed = {'members': str(form.get('members', ''))[:12], 'time_zone': str(form.get('time_zone', ''))[:60]}
         return workspace_page(request, aid, {**dict(a), **fields, **typed}, errors=errors, msg=errors[0], edit_open=True)
     store.update_analysis(aid, **fields)
-    return redirect(f'/analysis/{aid}/workspace', 'Workplace saved.')
+    share_workplace(aid)
+    return redirect(f'/analysis/{aid}/workspace', 'Community saved.')
+
+
+@app.post('/analysis/{aid}/look')
+async def look_post(request: Request, aid: AnalysisId):
+    """The name, icon and colour of a workplace, changed on their own so no other answer has to be touched."""
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    form = await request.form()
+    name = ' '.join(str(form.get('name', '')).split())[:200]
+    if not name:
+        return redirect(f'/analysis/{aid}/workspace', 'A community needs a name.')
+    icon, color = store.look(str(form.get('icon', '')), str(form.get('color', '')))
+    store.update_analysis(aid, person_name=name, icon=icon, color=color)
+    share_workplace(aid)
+    return redirect(f'/analysis/{aid}/workspace', 'Name, icon and colour saved.')
+
+
+def folder_id_of(form, key='parent_id'):
+    value = str(form.get(key, '')).strip()
+    return int(value) if value.isdigit() else None
+
+
+@app.post('/analysis/{aid}/folders/add')
+async def folder_add(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.add_folder(aid, form.get('name', ''), folder_id_of(form), str(form.get('icon', '')), str(form.get('color', '')))
+    return redirect(f'/database?open={aid}', 'Folder added.' if ok else 'Give the folder a name. Folders can sit up to 4 levels deep.')
+
+
+@app.post('/analysis/{aid}/folders/{fid}/edit')
+async def folder_edit(request: Request, aid: AnalysisId, fid: int):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.edit_folder(aid, fid, form.get('name', ''), str(form.get('icon', '')), str(form.get('color', '')))
+    return redirect(f'/database?open={aid}', 'Folder saved.' if ok else 'That folder needs a name.')
+
+
+@app.post('/analysis/{aid}/folders/{fid}/delete')
+def folder_delete(aid: AnalysisId, fid: int):
+    if not store.get_analysis(aid):
+        return not_found()
+    ok = store.delete_folder(aid, fid)
+    return redirect(f'/database?open={aid}', 'Folder removed. What was inside moved up one level.' if ok else 'That folder is gone.')
+
+
+@app.post('/analysis/{aid}/sources/move')
+async def source_move(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.move_source(aid, str(form.get('label', '')), folder_id_of(form, 'folder_id'))
+    return redirect(f'/database?open={aid}', 'Moved.' if ok else 'That folder is gone.')
+
+
+@app.post('/settings/organization')
+async def organization_save(request: Request):
+    form = await request.form()
+    name = ' '.join(str(form.get('org_name', '')).split())[:80]
+    store.set_setting('org_name', name)
+    return redirect('/settings#organization', 'Organization name saved.' if name else 'Organization name cleared.')
 
 
 @app.post('/analysis/{aid}/members')
@@ -1290,6 +1904,7 @@ async def members_post(request: Request, aid: AnalysisId):
     if error:
         return redirect(f'/analysis/{aid}/analytics', error)
     store.update_analysis(aid, members=members)
+    share_workplace(aid)
     return redirect(f'/analysis/{aid}/analytics', 'Members saved.' if members else 'Members cleared.')
 
 
@@ -1299,8 +1914,9 @@ def delete_workplace(aid: AnalysisId):
     if not a:
         return not_found()
     if not store.delete_analysis(aid):
-        return redirect(f'/analysis/{aid}/workspace#edit', 'Wait for the current task to finish, or cancel it, before deleting this workplace.')
-    return redirect('/', f'Deleted {a["person_name"] or "the workplace"}, with its messages, results and the numbers of its earlier checks.')
+        return redirect(f'/analysis/{aid}/workspace#edit', 'Wait for the current task to finish, or cancel it, before deleting this community.')
+    unshare_workplaces([(a['wid'], a['person_name'])])
+    return redirect('/', f'Deleted {a["person_name"] or "the community"}, with its messages, results and the numbers of its earlier checks.')
 
 
 @app.get('/analysis/{aid}/workspace', response_class=HTMLResponse)
@@ -1328,9 +1944,9 @@ def workspace_page(request, aid, shown=None, **extra):
         when = datetime.datetime.fromisoformat(str(job['created_at'])[:19]).strftime('%b %-d, %Y') if job and job['created_at'] else ''
     except ValueError:
         when = ''
-    return render(request, 'workspace.html', **ctx, **form, goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job, bool(a['incognito'])), model=config.model_name(),
+    return render(request, 'workspace.html', **ctx, **form, folders=store.folder_tree(aid), goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job), model=config.model_name(),
                   local_enabled=config.local_model_enabled(), claude_ready=cloud.available() or cloud.login_available(),
-                  summary_title='Your workplace', summary_rows=setup_rows(a), **extra)
+                  summary_title='Your community', summary_rows=setup_rows(a), **extra)
 
 
 # ---- a new check ----------------------------------------------------------------------------
@@ -1353,7 +1969,7 @@ def check_rows(a, units_n, in_scope=None, sources=1, avg_chars=None):
     span = ' to '.join(bound_label(d) if d else 'any date' for d in period) if any(period) else 'All dates'
     return [('upload', 'Messages', f'{units_n:,} added' if units_n else ''),
             ('layers', 'Volume', '' if volume is None else 'All of them' if volume == 0 else f'{volume:,} messages'),
-            ('lock', 'Incognito', 'On: names removed' if a['incognito'] else 'Off'),
+            ('lock', 'Privacy', 'Names replaced'),
             ('calendar', 'Time frame', span), ('gauge', 'Sensitivity', SENSITIVITY_LABELS.get(a['vibe_sensitivity'] or 'medium', '')),
             ('target', 'Price', price_label(a['engine'], units_n if in_scope is None else in_scope, volume, sources, avg_chars)), ('cpu', 'Engine', engine_label(a['engine']) if a['engine'] else '')]
 
@@ -1389,13 +2005,13 @@ def check_context(a, step):
     label = lambda x: f'{x:%Y-%m-%d %H:%M}' if timed else f'{x:%Y-%m-%d}'      # noqa: E731
     ctx = {'a': a, 'step': step, 'steps': workplace.CHECK_STEPS, 'last': CHECK_LAST, 'units_n': units_n, 'in_scope': in_scope, 'evidence': evidence,
            'volumes': [v for v in workplace.VOLUMES if v < units_n], 'volume': volume, 'volume_min': workplace.VOLUME_MIN, 'volume_max': config.max_units(),
-           'custom': a['check_volume'] if a['check_volume'] and a['check_volume'] not in workplace.VOLUMES else '', 'discord_url': workplace.DISCORD_BOT_URL, 'incognito': bool(a['incognito']),
+           'custom': a['check_volume'] if a['check_volume'] and a['check_volume'] not in workplace.VOLUMES else '', 'discord_url': workplace.DISCORD_BOT_URL,
            'dates': (label(stamps[0]), label(stamps[-1])) if stamps else None, 'period_form': period_form(a), 'presets': [(k, l) for k, l, _d in PRESETS], 'period_text': report.period_text(period),
            'sens_options': [(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
            'sensitivity': a['vibe_sensitivity'] or 'medium', 'extensions': ', '.join(config.UPLOAD_EXTENSIONS),
            'voice_ok': voice.available(), 'audio': ', '.join(voice.AUDIO_EXTENSIONS), 'discord': 'Discord' in workplace.split_channels(a['channel'])[0], 'channel_tips': workplace.channel_tips(a['channel']),
            'rail': wizard_rail(aid, workplace.CHECK_STEPS, f'/analysis/{aid}/check', step,
-                               foot={'icon': 'eye', 'label': 'Workplace', 'href': f'/analysis/{aid}/workspace'}),
+                               foot={'icon': 'eye', 'label': 'Community', 'href': f'/analysis/{aid}/workspace'}),
            'summary_title': 'Your check', 'summary_rows': check_rows(a, units_n, in_scope, max(1, len(evidence)), avg_chars), 'busy': bool(store.active_job(aid))}
     if step == CHECK_LAST:
         local = config.local_model_enabled()
@@ -1464,7 +2080,7 @@ async def source_remove(aid: AnalysisId, request: Request):
 
 
 EVALUATE = (('vibe', 'Vibe Check', 'How friendly the chat feels, out of 10'), ('sentiment', 'Sentiment', 'Friendly, neutral and unfriendly messages'),
-            ('health', 'Health Score', 'One number, 0 to 100'), ('escalation', 'Heated language', 'Moments the mood heats up'), ('conflict', 'Conflict', 'Aggressive or disrespectful wording'),
+            ('health', 'Health Score', 'One number, 0 to 100'), ('escalation', 'Heated language', 'Moments the mood heats up'), 
             ('empathy', 'Empathy', 'Care and understanding'), ('passive', 'Passive-aggressive', 'Digs and sarcasm'))
 VIBE_PARTS, TONE_PARTS = {'vibe', 'sentiment'}, {'health', 'escalation', 'conflict', 'empathy', 'passive'}
 
@@ -1507,8 +2123,6 @@ async def analytics_run(request: Request, aid: AnalysisId):
         return redirect(f'/analysis/{aid}/workspace', BUSY_SETTINGS)
     form = await request.form()
     fields = {}
-    choice = str(form.get('incognito', 'off'))
-    fields['incognito'] = int(choice == 'on')
     sens = str(form.get('vibe_sensitivity', ''))
     if sens not in pipeline.SENSITIVITIES:
         return redirect(here, 'Choose how sensitive the check should be.')
@@ -1617,16 +2231,11 @@ async def check_volume(request: Request, aid: AnalysisId):
 
 
 @app.post('/analysis/{aid}/check/3')
-async def check_incognito(request: Request, aid: AnalysisId):
-    a = store.get_analysis(aid)
-    if not a:
+async def check_privacy(request: Request, aid: AnalysisId):
+    """Step 3 only tells the person how names are kept private; there is nothing to choose, so it saves nothing and goes on."""
+    if not store.get_analysis(aid):
         return not_found()
-    choice = str((await request.form()).get('incognito', ''))
-    saved = check_saved(aid, 3, '' if choice in ('on', 'off') else 'Choose on or off.', incognito=int(choice == 'on'))
-    turned_on = choice == 'on' and not a['incognito']
-    if turned_on and saved.headers['location'] == f'/analysis/{aid}/check/4' and report.has_results(analysis.metrics_for(aid), store.latest_vibe(aid)):
-        return redirect(f'/analysis/{aid}/check/4', 'Incognito saved. Run the check again to take names out of the results you already have.')      # names go out when a check runs
-    return saved
+    return check_saved(aid, 3, '')
 
 
 CLOCK = re.compile(r'([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?')
@@ -1807,6 +2416,52 @@ def add_link(aid: AnalysisId, links: str = Form(''), back: str = Form('')):
     return redirect(where, upload_message(added, problems))
 
 
+@app.post('/analysis/{aid}/add-transcript')
+def add_transcript(aid: AnalysisId, items: str = Form(''), back: str = Form('')):
+    """Stores text that the person's own browser made from a recording (Whisper runs in the page; the recording itself is never sent). The page
+    sends, for each recording, its name, the SHA-256 of its bytes (so the same recording is not added twice) and the sentences."""
+    if not store.get_analysis(aid):
+        return not_found()
+    where = check_destination(aid, back)
+    if store.active_job(aid):
+        return redirect(where, 'Wait for the current task to finish before editing evidence.')
+    try:
+        listed = json.loads(items)
+    except ValueError:
+        listed = None
+    if not isinstance(listed, list) or not listed or len(listed) > config.MAX_UPLOAD_FILES:
+        return redirect(where, 'Choose a recording to transcribe.')
+    added, problems = 0, []
+    for item in listed:
+        if not isinstance(item, dict):
+            continue
+        name = file_label(str(item.get('name') or 'Recording'))
+        digest = str(item.get('digest') or '').lower()
+        sentences = item.get('sentences')
+        if not re.fullmatch(r'[0-9a-f]{64}', digest) or not isinstance(sentences, list):
+            problems.append(f'{name}: could not be read')
+            continue
+        if store.has_upload(aid, digest):
+            problems.append(f'{name}: {REPEATED_FILE}')
+            continue
+        text = '\n'.join(' '.join(str(x).split()) for x in sentences if str(x).strip())[:ingest.MAX_TEXT_CHARS]
+        units = ingest.units_from_text(text, name, mode='lines', clean=False)
+        if not units:
+            problems.append(f'{name}: no speech was found')
+            continue
+        added += store.add_upload(aid, name, units, digest) or 0
+    return redirect(where, upload_message(added, problems))
+
+
+@app.get('/whisper-models/{path:path}')
+def whisper_model_file(path: str):
+    """A file of the browser speech models, fetched from Hugging Face the first time anyone asks and kept next to the data."""
+    found = whisper_models.get(path) if whisper_models.wanted(path) else None
+    if found is None:
+        return Response(status_code=404)
+    return FileResponse(found, headers={'Cache-Control': 'public, max-age=31536000, immutable'})
+
+
 @app.post('/analysis/{aid}/add-voice')
 def add_voice(aid: AnalysisId, files: List[UploadFile] = File(default=[]), back: str = Form('')):
     """Turns recordings into text on this computer, then stores the text like any other message."""
@@ -1972,9 +2627,9 @@ def start_job(aid, kind):
     gate = licence_gate()
     if gate is not None:
         wanted = gate.st.get('engine')
-        local = not rules.is_rules(a['engine']) and not cloud.is_cloud(a['engine'])
-        if wanted == 'claude' and local or wanted == 'local' and cloud.is_cloud(a['engine']):
-            return redirect(destination, 'Your organisation uses the ' + ('Claude' if wanted == 'claude' else 'local') + ' reader. Choose that engine for this check.')
+        if not licence.engine_allowed(wanted, a['engine']):
+            names = {'claude': 'Claude', 'claude_login': 'Claude login', 'openai_login': 'OpenAI login', 'ollama': 'Ollama'}
+            return redirect(destination, 'Your organisation may use: ' + ', '.join(names.get(k, k) for k in sorted(licence.engines_of(wanted))) + '. Choose one of those engines for this check.')
     with JOB_LOCK:
         if store.active_job(aid):
             return redirect(destination, 'A task is already in progress.')
@@ -2028,7 +2683,7 @@ def job_status(aid: AnalysisId):
     if job:
         job.pop('result', None)
         a = store.get_analysis(aid)
-        job['progress'] = progress_of(job, bool(a and a['incognito']))
+        job['progress'] = progress_of(job)
     return JSONResponse(job or {})
 
 
@@ -2086,7 +2741,7 @@ TRACK_VIEWS = ('trends', 'escalation', 'conflict', 'empathy', 'deescalation', 's
 
 def track_nav(aid, current):
     """The view buttons of the Track page: one page, one button for each way of looking at the chat. (key, label, href, current?)"""
-    items = [('trends', 'Trends'), ('escalation', 'Heated language'), ('conflict', 'Conflict'), ('empathy', 'Empathy'), ('deescalation', 'Deescalation')]
+    items = [('escalation', 'Heated language'), ('empathy', 'Empathy')]
     out = [(k, label, f'/analysis/{aid}/track/{k}', current == k) for k, label in items]
     if safety_module.AVAILABLE:
         out.append(('safety', 'High Risk', f'/analysis/{aid}/safety', current == 'safety'))
@@ -2176,23 +2831,9 @@ def incident_page(request: Request, aid: AnalysisId, n: int, step: int = inciden
     tones = incidents.tone_lane(bars)
     figure = vibe_check.figure(lambda w: bei_charts.incident_chart(bars, width=w, lane=lane, tones=tones))
     nav = results_nav(aid, ctx, 'incident') if ctx.get('measures') else []
-    back = {'safety': (f'/analysis/{aid}/safety', 'High Risk'), 'deescalation': (f'/analysis/{aid}/track/deescalation', 'Deescalation')}.get(src, (f'/analysis/{aid}/track/escalation?gap={gap}', 'Escalation'))
+    back = {'safety': (f'/analysis/{aid}/safety', 'High Risk')}.get(src, (f'/analysis/{aid}/track/escalation?gap={gap}', 'Escalation'))
     return render(request, 'incident.html', back=back, src=src, item=item, found=found, flagged=flagged, by_uid=by_uid, lane=lane, figure=figure, step=step, gap=gap, steps=[(s, incidents.step_label(s)) for s in incidents.STEPS], step_label=incidents.step_label(step),
                   rnav=nav, **ctx)
-
-
-def traction_parts(aid):
-    """The deescalation view of a chat and its traction graph: for each incident where someone calmed things, how many heated messages still came after that."""
-    dv = deescalation.view(store.rated_text_units(aid))
-    def words(i):
-        n = i['calm']['heated_after']
-        return 'Took hold' if i['calm']['held'] else f'{n} heated message{"" if n == 1 else "s"} came back'
-    items = [(f'Incident {i["n"]} · {i["when"]}', i['calm']['heated_after'], 'pos' if i['calm']['held'] else 'warn', words(i)) for i in dv['tried']]
-    top = max([5] + [x[1] for x in items])                       # a fixed floor, so one heated message is a short bar and not the whole width
-    figure = vibe_check.figure(lambda w: dashboard.hbars(items, title='Heated messages after the first calming message', vmax=top,
-                                                         desc='For each incident, the heated messages that still came after someone calmed things: none means the calming message took hold.',
-                                                         width=w, sort=False)) if items else ''
-    return dv, figure
 
 
 @app.get('/analysis/{aid}/safety', response_class=HTMLResponse)
@@ -2253,36 +2894,10 @@ def frame_context(aid, ctx, by, tf, gap):
     return dict(ms, m=r['m']), de, black, green, pick
 
 
-@app.get('/analysis/{aid}/track/trends', response_class=HTMLResponse)
-def trends_page(request: Request, aid: AnalysisId, by: str = 'time', tf: int = 0, gap: int = incidents.DEFAULT_GAP):
-    """Trends: Escalation, Conflict, Empathy and Deescalation on one graph, with the flags of every view. The graph lives here once."""
-    ctx = report_context(aid, 'trends')
-    gap = gap if gap in incidents.GAPS else incidents.DEFAULT_GAP
-    if ctx.get('measures'):
-        ms, de, black, green, pick = frame_context(aid, ctx, by, tf, gap)
-        view = track_views(ms, de=de, black=black, green=green, conflict=False)
-    else:
-        view, pick = None, None
-    if not view:
-        raise PageError(404, 'Too few messages for a timeline', 'Trends need at least 24 rated messages to follow a chat over time.', back=(f'/analysis/{aid}/results', 'Back to the results'))
-    return render(request, 'trends.html', vnav=track_nav(aid, 'trends'), track_view=view, pick=pick, key='trends', rnav=results_nav(aid, ctx, 'trends'), **ctx)
-
-
-@app.get('/analysis/{aid}/track/deescalation', response_class=HTMLResponse)
-def deescalation_page(request: Request, aid: AnalysisId):
-    """Deescalation: who calmed things, whether the heat fell after it, shown as traction by incident and as a diagram with messages."""
-    ctx = report_context(aid, 'deescalation')
-    view = track_views(ctx['measures'], de=deescalation.series(ctx['measures']['m'], store.rated_text_units(aid)), black=safety_module.part_counts(len(ctx['measures']['m']['stretches']), store.rated_text_units(aid), safety_module.flagged_uids(aid)), green=incidents.calm_parts(len(ctx['measures']['m']['stretches']), store.rated_text_units(aid))) if ctx.get('measures') else None
-    if not view:
-        raise PageError(404, 'Too few messages for a timeline', 'Deescalation needs at least 24 rated messages to follow a chat over time.', back=(f'/analysis/{aid}/results', 'Back to the results'))
-    dv, figure = traction_parts(aid)
-    return render(request, 'deescalation.html', vnav=track_nav(aid, 'deescalation'), held_texts=safety_module.flagged_texts(aid), track_view=view, de_view=dv, traction_figure=figure, key='deescalation', rnav=results_nav(aid, ctx, 'deescalation'), **ctx)
-
-
 @app.get('/analysis/{aid}/track/{key}', response_class=HTMLResponse)
 def track_page(request: Request, aid: AnalysisId, key: str, gap: int = incidents.DEFAULT_GAP, by: str = 'time', tf: int = 0):
     """One measure of the Track tab on a page of its own: how it was built up over the chat, its flags, and the three measures together."""
-    if key not in track.KEYS:
+    if key not in ('escalation', 'empathy'):                 # Trends, Conflict and De-escalation are not part of this app
         not_found()
     ctx = report_context(aid, 'track')
     gap = gap if gap in incidents.GAPS else incidents.DEFAULT_GAP
@@ -2305,7 +2920,7 @@ def detail_page(request, aid, page, *, attrs, title, kind, blurb, parent=None):
         not_found()
     metrics = [m for m in analysis.metrics_for(aid) if m['attribute'] in attrs]
     if not metrics:
-        raise PageError(404, 'No results yet', 'Run a check on the workplace page to rate the messages first.', back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
+        raise PageError(404, 'No results yet', 'Run a check on the community page to rate the messages first.', back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
     rows, total, pages, page = detail.comments(aid, attrs, page)
     figure_html, figure_note = detail.chart(aid, attrs, title)
     rated = metrics[0]['n']
@@ -2409,7 +3024,8 @@ def export(aid: AnalysisId):
 
 @app.get('/health')
 def health():
-    return JSONResponse({'ok': True, 'product': config.PRODUCT, 'version': config.VERSION, 'local_model_ready': local_model_ready() if config.local_model_enabled() else False, 'local_model_enabled': config.local_model_enabled(), 'claude_ready': cloud.available()})
+    return JSONResponse({'ok': True, 'product': config.PRODUCT, 'version': config.VERSION, 'local_model_ready': local_model_ready() if config.local_model_enabled() else False, 'local_model_enabled': config.local_model_enabled(), 'claude_ready': cloud.available(),
+                         'access': 'master' if licence.enabled() else ('password' if os.getenv('FELIXA_PASSWORD', '') else 'open'), 'vault': vault.enabled(), 'engine_host': 'cloudflare' if os.getenv('FELIXA_OLLAMA_CF_HOST', '').strip() else ('remote' if (urlsplit(config.ollama_url()).hostname or '') not in ('127.0.0.1', 'localhost', '::1') else 'local')})
 
 
 def warn_if_sign_in_needs_https(host):
