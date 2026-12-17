@@ -1380,3 +1380,23 @@ dialog.gd::backdrop{background:rgba(0,0,0,.72)}
 @keyframes saRing2{0%,56%{opacity:0;transform:scale(1.15)}64%{opacity:1;transform:scale(1)}88%{opacity:1}96%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.dc-sa .rg,.dc-sa .cu{animation:none!important}.dc-sa .rg{opacity:1}.dc-sa .cu{display:none}}
 .dc-sa.n img{max-height:none;max-width:100%}
+
+/* ---- Phones (reviewed at 360 and 390 px wide) ----
+   One column for cards with text (two squeezed columns broke the price cards, the downloads and the library), full-width app cards in the footer,
+   stacked buttons on the Pattern Map demo, a step list that fits the screen, and the "Start here" badge on the Phantom price card stays inside the card. */
+body.phantom .price.best::before{top:12px;left:auto;right:16px}
+.pmbtns .btn.ghost{background:rgba(7,7,10,.82);border-color:rgba(255,200,58,.55)}
+@media(max-width:600px){
+  .grid.g2,.grid.g3{grid-template-columns:1fr}
+  .grid.g3>.card:last-child:nth-child(odd),.grid.g2>.card:last-child:nth-child(odd){grid-column:auto}
+  .card.dl img{height:110px}
+  .card.dl.vc img{max-width:100%;width:200px}
+  .price .pl-art{width:44px}.price h3{padding-right:54px}
+  .price .amt.amt-s{white-space:normal}
+  .foot .fdl{flex-direction:column;gap:10px}.foot a.fd{width:100%;box-sizing:border-box}.fd i{max-width:none}
+  .pmbtns{flex-direction:column;align-items:center;gap:10px}.pmbtns .btn{flex:none;width:min(260px,100%);justify-content:center;text-align:center}
+  .tvbar span{display:block;text-align:center;border-radius:24px;letter-spacing:.12em}.tvbar em{display:block;width:28px;height:1px;margin:7px auto;background:#E2B65A;font-size:0}
+  .dc-buy{flex-direction:column;align-items:stretch;gap:12px}.dc-buy .btn{width:100%;justify-content:center;text-align:center}
+  .dc-pr{font-size:30px;line-height:1.15}.dc-pr small{display:block;margin-top:2px}
+  .gd-l{flex-wrap:wrap;overflow:visible;justify-content:center;gap:8px}.gd-l button{width:auto;padding:6px}.gd-l button.on span{display:none}
+}
