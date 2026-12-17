@@ -4,7 +4,7 @@ The Master is the one place people are kept: the same accounts, memberships and 
 A person signs in with e-mail, password and the 6-digit passcode of their authenticator app. The answer is an install token bound to that person, in the shape `activate` gives, so everything else
 (the status every few minutes, the caps, the lock) works as it does for a device opened with a code. Taking the person out of the organisation, on any page, stops their token (licensing._install).
 The rules of the Members list are the ones of the Hermit app (gateway.py): an admin manages everybody; a device opened with a licence code or the owner's code adds Collaborators and Guests,
-never an Admin, never an address that already has an account, and leaves an Admin as it is. The Hermit app keeps its own Members page, so these routes serve the products in MEMBER_PRODUCTS only."""
+never an Admin, and leaves an Admin as it is. An address that already has an account is added at once (`existing`), like an admin does. The Hermit app keeps its own Members page, so these routes serve the products in MEMBER_PRODUCTS only."""
 from __future__ import annotations
 import logging, re, sqlite3, threading, time
 from urllib.parse import quote
@@ -266,7 +266,7 @@ def _invite(org: str, email: str, role: str):
 
 def members(h, method: str, p: str) -> None:
     """Everybody with a token may read the list. Changing it is for an admin (the Master role decides, never the page) and for a device opened with a code.
-    A code is a shared key, so it never makes an admin: only an admin gives, changes, removes or re-invites an Admin, and only an admin adds a person who already has an account."""
+    A code is a shared key, so it never makes an admin: only an admin gives, changes, removes or re-invites an Admin."""
     got = _caller(h)
     if not got:
         return
@@ -298,8 +298,6 @@ def members(h, method: str, p: str) -> None:
             return _err(h, 403, "admins_only", ADMINS_ONLY)
         if store.is_member(org, email):
             return _err(h, 409, "already", "That person is already a member.")
-        if not boss and store.get_owner(email):
-            return _err(h, 409, "has_account", "That e-mail address already has an account. An admin has to add them.")
         if len(store.app_members(org)) >= MAX_MEMBERS:
             return _err(h, 400, "full", "That is as many people as one workplace can hold for now.")
         try:
