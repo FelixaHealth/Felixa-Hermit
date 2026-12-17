@@ -189,7 +189,7 @@ class H(BaseHTTPRequestHandler):
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
-                import engine_connector; return self._json(200, {**engine_connector.status(), "switches": engine_connector.switches(), "families": engine_connector.families()})
+                import engine_connector; return self._json(200, {**engine_connector.status(), "switches": engine_connector.switches(), "families": engine_connector.families(), "engines": engine_connector.family_switches()})
             if p == "/api/overview":
                 ov = store.overview(None if is_owner else set(orgs), is_owner)
                 if is_owner:
@@ -315,6 +315,10 @@ class H(BaseHTTPRequestHandler):
                 b = self._body()
                 if not all(isinstance(b.get(k), bool) for k in ("claude_login", "codex_login")): raise ValueError("bad request")
                 import engine_connector; engine_connector.set_switches(b["claude_login"], b["codex_login"])
+                if "hermit" in b or "phantom" in b:
+                    cur = engine_connector.family_switches(); h, ph = b.get("hermit", cur["hermit"]), b.get("phantom", cur["phantom"])
+                    if not (isinstance(h, bool) and isinstance(ph, bool)): raise ValueError("bad request")
+                    engine_connector.set_family_switches(h, ph); store.audit(who[0], "engine.families", None, f"hermit={'on' if h else 'off'},phantom={'on' if ph else 'off'}")
                 store.audit(who[0], "engine.switches", None, f"claude={'on' if b['claude_login'] else 'off'},openai={'on' if b['codex_login'] else 'off'}")
                 return self._json(200, {"switches": engine_connector.switches(), **engine_connector.status()})
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)

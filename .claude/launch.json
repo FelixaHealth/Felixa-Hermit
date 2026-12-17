@@ -1,0 +1,4 @@
+{"version":"0.0.1","configurations":[
+ {"name":"ph-ref","runtimeExecutable":"/bin/bash","runtimeArgs":["-c","cd /private/tmp/claude-501/s/450291736067/scratchpad/ph && PYTHONDONTWRITEBYTECODE=1 FELIXA_DATA_DIR=/private/tmp/claude-501/s/450291736067/scratchpad/t/phdata PORT=8897 exec /Users/felixa/hermit-pull-worker/engine/.venv/bin/python app.py"],"port":8897},
+ {"name":"h-static","runtimeExecutable":"python3","runtimeArgs":["-m","http.server","8898","--bind","127.0.0.1","--directory","/private/tmp/claude-501/s/450291736067/scratchpad/wt-src/hermit-app"],"port":8898}
+]}
