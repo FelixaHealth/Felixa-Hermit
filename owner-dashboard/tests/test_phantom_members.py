@@ -312,14 +312,14 @@ class PhantomMembers(unittest.TestCase):
         org = self.org(); other = self.org(); admin, _, atok = self.first(org); stranger, _, _ = self.first(other); code = self.code_token(org)
         s, d, email = self.add(code, role="Collaborator"); self.assertEqual(s, 200, d); self.assertEqual(d["member"]["role"], "Collaborator")
         s, d, _ = self.add(code, role="Admin"); self.assertEqual((s, d["code"], d["error"]), (403, "admins_only", "Only an admin can add or change an admin."))
-        s, d, _ = self.add(code, stranger, role="Guest"); self.assertEqual((s, d["code"]), (409, "has_account")); self.assertFalse(store.is_member(org, stranger))
+        s, d, _ = self.add(code, stranger, role="Guest"); self.assertEqual(s, 200, d); self.assertTrue(d["existing"]); self.assertTrue(store.is_member(org, stranger))     # an existing account is added at once
         for path, body in (("/update", {"role": "Guest"}), ("/remove", {}), ("/invite", {})):
             s, d = self.post(code, path, {"email": admin, **body}); self.assertEqual((s, d["code"]), (403, "admins_only"), path)
         self.assertEqual(store.member_role(org, admin), "admin")
         s, d = self.post(code, "/update", {"email": email, "role": "Admin"}); self.assertEqual((s, d["code"]), (403, "admins_only")); self.assertNotEqual(store.member_role(org, email), "admin")
         s, d = self.post(code, "/update", {"email": email, "role": "Guest"}); self.assertEqual((s, d["member"]["role"]), (200, "Guest"))
         s, d = self.post(code, "/remove", {"email": email}); self.assertEqual(s, 200, d); self.assertNotIn(email, [m["email"] for m in self.members(code)[1]["members"]])
-        self.assertEqual([r["actor"] for r in self.audit("member.add", org)], ["lic:" + org]); self.assertEqual(self.audit("member.remove", org)[0]["target"], email)
+        self.assertEqual([r["actor"] for r in self.audit("member.add", org)], ["lic:" + org, "lic:" + org]); self.assertEqual(self.audit("member.remove", org)[0]["target"], email)
 
     def test_an_admin_adds_a_person_who_already_has_an_account(self):
         org = self.org(); other = self.org(); admin, _, atok = self.first(org); stranger, ssecret, _ = self.first(other)
