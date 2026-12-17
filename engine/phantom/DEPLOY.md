@@ -1,5 +1,7 @@
 # Felixa Phantom: online deployment
 
+**The one address for the app is https://www.felixahealth.com/phantom/app/** The website passes that address on to this Railway service. No other address is used: not `phantom.felixahealth.com`, not `phantomapp.felixahealth.com`, and not the Railway address itself. Share, bookmark and link only the one above.
+
 ## Railway, the way Phantom runs with the Felixa master (no shared password, nothing kept on the server)
 
 1. In Railway: New Project, Deploy from GitHub repo, `FelixaHealth/Felixa-Phantom`. It builds the `Dockerfile`.
@@ -7,15 +9,16 @@
    - `FELIXA_NO_LOCAL_MODEL` = `1`
    - `FELIXA_VAULT` = `1`
    - `FELIXA_MASTER_URL` = `https://www.felixahealth.com/master`
-   - `FELIXA_REQUEST_URL` = `https://www.felixahealth.com/phantom`
+   - `FELIXA_REQUEST_URL` = `https://www.felixahealth.com/phantom` (the link "I need a code: request access" opens it in a new tab, at the request form. The site address alone, or the page address with `#access`, ends up in the same place)
    - `FELIXA_ANTHROPIC_API_KEY` = the Claude API key (console.anthropic.com)
-   - `FELIXA_ALLOWED_HOSTS` = the domain from step 4 (for example `phantom.felixahealth.com`)
+   - `FELIXA_ALLOWED_HOSTS` = the hosts the app answers to (keep it as it is set now; the public address is the one at the top)
    - `FORWARDED_ALLOW_IPS` = `*`
    Leave `FELIXA_PASSWORD` empty. No volume is needed: each visit lives in memory and the person's device keeps the workspace.
-3. Settings, Networking: add the custom domain `phantom.felixahealth.com` and create the DNS record Railway shows (a CNAME at your domain registrar).
-4. Check `https://phantom.felixahealth.com/health`: `"ok": true`, `"claude_ready": true`.
-5. On the master: `HERMIT_CONTRIBUTE=1` and add `https://phantom.felixahealth.com` to `HERMIT_CONTRIB_ORIGINS`. Rebuild the website with `--phantom-app https://phantom.felixahealth.com`.
+3. No custom domain is needed: the website serves the app at `https://www.felixahealth.com/phantom/app/`.
+4. Check `https://www.felixahealth.com/phantom/app/health`: `"ok": true`, `"claude_ready": true`.
+5. On the master: `HERMIT_CONTRIBUTE=1` and add `https://www.felixahealth.com` to `HERMIT_CONTRIB_ORIGINS`. The website's Phantom button opens `https://www.felixahealth.com/phantom/app/`.
 6. Keep one replica.
+7. Members: a person opens Phantom with an access code, or with an e-mail, a password and the 6-digit passcode of their authenticator app once an admin of their organisation has invited them. Admins add and remove members in the Members card on the Overview of the Workplace page (below the folders), or in Settings, Members; an invited member opens the link at `/vault/join`. The master keeps the accounts and the invitations and this app keeps nothing about them, so the master has to run its new licence routes for people before this app is updated.
 
 
 Status: prepared and tested locally with fake models; not yet deployed to Railway.
@@ -36,6 +39,13 @@ A model of its own needs a big, costly machine and is slow on a server's process
 
 Things to know about this setup: your own Claude login (Claude Code) never works here, because the app switches it off whenever a password is set, so a hosted app cannot spend anyone's personal Claude usage. Every Claude check spends tokens from the API key's account. Messages are sent to Anthropic to be read, and the page asks each person to tick a box first. The app has one shared password, not separate accounts. Keep one replica, because the database is SQLite, and back up the volume.
 
+## Checking a deploy
+
+1. Open `/health`. It shows how the app is set up: `"access"` (`master`, `password` or `open`), `"vault"`, `"claude_ready"`, and `"engine_host"` (`cloudflare` when the Ollama on the owner's Mac is reached through the tunnel, `remote` for another service, `local` for a model in the container).
+2. The first lines of the Railway deploy log hold one line, `Felixa Phantom config: ...`, that says the same, with each key shown only as `set` or `NOT set`. A key is never printed.
+3. Ask Felixa uses the engine the Felixa master assigned to the organisation: `claude` needs `FELIXA_ANTHROPIC_API_KEY` on this service, `local` needs the Ollama model reachable. When the assigned engine is not ready, it answers from the result statements without a model, so it never fails.
+4. Request access on the website form, approve it in the Master, enter the mailed code in the app. Keep one replica.
+
 ## The Phantom engine (Ollama) and the testing logins
 
 **The model.** Phantom engine = `qwen2.5:32b`. It is the only local model Hermit has measured (Tracks: 0.57 against 0.80 for Claude Sonnet and 0.76 for Haiku, on 24 made-up chats), and it is the base the Training Lab teaches. Hermit's own server default is `qwen2.5:14b` (about 10 GB of memory; 32b needs about 20 GB or a GPU). Use 14b only until a machine with enough memory is ready. Train in the Training Lab, then load the trained model under the same name or set `FELIXA_LOCAL_MODEL` to its new name.
@@ -49,14 +59,21 @@ On the Phantom service set:
 
 With a remote `FELIXA_OLLAMA_URL` the Phantom container starts no model server and downloads nothing. The Felixa master chooses per organisation whether it reads with Claude (API key) or with the Phantom engine.
 
-**Where it runs (your Mac over Tailscale, like Hermit).** Instead of a second Railway service, Phantom can use the Ollama that runs on your own Mac. The Phantom image carries Tailscale; with `TS_OLLAMA_HOST` set, the container joins your Tailscale network and hands `127.0.0.1:11434` to the Ollama on that Mac (`tailnet.py`, `ts_forward.py`), and starts no model server and downloads nothing. On the Phantom service set:
-- `TS_AUTHKEY` = a Tailscale auth key (create it in the Tailscale admin console; enter it in Railway yourself, never in chat). Without it the sign-in link appears once in the deploy log.
-- `TS_OLLAMA_HOST` = the Mac's Tailscale name or address
-- optional: `TS_HOSTNAME` (default `felixa-phantom`), `TS_OLLAMA_PORT` (default 11434), `TS_MTU` (default 1000)
-- `FELIXA_LOCAL_MODEL` = the model that is pulled on the Mac
+**Where it runs (your Mac through a Cloudflare Tunnel).** Instead of a second Railway service, Phantom can use the Ollama that runs on your own Mac. The tunnel on the Mac carries raw TCP to Ollama (its ingress is `tcp://127.0.0.1:11434`), and Cloudflare Access lets in only clients that carry a service token. The Phantom image includes `cloudflared`; with `FELIXA_OLLAMA_CF_HOST` set, `cftunnel.py` runs `cloudflared access tcp` and hands `127.0.0.1:11434` to Ollama on the Mac, so the container starts no model server and downloads nothing.
+
+On the Mac: Ollama runs, the model is pulled, and `cloudflared tunnel run` serves the tunnel (for example `ollama.felixa.download`, ingress `tcp://127.0.0.1:11434`), with an Access application for that hostname and a Service Auth policy for a service token. The same tunnel and token serve Hermit.
+
+On the Phantom service in Railway set (the token is a secret: copy it between Railway services without printing it):
+- `FELIXA_OLLAMA_CF_HOST` = the tunnel hostname, for example `ollama.felixa.download`
+- `FELIXA_OLLAMA_CF_ID` = the service token Client ID
+- `FELIXA_OLLAMA_CF_SECRET` = the service token Client Secret
+- `FELIXA_OLLAMA_URL` = `http://127.0.0.1:11434` (or unset)
+- `FELIXA_LOCAL_MODEL` = the model pulled on the Mac
 - remove `FELIXA_NO_LOCAL_MODEL`
 
-On the Mac, Ollama must listen on the Tailscale address (`OLLAMA_HOST=0.0.0.0:11434`) and the Mac must stay awake and signed in to Tailscale. When the Mac is off, the Phantom engine is unavailable and the other engines still work.
+(For an HTTP tunnel ingress, `FELIXA_OLLAMA_URL=https://<hostname>` with the same ID and secret also works: Phantom sends them as `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers.)
+
+The Mac must stay awake with `cloudflared` and Ollama running. When it is off, the Phantom engine is unavailable and the other engines still work.
 
 **Testing logins.** Your Claude login (Claude Code) and the OpenAI engines stay in the app for testing. The Claude login needs Claude Code installed and signed in on the same machine as the app, so it works on your own computer and not in a Railway container; on Railway use `FELIXA_ANTHROPIC_API_KEY` (and `FELIXA_OPENAI_API_KEY` for OpenAI). The paying customers use the API keys. Messages go to Claude or OpenAI only when the person ticks the box.
 
@@ -87,7 +104,7 @@ CPU inference is slow. A full run rates three units per model call, so 300 units
 
 The Claude login (Claude Code, no key) is off on a hosted app, because the program and your sign-in live on your own computer. On a server you run yourself you can turn it on: install Claude Code there, sign in once with `claude`, and set `FELIXA_CLAUDE_LOGIN=1`. Everyone who has the app password then uses your login, so share the password only with people you trust with it. On Railway there is no Claude Code, so use the Felixa engine, the word rules or an API key there.
 
-On your own computer, Settings has three switches: **Claude login**, **OpenAI login** and **OpenAI API key**. A switch that is off removes those engines from every list. The OpenAI login runs the Codex program signed in with your ChatGPT account (`codex login`), under the same rules as the Claude login: your own computer only, read-only, an empty folder, no API key variables; `FELIXA_CODEX_LOGIN` and `FELIXA_CODEX_CLI_PATH` work like their Claude twins, and `FELIXA_CODEX_MODEL` names a model (otherwise Codex chooses). The API key engines run on `FELIXA_OPENAI_API_KEY`. On a hosted app (password or device vault) the switches are read-only and the host decides with `FELIXA_CLAUDE_LOGIN` and the presence of the key; `FELIXA_CLAUDE_LOGIN=0` always wins.
+Three switches decide which engines are offered: **Claude login**, **OpenAI login** and **OpenAI API key**. A switch that is off removes those engines from every list. The Settings page does not show them. The OpenAI login runs the Codex program signed in with your ChatGPT account (`codex login`), under the same rules as the Claude login: your own computer only, read-only, an empty folder, no API key variables; `FELIXA_CODEX_LOGIN` and `FELIXA_CODEX_CLI_PATH` work like their Claude twins, and `FELIXA_CODEX_MODEL` names a model (otherwise Codex chooses). The API key engines run on `FELIXA_OPENAI_API_KEY`. On a hosted app (password or device vault) the host decides with `FELIXA_CLAUDE_LOGIN` and the presence of the key; `FELIXA_CLAUDE_LOGIN=0` always wins.
 
 ## What a check costs
 
@@ -95,7 +112,7 @@ The engine step shows the price of the check on every engine, from the published
 
 ## How long messages are kept, and what stays
 
-The server keeps nothing between visits: a person's workspace lives on their own device (see the device vault). The messages in it, and every result that quotes them (ratings with their reasons, findings, full Vibe Check runs), are deleted for good when the workspace is opened and 30 days have passed since the last upload or check. Settings changes the time for that workspace (7, 14, 30, 90 or 365 days, or "Until I delete them"); `FELIXA_RETENTION_DAYS` sets the default for a new one. A workplace with a task running is never touched. The workspace file is vacuumed after a deletion, so the copy kept on the device gets smaller.
+The server keeps nothing between visits: a person's workspace lives on their own device (see the device vault). The messages in it, and every result that quotes them (ratings with their reasons, findings, full Vibe Check runs), are deleted for good when the workspace is opened and 30 days have passed since the last upload or check. `FELIXA_RETENTION_DAYS` sets the time in days (0 keeps messages until a person deletes them), and without it the time is 30 days. The Settings page does not show it. A workplace with a task running is never touched. The workspace file is vacuumed after a deletion, so the copy kept on the device gets smaller.
 
 What stays is only numbers: the scores and counts of each Vibe Check and Measures check, and a fixed, versioned record of each check (`check_facts`, see `facts.py`): messages per day, tone counts and means, first-half and second-half means, a member count and the dates. No message text, names or file names. Trends, the forecast and the progress report are built from these, so they keep working after the messages are gone. The numbers of a check are saved before its messages are deleted.
 

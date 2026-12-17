@@ -457,9 +457,9 @@ class MeasuresCase(AppCase):
         return aid
 
     def incognito_check(self, aid, data, name='chat.csv'):
-        """A check with Incognito switched on through its own step of New check."""
-        self.assertEqual(self.client.post(f'/analysis/{aid}/check/3', data={'incognito': 'on'}).status_code, 303)
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 1)
+        """A check with the hide-the-clock-time option of the measures switched on. No page offers it now (names are always replaced, times are kept),
+        so the column is set directly: the option stays covered while the code for it remains."""
+        self.store.update_analysis(aid, incognito=1)
         return self.check(aid, data, name)
 
     def many_notes(self) -> int:
@@ -2958,7 +2958,7 @@ class PageStructure(MeasuresCase):
         aid = self.flare()
         html = self.page(aid, 'workspace')
         self.assertNotIn('<div class="eyebrow">Plan</div>', html, 'the pathway panel is gone')
-        self.assertNotIn('id="results"', html, 'the results are not in the workplace space')
+        self.assertNotIn('id="results"', html, 'the results are not in the community space')
         self.assertIn(f'href="/analysis/{aid}/results"', html)
         for sid in SECTIONS:
             self.assertNotIn(f'id="{sid}"', html, 'the parts of the results are on the results screens')
@@ -3058,8 +3058,9 @@ class PageStructure(MeasuresCase):
         text = Page(main).human
         vibe = self.store.latest_vibe(aid)
         self.assertIn(f'Vibe Check {round(vibe["score"] * 10)} percent', main)
-        for needle in ('Vibe Check', 'Health Score', 'Sentiment', 'Heated language', 'Conflict', 'Empathy', 'Passive-aggressive', 'Badges & Alerts', 'Flagged messages'):
+        for needle in ('Vibe Check', 'Health Score', 'Sentiment', 'Heated language', 'Empathy', 'Passive-aggressive', 'Badges & Alerts', 'Flagged messages'):
             self.assertIn(needle, text, needle)
+        self.assertNotIn('Conflict', text)
         for needle in ('High priority', 'Medium priority', 'Good news', 'Earned', 'Cools fast', 'No serious flags', 'The mood heated up fast', 'thing to look at'):
             self.assertNotIn(needle, text, needle)
         for sid in SECTIONS:

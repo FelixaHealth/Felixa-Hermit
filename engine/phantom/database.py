@@ -1,0 +1,62 @@
+"""The communities database: a month calendar with a dot on every day that has an analytic, and one folder for each community that lists its analytics.
+
+Reads counts and the dates the app keeps after each check. No message text and no name is read here."""
+import calendar
+import datetime as _dt
+
+import dashboard
+import store
+
+WEEKDAYS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
+
+
+def _day(text):
+    try:
+        return _dt.date.fromisoformat(str(text)[:10])
+    except ValueError:
+        return None
+
+
+def _month(text):
+    try:
+        y, m = str(text)[:7].split('-')
+        return _dt.date(int(y), int(m), 1)
+    except (ValueError, TypeError):
+        return None
+
+
+def _shift(first, by):
+    n = first.year * 12 + first.month - 1 + by
+    return _dt.date(n // 12, n % 12 + 1, 1)
+
+
+def view(args, today=None) -> dict:
+    """What the page shows. `d` is the chosen day, `m` the month on show (the chosen day's month by default), `open` the community whose folder is open."""
+    today = today or _dt.date.today()
+    checks = dashboard.all_checks()
+    by_day, by_aid = {}, {}
+    for r in checks:
+        by_day.setdefault(r['when'].date(), []).append(r)
+        by_aid.setdefault(r['aid'], []).append(r)
+    latest = max(by_day) if by_day else None
+    chosen = _day(args.get('d', ''))
+    if chosen is None:
+        chosen = latest
+    first = _month(args.get('m', '')) or (chosen.replace(day=1) if chosen else today.replace(day=1))
+    weeks = []
+    for week in calendar.Calendar(firstweekday=0).monthdatescalendar(first.year, first.month):
+        weeks.append([{'day': d.day, 'iso': d.isoformat(), 'dots': len(by_day.get(d, [])), 'chosen': d == chosen} if d.month == first.month else None for d in week])
+    folders = []
+    for w in store.workplace_names(limit=500):
+        a = store.get_analysis(w['id'])
+        mine = sorted(by_aid.get(w['id'], []), key=lambda r: r['when'], reverse=True)
+        folders.append({'subfolders': [fo['name'] for fo in store.folder_rows(w['id'])], 'aid': w['id'], 'name': w['name'], 'platform': (a['platform'] or '') if a else '',
+                        'analytics': [{'when': r['when'], 'iso': r['when'].date().isoformat(), 'n': r['n'], 'chosen': r['when'].date() == chosen} for r in mine]})
+    want = args.get('open', '')
+    opened = next((f['aid'] for f in folders if str(f['aid']) == want), None)
+    if opened is None and chosen:
+        opened = next((f['aid'] for f in folders if any(a['chosen'] for a in f['analytics'])), None)
+    if opened is None:
+        opened = next((f['aid'] for f in folders if f['analytics']), None)
+    return {'month': first, 'prev': _shift(first, -1), 'next': _shift(first, 1), 'weekdays': WEEKDAYS, 'weeks': weeks, 'chosen': chosen,
+            'latest': latest, 'folders': folders, 'open': opened}

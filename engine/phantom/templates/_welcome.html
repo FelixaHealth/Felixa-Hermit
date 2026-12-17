@@ -1,8 +1,12 @@
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h">
-  <div class="wl-stage" aria-hidden="true">
-    <div class="wl-logowrap"><img id="wl-logo" class="wl-logo" src="/static/logo_side.png" alt="" width="288" height="245"></div>
+  <canvas id="wl-sky" aria-hidden="true"></canvas>
+  <div class="wl-main">
+    <canvas id="wl-stage" width="2560" height="1600" aria-hidden="true"></canvas>
+    <video id="wl-intro" muted autoplay playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1" poster="/static/welcome-poster.webp" src="/static/welcome-intro.mp4"></video>
+    <video hidden id="wl-frog" loop muted playsinline preload="auto" aria-hidden="true" src="/static/welcome-frog.mp4"></video>
+    <img hidden id="wl-matte" alt="" src="/static/welcome-matte.png"><img hidden id="wl-copy" alt="" src="/static/welcome-copy.png"><img hidden id="wl-ui" alt="" src="/static/welcome-ui.png">
+    <button hidden type="button" id="wl-start" class="wl-start" aria-label="Start"></button>
   </div>
   <h1 id="wl-h" class="wl-h">Welcome</h1>
   <p class="wl-p">Felixa Phantom monitors your community to keep people safe online.</p>
-  <button type="button" id="wl-start" class="wl-start"><span>Start</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>

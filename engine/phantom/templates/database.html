@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}Felixa Phantom — Database{% endblock %}
+{% block content %}
+{% set ym = v.month.strftime('%Y-%m') %}{% set dq = ('&d=' ~ v.chosen.isoformat()) if v.chosen else '' %}
+<div class="shell"><div class="stage dbx">
+<section class="dbx-cal" aria-label="Calendar">
+<div class="dbx-cal-h"><a class="dbx-nav" href="/database?m={{ v.prev.strftime('%Y-%m') }}{{ dq }}" aria-label="Previous month">{{ lu('chevron-left', 30) }}</a><h1>{{ v.month.strftime('%B %Y') }}</h1><a class="dbx-nav" href="/database?m={{ v.next.strftime('%Y-%m') }}{{ dq }}" aria-label="Next month">{{ lu('chevron-right', 30) }}</a><a class="dbx-today" href="/database" aria-label="Go to the latest analytic" title="Go to the latest analytic">{{ lu('calendar-days', 28) }}</a></div>
+<div class="dbx-wd" aria-hidden="true">{% for d in v.weekdays %}<span>{{ d }}</span>{% endfor %}</div>
+<table class="dbx-grid"><caption class="sr-only">{{ v.month.strftime('%B %Y') }}</caption><tbody>
+{% for week in v.weeks %}<tr>{% for c in week %}<td>{% if c %}{% if c.dots %}<a href="/database?m={{ ym }}&d={{ c.iso }}"{% if c.chosen %} class="on" aria-current="date"{% endif %} aria-label="{{ c.day }}, {{ c.dots }} analytic{{ '' if c.dots == 1 else 's' }}">{{ c.day }}<i></i></a>{% else %}<span{% if c.chosen %} class="on"{% endif %}>{{ c.day }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table>
+</section>
+<section class="dbx-folders" aria-label="Communities">
+{% for f in v.folders %}{% set p = communities.get(f.platform) %}{% set count = f.analytics|length %}
+{% if count %}<details class="dbx-f"{% if f.aid == v.open %} open{% endif %}><summary>{% include "_dbx_folder.html" %}<span class="dbx-chev">{{ lu('chevron-down', 28) }}</span></summary>
+<ul class="dbx-rows">{% for a in f.analytics %}<li class="dbx-r{% if a.chosen %} on{% endif %}"><span class="dbx-bars g">{% include "_dbx_bars.html" %}</span><span class="dbx-rt"><b>{{ a.when.strftime('%b') }} {{ a.when.day }}, {{ a.when.year }}</b><small>{{ '{:,}'.format(a.n) if a.n else 0 }} messages</small></span>
+<a class="dbx-i eye" href="/analysis/{{ f.aid }}/results" aria-label="View {{ f.name }}, {{ a.when.strftime('%b') }} {{ a.when.day }}">{{ lu('eye', 30) }}</a><a class="dbx-i bars" href="/analysis/{{ f.aid }}/analytics" aria-label="Analytics of {{ f.name }}">{% include "_dbx_bars.html" %}</a>
+<details class="dbx-more"><summary aria-label="More about this analytic">{{ lu('ellipsis', 30) }}</summary><div><a href="/analysis/{{ f.aid }}/report">Report</a><a href="/compare?mode=timeframes&community={{ f.aid }}">Compare</a></div></details></li>{% endfor %}</ul>
+<p class="dbx-sub">{% for n in f.subfolders %}<span>{{ lu('folder', 18) }}{{ n }}</span>{% endfor %}<button type="button" class="dbx-add" aria-label="Add folder" title="Add folder" data-fo-add data-action="/analysis/{{ f.aid }}/folders/add">{{ lu('plus', 18) }}</button></p></details>
+{% else %}<a class="dbx-f dbx-empty" href="/analysis/{{ f.aid }}/analytics">{% include "_dbx_folder.html" %}<span class="dbx-chev go">{{ lu('chevron-right', 28) }}</span></a>{% endif %}
+{% endfor %}
+</section>
+<dialog class="wp-dialog" id="fo-add" aria-labelledby="fo-add-h"><form method="post" action="/database" class="set-form"><h2 id="fo-add-h">New folder</h2>
+<label class="field">Name<input name="name" required maxlength="80" placeholder="For example: Support channels"></label>
+<div class="wd-act"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">{{ lu('plus', 18) }} Add folder</button></div></form></dialog>
+</div></div>
+{% endblock %}

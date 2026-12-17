@@ -435,8 +435,8 @@ class Journey(AppCase):
         workspace = self.client.get(f'/analysis/{aid}/workspace').text
         workspace_folds = _Folds()
         workspace_folds.feed(workspace)
-        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'new-confirm'])      # the two confirmations, and the form to edit the workplace with its own delete
-        self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the workplace page holds no results to print')
+        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'new-confirm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
+        self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the community page holds no results to print')
 
     def test_the_csv_prints_only_the_vibe_check_blocks_there_is_something_to_say_in(self):
         import report
@@ -726,11 +726,11 @@ class Uploads(AppCase):
         self.assertEqual(r.status_code, 303)
         self.assertEqual(flash(r), 'Imported 5 communication units.')
         self.assertEqual([(u['external_id'], u['text']) for u in self.store.units_for(aid)], [
-            ('2', 'thanks for the help today'),
-            ('3', 'have a look at https://example.com/x it explains the plan'),            # stored as written, with the link
-            ('4', 'you are a useless idiot, https://example.com/x read this and shut up'),
-            ('5', '@bob that was rude, please stop'),
-            ('6', 'Sorry, I was out of line. Thanks for the patience')])
+            ('M1', 'thanks for the help today'),                                            # message numbers are given on import
+            ('M2', 'have a look at [link] it explains the plan'),                            # links are masked
+            ('M3', 'you are a useless idiot, [link] read this and shut up'),
+            ('M4', '[handle] that was rude, please stop'),                                    # a handle is masked
+            ('M5', 'Sorry, I was out of line. Thanks for the patience')])
 
     def test_a_flash_message_is_shown_once_and_cannot_be_written_into_the_url(self):
         aid = self.new_analysis()
@@ -937,7 +937,7 @@ class Uploads(AppCase):
         self.assertNotIn('Skipped', flash(r))
         aid = self.new_analysis()                                                               # the original single-CSV route reads it the same way
         self.client.post(f'/analysis/{aid}/raw-csv', files={'raw_csv': ('old.csv', b'unit_id;text\nU1;Thanks, a lot\nU2;Good, work\n', 'text/csv')})
-        self.assertEqual([(u['external_id'], u['text']) for u in self.store.units_for(aid)], [('U1', 'Thanks, a lot'), ('U2', 'Good, work')])
+        self.assertEqual([(u['external_id'], u['text']) for u in self.store.units_for(aid)], [('M1', 'Thanks, a lot'), ('M2', 'Good, work')])
 
     def test_a_csv_saved_by_excel_as_windows_1252_or_utf_16_keeps_its_letters(self):
         """Excel's "CSV (Comma delimited)" on Western Windows is Windows-1252 and its "Unicode Text" is UTF-16. Uploaded, the first lost its
@@ -1190,14 +1190,14 @@ class Uploads(AppCase):
         aid = self.new_analysis()
         r = self.client.post(f'/analysis/{aid}/raw-csv', files={'raw_csv': ('old.csv', b'unit_id,text\nU1,Thanks a lot\nU2,Good work\n', 'text/csv')})
         self.assertEqual(r.status_code, 303)
-        self.assertEqual([u['external_id'] for u in self.store.units_for(aid)], ['U1', 'U2'])
+        self.assertEqual([u['external_id'] for u in self.store.units_for(aid)], ['M1', 'M2'])
 
-    def test_pasted_text_keeps_links_and_the_chosen_role(self):
+    def test_pasted_text_masks_links_and_keeps_the_chosen_role(self):
         aid = self.new_analysis()
         self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': 'see https://example.org/x for details\nsecond line', 'actor_role': 'AUDIENCE'})
         units = self.store.units_for(aid)
         self.assertEqual([(u['actor_role'], u['source_label']) for u in units], [('AUDIENCE', 'Pasted text')] * 2)
-        self.assertIn('https://example.org/x', units[0]['text'])
+        self.assertEqual(units[0]['text'], 'see [link] for details')
         self.assertEqual(self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': 'x', 'actor_role': 'ROBOT'}).status_code, 400)
         self.assertIn('Paste at least', flash(self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': '   \n  ', 'actor_role': 'SUBJECT'})))
 
@@ -2148,7 +2148,7 @@ class Layout(AppCase):
         page = self.client.get('/').text
         self.assertEqual(page.split('<h1>', 1)[1].split('</h1>', 1)[0], 'Welcome to Felixa')
         self.assertIn('See how people really communicate.', page)
-        self.assertIn('Create a workplace', page)
+        self.assertIn('Add a community', page)
         draft = int(self.client.get('/new').headers['location'].split('/')[2])               # started, never given a name: not a workplace yet
         aid = self.with_chat(name='Night <b>Owls</b> & Co')
         listing = self.client.get('/').text
@@ -3598,6 +3598,76 @@ class Pipeline(AppCase):
         self.assertEqual((len(calls), self.store.latest_vibe(aid)), (2, None))           # two rating attempts, then the cancel ended the task
 
 
+class CloudflareOllama(unittest.TestCase):
+    def test_the_service_token_is_sent_with_every_call_to_ollama(self):
+        import model
+        seen = []
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self, *a): return b'{"models": [{"name": "qwen2.5:3b"}], "response": "{}", "done": true}'
+        def opened(req, timeout=None):
+            seen.append((req.full_url, {k.lower(): v for k, v in req.header_items()}))
+            return Reply()
+        env = {'FELIXA_OLLAMA_URL': 'https://ollama.example.com/', 'FELIXA_OLLAMA_CF_ID': 'id.access', 'FELIXA_OLLAMA_CF_SECRET': 'shh'}
+        with mock.patch.dict(os.environ, env), mock.patch.object(model._OPENER, 'open', opened):
+            self.assertEqual([m['name'] for m in model.local_models()], ['qwen2.5:3b'])
+            model.local_model_call('x', 'y')
+        self.assertEqual([u for u, _ in seen], ['https://ollama.example.com/api/tags', 'https://ollama.example.com/api/generate'])
+        for _, headers in seen:
+            self.assertEqual((headers['cf-access-client-id'], headers['cf-access-client-secret']), ('id.access', 'shh'))
+
+    def test_without_both_token_parts_no_extra_headers_are_sent(self):
+        import config
+        with mock.patch.dict(os.environ, {'FELIXA_OLLAMA_CF_ID': 'id', 'FELIXA_OLLAMA_CF_SECRET': ''}):
+            self.assertEqual(config.ollama_headers(), {})
+        with mock.patch.dict(os.environ, {}):
+            os.environ.pop('FELIXA_OLLAMA_CF_ID', None)
+            self.assertEqual(config.ollama_headers(), {})
+
+
+class CloudflareBridge(unittest.TestCase):
+    def test_nothing_starts_without_the_host(self):
+        import cftunnel
+        self.assertFalse(cftunnel.wanted({}))
+        self.assertFalse(cftunnel.wanted({'FELIXA_OLLAMA_CF_HOST': '  '}))
+        with mock.patch.object(cftunnel.threading, 'Thread') as thread:
+            self.assertFalse(cftunnel.start({}))
+        thread.assert_not_called()
+
+    def test_an_incomplete_token_or_a_missing_cloudflared_carries_on_without_the_bridge(self):
+        import cftunnel
+        full = {'FELIXA_OLLAMA_CF_HOST': 'ollama.example.com', 'FELIXA_OLLAMA_CF_ID': 'id', 'FELIXA_OLLAMA_CF_SECRET': 'shh'}
+        with mock.patch.object(cftunnel.threading, 'Thread') as thread:
+            for broken in ({**full, 'FELIXA_OLLAMA_CF_ID': ''}, {**full, 'FELIXA_OLLAMA_CF_SECRET': ' '}):
+                self.assertFalse(cftunnel.start(broken))
+            with mock.patch.object(cftunnel, 'available', return_value=False):
+                self.assertFalse(cftunnel.start(full))
+        thread.assert_not_called()
+
+    def test_the_command_opens_127_0_0_1_11434_with_the_service_token(self):
+        import cftunnel
+        env = {'FELIXA_OLLAMA_CF_HOST': 'ollama.example.com', 'FELIXA_OLLAMA_CF_ID': 'id.access', 'FELIXA_OLLAMA_CF_SECRET': 'shh'}
+        self.assertEqual(cftunnel.command(env), ['cloudflared', 'access', 'tcp', '--hostname', 'ollama.example.com', '--url', '127.0.0.1:11434',
+                                                 '--service-token-id', 'id.access', '--service-token-secret', 'shh'])
+        with mock.patch.object(cftunnel, 'available', return_value=True), mock.patch.object(cftunnel.threading, 'Thread') as thread:
+            self.assertTrue(cftunnel.start(env))
+        thread.return_value.start.assert_called_once()
+
+    def test_the_bridge_replaces_the_model_server_in_the_container(self):
+        import cftunnel
+        with mock.patch.object(cftunnel, 'start') as start:
+            env = HostedStart().launch(local=False, FELIXA_OLLAMA_CF_HOST='ollama.example.com')
+        start.assert_called_once()
+        self.assertEqual(env['FELIXA_OLLAMA_CF_HOST'], 'ollama.example.com')
+
+    def test_without_the_host_the_bridge_does_not_start(self):
+        import cftunnel
+        with mock.patch.object(cftunnel, 'start') as start:
+            self.assertEqual(HostedStart().launch(), ('qwen2.5:3b', 'qwen2.5:3b'))
+        start.assert_not_called()
+
+
 class HostedStart(unittest.TestCase):
     """start_online.py is what the hosted container runs: it downloads a model and starts the web app. The app is a separate process
     that asks for the model named by FELIXA_LOCAL_MODEL (qwen2.5:7b when it is unset), so the launcher must hand it the model it
@@ -3691,73 +3761,6 @@ class HostedStart(unittest.TestCase):
 
     def test_a_password_of_twelve_characters_is_enough(self):
         self.assertEqual(self.launch(FELIXA_PASSWORD='x' * 12), ('qwen2.5:3b', 'qwen2.5:3b'))
-
-    def test_the_owners_mac_over_tailscale_replaces_the_model_server_in_the_container(self):
-        """TS_OLLAMA_HOST puts Ollama at 127.0.0.1:11434 through the forwarder, so that address must not start a second Ollama here."""
-        import tailnet
-        with mock.patch.object(tailnet, 'start') as start:
-            env = self.launch(local=False, TS_OLLAMA_HOST='my-mac', FELIXA_OLLAMA_URL='http://127.0.0.1:11434')
-        start.assert_called_once()
-        self.assertEqual(env['TS_OLLAMA_HOST'], 'my-mac')
-
-    def test_the_link_to_the_mac_starts_only_when_asked(self):
-        import tailnet
-        with mock.patch.object(tailnet, 'start') as start:
-            self.assertEqual(self.launch(), ('qwen2.5:3b', 'qwen2.5:3b'))
-        start.assert_not_called()
-
-
-class TailnetLink(unittest.TestCase):
-    def test_nothing_is_wanted_without_the_mac_name(self):
-        import tailnet
-        self.assertFalse(tailnet.wanted({}))
-        self.assertFalse(tailnet.wanted({'TS_OLLAMA_HOST': '  '}))
-        self.assertFalse(tailnet.wanted({'TS_AUTHKEY': 'tskey-x'}))
-        self.assertTrue(tailnet.wanted({'TS_OLLAMA_HOST': 'my-mac'}))
-        with mock.patch.object(tailnet.threading, 'Thread') as thread:
-            self.assertFalse(tailnet.start({}))
-        thread.assert_not_called()
-
-    def test_the_commands_join_the_network_and_forward_port_11434_to_the_mac(self):
-        import tailnet, tempfile
-        with tempfile.TemporaryDirectory() as data:
-            env = {'TS_OLLAMA_HOST': 'my-mac', 'TS_AUTHKEY': 'tskey-secret', 'TS_HOSTNAME': 'phantom-railway', 'TS_MTU': '900', 'TS_OLLAMA_PORT': '11435', 'FELIXA_DATA_DIR': data}
-            daemon, up, forward = tailnet.commands(env)
-            self.assertIn('--tun=userspace-networking', daemon[1])
-            self.assertIn('--state=' + data + '/tailscale/state', daemon[1])
-            self.assertEqual(daemon[2], {'TS_DEBUG_MTU': '900'})
-            self.assertIn('--authkey=tskey-secret', up[1])
-            self.assertIn('--hostname=phantom-railway', up[1])
-            self.assertEqual(forward[1][2:], ['11434', 'my-mac', '11435', '1055'])
-            # without a key the sign-in link is written to the log
-            self.assertFalse([a for a in tailnet.commands({'TS_OLLAMA_HOST': 'my-mac', 'FELIXA_DATA_DIR': data})[1][1] if a.startswith('--authkey')])
-
-    def test_an_image_without_tailscale_carries_on_without_the_link(self):
-        import tailnet
-        with mock.patch.object(tailnet, 'available', return_value=False), mock.patch.object(tailnet.threading, 'Thread') as thread:
-            self.assertFalse(tailnet.start({'TS_OLLAMA_HOST': 'my-mac'}))
-        thread.assert_not_called()
-
-    def test_the_forwarder_hands_a_local_port_to_the_mac(self):
-        import asyncio, ts_forward
-        async def go():
-            async def mac(reader, writer):
-                writer.write(b'pong:' + await reader.read(4)); await writer.drain(); writer.close()
-            server = await asyncio.start_server(mac, '127.0.0.1', 0)
-            port = server.sockets[0].getsockname()[1]
-            async def fake_connect(host, p, socks, sock, mode=None):
-                return await asyncio.open_connection('127.0.0.1', port)
-            with mock.patch.object(ts_forward, 'connect', fake_connect), mock.patch.object(ts_forward, 'keep_best', lambda *a: asyncio.sleep(0)):
-                free = asyncio.get_running_loop().create_server(asyncio.Protocol, '127.0.0.1', 0)
-                probe = await free; listen = probe.sockets[0].getsockname()[1]; probe.close(); await probe.wait_closed()
-                task = asyncio.ensure_future(ts_forward.main(listen, 'my-mac', 11434, 1055))
-                await asyncio.sleep(0.2)
-                r, w = await asyncio.open_connection('127.0.0.1', listen)
-                w.write(b'ping'); await w.drain()
-                got = await asyncio.wait_for(r.read(), 5)
-                task.cancel(); server.close()
-                return got
-        self.assertEqual(asyncio.run(go()), b'pong:ping')
 
 
 needs_bash = unittest.skipUnless(shutil.which('bash') and shutil.which('awk') and shutil.which('grep'), 'run_mac.command needs bash, awk and grep')
@@ -4032,7 +4035,7 @@ class Workplaces(AppCase):
             self.assertEqual(r.headers['location'], f'/analysis/{aid}/step/{step + 1}', step)
         r = self.client.post(f'/analysis/{aid}/step/6', data={'goals': ['Is my community healthy?', 'Are people engaged?']})
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/workspace')
-        self.assertEqual(flash(r), '', 'no banner: the workplace page is its own welcome')
+        self.assertEqual(flash(r), '', 'no banner: the community page is its own welcome')
         a = self.store.get_analysis(aid)
         self.assertEqual((a['subject_type'], a['person_name'], a['person_role'], a['channel'], a['user_name'], a['user_role'], a['status']),
                          ('Online community', 'Night Owls', 'Gaming', 'Discord', 'Sam Rivera', 'Admin', 'ready'))
@@ -4042,7 +4045,7 @@ class Workplaces(AppCase):
             self.assertIn(needle, page)
         for needle in ('Goals', 'Is my community healthy?', 'Are people engaged?', 'href="#edit"'):
             self.assertIn(needle, page)                                                             # the details of the workplace sit on its own page
-        self.assertNotIn('Your workplace', self.client.get(f'/analysis/{aid}/step/6').text, 'and no longer beside the setup steps')
+        self.assertNotIn('Your community', self.client.get(f'/analysis/{aid}/step/6').text, 'and no longer beside the setup steps')
 
     def test_every_choice_must_be_on_the_list_and_other_needs_text(self):
         aid = self.new_analysis()
@@ -4121,7 +4124,7 @@ class Workplaces(AppCase):
                 self.assertEqual(self.client.get(path).status_code, 200, path + ' needs no sign-in')
             login = self.client.get('/login').text
             self.assertIn('href="/favicon.svg"', login)
-            self.assertIn('src="/logo-side.png"', login)
+            self.assertIn('src="/logo-anim.webp"', login)
             self.assertEqual(self.client.get('/static/style.css', follow_redirects=False).status_code, 303, 'the rest of /static still needs the sign-in')
 
     def test_several_places_can_be_chosen_and_each_keeps_its_tip_and_the_discord_offer(self):
@@ -4253,7 +4256,7 @@ class Workplaces(AppCase):
             self.assertIn(needle, confirm)
         self.assertEqual(page.count(f'action="/analysis/{aid}/check/new"'), 1)
         history = len(self.store.vibe_history(aid))
-        self.store.update_analysis(aid, check_volume=100, incognito=1, engine='x', period_start='2026-03-01')
+        self.store.update_analysis(aid, check_volume=100, engine='x', period_start='2026-03-01')
         r = self.client.post(f'/analysis/{aid}/check/new')
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/analytics')
         a = self.store.get_analysis(aid)
@@ -4288,18 +4291,15 @@ class Workplaces(AppCase):
         self.assertIn('type="file" name="files" accept=', page)
         self.assertIn('data-submit', page, 'the voice box submits as soon as a recording is chosen')
 
-    def test_switching_incognito_on_after_a_run_says_to_run_the_check_again(self):
-        """Names go out of the messages when a check runs, so Incognito turned on after results exist does not touch those results: the page says to run again."""
+    def test_the_privacy_step_is_information_and_changes_nothing(self):
+        """Names are always replaced on import, so step 3 has no switch: it explains, and Next carries on."""
         aid = self.with_chat()
-        r = self.post(aid, 'check/3', incognito='on')                                             # nothing has run yet: nothing to say
+        page = self.client.get(f'/analysis/{aid}/check/3').text
+        self.assertIn('How names are kept private', page)
+        self.assertNotIn('name="incognito"', page)
+        r = self.post(aid, 'check/3', incognito='off')                                            # an old form cannot switch anything off
         self.assertEqual((r.headers['location'], flash(r)), (f'/analysis/{aid}/check/4', ''))
-        self.post(aid, 'check/3', incognito='off')
-        self.run_job(aid, path='run-vibe')
-        r = self.post(aid, 'check/3', incognito='on')
-        self.assertEqual(r.headers['location'], f'/analysis/{aid}/check/4')
-        self.assertEqual(flash(r), 'Incognito saved. Run the check again to take names out of the results you already have.')
-        self.assertEqual(flash(self.post(aid, 'check/3', incognito='on')), '', 'already on: nothing new to say')
-        self.assertEqual(flash(self.post(aid, 'check/3', incognito='off')), '')
+        self.assertEqual(self.store.get_analysis(aid)['incognito'], 0)
 
     def test_the_six_check_steps_save_their_choices(self):
         aid = self.with_chat()
@@ -4310,11 +4310,7 @@ class Workplaces(AppCase):
         for bad in ('7', '-1', 'lots', '', 'CUSTOM'):
             r = self.post(aid, 'check/2', volume=bad)
             self.assertEqual((r.headers['location'], self.store.get_analysis(aid)['check_volume']), (f'/analysis/{aid}/check/2', 0), bad)
-        self.assertEqual(self.post(aid, 'check/3', incognito='on').headers['location'], f'/analysis/{aid}/check/4')
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 1)
-        self.post(aid, 'check/3', incognito='off')
-        self.assertEqual(self.store.get_analysis(aid)['incognito'], 0)
-        self.assertEqual(self.post(aid, 'check/3', incognito='maybe').headers['location'], f'/analysis/{aid}/check/3')
+        self.assertEqual(self.post(aid, 'check/3').headers['location'], f'/analysis/{aid}/check/4')
         self.assertEqual(self.post(aid, 'check/4', period_start='2026-03-02', period_end='2026-03-05').headers['location'], f'/analysis/{aid}/check/5')
         self.assertEqual((self.store.get_analysis(aid)['period_start'], self.store.get_analysis(aid)['period_end']), ('2026-03-02', '2026-03-05'))
         self.assertEqual(self.post(aid, 'check/5', vibe_sensitivity='high').headers['location'], f'/analysis/{aid}/check/6')
@@ -4322,7 +4318,7 @@ class Workplaces(AppCase):
         self.assertEqual(self.post(aid, 'check/5', vibe_sensitivity='extreme').headers['location'], f'/analysis/{aid}/check/5')
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'high')
         summary = self.client.get(f'/analysis/{aid}/check/6').text
-        for needle in ('All of them', 'Off', '2026-03-02 to 2026-03-05', 'High (kids / family)', '76 added'):
+        for needle in ('All of them', 'Names replaced', '2026-03-02 to 2026-03-05', 'High (kids / family)', '76 added'):
             self.assertIn(needle, summary)
 
     def test_a_number_the_person_types_is_the_volume(self):
@@ -4368,17 +4364,20 @@ class Workplaces(AppCase):
         self.run_job(aid, path='check/6', engine='')
         self.assertEqual(self.store.get_analysis(aid)['check_volume'], 300)
 
-    def test_incognito_removes_names_before_anything_reads_them(self):
+    def test_names_are_replaced_on_import_before_anything_reads_them(self):
         aid = self.new_analysis()
         self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': NAMED_CHAT, 'actor_role': 'SUBJECT', 'back': 'check'})
-        self.post(aid, 'check/3', incognito='on')
         self.fake.systems.clear()
         job = self.run_job(aid, path='check/6', engine='')
         self.assertEqual(job['status'], 'complete', job)
-        stored = ' '.join(u['text'] for u in self.store.units_for(aid))
-        for name in ('Alice Brown', 'Bob Stone', 'Carl Diaz', 'Dana Wu', '@Bob', 'alice.brown@example.com'):
+        units = self.store.units_for(aid)
+        stored = ' '.join(u['text'] for u in units)
+        for name in ('Alice Brown', 'Bob Stone', 'Carl Diaz', 'Dana Wu', 'Alice', 'Bob', 'Dana', 'Carl', 'alice.brown@example.com'):
             self.assertNotIn(name, stored, name)
-        self.assertIn('Member 1: thanks @member for the help', stored)
+        self.assertEqual(units[0]['text'], 'P1: thanks [handle] for the help, great game')          # a speaker becomes P1, a handle is masked
+        self.assertEqual(units[1]['text'], 'P2: you are welcome P1, nice work')                     # a name inside a sentence becomes that person's alias
+        self.assertEqual([u['external_id'] for u in units], [f'M{i}' for i in range(1, 8)])
+        self.assertIn('(mail me: [email])', stored)
         sent = ' '.join(prompt for _kind, _system, prompt in self.fake.systems)
         for name in ('Alice Brown', 'Bob Stone', 'Carl Diaz', 'Dana Wu', 'alice.brown@example.com'):
             self.assertNotIn(name, sent, name)                                       # the model never saw them
@@ -4386,12 +4385,6 @@ class Workplaces(AppCase):
                      pdf_text(self.client.get(f'/analysis/{aid}/report.pdf').content), self.client.get(f'/analysis/{aid}/export').text):
             for name in ('Alice Brown', 'Carl Diaz', 'Dana Wu'):
                 self.assertNotIn(name, page, name)
-
-    def test_without_incognito_the_messages_are_left_as_they_are(self):
-        aid = self.new_analysis()
-        self.client.post(f'/analysis/{aid}/add-text', data={'raw_text': NAMED_CHAT, 'actor_role': 'SUBJECT'})
-        self.run_job(aid, path='check/6', engine='')
-        self.assertIn('Alice Brown: thanks @Bob', ' '.join(u['text'] for u in self.store.units_for(aid)))
 
     def test_the_engine_page_lists_installed_engines_with_an_estimate_and_the_chosen_one_is_used(self):
         aid = self.with_chat()
@@ -4483,6 +4476,13 @@ class Workplaces(AppCase):
         self.assertIn('not set up on this server', flash(r))
         self.assertIsNone(self.store.latest_job(aid))
         self.assertFalse(self.client.get('/health').json()['claude_ready'])
+
+    def test_health_says_how_the_server_is_set_up_without_any_secret(self):
+        with mock.patch.dict(os.environ, {'FELIXA_MASTER_URL': 'https://master.example', 'FELIXA_VAULT': '1', 'FELIXA_PASSWORD': '', 'FELIXA_OLLAMA_CF_HOST': 'mac.example', 'FELIXA_ANTHROPIC_API_KEY': 'sk-secret-value'}):
+            r = self.client.get('/health')
+            health = r.json()
+            self.assertEqual((health['access'], health['vault'], health['engine_host']), ('master', True, 'cloudflare'))
+            self.assertNotIn('sk-secret-value', r.text)
 
     def test_the_key_section_is_left_out_when_there_is_no_key_and_your_login_is_there(self):
         aid = self.with_chat()
@@ -4676,7 +4676,7 @@ class Workplaces(AppCase):
         page = self.client.get(f'/analysis/{aid}/analytics').text
         self.assertIn('Ollama is not running on this computer', page)
         self.assertIn('choose a Claude engine', page)
-        self.assertNotIn('Model needed', self.client.get(f'/analysis/{aid}/workspace').text, 'the engine card is not in the workplace space')
+        self.assertNotIn('Model needed', self.client.get(f'/analysis/{aid}/workspace').text, 'the engine card is not in the community space')
 
     def test_an_app_without_a_local_model_offers_claude_only_and_says_so(self):
         aid = self.with_chat()
@@ -4891,8 +4891,7 @@ class Workplaces(AppCase):
     def test_voice_says_what_to_install_and_works_when_it_is_there(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        with mock.patch.object(self.app.voice, 'available', return_value=False):
-            self.assertIn('faster-whisper', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertIn('inside your browser', page)                                      # the page turns recordings into text on the device; the server route below is the fallback
         with mock.patch.dict(sys.modules, {'faster_whisper': None}):
             r = self.client.post(f'/analysis/{aid}/add-voice', data={'back': 'check'}, files=[('files', ('talk.wav', b'RIFFxxxx', 'audio/wav'))])
             self.assertIn('pip install faster-whisper', flash(r))
@@ -4931,10 +4930,10 @@ class Workplaces(AppCase):
     def test_the_logo_names_the_product(self):
         from PIL import Image
         page = self.client.get('/').text
-        self.assertIn('src="/static/logo_side.png"', page)
-        self.assertIn('alt="Felixa Phantom"', page)
-        side = Image.open(self.app.BASE_DIR / 'static' / 'logo_side.png').convert('RGBA')
-        self.assertEqual(side.getpixel((0, 0))[3], 0, 'the side-menu logo has no background: its corner is transparent')
+        self.assertNotIn('logo_side.png', page.split('</aside>', 1)[0], 'the side menu carries no logo')
+        self.assertIn('<title>Felixa Phantom', page)
+        side = Image.open(self.app.BASE_DIR / 'static' / 'logo_side.png').convert('RGBA')                 # still on the Welcome screen and the sign-in pages
+        self.assertEqual(side.getpixel((0, 0))[3], 0, 'the dark-background logo has no background of its own: its corner is transparent')
         for name in ('logo_stacked.png', 'logo_wide.png'):                                           # for light pages: the picture on its own white
             image = Image.open(self.app.BASE_DIR / 'static' / name).convert('RGB')
             self.assertGreater(sum(image.getpixel((0, 0))), 720, name)
@@ -4982,12 +4981,12 @@ class WorkplaceManagement(AppCase):
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace#edit'), 'the old address opens the form in place')
         r = self.client.post(f'/analysis/{aid}/edit', data=self.FORM)
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace'))
-        self.assertEqual(flash(r), 'Workplace saved.')
+        self.assertEqual(flash(r), 'Community saved.')
         row = self.store.get_analysis(aid)
         self.assertEqual((row['subject_type'], row['person_name'], row['members'], row['time_zone'], row['person_role'], row['channel'], row['user_name'], row['user_role']),
                          ('Team', 'Robotics Club', 1200, 'Europe/London', 'Education', 'Slack', 'Alex Kim', 'Manager'))
         self.assertEqual(json.loads(row['goals_json']), ['Are people engaged?'])
-        self.assertEqual(row['status'], 'ready', 'editing never sends a workplace back to setup')
+        self.assertEqual(row['status'], 'ready', 'editing never sends a community back to setup')
         page = self.client.get(f'/analysis/{aid}/workspace').text
         self.assertIn('value="Robotics Club"', page)
         self.assertIn('value="1200"', page)
@@ -5002,7 +5001,7 @@ class WorkplaceManagement(AppCase):
         before = dict(self.store.get_analysis(aid))
         r = self.client.post(f'/analysis/{aid}/edit', data={**self.FORM, 'members': 'lots', 'time_zone': 'Nowhere/Land', 'workplace_name': ''})
         self.assertEqual(r.status_code, 200)
-        for said in ('Give the workplace a name.', 'whole number', 'Choose a time zone from the list'):
+        for said in ('Give the community a name.', 'whole number', 'Choose a time zone from the list'):
             self.assertIn(said, r.text)
         self.assertIn('value="lots"', r.text)                                                       # nothing typed has to be typed again
         self.assertIn('value="Alex Kim"', r.text)
@@ -5024,7 +5023,7 @@ class WorkplaceManagement(AppCase):
         self.assertIsNone(self.store.get_analysis(aid)['members'])
         r = self.post(aid, 'delete')
         self.assertIn('Wait for the current task', flash(r))
-        self.assertIsNotNone(self.store.get_analysis(aid), 'a workplace with a running task is not deleted')
+        self.assertIsNotNone(self.store.get_analysis(aid), 'a community with a running task is not deleted')
 
     def test_deleting_a_workplace_removes_everything_of_it_and_only_it(self):
         keep = self.with_chat(name='Keep Me')
@@ -5042,7 +5041,7 @@ class WorkplaceManagement(AppCase):
             self.assertEqual(c.execute('SELECT COUNT(*) FROM unit_ratings WHERE unit_id NOT IN (SELECT id FROM communication_units)').fetchone()[0], 0)
         self.assertEqual(self.client.get(f'/analysis/{gone}/workspace').status_code, 404)
         self.assertEqual(self.post(gone, 'delete').status_code, 404, 'twice is a not found, not a crash')
-        self.assertGreater(self.store.count_units(keep), 0, 'the other workplace is untouched')
+        self.assertGreater(self.store.count_units(keep), 0, 'the other community is untouched')
         home = self.client.get('/').text
         self.assertNotIn('>Delete Me</option>', home)
         self.assertIn('>Keep Me</option>', home)
@@ -5050,7 +5049,7 @@ class WorkplaceManagement(AppCase):
     def test_the_edit_page_explains_what_deleting_does_before_it_does_it(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('Delete this workplace…', page)
+        self.assertIn('Delete this community…', page)
         self.assertIn('every result and the numbers of all its earlier checks', page)
         self.assertIn('It cannot be undone.', page)
         self.assertIn(f'action="/analysis/{aid}/delete"', page)
@@ -5059,24 +5058,24 @@ class WorkplaceManagement(AppCase):
         real, names = self.store.workplaces(), self.store.workplace_names()
         with mock.patch.object(self.store, 'workplaces', return_value=[]), mock.patch.object(self.store, 'workplace_names', return_value=[]):
             home = self.client.get('/').text
-        self.assertIn('Create your first workplace', home)
-        self.assertIn('Create a workplace', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
+        self.assertIn('Create your first community', home)
+        self.assertIn('Add a community', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
         one = self.new_analysis(name='Alpha Team')
         row = next(w for w in self.store.workplaces() if w['id'] == one)
         name_row = next(w for w in self.store.workplace_names() if w['id'] == one)
         with mock.patch.object(self.store, 'workplaces', return_value=[row]), mock.patch.object(self.store, 'workplace_names', return_value=[name_row]):
             home = self.client.get(f'/?w={one}').text
-        self.assertNotIn('Create your first workplace', home)
+        self.assertNotIn('Create your first community', home)
         self.assertIn('Alpha Team has no results yet.', home)
         self.assertIn(f'href="/analysis/{one}/analytics"', home, 'no messages yet: New Analysis opens the Analytics page')
         top = home.split('</header>', 1)[0]
-        self.assertIn('aria-label="Add a workplace"', top)
-        self.assertNotIn('Create a workplace', top, 'once a workplace exists the top bar has only the + button')
+        self.assertNotIn('Add a community', top, 'once a community exists the + button is gone from the top bar; adding sits on the Organization page')
+        self.assertNotIn('Create a community', top)
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
         self.assertIn('>Beta Crew</option>', home)
         self.assertIn('>Alpha Team</option>', home)
-        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current workplace')
+        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current community')
 
     def test_both_deletions_sit_together_in_a_small_danger_zone_inside_the_workplace_settings(self):
         aid = self.with_chat()
@@ -5085,15 +5084,16 @@ class WorkplaceManagement(AppCase):
         settings = main.index('id="edit-details"')
         zone = main.index('class="danger-panel"')
         self.assertGreater(zone, settings, 'the danger zone is inside the settings panel')
-        self.assertIn('Workplace settings', main)
+        self.assertIn('Community settings', main)
         self.assertEqual(main.count('class="danger-panel"'), 1)
         zone_html = main[zone:]
         self.assertIn('Danger zone', zone_html)
-        for needle in ('Delete evidence and results', 'Delete this workplace', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
+        for needle in ('Delete evidence and results', 'Delete this community', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
             self.assertIn(needle, zone_html, needle)
             self.assertEqual(main.count(needle) >= 1, True)
-        for needle in (f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
-            self.assertEqual(main.count(needle), 1, 'only in the danger zone')
+        self.assertEqual(main.count(f'action="/analysis/{aid}/clear-units"'), 1, 'only in the danger zone')
+        self.assertEqual(main.count(f'action="/analysis/{aid}/delete"'), 1, 'the danger zone only; the minus now sits on the Organization page')
+        self.assertEqual(zone_html.count(f'action="/analysis/{aid}/delete"'), 1)
         self.assertNotIn('class="danger-panel"', main[:settings], 'not on the open page, only in the settings')
 
     def test_the_top_bar_picks_the_workplace_and_the_side_bar_is_only_new_analytics(self):
@@ -5104,28 +5104,30 @@ class WorkplaceManagement(AppCase):
         for path in (f'/analysis/{first}/workspace', f'/analysis/{first}/analytics', f'/analysis/{first}/check/3', '/dashboard'):
             page = self.client.get(path).text
             top = page.split('</header>', 1)[0]
-            self.assertIn('href="/dashboard"', top, path)
-            self.assertIn('Results dashboard', top, path)
-            self.assertIn('>All workplaces</option>', top, path)
+            self.assertNotIn('Results dashboard', top, path)                              # the top bar keeps only the menu and the community picker
+            self.assertIn('>All communities</option>', top, path)
             self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
-            self.assertNotIn('Never Finished', top, 'a workplace that was never set up is not listed')
+            self.assertNotIn('Never Finished', top, 'a community that was never set up is not listed')
             self.assertNotIn('rail-wps', page, path)
         self.assertIn(f'<option value="{first}" selected>Side Tab One</option>', self.client.get(f'/analysis/{first}/workspace').text)
         page = self.client.get(f'/analysis/{first}/workspace').text
         menu = page.split('</aside>', 1)[0]
-        for label in ('Side Tab One', 'Overview', 'Analysis', 'Vibe Check', 'Sentiment', 'Trends', 'Full report', 'Settings'):
+        for label in ('Analysis', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
-        for head in ('Results', 'Track', 'Reports'):
-            self.assertIn(f'<p class="side-head">{head}</p>', menu, head)
+        self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)                         # the menu is whole in every workplace, results or not
+        for kept in ('Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Report'):
+            self.assertIn(f'<span>{kept}</span>', menu, kept)
+        for gone in ('Trends', 'Conflict', 'De-escalation'):
+            self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         self.assertNotIn(f'href="/analysis/{first}/step/1"', page)
         for step in range(1, 7):                                                                    # setting up keeps its own steps
-            self.assertIn('Set up your workplace', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
+            self.assertIn('Set up your community', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
 
     def test_the_picker_without_javascript_goes_to_the_workplace_or_the_comparison(self):
         aid = self.new_analysis(name='Go There')
         self.assertEqual(self.client.get(f'/go?to={aid}').headers['location'], f'/?w={aid}')
         for to in ('compare', '999999', 'x', ''):
-            self.assertEqual(self.client.get(f'/go?to={to}').headers['location'], '/', to)
+            self.assertEqual(self.client.get(f'/go?to={to}').headers['location'], '/organization', to)
 
     def test_members_are_set_while_checking_and_each_check_keeps_its_own_number(self):
         aid = self.with_chat()
@@ -5219,12 +5221,36 @@ class WelcomeScreen(AppCase):
         self.assertIn('phantom-welcomed', theme)
         self.assertIn('wl-on', theme)
         js = self.client.get('/static/welcome.js').text
-        for needle in ('cipher(', 'wlc', 'sessionStorage.setItem', 'prefers-reduced-motion', '__showWelcome'):
+        for needle in ('sessionStorage.setItem', '__showWelcome', '__wlPlay', '__wlStop'):
             self.assertIn(needle, js)
-        css = self.client.get('/static/style.css').text
-        for needle in ('@keyframes wlSpin', '@keyframes wlScan', 'html.wl-on #welcome', '.wl-start'):
+        self.assertIn('src="/static/welcome-parallel.js', page)                  # the supplied animation: intro video, then the frog over a starfield that a canvas draws
+        for needle in ('wl-intro', 'wl-frog', 'wl-stage', 'wl-sky', 'wl-matte', 'wl-copy', 'wl-ui'):
+            self.assertIn(f'id="{needle}"', page)
+        anim = self.client.get('/static/welcome-parallel.js').text
+        for needle in ('prefers-reduced-motion', "'#242e22'", 'currentTime < 3.5', 'window.__wlPlay', 'function decipher'):
+            self.assertIn(needle, anim)
+        for asset in ('welcome-intro.mp4', 'welcome-frog.mp4', 'welcome-matte.png', 'welcome-copy.png', 'welcome-ui.png', 'welcome-poster.webp'):
+            self.assertIn('/static/' + asset, page)
+        css = self.client.get('/static/welcome.css').text                  # the Welcome style lives in its own file, shared with the sign-in page
+        for needle in ('html.wl-on #welcome', '.wl-start', 'background:#242e22'):
             self.assertIn(needle, css)
-        block = css[css.index('welcome screen (the same'):css.index('Metallic look')]
-        for glow in ('drop-shadow', 'text-shadow', 'wlPulse', 'wlBtn', 'wl-glow', 'rgba(255,170,70'):
-            self.assertNotIn(glow, block, 'the welcome screen has no glow')
         self.assertIn('data-show-welcome', self.client.get('/settings').text)
+
+
+class PrefixSafeScripts(unittest.TestCase):
+    """Behind the website the app lives under /phantom/app/; addresses read from data-* attributes must get that base."""
+    def test_scripts_use_app_path(self):
+        import pathlib
+        root = pathlib.Path(__file__).resolve().parent.parent / 'static'
+        self.assertIn('window.appPath=', (root / 'theme.js').read_text())
+        for name, needle in (('job.js', 'appPath('), ('run.js', 'appPath('), ('app.js', 'appPath('),
+                             ('voice-browser.js', 'appPath('), ('vault.js', 'appPath')):
+            self.assertIn(needle, (root / name).read_text(), name)
+
+
+class LinksStayInsideTheAppPath(unittest.TestCase):
+    def test_theme_script_moves_links_and_forms(self):
+        import pathlib
+        t = (pathlib.Path(__file__).resolve().parent.parent / 'static' / 'theme.js').read_text()
+        for needle in ("a[href]", "form[action]", "'click'", "'submit'", "DOMContentLoaded"):
+            self.assertIn(needle, t, needle)

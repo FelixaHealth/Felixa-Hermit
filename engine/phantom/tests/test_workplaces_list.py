@@ -1,0 +1,49 @@
+"""The Workplace page lists every workplace with + (add), a pencil (name, icon, colour) and a minus (remove, after asking)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_app import AppCase, flash  # noqa: E402
+
+
+class WorkplacesList(AppCase):
+    def test_the_organization_page_lists_a_tile_for_each_community_and_a_plus(self):
+        first = self.new_analysis(name='Night Owls')
+        second = self.new_analysis(name='Day Shift')
+        page = self.client.get('/organization').text
+        self.assertIn('href="/communities/new"', page)
+        for aid, name in ((first, 'Night Owls'), (second, 'Day Shift')):
+            self.assertIn(f'href="/analysis/{aid}/workspace"', page)
+            self.assertIn(name, page)
+        self.assertNotIn('id="workplaces"', self.client.get(f'/analysis/{first}/workspace').text)
+
+    def test_the_community_tab_is_one_row_per_community_that_opens_its_folder(self):
+        first = self.new_analysis(name='Night Owls')
+        page = self.client.get('/communities').text
+        self.assertIn(f'href="/database?open={first}"', page)
+        self.assertIn('Add community', page)
+        self.assertIn('Upload', page)
+        self.assertIn('href="/communities"', self.client.get('/organization').text)           # the side menu points at it
+        self.assertNotIn('data-share-card', self.client.get(f'/analysis/{first}/results').text)
+
+    def test_the_pencil_opens_the_look_dialog_and_the_minus_removes(self):
+        first = self.new_analysis(name='Night Owls')
+        second = self.new_analysis(name='Day Shift')
+        self.assertIn('look=1', self.client.get('/static/app.js').text)
+        r = self.client.post(f'/analysis/{second}/look', data={'name': 'Late Shift', 'icon': 'heart', 'color': self.app.store.COLORS[1]})
+        self.assertIn('saved', flash(r))
+        names = {w['id']: (w['name'], w['icon'], w['color']) for w in self.app.store.workplace_names()}
+        self.assertEqual(names[second], ('Late Shift', 'heart', self.app.store.COLORS[1]))
+        self.assertIn('Deleted', flash(self.client.post(f'/analysis/{second}/delete')))
+        left = [w['id'] for w in self.app.store.workplace_names()]
+        self.assertIn(first, left)
+        self.assertNotIn(second, left)
+
+
+class DatabaseAddsFolders(AppCase):
+    def test_a_folder_added_from_the_database_page_comes_back_to_that_community(self):
+        aid = self.new_analysis(name='Night Owls')
+        r = self.client.post(f'/analysis/{aid}/folders/add', data={'name': 'Support channels'}, follow_redirects=False)
+        self.assertEqual(r.status_code, 303)
+        self.assertIn(f'/database?open={aid}', r.headers['location'])
+        self.assertIn('Support channels', [f['name'] for f in self.app.store.folder_rows(aid)])

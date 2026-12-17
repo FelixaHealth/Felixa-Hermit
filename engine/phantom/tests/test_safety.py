@@ -175,12 +175,13 @@ class Connection(unittest.TestCase):
         rows = [{'uid': 1, 'inside': True}, {'uid': 2, 'inside': True}, {'uid': 3, 'inside': False}, {'uid': 9, 'inside': True}]
         item = {'rows': rows}
         import safety_module
-        orig = high_risk.build
+        orig, orig_safety = high_risk.build, safety_module.build
         high_risk.build = lambda aid, safety=None: {'by_uid': {1: ['Threats'], 2: ['Threats', 'Blackmail'], 3: ['Racism']}}
+        safety_module.build = lambda aid: {}                  # the Safety screen of a workplace is read from its database; this test is about the annotation alone
         try:
             high_risk.annotate(1, [item])
         finally:
-            high_risk.build = orig
+            high_risk.build, safety_module.build = orig, orig_safety
         self.assertEqual(item['hr'], [('Threats', 2), ('Blackmail', 1)])
         self.assertEqual(item['hr_n'], 2)
 
@@ -276,10 +277,10 @@ class SenderCapture(unittest.TestCase):
         self.assertEqual([(u['sender'], u['reply_to']) for u in units], [('Ana', 'Bo'), ('Bo', None)])
 
     def test_a_chat_label_and_a_mention_are_read_from_the_text(self):
-        import store
-        self.assertEqual(store._label_of('Alice Brown: hello there'), 'Alice Brown')
-        self.assertIsNone(store._label_of('Note: remember this'))
-        self.assertEqual(store._mention_of('hey @carol look at this'), 'carol')
+        import privacy
+        self.assertEqual(privacy.label_of('Alice Brown: hello there'), 'Alice Brown')
+        self.assertIsNone(privacy.label_of('Note: remember this'))
+        self.assertEqual(privacy.mention_of('hey @carol look at this'), 'carol')
 
 
 class TimeframeView(unittest.TestCase):

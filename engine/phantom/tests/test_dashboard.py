@@ -56,20 +56,19 @@ class Dashboard(DashboardCase):
         b = self.workplace('Dash Beta', 'Team', 'Slack', checks=[(self.day(40), 45.0, {}), (self.day(3), 52.0, {})])
         page = self.client.get('/dashboard').text
         for needle in ('Overview', 'Over time', 'How people spoke', 'Latest health score', 'Latest Vibe Check',
-                       'Most Negative', 'Most Positive', 'All checks', 'Dash Alpha', 'Dash Beta'):
+                       'Most Positive', 'All checks', 'Dash Alpha', 'Dash Beta'):
             self.assertIn(needle, page, needle)
-        for gone in ('<h2>Health score</h2>', '<h2>Vibe Check</h2>', '<h2>Members</h2>', '<h2>Sentiment mix</h2>'):
+        for gone in ('Most Negative', 'Hostile per 100', '<h2>Health score</h2>', '<h2>Vibe Check</h2>', '<h2>Members</h2>', '<h2>Sentiment mix</h2>'):
             self.assertNotIn(gone, page, gone)
         self.assertGreaterEqual(page.count('<svg'), 6, 'the charts are drawn, in two layouts each')
-        self.assertNotIn('<h2>Latest check of each workplace</h2>', page)
+        self.assertNotIn('<h2>Latest check of each community</h2>', page)
         self.assertIn('<details class="vc-table"><summary>All checks (', page)
         self.assertNotIn('<details class="vc-table" open', page)
-        self.assertIn('<h2>Results dashboard</h2>' if False else 'Results dashboard', page)
         ctx = dashboard.build({}, TODAY)
         self.assertEqual(ctx['checks_n'] >= 5, True)
         tiles = {k['label']: k for k in ctx['kpis']}
         self.assertGreaterEqual(int(tiles['Analytics']['value'].replace(',', '')), 5)
-        for label in ('Workplaces', 'Comments analysed', 'Vibe Check', 'Health score', 'Sentiment'):
+        for label in ('Communities', 'Comments analysed', 'Vibe Check', 'Health score', 'Sentiment'):
             self.assertIn(label, tiles)
         self.assertIn('<h2>Sentiment</h2>', page)
         self.assertLess(page.index('id="compare"'), page.index('How people spoke'), 'the overview comes first')
@@ -142,17 +141,15 @@ class SideBar(DashboardCase):
         page = self.client.get(f'/?w={b}').text
         self.assertIn('<h1>Home Second</h1>', page)
         self.assertIn(f'<option value="{b}" selected>Home Second</option>', page)
-        self.assertIn(f'href="/analysis/{b}/results/health"', page, 'the cards open the results of that workplace')
+        self.assertIn(f'href="/analysis/{b}/analytics"', page, 'the cards belong to that community: with nothing analysed yet they lead to where its first analysis starts')
+        self.assertNotIn(f'href="/analysis/{a}/analytics"', page.split('<main', 1)[1].split('</main>', 1)[0])
         self.assertIn('<h1>Home First</h1>', self.client.get(f'/?w={a}').text)
         self.assertEqual(self.client.get(f'/go?to={b}').headers['location'], f'/?w={b}')
 
     def test_the_dashboard_is_in_the_top_bar_of_every_page_with_the_current_one_marked(self):
         aid = self.new_analysis(name='Nav Test')
         for path in (f'/analysis/{aid}/workspace', f'/analysis/{aid}/analytics', '/dashboard'):
-            self.assertIn('href="/dashboard"', self.client.get(path).text.split('</header>', 1)[0], path)
-        top = self.client.get('/dashboard').text.split('</header>', 1)[0]
-        self.assertIn('aria-current="page"', top.split('href="/dashboard"', 1)[1].split('>', 1)[0])
-        self.assertNotIn('aria-current="page"', self.client.get(f'/analysis/{aid}/workspace').text.split('</header>', 1)[0])
+            self.assertNotIn('href="/dashboard"', self.client.get(path).text.split('</header>', 1)[0], path)      # the top bar no longer carries the link
 
 
 class ProgressData(unittest.TestCase):
@@ -164,17 +161,15 @@ class ProgressData(unittest.TestCase):
         for message in ('Preparing the analysis…', 'Rating communication signals (10 of 100)…', 'Rating communication signals (90 of 100)…',
                         'Vibe Check: reading source 1 of 2 (a.csv), messages 1–40 of 100…', 'Vibe Check: reading source 2 of 2 (b.csv), messages 41–100 of 100…',
                         'Writing evidence-linked guidance…'):
-            seen.append(progress.describe(self.job(message), False)['percent'])
+            seen.append(progress.describe(self.job(message))['percent'])
         self.assertEqual(seen, sorted(seen))
         self.assertEqual(progress.describe(self.job('x', 'complete'))['percent'], 100)
         self.assertEqual(progress.describe(self.job('x', 'queued'))['percent'], 0)
 
     def test_the_current_step_is_marked_and_the_earlier_ones_are_done(self):
-        got = progress.describe(self.job('Rating communication signals (30 of 76)…'), False)
+        got = progress.describe(self.job('Rating communication signals (30 of 76)…'))
         self.assertEqual([(s['key'], s['state']) for s in got['stages']], [('prepare', 'done'), ('rate', 'now'), ('vibe', 'todo'), ('guide', 'todo'), ('report', 'todo')])
-        got = progress.describe(self.job('Removing names from the messages…'), True)
-        self.assertEqual([s['key'] for s in got['stages']], ['prepare', 'names', 'rate', 'vibe', 'guide', 'report'], 'a step for names only under Incognito')
-        self.assertEqual(got['stages'][1]['state'], 'now')
+        self.assertNotIn('names', [s['key'] for s in got['stages']], 'names are replaced when messages are added, not in a step of the run')
         vibe = progress.describe(self.job('Vibe Check: reading source 1 of 1 (a), messages 1–40 of 80…', kind='vibe'))
         self.assertEqual([s['key'] for s in vibe['stages']], ['prepare', 'vibe', 'report'])
         self.assertEqual(vibe['stages'][1]['state'], 'now')
