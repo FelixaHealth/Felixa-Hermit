@@ -257,3 +257,41 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   window.addEventListener('appinstalled', () => { offer = null; buttons.forEach((b) => { b.hidden = true; }); });
   buttons.forEach((b) => b.addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; b.hidden = true; }));
 })();
+
+// Choose a source: a folded card in the Upload window. It always opens on the list, and every view has a way back.
+(() => {
+  const box = document.querySelector('[data-sources]');
+  if (!box) return;
+  const card = box.closest('details'), list = box.querySelector('.src-list'), view = box.querySelector('.src-view');
+  const rows = [...box.querySelectorAll('.src-row')], panels = [...box.querySelectorAll('.src-panel')];
+  const q = box.querySelector('[data-src-q]'), none = box.querySelector('.src-none'), want = new Set();
+  const filter = () => {
+    const t = q.value.trim().toLowerCase();
+    rows.forEach(r => { r.hidden = !((!t || r.dataset.q.includes(t)) && [...want].every(k => r.dataset.opts.includes(k))); });
+    box.querySelectorAll('.src-group').forEach(g => { g.hidden = !g.querySelector('.src-row:not([hidden])'); });
+    none.hidden = rows.some(r => !r.hidden);
+  };
+  const showList = () => { view.hidden = true; panels.forEach(p => { p.hidden = true; }); list.hidden = false; };
+  q.addEventListener('input', filter);
+  box.querySelectorAll('.src-f').forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    on ? want.add(b.dataset.f) : want.delete(b.dataset.f);
+    filter();
+  }));
+  rows.forEach(r => r.addEventListener('click', () => {
+    list.hidden = true; view.hidden = false;
+    panels.forEach(p => { p.hidden = p.id !== r.dataset.view; });
+    const open = view.querySelector('.src-panel:not([hidden]) .src-back'); if (open) open.focus();
+  }));
+  box.querySelectorAll('[data-src-list]').forEach(b => b.addEventListener('click', () => { showList(); q.focus(); }));
+  box.querySelectorAll('[data-src-close]').forEach(b => b.addEventListener('click', () => { card.open = false; const s = card.querySelector('summary'); if (s) s.focus(); }));
+  box.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+    const target = document.getElementById(b.dataset.open);
+    if (!target) return;
+    target.open = true;
+    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const field = target.querySelector('textarea, input:not([type=hidden])'); if (field && field.type !== 'file') field.focus({ preventScroll: true });
+  }));
+  card.addEventListener('toggle', () => { if (!card.open) showList(); });   // folded again: next time it opens on the list
+})();

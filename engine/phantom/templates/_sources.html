@@ -1,0 +1,63 @@
+{# "Choose a source" card for the Upload window. Always folded. The logos are files in static/sources, so nothing is loaded from the internet.
+   Each source: key, name, logo (a file name, or i:icon), brand colour, kind, options (u upload, p paste, t transcribe, s scrape), options that work at once, one line, detail. #}
+{% from "_icons.html" import icon %}
+{% macro lg(s) %}<span class="src-lg">{% if s[2].startswith('i:') %}{{ icon(s[2][2:]) }}{% else %}<span class="src-logo" style="--logo:url(/static/sources/{{ s[2] }}.svg);--brand:{{ s[3] }}"></span>{% endif %}</span>{% endmacro %}
+{% set OPTS = [('u', 'upload', 'Upload', 'm-upload'), ('p', 'file', 'Paste', 'm-paste'), ('t', 'mic', 'Transcribe', 'm-voice'), ('s', 'link', 'Scrape', 'm-link')] %}
+{% set QUICK = [
+ ('voice', 'Voice recording', 'i:mic', 'var(--ink)', 'Voice', 'ut', 't', 'Record or drop a file', 'Record on this computer or drop an audio file. Nothing leaves this computer.'),
+ ('other', 'Other', 'i:plussq', 'var(--ink)', 'Both', 'upts', 'pts', 'Drop, paste, record or add a link', 'Drop any file, paste text, record audio or add a link.'),
+ ('reddit', 'Reddit', 'reddit', '#FF4500', 'Text', 'ups', 'ps', 'Paste a thread link', 'Paste comments or a thread link right away. Or upload your data export.'),
+ ('youtube', 'YouTube', 'youtube', '#FF0000', 'Both', 'upts', 'ps', 'Paste the video link', 'Paste comments or the video link right away. Or upload a comments export, or transcribe the video audio once you have the file.'),
+ ('twitch', 'Twitch', 'twitch', '#9146FF', 'Both', 'upts', 'ps', 'Scrape the stream chat', 'Paste chat lines or scrape the stream chat right away. Or upload a chat log, or transcribe a stream recording.'),
+ ('forum', 'Forum or website', 'i:link', 'var(--ink)', 'Text', 'ups', 'ps', 'Paste up to 5 links', 'Paste the text, or up to 5 public page links, right away. Or upload a saved page.'),
+ ('steam', 'Steam', 'steam', 'var(--ink)', 'Text', 'ps', 'ps', 'Paste a review link', 'Steam has no export. Paste the text or a public review page link.'),
+ ('appstore', 'App Store', 'appstore', '#0D96F6', 'Text', 'ups', 'ps', 'Paste a review link', 'Paste reviews or a public review page link right away. Or upload a review export.'),
+ ('whatsapp', 'WhatsApp', 'whatsapp', '#25D366', 'Both', 'upt', 'up', 'Export chat, drop the file', 'In the group, tap Export chat and drop the file. Or paste messages. Voice notes in the export can be transcribed.'),
+ ('messages', 'Messages (SMS or iMessage)', 'i:chat', 'var(--ink)', 'Both', 'upt', 'up', 'Upload or paste, via Decipher', 'Decipher reads the thread, so SMS and iMessage are easy. Upload the export or paste text. Audio messages can be transcribed.'),
+ ('survey', 'Survey answers', 'i:chart', 'var(--ink)', 'Text', 'up', 'p', 'Export CSV, upload', 'Paste answers right away, or export responses as CSV and upload.'),
+ ('email', 'Email', 'i:file', 'var(--ink)', 'Text', 'up', 'p', 'Export .mbox, upload', 'Paste an email thread right away, or export as .mbox or .eml and upload.'),
+ ('zoom', 'Zoom', 'zoom', '#0B5CFF', 'Voice', 'upt', 'p', 'Upload recording or transcript', 'Paste a transcript right away. Or upload the recording or transcript, or transcribe the audio once you have the file.'),
+ ('meet', 'Google Meet', 'googlemeet', '#00897B', 'Voice', 'upt', 'p', 'Upload recording or transcript', 'Paste a transcript right away. Or upload the recording or transcript, or transcribe the audio once you have the file.'),
+ ('telegram', 'Telegram', 'telegram', '#26A5E4', 'Both', 'upts', 'ps', 'Export history, upload', 'Paste messages right away, or a public channel link. For a private group, export history in Telegram Desktop and upload it. Voice messages can be transcribed.')
+] %}
+{% set REQUEST = [
+ ('facebook', 'Facebook', 'facebook', '#1877F2', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste comments or a public page link right away. A full data download needs a request and a wait.'),
+ ('instagram', 'Instagram', 'instagram', '#E4405F', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste comments or a public post link right away. A full data download needs a request and a wait.'),
+ ('tiktok', 'TikTok', 'tiktok', 'var(--ink)', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste comments or a public video link right away. A full data download needs a request and a wait.'),
+ ('x', 'X', 'x', 'var(--ink)', 'Both', 'upts', 'ps', 'Needs a data request and a wait', 'Paste replies or a public post link right away. A full archive needs a request and a wait.'),
+ ('bluesky', 'Bluesky', 'bluesky', '#0085FF', 'Text', 'ups', 'ps', 'Needs an account export', 'Paste replies or post links right away. A full upload needs your repo export.'),
+ ('mastodon', 'Mastodon', 'mastodon', '#6364FF', 'Text', 'ups', 'ps', 'Needs an archive request', 'Paste replies or post links right away. A full upload needs an archive request.'),
+ ('discourse', 'Discourse', 'discourse', 'var(--ink)', 'Text', 'ups', 'ps', 'Needs an admin export', 'Paste posts or thread links right away. A full upload needs an admin export.'),
+ ('zendesk', 'Zendesk', 'zendesk', 'var(--ink)', 'Text', 'up', 'p', 'Needs a CSV export', 'Paste a conversation right away. A full upload needs a CSV export of tickets.'),
+ ('intercom', 'Intercom', 'intercom', '#286EFA', 'Text', 'up', 'p', 'Needs a CSV export', 'Paste a conversation right away. A full upload needs a CSV export of conversations.'),
+ ('discord', 'Discord', 'discord', '#5865F2', 'Both', 'upt', 'p', 'Needs a third-party export tool', 'Paste messages right away. A full channel export needs a third-party tool. Servers are private, so there is nothing to scrape.'),
+ ('googlechat', 'Google Chat', 'googlechat', '#00AC47', 'Text', 'up', 'p', 'Needs a Takeout export', 'Paste messages right away. A full export needs a Google Takeout request.'),
+ ('slack', 'Slack', 'slack', '#E01E5A', 'Text', 'up', 'p', 'Needs a workspace admin', 'Paste messages right away. A full export needs a workspace admin.'),
+ ('teams', 'Microsoft Teams', 'i:users', 'var(--ink)', 'Both', 'upt', 'p', 'Needs admin export access', 'Paste messages right away. A full export needs admin access. Meeting recordings can be transcribed.'),
+ ('signal', 'Signal', 'signal', '#3A76F0', 'Both', 'upt', 'p', 'Manual, limited export', 'Paste the text right away. The chat export is manual and limited. Voice messages can be transcribed.'),
+ ('ingame', 'In-game chat', 'i:play', 'var(--ink)', 'Text', 'up', 'p', 'Log files are hard to find', 'Paste chat lines right away, or drop the game log files once you find them.')
+] %}
+<details class="an-method an-sources" id="m-sources" name="upmethod"><summary>{{ icon('layers') }}<span>Choose a source</span><small>{{ QUICK|length + REQUEST|length }} sources, with how to add each</small></summary>
+<div class="src-box" data-sources>
+<div class="src-list">
+<div class="src-top"><button type="button" class="src-back" data-src-close aria-label="Back to the other ways to add messages">{{ icon('back') }}<span>Back</span></button>
+<label class="src-search">{{ icon('search') }}<input type="search" placeholder="Search sources" aria-label="Search sources" data-src-q autocomplete="off"></label></div>
+<div class="src-filters" role="group" aria-label="Show sources with">Show sources with{% for k, ic, name, target in OPTS %}<button type="button" class="src-f" data-f="{{ k }}" aria-pressed="false">{{ icon(ic) }}<span>{{ name }}</span></button>{% endfor %}</div>
+{% for title, rows, hard in (('Quick choice', QUICK, false), ('Request', REQUEST, true)) %}
+<div class="src-group"><h4>{{ title }}</h4>
+{% for s in rows %}<button type="button" class="src-row{{ ' hard' if hard }}" data-view="sv-{{ s[0] }}" data-opts="{{ s[5] }}" data-q="{{ s[1]|lower }}"><span class="src-nm">{{ lg(s) }}<span class="src-t"><span class="src-n">{{ s[1] }}<em class="src-kind">{{ s[4] }}</em></span><small>{{ s[7] }}</small></span></span>
+{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<span class="src-opt{{ ' now' if k in s[6] }}">{{ icon(ic) }}<span>{{ name }}</span></span>{% else %}<span class="src-gap" aria-hidden="true"></span>{% endif %}{% endfor %}</button>
+{% endfor %}</div>
+{% endfor %}
+<p class="src-none" hidden>No source matches. Try another name, or use one of the other ways to add messages.</p>
+</div>
+<div class="src-view" hidden>
+{% for rows, hard in ((QUICK, false), (REQUEST, true)) %}{% for s in rows %}<section class="src-panel{{ ' hard' if hard }}" id="sv-{{ s[0] }}" hidden>
+<div class="src-top"><button type="button" class="src-back" data-src-list aria-label="Back to all sources">{{ icon('back') }}<span>All sources</span></button></div>
+<div class="src-head">{{ lg(s) }}<div><strong>{{ s[1] }}</strong><em class="src-kind">{{ s[4] }}</em></div></div>
+<p>{{ s[8] }}</p>
+<div class="src-go-row">{% for k, ic, name, target in OPTS %}{% if k in s[5] %}<button type="button" class="src-go{{ ' now' if k in s[6] }}" data-open="{{ target }}">{{ icon(ic) }}<span>{{ name }}</span></button>{% endif %}{% endfor %}</div>
+</section>
+{% endfor %}{% endfor %}
+</div>
+</div></details>
