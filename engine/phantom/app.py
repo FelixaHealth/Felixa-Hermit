@@ -1301,7 +1301,7 @@ async def community_create(request: Request):
     connection = 'live' if str(form.get('connection', '')) == 'live' else 'upload'
     aid = store.create_community(name, key, connection=connection)
     share_workplace(aid)
-    note = f'{name} is created. Open Upload Data below to add its messages.' if connection == 'upload' else f'{name} is created. Live connections are not ready yet, so add its messages by upload for now.'
+    note = f'{name} is created. Open Source below to add its messages.' if connection == 'upload' else f'{name} is created. Live connections are not ready yet, so add its messages by upload for now.'
     return redirect(f'/analysis/{aid}/analytics', note)
 
 
@@ -1876,6 +1876,15 @@ def folder_delete(aid: AnalysisId, fid: int):
     return redirect(f'/database?open={aid}', 'Folder removed. What was inside moved up one level.' if ok else 'That folder is gone.')
 
 
+@app.post('/analysis/{aid}/analytic/delete')
+async def analytic_delete(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    ok = store.delete_check(aid, form.get('at', ''))
+    return redirect(f'/database?open={aid}', 'Analytic removed. Messages are untouched.' if ok else 'That analytic is gone.')
+
+
 @app.post('/analysis/{aid}/sources/move')
 async def source_move(request: Request, aid: AnalysisId):
     if not store.get_analysis(aid):
@@ -2109,6 +2118,7 @@ def analytics_page(request: Request, aid: AnalysisId):
     ctx['period_options'] = list(ANALYTICS_PERIODS) + ([('custom', 'Custom dates: ' + (ctx['period_text'] or 'saved'))] if ctx['period_now'] == 'custom' else [])
     ctx['busy'] = bool(store.active_job(aid))
     ctx['evaluate'] = EVALUATE
+    ctx['ran_before'] = bool(store.latest_vibe(aid) or analysis.metrics_for(aid))      # a check was already made with these choices: every light starts green
     return render(request, 'analytics.html', **ctx)
 
 
