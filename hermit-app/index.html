@@ -4189,7 +4189,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored, and the reading runs on this computer.</label>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-claude"> Also let Hermit check the masked text once more (the text is sent to a service provider). Off by default.</label>
     <div id="pt-app-w" hidden><label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-app"> Read this chat here (it is sent to a service provider). Hermit reads the masked windows in this window, and the dashboard stores that reading, so Hermit can learn where readings differ. Off by default.</label></div>
-    <button type="button" class="obtn" id="pt-go" disabled>Add to Teach queue</button>
+    <button type="button" class="obtn" id="pt-go" data-keep-text disabled>Add to Teach queue</button>
     <p class="small" id="pt-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
   </div>
   <div class="pm-teach cs-card" id="pm-share" hidden role="region" aria-labelledby="cs-t">
@@ -5289,7 +5289,7 @@ const FOROWS={};
 /* Folders, Events and Policies: single-line lists with view, add, remove and edit. Every removal and every saved change asks the admin first. Policies are the kinds of behaviour a community treats as a breach (see the Policies block below). */
 (function(){
  const sv=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
- const IC={eye:sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>'),minus:sv('<path d="M5 12h14"/>'),pen:sv('<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/>'),check:sv('<path d="M5 12l4 4 10-10"/>'),x:sv('<path d="M6 6l12 12M18 6L6 18"/>'),open:sv('<path d="M7 17L17 7M8 7h9v9"/>'),mail:sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),copy:sv('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>')};
+ const IC={eye:sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),folder:sv('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>'),minus:sv('<path d="M5 12h14"/>'),pen:sv('<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/>'),check:sv('<path d="M5 12l4 4 10-10"/>'),x:sv('<path d="M6 6l12 12M18 6L6 18"/>'),open:sv('<path d="M7 17L17 7M8 7h9v9"/>'),mail:sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),copy:sv('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>')};
  const mk=(t,c,x)=>{ const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
  const ib=(ic,label,cls)=>{ const b=mk('button','ib'+(cls?' '+cls:'')); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=IC[ic]; return b; };
  let T=0; const say=m=>{ let t=document.getElementById('ovtoast'); if(!t){ t=mk('div','ovtoast'); t.id='ovtoast'; t.setAttribute('role','status'); document.body.appendChild(t); } t.textContent=m; t.hidden=false; clearTimeout(T); T=setTimeout(()=>{ t.hidden=true; },2800); };
@@ -5332,7 +5332,7 @@ const FOROWS={};
   if(by==='date'){ g.forEach(x=>x[1].sort((a,b)=>latest(a)<latest(b)?1:-1)); g.sort((a,b)=>a[0]==='No events listed'?1:b[0]==='No events listed'?-1:(latest(a[1][0])<latest(b[1][0])?1:-1)); }
   else { const last=k=>k==='No events listed'?2:(k==='Mixed'||k==='Several')?1:0; g.sort((a,b)=>last(a[0])-last(b[0])||a[0].localeCompare(b[0])); }
   return g; }
- const focusF=(f,w)=>setTimeout(()=>{ const li=[...fl.querySelectorAll('li.rw')].find(x=>x.fo===f); const b=li&&li.querySelector('[aria-label^="'+w+'"]'); if(b) b.focus(); },0);
+ const focusF=(f,w)=>setTimeout(()=>{ const li=[...fl.querySelectorAll('li.rw')].find(x=>x.fo===f); const b=li&&li.querySelector(w==='View'?'.fo-tg':'[aria-label^="'+w+'"]'); if(b) b.focus(); },0);
  const focusRow=(list,idx,w)=>setTimeout(()=>{ const li=[...list.children].filter(x=>x.classList.contains('rw'))[idx]; const b=li&&li.querySelector('[aria-label^="'+w+'"]'); if(b) b.focus(); },0);
  const rowOf=f=>[...fl.querySelectorAll('li.rw')].find(x=>x.fo===f);
  function syncSel(){
@@ -5357,8 +5357,8 @@ const FOROWS={};
    ask(row,'after','Rename "'+f.name+'" to "'+v+'"?','Rename',()=>{ f.name=v; render(); say('Renamed to '+v+'.'); focusF(f,'Rename'); },{no:'Cancel',focus:row&&row.querySelector('[aria-label^="Rename"]')}); };
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); fin(true); } if(e.key==='Escape') fin(false); }); inp.addEventListener('blur',()=>fin(false)); }
  function folderRow(f){
-  const li=mk('li','rw'); li.fo=f; li.append(mk('span','rw-n','\u{1F4C1} '+f.name),cnt(f),mk('span','pill tg',f.tag||'No tag'));
-  const eye=ib('eye','View '+f.name); eye.setAttribute('aria-expanded',String(f.open)); eye.setAttribute('aria-controls','fo-d'+f.id);
+  const li=mk('li','rw'); li.fo=f; li.append(mk('span','rw-n',f.name),cnt(f),mk('span','pill tg',f.tag||'No tag'));
+  const eye=ib(f.open?'x':'folder',(f.open?'Close ':'Open ')+f.name,'fo-tg'); eye.setAttribute('aria-expanded',String(f.open)); eye.setAttribute('aria-controls','fo-d'+f.id);
   eye.addEventListener('click',()=>{ f.open=!f.open; if(!f.open) f.rows.forEach(r=>SEL.delete(r)); render(); focusF(f,'View'); });
   const add=ib('plus','Add an event to '+f.name); add.addEventListener('click',()=>panel(li,mini([{k:'n',label:'Event name',req:true},{k:'d',label:'Date',type:'date',val:new Date().toISOString().slice(0,10)},{k:'k',label:'Live or uploaded',opts:KINDS},{k:'p',label:'Platform',opts:PLATS},{k:'fr',label:'Frame',opts:FRAMES}],'Add event',v=>{ f.rows.push([v.n,v.d||'','S0','0',v.k,v.p,v.fr]); f.n++; f.open=true; render(); focusF(f,'Add'); say(v.n+' added to '+f.name+'.'); })));
   const del=ib('minus','Delete '+f.name,'dng'); del.addEventListener('click',()=>ask(li,'after','Delete the folder "'+f.name+'"? Its events keep their data; only the grouping goes.','Delete',()=>{ f.rows.forEach(r=>SEL.delete(r)); FOL.splice(FOL.indexOf(f),1); render(); say(f.name+' deleted.'); },{focus:del}));
@@ -5612,7 +5612,7 @@ const FOROWS={};
      const row=mk('div'); const yes=O.ib('check','Yes, remove "'+e.name+'"','pri'), no=O.ib('x','No, keep it'); yes.type='button'; no.type='button';
      yes.addEventListener('click',()=>{ const r=ENVAPI.remove(e.uid); askUid=null; say(r==='ok'?'Removed "'+e.name+'".':r==='reset'?'Removed "'+e.name+'". A new empty environment is open: give it a name.':r==='last'?'Keep at least one environment. Add another one first.':r==='busy'?'Finish or cancel the setup first.':'That environment is gone.'); render(); paintSub(); });
      no.addEventListener('click',()=>{ askUid=null; render(); }); row.append(yes,no); q.append(row); li.append(q); }
-   else { const act=mk('div','envc-act'), open=O.ib('open','Open '+e.name,'pri'), edit=O.ib('pen','Edit '+e.name), rm=O.ib('minus','Remove '+e.name,'dng'); [open,edit,rm].forEach(b=>{ b.type='button'; });
+   else { const act=mk('div','envc-act'), open=O.ib('folder','Open '+e.name,'pri'), edit=O.ib('pen','Edit '+e.name), rm=O.ib('minus','Remove '+e.name,'dng'); [open,edit,rm].forEach(b=>{ b.type='button'; });
      open.addEventListener('click',()=>ENVAPI.open(e.uid)); edit.addEventListener('click',()=>ENVAPI.edit(e.uid)); rm.addEventListener('click',()=>{ askUid=e.uid; render(); });
      act.append(open,edit,rm); li.append(act); }
    list.appendChild(li); });
@@ -9180,7 +9180,7 @@ show('radar');
       if(st.ferr) box.push(h('div',{class:'an-row'},h('span',{class:'note',role:'alert',style:'color:var(--bad)',text:st.ferr}))); }
     return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,plus,tip('Every run is stored in a folder with its settings and results. No chat text, quotes or names are kept. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
   }
-  const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),h('button',{type:'button',class:'an-link','data-fk':'openfold',onclick:()=>show('folders')},'Open Folders'));
+  const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),(()=>{ const b=window.OVH.ib('folder','Open the folder "'+p.fname+'"'); b.setAttribute('data-fk','openfold'); b.onclick=()=>show('folders'); return b; })());
   const runLabel=()=>{ const r=cur(); if(sched()) return 'Schedule the analysis'; return r&&isLive(r)?'Start watching':'Analyse this file'; };
   const sched=()=>{ const e=st.win==='event'?evById(st.ev):null; return !!(e&&e.live); };
   async function realRun(rr,fname,row){
@@ -11840,6 +11840,57 @@ html:not(.hm) #resbox,html:not(.hm) #resbox2{background:transparent;box-shadow:n
 /* the foot of the menu is solid, so menu items never show through behind it */
 .sb .sbf{background:#100E13}
 </style>
+<style id="icon-actions">
+/* ===== one icon for each action, in every part of the app =====
+   x close or cancel, minus remove, plus add, pencil edit, folder open a folder. The words stay as the tooltip and as the name read aloud. */
+.ico{position:relative;display:inline-grid!important;place-items:center;flex:none;width:40px;height:40px;min-width:0!important;min-height:0!important;padding:0!important;font-size:0!important;line-height:0!important;border-radius:10px}
+.ico.sm{width:34px;height:34px}
+.ico svg{width:18px;height:18px;flex:none;pointer-events:none}
+.ico .ico-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a.ico,.an-link.ico{border:1px solid var(--line2);background:var(--card);color:var(--ink);text-decoration:none}
+@media(pointer:coarse){.ico{width:44px;height:44px}}
+/* folder and environment names are always shown in full */
+.rw-n{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.envc-t b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+</style>
+<script id="icon-actions-js">
+(function(){
+ var sv=function(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; };
+ var IC={x:sv('<path d="M6 6l12 12M18 6L6 18"/>'),minus:sv('<path d="M5 12h14"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>'),pen:sv('<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/>'),folder:sv('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')};
+ /* a button whose whole label is one of these short phrases becomes its icon */
+ var RULES=[['x',/^(close|cancel|dismiss)$/i],['minus',/^(remove|delete|disconnect)(\s+\S+){0,3}$/i],['plus',/^(add|new)(\s+\S+){0,3}$/i],['pen',/^(edit|rename|change)(\s+\S+){0,3}$/i],['folder',/^open (the )?folders?$/i]];
+ var SEL='button,a[href="#"],a.an-link';
+ var SKIP='.nv,.grpbtn,.chip,.an-chip,.ib,[role=tab],[role=radio],[role=menuitem],[role=switch],summary';
+ var KEEP='[data-keep-text],#welcome,dialog#lc-dz';   /* the Danger zone keeps its words on purpose: they must be read before something is deleted */
+ function kindOf(t){ for(var i=0;i<RULES.length;i++) if(RULES[i][1].test(t)) return RULES[i][0]; return null; }
+ function textOnly(el){ var n=el.childNodes; if(!n.length) return false; for(var i=0;i<n.length;i++) if(n[i].nodeType!==3) return false; return true; }
+ function fix(el){
+  if(!el||el.nodeType!==1||!el.matches||!el.matches(SEL)) return;
+  if(el.classList.contains('ico')){
+   if(!textOnly(el)) return;                                   /* still the icon we made */
+   el.classList.remove('ico'); el.removeAttribute('data-ico');   /* the page gave it new words: start again from them */
+   if(el.hasAttribute('data-ico-t')){ el.removeAttribute('title'); el.removeAttribute('data-ico-t'); }
+   if(el.hasAttribute('data-ico-a')){ el.removeAttribute('aria-label'); el.removeAttribute('data-ico-a'); }
+  }
+  if(el.matches(SKIP)||el.closest(KEEP)||!textOnly(el)) return;
+  var t=(el.textContent||'').replace(/\s+/g,' ').trim(); if(!t||t.length>40) return;
+  var k=kindOf(t); if(!k) return;
+  if(!el.getAttribute('title')){ el.setAttribute('title',t); el.setAttribute('data-ico-t','1'); }
+  if(!el.getAttribute('aria-label')){ el.setAttribute('aria-label',t); el.setAttribute('data-ico-a','1'); }
+  el.classList.add('ico'); el.setAttribute('data-ico',k);
+  el.innerHTML=IC[k]+'<span class="ico-l"></span>'; el.lastChild.textContent=t;
+ }
+ function sweep(root){ fix(root); if(root.querySelectorAll) root.querySelectorAll(SEL).forEach(fix); }
+ sweep(document.body);
+ new MutationObserver(function(list){
+  for(var i=0;i<list.length;i++){ var r=list[i];
+   if(r.type==='characterData'){ if(r.target.parentElement) fix(r.target.parentElement); continue; }
+   if(r.target.nodeType===1) fix(r.target);
+   for(var j=0;j<r.addedNodes.length;j++){ var n=r.addedNodes[j]; if(n.nodeType===1) sweep(n); } }
+ }).observe(document.body,{childList:true,subtree:true,characterData:true});
+ window.ICONACT={fix:fix,kind:kindOf};
+})();
+</script>
 <style id="sbx-css">
 /* The side menu in the Felixa design: an animated logo, the workspace row, a search, groups with a colour each, a tree line and a gold mark for the open page, and a light footer. It follows the look: light by default, dark in Dark mode (html.hm).
    This block comes last and uses the id of the menu, so it wins over the older layers above; the ids and classes the script and the checks use are unchanged. */
