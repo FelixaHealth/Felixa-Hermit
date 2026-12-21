@@ -2768,13 +2768,20 @@ div[style*='70px 64px 1fr auto']>span:nth-child(3){white-space:nowrap;overflow:h
 .lk-ic{display:inline-flex;width:20px;height:20px;border-radius:6px;align-items:center;justify-content:center;flex:none}
 .lk-ic svg{width:14px;height:14px}
 .lk-ic[hidden]{display:none}
+.lk-ic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.nvic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
+img.wpimg{border-radius:5px;object-fit:cover}
+.apx-pc{display:flex;flex-direction:column;gap:4px}.apx-cap{font-size:14px;color:var(--ink2)}.apx-pic{align-items:center;gap:8px}
+.apx-prev{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px dashed var(--line);overflow:hidden;flex:none}.apx-prev.on{border-style:solid}.apx-prev img{width:100%;height:100%;object-fit:cover}
+.apx-err{min-height:0}.apx-err:empty{display:none}
+.envc-ic img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .lk-big{width:28px;height:28px;border-radius:8px}
 .lk-big svg{width:16px;height:16px}
 .nvic{display:inline-flex;width:14px;height:14px;flex:none;align-items:center;justify-content:center}
 .ovf-look{display:none}
 .ovf.open>.ovf-look{display:inline-flex;align-items:center;justify-content:center}
 .ovf.has-edit>.ovf-look{right:42px}
-#env-look2{width:28px;height:28px;flex:none}
+#env-look2,#env-look{width:28px;height:28px;flex:none}
 .grpbtn:hover{filter:brightness(1.08)}
 
 
@@ -4103,7 +4110,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 
 <!-- ENVIRONMENT -->
 <section id="environment" class="hide">
-  <div class="top"><span id="env-hic" class="lk-ic lk-big" hidden></span><h1 id="env-h1">Environment</h1></div>
+  <div class="top"><span id="env-hic" class="lk-ic lk-big" hidden></span><h1 id="env-h1">Environment</h1><button type="button" class="ib" id="env-look" aria-label="Change the name, icon, colour and picture of this environment" title="Change the name, icon, colour and picture of this environment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button></div>
   <div class="card"><div id="se2-host"></div></div>
 </section>
 
@@ -5606,7 +5613,7 @@ const FOROWS={};
  document.addEventListener('mem-count',paintSub);
  function render(){ if(!window.ENVAPI) return; list.textContent=''; const rd=$('#ov-wsread'), read=rd?[...rd.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(' · '):''; const PAL=['#dc9a4a','#8db8f2','#7fd1a6','#e58fb0','#FFC83A'];
   ENVAPI.info().forEach((e,n)=>{ const li=mk('li','envc'+(e.current?' cur':'')); li.style.setProperty('--ec',e.color||PAL[n%PAL.length]);
-   const ic=mk('span','envc-ic'); ic.setAttribute('aria-hidden','true'); if(e.icon&&window.ENVICON){ ic.innerHTML=ENVICON(e.icon,20); } else ic.textContent=(e.name||'?').trim().charAt(0).toUpperCase();
+   const ic=mk('span','envc-ic'); ic.setAttribute('aria-hidden','true'); if(e.logo&&window.ENVLOGO){ ic.innerHTML=ENVLOGO(e.logo,40); ic.style.padding='0'; ic.style.overflow='hidden'; } else if(e.icon&&window.ENVICON){ ic.innerHTML=ENVICON(e.icon,20); } else ic.textContent=(e.name||'?').trim().charAt(0).toUpperCase();
    const t=mk('div','envc-t'); t.append(mk('b',null,e.name),mk('span',null,e.researched?'Researched '+e.researched:'Not researched yet'));
    const head=mk('div','envc-h'); head.append(ic,t); if(e.current) head.append(mk('span','envc-cur','Open now')); li.append(head);
    const chips=mk('div','envc-chips'); [e.age].concat(e.frames,['Level '+e.level]).forEach(x=>chips.append(mk('span','pill',x))); if(e.sources) chips.append(mk('span','pill',e.sources+' connected')); li.append(chips);
@@ -7435,22 +7442,25 @@ window.drawOvChart=drawOvChart;
  const svg=(k,n)=>'<svg viewBox="0 0 24 24" width="'+n+'" height="'+n+'" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[k]+'</svg>';
  const lum=c=>{ const n=parseInt(c.slice(1),16), f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255); };
  const $=id=>document.getElementById(id);
- const LOOK={ws:{name:$('wp-name').textContent,color:null,icon:null},env:{name:'Environment',color:null,icon:null}};
- try{ const sv=JSON.parse(localStorage.getItem('felixa.look')||'null'); if(sv&&sv.ws&&sv.env){ ['ws','env'].forEach(k=>{ if(typeof sv[k].name==='string'&&sv[k].name) LOOK[k].name=sv[k].name.slice(0,40); if(COLORS.indexOf(sv[k].color)>=0) LOOK[k].color=sv[k].color; if(IK.indexOf(sv[k].icon)>=0) LOOK[k].icon=sv[k].icon; }); } }catch(e){}
- const fold=$('wp-fold'), h1=$('ov-h1');
- const badge=(el,L)=>{ if(!el) return; if(L.icon&&L.color){ el.hidden=false; el.style.background=L.color; el.style.color=lum(L.color)>.45?'#111':'#fff'; el.innerHTML=svg(L.icon,16); } else if(L.icon){ el.hidden=false; el.style.background='var(--ink2)'; el.style.color='#fff'; el.innerHTML=svg(L.icon,16); } else { el.hidden=true; el.innerHTML=''; } };
+ const LOOK={ws:{name:$('wp-name').textContent,color:null,icon:null,logo:''},env:{name:'Environment',color:null,icon:null,logo:''}};
+ const okLogo=t=>typeof t==='string'&&t.length<=400000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(t);   /* a picture of their own: only a small real image is kept */
+ try{ const sv=JSON.parse(localStorage.getItem('felixa.look')||'null'); if(sv&&sv.ws&&sv.env){ ['ws','env'].forEach(k=>{ if(typeof sv[k].name==='string'&&sv[k].name) LOOK[k].name=sv[k].name.slice(0,40); if(COLORS.indexOf(sv[k].color)>=0) LOOK[k].color=sv[k].color; if(IK.indexOf(sv[k].icon)>=0) LOOK[k].icon=sv[k].icon; if(okLogo(sv[k].logo)) LOOK[k].logo=sv[k].logo; }); } }catch(e){}
+ const fold=$('wp-fold'), h1=$('ov-h1'), WP0=(fold.querySelector('.wpic')||{outerHTML:''}).outerHTML;
+ const pic=(t,n)=>'<img src="'+t+'" alt="" width="'+n+'" height="'+n+'" decoding="async">';
+ window.ENVLOGO=pic;
+ const badge=(el,L)=>{ if(!el) return; if(L.logo){ el.hidden=false; el.style.background='none'; el.style.color=''; el.innerHTML=pic(L.logo,28); } else if(L.icon&&L.color){ el.hidden=false; el.style.background=L.color; el.style.color=lum(L.color)>.45?'#111':'#fff'; el.innerHTML=svg(L.icon,16); } else if(L.icon){ el.hidden=false; el.style.background='var(--ink2)'; el.style.color='#fff'; el.innerHTML=svg(L.icon,16); } else { el.hidden=true; el.innerHTML=''; } };
  function paint(){
   const w=LOOK.ws, e=LOOK.env;
   $('wp-name').textContent=w.name; h1.textContent=w.name; fold.title=w.name;
   if(w.color){ fold.style.background='color-mix(in srgb,'+w.color+' 82%,transparent)'; fold.style.boxShadow='inset 0 0 0 1px '+w.color; fold.style.color=lum(w.color)>.45?'#111':'#fff'; } else { fold.style.background=''; fold.style.boxShadow=''; fold.style.color=''; }
-  if(w.icon){ const ic=fold.querySelector('.wpic'); if(ic){ ic.outerHTML=svg(w.icon,16).replace('<svg','<svg class="wpic"'); } }
+  { const ic=fold.querySelector('.wpic'); if(ic){ if(w.logo) ic.outerHTML=pic(w.logo,19).replace('<img','<img class="wpic wpimg"'); else if(w.icon) ic.outerHTML=svg(w.icon,16).replace('<svg','<svg class="wpic"'); else if(ic.classList.contains('wpimg')) ic.outerHTML=WP0; } }
   badge($('ws-hic'),w);
   $('ov-env-name').textContent=e.name; $('env-nm').textContent=e.name; $('env-h1').textContent=e.name;
   document.querySelector('#sbar .nv[data-s=environment]').dataset.title=e.name;
   const sec=$('ov-setup');
   if(e.color){ sec.style.setProperty('--f-bg','color-mix(in srgb,'+e.color+' 14%,#fff)'); sec.style.setProperty('--f-tx','color-mix(in srgb,'+e.color+' 75%,#000)'); sec.style.setProperty('--f-ring','color-mix(in srgb,'+e.color+' 45%,#fff)'); } else { ['--f-bg','--f-tx','--f-ring'].forEach(v=>sec.style.removeProperty(v)); }
   badge($('ov-env-ic'),e); badge($('env-hic'),e);
-  const dot=$('env-ic'); if(e.icon){ dot.className='nvic'; dot.innerHTML=svg(e.icon,14); dot.style.color=e.color||'var(--ink2)'; } else { dot.className='dot'; dot.innerHTML=''; dot.style.color=''; }
+  const dot=$('env-ic'); if(e.logo){ dot.className='nvic'; dot.innerHTML=pic(e.logo,14); } else if(e.icon){ dot.className='nvic'; dot.innerHTML=svg(e.icon,14); dot.style.color=e.color||'var(--ink2)'; } else { dot.className='dot'; dot.innerHTML=''; dot.style.color=''; }
  }
  function save(){ try{ localStorage.setItem('felixa.look',JSON.stringify(LOOK)); }catch(e){} if(window.LOOKX&&window.LOOKX.onsave) window.LOOKX.onsave(LOOK.env); }
  window.LOOKX={get:()=>LOOK.env,set:p=>{ Object.assign(LOOK.env,p); paint(); },onsave:null}; window.ENVICON=svg;
@@ -7459,7 +7469,7 @@ window.drawOvChart=drawOvChart;
  let pop=null;
  function close(back){ if(!pop) return; pop.el.remove(); document.removeEventListener('keydown',pop.key,true); const t=pop.trigger; pop=null; if(back&&t) t.focus(); }
  function editor(which,trigger){
-  close(); const L=LOOK[which], d={name:L.name,color:L.color,icon:L.icon};
+  close(); const L=LOOK[which], d={name:L.name,color:L.color,icon:L.icon,logo:L.logo||''};
   const el=document.createElement('div'); el.className='apx'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',which==='ws'?'Workplace name, colour and icon':'Environment name, colour and icon');
   const inp=document.createElement('input'); inp.type='text'; inp.className='t'; inp.maxLength=40; inp.value=d.name; inp.setAttribute('aria-label','Name');
   const ics=document.createElement('div'); ics.className='apx-row'; ics.setAttribute('role','radiogroup'); ics.setAttribute('aria-label','Icon');
@@ -7467,11 +7477,28 @@ window.drawOvChart=drawOvChart;
   const mark=()=>{ ics.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.k===d.icon))); cls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.k===d.color))); };
   IK.forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.className='apx-b'; b.dataset.k=k; b.setAttribute('role','radio'); b.setAttribute('aria-label',k); b.title=k; b.innerHTML=svg(k,16); b.onclick=()=>{ d.icon=k; mark(); }; ics.append(b); });
   COLORS.forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.className='apx-b apx-c'; b.dataset.k=c; b.setAttribute('role','radio'); b.setAttribute('aria-label','Colour '+c); b.style.background=c; b.onclick=()=>{ d.color=c; mark(); }; cls.append(b); });
+  /* a picture of their own: shrunk to a 256 px square in the browser, replaces the icon */
+  const pr=document.createElement('div'); pr.className='apx-row apx-pic'; const cap=document.createElement('span'); cap.className='apx-cap'; cap.textContent='Picture (replaces the icon)';
+  const pv=document.createElement('span'); pv.className='apx-prev'; pv.setAttribute('aria-hidden','true');
+  const fi=document.createElement('input'); fi.type='file'; fi.accept='image/png,image/jpeg,image/webp'; fi.hidden=true; fi.setAttribute('aria-label','Choose a picture');
+  const up=document.createElement('button'), rm=document.createElement('button'), em=document.createElement('span'); em.className='note apx-err'; em.setAttribute('role','alert');
+  up.type=rm.type='button'; up.className=rm.className='apx-b'; up.title=up.ariaLabel='Upload a picture'; up.setAttribute('aria-label','Upload a picture'); rm.title='Remove the picture'; rm.setAttribute('aria-label','Remove the picture');
+  up.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'; rm.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  const showPic=()=>{ pv.innerHTML=d.logo?pic(d.logo,32):''; rm.hidden=!d.logo; pv.classList.toggle('on',!!d.logo); };
+  up.onclick=()=>fi.click(); rm.onclick=()=>{ d.logo=''; fi.value=''; em.textContent=''; showPic(); };
+  fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; em.textContent='';
+   const rd=new FileReader(); rd.onerror=()=>{ em.textContent='This picture could not be read.'; };
+   rd.onload=()=>{ const im=new Image(); im.onerror=()=>{ em.textContent='This picture could not be read.'; };
+    im.onload=()=>{ const S=256, c=document.createElement('canvas'); c.width=S; c.height=S; const x=c.getContext('2d'), m=Math.min(im.width,im.height); x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);
+     let u=c.toDataURL('image/png'); if(u.length>250000) u=c.toDataURL('image/webp',.85); if(!okLogo(u)){ em.textContent='This picture is too large. Choose a smaller one.'; return; } d.logo=u; showPic(); };
+    im.src=rd.result; };
+   rd.readAsDataURL(f); };
+  pr.append(pv,up,rm,fi); const pc=document.createElement('div'); pc.className='apx-pc'; pc.append(cap,pr,em);
   const act=document.createElement('div'); act.className='apx-row apx-act'; const ok=document.createElement('button'), no=document.createElement('button'); ok.type=no.type='button'; ok.className='btn pri'; no.className='btn'; ok.textContent='Save'; no.textContent='Cancel';
-  const doSave=()=>{ const v=inp.value.trim(); if(!v){ inp.style.borderColor='#c0392b'; inp.focus(); return; } L.name=v; L.color=d.color; L.icon=d.icon; paint(); save(); sync(); close(true); };
+  const doSave=()=>{ const v=inp.value.trim(); if(!v){ inp.style.borderColor='#c0392b'; inp.focus(); return; } L.name=v; L.color=d.color; L.icon=d.icon; L.logo=d.logo; paint(); save(); sync(); close(true); };
   const ask1=()=>{ if(!inp.value.trim()){ inp.style.borderColor='#c0392b'; inp.focus(); return; } act.textContent=''; const q=document.createElement('span'); q.textContent='Save this change?'; q.style.flex='1'; const y=document.createElement('button'), n=document.createElement('button'); y.type=n.type='button'; y.className='ib pri'; n.className='ib'; y.title=y.ariaLabel='Yes, save'; n.title=n.ariaLabel='No, keep editing'; y.setAttribute('aria-label','Yes, save'); n.setAttribute('aria-label','No, keep editing'); y.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>'; n.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; y.onclick=doSave; n.onclick=()=>{ act.textContent=''; act.append(no,ok); ok.focus(); }; act.append(q,y,n); y.focus(); };
   ok.onclick=ask1; no.onclick=()=>close(true); act.append(no,ok);
-  el.append(inp,ics,cls,act); document.body.append(el); mark();
+  el.append(inp,ics,cls,pc,act); document.body.append(el); mark(); showPic();
   const r=trigger.getBoundingClientRect(); const W=el.offsetWidth; el.style.left=Math.max(8,Math.min(r.left,innerWidth-W-8))+'px'; el.style.top=Math.min(r.bottom+6,innerHeight-el.offsetHeight-8)+'px';
   const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(true); } else if(e.key==='Enter'&&e.target===inp){ e.preventDefault(); ask1(); } };
   document.addEventListener('keydown',key,true); pop={el,key,trigger}; inp.focus(); inp.select();
@@ -8414,17 +8441,18 @@ show('radar');
     ENVL.cur=0; ENVL.list.push(Object.assign({name:ENVP.name,collected:ENVP.collected,sections:ENVP.sections,sources:ENVP.sources,age:X.get().age,pending:false,data:null,color:null,icon:null,open:false,uid:'e1'},newSetup()));
     ENVL.n=1; ENVL.sig='';
     function envInfo(e){ const cur=e===rec(), tp=strictType(e.age,e.types||['other']), col=cur?ENVP.collected:e.collected;
-      return {uid:e.uid,name:((cur?ENVP.name:e.name)||'Untitled'),age:nm(X.AGE,e.age),frames:(e.types||[]).map(x=>nm(X.ENV,x)),level:e.level||X.LVN[X.recommend(e.age,tp).lvl],researched:(col&&col!=='Not researched yet')?col:'',color:e.color||null,icon:e.icon||null,current:cur,sources:connList(e).length}; }
+      return {uid:e.uid,name:((cur?ENVP.name:e.name)||'Untitled'),age:nm(X.AGE,e.age),frames:(e.types||[]).map(x=>nm(X.ENV,x)),level:e.level||X.LVN[X.recommend(e.age,tp).lvl],researched:(col&&col!=='Not researched yet')?col:'',color:e.color||null,icon:e.icon||null,logo:e.logo||'',current:cur,sources:connList(e).length}; }
     function envIdx(uid){ return ENVL.list.findIndex(e=>e.uid===uid&&!e.pending); }
-    window.ENVAPI={subs:[],list:()=>ENVL.list.filter(e=>!e.pending).map(e=>{ const i=envInfo(e); return {uid:e.uid,name:i.name,sig:[i.age,i.frames.join(),i.level,i.researched,i.color,i.icon,i.sources].join('~')}; }),cur:()=>rec().uid,on:f=>{ ENVAPI.subs.push(f); },
+    window.ENVAPI={subs:[],list:()=>ENVL.list.filter(e=>!e.pending).map(e=>{ const i=envInfo(e); return {uid:e.uid,name:i.name,sig:[i.age,i.frames.join(),i.level,i.researched,i.color,i.icon,(i.logo?i.logo.length:0),i.sources].join('~')}; }),cur:()=>rec().uid,on:f=>{ ENVAPI.subs.push(f); },
       info:()=>ENVL.list.filter(e=>!e.pending).map(envInfo),
       open:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); rec().open=true; show('environment'); paint(); },
       edit:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur){ VV.del=false; eswitch(i); } show('environment'); openWiz(0); },
       add:()=>{ VV.del=false; wpFold(true); show('environment'); startNew(); },
       remove:uid=>{ const i=envIdx(uid); if(i<0) return 'gone'; if(W.open) return 'busy'; const wasLast=ENVL.list.filter(e=>!e.pending).length<2; if(i!==ENVL.cur) eswitch(i); removeEnv(); return wasLast?'reset':'ok'; }};
-    (function(){ const L=window.LOOKX&&LOOKX.get(); if(L){ if(L.name&&L.name!=='Environment'){ ENVP.name=L.name; ENVL.list[0].name=L.name; } else LOOKX.set({name:ENVP.name}); ENVL.list[0].color=L.color; ENVL.list[0].icon=L.icon; } })();
+    (function(){ const L=window.LOOKX&&LOOKX.get(); if(L){ if(L.name&&L.name!=='Environment'){ ENVP.name=L.name; ENVL.list[0].name=L.name; } else LOOKX.set({name:ENVP.name}); ENVL.list[0].color=L.color; ENVL.list[0].icon=L.icon; ENVL.list[0].logo=L.logo||''; } })();
+    if(window.LOOKX) LOOKX.onsave=L=>{ const e=rec(); if(!e) return; e.color=L.color; e.icon=L.icon; e.logo=L.logo||''; try{ paint(); }catch(err){} };   /* the look picked in the pencil window is kept on that environment, so its card and its menu row follow */
     let ACT='environment';
-    const lookOf=e=>{ if(window.LOOKX) LOOKX.set({name:e.name||'New environment',color:e.color||null,icon:e.icon||null}); };
+    const lookOf=e=>{ if(window.LOOKX) LOOKX.set({name:e.name||'New environment',color:e.color||null,icon:e.icon||null,logo:e.logo||''}); };
     const dataSave=()=>{ if(window.ENVDATA) rec().data=ENVDATA.snap(); };
     const dataLoad=e=>{ if(window.ENVDATA) ENVDATA.load(e.data||ENVDATA.blank()); };
     const rec=()=>ENVL.list[ENVL.cur];
@@ -8742,7 +8770,7 @@ show('radar');
       { const sig=ENVAPI.list().map(e=>e.uid+':'+e.name+':'+e.sig).join('|'); if(sig!==ENVL.sig){ ENVL.sig=sig; ENVAPI.subs.forEach(f=>{ try{ f(); }catch(err){} }); } }
       document.querySelectorAll('.env-badge').forEach(b=>{ b.textContent=ENVP.name||'New environment'; });
       ENVL.list.forEach((e,i)=>{ if(e.pending) return; const cur=i===ENVL.cur, nm2=(cur?ENVP.name:e.name)||'Untitled';
-        const ic=h('span',{class:'dot'}); if(e.icon&&window.ENVICON){ ic.className='nvic'; ic.innerHTML=ENVICON(e.icon,14); ic.style.color=e.color||'var(--ink2)'; }
+        const ic=h('span',{class:'dot'}); if(e.logo&&window.ENVLOGO){ ic.className='nvic'; ic.innerHTML=ENVLOGO(e.logo,14); } else if(e.icon&&window.ENVICON){ ic.className='nvic'; ic.innerHTML=ENVICON(e.icon,14); ic.style.color=e.color||'var(--ink2)'; }
         box.append(envRow(i,nm2,h('button',{type:'button',class:'nv envi'+(cur?' cur':''),title:nm2,'aria-expanded':!!e.open,onclick:()=>{ if(W.open&&!cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(!cur){ eswitch(i); e.open=true; show('environment'); } else if(ACT==='environment'&&!W.open){ e.open=!e.open; } else { e.open=true; show('environment'); } paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),ic,h('span',{class:'en',text:nm2}))));
         if(e.open){ const sub=h('div',{class:'envsub'}); PAGES.forEach(([id,l])=>sub.append(h('button',{type:'button',class:'nv envs'+(cur&&ACT===id?' on':''),onclick:()=>goPage(i,id)},h('i',{class:'dot'}),l))); box.append(sub); } }); }
     (function(){ const _s=show; show=function(){ const r=_s.apply(this,arguments); ACT=arguments[0]; navList(); return r; }; })();
