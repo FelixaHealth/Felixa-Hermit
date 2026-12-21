@@ -152,6 +152,7 @@ class Pages(AppCase):
         self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
         self.assertIn(f'/analysis/{b}/workspace#edit', page)
         self.assertIn('Latest Analysis', page)
+        self.assertIn(f'action="/analysis/{a}/delete" data-confirm="Remove Felixa server?', page)      # a minus that asks first
         self.assertIn(f'/database?open={a}', page)      # and a link to its folder
         self.assertEqual(page.count('<summary class="cm-row'), len(self.store.workplace_names()))   # one row per community, nothing else
         for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
@@ -185,6 +186,19 @@ class Pages(AppCase):
         for needle in ('Night Owls Community', 'Harbour Support Team', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
             self.assertIn(needle, page, needle)
         self.assertIn('class="side-link sub on" href="/compare"', page)
+
+    def test_compare_reads_as_cards_and_says_what_to_do_when_a_timeframe_is_empty(self):
+        import demo_data
+        demo_data.load()
+        page = self.client.get('/compare?mode=timeframes&days=30').text
+        self.assertEqual(page.count('class="cmt-row'), 5, 'four measures and the checks row')
+        self.assertIn('data-k="Last 30 days"', page, 'each value says which timeframe it is, which the phone layout shows')
+        empty = self.client.get('/compare?mode=timeframes&days=90').text
+        self.assertIn('class="cm-empty"', empty)
+        self.assertIn('Run a check', empty)
+        people = self.client.get('/compare?mode=communities&days=30').text
+        self.assertGreaterEqual(people.count('class="cmc-card"'), 2, 'one card per community for phones')
+        self.assertIn('class="table-wrap cm-wide"', people, 'the table stays for wider screens')
 
     def test_compare_timeframes_for_the_organization_and_for_one_community(self):
         import demo_data
