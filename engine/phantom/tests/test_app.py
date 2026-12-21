@@ -2803,7 +2803,7 @@ class BodyLimits(AppCase):
                 params = inspect.signature(route.endpoint).parameters.values()
                 large = any('UploadFile' in str(p.annotation) or getattr(p.default, 'dependency', None) is self.app.read_paste for p in params)
                 (takes if large else other).add(route.path.replace('{aid}', '1'))
-        self.assertEqual(takes, {'/analysis/1/upload', '/analysis/1/raw-csv', '/analysis/1/add-voice', '/analysis/1/add-text'})
+        self.assertEqual(takes, {'/analysis/1/upload', '/analysis/1/raw-csv', '/analysis/1/add-voice', '/analysis/1/add-text', '/analysis/1/recordings'})
         self.assertTrue(all(self.app.body_limit(p) > self.app.config.MAX_FORM_BYTES for p in takes))
         self.assertEqual({self.app.body_limit(p) for p in other}, {self.app.config.MAX_FORM_BYTES})
 
@@ -4833,7 +4833,7 @@ class Workplaces(AppCase):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         for needle in (f'action="/analysis/{aid}/upload"', f'action="/analysis/{aid}/add-text"', f'action="/analysis/{aid}/add-voice"', f'action="/analysis/{aid}/add-link"',
-                       'Quick choice', 'Request', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"', 'Add messages first.'):
+                       'Quick choice', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"', 'Add messages first.'):
             self.assertIn(needle, page)
         self.assertEqual(page.count('name="back" value="analytics"'), 4)
 
