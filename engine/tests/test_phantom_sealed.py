@@ -31,4 +31,4 @@ def test_no_file_changed():
 
 
 def test_manifest_covers_the_whole_copy():
-    assert len(_manifest()) == 387
+    assert len(_manifest()) == 388
