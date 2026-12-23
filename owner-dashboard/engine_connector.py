@@ -106,7 +106,8 @@ def numbers_from_result(jid, result):
 def record_numbers(org_id, workplace, engine_label, nums, extra, app="hermit"):
     more = {} if app == "hermit" else {"app": app}                      # Hermit's own call stays exactly as it was
     store.record_stats(org_id, workplace, nums["chats"], nums["low"], nums["medium"], nums["high"], nums["held"], nums["people"], **more, **extra)
-    store.record_usage(org_id, workplace, engine_label, nums["chats"], 0, 0, **more)
+    if engine_label not in {v[1] for v in PAID.values()}:             # a paid engine's line is written with its tokens (gateway._count), not as a count of messages
+        store.record_usage(org_id, workplace, engine_label, nums["chats"], 0, 0, **more)
     try: store.touch_fleet(org_id, workplace, os.environ.get("HERMIT_VERSION", ""), os.environ.get("HERMIT_ENGINE_VERSION", ""), engine_label)
     except Exception: pass                                           # a missing version note never fails a chat that was already read
 
@@ -130,6 +131,32 @@ def tester_reader(key, model=None):
     engine = _engine(KEYS[want])
     if want == "claude_login" and isinstance(model, str) and model: engine["model"] = model          # which Claude model (the engine checks it is on its list)
     return want, engine
+
+# the paid engines a licensed customer may pick: the price list's id -> (the engine's key, the service its tokens are billed as, the name people see)
+PAID = {"claude-haiku-5-5": ("anthropic", "anthropic_api", "Claude Haiku 5.5"), "claude-sonnet-5-5": ("anthropic", "anthropic_api", "Claude Sonnet 5.5"),
+        "gpt-5-mini": ("openai", "openai_api", "GPT-5 mini"), "gpt-5": ("openai", "openai_api", "GPT-5")}
+
+def paid_choices(org_id, engines=None):
+    """The paid engines this organization's people may pick. All three must hold: the owner ticked the engine for it in Master, it is billed (status Active, so never a trial or a pause), and this
+    server holds the provider's API key. The price is what the organization is charged for a million tokens (the price list with the owner's markup)."""
+    import licensing
+    lim = store.org_limits(org_id)
+    if not lim or lim["status"] != "Active": return []
+    allowed = set(licensing.assigned_models(org_id))
+    if not allowed & set(PAID): return []
+    if engines is None:
+        try: engines = _get("/api/options", 3)["engines"]
+        except Exception: return []
+    have = {e.get("key") for e in engines if isinstance(e, dict) and e.get("available")}
+    prices, up = store.pricing()["models"], 1 + store.get_settings()["report_markup_pct"] / 100
+    return [{"key": key, "model": m, "label": label, "price_in": round(prices[m]["in"] * up, 4), "price_out": round(prices[m]["out"] * up, 4)}
+            for m, (key, _, label) in PAID.items() if m in allowed and key in have and m in prices]
+
+def paid_pick(org_id, key, model):
+    """(billing label, engine object, service) for a customer's pick of a paid engine, or None when it is not one of theirs."""
+    if not any(c["key"] == key and c["model"] == model for c in paid_choices(org_id)): return None
+    service = PAID[model][1]
+    return service, {"key": key, "model": model, "reader": "hermit", "consent_cloud": True}, service
 
 def analyse(org_id, workplace, filename, data, days=None, timeout=1800):
     """Runs one chat through the engine and records numbers for the workplace. Returns the numbers. The chat text is never stored."""

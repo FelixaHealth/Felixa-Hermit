@@ -72,3 +72,15 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - This replaces "the Engine step is removed for everyone" of `docs/OWNER_ENGINE_AND_DANGER_API.md`. Licensed customers still never see it, and a customer's run is read as before: the gateway drops
   whatever their page asks for. Only the owner's own copy and a testing organization choose. Settings > Engine stays.
 - 2026-12-23: the OpenAI login is in the Engine list too, for the same people. It is never selected for you. A customer's chat is never read through either sign-in login, also when Ollama is down.
+
+## Licensed customers choose their engine and pay for what they use (2026-12-23)
+
+"The licensed customers can choose their own engine and pay for what they use." This replaces "licensed customers still never see it" above, for organizations that have a paid engine.
+
+- A paid engine is offered when three things hold: the owner ticked it for the organization in Master, the organization is billed (status Active, never a trial), and the server has that provider's API key
+  (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`). Claude Haiku 5.5 and Sonnet 5.5, GPT-5 mini and GPT-5. A customer with none sees no Engine step, as before.
+- The included engine (the owner's reader) stays the default and costs nothing extra. A paid engine is never picked for anyone.
+- The server checks the pick. A pick that is not theirs is refused, never read with something else.
+- The tokens of a finished run go on the organization's usage (`anthropic_api` / `openai_api`) once, also when the page was closed. A run that ends in an error is not billed. The owner's monthly cost cap
+  stops new runs. Payment stays manual.
+- Every engine reads with the same Hermit reader, and an uploaded file and a source of the Analytics window are read by the same rule.

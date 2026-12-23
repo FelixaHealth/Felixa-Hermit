@@ -62,7 +62,7 @@ class T(unittest.TestCase):
 
     def test_cap_stops_new_reads_but_keeps_the_numbers_flowing(self):
         oid = store.create_org("Cap Test Co", "US", "Team", "Active"); store.add_workplace(oid, "Main"); store.set_settings(**store.PRICE_DEFAULTS)
-        store.record_usage(oid, "Main", "anthropic_api", 4, 2_000_000, 1_000_000, "claude-haiku-5-5", mode="report")          # 7.00 dollars
+        store.record_usage(oid, "Main", "anthropic_api", 4, 20_000_000, 10_000_000, "claude-haiku-5-5", mode="report")          # 7.00 dollars
         self.assertFalse(store.cap_reached(oid))                                                                              # no cap set
         store.set_org_limits(oid, cap_cents=500); self.assertTrue(store.cap_reached(oid))
         store.set_org_limits(oid, cap_cents=5000); self.assertFalse(store.cap_reached(oid))

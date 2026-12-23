@@ -393,7 +393,7 @@ class T(unittest.TestCase):
         store.set_org_limits(oid, status="Active"); self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 200)                    # back at once
         store.set_org_limits(oid, status="Trial", trial_end=int(time.time()) - 5)
         self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 403); store.set_org_limits(oid, status="Active", trial_end=None)
-        store.add_workplace(oid, "Main"); store.record_usage(oid, "Main", "anthropic_api", 4, 2_000_000, 1_000_000, "claude-haiku-5-5", mode="report")      # 7 dollars of AI cost
+        store.add_workplace(oid, "Main"); store.record_usage(oid, "Main", "anthropic_api", 4, 20_000_000, 10_000_000, "claude-haiku-5-5", mode="report")      # 7 dollars of AI cost
         store.set_settings(**store.PRICE_DEFAULTS); store.set_org_limits(oid, cap_cents=500)
         s, d, _ = self.call("POST", "/api/upload", headers=ck, raw=b"x"); self.assertEqual((s, d["message"]), (403, "The monthly cost cap is reached. Please contact Felixa."))
         self.assertEqual(self.call("GET", "/api/options", headers=ck)[0], 200)                                                                  # looking is still allowed, only new reads stop

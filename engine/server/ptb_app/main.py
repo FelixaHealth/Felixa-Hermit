@@ -59,6 +59,7 @@ CHAT_TICK = ("My questions in this chat, and a summary of my file and results, a
 CHAT_CONSENT_TEXT = {"codex_cli": CHAT_TICK.format(provider="OpenAI", login=" through my ChatGPT login"), "claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
 _hermit_reads: dict[str, dict] = {}                          # the Hermit AI readings that were started (state, progress, answer), in memory, dropped with the job
 _safety_reads: dict[str, dict] = {}                          # the AI readings of Safety that were started (state, progress, answer), in memory, dropped with the job
+_meters: dict[str, tuple] = {}                              # job -> (caller, model) for a run on a paid API key: how many tokens it used, for billing
 _requests: dict[str, dict] = {}                              # the choices that made each job (the same time frame, volume and context), in memory, for "read it as well" (job_tracks); dropped with the job
 _fem_last: dict[str, dict] = {}                              # step H: the last FEM reading of each job (the Core's own answer and FEM's), in memory, so the stages can be switched on and off without reading again; dropped with the job
 _slots = threading.BoundedSemaphore(2)                      # at most two analyses read at the same time
@@ -540,7 +541,7 @@ def create_app() -> FastAPI:
             if not config.phantom_enabled(): return None, err(400, "phantom_off", "The Phantom engine is not switched on here.")
             eng["family"] = e.family
         if e.reader == "hermit":
-            if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
+            if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader needs an AI engine.")
             eng["reader"] = "hermit"
             if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
             if e.tension_indicators is not None: eng["tension_indicators"] = list(e.tension_indicators)
@@ -557,11 +558,11 @@ def create_app() -> FastAPI:
         elif e.key == "anthropic":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Anthropic, tick the box that says your text is sent to Anthropic.")
             if not secrets_mem.has_key(): return None, err(400, "no_key", "Add your Anthropic API key first.")
-            eng["model"] = eng["model"] or config.ANTHROPIC_DEFAULT_MODEL
+            eng["model"] = eng["model"] or config.ANTHROPIC_DEFAULT_MODEL; eng["consent"] = True             # the tick was checked just above; the Hermit reader asks for it again
         elif e.key == "openai":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use OpenAI, tick the box that says your text is sent to OpenAI.")
             if not secrets_mem.has_key("openai"): return None, err(400, "no_key", "Add your OpenAI API key first.")
-            eng["model"] = eng["model"] or config.OPENAI_DEFAULT_MODEL
+            eng["model"] = eng["model"] or config.OPENAI_DEFAULT_MODEL; eng["consent"] = True
             if eng["model"] not in [m for m, _ in config.OPENAI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for OpenAI.")
         elif e.key == "claude_cli":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Claude, tick the box that says your text is sent to Anthropic through your Claude login.")
@@ -833,6 +834,8 @@ def create_app() -> FastAPI:
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                                  # made now, not when the run gets its turn: Stop reaches it from the first moment (None for the word rules)
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
+        for k in [k for k in _meters if store.job(k) is None]: del _meters[k]
+        if hasattr(caller, "tokens_in"): _meters[jid] = (caller, eng["model"])
         if caller is not None:                                                                    # names are always replaced (the Incognito tick was removed 2026-11-18; a request field `incognito` is accepted and ignored). Built from the messages the run will read: the labels P1, P2 of the prompts come from their order, so the names must get the same labels
             caller.incognito = incognito.build(pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0])
         if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
@@ -916,6 +919,7 @@ def create_app() -> FastAPI:
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                 # None for the word rules
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
+        if hasattr(caller, "tokens_in"): _meters[jid] = (caller, eng["model"])
         if caller is not None: caller.incognito = incognito.build(msgs)          # names are replaced before any text goes to a model
         read_alongside(jid, body.alongside if body else None, msgs, dict(req))
         threading.Thread(target=_work, args=(jid, msgs, req, caller), daemon=True, name="ptb-job").start()
@@ -944,6 +948,8 @@ def create_app() -> FastAPI:
         if j["state"] == "error": out["error"] = j["error"]
         if j["state"] == "done": out["result"] = j["result"]
         elif j["partial"] is not None: out["result_partial"] = j["partial"]            # the first look (stage "rules") while the AI is still reading; also kept when the run ended with an error
+        if job_id in _meters:
+            c, model = _meters[job_id]; out["usage"] = {"model": model, "calls": getattr(c, "calls", 0), "tokens_in": c.tokens_in, "tokens_out": c.tokens_out}
         return out
 
     @app.post("/api/jobs/{job_id}/tracks")

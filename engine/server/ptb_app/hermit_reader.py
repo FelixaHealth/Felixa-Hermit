@@ -14,7 +14,7 @@ Replacement rule (owner, 2026-11-19): no word-rule screen is needed. A message t
 Privacy: every prompt goes through callers._outgoing BEFORE the caller sees it (contact details hidden, names too when the caller hides them); the real callers do it again, which changes nothing. Nothing is stored or logged here. The result holds codes,
 numbers and statuses; the High Risk acts also hold the few words (at most 160 characters) the proof needs, in memory only, so the page's wiring must not keep them; names of the owner's roster (HERMIT_NAME_ROSTER) are replaced in them.
 Cloud consent (kept from main.py / safety_ai.py): the Claude login (claude_cli) sends text to Anthropic, so it is refused with reason `consent_required` unless `consent is True` (the tick whose words are main.CONSENT_TEXT["claude_cli"]).
-No other cloud engine is allowed. The local Ollama needs no tick. Unvalidated: no accuracy of this reader has been measured."""
+The same holds for the OpenAI login (codex_cli) and for the paid API keys (anthropic, openai: owner decision 2026-12-23, licensed customers choose their engine and pay for what they use). The local Ollama needs no tick. Unvalidated: no accuracy of this reader has been measured."""
 from __future__ import annotations
 import asyncio, inspect, time
 from collections import Counter
@@ -30,9 +30,9 @@ READER_VERSION = "hermit-reader-0.1"
 LAYERS = ("cues", "escalation", "toxic", "dem", "high_risk")
 OPTIONAL_LAYERS = ("tension",)                  # layers that run only when asked for by name (never in the default set): the tension layer is behind a setting that is OFF by default (config.tension_layer)
 ALL_LAYERS = LAYERS + OPTIONAL_LAYERS
-ENGINES = ("claude_cli", "codex_cli", "ollama")              # the only two the Safety passes accept
+ENGINES = ("claude_cli", "codex_cli", "ollama", "anthropic", "openai")     # every engine reads the same way; anthropic and openai are the paid API keys (owner decision 2026-12-23)
 DEFAULT_ENGINE = "claude_cli"                   # owner decision 2026-11-19; its readings are the teacher examples (tracks_teach.py, empathy_teach.py); the tick is still needed
-CLOUD = frozenset({"claude_cli", "codex_cli"})
+CLOUD = frozenset({"claude_cli", "codex_cli", "anthropic", "openai"})
 BREAKER = 2                                     # failed windows in a row before the rest of a layer is `unavailable` (the engine's default)
 RETRY = 1
 CALL_FAILED = frozenset({"timeout", "unavailable", "call_failed"})          # a call that failed outright: not retried
@@ -103,7 +103,7 @@ class _Guard:
 
 
 def consent_problem(engine: str, consent: Any) -> str | None:
-    """None when the engine may be used, else a code: engine_not_allowed, or consent_required (the Claude login without the tick that the text may go to Anthropic)."""
+    """None when the engine may be used, else a code: engine_not_allowed, or consent_required (a cloud engine without the tick that the text may go to Anthropic or OpenAI)."""
     if engine not in ENGINES: return "engine_not_allowed"
     if engine in CLOUD and consent is not True: return "consent_required"
     return None

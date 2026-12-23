@@ -189,9 +189,11 @@ def test_the_claude_login_is_refused_without_the_tick_and_nothing_is_sent():
     assert f.log and r.info["refused"] is None and r.high_risk_complete
 
 
-def test_no_other_cloud_engine_is_allowed_and_the_default_is_the_claude_login():
-    f = Fake(); r = run(prep(["a"]), f, engine="openai", consent=True)
+def test_a_cloud_engine_needs_the_tick_an_unknown_engine_is_refused_and_the_default_is_the_claude_login():
+    f = Fake(); r = run(prep(["a"]), f, engine="gemini", consent=True)
     assert f.log == [] and r.info["refused"] == "engine_not_allowed" and R.DEFAULT_ENGINE == "claude_cli" and R.consent_problem("ollama", False) is None
+    for key in ("claude_cli", "codex_cli", "anthropic", "openai"):
+        assert R.consent_problem(key, False) == "consent_required" and R.consent_problem(key, True) is None
 
 
 def test_a_layer_can_be_asked_for_alone():

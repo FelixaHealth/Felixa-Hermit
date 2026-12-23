@@ -15,7 +15,7 @@ function h(tag, attrs, ...kids) {
   for (const c of kids.flat()) if (c != null) el.append(c.nodeType ? c : document.createTextNode(String(c)));
   return el;
 }
-const READER = {hermit_engine: 'Ollama', claude_login: 'Claude login', word_rules: 'Word rules'};
+const READER = {hermit_engine: 'Ollama', claude_login: 'Claude login', anthropic_api: 'Claude (paid)', openai_api: 'OpenAI (paid)', word_rules: 'Word rules'};
 const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); return el; };
 
 async function api(url) {
