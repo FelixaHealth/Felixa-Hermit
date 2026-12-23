@@ -7,7 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_pages as bp
 V = bp.V
-GLOBE = bp.GLOBE.replace('Felixa Hermit', 'Felixa Phantom')
+# the floating Request access button: the turning 3D globe, drawn by assets/globe3d.js
+GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Phantom"><span class="lab">Request access</span><span class="orb"><canvas class="g3d" width="176" height="176" aria-hidden="true"><img src="/assets/master-globe.webp" alt="" width="88" height="88"></canvas></span></button>"""
 MODAL = bp.MODAL.replace('What would you use Hermit for?', 'What would you use Phantom for?')
 NAV = [("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy"), ("downloads", "Downloads")]
 GREEN = [("#FFE55C", "#C6F58A"), ("#FFC83A", "#8FE85A"), ("#FF9A1F", "#4DBB2B"), ("#F2700F", "#2A7D18"), ("#F2540F", "#2F8F1B"),
@@ -31,6 +32,7 @@ def layout(slug, title, desc, nav, body):
 <link rel="canonical" href="{canon}"><meta name="hermit-master" content=""><link rel="icon" type="image/png" href="/assets/phantom-favicon.png?v={V}"><link rel="stylesheet" href="/assets/phantom.css?v={V}"></head>
 <body class="phantom"><canvas id="bgfx" aria-hidden="true"></canvas><div class="progress" aria-hidden="true"></div>
 <header class="nav"><div class="wrap">
+<a class="brand" href="/phantom/" aria-label="Felixa home"><img class="flx" src="/assets/felixa-header-logo.webp?v={V}" alt="Felixa" width="41" height="62"></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
 <nav class="links" aria-label="Main"><a class="l hm" href="/phantom/" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>{links}<a class="l open" href="/phantom/app/?start=1">Try for free</a></nav></div></header>
 <main>
