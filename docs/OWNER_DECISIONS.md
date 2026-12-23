@@ -84,3 +84,9 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - The tokens of a finished run go on the organization's usage (`anthropic_api` / `openai_api`) once, also when the page was closed. A run that ends in an error is not billed. The owner's monthly cost cap
   stops new runs. Payment stays manual.
 - Every engine reads with the same Hermit reader, and an uploaded file and a source of the Analytics window are read by the same rule.
+
+## The web app with its engine, at felixahealth.com/hermit/app (2026-12-23, built, switched off)
+
+- A device that holds a licence is signed in to the full copy with it, with no code (`POST /api/gate/licence`, 12 hours, asked again each time). A locked, revoked or paused licence gets nothing. After Logout the sign-in page offers "Continue on this device" and does nothing by itself.
+- The website passes the app through when `HERMIT_APP_UPSTREAM` is set (with `HERMIT_PROXY_SECRET`), at `HERMIT_APP_PATH` (default `/hermit/app`). Try it at `/hermit/try` first. Not set: the website is as before.
+- Still to do before switching `/hermit/app` over: the copy that browsers have saved (the loader's service worker) must be replaced, or people keep seeing the old app.

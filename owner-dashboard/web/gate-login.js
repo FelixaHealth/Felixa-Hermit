@@ -7,7 +7,24 @@
   }
   function show(which) { ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = which === 'fo' ? 'Forgot password' : which === 'fc' ? 'Passcode' : 'Welcome'; }
   function run(btn, fn) { btn.disabled = true; say(''); fn().catch(function () { say('Could not reach the server. Try again.'); }).then(function () { btn.disabled = false; }); }
-  function done(a) { if (a[0].ok) { location.replace('/'); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
+  function done(a) { if (a[0].ok) { signedInAgain(); location.replace('/'); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
+
+  // 0. a device that already holds a licence signs in with it, without a code. Not after Logout (a button then offers it), and not twice within a minute if the cookie was not taken.
+  function licence() { try { var t = JSON.parse(localStorage.getItem('hermit.license') || '{}').token; return typeof t === 'string' ? t : ''; } catch (e) { return ''; } }
+  function signedInAgain() { document.cookie = 'hg_out=; Path=/; Max-Age=0'; }
+  function byLicence() {
+    return fetch('/api/gate/licence', { method: 'POST', headers: { Authorization: 'Bearer ' + licence() }, credentials: 'same-origin' }).then(function (r) {
+      if (r.ok) { signedInAgain(); location.replace('/'); return true; }
+      return r.json().catch(function () { return {}; }).then(function (j) { say(r.status === 403 ? j.message || '' : ''); return false; });
+    }, function () { say(''); return false; });
+  }
+  if (licence() && location.hash !== '#account') {
+    var last = 0; try { last = Number(sessionStorage.getItem('hermit.bylic') || 0); } catch (e) { /* private mode */ }
+    if (!/(^|; )hg_out=1/.test(document.cookie) && Date.now() - last > 60000) {
+      try { sessionStorage.setItem('hermit.bylic', String(Date.now())); } catch (e) { /* private mode */ }
+      say('Signing you in…', true); byLicence();
+    } else { $('bylic').hidden = false; $('bylic').onclick = function () { run($('bylic'), byLicence); }; }
+  }
 
   $('toAccount').onclick = function () { show('fa'); $('email').focus(); };
   $('toCode').onclick = function () { show('f'); $('code').focus(); };
