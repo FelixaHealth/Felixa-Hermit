@@ -9259,10 +9259,11 @@ show('radar');
   const READERS=[
     {id:'claude_cli:sonnet',key:'claude_cli',model:'sonnet',name:'Claude Sonnet',by:'Claude login · 4/5',cost:'Your Claude plan',goes:'Anthropic'},
     {id:'claude_cli:haiku',key:'claude_cli',model:'haiku',name:'Claude Haiku',by:'Claude login · 3/5',cost:'Your Claude plan',goes:'Anthropic'},
+    {id:'codex_cli',key:'codex_cli',name:'OpenAI login',by:'Your ChatGPT sign-in',cost:'Your ChatGPT plan',goes:'OpenAI'},
     {id:'ollama',key:'ollama',name:'Ollama',by:'Your own computer · 2/5',cost:'$0',goes:'Stays on your computer'},
     {id:'rules',key:'rules',name:'Word rules',by:'No AI · 1/5',cost:'$0',goes:'Stays on your computer'}];
   const PICKS=[['cheap','Least expensive','ollama','Free: it runs on your own computer'],['bal','Most balanced','claude_cli:haiku','The quicker Claude model'],['best','Best','claude_cli:sonnet','The most careful reading']];
-  let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, ollama, rules, may_pick}; false when there is no engine */
+  let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, codex_cli, ollama, rules, may_pick}; false when there is no engine */
   function loadReaders(){
     if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false}):false; }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
     return eoptAsk;
@@ -9270,14 +9271,14 @@ show('radar');
   const ENGON=()=>!RH()&&!!EOPT&&EOPT.may_pick;
   const can=x=>!!EOPT&&!!EOPT[x.key];
   const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, keep=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
-  function reader(){ const want=st.rd||stored(RDK); return READERS.find(x=>x.id===want&&can(x))||READERS.find(can)||READERS[3]; }   /* the list is in the order of the default: Claude login first */
+  function reader(){ const want=st.rd||stored(RDK); return READERS.find(x=>x.id===want&&can(x))||READERS.find(x=>x.key!=='codex_cli'&&can(x))||READERS[READERS.length-1]; }   /* the list is in the order of the default: Claude login first. The OpenAI login is never picked for you */
   const besideCan=()=>reader().key==='claude_cli'&&!!EOPT&&!!EOPT.ollama;
   const besideOn=()=>besideCan()&&(st.beside!=null?st.beside:stored(BSK)!=='0');
   /* what a run sends; {} leaves the request as it was (no engine choice here) */
   function engBody(){
     if(!ENGON()) return {};
     const r=reader(); if(r.key==='rules') return {engine:{key:'rules'}};
-    return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'?{consent_cloud:true}:{})},besideOn()?{alongside:'ollama'}:{});
+    return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'||r.key==='codex_cli'?{consent_cloud:true}:{})},besideOn()?{alongside:'ollama'}:{});
   }
   window.ANENG=()=>loadReaders().then(engBody);
   function panelEngine(){
@@ -9295,7 +9296,7 @@ show('radar');
     const why=r.key!=='claude_cli'?'It reads alongside only when the Claude login is the engine.':!EOPT.ollama?'Ollama is not running, so it cannot read alongside.':'Claude decides the result. What only Ollama finds is listed separately.';
     const out=[picks,head,grp,h('div',{class:'an-row'},sw,h('span',{class:'note',text:why}))];
     if(!can(READERS[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
-    out.push(h('p',{class:'note',text:'GPT, DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
+    out.push(h('p',{class:'note',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
     group(grp,'.an-eng',true);
     return out;
   }
@@ -9404,7 +9405,7 @@ show('radar');
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().key==='claude_cli'?' (the chat goes to Anthropic)':'')]]:[]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]:[]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
     out.push(folderRow());

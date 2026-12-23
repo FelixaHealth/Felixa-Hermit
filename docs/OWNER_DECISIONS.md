@@ -71,3 +71,4 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - Ollama reads beside it (`alongside: "ollama"`, `engine/server/ptb_app/alongside.py`). Its reading changes no level, count or flag; "Also found by Ollama" lists only what Claude did not mark.
 - This replaces "the Engine step is removed for everyone" of `docs/OWNER_ENGINE_AND_DANGER_API.md`. Licensed customers still never see it, and a customer's run is read as before: the gateway drops
   whatever their page asks for. Only the owner's own copy and a testing organization choose. Settings > Engine stays.
+- 2026-12-23: the OpenAI login is in the Engine list too, for the same people. It is never selected for you. A customer's chat is never read through either sign-in login, also when Ollama is down.

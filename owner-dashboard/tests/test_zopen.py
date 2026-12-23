@@ -53,6 +53,25 @@ class Testers(unittest.TestCase):
         with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "login_status", return_value={"logged_in": True}), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "0"}):
             self.assertIsNone(ec.tester_reader("claude_cli"))                    # switched off by the owner
 
+    def test_the_openai_login_is_a_testers_pick_only_when_switched_on_and_signed_in(self):
+        import engine_connector as ec
+        from unittest import mock
+        eng = {"engines": [{"key": "codex_cli", "available": True}, {"key": "rules", "available": True}]}
+        with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "_engine", side_effect=lambda k: {"key": k}), \
+             mock.patch.object(ec, "login_status", return_value={"logged_in": True}), mock.patch.object(ec, "_codex_login_on", return_value=True):
+            self.assertEqual(ec.tester_reader("codex_cli"), ("codex_login", {"key": "codex_cli"}))
+        with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "login_status", return_value={"logged_in": False}), mock.patch.object(ec, "_codex_login_on", return_value=True):
+            self.assertIsNone(ec.tester_reader("codex_cli"))                     # signed out
+        with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "_codex_login_on", return_value=False):
+            self.assertIsNone(ec.tester_reader("codex_cli"))                     # switched off by the owner
+
+    def test_a_customer_is_never_read_through_a_sign_in_login(self):
+        import engine_connector as ec
+        from unittest import mock
+        for login in ("claude_login", "codex_login"):
+            with mock.patch.object(ec, "status", return_value={"connected": True, "engine": login}):
+                self.assertEqual(ec.reader_for_app(), ("word_rules", {"key": "rules"}))
+
 
 class PerApp(unittest.TestCase):
     def test_counts_are_kept_per_app(self):
