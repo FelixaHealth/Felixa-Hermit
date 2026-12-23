@@ -68,10 +68,12 @@ const master = http.createServer((req, res) => {
 });
 const evil = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<script>opener.postMessage({type:"hermit-owner-unlock",token:"A".repeat(30),expires:9999999999},"*")</script>evil'); });
 
+let ENGINES = null;
 /* ---------- the page server (like a hosted copy); `master` is in its CSP ---------- */
 const appServer = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const csp = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' " + MASTER + "; frame-src 'self' data: blob:; frame-ancestors 'none'";
+  if (u.pathname === '/api/options' && ENGINES) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(ENGINES)); }          // a copy with an engine behind it
   if (u.pathname === '/api/contribute/config') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{}'); }
   if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': csp }); return res.end(HTML); }
   res.writeHead(404); res.end();
@@ -111,7 +113,7 @@ async function wizardTabs(p) { await p.locator('#sbar button', { hasText: '+' })
 async function wizardToRun(page) {
   await page.locator('#sbar button', { hasText: '+' }).nth(1).click(); await page.waitForTimeout(700);
   await page.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await page.waitForTimeout(1200);
-  await page.locator('.so-opt').first().click(); await page.waitForTimeout(800);
+  await page.locator('[data-q="text-up"]').click(); await page.waitForTimeout(800);
   await page.setInputFiles('#fz-in', [SAMPLE]); await page.waitForTimeout(1500);
   await page.locator('text=Skip to Run').first().click(); await page.waitForTimeout(600);
 }
@@ -189,11 +191,24 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
   });
 
   /* ===== the wizard ===== */
-  await step('the wizard has no Engine step for anyone: four steps, numbered 1 to 4, no Engine row in the Run summary', async () => {
+  await step('with an engine: the owner copy has the Engine step (Claude Sonnet and Ollama alongside are the default), a licensed customer has not', async () => {
+    ENGINES = { engines: [{ key: 'rules', available: true }, { key: 'claude_cli', available: true }, { key: 'ollama', available: true }] };
+    try {
+      for (const mode of ['owner', 'customer']) {
+        reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); if (mode === 'owner') M.layerOn = false; await gom(p);
+        const tabs = await wizardTabs(p); eq(tabs.length, mode === 'owner' ? 5 : 4, mode + ': ' + tabs.join(' | '));
+        const sent = await p.evaluate(() => window.ANENG());
+        if (mode === 'owner') eq(sent, { engine: { key: 'claude_cli', reader: 'hermit', model: 'sonnet', consent_cloud: true }, alongside: 'ollama' }, 'what a run sends'); else eq(sent, {}, 'a customer sends no choice');
+        eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
+      }
+    } finally { ENGINES = null; }
+  });
+
+  await step('the wizard has no Engine step where there is no engine: four steps, numbered 1 to 4, no Engine row in the Run summary', async () => {
     for (const mode of ['customer', 'owner']) {
       reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); await gom(p, mode === 'customer' || true); if (mode === 'owner') { M.layerOn = false; await gom(p); }
       const tabs = await wizardTabs(p); eq(tabs.length, 4, mode + ': ' + tabs.join(' | ')); ok(!tabs.some(t => /engine/i.test(t)), mode + ': ' + tabs.join(' | ')); ok(tabs.every((t, i) => t.startsWith(String(i + 1)) || t.includes(String(i + 1))), mode + ': numbering ' + tabs.join(' | '));
-      await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1000); await p.locator('.so-opt').first().click(); await p.waitForTimeout(600); await p.setInputFiles('#fz-in', [SAMPLE]); await p.waitForTimeout(1200);
+      await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1000); await p.locator('[data-q="text-up"]').click(); await p.waitForTimeout(600); await p.setInputFiles('#fz-in', [SAMPLE]); await p.waitForTimeout(1200);
       await p.locator('text=Skip to Run').first().click(); await p.waitForTimeout(500); const t = await p.evaluate(() => document.getElementById('flow').innerText);
       ok(!/\bEngine\b/.test(t.replace(/Skip to Run/g, '')), mode + ': Engine appears in the wizard: ' + t.slice(0, 400)); ok(!/Price per 1M tokens|Anthropic|OpenAI|Most balanced/.test(t), mode + ': an engine list shows'); eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
     }

@@ -556,7 +556,15 @@ def handle(h):
         except ValueError as e: return _msg(h, 400, "bad", str(e))
         return _msg(h, 404, "not_found", "Not found.")
     # --- the parts of the engine the pilot needs
-    if method == "GET" and p == "/api/options": return _proxy(h, "GET", target)
+    if method == "GET" and p == "/api/options":
+        def mine(st, d):                                             # who reads is chosen by a testing organization only; for everyone else the page shows no choice (`may_pick`)
+            if st != 200 or not isinstance(d, dict): return None
+            testing = store.test_readers(org)
+            if testing and not engine_connector.tester_reader("claude_cli"):          # switched off or not signed in: not offered, so the page never shows a choice that is then dropped
+                for e in d.get("engines") or []:
+                    if isinstance(e, dict) and e.get("key") == "claude_cli": e["available"] = False
+            return {**d, "may_pick": testing}
+        return _proxy(h, "GET", target, None, mine)
     if method == "POST" and p in ("/api/upload", "/api/sources/upload"):
         why = _reads_blocked(org)
         if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
@@ -564,6 +572,10 @@ def handle(h):
         except ValueError: return _msg(h, 413, "too_large", "That file is too large.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
     if method == "POST" and p == "/api/analyse": return _analyse(h, org, target)
+    m = re.fullmatch(rf"/api/jobs/({ID})/alongside", p)                                # what only Ollama marked (a testing organization's run)
+    if m and method == "GET":
+        if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such job.")
+        return _proxy(h, "GET", target)
     m = re.fullmatch(rf"/api/jobs/({ID})", p)
     if m and method == "GET":
         if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such job.")
@@ -590,12 +602,21 @@ def handle(h):
             if sub == "/analyse":
                 why = _reads_blocked(org)
                 if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+                try: req = json.loads(_body(h) or b"{}")
+                except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
+                if not isinstance(req, dict): return _msg(h, 400, "bad_request", "That request could not be read.")
+                asked, second, label = req.pop("engine", None), req.pop("alongside", None), "word_rules"          # whatever the page asked for is dropped: a customer's source is read with the word rules
+                if store.test_readers(org) and isinstance(asked, dict):          # a testing organization picks, as for an uploaded file
+                    pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
+                    if pick and pick[1]["key"] != "rules":
+                        label, req["engine"] = pick
+                        if second == "ollama" and req["engine"]["key"] == "claude_cli": req["alongside"] = "ollama"
                 def started(st, d):
                     if st < 300 and isinstance(d, dict):
                         _add(org, d)
                         if isinstance(d.get("job_id"), str):
-                            with LOCK: JOB_LABEL[d["job_id"]] = "word_rules"
-                return _proxy(h, "POST", target, _body(h), started)
+                            with LOCK: JOB_LABEL[d["job_id"]] = label
+                return _proxy(h, "POST", target, json.dumps(req).encode(), started)
             try: body = _body(h) if method in ("PUT", "POST") else None
             except ValueError: return _msg(h, 413, "too_large", "That is too large.")
             return _proxy(h, method, target, body)
@@ -617,9 +638,13 @@ def _analyse(h, org, target):
     if not runs: return _msg(h, 503, "engine_down", "The Phantom engine is not available right now. Try again in a minute.")
     family = "both" if len(runs) == 2 else runs[0]
     label, engine = engine_connector.reader_for_app()
+    second = req.pop("alongside", None)                              # Ollama beside the Claude login: only a testing organization's pick can ask for it
     if store.test_readers(org):                                      # a testing organization: its people may pick the Claude login (the owner switched it on), the Hermit engine or the word rules
-        pick = engine_connector.tester_reader((req.get("engine") or {}).get("key") if isinstance(req.get("engine"), dict) else None)
-        if pick: label, engine = pick
+        asked = req.get("engine") if isinstance(req.get("engine"), dict) else {}
+        pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
+        if pick:
+            label, engine = pick
+            if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
     req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or a tester's pick), whatever the page asked for; the family is the one Master assigned
     def started(st, d):

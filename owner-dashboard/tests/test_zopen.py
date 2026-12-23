@@ -30,9 +30,6 @@ class Open(unittest.TestCase):
         t = gateway.open_token(self.org); store.regenerate_app_code(self.org)
         h = Stub(); gateway._open(h, "t=" + t); self.assertEqual(h.sent[1], "/login.html")
 
-if __name__ == "__main__": unittest.main()
-
-
 class Testers(unittest.TestCase):
     def setUp(self):
         self.org = store.create_org("Tester Co")
@@ -160,3 +157,41 @@ class StaySignedIn(unittest.TestCase):
         self.assertEqual(gateway.session(old), org); self.assertIn("hg_session=", getattr(old, "_gate_renew", ("", ""))[1])
         fresh = Stub("hg_session=" + gateway.make_cookie(org, gen)); gateway.session(fresh); self.assertFalse(getattr(fresh, "_gate_renew", None))
         short = Stub("hg_session=" + gateway.make_cookie(org, gen, 12 * 3600)); gateway.session(short); self.assertFalse(getattr(short, "_gate_renew", None))
+
+
+class Choice(unittest.TestCase):
+    """Who reads is chosen by a testing organization only; whatever a customer's page asks for is dropped (owner rules, 2026-12-22: Claude login first, Ollama beside it)."""
+    def setUp(self):
+        self.org = store.create_org("Choice Co")
+
+    def send(self, path, asked):
+        import io, json
+        from unittest import mock
+        import engine_connector as ec
+        sent = {}
+        def proxy(h, method, target, body=None, inspect=None): sent["body"] = json.loads(body)
+        raw = json.dumps(asked).encode()
+        h = Stub(); h.command = "POST"; h.path = path
+        pick = lambda key, model=None: ("claude_login", {"key": "claude_cli", "reader": "hermit", "model": model or "sonnet"}) if key == "claude_cli" else None
+        with mock.patch.object(gateway, "who", return_value=(self.org, "x")), mock.patch.object(gateway, "_body", return_value=raw), mock.patch.object(gateway, "_proxy", side_effect=proxy), \
+             mock.patch.object(gateway, "_owns", return_value=True), mock.patch.object(gateway, "_reads_blocked", return_value=None), mock.patch.object(store, "access", return_value=None), \
+             mock.patch.object(store, "family_for", return_value="hermit"), mock.patch.object(ec, "families", return_value=["hermit"]), \
+             mock.patch.object(ec, "reader_for_app", return_value=("hermit_engine", {"key": "ollama"})), mock.patch.object(ec, "tester_reader", side_effect=pick):
+            gateway.handle(h)
+        return sent["body"]
+
+    ASK = {"upload_id": "up_1", "engine": {"key": "claude_cli", "model": "sonnet"}, "alongside": "ollama"}
+
+    def test_a_customer_never_chooses(self):
+        got = self.send("/api/analyse", self.ASK)
+        self.assertEqual(got["engine"], {"key": "ollama"}); self.assertNotIn("alongside", got)
+        got = self.send("/api/sources/up_1/analyse", self.ASK)
+        self.assertNotIn("engine", got); self.assertNotIn("alongside", got)
+
+    def test_a_testing_organization_chooses_claude_with_ollama_beside_it(self):
+        store.set_test_readers(self.org, True)
+        for path in ("/api/analyse", "/api/sources/up_1/analyse"):
+            got = self.send(path, self.ASK)
+            self.assertEqual((got["engine"]["key"], got["engine"]["model"], got["alongside"]), ("claude_cli", "sonnet", "ollama"))
+
+if __name__ == "__main__": unittest.main()
