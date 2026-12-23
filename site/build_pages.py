@@ -12,12 +12,12 @@ import html, json, os, re, sys, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 def _version():
-    """A short fingerprint of the shared files: a change in any of them gives phones a new address, so nobody keeps the old style or script."""
+    """A short fingerprint of the shared files: a change in any of them gives phones a new address, so nobody keeps the old style, script or picture."""
     import hashlib
     h = hashlib.sha1()
     for n in sorted(os.listdir(os.path.join(HERE, "assets"))):
         p = os.path.join(HERE, "assets", n)
-        if os.path.isfile(p) and n.endswith((".css", ".js")): h.update(open(p, "rb").read())
+        if os.path.isfile(p) and n.endswith((".css", ".js", ".png", ".webp", ".mp4")): h.update(open(p, "rb").read())
     return h.hexdigest()[:10]
 
 

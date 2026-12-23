@@ -3,8 +3,8 @@
 `engine/phantom/` is a byte-for-byte copy of the Felixa Phantom app. Do not edit anything inside it. To change Phantom, change it in its own repository and copy it again.
 
 - Source repository: `FelixaHealth/Felixa-Phantom`, branch `main`
-- Source commit: `b06868de39f504b081c1fdd2c3d745b3dcba64a1` ("Source window: Text (Paste), Voice (Record) and one upload box at the top (#138)")
-- How it was copied: `git archive` of that commit, unpacked into `engine/phantom/` (405 files, file modes kept). `diff -r` against the source clone showed no difference.
+- Source commit: `28bd226bca1bf69f9ba28c8afbee61853580a212` ("Gold Felixa F instead of the frog in the app icons, logos and report cover (#139)")
+- How it was copied: `git archive` of that commit, unpacked into `engine/phantom/` (406 files, file modes kept). `diff -r` against the source clone showed no difference.
 - Fingerprint of every file: `engine/phantom.sha256` (SHA-256, one line per file, paths relative to `engine/phantom/`).
 - Check: `engine/tests/test_phantom_sealed.py` fails when a file inside `engine/phantom/` is changed, added or removed.
 
