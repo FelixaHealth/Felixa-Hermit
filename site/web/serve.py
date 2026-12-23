@@ -66,7 +66,7 @@ def hermit_rewrite(data, path, prefix):
     return t.encode("utf-8")
 
 def _no_hermit_cookies(v):
-    return "; ".join(p for p in (x.strip() for x in v.split(";")) if p and not p.startswith(("hg_session=", "hg_member=", "hg_out=")))
+    return "; ".join(p for p in (x.strip() for x in v.split(";")) if p and not p.startswith(("hg_session=", "hg_member=", "hg_out=", "hg_try=")))
 
 def _ip_ok(v): return bool(re.fullmatch(r"[0-9a-fA-F:.]{3,45}", v or ""))
 
@@ -150,7 +150,9 @@ class H(SimpleHTTPRequestHandler):
         if not HA_UP or len(SECRET) < 16: return False
         if p == HA_PREFIX: self.send_response(301); self.send_header("Location", HA_PREFIX + "/" + self.path[len(HA_PREFIX):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
         under = p.startswith(HA_PREFIX + "/")
-        if not (under or p.startswith("/api/") or p in HA_FILES): return False
+        trying = HA_PREFIX != "/hermit/app"                  # at a test address the root addresses pass only for a browser that opened it, so the public app is as before for everyone else
+        tried = "hg_try=1" in (x.strip() for x in (self.headers.get("Cookie") or "").split(";"))
+        if not (under or ((p.startswith("/api/") or p in HA_FILES) and (tried or not trying))): return False
         target = self.path[len(HA_PREFIX):] if under else self.path
         n = int(self.headers.get("Content-Length") or 0)
         if n > HA_MAX_BODY: self._plain(413, b"Too large"); return True
@@ -178,6 +180,7 @@ class H(SimpleHTTPRequestHandler):
                 if v.startswith(origin): v = v[len(origin):] or "/"
                 if v == "/": v = HA_PREFIX + "/"
             self.send_header(k, v)
+        if under and trying and not tried: self.send_header("Set-Cookie", "hg_try=1; Path=/; Secure; HttpOnly; SameSite=Lax")
         self.send_header("Content-Length", str(len(data))); self.end_headers()
         if self.command != "HEAD": self.wfile.write(data)
         return True

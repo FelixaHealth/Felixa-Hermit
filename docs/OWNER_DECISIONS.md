@@ -88,7 +88,7 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 ## The web app with its engine, at felixahealth.com/hermit/app (2026-12-23, built, switched off)
 
 - A device that holds a licence is signed in to the full copy with it, with no code (`POST /api/gate/licence`, 12 hours, asked again each time). A locked, revoked or paused licence gets nothing. After Logout the sign-in page offers "Continue on this device" and does nothing by itself.
-- The website passes the app through when `HERMIT_APP_UPSTREAM` is set (with `HERMIT_PROXY_SECRET`), at `HERMIT_APP_PATH` (default `/hermit/app`). Try it at `/hermit/try` first. Not set: the website is as before.
+- The website passes the app through when `HERMIT_APP_UPSTREAM` is set (with `HERMIT_PROXY_SECRET`), at `HERMIT_APP_PATH` (default `/hermit/app`). Try it at `/hermit/try` first: only a browser that opened the test address sees anything different. Not set: the website is as before.
 - Still to do before switching `/hermit/app` over: the copy that browsers have saved (the loader's service worker) must be replaced, or people keep seeing the old app.
 
 ## Phantom's paid reads are billed by use too (2026-12-23)

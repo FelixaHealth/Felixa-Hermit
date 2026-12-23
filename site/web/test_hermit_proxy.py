@@ -22,9 +22,11 @@ class HermitProxy(unittest.TestCase):
     def tearDownClass(cls):
         cls.app.shutdown(); cls.web.shutdown(); s.HA_UP, s.HA_PREFIX, s.SECRET = cls.old
     def setUp(self):
-        SEEN.clear(); s.HA_UP, s.HA_PREFIX, s.SECRET = f"http://127.0.0.1:{self.app.server_address[1]}", "/hermit/try", "s" * 20
+        self.tried = True; SEEN.clear(); s.HA_UP, s.HA_PREFIX, s.SECRET = f"http://127.0.0.1:{self.app.server_address[1]}", "/hermit/try", "s" * 20
     def ask(self, method, path, body=None, headers=None):
-        c = http.client.HTTPConnection("127.0.0.1", self.web.server_address[1]); c.request(method, path, body, headers or {}); r = c.getresponse(); return r.status, r.read(), r
+        headers = dict(headers or {})
+        if self.tried: headers.setdefault("Cookie", "hg_try=1")
+        c = http.client.HTTPConnection("127.0.0.1", self.web.server_address[1]); c.request(method, path, body, headers); r = c.getresponse(); return r.status, r.read(), r
 
     def test_it_is_off_until_set(self):
         s.HA_UP = ""
@@ -45,6 +47,13 @@ class HermitProxy(unittest.TestCase):
     def test_the_bare_path_gets_its_slash_and_the_site_keeps_its_own_pages(self):
         st, _, r = self.ask("GET", "/hermit/try"); self.assertEqual((st, r.getheader("Location")), (301, "/hermit/try/"))
         self.ask("GET", "/healthz"); self.ask("GET", "/hermit/"); self.assertEqual(SEEN, [])
+    def test_a_test_address_changes_nothing_for_anyone_who_has_not_opened_it(self):
+        self.tried = False
+        self.assertEqual(self.ask("POST", "/api/analyse")[0], 405); self.ask("GET", "/login.html"); self.assertEqual(SEEN, [])
+        self.assertIn("hg_try=1", self.ask("GET", "/hermit/try/")[2].headers.get_all("Set-Cookie")[-1])
+    def test_at_the_real_address_the_root_addresses_pass_for_everyone(self):
+        self.tried = False; s.HA_PREFIX = "/hermit/app"
+        self.assertEqual(self.ask("POST", "/api/analyse")[0], 200)
     def test_phantom_never_sees_hermits_sign_in(self):
         self.assertEqual(s._no_hermit_cookies("a=1; hg_session=x; hg_member=y; hg_out=1; b=2"), "a=1; b=2")
 
