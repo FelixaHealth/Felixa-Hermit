@@ -560,9 +560,9 @@ def handle(h):
         def mine(st, d):                                             # who reads is chosen by a testing organization only; for everyone else the page shows no choice (`may_pick`)
             if st != 200 or not isinstance(d, dict): return None
             testing = store.test_readers(org)
-            if testing and not engine_connector.tester_reader("claude_cli"):          # switched off or not signed in: not offered, so the page never shows a choice that is then dropped
+            if testing:          # a login that is switched off or not signed in is not offered, so the page never shows a choice that is then dropped
                 for e in d.get("engines") or []:
-                    if isinstance(e, dict) and e.get("key") == "claude_cli": e["available"] = False
+                    if isinstance(e, dict) and e.get("key") in ("claude_cli", "codex_cli") and e.get("available") and not engine_connector.tester_reader(e["key"]): e["available"] = False
             return {**d, "may_pick": testing}
         return _proxy(h, "GET", target, None, mine)
     if method == "POST" and p in ("/api/upload", "/api/sources/upload"):
@@ -639,7 +639,7 @@ def _analyse(h, org, target):
     family = "both" if len(runs) == 2 else runs[0]
     label, engine = engine_connector.reader_for_app()
     second = req.pop("alongside", None)                              # Ollama beside the Claude login: only a testing organization's pick can ask for it
-    if store.test_readers(org):                                      # a testing organization: its people may pick the Claude login (the owner switched it on), the Hermit engine or the word rules
+    if store.test_readers(org):                                      # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
         asked = req.get("engine") if isinstance(req.get("engine"), dict) else {}
         pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
         if pick:

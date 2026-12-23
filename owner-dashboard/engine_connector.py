@@ -113,17 +113,18 @@ def record_numbers(org_id, workplace, engine_label, nums, extra, app="hermit"):
 def reader_for_app():
     """(label, engine object) the gateway puts into every analysis a customer starts: the reader the owner chose (Ollama, else word rules), never the customer's own pick. (None, None) when no reader is available."""
     st = status()
-    if st["engine"] == "claude_login": st = {"engine": "word_rules"}        # the Claude login is for the owner's tests only: customers' chats never go to Anthropic
+    if st["engine"] in ("claude_login", "codex_login"): st = {"engine": "word_rules"}        # the sign-in logins are for the owner's tests only: customers' chats never go to Anthropic or OpenAI through them
     if not st["engine"]: return None, None
     return st["engine"], _engine(KEYS[st["engine"]])
 
 def tester_reader(key, model=None):
-    """(label, engine object) for a testing organization's pick, or None. Only the Claude login (when the owner switched it on and it is signed in), the Hermit engine and the word rules; never a key-based API."""
-    want = {"claude_cli": "claude_login", "ollama": "hermit_engine", "rules": "word_rules"}.get(key)
+    """(label, engine object) for a testing organization's pick, or None. Only the Claude login and the OpenAI login (each when the owner switched it on and it is signed in), the Hermit engine and the word rules; never a key-based API."""
+    want = {"claude_cli": "claude_login", "codex_cli": "codex_login", "ollama": "hermit_engine", "rules": "word_rules"}.get(key)
     if not want: return None
     try: engines = {e["key"]: e for e in _get("/api/options", 3)["engines"]}
     except Exception: return None
-    ok = {"claude_login": _claude_login_on() and bool(engines.get("claude_cli", {}).get("available")) and login_status("claude_login")["logged_in"],
+    ok = {"claude_login": want == "claude_login" and _claude_login_on() and bool(engines.get("claude_cli", {}).get("available")) and login_status("claude_login")["logged_in"],
+          "codex_login": want == "codex_login" and _codex_login_on() and bool(engines.get("codex_cli", {}).get("available")) and login_status("openai_login")["logged_in"],
           "hermit_engine": bool(engines.get("ollama", {}).get("available")), "word_rules": True}[want]
     if not ok: return None
     engine = _engine(KEYS[want])
