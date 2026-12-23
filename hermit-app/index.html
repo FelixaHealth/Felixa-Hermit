@@ -9094,7 +9094,7 @@ show('radar');
   function panelTime(){
     const r=cur(), out=[], up=!!(r&&!isLive(r)), whole=up&&!st.more&&st.win==='all';
     /* row 1: period, volume and presets together */
-    const row=h('div',{class:'an-row'});
+    const row=h('div',{class:'an-row an-sec an-secp'}), vrow=h('div',{class:'an-row an-sec an-secv'});
     const pw=h('div',{class:'an-pw'});
     const pg=h('div',{class:'an-grp',role:'radiogroup','aria-label':'Period'});
     WIN.forEach(x=>{ const lab=x[0]==='all'&&r&&isLive(r)?'From now on':x[0]==='all'&&up?'Whole file':x[1];
@@ -9113,8 +9113,8 @@ show('radar');
     PRESETS.forEach(n=>pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-'+n,onclick:()=>{ st.vol=n; st.volTouched=true; vin.value=String(vol()); vin.dispatchEvent(new Event('change')); volChanged(vin); }},fmtN(n))));
     const e0=est();
     pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-est',title:e0?'Estimate for this period: '+fmtN(e0)+' messages':'Pick a source and a period to get an estimate.',onclick:()=>{ st.volTouched=false; autoVol(); vin.value=st.vol?String(vol()):''; vin.dispatchEvent(new Event('change')); volChanged(vin); }},e0?'Use the estimate ('+fmtN(e0)+')':'Use the estimate'));
-    row.append(h('div',{class:'an-grp an-vgrp'},h('label',{class:'an-lab',for:'an-vol'},'Messages to read'),vin,pre));
-    out.push(row);
+    vrow.append(h('label',{class:'an-lab',for:'an-vol'},'Messages to read'),vin,pre);
+    out.push(row,vrow);
     if(r&&r.k==='discord'){
       const c=h('div',{class:'an-row an-r2'},h('span',{class:'an-lab',text:'Channels'}));
       const g=h('div',{class:'an-grp',role:'group','aria-label':'Channels'});
@@ -9137,7 +9137,7 @@ show('radar');
   const evPos=d=>d.step===1?1:(d.live?d.step:2);
   const evTitle=['Is it live?','Connect','Schedule'];
   function eventsBlock(){
-    const wrap=h('div',{class:'an-evs'});
+    const wrap=h('div',{class:'an-evs an-sec'});
     const add=OV.ib('plus','Add an event'); add.dataset.fk='ev-add'; add.addEventListener('click',()=>{ st.evf=newDraft(); paintPanel(); focusId('an-evf'); });
     wrap.append(h('div',{class:'an-evhead'},h('b',{text:'Events'}),tip('An event is a stream, tournament or match on a set day and time. Pick one to read only that time.'),h('span',{class:'an-fill'}),add));
     const ul=h('ul',{class:'rows',role:'radiogroup','aria-label':'Events'});
@@ -11342,6 +11342,26 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 #flow .an-fold{align-items:center}
 #flow .an-fold .an-in{min-height:42px;flex:1 1 220px;min-width:0}
 #flow .an-lab{min-width:150px;font-size:15px}
+/* step 2 (Timeframe and volume): three calm cards (Period, Messages to read, Events), round choices in the colour of the step, one big number field */
+#flow .an-sec{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#flow .an-sec>.an-lab{flex:0 0 100%;width:100%;min-width:0;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t-tx)}
+#flow .an-sec .an-chip{height:38px;padding:0 16px;border:1.5px solid var(--t-ring);border-radius:999px;background:var(--t-bg);color:var(--t-tx);font-size:15px;font-weight:600;transition:background .15s,border-color .15s}
+#flow .an-sec .an-chip:hover{border-color:var(--t-tx)}
+#flow .an-sec .an-chip[aria-checked=true],#flow .an-sec .an-chip[aria-pressed=true]{background:var(--t-tx);border-color:var(--t-tx);color:var(--t-bg)}
+#flow .an-sec .an-grp{gap:8px}
+#flow .an-secv .an-vol-in{width:132px;height:46px;padding:0 12px;border:1.5px solid var(--t-ring);border-radius:12px;font-size:22px;font-weight:700;text-align:center}
+#flow .an-secv .an-vol-in:focus{border-color:var(--t-tx)}
+#flow .an-secv .an-vol-in::placeholder{font-size:14px;font-weight:500;color:var(--ink2)}
+#flow .an-secv .an-grp{flex:1 1 280px}
+#flow .an-secp .note{font-size:15px;color:var(--ink2)}
+#flow .an-sec .an-pop{top:48px;border-radius:14px}
+#flow .an-evs{display:block}
+#flow .an-evs .an-evhead{margin:0 0 10px}
+#flow .an-evs .an-evhead b{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t-tx)}
+#flow .an-evs .rows{margin:0}
+#flow .an-evs .rw-empty{display:flex;flex-direction:column;align-items:center;gap:2px;padding:22px 12px;border:1.5px dashed var(--t-ring);border-radius:12px;background:var(--t-bg);color:var(--t-tx);font-size:15px;font-weight:600;text-align:center}
+#flow .an-evs .rw-empty::before{content:"\25F7";font-size:26px;line-height:1.1}
+@media(max-width:700px){#flow .an-sec{padding:12px}#flow .an-sec .an-chip{height:36px;padding:0 13px}#flow .an-secv .an-vol-in{width:112px}}
 #flow .an-miss{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 @media(max-width:700px){#flow .an-sum{grid-template-columns:minmax(0,1fr);gap:2px}#flow .an-sum dd{margin-bottom:8px}#flow .an-lab{min-width:0;width:100%}}
 /* Pattern Map: the place where a chat is chosen */
