@@ -304,6 +304,36 @@ def _login(h):
     h._json(200, {"ok": True, "organization": name}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header(make_cookie(org, gen, None if keep else 12 * 3600), LIFE if keep else None)])
 
 
+LICENCE_LIFE = 12 * 3600          # a sign-in made from a licence: short, never renewed (it is shorter than the renewal's two days), so the licence is asked again
+
+
+def _licence(h):
+    """A device that already holds a licence of this organization is signed in with it, so its people are not asked for a code when the web app moves to the full copy. The licence itself is asked every
+    time: a locked licence, a revoked device or a paused organization gets nothing."""
+    import licensing
+    ip = _ip(h); key = f"gate|{ip}"
+    if auth.blocked(key) or _all_blocked(): return _msg(h, 429, "slow_down", "Too many tries. Wait a few minutes and try again.")
+    got = licensing.device_of(h)
+    if not got:
+        auth.fail(key); return _msg(h, 401, "no_licence", "This device has no licence that works here.")     # counted for this address only: an old token never pauses everyone's sign-in
+    org, member, state = got
+    why = store.access(org) or ("This licence is locked" if state in ("locked", "setup") else None)
+    if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+    store.app_code(org, create=True)
+    gen = store.app_code_generation(org)
+    who_ = member if member and store.is_member(org, member) else None
+    store.audit(who_ or "lic:" + org, "app.login", org, None)
+    if who_: store.app_member_seen(org, who_)
+    heads = ([_cookie_header("", 0), _cookie_header(make_member_cookie(who_, org, gen, LICENCE_LIFE), LICENCE_LIFE, MCOOKIE)] if who_
+             else [_cookie_header("", 0, MCOOKIE), _cookie_header(make_cookie(org, gen, LICENCE_LIFE), LICENCE_LIFE)])
+    h._json(200, {"ok": True, "organization": (store.org_names([org]) or {}).get(org, org)}, headers=heads)
+
+
+def _signed_out_mark():
+    """Read by the sign-in page: after Logout a device does not sign itself in again with its licence."""
+    return ("Set-Cookie", "hg_out=1; Path=/; SameSite=Lax; Max-Age=2592000" + ("; Secure" if config.SECURE_COOKIE else ""))
+
+
 def finish_member(h, email, remember=True, enrol=False):
     """A person with an account signs in to the Hermit page: they enter their organization (the first open one they belong to). A member is named in the cookie, so removing them ends their access at once
     and the Members page knows who is asking; a platform owner enters the Master organization as the organization itself.
@@ -502,6 +532,7 @@ def handle(h):
     method = h.command; parts = urllib.parse.urlsplit(h.path); p = urllib.parse.unquote(parts.path); target = parts.path + (("?" + parts.query) if parts.query else "")
     if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method == "POST" and p == "/api/gate/login": return _login(h)
+    if method == "POST" and p == "/api/gate/licence": return _licence(h)
     if method == "POST" and p == "/api/gate/signin": return _signin(h)
     if method == "POST" and p == "/api/gate/signin/code": return _signin_code(h)
     if method == "GET" and p.startswith("/api/gate/invite/"): return _invite_info(h, p)
@@ -511,7 +542,7 @@ def handle(h):
     if method == "POST" and p in PASSKEY_ROUTES: return h._passkey(PASSKEY_ROUTES[p], gate=True)
     if method == "POST" and p == "/api/gate/logout":
         end_sessions(h)
-        return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0)])
+        return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0), _signed_out_mark()])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
     got = who(h); org, actor = got if got else (None, None)
     if method == "GET" and p == "/api/gate/session":              # is this browser signed in? Asked before the organization's state, so a paused organization or an ended trial is still "signed in" (the Login/Logout row of the app)

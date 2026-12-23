@@ -591,6 +591,16 @@ def _install(h, c):
     return r
 
 
+def device_of(h):
+    """(organisation, the member this device belongs to or None, the licence's state) for a valid, not revoked device token, or None. Used by the app's sign-in page (gateway._licence)."""
+    with _db(immediate=True) as c:
+        r = _install(h, c)
+        if not r:
+            return None
+        st = status_of(c, r["org_id"])
+    return r["org_id"], r["member"], st["state"]
+
+
 def _slug(name: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:30] or "org"
     return s

@@ -2,7 +2,8 @@
 """Serves the built website folder (standard library only). The root opens /hermit/. /healthz answers 200 for Railway.
 /master/... is passed through to Felixa Master (HERMIT_MASTER_UPSTREAM, proved with HERMIT_PROXY_SECRET), so the owner opens Master at www.felixahealth.com/master.
 /phantom/app/... is passed through to the Phantom app the same way (PHANTOM_UPSTREAM, default https://phantomapp.felixahealth.com; set it to off to switch this off): the app then lives on this address, so it installs like Hermit.
-Phantom itself is unchanged: this server presents the upstream's own host to it and rewrites the app's absolute paths, redirects and cookie paths to /phantom/app."""
+Phantom itself is unchanged: this server presents the upstream's own host to it and rewrites the app's absolute paths, redirects and cookie paths to /phantom/app.
+The Hermit app with its engine can be passed through too (HERMIT_APP_UPSTREAM, proved with HERMIT_PROXY_SECRET), at HERMIT_APP_PATH (default /hermit/app; a test address such as /hermit/try first). It is OFF until HERMIT_APP_UPSTREAM is set."""
 import http.client, os, re, sys
 from urllib.parse import urlsplit
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -49,6 +50,23 @@ def phantom_cookie(v, prefix=PH_PREFIX):
     v = re.sub(r"^\s*__Host-", PH_HOSTX, v)   # browsers refuse a __Host- cookie on any path but /: the same cookie under a name that allows /phantom/app
     v = re.sub(r";\s*Domain=[^;]*", "", v, flags=re.I)
     return re.sub(r"(;\s*Path=)[^;]*", lambda m: m.group(1) + prefix, v, flags=re.I) if re.search(r";\s*Path=", v, re.I) else v + "; Path=" + prefix
+
+# the Hermit app with its engine, from its own address. Off until HERMIT_APP_UPSTREAM is set; HERMIT_APP_PATH is where it shows.
+HA_UP = os.environ.get("HERMIT_APP_UPSTREAM", "").strip().rstrip("/")
+HA_PREFIX = "/" + (os.environ.get("HERMIT_APP_PATH", "").strip().strip("/") or "hermit/app")
+HA_FILES = {"/login.html", "/gate-login.js", "/gate-login.css", "/join.html", "/gate-join.js", "/felixa-infinity.js", "/felixa-infinity-poster.webp", "/hermit-logo.png", "/__open"}      # the sign-in pages ask for these at the root, as they do for /api/
+HA_MAX_BODY = 100 * 1024 * 1024
+HA_MOVES = (('"/manifest.webmanifest', '"%s/manifest.webmanifest'), ('"/icons/', '"%s/icons/'), ("register('/sw.js')", "register('%s/sw.js')"), ("location.replace('/')", "location.replace('%s/')"))
+
+def hermit_rewrite(data, path, prefix):
+    """The sign-in page and its script name a few root addresses that belong under the app's path (the manifest, the icons, the service worker, the app itself). Nothing else is changed."""
+    if path not in ("/login.html", "/join.html", "/gate-login.js"): return data
+    t = data.decode("utf-8", "replace")
+    for old, new in HA_MOVES: t = t.replace(old, new % prefix)
+    return t.encode("utf-8")
+
+def _no_hermit_cookies(v):
+    return "; ".join(p for p in (x.strip() for x in v.split(";")) if p and not p.startswith(("hg_session=", "hg_member=", "hg_out=")))
 
 def _ip_ok(v): return bool(re.fullmatch(r"[0-9a-fA-F:.]{3,45}", v or ""))
 
@@ -98,7 +116,7 @@ class H(SimpleHTTPRequestHandler):
         up = urlsplit(PH_UP); origin = up.scheme + "://" + up.netloc
         www = "https://" + (self.headers.get("Host") or "")
         hdr = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() not in ("accept-encoding", "x-real-ip") and not k.lower().startswith(("x-forwarded-", "forwarded", "x-hermit-"))}
-        if "Cookie" in hdr: hdr["Cookie"] = hdr["Cookie"].replace(PH_HOSTX, "__Host-")
+        if "Cookie" in hdr: hdr["Cookie"] = _no_hermit_cookies(hdr["Cookie"].replace(PH_HOSTX, "__Host-"))          # Hermit's sign-in is for Hermit: Phantom never sees it
         for k in ("Origin", "Referer"):
             if k in hdr: hdr[k] = hdr[k].replace(www, origin, 1)
         ip = (self.headers.get("X-Real-Ip") or "").strip() or (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip() or self.client_address[0]
@@ -126,17 +144,54 @@ class H(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data))); self.end_headers()
         if self.command != "HEAD": self.wfile.write(data)
         return True
+    def _hermit(self):
+        """True when the request is for the Hermit app with its engine and was answered here (HERMIT_APP_UPSTREAM set). Otherwise the site's own copy answers."""
+        p = self.path.split("?")[0]
+        if not HA_UP or len(SECRET) < 16: return False
+        if p == HA_PREFIX: self.send_response(301); self.send_header("Location", HA_PREFIX + "/" + self.path[len(HA_PREFIX):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
+        under = p.startswith(HA_PREFIX + "/")
+        if not (under or p.startswith("/api/") or p in HA_FILES): return False
+        target = self.path[len(HA_PREFIX):] if under else self.path
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > HA_MAX_BODY: self._plain(413, b"Too large"); return True
+        body = self.rfile.read(n) if n else None
+        up = urlsplit(HA_UP); origin = up.scheme + "://" + up.netloc
+        hdr = {k: v for k, v in self.headers.items() if k.lower() not in HOP and k.lower() not in ("accept-encoding", "forwarded", "x-real-ip") and not k.lower().startswith(("x-hermit-", "x-forwarded-"))}
+        ip = (self.headers.get("X-Real-Ip") or "").strip() or (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip() or self.client_address[0]
+        hdr.update({"Host": up.netloc, "Accept-Encoding": "identity", "X-Hermit-Proxy": SECRET, "X-Hermit-Host": self.headers.get("Host") or "", "X-Forwarded-Proto": "https"})
+        if _ip_ok(ip): hdr["X-Hermit-Client-Ip"] = ip
+        if body is not None: hdr["Content-Length"] = str(len(body))
+        conn = (http.client.HTTPSConnection if up.scheme == "https" else http.client.HTTPConnection)(up.netloc, timeout=300)
+        try:
+            conn.request(self.command, (up.path or "") + (target or "/"), body=body, headers=hdr)
+            r = conn.getresponse(); data = r.read()
+        except (OSError, http.client.HTTPException):
+            self._plain(502, b"Hermit is not reachable right now."); return True
+        finally: conn.close()
+        data = hermit_rewrite(data, target.split("?")[0], HA_PREFIX)
+        self._raw = True
+        self.send_response(r.status)
+        for k, v in r.getheaders():
+            lk = k.lower()
+            if lk in HOP or lk == "content-encoding": continue
+            if lk == "location":
+                if v.startswith(origin): v = v[len(origin):] or "/"
+                if v == "/": v = HA_PREFIX + "/"
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(data))); self.end_headers()
+        if self.command != "HEAD": self.wfile.write(data)
+        return True
     def _plain(self, code, b):
         self.send_response(code); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_HEAD(self):
-        if not (self._master() or self._phantom()): super().do_HEAD()
+        if not (self._master() or self._phantom() or self._hermit()): super().do_HEAD()
     def do_POST(self):
-        if not (self._master() or self._phantom()): self._plain(405, b"Not allowed")
+        if not (self._master() or self._phantom() or self._hermit()): self._plain(405, b"Not allowed")
     do_PUT = do_DELETE = do_OPTIONS = do_PATCH = do_POST
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".mp4": "video/mp4", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", "": "application/octet-stream"}
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def do_GET(self):
-        if self._master() or self._phantom(): return
+        if self._master() or self._phantom() or self._hermit(): return
         if self.path.split("?")[0] == "/healthz":
             self.send_response(200); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok"); return
         if self.path.split("?")[0] == "/hermit/app/app.html":        # the app file is never served from here: a device with no stored copy starts at the loader's Welcome screen
