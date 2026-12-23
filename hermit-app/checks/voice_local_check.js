@@ -1,4 +1,4 @@
-// Voice in this browser (hermit-app/index.html, window.HermitVoice, the Voice tab of Add a source when there is no engine).
+// Voice in this browser (hermit-app/index.html, window.HermitVoice, the Voice card of Add a source when there is no engine).
 // Serves the app over http with no engine (every /api call is a 404), puts a made-up spoken sentence in the Voice tab and checks that the words come out in the Paste box,
 // that the page contacted only the two public download hosts (and only to load the speech program and the model), that the sound is not uploaded, and the failure texts.
 // The first run downloads about 46 MB (the browser keeps it afterwards, a fresh browser asks again). It needs internet and macOS `say` + `afconvert` (to make the made-up recording).
@@ -31,15 +31,14 @@ const mk = (text, out) => { const a = out.replace(/\.wav$/, '.aiff'); cp.execFil
   const p = await ctx.newPage(), errs = [], hosts = {};
   p.on('pageerror', e => errs.push(String(e)));
   p.on('request', r => { const u = new URL(r.url()); if (u.protocol.startsWith('http') && u.origin !== new URL(base).origin) hosts[u.hostname] = (hosts[u.hostname] || 0) + 1; });
-  const openVoice = async () => { await p.evaluate(() => show('source')); await p.waitForTimeout(400); await p.locator('.so-tab', { hasText: 'Upload' }).first().click().catch(() => {}); await p.locator('.so-opt', { hasText: 'Voice' }).first().click(); await p.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 }); };
+  const openVoice = async () => { await p.evaluate(() => show('source')); await p.waitForTimeout(400); await p.evaluate(() => { for (let i = 0; i < 4 && !document.getElementById('so-ov').classList.contains('hide'); i++) document.getElementById('so-x').click(); }); await p.locator('[data-q="voice-up"]').click(); await p.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 }); };
 
   await p.goto(base); await p.waitForTimeout(1500);
 
   await step('the page offers voice in this browser when there is no engine', async () => {
     ok(await p.evaluate(() => !!(window.HermitVoice && window.HermitVoice.ok())), 'HermitVoice is not available');
     await p.evaluate(() => show('source')); await p.waitForTimeout(400);
-    await p.locator('.so-tab', { hasText: 'Upload' }).first().click().catch(() => {});
-    await p.locator('.so-opt', { hasText: 'Voice' }).first().click(); await p.waitForTimeout(500);
+    await p.locator('[data-q="voice-up"]').click(); await p.waitForTimeout(500);
     ok(await p.locator('#fz-in').count() === 1, 'no file chooser in the Voice tab');
     ok(await p.locator('#fz-in').getAttribute('accept') === 'audio/*,video/*', 'the chooser takes more than sound');
     const t = await p.locator('#fz').innerText(); ok(/46 MB/.test(t) && /not uploaded/.test(t) && /free/.test(t), 'the zone does not say what is downloaded: ' + t);
@@ -84,8 +83,8 @@ const mk = (text, out) => { const a = out.replace(/\.wav$/, '.aiff'); cp.execFil
     await c2.addInitScript(() => { try { sessionStorage.setItem('hermit-welcomed', '1'); } catch (e) { /* none */ } }); await c2.addInitScript(MOCK);
     const q = await c2.newPage(), e2 = []; q.on('pageerror', e => e2.push(String(e))); await q.goto(base);
     await q.waitForFunction(() => window.__builtinOk === true, null, { timeout: 20000 });
-    await q.evaluate(() => show('source')); await q.waitForTimeout(400); await q.locator('.so-tab', { hasText: 'Upload' }).first().click().catch(() => {});
-    await q.locator('.so-opt', { hasText: 'Any chat file' }).first().click(); await q.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 });
+    await q.evaluate(() => show('source')); await q.waitForTimeout(400); 
+    await q.locator('[data-q="text-up"]').click(); await q.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 });
     await q.setInputFiles('#fz-in', [WAV]);
     await q.waitForFunction(() => { const t = document.getElementById('tx-ta'); return t && /friday/i.test(t.value); }, null, { timeout: 120000 });
     ok(!e2.length, 'page errors: ' + e2.join(' | ')); await c2.close();

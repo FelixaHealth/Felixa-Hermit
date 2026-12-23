@@ -153,8 +153,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
   async function wizardTo(p) {                       // opens the wizard on an uploaded sample chat; returns once the Source step is done
     await p.evaluate(() => document.querySelector('#sbar .nvplus').click()); await p.waitForTimeout(700);
     await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1200);
-    const upTab = p.locator('.so-tab[data-t="up"]'); if (await upTab.count()) { await upTab.first().click().catch(() => {}); await p.waitForTimeout(300); }
-    await p.locator('.so-opt', { hasText: 'Any chat file' }).first().click(); await p.waitForTimeout(800);
+    await p.locator('[data-q="text-up"]').click(); await p.waitForTimeout(800);
     if (!(await p.locator('#fz-in').count())) return false;            // a copy that cannot read files shows the neutral text instead of a file input
     await p.setInputFiles('#fz-in', [SAMPLE_TXT]); await p.waitForTimeout(1500); return true;
   }
@@ -168,6 +167,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
       const src = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Source step', src);
       if (!loaded) {                                      // the stand-in engine of this check is not a real one, so a file cannot be read here: only the neutral text and the tabs are checked
         ok(src.includes('Reading chats is not available in this copy of Hermit.'), 'the Source step does not carry the neutral text: ' + src.slice(0, 300));
+        await p.locator('#so-x').click(); await p.waitForTimeout(200);          // the pop-up that carries the text is closed before the other steps are opened
         for (const name of ['Timeframe and volume', 'Sensitivity', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
         eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false; return;
       }

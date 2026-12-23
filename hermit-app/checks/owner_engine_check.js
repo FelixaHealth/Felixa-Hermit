@@ -111,7 +111,7 @@ async function wizardTabs(p) { await p.locator('#sbar button', { hasText: '+' })
 async function wizardToRun(page) {
   await page.locator('#sbar button', { hasText: '+' }).nth(1).click(); await page.waitForTimeout(700);
   await page.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await page.waitForTimeout(1200);
-  await page.locator('.so-opt').first().click(); await page.waitForTimeout(800);
+  await page.locator('[data-q="text-up"]').click(); await page.waitForTimeout(800);
   await page.setInputFiles('#fz-in', [SAMPLE]); await page.waitForTimeout(1500);
   await page.locator('text=Skip to Run').first().click(); await page.waitForTimeout(600);
 }
@@ -193,7 +193,7 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
     for (const mode of ['customer', 'owner']) {
       reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); await gom(p, mode === 'customer' || true); if (mode === 'owner') { M.layerOn = false; await gom(p); }
       const tabs = await wizardTabs(p); eq(tabs.length, 4, mode + ': ' + tabs.join(' | ')); ok(!tabs.some(t => /engine/i.test(t)), mode + ': ' + tabs.join(' | ')); ok(tabs.every((t, i) => t.startsWith(String(i + 1)) || t.includes(String(i + 1))), mode + ': numbering ' + tabs.join(' | '));
-      await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1000); await p.locator('.so-opt').first().click(); await p.waitForTimeout(600); await p.setInputFiles('#fz-in', [SAMPLE]); await p.waitForTimeout(1200);
+      await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1000); await p.locator('[data-q="text-up"]').click(); await p.waitForTimeout(600); await p.setInputFiles('#fz-in', [SAMPLE]); await p.waitForTimeout(1200);
       await p.locator('text=Skip to Run').first().click(); await p.waitForTimeout(500); const t = await p.evaluate(() => document.getElementById('flow').innerText);
       ok(!/\bEngine\b/.test(t.replace(/Skip to Run/g, '')), mode + ': Engine appears in the wizard: ' + t.slice(0, 400)); ok(!/Price per 1M tokens|Anthropic|OpenAI|Most balanced/.test(t), mode + ': an engine list shows'); eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
     }
