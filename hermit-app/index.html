@@ -4748,9 +4748,9 @@ const MANS={
  ["The five steps",["Press Start a new analysis, then go step by step. Skip to Run jumps to the end once everything is set."],"runflow"],
  ["1. Source",["Choose Live for a chat as it happens, or Uploaded for a file or a past chat. Add a source with the + button. A source you just added is picked for you. One source is read per analysis."]],
  ["2. Timeframe and volume",["Choose the period: the whole chat, the last 7 days, the last 24 hours or your own dates. Then choose how many messages to read. A Live source can also use an event."]],
- ["3. Engine",["The engine reads the messages. Three kinds exist, and the balanced one is picked for you. The other two are one click away."],"runeng"],
- ["4. Sensitivity",["Sensitivity sets how early Felixa raises a flag. The recommended level fits the age group and the place. Relaxed asks you to write a reason, and it saves with the run."],"runsens"],
- ["5. Run",["The summary lists your choices: type, source, period, messages, engine, sensitivity and what Felixa looks for. If something is missing, the list says what. Then press Run."]],
+ ["3. Sensitivity",["Sensitivity sets how early Felixa raises a flag. The recommended level fits the age group and the place. Relaxed asks you to write a reason, and it saves with the run."],"runsens"],
+ ["4. Engine",["The engine reads the messages. Three kinds exist, and the balanced one is picked for you. The other two are one click away."],"runeng"],
+ ["5. Run",["The summary lists your choices: type, source, period, messages, sensitivity, engine and what Felixa looks for. If something is missing, the list says what. Then press Run."]],
  ["Where it is stored",["Every run goes into a folder together with its settings. Each run gets a new folder by default, or you pick one of your own. The folder holds the settings and results. It holds no chat text, quotes or names."],"runstore"]],
  go:[["Start a new analysis","flow"]]}
 };
@@ -4763,7 +4763,7 @@ const mfArr=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+MF.
 const mfSvg=(w,h,body,label)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+mfx(label)+'"><defs><marker id="mfa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="'+MF.ink2+'"/></marker></defs>'+body+'</svg>';
 const mfSteps=(steps,label,hi)=>{ const n=steps.length, g=18, w=Math.floor((720-g*(n-1))/n), H=92; let b=''; steps.forEach((st,i)=>{ const x=i*(w+g), on=hi===i; b+=mfBox(x,4,w,H-8,{f:on?MF.ink:MF.fill,s:on?MF.ink:MF.line}); b+='<circle cx="'+(x+w/2)+'" cy="24" r="10" fill="'+(on?'var(--card)':MF.ink)+'"/>'+mfT(x+w/2,28,st[0],{sz:11,fw:600,c:on?MF.ink:'var(--card)'}); b+=mfT(x+w/2,52,st[1],{sz:12,fw:600,c:on?'var(--card)':MF.ink}); if(st[2]) b+=mfT(x+w/2,52+15*(String(st[1]).split('|').length),st[2],{sz:10.5,c:on?'var(--card)':MF.ink2}); if(i<n-1) b+=mfArr(x+w+2,48,x+w+g-2,48); }); return mfSvg(720,H,b,label); };
 const MANFIG={
- runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Engine','reads the|messages'],['4','Sensitivity','how early|to flag'],['5','Run','start']],'The five steps of an analysis: source, timeframe and volume, engine, sensitivity, run.',4),
+ runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Sensitivity','how early|to flag'],['4','Engine','reads the|messages'],['5','Run','start']],'The five steps of an analysis: source, timeframe and volume, sensitivity, engine, run.',4),
  runeng:()=>{ const c=[['Light','one click away'],['Balanced','picked for you'],['Best','one click away']]; let b=''; c.forEach((e,i)=>{ const x=i*246, on=i===1; b+=mfBox(x,4,228,72,{f:on?MF.ink:MF.fill,s:on?MF.ink:MF.line}); b+=mfT(x+114,36,e[0],{sz:13,fw:600,c:on?'var(--card)':MF.ink}); b+=mfT(x+114,56,e[1],{sz:11,c:on?'var(--card)':MF.ink2}); }); return mfSvg(720,80,b,'Three engines: light, balanced (picked for you) and best.'); },
  runsens:()=>{ let b='<path d="M30 52H690" stroke="'+MF.line+'" stroke-width="3" stroke-linecap="round"/>'; [['Strict',60,'Flags earlier|More alerts'],['Normal',360,'Balanced'],['Relaxed',660,'Flags later|Fewer alerts|Needs a reason']].forEach((p,i)=>{ b+='<circle cx="'+p[1]+'" cy="52" r="9" fill="'+(i===1?MF.ink:'var(--card)')+'" stroke="'+MF.ink+'" stroke-width="2"/>'+mfT(p[1],28,p[0],{sz:13,fw:600})+mfT(p[1],82,p[2],{sz:11,c:MF.ink2}); }); return mfSvg(720,126,b,'A scale from Strict, which flags earlier with more alerts, through Normal, which is balanced, to Relaxed, which flags later with fewer alerts and needs a reason.'); },
  runstore:()=>{ let b=mfBox(0,14,150,76,{})+mfT(75,48,'Your run',{sz:13,fw:600})+mfT(75,66,'settings + results',{sz:11,c:MF.ink2})+mfArr(158,52,238,52)+'<path d="M250 30h40l8 10h92a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H258a8 8 0 0 1-8-8z" fill="'+MF.fill+'" stroke="'+MF.ink+'" stroke-width="1.5"/>'+mfT(350,70,'A folder',{sz:13,fw:600})+mfBox(480,14,240,76,{d:1})+mfT(600,42,'Left out',{sz:12,fw:600})+mfT(600,62,'chat text, quotes, names',{sz:11.5,c:MF.ink2})+mfArr(412,52,474,52).replace('marker-end="url(#mfa)"','stroke-dasharray="4 3" marker-end="url(#mfa)"'); return mfSvg(720,104,b,'A run goes into a folder with its settings and results. Chat text, quotes and names are left out.'); },
@@ -8354,7 +8354,7 @@ show('radar');
   home('live');
   list(); boot();
 })();
-/* ---- Analytics window: Source, Timeframe and volume, Engine, Sensitivity, Run. Demo: nothing is read or stored here. ---- */
+/* ---- Analytics window: Source, Timeframe and volume, Sensitivity, Engine, Run. Demo: nothing is read or stored here. ---- */
 (function(){
   const $=id=>document.getElementById(id);
   const OV=window.OVH;                       /* row helpers from the Overview lists */
@@ -8363,7 +8363,7 @@ show('radar');
   const TOK={inn:60,out:8};
   /* Demo figures for the volume estimate. */
   const LIVE_PER_DAY=1200, MAX_VOL=1000000, EVENT_PER_HOUR=400;   /* assumptions for the volume estimate of a live source or event; the number can be typed over */
-  const TABS=[['Source','ws'],['Timeframe and volume','age','Timeframe'],['Engine','ru'],['Sensitivity','lv'],['Run','rv']];
+  const TABS=[['Source','ws'],['Timeframe and volume','age','Timeframe'],['Sensitivity','lv'],['Engine','ru'],['Run','rv']];
   const AN=[['fem','Escalation (FEM)','Warns before a chat turns toxic'],['tem','Toxic (TEM)','Marks toxic wording'],['dem','De-escalation (DEM)','Shows calming moves'],['pred','Predictive analytics','Looks ahead from the chat so far'],['hr','High Risk','Marks High Risk messages']];
   const WIN=[['all','Whole chat'],['7d','Last 7 days'],['24h','Last 24 hours'],['pick','Pick dates']];
   const CH=[];   /* a live Discord source's channels come from the engine; none is assumed */
@@ -8949,10 +8949,10 @@ show('radar');
   const d0=()=>{ const r=cur(); return !!(r&&usable(r)); };
   const d1=()=>!!cur()&&winOk()&&vol()>0;
   const RH=()=>!!(window.HermitLicense&&window.HermitLicense.on&&window.HermitLicense.on());   /* a licensed customer: the Master assigns the reader, so the Engine step does not exist for them (docs/REQUEST_OPTIONS_API.md, reader hidden) */
-  const d2=()=>!!cur();      /* the Engine step is gone for everyone: the choice lives in Settings > Engine, for the verified owner (docs/OWNER_ENGINE_AND_DANGER_API.md) */
+  const d2=()=>!!cur();      /* the Engine step, last before Run: a reader is picked already, so it is done once there is a source (d3 is the Sensitivity step before it) */
   const d3=()=>!!cur()&&!!st.saved;
   const d4=()=>!!(st.prog&&st.prog.done);
-  const DONE=[d0,d1,d2,d3,d4];
+  const DONE=[d0,d1,d3,d2,d4];
   const attn=i=>i===0?!!(cur()&&!usable(cur())):i===1?!!(cur()&&(!winOk()||vol()===0)):false;
   const ready=()=>d0()&&d1()&&d2()&&d3()&&anList().length>0;
 
@@ -9008,7 +9008,7 @@ show('radar');
   function updateTabs(){
     let shown=0;
     [].slice.call(tablist.children).forEach((b,i)=>{
-      const gone=i===2&&!ENGON(); b.style.display=gone?'none':''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
+      const gone=i===3&&!ENGON(); b.style.display=gone?'none':''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
       const sel=i===idx, dn=DONE[i](), at=attn(i);
       b.setAttribute('aria-selected',sel); b.tabIndex=sel?0:-1; b.classList.toggle('done',dn&&!at); b.classList.toggle('attn',at);
       if(sel) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
@@ -9020,17 +9020,17 @@ show('radar');
   }
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
-    if(i===2&&!ENGON()) i=idx>=3?1:3;      /* no Engine step: Next goes past it, Back goes before it */
+    if(i===3&&!ENGON()) i=idx>=4?2:4;      /* no Engine step: Next goes past it, Back goes before it */
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
   function paintPanel(){
-    loadReaders(); if(idx===2&&!ENGON()) idx=3;
+    loadReaders(); if(idx===3&&!ENGON()) idx=4;
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
     st.live=null; syncLv(); attachSrc();
     panel.className='an-panel an-c-'+TABS[idx][1]; panel.setAttribute('aria-labelledby','an-t'+idx);
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
-    if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelEngine,panelSens,panelRun][idx]());
+    if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,panelEngine,panelRun][idx]());
     paintFoot(); updateTabs();
     if(idx===0){ renderLive(); }
     if(fk){ const f=panel.querySelector('[data-fk="'+fk+'"]'); if(f){ f.focus(); if(f.tagName==='INPUT'&&f.value) try{ f.setSelectionRange(f.value.length,f.value.length); }catch(e){} } }
@@ -9038,8 +9038,8 @@ show('radar');
   /* footer: Back, Next (or Run) and, when Next waits, what is missing. It keeps its size on every tab. */
   function paintFoot(){
     foot.textContent='';
-    const ok=[d0(),winOk()&&vol()>0,d2()&&vol()>0,d3(),ready()][idx];
-    const hint=[ !st.kind?'Choose Live or Uploaded.':st.kind==='live'?'Pick a connected chat, or connect one.':'Pick a file that is ready, or add one.', !winOk()?'Fix the period first.':'Enter how many messages to read.', vol()>0?'Pick one engine.':'Enter how many messages to read.','Save the level to continue.','Finish the steps marked to do.' ][idx];
+    const ok=[d0(),winOk()&&vol()>0,d3(),d2()&&vol()>0,ready()][idx];
+    const hint=[ !st.kind?'Choose Live or Uploaded.':st.kind==='live'?'Pick a connected chat, or connect one.':'Pick a file that is ready, or add one.', !winOk()?'Fix the period first.':'Enter how many messages to read.', 'Save the level to continue.',vol()>0?'Pick one engine.':'Enter how many messages to read.','Finish the steps marked to do.' ][idx];
     if(idx===4&&st.prog){ foot.append(h('button',{type:'button',class:'so-btn an-b',onclick:()=>reset()},'Start another analysis')); return; }
     foot.append(h('button',{type:'button',class:'fl-back an-b',id:'fl-bk','aria-hidden':idx===0?'true':null,style:idx===0?'visibility:hidden':null,tabindex:idx===0?'-1':null,onclick:()=>go(idx-1,true)},'Back'));
     if(idx<4){ foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:()=>go(idx+1,true)},'Next')); if(ready()) foot.append(h('button',{type:'button',class:'an-link',id:'fl-skip','data-fk':'skip',title:'Everything is set. Go straight to Run.',onclick:()=>go(4,true)},'Skip to Run')); }
@@ -9404,11 +9404,11 @@ show('radar');
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().key==='claude_cli'?' (the chat goes to Anthropic)':'')]]:[]),['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().key==='claude_cli'?' (the chat goes to Anthropic)':'')]]:[]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
     out.push(folderRow());
-    const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d2()) miss.push([2,'Choose an engine']); if(!d3()) miss.push([3,'Save the sensitivity level']); if(!anList().length) miss.push([4,'Choose what to look for']);
+    const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
     const m=h('div',{class:'an-miss'});
     if(miss.length){ m.append(h('b',{text:'Before you run:'})); miss.forEach(x=>m.append(h('button',{type:'button',class:'an-link','data-fk':'miss-'+x[0],onclick:()=>{ if(x[0]===4) return; go(x[0],true); }},x[1]))); }
     else m.append(h('span',{class:'note',text:'Nothing from the chat is kept.'}));
@@ -9512,7 +9512,7 @@ show('radar');
   }
 
   function reset(){ timers.forEach(clearTimeout); timers=[]; st=fresh(); idx=0; getSrc().forEach(r=>{ wasReady[r.id]=ready1(r); }); build(); paintPanel(); }
-  window.FLOWREFRESH=()=>{ if(!st||!tablist) return; if(idx===2){ go(3); return; } if(st.src!=null&&!cur()){ st.src=null; autoVol(); }
+  window.FLOWREFRESH=()=>{ if(!st||!tablist) return; if(idx===3){ go(4); return; } if(st.src!=null&&!cur()){ st.src=null; autoVol(); }
     const fresh1=[]; getSrc().forEach(r=>{ const now=ready1(r); if(wasReady[r.id]!==true&&now) fresh1.push(r); wasReady[r.id]=now; });
     const pick=fresh1.filter(r=>kindOf(r)===st.kind).pop(); if(pick&&st.src!==pick.id){ resetWin(); st.src=pick.id; autoVol(); }
     if(idx===0) renderLive(); updateTabs(); paintFoot(); if(pick&&idx===0&&st.kind) window.SRC.refresh(); };
