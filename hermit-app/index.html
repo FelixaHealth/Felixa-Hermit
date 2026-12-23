@@ -10660,6 +10660,13 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 #flow .an-secv .an-vol-in{width:132px;height:46px;padding:0 12px;border:1.5px solid var(--t-ring);border-radius:12px;font-size:22px;font-weight:700;text-align:center}
 #flow .an-secv .an-vol-in:focus{border-color:var(--t-tx)}
 #flow .an-secv .an-vol-in::placeholder{font-size:14px;font-weight:500;color:var(--ink2)}
+/* every choice of the step in one row, small */
+#flow .an-sec .an-chip{height:30px;padding:0 11px;font-size:13px;flex:none}
+#flow .an-secp .an-grp[role=radiogroup],#flow .an-secv .an-grp{flex-wrap:nowrap;overflow-x:auto;gap:6px;min-width:0;scrollbar-width:none}
+#flow .an-secp .an-grp[role=radiogroup]::-webkit-scrollbar,#flow .an-secv .an-grp::-webkit-scrollbar{display:none}
+#flow .an-secv{flex-wrap:nowrap;flex-direction:row;align-items:center}#flow .an-secv>.an-lab{flex:0 0 auto;width:auto;margin-right:2px}
+#flow .an-secv .an-vol-in{width:104px;height:34px;font-size:16px}#flow .an-secv .an-vol-in::placeholder{font-size:13px}
+@media(max-width:700px){#flow .an-secv{flex-wrap:wrap}#flow .an-secv>.an-lab{flex:0 0 100%}#flow .an-secv .an-grp{flex:1 1 0}}
 #flow .an-secv .an-grp{flex:1 1 280px}
 #flow .an-secp .note{font-size:15px;color:var(--ink2)}
 #flow .an-sec .an-pop{top:48px;border-radius:14px}
