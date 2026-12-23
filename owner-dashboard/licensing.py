@@ -1345,6 +1345,13 @@ def models_of(lic) -> list:
     return [m for m in v if isinstance(m, str)] if isinstance(v, list) else []
 
 
+def assigned_models(org_id: str) -> list:
+    """The engines (ids of the price list's models) the owner ticked for this organisation in Master."""
+    with _db() as c:
+        r = c.execute("SELECT engine_models FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    return models_of(r) if r else []
+
+
 def _stored_profile(c, org_id: str) -> dict:
     """What the person said on the trial form (goals, group size, admins, devices, features), or what they said on the access form that was approved for this organisation."""
     r = c.execute("SELECT value FROM lic_settings WHERE key=?", (f"profile:{org_id}",)).fetchone()

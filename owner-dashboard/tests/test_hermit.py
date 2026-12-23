@@ -98,7 +98,7 @@ class T(unittest.TestCase):
         for p in ("/server.py", "/../config.py", "/data/hermit.db", "/web/index.html"): self.assertEqual(self.call("GET", p)[0], 404)
 
     def test_cost_math(self):
-        self.assertEqual(store._cost("claude-haiku-5-5", 1_000_000, 1_000_000, store.pricing()), 6.0)
+        self.assertEqual(store._cost("claude-haiku-5-5", 1_000_000, 1_000_000, store.pricing()), 0.6)
 
 
 

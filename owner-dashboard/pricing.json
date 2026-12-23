@@ -3,14 +3,14 @@
   "confirmed": false,
   "models": {
     "claude-haiku-5-5": {
-      "in": 1.0,
-      "out": 5.0,
+      "in": 0.1,
+      "out": 0.5,
       "label": "Claude Haiku 5.5",
       "provider": "Anthropic"
     },
     "claude-sonnet-5-5": {
-      "in": 3.0,
-      "out": 15.0,
+      "in": 2,
+      "out": 10,
       "label": "Claude Sonnet 5.5",
       "provider": "Anthropic"
     },

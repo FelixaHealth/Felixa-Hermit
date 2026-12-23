@@ -12,7 +12,7 @@
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Could not do that'); return d;
   };
   const q = s => document.querySelector(s), qa = s => [...document.querySelectorAll(s)];
-  const READERS = {hermit_engine: 'Ollama', claude_login: 'Claude login', word_rules: 'Word rules', unknown: 'Not reported'};
+  const READERS = {hermit_engine: 'Ollama', claude_login: 'Claude login', anthropic_api: 'Claude (paid)', openai_api: 'OpenAI (paid)', word_rules: 'Word rules', unknown: 'Not reported'};
   let days = 30, filt = 'all', ACT = null, PR = null;
 
   function spark(a) {

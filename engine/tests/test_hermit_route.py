@@ -2,7 +2,8 @@
 import time
 from conftest import wait_job
 from test_hermit_reader import Fake
-from ptb_app import callers
+import pytest
+from ptb_app import callers, secrets_mem
 
 
 class Pretend(Fake):
@@ -78,9 +79,17 @@ def test_the_hermit_engine_option_runs_the_whole_analysis_with_the_hermit_reader
     assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1 and f.n["toxic"] >= 1 and f.n["dem"] >= 1 and h["tem"] is not None           # all layers ran and TEM was fed
 
 
-def test_the_hermit_option_is_refused_for_the_other_cloud_engines(client):
-    r = analyse(client, {"key": "anthropic", "consent_cloud": True, "reader": "hermit"}); assert r.status_code == 400 and "reader_not_allowed" in r.text
+def test_the_hermit_option_is_refused_for_the_word_rules_and_needs_the_consent_tick_for_an_api_engine(client):
     assert analyse(client, {"key": "rules", "reader": "hermit"}).status_code == 400
+    r = analyse(client, {"key": "anthropic", "reader": "hermit"}); assert r.status_code == 400 and "consent_required" in r.text
+
+
+@pytest.mark.parametrize("key,model", [("anthropic", "claude-haiku-5-5"), ("openai", "gpt-5-mini")])
+def test_an_api_engine_reads_with_the_hermit_reader_and_says_how_many_tokens_it_used(client, monkeypatch, key, model):
+    f = Pretend(); f.tokens_in, f.tokens_out, f.calls = 1200, 340, 7; monkeypatch.setattr(callers, "make_caller", lambda k, chat=False: f); monkeypatch.setattr(secrets_mem, "has_key", lambda which="anthropic": True)
+    r = analyse(client, {"key": key, "consent_cloud": True, "reader": "hermit"}); assert r.status_code == 200, r.text
+    job = r.json()["job_id"]; wait_job(client, job); j = client.get(f"/api/jobs/{job}").json()
+    assert j["state"] == "done" and j["result"]["hermit"]["not_read"]["cues"] == [] and j["usage"] == {"model": model, "calls": f.calls, "tokens_in": 1200, "tokens_out": 340}
 
 
 def test_fem_reads_the_escalation_candidates_hermit_proposed_and_says_when_the_reader_failed(client, monkeypatch):

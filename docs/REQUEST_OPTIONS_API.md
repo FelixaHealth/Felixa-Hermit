@@ -3,7 +3,7 @@
 Contract for the work in progress. Master side: `owner-dashboard/`. Client side: `site/hermit/index.html`, `hermit-app/loader/index.html`, `hermit-app/index.html`. Each side builds against this file and writes deviations under "Notes from the build".
 
 ## Rules the owner set (they hold everywhere a customer can read)
-1. Customers never see which reader an organisation uses. No page, mail, message, setting line, dialog or API field that a customer's page *displays* names the reader (Claude login, engine, Ollama, claude.ai as the reader). The `engine` value stays in the status the app reads, because the app enforces it, but no screen prints it.
+1. Customers never see which reader an organisation uses. No page, mail, message, setting line, dialog or API field that a customer's page *displays* names the reader (Claude login, engine, Ollama, claude.ai as the reader). The `engine` value stays in the status the app reads, because the app enforces it, but no screen prints it. Since 2026-12-23 an organisation that has paid engines to choose from is the exception: its people see the engines by name (`docs/OWNER_DECISIONS.md`).
 2. Customers never see internal notes. The approval mail has no "What was set up for you" heading, no "Reader" line and no "Charges are invoiced by hand" sentence.
 3. The request form shows what a person can choose, including Felixa Phantom, with a price next to every separately charged option. The owner sets the prices. **No price is invented by the code or the docs: a fresh Master has none, and every option then reads "Included".**
 

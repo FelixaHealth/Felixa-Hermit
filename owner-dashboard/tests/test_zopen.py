@@ -179,7 +179,7 @@ class StaySignedIn(unittest.TestCase):
 
 
 class Choice(unittest.TestCase):
-    """Who reads is chosen by a testing organization only; whatever a customer's page asks for is dropped (owner rules, 2026-12-22: Claude login first, Ollama beside it)."""
+    """A sign-in login is chosen by a testing organization only; a customer's pick of one is dropped and the owner's reader reads, for an upload and a source alike. (Paid engines: test_paid_engines.py.)"""
     def setUp(self):
         self.org = store.create_org("Choice Co")
 
@@ -205,7 +205,7 @@ class Choice(unittest.TestCase):
         got = self.send("/api/analyse", self.ASK)
         self.assertEqual(got["engine"], {"key": "ollama"}); self.assertNotIn("alongside", got)
         got = self.send("/api/sources/up_1/analyse", self.ASK)
-        self.assertNotIn("engine", got); self.assertNotIn("alongside", got)
+        self.assertEqual(got["engine"], {"key": "ollama"}); self.assertNotIn("alongside", got)              # a source is read by the same reader as an uploaded file
 
     def test_a_testing_organization_chooses_claude_with_ollama_beside_it(self):
         store.set_test_readers(self.org, True)

@@ -8090,7 +8090,7 @@ show('radar');
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       
       if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+((REAL||window.__builtinOk)?fileZone('Choose or drop your chat files',REAL?'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip, or screenshots of a chat: Hermit reads the words in them. Pick several at once. On a phone, choose Files or Photo Library.':'Any file: WhatsApp export, text, CSV, Excel, Word, PDF, zip or screenshots. Hermit turns it into a chat with P1, P2 and timestamps. Pick several at once. On a phone, choose Files or Photo Library.',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
-      if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.',pick,rep):(window.HermitVoice&&window.HermitVoice.ok())?fileZone('Drop a voice recording here or choose it','Turned into text in this browser, free. The first time, a speech model of about 46 MB is downloaded from public hosts and kept on this device. The sound is not uploaded and not saved. English comes out best; other languages are rougher.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text on this computer. The sound is not saved.');
+      if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text by Hermit. The sound is not saved.',pick,rep):(window.HermitVoice&&window.HermitVoice.ok())?fileZone('Drop a voice recording here or choose it','Turned into text in this browser, free. The first time, a speech model of about 46 MB is downloaded from public hosts and kept on this device. The sound is not uploaded and not saved. English comes out best; other languages are rougher.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text by Hermit. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>';
       if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:15px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel"><div class="so-hint" id="lv-miss" style="margin:4px 2px 0">Enter the channel name to connect.</div>`;
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.')+'<div class="so-hint" id="mk-st" style="margin:6px 2px 0"></div>';
@@ -8197,7 +8197,7 @@ show('radar');
     
     discord:['VibeCheck Bot V2','Add the bot to a server you manage. Hermit then reads the messages of the channels you choose. You confirm before anything is saved or removed.',['Press <b>Add VibeCheck Bot V2 to your server</b>. Discord opens in a new tab.','Choose the server there, press <b>Continue</b>, come back and press <b>I added it</b>.','Choose the channels and confirm. Messages start to arrive.']],
     text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows in Files.']],
-    voice:['Voice','Turns a recording into text on this computer. The sound is not saved.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
+    voice:['Voice','Turns a recording into text with Hermit. The sound is not saved.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
     dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key. Felixa keeps it for your organisation.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key. Felixa keeps it for your organisation.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
@@ -9263,40 +9263,53 @@ show('radar');
     {id:'ollama',key:'ollama',name:'Ollama',by:'Your own computer · 2/5',cost:'$0',goes:'Stays on your computer'},
     {id:'rules',key:'rules',name:'Word rules',by:'No AI · 1/5',cost:'$0',goes:'Stays on your computer'}];
   const PICKS=[['cheap','Least expensive','ollama','Free: it runs on your own computer'],['bal','Most balanced','claude_cli:haiku','The quicker Claude model'],['best','Best','claude_cli:sonnet','The most careful reading']];
-  let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, codex_cli, ollama, rules, may_pick}; false when there is no engine */
+  let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, codex_cli, ollama, rules, may_pick, explicit, hosted, choices}; false when there is no engine. `choices` are the paid engines this organization may pick (Felixa's server only) */
   function loadReaders(){
-    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false}):false; }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
+    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false,explicit:j.may_pick===true,hosted:!!j.hosted,choices:Array.isArray(j.choices)?j.choices:[]}):false; window.__canPick=!!EOPT&&(EOPT.explicit||EOPT.choices.length>0); }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
     return eoptAsk;
   }
-  const ENGON=()=>!RH()&&!!EOPT&&EOPT.may_pick;
-  const can=x=>!!EOPT&&!!EOPT[x.key];
+  /* the Engine step: for the owner's own copy and a testing organization as before, and for a licensed organization that has paid engines to choose from (the server says so, never the page) */
+  const ENGON=()=>!!EOPT&&(EOPT.explicit||EOPT.choices.length>0||(!RH()&&EOPT.may_pick));
+  const paidOnly=()=>!!EOPT&&EOPT.choices.length>0&&!EOPT.explicit&&(RH()||!EOPT.may_pick);   /* a customer: the included engine and the paid ones, nothing else */
+  const engPrice=n=>'$'+(n<1?n.toFixed(2):String(+n.toFixed(2)));
+  function readerList(){
+    const hosted=!!EOPT&&EOPT.hosted, here=hosted?'Stays on Felixa\u2019s computers':'Stays on your computer';
+    const paid=((EOPT&&EOPT.choices)||[]).map(c=>({id:'paid:'+c.model,key:c.key,model:c.model,paid:true,name:c.label,by:'Paid by use',cost:engPrice(c.price_in)+' / '+engPrice(c.price_out),goes:c.key==='anthropic'?'Anthropic':'OpenAI'}));
+    if(paidOnly()) return [{id:'incl',key:'incl',name:'Hermit engine',by:'Included',cost:'$0 extra',goes:here},...paid];
+    return [...READERS.map(x=>x.goes==='Stays on your computer'?Object.assign({},x,{goes:here},hosted&&x.id==='ollama'?{by:'Felixa\u2019s computer \u00b7 2/5'}:{}):x),...paid];
+  }
+  const can=x=>!!EOPT&&(x.key==='incl'||!!x.paid||!!EOPT[x.key]);
   const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, keep=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
-  function reader(){ const want=st.rd||stored(RDK); return READERS.find(x=>x.id===want&&can(x))||READERS.find(x=>x.key!=='codex_cli'&&can(x))||READERS[READERS.length-1]; }   /* the list is in the order of the default: Claude login first. The OpenAI login is never picked for you */
+  function reader(){ const want=st.rd||stored(RDK), all=readerList(); return all.find(x=>x.id===want&&can(x))||all.find(x=>x.key!=='codex_cli'&&!x.paid&&can(x))||all[all.length-1]; }   /* the list is in the order of the default: Claude login first (a customer: the included engine). The OpenAI login and a paid engine are never picked for you */
   const besideCan=()=>reader().key==='claude_cli'&&!!EOPT&&!!EOPT.ollama;
   const besideOn=()=>besideCan()&&(st.beside!=null?st.beside:stored(BSK)!=='0');
   /* what a run sends; {} leaves the request as it was (no engine choice here) */
   function engBody(){
     if(!ENGON()) return {};
     const r=reader(); if(r.key==='rules') return {engine:{key:'rules'}};
+    if(r.key==='incl') return {};                                            /* the server picks the included reader */
+    if(r.paid) return {engine:{key:r.key,model:r.model,reader:'hermit',consent_cloud:true}};
     return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'||r.key==='codex_cli'?{consent_cloud:true}:{})},besideOn()?{alongside:'ollama'}:{});
   }
   window.ANENG=()=>loadReaders().then(engBody);
   function panelEngine(){
     const r=reader(), pick=id=>{ st.rd=id; keep(RDK,id); paintPanel(); };
     const picks=h('div',{class:'an-picks',role:'group','aria-label':'Quick picks'});
-    PICKS.forEach(([k,lab,id,tip])=>{ const x=READERS.find(a=>a.id===id); picks.append(h('button',{type:'button',class:'an-pick',title:tip,disabled:!can(x),'aria-pressed':r===x,'data-fk':'pick-'+k,onclick:()=>{ pick(id); focusFk('pick-'+k); }},h('span',{class:'pk-l',text:lab}),h('b',{text:x.name}),h('span',{class:'pk-c',text:can(x)?x.cost:'Not connected'}))); });
+    const all=readerList(), only=paidOnly();
+    if(!only) PICKS.forEach(([k,lab,id,tip])=>{ const x=all.find(a=>a.id===id); if(EOPT.hosted&&id==='ollama') tip='Free: it runs on Felixa\u2019s computer'; picks.append(h('button',{type:'button',class:'an-pick',title:tip,disabled:!can(x),'aria-pressed':r.id===x.id,'data-fk':'pick-'+k,onclick:()=>{ pick(id); focusFk('pick-'+k); }},h('span',{class:'pk-l',text:lab}),h('b',{text:x.name}),h('span',{class:'pk-c',text:can(x)?x.cost:'Not connected'}))); });
     const head=h('div',{class:'an-eth an-rd','aria-hidden':'true'},h('span',{class:'c-r'}),h('span',{class:'c-n',text:'Engine'}),h('span',{class:'c-p',text:'Cost'}),h('span',{class:'c-k',text:'Where the chat goes'}));
     const grp=h('div',{role:'radiogroup','aria-label':'Engine'});
-    READERS.forEach(x=>grp.append(h('button',{type:'button',class:'an-eng an-rd',role:'radio',disabled:!can(x),'aria-checked':r===x,'data-fk':'rd-'+x.id,onclick:()=>{ pick(x.id); focusFk('rd-'+x.id); }},
+    all.forEach(x=>grp.append(h('button',{type:'button',class:'an-eng an-rd',role:'radio',disabled:!can(x),'aria-checked':r.id===x.id,'data-fk':'rd-'+x.id,onclick:()=>{ pick(x.id); focusFk('rd-'+x.id); }},
       h('span',{class:'c-r fl-mark','aria-hidden':'true'}),
       h('span',{class:'c-n'},h('b',{text:x.name}),h('span',{class:'an-prov',text:x.by}),...PICKS.filter(p=>p[2]===x.id).map(p=>h('span',{class:'an-best',text:p[1]}))),
       h('span',{class:'c-p',text:can(x)?x.cost:'Not connected'}),h('span',{class:'c-k',text:x.goes}))));
     const on=besideOn();
     const sw=h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':on,disabled:!besideCan(),'data-fk':'beside',onclick:()=>{ st.beside=!on; keep(BSK,on?'0':'1'); paintPanel(); focusFk('beside'); }},'Ollama reads alongside: '+(on?'On':'Off'));
     const why=r.key!=='claude_cli'?'It reads alongside only when the Claude login is the engine.':!EOPT.ollama?'Ollama is not running, so it cannot read alongside.':'Claude decides the result. What only Ollama finds is listed separately.';
-    const out=[picks,head,grp,h('div',{class:'an-row'},sw,h('span',{class:'note',text:why}))];
-    if(!can(READERS[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
-    out.push(h('p',{class:'note',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
+    const out=only?[head,grp]:[picks,head,grp,h('div',{class:'an-row'},sw,h('span',{class:'note',text:why}))];
+    if(!only&&!can(all[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
+    if(all.some(x=>x.paid)) out.push(h('p',{class:'note',text:'A paid engine is added to your bill by what it reads. The two prices are for a million tokens (pieces of words) sent and answered. Your chat is sent to that provider, with names and contact details hidden.'}));
+    if(!only) out.push(h('p',{class:'note',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
     group(grp,'.an-eng',true);
     return out;
   }
@@ -9405,7 +9418,7 @@ show('radar');
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]:[]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]:[]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
     out.push(folderRow());
@@ -11850,7 +11863,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function claudeBlocked(){ return readerKey()==='engine'; }
   function engineHelpWrap(){}      /* the help dialog is one neutral text for every reader; nothing to adapt */
   window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
-  window.__readerHidden=function(){ return !!(enabled&&st().token); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1) */
+  window.__readerHidden=function(){ return !!(enabled&&st().token&&!window.__canPick); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
   var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',deciphier:'decipher','man-chat':'chat'};
   var FCSS={upload:['#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;

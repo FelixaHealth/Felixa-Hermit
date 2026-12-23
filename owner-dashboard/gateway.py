@@ -6,7 +6,7 @@ What a visitor can do:  open the app, upload a chat, read it, see the result, de
 What a visitor cannot do: scrape sites, store keys, push live messages, ask the engine's other routes, or see another organization's uploads, sources or jobs.
 The lock is one access code per organization (made and shown by Felixa Master). It is a pilot lock: anyone who knows the code is let in.
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
-import base64, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.parse
+import base64, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.error, urllib.parse
 
 import auth, config, engine_connector, passkey, store
 
@@ -26,6 +26,8 @@ LOCK = threading.Lock()
 OWN: dict[str, set] = {}          # organization -> ids (uploads, sources, jobs) it made through this gateway
 JOB_LABEL: dict[str, str] = {}    # job -> the reader's name, for the numbers
 RECORDED: set = set()             # jobs already counted
+JOB_BILL: dict[str, tuple] = {}   # job on a paid engine -> (service, model, app), for the bill
+WATCH_EVERY, WATCH_FOR = 3.0, 6 * 3600      # how often and how long a paid run is followed (seconds)
 
 
 def app_host():
@@ -224,6 +226,7 @@ def _upstream(h, method, target, body=None, timeout=120):
     hdrs = {"Accept": h.headers.get("Accept", "*/*"), "Accept-Encoding": "identity"}
     for k in ("Content-Type", "If-None-Match", "If-Modified-Since"):
         if h.headers.get(k): hdrs[k] = h.headers[k]
+    if body and "Content-Type" not in hdrs: hdrs["Content-Type"] = "application/json"      # a request the page sent with no body, filled in here: the engine refuses a body that does not say what it is
     conn.request(method, target, body=body, headers=hdrs)
     return conn, conn.getresponse()
 
@@ -563,7 +566,7 @@ def handle(h):
             if testing:          # a login that is switched off or not signed in is not offered, so the page never shows a choice that is then dropped
                 for e in d.get("engines") or []:
                     if isinstance(e, dict) and e.get("key") in ("claude_cli", "codex_cli") and e.get("available") and not engine_connector.tester_reader(e["key"]): e["available"] = False
-            return {**d, "may_pick": testing}
+            return {**d, "may_pick": testing, "choices": engine_connector.paid_choices(org, d.get("engines")), "hosted": True}          # `choices`: the paid engines this organization may pick; `hosted`: reading happens on Felixa's server
         return _proxy(h, "GET", target, None, mine)
     if method == "POST" and p in ("/api/upload", "/api/sources/upload"):
         why = _reads_blocked(org)
@@ -605,18 +608,7 @@ def handle(h):
                 try: req = json.loads(_body(h) or b"{}")
                 except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
                 if not isinstance(req, dict): return _msg(h, 400, "bad_request", "That request could not be read.")
-                asked, second, label = req.pop("engine", None), req.pop("alongside", None), "word_rules"          # whatever the page asked for is dropped: a customer's source is read with the word rules
-                if store.test_readers(org) and isinstance(asked, dict):          # a testing organization picks, as for an uploaded file
-                    pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
-                    if pick and pick[1]["key"] != "rules":
-                        label, req["engine"] = pick
-                        if second == "ollama" and req["engine"]["key"] == "claude_cli": req["alongside"] = "ollama"
-                def started(st, d):
-                    if st < 300 and isinstance(d, dict):
-                        _add(org, d)
-                        if isinstance(d.get("job_id"), str):
-                            with LOCK: JOB_LABEL[d["job_id"]] = label
-                return _proxy(h, "POST", target, json.dumps(req).encode(), started)
+                return _read(h, org, target, req)
             try: body = _body(h) if method in ("PUT", "POST") else None
             except ValueError: return _msg(h, 413, "too_large", "That is too large.")
             return _proxy(h, method, target, body)
@@ -631,28 +623,59 @@ def _analyse(h, org, target):
     try: req = json.loads(_body(h) or b"{}")
     except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
     if not isinstance(req, dict) or not _owns(org, str(req.get("upload_id", ""))): return _msg(h, 404, "not_found", "There is no such upload.")
+    return _read(h, org, target, req)
+
+
+def _read(h, org, target, req):
+    """Starts one reading, for an uploaded file and for a source of the Analytics window alike: the same engine family, the same rule for who reads, the same counting and the same billing."""
     owned = store.family_for(org)                                    # which engines this client has: Master decides, the page never does (whatever it sends in engine.family is dropped)
     if owned is None: return _msg(h, 403, "not_entitled", "Your organization has no engine switched on yet. Please contact Felixa.")
     can = engine_connector.families()                                # and which the engine computer can run
     runs = [f for f in ("hermit", "phantom") if f in can and owned in (f, "both")]
     if not runs: return _msg(h, 503, "engine_down", "The Phantom engine is not available right now. Try again in a minute.")
     family = "both" if len(runs) == 2 else runs[0]
-    label, engine = engine_connector.reader_for_app()
-    second = req.pop("alongside", None)                              # Ollama beside the Claude login: only a testing organization's pick can ask for it
-    if store.test_readers(org):                                      # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
-        asked = req.get("engine") if isinstance(req.get("engine"), dict) else {}
-        pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
-        if pick:
-            label, engine = pick
-            if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
+    asked, second = req.pop("engine", None), req.pop("alongside", None)              # Ollama beside the Claude login: only a testing organization's pick can ask for it
+    asked = asked if isinstance(asked, dict) else {}
+    service = None
+    if asked.get("key") in ("anthropic", "openai"):                  # a paid engine: only one the owner ticked for this organization, and only with the tick that the text leaves for that provider
+        if asked.get("consent_cloud") is not True: return _msg(h, 400, "consent_required", "Confirm that your chat may be sent to the engine's provider first.")
+        pick = engine_connector.paid_pick(org, asked.get("key"), asked.get("model"))
+        if not pick: return _msg(h, 403, "engine_not_yours", "That engine is not available for your organization. Pick another one.")          # never read with something else than what was asked and priced
+        label, engine, service = pick
+    else:
+        label, engine = engine_connector.reader_for_app()
+        if store.test_readers(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
+            pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
+            if pick:
+                label, engine = pick
+                if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
-    req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or a tester's pick), whatever the page asked for; the family is the one Master assigned
+    req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or the person's allowed pick), whatever the page asked for; the family is the one Master assigned
     def started(st, d):
         if st < 300 and isinstance(d, dict):
             _add(org, d)
             if isinstance(d.get("job_id"), str):
-                with LOCK: JOB_LABEL[d["job_id"]] = label
+                jid = d["job_id"]
+                with LOCK:
+                    JOB_LABEL[jid] = label
+                    if service: JOB_BILL[jid] = (service, engine["model"], "phantom" if family == "phantom" else "hermit")
+                if service: threading.Thread(target=_watch, args=(org, jid), daemon=True, name="bill-" + jid[:8]).start()
     return _proxy(h, "POST", target, json.dumps(req).encode(), started)
+
+
+def _watch(org, jid):
+    """A run on a paid engine is followed to its end by the server itself, so it is counted and billed even when the page is closed."""
+    end = time.time() + WATCH_FOR
+    while time.time() < end:
+        time.sleep(WATCH_EVERY)
+        try: data = engine_connector._get(f"/api/jobs/{jid}", 10)
+        except urllib.error.HTTPError as e:
+            if e.code == 404: return                              # stopped or forgotten: there is nothing left to count
+            continue
+        except Exception: continue
+        if data.get("state") == "running": continue
+        _count(org, jid, 200, data)
+        return
 
 
 def _count(org, jid, status, data):
@@ -669,6 +692,10 @@ def _count(org, jid, status, data):
         if family in ("phantom", "both") and ph.get("status") == "complete":                                               # the Phantom engine's own run, counted under Phantom
             seen = {**nums, "chats": int(ph.get("read") or 0), "low": 0, "medium": 0, "high": 0, "held": int(ph.get("set_aside") or 0)}
             engine_connector.record_numbers(org, _workplace(org), label, seen, {"conflict": 0, "disagreement": 0, "peak_stage": 0, "resolved": 0}, app="phantom")      # Hermit's escalation numbers are not Phantom's
+        bill = JOB_BILL.get(jid); used = data.get("usage")
+        if bill and isinstance(used, dict) and (used.get("tokens_in") or used.get("tokens_out")):                                              # a paid engine: the tokens go on this organization's bill
+            service, model, app = bill
+            store.record_usage(org, _workplace(org), service, used.get("calls") or 0, used.get("tokens_in") or 0, used.get("tokens_out") or 0, model, app=app)
     except Exception:
         with LOCK: RECORDED.discard(jid)
     return None

@@ -156,7 +156,7 @@ class T(unittest.TestCase):
     def test_price_list_follows_each_markup(self):
         store.set_settings(report_markup_pct=100, live_markup_pct=50)
         m = {x["model"]: x for x in store.price_list()["models"]}["claude-haiku-5-5"]
-        self.assertEqual((m["cost_in"], m["report_in"], m["live_in"], m["cost_out"], m["report_out"], m["live_out"]), (1.0, 2.0, 1.5, 5.0, 10.0, 7.5))
+        self.assertEqual((m["cost_in"], m["report_in"], m["live_in"], m["cost_out"], m["report_out"], m["live_out"]), (0.1, 0.2, 0.15, 0.5, 1.0, 0.75))
         store.set_settings(**store.PRICE_DEFAULTS)
 
     def test_mode_is_live_or_report(self):
@@ -282,9 +282,9 @@ class T(unittest.TestCase):
     def test_billing_is_pass_through_and_live_and_reports_apart(self):
         self._org("mb-a", "Active"); self._org("mb-t", "Trial")
         for oid in ("mb-a", "mb-t"):
-            store.record_usage(oid, "Main", "anthropic_api", 4, 2_000_000, 1_000_000, "claude-haiku-5-5", mode="report")      # cost 2.00 + 5.00 = 7.00
+            store.record_usage(oid, "Main", "anthropic_api", 4, 20_000_000, 10_000_000, "claude-haiku-5-5", mode="report")      # cost 2.00 + 5.00 = 7.00
             store.record_stats(oid, "Main", 2000, 1, 0, 0, 0, mode="report")
-        store.record_usage("mb-a", "Main", "anthropic_api", 2, 1_000_000, 0, "claude-haiku-5-5", mode="live")               # cost 1.00
+        store.record_usage("mb-a", "Main", "anthropic_api", 2, 10_000_000, 0, "claude-haiku-5-5", mode="live")               # cost 1.00
         store.record_stats("mb-a", "Main", 3000, 0, 0, 0, 0, mode="live")
         store.set_settings(**store.PRICE_DEFAULTS)
         b = {o["id"]: o for o in store.billing(30)["organizations"]}["mb-a"]
