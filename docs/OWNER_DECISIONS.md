@@ -90,3 +90,8 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - A device that holds a licence is signed in to the full copy with it, with no code (`POST /api/gate/licence`, 12 hours, asked again each time). A locked, revoked or paused licence gets nothing. After Logout the sign-in page offers "Continue on this device" and does nothing by itself.
 - The website passes the app through when `HERMIT_APP_UPSTREAM` is set (with `HERMIT_PROXY_SECRET`), at `HERMIT_APP_PATH` (default `/hermit/app`). Try it at `/hermit/try` first. Not set: the website is as before.
 - Still to do before switching `/hermit/app` over: the copy that browsers have saved (the loader's service worker) must be replaced, or people keep seeing the old app.
+
+## Phantom's paid reads are billed by use too (2026-12-23)
+
+Phantom (the hosted web version with a licence) reports the model and token numbers of a finished check or chat answer that used the server's Claude or OpenAI key (`POST /api/license/usage`). Failed and cancelled checks are not reported, as in Hermit. Reads through a Claude or OpenAI sign-in, Ollama and word lists are not reported. GPT-4o mini and GPT-4o were added to the price list.
+

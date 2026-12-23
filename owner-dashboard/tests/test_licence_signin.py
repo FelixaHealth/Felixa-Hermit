@@ -6,6 +6,18 @@ import licensing as L, store
 
 
 class Licence(Gate):
+    def setUp(self):
+        super().setUp()
+        self.was = L.config.LICENSE; L.config.LICENSE = True
+
+    def tearDown(self):
+        L.config.LICENSE = self.was
+        super().tearDown()
+
+    def test_off_when_licences_are_off(self):
+        L.config.LICENSE = False
+        self.assertEqual(self.call("POST", "/api/gate/licence")[0], 404)
+
     def device(self, name, label="signup", status="Active"):
         oid, _ = self.org(name, status); store.add_workplace(oid, "Main")
         with L._db() as c:

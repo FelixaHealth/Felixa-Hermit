@@ -311,6 +311,7 @@ def _licence(h):
     """A device that already holds a licence of this organization is signed in with it, so its people are not asked for a code when the web app moves to the full copy. The licence itself is asked every
     time: a locked licence, a revoked device or a paused organization gets nothing."""
     import licensing
+    if not config.LICENSE: return _msg(h, 404, "not_found", "Not found.")
     ip = _ip(h); key = f"gate|{ip}"
     if auth.blocked(key) or _all_blocked(): return _msg(h, 429, "slow_down", "Too many tries. Wait a few minutes and try again.")
     got = licensing.device_of(h)
