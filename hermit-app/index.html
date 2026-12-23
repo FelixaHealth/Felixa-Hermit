@@ -9464,15 +9464,26 @@ show('radar');
   const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),(()=>{ const b=window.OVH.ib('folder','Open the folder "'+p.fname+'"'); b.setAttribute('data-fk','openfold'); b.onclick=()=>show('folders'); return b; })());
   const runLabel=()=>{ const r=cur(); if(sched()) return 'Schedule the analysis'; return r&&isLive(r)?'Start watching':'Analyse this file'; };
   const sched=()=>{ const e=st.win==='event'?evById(st.ev):null; return !!(e&&e.live); };
+  /* the period, number of messages and level of the steps, as the engine takes them; what was left at its default is not sent */
+  function choices(){
+    const out={}, lv={Relaxed:'careful',Strict:'sensitive'}[st.saved?st.saved.lv:st.lv]; if(lv) out.sensitivity=lv;
+    const iso=d=>d.toISOString();
+    if(st.win==='7d') out.timeframe={mode:'last_days',days:7};
+    else if(st.win==='24h') out.timeframe={mode:'last_days',days:1};
+    else if(st.win==='pick'&&(st.from||st.to)) out.timeframe=Object.assign({mode:'range'},st.from?{from:iso(new Date(st.from+'T00:00:00'))}:{},st.to?{to:iso(new Date(st.to+'T23:59:59'))}:{});
+    else if(st.win==='event'){ const e=evById(st.ev); if(e){ const a=new Date(e.day+'T'+e.time); if(!isNaN(a)) out.timeframe={mode:'range',from:iso(a),to:iso(new Date(a.getTime()+e.dur*36e5))}; } }
+    if(st.volTouched&&vol()) out.volume={mode:'last',n:vol()};
+    return out;
+  }
   async function realRun(rr,fname,row){
     const p=st.prog; const wait=ms=>new Promise(k=>setTimeout(k,ms)), msg=(j,d)=>(j&&(j.message||(j.error&&j.error.message)))||d;
     try{
-      const pq=window.HPOL&&window.HPOL.request(); await loadReaders(); const eb=engBody(), ask=Object.assign(pq?{policies:pq}:{},eb.engine&&eb.engine.key!=='rules'?eb:{});
+      const pq=window.HPOL&&window.HPOL.request(); await loadReaders(); const eb=engBody(), ask=Object.assign(pq?{policies:pq}:{},eb.engine&&eb.engine.key!=='rules'?eb:{},choices());
       let r=await fetch('/api/sources/'+encodeURIComponent(rr.real)+'/analyse',Object.keys(ask).length?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)}:{method:'POST'}), j=null; try{ j=await r.json(); }catch(e){}
       if(!r.ok||!j||!j.job_id) throw new Error(msg(j,'The engine did not start reading this source.'));
       let jb=null; for(let i=0;i<9000;i++){ if(st.prog!==p) return; r=await fetch('/api/jobs/'+j.job_id,{cache:'no-store'}); jb=await r.json(); if(jb.state==='done'||jb.state==='error') break; const rt=document.getElementById('fl-rt'); if(rt&&jb.progress&&jb.progress.stage) rt.textContent='Running: '+jb.progress.stage; await wait(400); }
       if(!jb||jb.state!=='done') throw new Error(msg(jb&&jb.error,'The engine did not finish.'));
-      const res=jb.result, label=rr.label||(rr.via||window.SRC.name(rr.k))+' '+rr.id; res.meta={source:'live',file:label,messages:j.messages,sensitivity:'balanced',engine:((res.summary||{}).engine_used||{}).key||'rules',context:'online_community'};
+      const res=jb.result, label=rr.label||(rr.via||window.SRC.name(rr.k))+' '+rr.id; res.meta={source:'live',file:label,messages:j.messages,sensitivity:ask.sensitivity||'balanced',engine:((res.summary||{}).engine_used||{}).key||'rules',context:'online_community'};
       let msgs=[]; try{ const mr=await fetch('/api/uploads/'+j.upload_id+'/messages',{cache:'no-store'}); if(mr.ok) msgs=(await mr.json()).messages||[]; }catch(e){}
       try{ await fetch('/api/uploads/'+j.upload_id,{method:'DELETE'}); }catch(e){}
       if(st.prog!==p) return;
@@ -9519,7 +9530,7 @@ show('radar');
   function run1(){
     if(sched()){ st.prog={scheduled:true,ev:evById(st.ev),items:[],w:[],ok:[],done:true,fname:storeRun()}; paintPanel(); focusId('an-sch'); return; }
     const items=anList(), rr=cur();
-    st.prog={items,w:[],ok:[],done:false,live:false,fname:null,err:null,note:'Hermit reads this source and shows its result in the Results overview. The period, sensitivity and what-to-look-for choices of the earlier steps are not applied yet.'};
+    st.prog={items,w:[],ok:[],done:false,live:false,fname:null,err:null,note:'Hermit reads this source with your period, number of messages and level, and shows its result in the Results overview. The what-to-look-for ticks are not applied here: it reads for all of them.'};
     if(rr&&rr.local&&window.__builtinOk&&window.HermitReader){ st.prog.items=['Patterns and flags','The big picture','Stages (FEM, TEM, DEM)']; st.prog.note='Hermit reads this chat and fills the Results overview, the Pattern Map, the Flags, the Insights and the stage charts (FEM, TEM, DEM). Hermit names the signs and fixed rules decide the stages. The chat text is sent to a service provider to be read. High Risk, the quiet track and the Radar are filled by Hermit\'s own rules.'; st.prog.fname=storeRun(); const row=lastRow; paintPanel(); localRun(rr,st.prog.fname,row); return; }
     if(!rr||!rr.real){ st.prog.err=(window.__planMsg&&window.__planMsg())||'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.'; st.prog.help=true; paintPanel(); return; }
     st.prog.fname=storeRun(); const row=lastRow; paintPanel(); realRun(rr,st.prog.fname,row);

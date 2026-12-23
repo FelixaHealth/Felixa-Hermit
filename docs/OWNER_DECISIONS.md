@@ -95,3 +95,7 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 
 Phantom (the hosted web version with a licence) reports the model and token numbers of a finished check or chat answer that used the server's Claude or OpenAI key (`POST /api/license/usage`). Failed and cancelled checks are not reported, as in Hermit. Reads through a Claude or OpenAI sign-in, Ollama and word lists are not reported. GPT-4o mini and GPT-4o were added to the price list.
 
+## A connected source is read with the choices of the steps (2026-12-23)
+
+Period, number of messages and level now apply to a connected source, as they do for an uploaded file and in Phantom. The "looks for" ticks are not applied there: Hermit reads for all of them.
+

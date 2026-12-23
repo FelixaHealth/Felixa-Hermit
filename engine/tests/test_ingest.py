@@ -165,6 +165,17 @@ def test_reading_needs_five_messages_a_real_source_and_some_patience(client):
     assert client.post(f"/api/sources/{s['id']}/analyse").status_code == 429
 
 
+def test_the_period_number_and_level_of_the_steps_are_applied_to_a_source(client):
+    from ptb_app import main
+    s = make(client); push(client, s["key"], {"messages": talk(20)})
+    url = f"/api/sources/{s['id']}/analyse"
+    few = client.post(url, json={"volume": {"mode": "last", "n": 3}}); assert few.status_code == 409 and "period" in few.text, few.text
+    r = client.post(url, json={"volume": {"mode": "last", "n": 8}, "sensitivity": "sensitive", "timeframe": {"mode": "last_days", "days": 1}}); assert r.status_code == 200, r.text
+    j = wait_done(client, r.json()["job_id"]); assert j["state"] == "done", j
+    assert j["result"]["summary"]["messages_in_scope"] == 8
+    assert j["result"]["summary"]["sensitivity"]["key"] == "sensitive"
+
+
 def test_reading_is_locked_behind_the_access_code(client, monkeypatch):
     monkeypatch.setenv("PTB_ACCESS_CODE", "a-long-enough-code")
     from ptb_app import main
