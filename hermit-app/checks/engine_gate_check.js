@@ -120,7 +120,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     const p = await open('engine'); await gom(p);
     await p.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p.waitForTimeout(700);
     await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1200);
-    await p.locator('[data-q="text-up"]').click(); await p.waitForTimeout(800);
+    await p.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await p.waitForTimeout(800);
     eq(await p.locator('#fz-in').count(), 0, 'the Claude upload zone is offered');
     await p.locator('#nf-go').click(); await p.waitForFunction(() => document.getElementById('eng-d').open, null, { timeout: 5000 });
     const t = await engText(p); eq(t.plan, MSG); ok(!READER_WORDS.test(t.visible), 'names a reader: ' + t.visible);
@@ -129,7 +129,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     const p2 = await open('claude_login'); await gom(p2);
     await p2.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p2.waitForTimeout(700);
     await p2.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p2.waitForTimeout(1200);
-    await p2.locator('[data-q="text-up"]').click(); await p2.waitForTimeout(800); await p2.setInputFiles('#fz-in', [SAMPLE]); await p2.waitForTimeout(1500);
+    await p2.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await p2.waitForTimeout(800); await p2.setInputFiles('#fz-in', [SAMPLE]); await p2.waitForTimeout(1500);
     await p2.locator('text=Skip to Run').first().click(); await p2.waitForTimeout(600);
     p2.org.engine = 'engine'; await p2.evaluate(() => window.HermitLicense.check()); await p2.waitForTimeout(700); const uses = p2.org.uses;
     await p2.locator('button', { hasText: 'Analyse this file' }).first().click(); await p2.waitForTimeout(1200);

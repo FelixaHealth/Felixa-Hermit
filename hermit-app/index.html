@@ -8231,7 +8231,7 @@ show('radar');
   /* Record: the sound stays in this page until it is turned into text or downloaded */
   function record(name){
     FROM=name||'';
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ push({title:'Voice · Record',html:()=>'<div class="so-hint">This browser cannot record. Use Upload under Voice instead.</div>'}); return; }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ push({title:'Voice · Record',html:()=>'<div class="so-hint">This browser cannot record. Use the upload box on the Source step instead.</div>'}); return; }
     const R={stream:null,rec:null,parts:[],sec:0,timer:0,gone:false,url:''}, from=FROM;
     const off=()=>{ clearInterval(R.timer); if(R.stream) R.stream.getTracks().forEach(t=>t.stop()); };
     const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -8258,7 +8258,7 @@ show('radar');
       R.timer=setInterval(()=>{ if(rec.state!=='recording') return; R.sec++; if($('rc-time')){ $('rc-time').textContent=clock(R.sec)+' / 5:00'; $('rc-bar').value=R.sec; } if(R.sec>=300) rec.stop(); },1000);
       $('rc-pause').onclick=()=>{ const on=rec.state==='recording'; if(on) rec.pause(); else rec.resume(); $('rc-pause').textContent=on?'Resume':'Pause'; $('rc-state').textContent=on?'Paused':'● Listening'; };
       $('rc-stop').onclick=()=>{ if(rec.state!=='inactive') rec.stop(); };
-    }).catch(()=>{ if(!R.gone&&$('rc-body')) $('rc-body').innerHTML='<div class="so-hint">The microphone is not allowed. Allow it in your browser, or use Upload under Voice.</div>'; });
+    }).catch(()=>{ if(!R.gone&&$('rc-body')) $('rc-body').innerHTML='<div class="so-hint">The microphone is not allowed. Allow it in your browser, or use the upload box on the Source step.</div>'; });
   }
   /* a link is kept in the list and marked as not read: no copy of Hermit reads the page behind it, so no numbers are shown for it */
   function linkBox(name){
@@ -8307,9 +8307,10 @@ show('radar');
     const box=$('so-v9');
     const way=(k,n)=>`<button type="button" class="${k==='c'?'v9-live':k==='l'?'v9-link':'v9-up'}" data-v="${k}" data-n="${n}" title="${V9WAY[k]} · ${n}" aria-label="${V9WAY[k]} · ${n}">${v9ic(k)}</button>`;
     const big=(v,x,label,id)=>`<button type="button" data-v="${v}" data-n="" data-q="${id}">${v9spr(x,-349,42,42)}${label}</button>`;
-    box.innerHTML=`<div class="v9-intro"><h2>Add a source</h2><p>Drop files here, paste text or record audio. One file per analysis.</p></div>
-      <div class="v9-quick"><section class="v9-up" aria-label="Text"><h3>Text</h3><div class="v9-pair">${big('u',-101,'Upload','text-up')}${big('p',-357,'Paste','text-paste')}</div></section>
-      <section class="v9-up" aria-label="Voice"><h3>Voice</h3><div class="v9-pair">${big('rec',-642,'Record','voice-rec')}${big('a',-892,'Upload','voice-up')}</div></section></div>
+    box.innerHTML=`<div class="v9-intro"><h2>Add a source</h2><p>Paste text, record audio or upload a file. One file per analysis.</p></div>
+      <div class="v9-quick"><section class="v9-up" aria-label="Text"><h3>Text</h3><div class="v9-pair">${big('p',-357,'Paste','text-paste')}</div></section>
+      <section class="v9-up" aria-label="Voice"><h3>Voice</h3><div class="v9-pair">${big('rec',-642,'Record','voice-rec')}</div></section></div>
+      <div class="v9-dz v9-up" id="v9-dz">${v9spr(-101,-349,42,42)}<b>Drag and drop files here</b><span>Chats, documents, screenshots or voice recordings</span><button type="button" id="v9-choose">Choose file</button><input type="file" id="v9-file" class="hide" multiple></div>
       <div class="v9-bar"><h3>Platforms</h3><select id="v9-flt" aria-label="Filter platforms"><option value="">All sources</option><option value="p">Text</option><option value="a">Voice</option><option value="c" class="v9-live">Live connections</option></select></div>
       ${V9.map(g=>`<div class="v9-group"><h3>${g[0]}</h3><div class="v9-list">${g[1].map(p=>`<div class="v9-svc">${v9spr(p[1],p[2],44,36,'v9-brand')}<b>${p[0]}</b><div class="v9-acts">${[...p[3]].map(k=>way(k,p[0])).join('')}</div></div>`).join('')}</div></div>`).join('')}
       <div class="v9-more"><button type="button" class="v9-line v9-live" data-v="live">${v9ic('c')}<b>Live</b> ›</button><button type="button" class="v9-line v9-linkb" data-v="l" data-n="Public page" data-keep-text>${v9ic('l')}<b>Add link</b></button>
@@ -8321,11 +8322,16 @@ show('radar');
       box.querySelectorAll('.v9-acts button').forEach(b=>b.hidden=!!keep&&!keep.includes(b.dataset.v));
       box.querySelectorAll('.v9-svc').forEach(s=>s.hidden=!s.querySelector('.v9-acts button:not([hidden])'));
       box.querySelectorAll('.v9-group').forEach(g=>g.hidden=!g.querySelector('.v9-svc:not([hidden])')); };
-    /* files dropped on the step are added like chosen ones */
-    box.ondragover=e=>{ if([...e.dataTransfer.types].includes('Files')) e.preventDefault(); };
-    box.ondrop=e=>{ const fs=[...e.dataTransfer.files]; if(!fs.length) return; e.preventDefault();
+    /* the upload box takes chats and recordings; files dropped anywhere on the step are added the same way */
+    const dz=$('v9-dz'), pick=$('v9-file');
+    const take=fs=>{ if(!fs.length) return;
       if(fs.length===1&&window.HermitVoice&&window.HermitVoice.is(fs[0])){ openVoice('',false); if($('fz')) uploadFile(fs[0],'voice',null,$('fz')); return; }
-      openText('',null); if($('fz')) uploadMany(fs,'text',null,$('fz')); };
+      form('text',null,false,{title:'Upload',only:'file'}); FROM=''; if($('fz')) uploadMany(fs,'text',null,$('fz')); };
+    dz.onclick=e=>{ if(e.target!==pick) pick.click(); };
+    pick.onchange=()=>{ const fs=[...pick.files]; pick.value=''; take(fs); };
+    box.ondragover=e=>{ if([...e.dataTransfer.types].includes('Files')){ e.preventDefault(); dz.classList.toggle('over',dz.contains(e.target)); } };
+    box.ondragleave=e=>{ if(!box.contains(e.relatedTarget)) dz.classList.remove('over'); };
+    box.ondrop=e=>{ dz.classList.remove('over'); const fs=[...e.dataTransfer.files]; if(!fs.length) return; e.preventDefault(); take(fs); };
   }
   function home(tab){
     const g=G.find(x=>x[0]===tab);
@@ -12418,11 +12424,18 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #source #so-v9 .v9-intro p{margin:0 0 12px;font-size:15px;color:var(--v9m)}
 #source #so-v9 button{font-family:inherit;cursor:pointer;margin:0;box-shadow:none;line-height:1.2}
 #source #so-v9 button:focus-visible,#source #so-v9 select:focus-visible,#source #so-v9 input:focus-visible{outline:3px solid var(--v9g);outline-offset:2px}
-#source #so-v9 .v9-quick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+#source #so-v9 .v9-quick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 #source #so-v9 .v9-quick section{border:1px solid var(--v9g);border-radius:15px;background:var(--v9c);padding:9px 12px 11px;min-width:0}
 #source #so-v9 .v9-quick h3{font-size:19px;font-weight:600;margin:2px 2px 10px}
-#source #so-v9 .v9-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#source #so-v9 .v9-pair{display:grid;gap:10px}
 #source #so-v9 .v9-pair button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:3px 6px;border:0;border-radius:9px;background:var(--v9d);color:#fff;font-size:16px;font-weight:600}
+#source #so-v9 .v9-dz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;margin-bottom:18px;padding:16px;border:2px dashed var(--v9g);border-radius:15px;background:var(--v9c);text-align:center;cursor:pointer}
+#source #so-v9 .v9-dz:hover,#source #so-v9 .v9-dz.over{border-style:solid;background:var(--v9a)}
+:root[data-theme=dark] #source #so-v9 .v9-dz:hover,:root[data-theme=dark] #source #so-v9 .v9-dz.over{background:#2A2432}
+#source #so-v9 .v9-dz .v9-spr{border-radius:11px}
+#source #so-v9 .v9-dz b{font-size:19px;font-weight:600}
+#source #so-v9 .v9-dz>span:not(.v9-spr){font-size:15px;color:var(--v9m)}
+#source #so-v9 .v9-dz button{min-height:42px;margin-top:4px;padding:0 22px;border:0;border-radius:9px;background:var(--v9d);color:#fff;font-size:16px;font-weight:600}
 #source #so-v9 .v9-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 #source #so-v9 .v9-bar h3{font-size:21px;font-weight:600}
 #source #so-v9 select{width:auto;min-height:38px;padding:6px 10px;border:1px solid var(--v9l);border-radius:9px;background:var(--v9c);color:var(--v9i);font:inherit;font-size:15px}

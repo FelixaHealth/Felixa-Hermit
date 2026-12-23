@@ -171,7 +171,7 @@ async function pmAnalyse(page) { await page.evaluate(() => show('pmap')); await 
 async function wizardToRun(page) {       // Source -> Run with the built-in reader (needs the mock answers)
   await page.locator('#sbar button', { hasText: '+' }).nth(1).click(); await page.waitForTimeout(700);
   await page.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await page.waitForTimeout(1200);
-  await page.locator('[data-q="text-up"]').click(); await page.waitForTimeout(800);
+  await page.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await page.waitForTimeout(800);
   await page.setInputFiles('#fz-in', [SAMPLE]); await page.waitForTimeout(1500);
   await page.locator('text=Skip to Run').first().click(); await page.waitForTimeout(600);
 }
