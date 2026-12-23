@@ -196,3 +196,8 @@ Labels and numbers only, never chat text. An organisation can have several workp
 - `POST /api/license/workplace` body `{"workplace_id": "...", "workplace": {...}}`, Bearer token of a device (as `use`). `workplace_id` is optional (1 to 40 letters, digits, `.`, `_`, `-`, `:`; left out it is `main`): use a stable id of the workplace on the device. The object replaces that workplace; an empty object removes it. At most 20 workplaces per organisation (400 beyond). Source is `app`. 401 for no or a revoked token.
 - Owner: `GET /api/license/admin/workplace?org_id=ID` -> `{"org_id","product","fields":[{"key","label"}],"workplaces":[{"id","workplace":{...},"source":"app"|"owner","updated":ts}],"workplace":{...},"source","updated"}` (newest first; the last three keys are the newest workplace, for a reader that knows one). `POST /api/license/admin/workplace` body `{"org_id","workplace_id"?,"workplace":{...}}` writes or (empty) removes one by hand (source `owner`, audited as `lic.workplace`).
 - Master page: the folder "Workplace" of each organisation lists every workplace, with Save, Remove and "+ Add a workplace".
+
+## `POST /api/license/usage` — what a paid read used
+
+Device token. Body `{ref, model, calls, tokens_in, tokens_out}`: a model on the price list and whole numbers, never text. `ref` (1 to 40 characters) makes a repeated report count once. The line goes on the organisation's bill under the product `phantom` (a trial is not billed). Answer `{counted: true}`; `400` for a bad body, `401` for an unknown or revoked device.
+

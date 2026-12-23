@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS lic_installs(token_hash TEXT PRIMARY KEY, org_id TEXT
 CREATE TABLE IF NOT EXISTS lic_workplaces(org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, wid TEXT NOT NULL, data TEXT NOT NULL, source TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(org_id, wid));
 CREATE TABLE IF NOT EXISTS lic_use(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, n INTEGER NOT NULL, ref TEXT, UNIQUE(org_id, ref));
 CREATE INDEX IF NOT EXISTS ix_lic_use ON lic_use(org_id, ts);
+CREATE TABLE IF NOT EXISTS lic_tokens(org_id TEXT NOT NULL, ref TEXT NOT NULL, ts INTEGER NOT NULL, UNIQUE(org_id, ref));
 CREATE TABLE IF NOT EXISTS lic_ledger(id INTEGER PRIMARY KEY, org_id TEXT NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('charge','fee','payment')),
     amount_cents INTEGER NOT NULL CHECK(amount_cents > 0), label TEXT NOT NULL, actor TEXT NOT NULL);
 CREATE TRIGGER IF NOT EXISTS lic_ledger_no_update BEFORE UPDATE ON lic_ledger BEGIN SELECT RAISE(ABORT, 'the ledger is append only'); END;
@@ -591,6 +592,35 @@ def _install(h, c):
     return r
 
 
+TOKENS_MAX = 50_000_000            # more than one analysis can use: anything above is a fault, not a bill
+
+
+def usage(h) -> None:
+    """What a paid read used, reported by the product that made it (Phantom): the model and numbers, never text. Counted once per ref, on the organisation's bill."""
+    b = _body(h)
+    ref, model = b.get("ref"), b.get("model")
+    nums = [b.get(k) for k in ("calls", "tokens_in", "tokens_out")]
+    service = {"claude-": "anthropic_api", "gpt-": "openai_api"}
+    service = next((v for k, v in service.items() if isinstance(model, str) and model.startswith(k)), None)
+    if (not isinstance(ref, str) or not 1 <= len(ref) <= 40 or service is None or model not in store.pricing()["models"]
+            or any(isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= TOKENS_MAX for v in nums)):
+        return _fail(h, 400, "ref, a model on the price list and whole numbers for calls, tokens_in and tokens_out are needed")
+    with _db(immediate=True) as c:
+        r = _install(h, c)
+        if not r:
+            return _fail(h, 401, "Not allowed")
+        org_id = r["org_id"]
+        if c.execute("SELECT 1 FROM lic_tokens WHERE org_id=? AND ref=?", (org_id, ref)).fetchone():
+            return _reply(h, 200, {"counted": True})
+        c.execute("INSERT INTO lic_tokens(org_id, ref, ts) VALUES(?,?,?)", (org_id, ref, _now()))
+    with store.db() as c:
+        w = c.execute("SELECT name FROM workplaces WHERE org_id=? ORDER BY id LIMIT 1", (org_id,)).fetchone()
+    if not w:
+        store.add_workplace(org_id, "Phantom app", 0)
+    store.record_usage(org_id, w["name"] if w else "Phantom app", service, nums[0], nums[1], nums[2], model, app="phantom")
+    return _reply(h, 200, {"counted": True})
+
+
 def device_of(h):
     """(organisation, the member this device belongs to or None, the licence's state) for a valid, not revoked device token, or None. Used by the app's sign-in page (gateway._licence)."""
     with _db(immediate=True) as c:
@@ -791,6 +821,8 @@ def post(h, p: str) -> None:
             return activate(h)
         if p == "/api/license/use":
             return use(h)
+        if p == "/api/license/usage":
+            return usage(h)
         if p == "/api/license/workplace":
             return workplace(h)
         if p == "/api/license/deciphier":
