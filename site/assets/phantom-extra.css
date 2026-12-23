@@ -84,3 +84,11 @@ body.phantom .foot>.wrap>p:last-child{margin:22px 0 0!important;padding-top:18px
 
 /* Keep the floating guide out of the privacy animation controls on small screens. */
 @media(max-width:650px){body.phantom:has(#fp-privacy) .fp-lifecycle{margin:18px -4px 22px!important}body.phantom .foot .cols a{min-height:32px}body.phantom .foot{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}}
+
+/* the Felixa logo at the left of the header */
+.nav .brand img.flx{width:auto;height:62px;filter:none}
+@media(max-width:860px){.nav .brand img.flx{height:54px}}
+/* the Request access button: the turning 3D globe */
+body.phantom #globe .orb,body.phantom #globe canvas.g3d{width:88px;height:88px}
+@media(max-width:560px){body.phantom #globe .orb,body.phantom #globe canvas.g3d{width:72px;height:72px}}
+@media(max-width:420px){body.phantom #globe .orb,body.phantom #globe canvas.g3d{width:62px;height:62px}}
