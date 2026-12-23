@@ -153,7 +153,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
   async function wizardTo(p) {                       // opens the wizard on an uploaded sample chat; returns once the Source step is done
     await p.evaluate(() => document.querySelector('#sbar .nvplus').click()); await p.waitForTimeout(700);
     await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1200);
-    await p.locator('[data-q="text-up"]').click(); await p.waitForTimeout(800);
+    await p.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await p.waitForTimeout(800);
     if (!(await p.locator('#fz-in').count())) return false;            // a copy that cannot read files shows the neutral text instead of a file input
     await p.setInputFiles('#fz-in', [SAMPLE_TXT]); await p.waitForTimeout(1500); return true;
   }

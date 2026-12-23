@@ -31,14 +31,14 @@ const mk = (text, out) => { const a = out.replace(/\.wav$/, '.aiff'); cp.execFil
   const p = await ctx.newPage(), errs = [], hosts = {};
   p.on('pageerror', e => errs.push(String(e)));
   p.on('request', r => { const u = new URL(r.url()); if (u.protocol.startsWith('http') && u.origin !== new URL(base).origin) hosts[u.hostname] = (hosts[u.hostname] || 0) + 1; });
-  const openVoice = async () => { await p.evaluate(() => show('source')); await p.waitForTimeout(400); await p.evaluate(() => { for (let i = 0; i < 4 && !document.getElementById('so-ov').classList.contains('hide'); i++) document.getElementById('so-x').click(); }); await p.locator('[data-q="voice-up"]').click(); await p.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 }); };
+  const openVoice = async () => { await p.evaluate(() => show('source')); await p.waitForTimeout(400); await p.evaluate(() => { for (let i = 0; i < 4 && !document.getElementById('so-ov').classList.contains('hide'); i++) document.getElementById('so-x').click(); }); await p.locator('#so-v9 .v9-acts [data-v="a"][data-n="WhatsApp"]').click(); await p.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 }); };
 
   await p.goto(base); await p.waitForTimeout(1500);
 
   await step('the page offers voice in this browser when there is no engine', async () => {
     ok(await p.evaluate(() => !!(window.HermitVoice && window.HermitVoice.ok())), 'HermitVoice is not available');
     await p.evaluate(() => show('source')); await p.waitForTimeout(400);
-    await p.locator('[data-q="voice-up"]').click(); await p.waitForTimeout(500);
+    await p.locator('#so-v9 .v9-acts [data-v="a"][data-n="WhatsApp"]').click(); await p.waitForTimeout(500);
     ok(await p.locator('#fz-in').count() === 1, 'no file chooser in the Voice tab');
     ok(await p.locator('#fz-in').getAttribute('accept') === 'audio/*,video/*', 'the chooser takes more than sound');
     const t = await p.locator('#fz').innerText(); ok(/46 MB/.test(t) && /not uploaded/.test(t) && /free/.test(t), 'the zone does not say what is downloaded: ' + t);
@@ -84,7 +84,7 @@ const mk = (text, out) => { const a = out.replace(/\.wav$/, '.aiff'); cp.execFil
     const q = await c2.newPage(), e2 = []; q.on('pageerror', e => e2.push(String(e))); await q.goto(base);
     await q.waitForFunction(() => window.__builtinOk === true, null, { timeout: 20000 });
     await q.evaluate(() => show('source')); await q.waitForTimeout(400); 
-    await q.locator('[data-q="text-up"]').click(); await q.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 });
+    await q.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await q.waitForSelector('#fz-in', { state: 'attached', timeout: 5000 });
     await q.setInputFiles('#fz-in', [WAV]);
     await q.waitForFunction(() => { const t = document.getElementById('tx-ta'); return t && /friday/i.test(t.value); }, null, { timeout: 120000 });
     ok(!e2.length, 'page errors: ' + e2.join(' | ')); await c2.close();
@@ -93,6 +93,28 @@ const mk = (text, out) => { const a = out.replace(/\.wav$/, '.aiff'); cp.execFil
   await step('recordings are told from chat files, and there were no page errors', async () => {
     const z = await p.evaluate(() => window.HermitVoice.is({ name: 'a.m4a', type: '' }) && window.HermitVoice.is({ name: 'x', type: 'video/mp4' }) && !window.HermitVoice.is({ name: 'chat.txt', type: 'text/plain' }));
     ok(z, 'recordings are not told from chat files'); ok(!errs.length, 'page errors: ' + errs.join(' | '));
+  });
+
+  await step('Source step: Text has Paste only, Voice has Record only, and one upload box below takes chats and recordings', async () => {
+    const c3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await c3.addInitScript(() => { try { sessionStorage.setItem('hermit-welcomed', '1'); } catch (e) { /* none */ } }); await c3.addInitScript(MOCK);
+    const q = await c3.newPage(), e3 = []; q.on('pageerror', e => e3.push(String(e))); await q.goto(base);
+    await q.waitForFunction(() => window.__builtinOk === true, null, { timeout: 20000 });
+    await q.evaluate(() => show('source')); await q.waitForTimeout(400);
+    const cards = await q.evaluate(() => [...document.querySelectorAll('#so-v9 .v9-quick section')].map(s => [s.querySelector('h3').textContent, ...[...s.querySelectorAll('button')].map(b => b.textContent.trim())]));
+    ok(JSON.stringify(cards) === JSON.stringify([['Text', 'Paste'], ['Voice', 'Record']]), 'the cards: ' + JSON.stringify(cards));
+    const below = await q.evaluate(() => document.getElementById('v9-dz').getBoundingClientRect().top >= document.querySelector('#so-v9 .v9-quick').getBoundingClientRect().bottom); ok(below, 'the upload box is not below the cards');
+    const [chooser] = await Promise.all([q.waitForEvent('filechooser', { timeout: 5000 }), q.locator('#v9-choose').click()]); ok(chooser.isMultiple(), 'only one file can be chosen');
+    ok(await q.evaluate(() => document.getElementById('so-ov').classList.contains('hide')), 'a window opened before a file was chosen');
+    await chooser.setFiles({ name: 'chat.txt', mimeType: 'text/plain', buffer: Buffer.from('[02/10/2026, 10:00] Anna: hello\n[02/10/2026, 10:01] Ben: hi there\n') });
+    await q.waitForFunction(() => !/Pick a file that is ready, or add one/.test(document.getElementById('flow').innerText), null, { timeout: 20000 });   /* the chosen file is added and picked for the analysis */
+    ok(!e3.length, 'page errors: ' + e3.join(' | ')); await c3.close();
+  });
+
+  await step('the upload box takes a dropped recording and turns it into text', async () => {
+    await p.evaluate(() => show('source')); await p.waitForTimeout(400); await p.evaluate(() => { for (let i = 0; i < 4 && !document.getElementById('so-ov').classList.contains('hide'); i++) document.getElementById('so-x').click(); });
+    await p.setInputFiles('#v9-file', [WAV]);
+    await p.waitForFunction(() => { const t = document.getElementById('tx-ta'); return t && /friday/i.test(t.value); }, null, { timeout: 240000 });
   });
 
   await browser.close(); srv.close(); fs.rmSync(TMP, { recursive: true, force: true });
