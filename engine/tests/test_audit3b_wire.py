@@ -497,7 +497,7 @@ def test_the_first_person_catch_all_is_not_loosened():
 
 def test_requirements_does_not_quote_the_old_pdf_sentence():
     txt = (Path(__file__).resolve().parents[1] / "requirements.txt").read_text(encoding="utf-8")
-    assert "not set up on this computer" not in txt and "pypdf>=4" in txt and "NO_PDF_READER" in txt
+    assert "not set up on this computer" not in txt and "pypdf>=7.4.2" in txt and "NO_PDF_READER" in txt
     assert file_messages.NO_PDF_READER == "Reading PDF files needs the pypdf package. Install it with: pip install pypdf"
 
 

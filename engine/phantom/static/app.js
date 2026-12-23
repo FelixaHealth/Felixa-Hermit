@@ -303,7 +303,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   paint();
 })();
 
-// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the Felixa Infinity logo plays or pauses (paused when the person asks the browser for less motion).
+// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
 (() => {
   const side = document.getElementById('side'), all = document.getElementById('sx-all'), res = document.getElementById('g-res'); if (!side || !all || !res) return;
   const body = document.getElementById(res.getAttribute('aria-controls'));
@@ -313,7 +313,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   setOpen(res.getAttribute('aria-expanded') === 'true');
   const v = document.getElementById('sx-logo');
   if (v && v.tagName === 'VIDEO') {
-    const label = () => v.setAttribute('aria-label', v.paused ? 'Play Felixa Infinity' : 'Pause Felixa Infinity');
+    const label = () => v.setAttribute('aria-label', v.paused ? 'Felixa Phantom. Press to play.' : 'Felixa Phantom. Press to pause.');
     const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
     v.addEventListener('click', toggle); v.tabIndex = 0; v.setAttribute('role', 'button');
     v.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
@@ -416,7 +416,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const g = GUIDES[key]; if (!g || !(g.u || []).length) return { list: [], go: [] };
     if (w === 'u' || (w === 't' && AUDIO_FROM_EXPORT.includes(key))) {
       const list = g.u.slice();
-      list.push(w === 'u' ? 'Drop the file in the box below, or click the box to choose it.' : 'Press Choose a recording below. It becomes text on this computer.');
+      list.push(w === 'u' ? (g.last || 'Drop the file in the box below, or click the box to choose it.') : 'Press Choose a recording below. It becomes text on this computer.');
       return { list, go: g.go || [] };
     }
     return { list: [], go: [] };
@@ -482,6 +482,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     hint.textContent = card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
     logo.textContent = ''; const lg = card.querySelector('.src-lg'); if (lg) logo.appendChild(lg.cloneNode(true));
     const brand = card.querySelector('.src-logo'); panel.style.setProperty('--sc', (brand && brand.style.getPropertyValue('--brand')) || '#dc9114');
+    panel.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== card.dataset.key; });     // notes and choices of one source
     const st = stepsFor(card.dataset.key, w);
     list = st.list; goes = st.go; at = 0;
     if (list.length) { bubble.hidden = false; showStep(); }

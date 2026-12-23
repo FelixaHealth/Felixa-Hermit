@@ -29,7 +29,7 @@ header img{mask-image:none;height:auto}
     var trial = o.mode === 'trial', logo = o.logo || '', title = trial ? 'Free trial' : 'Request access', lead = o.lead || (trial ? 'Your 14-day trial starts now.' : '');
     host = document.createElement('div'); host.id = 'felixa-form'; var root = host.attachShadow({ mode: 'open' });
     root.innerHTML = '<style>' + CSS + '</style><div class="layer"><div class="page">' + `<button type="button" class="back" id="ffBack">\u2190 Back</button>
-<header><div class=brand><video src="${logo}" poster="/assets/phantom-felixa-logo-poster.webp" autoplay muted loop playsinline disablepictureinpicture aria-label=Phantom></video></div><div><h1>${title}</h1><p>${lead}</p></div></header>
+<header><div class=brand><video src="${logo}" poster="/assets/phantom-f-logo-poster.webp" autoplay muted loop playsinline disablepictureinpicture aria-label=Phantom></video></div><div><h1>${title}</h1><p>${lead}</p></div></header>
 <form autocomplete=off id=request method=dialog>
 <section><h2>Your details</h2><small>All three fields are required.</small>
 <label class=field>Name <b>*</b><input name=person autocomplete=off maxlength=80 required pattern=".*\\S.*"></label>
