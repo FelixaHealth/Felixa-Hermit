@@ -197,6 +197,7 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
       for (const mode of ['owner', 'customer']) {
         reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); if (mode === 'owner') M.layerOn = false; await gom(p);
         const tabs = await wizardTabs(p); eq(tabs.length, mode === 'owner' ? 5 : 4, mode + ': ' + tabs.join(' | '));
+        if (mode === 'owner') ok(/Sensitivity/.test(tabs[2]) && /Engine/.test(tabs[3]) && /Run/.test(tabs[4]), 'the Engine step is the last one before Run: ' + tabs.join(' | '));
         const sent = await p.evaluate(() => window.ANENG());
         if (mode === 'owner') eq(sent, { engine: { key: 'claude_cli', reader: 'hermit', model: 'sonnet', consent_cloud: true }, alongside: 'ollama' }, 'what a run sends'); else eq(sent, {}, 'a customer sends no choice');
         eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
