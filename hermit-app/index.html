@@ -2170,6 +2170,10 @@ scoped to #bpt ---- */
 #flow .c-c{flex:0 0 90px;text-align:right}
 #flow .c-k{flex:0 0 120px;text-align:right;font-size:14px;color:var(--ink2)}
 #flow .an-eng strong{font-variant-numeric:tabular-nums}
+#flow .an-eng:disabled,#flow .an-pick:disabled{opacity:.5;cursor:default}#flow .an-eng:disabled:hover,#flow .an-pick:disabled:hover{border-color:var(--line)}
+#flow .an-rd .c-p{flex-basis:150px}#flow .an-rd .c-k{flex-basis:170px}@media(max-width:700px){#flow .an-rd .c-p,#flow .an-rd .c-k{display:none}}
+.an-beside{font-size:14px;margin:6px 0}.an-beside ul{margin:4px 0;padding:0;list-style:none}.an-beside li{padding:4px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.an-beside p{margin:2px 0}.an-beside .an-why{color:var(--ink2)}
+#beside-card{margin:0 0 10px}
 
 .pr-in{width:68px;height:24px;font:inherit;font-size:14px;padding:0 4px;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:inherit}
 #flow .an-picks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
@@ -8998,7 +9002,7 @@ show('radar');
   function updateTabs(){
     let shown=0;
     [].slice.call(tablist.children).forEach((b,i)=>{
-      const gone=i===2; b.style.display=gone?'none':''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
+      const gone=i===2&&!ENGON(); b.style.display=gone?'none':''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
       const sel=i===idx, dn=DONE[i](), at=attn(i);
       b.setAttribute('aria-selected',sel); b.tabIndex=sel?0:-1; b.classList.toggle('done',dn&&!at); b.classList.toggle('attn',at);
       if(sel) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
@@ -9010,17 +9014,17 @@ show('radar');
   }
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
-    if(i===2) i=idx>=3?1:3;      /* no Engine step: Next goes past it, Back goes before it */
+    if(i===2&&!ENGON()) i=idx>=3?1:3;      /* no Engine step: Next goes past it, Back goes before it */
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
   function paintPanel(){
-    if(idx===2) idx=3;
+    loadReaders(); if(idx===2&&!ENGON()) idx=3;
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
     st.live=null; syncLv(); attachSrc();
     panel.className='an-panel an-c-'+TABS[idx][1]; panel.setAttribute('aria-labelledby','an-t'+idx);
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
-    if(idx>0) dyn.append.apply(dyn,[null,panelTime,()=>[],panelSens,panelRun][idx]());
+    if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelEngine,panelSens,panelRun][idx]());
     paintFoot(); updateTabs();
     if(idx===0){ renderLive(); }
     if(fk){ const f=panel.querySelector('[data-fk="'+fk+'"]'); if(f){ f.focus(); if(f.tagName==='INPUT'&&f.value) try{ f.setSelectionRange(f.value.length,f.value.length); }catch(e){} } }
@@ -9243,6 +9247,84 @@ show('radar');
   window.ENGSET={render:engineSettings,current:()=>ENG[engGet()][0]};
 
   /* ---- 4. Sensitivity ---- */
+  /* ---- 3. Engine: who reads the chat, chosen on the step as it was before (owner rule, 2026-12-22). The Claude login is the default and Ollama reads beside it: Claude decides, and what only Ollama
+     marked is listed apart. Not for a licensed customer, not where there is no engine, and not where the server would drop the choice (/api/options may_pick false). ---- */
+  const RDK='hermit.reader', BSK='hermit.beside';
+  const READERS=[
+    {id:'claude_cli:sonnet',key:'claude_cli',model:'sonnet',name:'Claude Sonnet',by:'Claude login · 4/5',cost:'Your Claude plan',goes:'Anthropic'},
+    {id:'claude_cli:haiku',key:'claude_cli',model:'haiku',name:'Claude Haiku',by:'Claude login · 3/5',cost:'Your Claude plan',goes:'Anthropic'},
+    {id:'ollama',key:'ollama',name:'Ollama',by:'Your own computer · 2/5',cost:'$0',goes:'Stays on your computer'},
+    {id:'rules',key:'rules',name:'Word rules',by:'No AI · 1/5',cost:'$0',goes:'Stays on your computer'}];
+  const PICKS=[['cheap','Least expensive','ollama','Free: it runs on your own computer'],['bal','Most balanced','claude_cli:haiku','The quicker Claude model'],['best','Best','claude_cli:sonnet','The most careful reading']];
+  let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, ollama, rules, may_pick}; false when there is no engine */
+  function loadReaders(){
+    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false}):false; }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
+    return eoptAsk;
+  }
+  const ENGON=()=>!RH()&&!!EOPT&&EOPT.may_pick;
+  const can=x=>!!EOPT&&!!EOPT[x.key];
+  const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, keep=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+  function reader(){ const want=st.rd||stored(RDK); return READERS.find(x=>x.id===want&&can(x))||READERS.find(can)||READERS[3]; }   /* the list is in the order of the default: Claude login first */
+  const besideCan=()=>reader().key==='claude_cli'&&!!EOPT&&!!EOPT.ollama;
+  const besideOn=()=>besideCan()&&(st.beside!=null?st.beside:stored(BSK)!=='0');
+  /* what a run sends; {} leaves the request as it was (no engine choice here) */
+  function engBody(){
+    if(!ENGON()) return {};
+    const r=reader(); if(r.key==='rules') return {engine:{key:'rules'}};
+    return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'?{consent_cloud:true}:{})},besideOn()?{alongside:'ollama'}:{});
+  }
+  window.ANENG=()=>loadReaders().then(engBody);
+  function panelEngine(){
+    const r=reader(), pick=id=>{ st.rd=id; keep(RDK,id); paintPanel(); };
+    const picks=h('div',{class:'an-picks',role:'group','aria-label':'Quick picks'});
+    PICKS.forEach(([k,lab,id,tip])=>{ const x=READERS.find(a=>a.id===id); picks.append(h('button',{type:'button',class:'an-pick',title:tip,disabled:!can(x),'aria-pressed':r===x,'data-fk':'pick-'+k,onclick:()=>{ pick(id); focusFk('pick-'+k); }},h('span',{class:'pk-l',text:lab}),h('b',{text:x.name}),h('span',{class:'pk-c',text:can(x)?x.cost:'Not connected'}))); });
+    const head=h('div',{class:'an-eth an-rd','aria-hidden':'true'},h('span',{class:'c-r'}),h('span',{class:'c-n',text:'Engine'}),h('span',{class:'c-p',text:'Cost'}),h('span',{class:'c-k',text:'Where the chat goes'}));
+    const grp=h('div',{role:'radiogroup','aria-label':'Engine'});
+    READERS.forEach(x=>grp.append(h('button',{type:'button',class:'an-eng an-rd',role:'radio',disabled:!can(x),'aria-checked':r===x,'data-fk':'rd-'+x.id,onclick:()=>{ pick(x.id); focusFk('rd-'+x.id); }},
+      h('span',{class:'c-r fl-mark','aria-hidden':'true'}),
+      h('span',{class:'c-n'},h('b',{text:x.name}),h('span',{class:'an-prov',text:x.by}),...PICKS.filter(p=>p[2]===x.id).map(p=>h('span',{class:'an-best',text:p[1]}))),
+      h('span',{class:'c-p',text:can(x)?x.cost:'Not connected'}),h('span',{class:'c-k',text:x.goes}))));
+    const on=besideOn();
+    const sw=h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':on,disabled:!besideCan(),'data-fk':'beside',onclick:()=>{ st.beside=!on; keep(BSK,on?'0':'1'); paintPanel(); focusFk('beside'); }},'Ollama reads alongside: '+(on?'On':'Off'));
+    const why=r.key!=='claude_cli'?'It reads alongside only when the Claude login is the engine.':!EOPT.ollama?'Ollama is not running, so it cannot read alongside.':'Claude decides the result. What only Ollama finds is listed separately.';
+    const out=[picks,head,grp,h('div',{class:'an-row'},sw,h('span',{class:'note',text:why}))];
+    if(!can(READERS[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
+    out.push(h('p',{class:'note',text:'GPT, DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
+    group(grp,'.an-eng',true);
+    return out;
+  }
+  /* what only Ollama marked, under a finished run and on the Results page */
+  function besideNode(d){
+    if(!d||d.state==='off') return null;
+    const box=h('div',{class:'an-beside',role:'status'});
+    const say=t=>box.append(h('p',{class:'note',text:t}));
+    if(d.state==='reading') say('Ollama is still reading the same messages. What only Ollama finds will appear here.');
+    else if(d.state==='unavailable') say('Ollama did not run, because it is not running. The result is the reading of Claude.');
+    else if(d.state==='failed') say('Ollama did not finish. The result is not affected.');
+    else if(!d.total) say('Ollama marked nothing that Claude did not.');
+    else{ box.append(h('b',{text:'Also found by Ollama ('+d.total+')'})); say('Claude did not mark these. They are not counted. Check them yourself.');
+      const who=w=>{ const m=/^P(\d+)$/.exec(w||''); return m?'Person '+(+m[1]>26?m[1]:String.fromCharCode(64+ +m[1])):w; };       /* the same names as the rest of the result */
+      box.append(h('ul',null,(d.items||[]).map(x=>h('li',null,h('b',{text:who(x.who)||('Message '+x.n)}),h('span',{text:x.text?' '+x.text:''}),h('span',{class:'an-why',text:' '+(x.for||[]).join(', ')})))));
+      if(d.total>(d.items||[]).length) say('And '+(d.total-d.items.length)+' more.'); }
+    return box;
+  }
+  function besideCard(d){
+    const sec=document.getElementById('results'); if(!sec) return; let c=document.getElementById('beside-card'); if(c) c.remove();
+    const n=besideNode(d); if(!n) return; c=h('div',{id:'beside-card',class:'card'},n); const top=sec.querySelector('.top'); if(top) top.after(c); else sec.prepend(c);
+  }
+  window.ANBESIDE=d=>besideCard(d);
+  async function watchBeside(job,p){
+    const wait=ms=>new Promise(k=>setTimeout(k,ms));
+    for(let i=0;i<3600;i++){
+      let d=null; try{ const r=await fetch('/api/jobs/'+job+'/alongside',{cache:'no-store'}); if(!r.ok) break; d=await r.json(); }catch(e){ break; }
+      if(window.ANRUN!==job) return;       /* a newer run took its place */
+      if(p) p.beside=d; besideCard(d); if(p&&st.prog===p&&idx===4) paintPanel();
+      if(d.state!=='reading') return; await wait(2000);
+    }
+  }
+  window.ANWATCH=(job,body,p)=>{ window.ANRUN=job; besideCard(null); if(body&&body.alongside) watchBeside(job,p); };
+
+  /* ---- 4. Sensitivity ---- */
   function panelSens(){
     const R=rec(), a=AGE.find(x=>x[0]===st.age), e=ENV.find(x=>x[0]===st.env);
     const changed=st.age!==START.age||st.env!==START.env;
@@ -9304,7 +9386,7 @@ show('radar');
     if(st.prog){
       const p=st.prog, out=[h('div',{class:'an-done'},h('b',{id:'fl-rt',text:p.err?'Did not finish':p.done?'Done':'Running: reading the chat'}))]; if(p.err) out.push(h('div',{class:'an-row'},h('span',{class:'note',role:'alert',style:'color:var(--bad)',text:p.err}))); if(p.help) out.push(h('div',{class:'an-row'},h('button',{type:'button',class:'so-btn pri',onclick:()=>{ if(window.__engineHelp) window.__engineHelp(); }},RH()?'What to do':'How to open Hermit with its engine'))); if(p.note) out.push(h('div',{class:'an-row'},h('span',{class:'note',text:p.note})));
       p.items.forEach((n,i)=>out.push(h('div',{class:'fl-prog'},h('span',{class:'nm',text:n}),h('span',{class:'fl-bar'},h('i',{id:'an-b'+i,style:'width:'+(p.w[i]?'100%':'0')})),h('span',{class:'ok',id:'an-o'+i,text:p.ok[i]?'✓':''}))));
-      if(p.fname) out.push(folderNote(p)); if(p.done) out.push(h('div',{class:'an-row'},h('button',{type:'button',class:'so-btn pri',id:'fl-res',onclick:()=>show('results')},'Open the Results overview')));
+      if(p.beside){ const bn=besideNode(p.beside); if(bn) out.push(bn); } if(p.fname) out.push(folderNote(p)); if(p.done) out.push(h('div',{class:'an-row'},h('button',{type:'button',class:'so-btn pri',id:'fl-res',onclick:()=>show('results')},'Open the Results overview')));
       return out;
     }
     const out=[];
@@ -9316,7 +9398,7 @@ show('radar');
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().key==='claude_cli'?' (the chat goes to Anthropic)':'')]]:[]),['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
     out.push(folderRow());
@@ -9365,17 +9447,18 @@ show('radar');
   async function realRun(rr,fname,row){
     const p=st.prog; const wait=ms=>new Promise(k=>setTimeout(k,ms)), msg=(j,d)=>(j&&(j.message||(j.error&&j.error.message)))||d;
     try{
-      const pq=window.HPOL&&window.HPOL.request(); let r=await fetch('/api/sources/'+encodeURIComponent(rr.real)+'/analyse',pq?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({policies:pq})}:{method:'POST'}), j=null; try{ j=await r.json(); }catch(e){}
+      const pq=window.HPOL&&window.HPOL.request(); await loadReaders(); const eb=engBody(), ask=Object.assign(pq?{policies:pq}:{},eb.engine&&eb.engine.key!=='rules'?eb:{});
+      let r=await fetch('/api/sources/'+encodeURIComponent(rr.real)+'/analyse',Object.keys(ask).length?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)}:{method:'POST'}), j=null; try{ j=await r.json(); }catch(e){}
       if(!r.ok||!j||!j.job_id) throw new Error(msg(j,'The engine did not start reading this source.'));
-      let jb=null; for(let i=0;i<900;i++){ if(st.prog!==p) return; r=await fetch('/api/jobs/'+j.job_id,{cache:'no-store'}); jb=await r.json(); if(jb.state==='done'||jb.state==='error') break; await wait(400); }
+      let jb=null; for(let i=0;i<9000;i++){ if(st.prog!==p) return; r=await fetch('/api/jobs/'+j.job_id,{cache:'no-store'}); jb=await r.json(); if(jb.state==='done'||jb.state==='error') break; const rt=document.getElementById('fl-rt'); if(rt&&jb.progress&&jb.progress.stage) rt.textContent='Running: '+jb.progress.stage; await wait(400); }
       if(!jb||jb.state!=='done') throw new Error(msg(jb&&jb.error,'The engine did not finish.'));
-      const res=jb.result, label=rr.label||(rr.via||window.SRC.name(rr.k))+' '+rr.id; res.meta={source:'live',file:label,messages:j.messages,sensitivity:'balanced',engine:'rules',context:'online_community'};
+      const res=jb.result, label=rr.label||(rr.via||window.SRC.name(rr.k))+' '+rr.id; res.meta={source:'live',file:label,messages:j.messages,sensitivity:'balanced',engine:((res.summary||{}).engine_used||{}).key||'rules',context:'online_community'};
       let msgs=[]; try{ const mr=await fetch('/api/uploads/'+j.upload_id+'/messages',{cache:'no-store'}); if(mr.ok) msgs=(await mr.json()).messages||[]; }catch(e){}
       try{ await fetch('/api/uploads/'+j.upload_id,{method:'DELETE'}); }catch(e){}
       if(st.prog!==p) return;
       setPatternResult(res,res.meta,msgs);
       const tv=temCur(); row[2]='S'+Math.max(0,...EXS.map(x=>x.peak)); row[3]=tv?String(tv.items.filter(t=>t.hr).length):'not read'; { const sm=res.summary||{}; row[6]=(sm.context&&sm.context.label)||''; window.FOLH.touch(p.fname,[(sm.context&&sm.context.label)||'',(sm.sensitivity&&sm.sensitivity.label)||''].filter(Boolean).join(', ')); }
-      p.items.forEach((n,i)=>{ p.w[i]=true; p.ok[i]=true; }); p.done=true;
+      p.items.forEach((n,i)=>{ p.w[i]=true; p.ok[i]=true; }); p.done=true; window.ANWATCH(j.job_id,ask,p);
     }catch(e){ if(st.prog!==p) return; p.err=(e&&e.message)||'The analysis did not work.'; p.done=false; }
     paintPanel(); const b=$('fl-res'); if(b) b.focus();
   }
@@ -9927,19 +10010,19 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
   if(!engine&&window.__builtinOk&&window.HermitReader) return runBuiltin(f);
   if(!engine&&window.__planMsg&&window.__planMsg()){ say(window.__planMsg()+' The demo snapshot stays on screen.'); file.value=''; if(window.__engineHelp) window.__engineHelp(); return; }
   if(!engine){ say('Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help. The demo snapshot stays on screen.'); return; }
-  const level=sens.value; let up=null;
+  const level=sens.value; let up=null; const eb=window.ANENG?await window.ANENG():{};
   try{
    say('Reading '+f.name+' ...'); const fd=new FormData(); fd.append('file',f);
    let r=await fetch('/api/upload',{method:'POST',body:fd});
    if(!r.ok){ let m=null; try{ m=await r.clone().json(); }catch(e){} if(m&&m.offer==='ocr'&&window.__screens){ const g=await window.__screens([f],say); const f2=new FormData(); f2.append('file',g); r=await fetch('/api/upload',{method:'POST',body:f2}); } if(!r.ok) await fail(r); }
    up=await r.json();
-   r=await fetch('/api/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({upload_id:up.upload_id,timeframe:{mode:'all'},volume:{mode:'all'},sensitivity:level,engine:{key:'rules'},context:{key:'online_community',areas:[]},tracks:['escalation'],...(window.HPOL&&window.HPOL.request()?{policies:window.HPOL.request()}:{})})}); if(!r.ok) await fail(r);
+   r=await fetch('/api/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({upload_id:up.upload_id,timeframe:{mode:'all'},volume:{mode:'all'},sensitivity:level,engine:{key:'rules'},context:{key:'online_community',areas:[]},tracks:['escalation'],...(window.HPOL&&window.HPOL.request()?{policies:window.HPOL.request()}:{})},eb))}); if(!r.ok) await fail(r);
    const id=(await r.json()).job_id; let j=null;
-   for(let i=0;i<900;i++){ r=await fetch('/api/jobs/'+id,{cache:'no-store'}); if(!r.ok) await fail(r); j=await r.json(); if(j.state==='done'||j.state==='error') break; say('Hermit is reading '+f.name+' ...'); await new Promise(k=>setTimeout(k,400)); }
+   for(let i=0;i<9000;i++){ r=await fetch('/api/jobs/'+id,{cache:'no-store'}); if(!r.ok) await fail(r); j=await r.json(); if(j.state==='done'||j.state==='error') break; say('Hermit is reading '+f.name+' ...'); await new Promise(k=>setTimeout(k,400)); }
    if(!j||j.state!=='done') throw new Error((j&&j.error&&j.error.message)||'The engine did not finish.');
-   const res=j.result; res.meta={source:'live',file:f.name,messages:up.messages,sensitivity:level,engine:'rules',context:'online_community'};
+   const res=j.result; res.meta={source:'live',file:f.name,messages:up.messages,sensitivity:level,engine:((res.summary||{}).engine_used||{}).key||'rules',context:'online_community'};
    let msgs=[]; try{ const mr=await fetch('/api/uploads/'+up.upload_id+'/messages',{cache:'no-store'}); if(mr.ok) msgs=(await mr.json()).messages||[]; }catch(e){}          /* the words of the chat: read before the upload is deleted, kept in this page only */
-   setPatternResult(res,res.meta,msgs); refresh();
+   setPatternResult(res,res.meta,msgs); refresh(); if(window.ANWATCH) window.ANWATCH(id,eb);
   }catch(e){ say('The analysis did not work: '+(e&&e.message?e.message:'unknown error')+' The previous result stays on screen.'); }
   finally{ if(up&&up.upload_id){ try{ await fetch('/api/uploads/'+up.upload_id,{method:'DELETE'}); }catch(e){} } file.value=''; } }
  async function pmGo(fs){ if(!fs.length) return; if(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('upload')){ window.HermitLicense.refuseOption(); return; } const L=window.HermitLicense; if(window.__planMsg&&window.__planMsg()){ if(!engine) await probe(); if(!engine){ say(window.__planMsg()+' The demo snapshot stays on screen.'); file.value=''; if(window.__engineHelp) window.__engineHelp(); return; } } if(L&&L.gate()){ const lr=await L.use(); if(!lr.ok){ say('Not started: '+L.reasonText(lr.reason)); file.value=''; return; } } if(fs.length>1&&window.__isPic&&fs.every(window.__isPic)){ try{ const g=await window.__screens(fs,say); run(g); }catch(e){ say('The analysis did not work: '+((e&&e.message)||'the screenshots could not be read.')); } } else run(fs[0]); }

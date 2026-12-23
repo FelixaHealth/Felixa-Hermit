@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, alongside, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -222,6 +222,8 @@ class PoliciesIn(Strict):
 
 class SourceAnalyseIn(Strict):
     policies: Optional[PoliciesIn] = None
+    engine: Optional[EngineIn] = None                      # the chosen reader; none = the word rules, as before
+    alongside: Optional[Literal["ollama"]] = None          # Ollama reads too, beside an AI reader (alongside.py): it never changes the result
 
 
 def policy_list_of(p: Optional[PoliciesIn]):
@@ -241,6 +243,7 @@ class AnalyseIn(Strict):
     tracks: list[str] = Field(default_factory=list, max_length=5)                          # the tracks ticked on the Focus step (tracks.KEYS); none = nothing is added to the result
     tracks_min: Optional[TracksMinIn] = None                                               # the person's minimums for a direction (messages with the wording, messages read)
     policies: Optional[PoliciesIn] = None                                                  # the community's policy list; none = only HR-SAFETY. The result gets a `policy` block (policy_match.py)
+    alongside: Optional[Literal["ollama"]] = None                                          # Ollama reads too, beside an AI reader (alongside.py): it never changes the result
     teach_keep: Optional[bool] = None                                                      # the tick "Keep what the AI read ...": the masked messages are held in memory beside the job for the check and the teaching files (tracks_teach). Ignored by the word rules.
 
     @field_validator("tracks")
@@ -576,6 +579,20 @@ def create_app() -> FastAPI:
             eng["tracks_model"] = e.tracks_model
         return eng, None
 
+    def read_alongside(jid: str, ask: Optional[str], messages: list[dict], req: dict) -> None:
+        """Starts Ollama beside the chosen AI reader, when it was asked for. The word rules and Ollama itself have nothing to add to."""
+        if ask != "ollama" or req["engine"]["key"] in ("rules", "ollama"): return
+        eng, bad = resolve_engine(EngineIn(key="ollama", reader=req["engine"].get("reader")))
+        if bad is not None: alongside.unavailable(jid); return
+        caller = callers.make_caller("ollama")
+        caller.incognito = incognito.build(pipeline.scope(messages, req["timeframe"], req["volume"])[0])          # the same masking as the main reading
+        other = {**req, "engine": eng, "tracks": [], "tracks_min": None, "policy_list": None}
+
+        def read() -> dict:
+            other["focus_plan"] = _focus_plan(other, caller, messages)
+            return pipeline.run(messages, other, caller)
+        alongside.start(jid, store.job, read, cancel=getattr(caller, "cancel", None))
+
     # ---- Safety (FBSI): what the twenty detectors read, and the 55 alert definitions (reference data)
     @app.get("/api/safety/reads")
     def safety_reads():
@@ -822,6 +839,7 @@ def create_app() -> FastAPI:
         if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
             scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
             store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer"))))))
+        read_alongside(jid, body.alongside, up["messages"], dict(req))
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
@@ -875,11 +893,15 @@ def create_app() -> FastAPI:
 
     @app.post("/api/sources/{sid}/analyse")
     def analyse_live(sid: str, body: Optional[SourceAnalyseIn] = None):
-        """Reads what a live source holds right now (ingest.py: the messages of its window, in memory) with the WORD RULES: no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
+        """Reads what a source holds right now (ingest.py: the messages of its window, in memory) with the reader named in `engine`, or with the WORD RULES when none is named: then no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
         any analysis; the Radar page shows its result. At least 5 messages, and not twice within 5 seconds for one source. Nothing is added to what the window already holds: the copy that the job reads goes away with the other uploads."""
         if not ingest.exists(sid): return err(404, "not_found", "There is no such source.")
         plist, bad_pol = policy_list_of(body.policies if body else None)
         if bad_pol is not None: return bad_pol
+        eng = {"key": "rules", "model": None, "mode": None}
+        if body and body.engine:
+            eng, bad = resolve_engine(body.engine)
+            if bad is not None: return bad
         now = time.time()
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
@@ -887,12 +909,16 @@ def create_app() -> FastAPI:
         _live_last[sid] = now
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
-        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
+        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": eng,
                "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None, "policy_list": plist}
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
-        threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
+        caller = callers.make_caller(eng["key"])                                 # None for the word rules
+        if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
+        if caller is not None: caller.incognito = incognito.build(msgs)          # names are replaced before any text goes to a model
+        read_alongside(jid, body.alongside if body else None, msgs, dict(req))
+        threading.Thread(target=_work, args=(jid, msgs, req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
 
     @app.get("/api/jobs/{job_id}/phantom/{page:path}")
@@ -1164,8 +1190,15 @@ def create_app() -> FastAPI:
             s["state"] = "stopped"
         return {"ok": True}
 
+    @app.get("/api/jobs/{job_id}/alongside")
+    def second_reading(job_id: str):
+        """What only Ollama marked, when it read beside the chosen reader: state off, reading, done (with items), failed or unavailable."""
+        if store.job(job_id) is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        return alongside.get(job_id)
+
     @app.delete("/api/jobs/{job_id}")
     def forget_job(job_id: str):
+        alongside.stop(job_id)
         fn = _cancellers.pop(job_id, None)
         try:
             if fn: fn()                                            # Stop: nothing new goes to a model from now on, and no `claude` is left running (callers.py, `cancel`)

@@ -173,3 +173,9 @@ The app can ask the Hermit master for a licence (contract: `docs/LICENSE_API.md`
 Strict install: `bash hermit-app/make_site.sh --strict _site` builds a loader site with **no app inside** (set `HERMIT_MASTER_URL=https://your-master` to put the master's address into the loader page). An approved person downloads the app from the master, the loader keeps it on the device, and the service worker opens it from there. The master serves the app file from `HERMIT_APP_FILE` (see `owner-dashboard/`). Without `--strict` the build is the plain app, as before.
 
 Checks: `node hermit-app/checks/license_check.js` (41 steps, loader included).
+
+## The Engine step (step 3 of an analysis)
+
+Shown where there is an engine and the person may choose: the owner's own copy and a testing organization (`/api/options` `may_pick`). Never for a licensed customer, and not on a page with no engine.
+Claude Sonnet through the Claude login is selected, with "Ollama reads alongside" on; the list also has Claude Haiku, Ollama and Word rules. A run sends `engine` (with `reader: "hermit"`) and `alongside`; the page asks
+`GET /api/jobs/{id}/alongside` for what only Ollama marked and lists it under the finished run and on the Results page. The Claude login must be signed in on the computer that runs the engine (`claude`, then sign in).

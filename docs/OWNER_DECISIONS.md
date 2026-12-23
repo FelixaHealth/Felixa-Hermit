@@ -62,3 +62,12 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - The hand-off screen still sets aside exposure threats (owner decision open).
 - FEM marks only the first of each of T, I, E, B in the engine.
 - The 86 pattern-library entries in the app still carry the label "High Risk" in the demo data.
+
+## The Engine step (2026-12-22)
+
+"The engine is not accurate. We must bring back the old way of choosing the engine. The default is Claude login, and parallel Ollama." Claude decides; what only Ollama found is listed separately.
+
+- The analysis window has its Engine step again (three quick picks and the list). The default is Claude Sonnet through the Claude login.
+- Ollama reads beside it (`alongside: "ollama"`, `engine/server/ptb_app/alongside.py`). Its reading changes no level, count or flag; "Also found by Ollama" lists only what Claude did not mark.
+- This replaces "the Engine step is removed for everyone" of `docs/OWNER_ENGINE_AND_DANGER_API.md`. Licensed customers still never see it, and a customer's run is read as before: the gateway drops
+  whatever their page asks for. Only the owner's own copy and a testing organization choose. Settings > Engine stays.
