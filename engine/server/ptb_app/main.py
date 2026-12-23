@@ -225,6 +225,9 @@ class SourceAnalyseIn(Strict):
     policies: Optional[PoliciesIn] = None
     engine: Optional[EngineIn] = None                      # the chosen reader; none = the word rules, as before
     alongside: Optional[Literal["ollama"]] = None          # Ollama reads too, beside an AI reader (alongside.py): it never changes the result
+    timeframe: Optional[TimeframeIn] = None                # the choices of the Analytics steps, as for an uploaded file; left out = everything, Balanced
+    volume: Optional[VolumeIn] = None
+    sensitivity: Optional[Literal["careful", "balanced", "sensitive", "very_sensitive"]] = None
 
 
 def policy_list_of(p: Optional[PoliciesIn]):
@@ -909,10 +912,14 @@ def create_app() -> FastAPI:
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
         if len(snap) < 5: return err(409, "not_enough_messages", "Radar needs at least 5 messages from this source first.")
+        timeframe = body.timeframe.plain() if body and body.timeframe else TimeframeIn(mode="all").plain()
+        volume = (body.volume if body and body.volume else VolumeIn(mode="all")).model_dump()
+        if len(pipeline.scope([{"t": m["t"]} for m in snap], timeframe, volume)[0]) < 5:
+            return err(409, "not_enough_messages", "Fewer than 5 messages fall in the period and number you chose. Pick a longer period or more messages.")
         _live_last[sid] = now
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
-        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": eng,
+        req = {"timeframe": timeframe, "volume": volume, "sensitivity": (body.sensitivity if body else None) or "balanced", "engine": eng,
                "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None, "policy_list": plist}
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
@@ -920,7 +927,7 @@ def create_app() -> FastAPI:
         caller = callers.make_caller(eng["key"])                                 # None for the word rules
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
         if hasattr(caller, "tokens_in"): _meters[jid] = (caller, eng["model"])
-        if caller is not None: caller.incognito = incognito.build(msgs)          # names are replaced before any text goes to a model
+        if caller is not None: caller.incognito = incognito.build(pipeline.scope(msgs, timeframe, volume)[0])          # names are replaced before any text goes to a model
         read_alongside(jid, body.alongside if body else None, msgs, dict(req))
         threading.Thread(target=_work, args=(jid, msgs, req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}

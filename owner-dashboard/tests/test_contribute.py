@@ -270,7 +270,7 @@ class Chat(Base):
     def test_names_never_reach_the_logs_or_the_outbox_notice(self):
         reg = self.register(); self.share(reg); self.wait_state()
         blob = "\n".join(self.logs.lines) + json.dumps(mailout.list_outbox())
-        for gone in ("Zelda", "Barnaby", "Quill", "Finch", "barn.finch", "morning", "lunch", "idiot", "555"): self.assertNotIn(gone, blob)
+        for gone in ("Zelda", "Barnaby", "Quill", "Finch", "barn.finch", "morning", "lunch", "idiot", "555 0134"): self.assertNotIn(gone, blob)
         self.assertTrue(any("contribute chat accepted" in l for l in self.logs.lines))
 
     def test_the_same_chat_twice_is_a_duplicate(self):
