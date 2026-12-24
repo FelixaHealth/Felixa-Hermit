@@ -47,7 +47,8 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
     close(); o = o || {};
     var trial = o.mode === 'trial', logo = o.logo || '', title = trial ? 'Free trial' : 'Request access', lead = o.lead || (trial ? 'Your 14-day trial starts now.' : '');
     host = document.createElement('div'); host.id = 'felixa-form'; var root = host.attachShadow({ mode: 'open' });
-    root.innerHTML = '<style>' + CSS + '</style><div class="layer"><div class="page">' + `<button type="button" class="back" id="ffBack">\u2190 Back</button>
+    var sheet = null; try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS + '#extra{margin-top:16px}'); } catch (e) { sheet = null; }      /* a page whose security policy forbids <style> still gets the look */
+    root.innerHTML = (sheet ? '' : '<style>' + CSS + '#extra{margin-top:16px}</style>') + '<div class="layer"><div class="page">' + `<button type="button" class="back" id="ffBack">\u2190 Back</button>
 <header>${o.video ? `<video id=ffVid muted loop autoplay playsinline disablepictureinpicture preload=auto poster="${logo}" aria-label=Hermit><source src="${o.video}" type="video/mp4"></video>` : `<img alt=Hermit src="${logo}">`}<div><h1>${title}</h1>${lead ? `<p>${lead}</p>` : ''}</div></header>
 <form autocomplete=off id=request method=dialog>
 <section><h2>Your details</h2><small>All three fields are required.</small>
@@ -55,7 +56,7 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
 <label class=field>Organization name <b>*</b><input name=org autocomplete=off maxlength=80 required pattern=".*\\S.*"></label>
 <label class=field>E-mail address <b>*</b><input name=email autocomplete=off type=email required pattern=".+@.+\\..+"></label>
 <hr><h2>What are your goals?</h2><p>Select all that apply.</p><div class=goals id=goals></div>
-<label hidden id=extra style="margin-top:16px">Tell us about your goal<textarea name=detail rows=3 disabled></textarea></label>
+<label hidden id=extra>Tell us about your goal<textarea name=detail rows=3 disabled></textarea></label>
 <hr><h2 id="sizeQ">How many people are in your group or community?</h2>
 <div class="goals sizes" role="radiogroup" aria-labelledby="sizeQ"><label class="pick"><input type="radio" name="size" value="0\u20135">0\u20135</label><label class="pick"><input type="radio" name="size" value="6\u201320">6\u201320</label><label class="pick"><input type="radio" name="size" value="21\u2013100">21\u2013100</label><label class="pick"><input type="radio" name="size" value="101+">101+</label></div>
 <label class="field" id="exact" hidden>Estimated number of people <small>Optional for larger communities</small><input disabled type="number" min="101" step="1" name="estimate" inputmode="numeric" placeholder="e.g. 1,000"></label>
@@ -99,6 +100,7 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
         say(''); close(); if (o.onDone) { o.onDone(r, data); }
       }, function () { busy = false; btn.disabled = false; say('Cannot reach Felixa. Check the connection and try again.', true); });
     };
+    if (sheet) { root.adoptedStyleSheets = [sheet]; }
     var vid = $('#ffVid'); if (vid && vid.play) { var pp = vid.play(); if (pp && pp.catch) { pp.catch(function () {}); } }
     var first = form.elements.person; if (first) { first.focus({ preventScroll: true }); }
     return { close: close };
