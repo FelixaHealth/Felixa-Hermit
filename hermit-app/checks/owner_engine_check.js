@@ -191,13 +191,13 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
   });
 
   /* ===== the wizard ===== */
-  await step('with an engine: the owner copy has the Engine step (Claude Sonnet and Ollama alongside are the default), a licensed customer has not', async () => {
+  await step('with an engine: the owner copy has the Engine step (Claude Sonnet and Ollama alongside are the default), a licensed customer sees the step too, without a choice', async () => {
     ENGINES = { engines: [{ key: 'rules', available: true }, { key: 'claude_cli', available: true }, { key: 'ollama', available: true }] };
     try {
       for (const mode of ['owner', 'customer']) {
         reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); if (mode === 'owner') M.layerOn = false; await gom(p);
-        const tabs = await wizardTabs(p); eq(tabs.length, mode === 'owner' ? 5 : 4, mode + ': ' + tabs.join(' | '));
-        if (mode === 'owner') ok(/Sensitivity/.test(tabs[2]) && /Engine/.test(tabs[3]) && /Run/.test(tabs[4]), 'the Engine step is the last one before Run: ' + tabs.join(' | '));
+        const tabs = await wizardTabs(p); eq(tabs.length, 5, mode + ': ' + tabs.join(' | '));
+        ok(/Sensitivity/.test(tabs[2]) && /Engine/.test(tabs[3]) && /Run/.test(tabs[4]), 'the Engine step is the last one before Run: ' + tabs.join(' | '));
         const sent = await p.evaluate(() => window.ANENG());
         if (mode === 'owner') eq(sent, { engine: { key: 'claude_cli', reader: 'hermit', model: 'sonnet', consent_cloud: true }, alongside: 'ollama' }, 'what a run sends'); else eq(sent, {}, 'a customer sends no choice');
         eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
@@ -205,13 +205,13 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
     } finally { ENGINES = null; }
   });
 
-  await step('the wizard has no Engine step where there is no engine: four steps, numbered 1 to 4, no Engine row in the Run summary', async () => {
+  await step('the wizard always shows the Engine step: where there is no choice it says Felixa chooses, with no engine list, and the Run summary says Chosen by Felixa', async () => {
     for (const mode of ['customer', 'owner']) {
       reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); await gom(p, mode === 'customer' || true); if (mode === 'owner') { M.layerOn = false; await gom(p); }
-      const tabs = await wizardTabs(p); eq(tabs.length, 4, mode + ': ' + tabs.join(' | ')); ok(!tabs.some(t => /engine/i.test(t)), mode + ': ' + tabs.join(' | ')); ok(tabs.every((t, i) => t.startsWith(String(i + 1)) || t.includes(String(i + 1))), mode + ': numbering ' + tabs.join(' | '));
+      const tabs = await wizardTabs(p); eq(tabs.length, 5, mode + ': ' + tabs.join(' | ')); ok(tabs.some(t => /engine/i.test(t)), mode + ': ' + tabs.join(' | ')); ok(tabs.every((t, i) => t.startsWith(String(i + 1)) || t.includes(String(i + 1))), mode + ': numbering ' + tabs.join(' | '));
       await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1000); await p.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await p.waitForTimeout(600); await p.setInputFiles('#fz-in', [SAMPLE]); await p.waitForTimeout(1200);
       await p.locator('text=Skip to Run').first().click(); await p.waitForTimeout(500); const t = await p.evaluate(() => document.getElementById('flow').innerText);
-      ok(!/\bEngine\b/.test(t.replace(/Skip to Run/g, '')), mode + ': Engine appears in the wizard: ' + t.slice(0, 400)); ok(!/Price per 1M tokens|Anthropic|OpenAI|Most balanced/.test(t), mode + ': an engine list shows'); eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
+      ok(/Chosen by Felixa/.test(t), mode + ': the Run summary does not say Felixa chooses: ' + t.slice(0, 400)); ok(!/Price per 1M tokens|Anthropic|OpenAI|Most balanced/.test(t), mode + ': an engine list shows'); eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
     }
   });
 
@@ -278,7 +278,7 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
     reset(); const o = newOrg('Night Owls'); const p = await open({ org: o }); await gom(p); const seen = [];
     seen.push((await menuItems(p)).join(' | ')); await p.keyboard.press('Escape'); await clickMenu(p, 'Danger zone'); await p.locator('dialog#lc-dz[open]').waitFor(); await p.getByRole('button', { name: 'Request removal' }).click(); seen.push(await dtext(p, 'lc-dz'));
     await p.getByRole('button', { name: 'Cancel' }).first().click(); await p.getByRole('button', { name: 'Close', exact: true }).click(); await clickMenu(p, 'Licence'); await p.locator('dialog#lc-set[open]').waitFor(); seen.push(await dtext(p, 'lc-set')); await p.getByRole('button', { name: 'Close', exact: true }).click();
-    seen.push((await wizardTabs(p)).join(' | ')); const all = seen.join('\n'); ok(!READER_WORDS.test(all), 'a reader word shows: ' + (all.match(READER_WORDS) || [''])[0] + ' in ' + all.slice(0, 600)); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    seen.push((await wizardTabs(p)).join(' | ')); const all = seen.join('\n').replace(/\b\d\.? ?Engine\b/g, ' ').replace(/Sensitivity \| Engine \| Run/g, ' '); ok(!READER_WORDS.test(all), 'a reader word shows: ' + (all.match(READER_WORDS) || [''])[0] + ' in ' + all.slice(0, 600)); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await browser.close(); master.close(); evil.close(); appServer.close();
