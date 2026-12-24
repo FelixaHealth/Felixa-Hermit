@@ -4,7 +4,7 @@
    Nothing here changes what a person is allowed to do: the server still decides every request. */
 (() => {
   "use strict";
-  const KEY = "hermit.menu", GKEY = "hermit.menu.groups", root = document.documentElement;
+  const KEY = "hermit.menu", GKEY = "hermit.menu.groups2", root = document.documentElement;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* no storage: the menu still works */ } },
@@ -38,9 +38,13 @@
     chip: "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
     down: "M12 3v12M7 10l5 5 5-5M4 20h16",
     window: "M4 5h16v14H4zM4 9.5h16",
+    search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20.5 20.5L16 16",
+    section: "M4 6h16M4 12h10M4 18h13",
+    plus: "M12 5v14M5 12h14",
+    org: "M4 21V5l8-2v18M12 9l8 2v10M7 8h2M7 12h2M7 16h2M15 14h2M15 18h2",
     ghost: "M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11h.01M14.5 11h.01",
   };
-  const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" ? "lab" : p === "" ? "master" : "", hash: location.hash.slice(1) }; };
+  const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" ? "lab" : p === "" ? "master" : "", file: p, hash: location.hash.slice(1) }; };
 
   let me = null, menu, groupsOpen = {};
   try { groupsOpen = JSON.parse(store.get(GKEY) || "{}") || {}; } catch (e) { groupsOpen = {}; }
@@ -48,7 +52,7 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["engine", "Engine", "./#engine", ICON.chip], ["models", "Trained models", "./#models", ICON.chip]] });
+    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["s-ai", "AI connections", "./#s-ai", ICON.chip], ["s-numbers", "Numbers", "./#s-numbers", ICON.bars], ["s-activity", "Activity", "./#s-activity", ICON.section], ["s-versions", "Versions and readers", "./#s-versions", ICON.section], ["s-orgs", "Organizations table", "./#s-orgs", ICON.org], ["s-audit", "Sign-ins and changes", "./#s-audit", ICON.section], ["s-prices", "Prices and engines", "./#s-prices", ICON.price], ["engine", "Engine", "./#engine", ICON.chip], ["models", "Trained models", "./#models", ICON.chip]] }, { k: "orgs", special: "orgs" });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "keys.html", items: [] });
@@ -64,10 +68,19 @@
     aside.append(el("div", { class: "hsm-top" }, (here().page === "lab" ? el("img", { src: "icons/teach-192.png", alt: "", width: "38", height: "38", class: "hsm-logo round" }) : el("img", { src: "master-dial.png", alt: "", width: "38", height: "38", class: "hsm-logo round" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master")), fold));
 
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
+    if (owner || teacher) aside.append(el("button", { class: "hsm-jump", type: "button", "aria-haspopup": "dialog", title: "Jump to any page, organization or action (press / or Ctrl K)" }, svg(ICON.search, "ic"), el("span", { class: "tx" }, "Jump to\u2026"), el("kbd", {}, "/")));
+    const mkOrgs = () => {                                    // every organization is listed: one click opens its folder
+      const li = el("li", { "data-g": "orgs" }), sid = "hsm-g-orgs", open = groupsOpen.orgs !== false;
+      const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: "Organizations", "data-g": "orgs" }, svg(ICON.org, "ic"), el("span", { class: "tx" }, "Organizations"), svg(ICON.chev, "chev"));
+      const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
+      sub.append(el("li", { class: "hsm-newrow" }, el("button", { class: "hsm-i", type: "button", "data-act": "neworg" }, svg(ICON.plus, "ic"), el("span", { class: "tx" }, "New organization"))));
+      sub.append(el("li", { class: "hsm-orgslot" }, el("span", { class: "hsm-note" }, "Loading\u2026")));
+      li.append(b, sub); ul.append(li);
+    };
     const mkGroup = (id, label, icon, items, href, home) => {
       const li = el("li", { "data-g": id });
       if (!items.length && href) { li.append(el("a", { class: "hsm-i", href, "data-k": id, title: label }, ico(icon, "ic"), el("span", { class: "tx" }, label))); ul.append(li); return; }
-      const sid = "hsm-g-" + id, open = groupsOpen[id] === true;
+      const sid = "hsm-g-" + id, open = groupsOpen[id] !== false;      // every group starts open: everything is one click away; a group the person folds stays folded
       const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: label, "data-g": id, "data-home": home || false }, ico(icon, "ic"), el("span", { class: "tx" }, label), svg(ICON.chev, "chev"));
       const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
       for (const it of items) {
@@ -76,8 +89,8 @@
       }
       li.append(b, sub); ul.append(li);
     };
-    for (const g of groups) mkGroup(g.k, g.label, g.icon, g.items, g.href, g.home);
-    mkGroup("settings", "Settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    for (const g of groups) { if (g.special === "orgs") mkOrgs(); else mkGroup(g.k, g.label, g.icon, g.items, g.href, g.home); }
+    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -89,12 +102,13 @@
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
     const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
     const want = h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
-      : h.page === "master" ? "master:" + (["engine", "models"].includes(h.hash) ? h.hash : "master") : "";
+      : h.page === "master" ? "master:" + (["engine", "models"].includes(h.hash) || h.hash in SECTIONS ? h.hash : "master") : here().file === "organization.html" ? "org:" + (new URLSearchParams(location.search).get("org") || "") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
     if (!a && want === "master:master") { const gb = menu.querySelector('li[data-g="master"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Master home: the header is the item
     if (!a && h.page === "lab" && want === "lab:overview") { const gb = menu.querySelector('li[data-g="lab"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Training Lab home: the header is the item
     if (!a && h.page === "lab" && !(menu.querySelector('li[data-g="lab"] > button.hsm-i.here'))) { const gb = menu.querySelector('li[data-g="lab"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // a rater has no Results or Chats and raters: those routes open Home
     if (!a && h.page) a = menu.querySelector(`a[data-k="${h.page}"]`);
+    if (!a && h.file) a = menu.querySelector(`a.hsm-i[href="${h.file}"]`);      // Keys, Manage Access, Subscriptions and App documentation: the row of the page you are on
     if (a) { a.setAttribute("aria-current", "page"); const g = a.closest("li[data-g]"); const gb = g && g.parentElement.closest("li[data-g]"); const grp = gb || g; if (grp) { const b = grp.querySelector(":scope > button.hsm-i"); if (b) b.classList.add("here"); if (b && !(b.getAttribute("aria-expanded") === "true") && groupsOpen[b.dataset.g] === undefined) setGroup(b, true); } }
     // the Menu button is hidden by the Training Lab itself while a round is on (html.hsm-noburger): the round has its own close button
   }
@@ -215,10 +229,101 @@
     location.href = "login.html";
   }
 
+  /* ---- the organizations of the menu, the sections of the Master page, and the Jump palette ---- */
+  const get = async (u) => { const r = await fetch(u, { credentials: "same-origin" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+  async function orgList() {
+    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state })); }
+    catch (e) { /* the licence layer is off: the plain overview has the organizations */ }
+    const d = await get("api/overview");
+    return (d.organizations || []).map((o) => ({ id: o.id, name: o.name, state: String(o.status || "").toLowerCase() }));
+  }
+  const dotClass = (st) => /active|paid/.test(st) ? "ok" : /trial/.test(st) ? "trial" : /pause|suspend|locked|ended|overdue/.test(st) ? "warn" : "";
+  async function fillOrgs() {
+    const slot = menu.querySelector(".hsm-orgslot"); if (!slot) return;
+    let orgs = []; try { orgs = await orgList(); } catch (e) { slot.replaceChildren(el("span", { class: "hsm-note" }, "Could not load the organizations.")); return; }
+    orgs.sort((a, b) => a.name.localeCompare(b.name));
+    const sub = slot.parentElement, rows = orgs.map((o) => el("li", { class: "hsm-org", "data-name": o.name.toLowerCase() }, el("a", { class: "hsm-i", href: "organization.html?org=" + encodeURIComponent(o.id), "data-k": "org:" + o.id, title: o.name + (o.state ? " (" + o.state + ")" : "") }, el("i", { class: "hsm-dot " + dotClass(o.state), "aria-hidden": "true" }), el("span", { class: "tx" }, o.name))));
+    slot.remove();
+    if (!orgs.length) { sub.append(el("li", {}, el("span", { class: "hsm-note" }, "No organizations yet."))); return; }
+    if (orgs.length > 7) {                                   // many organizations: a field narrows the list as you type
+      const find = el("input", { class: "hsm-find", type: "search", placeholder: "Find an organization", "aria-label": "Find an organization", autocomplete: "off" });
+      find.addEventListener("input", () => { const q = find.value.trim().toLowerCase(); rows.forEach((r) => { r.hidden = !!q && !r.dataset.name.includes(q); }); });
+      sub.append(el("li", { class: "hsm-findrow" }, find));
+    }
+    sub.append(...rows); mark();
+  }
+
+  const SECTIONS = { "s-ai": "#mm .aibar", "s-numbers": "#kpis", "s-activity": "#feed", "s-versions": "#fleet", "s-orgs": "#orgtable", "s-audit": "#audit", "s-prices": "#pricesbox" };
+  function goSection(id, tries) {                            // a section of the Master page: shown, opened if it is folded, and scrolled to
+    const sel = SECTIONS[id]; if (!sel) return false;
+    const n = document.querySelector(sel), box = n && (n.matches("details") ? n : (n.closest(".card, section.aibar") || n));
+    if (!n || !box || box.offsetParent === null) { if ((tries || 0) < 24) setTimeout(() => goSection(id, (tries || 0) + 1), 250); return true; }      // the page fills in a moment after it opens
+    if (box.matches("details")) box.open = true;
+    box.scrollIntoView({ block: "start", behavior: "smooth" }); box.classList.add("hsm-flash"); setTimeout(() => box.classList.remove("hsm-flash"), 1600);
+    return true;
+  }
+  const route = () => { const h = here(); if (h.page === "master" && SECTIONS[h.hash]) setTimeout(() => goSection(h.hash), 120); };
+
+  function items() {                                         // everything the Jump palette can open: the rows of the menu
+    const out = [];
+    menu.querySelectorAll("a.hsm-i, button[data-act]").forEach((n) => {
+      if (n.closest(".hsm-jumpwrap")) return;
+      const label = (n.querySelector(".tx") || n).textContent.trim(), grp = n.closest("li[data-g]"), gl = grp ? (grp.querySelector(":scope > button.hsm-i .tx, :scope > a.hsm-i .tx") || {}).textContent : "";
+      out.push({ label, group: n.closest("ul.hsm-sub") && gl && gl.trim() !== label ? gl.trim() : "", node: n });
+    });
+    menu.querySelectorAll("li[data-g] > button.hsm-i[data-home]").forEach((n) => out.push({ label: n.querySelector(".tx").textContent.trim(), group: "Home", node: n, home: true }));
+    return out;
+  }
+  function jump() {
+    let d = document.getElementById("hsm-jump"); if (d) { d.showModal(); return; }
+    const input = el("input", { type: "search", class: "hsm-jq", placeholder: "Jump to a page, an organization or an action", "aria-label": "Jump to", autocomplete: "off", role: "combobox", "aria-expanded": "true", "aria-controls": "hsm-jl" });
+    const list = el("ul", { class: "hsm-jl", id: "hsm-jl", role: "listbox" });
+    d = el("dialog", { class: "hsm-dlg hsm-jd", id: "hsm-jump", "aria-label": "Jump to" }, input, list, el("p", { class: "hsm-jh" }, "Enter opens \u00b7 \u2191 \u2193 choose \u00b7 Esc closes"));
+    document.body.append(d);
+    let all = [], shown = [], at = 0;
+    const draw = () => {
+      const q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      shown = all.filter((it) => q.every((w) => (it.label + " " + it.group).toLowerCase().includes(w))).slice(0, 40); at = Math.min(at, Math.max(0, shown.length - 1));
+      list.replaceChildren(...(shown.length ? shown.map((it, i) => { const li = el("li", { role: "option", "aria-selected": String(i === at), class: i === at ? "on" : "" }, el("b", {}, it.label), it.group ? el("span", {}, it.group) : ""); li.addEventListener("mousedown", (e) => { e.preventDefault(); go(it); }); return li; }) : [el("li", { class: "none" }, "Nothing matches.")]));
+      const on = list.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
+    };
+    const go = (it) => {
+      d.close(); const n = it.node;
+      if (n.tagName === "A") { if (n.getAttribute("href").startsWith("./#") && location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, "") === "") { location.hash = n.getAttribute("href").slice(2); route(); } else n.click(); }
+      else if (it.home) { const h = n.dataset.home; if (h) location.href = h; }
+      else n.click();
+    };
+    input.addEventListener("input", () => { at = 0; draw(); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); at = Math.min(shown.length - 1, at + 1); draw(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); at = Math.max(0, at - 1); draw(); }
+      else if (e.key === "Enter") { e.preventDefault(); if (shown[at]) go(shown[at]); }
+    });
+    d.addEventListener("close", () => { input.value = ""; });
+    d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    d._open = () => { all = items(); at = 0; input.value = ""; draw(); d.showModal(); input.focus(); };
+    d._open();
+  }
+  const openJump = () => { const d = document.getElementById("hsm-jump"); if (d && d._open) d._open(); else jump(); };
+
+  function spy() {                                           // on the Master page the section in view is marked in the menu
+    if (here().page !== "master" || !("IntersectionObserver" in window)) return;
+    const seen = new Map(), io = new IntersectionObserver((es) => {
+      es.forEach((e) => seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0));
+      let best = null, r = 0; seen.forEach((v, n) => { if (v > r) { r = v; best = n; } });
+      menu.querySelectorAll('a[data-k^="master:s-"]').forEach((a) => a.classList.remove("in-view"));
+      if (best) { const k = Object.keys(SECTIONS).find((x) => best.matches && (best === document.querySelector(SECTIONS[x]) || best.contains(document.querySelector(SECTIONS[x])))); const a = k && menu.querySelector('a[data-k="master:' + k + '"]'); if (a) a.classList.add("in-view"); }
+    }, { threshold: [0.15, 0.4, 0.7] });
+    const attach = () => Object.values(SECTIONS).forEach((sel) => { const n = document.querySelector(sel), b = n && (n.matches("details") ? n : (n.closest(".card, section.aibar") || n)); if (b && !seen.has(b)) { seen.set(b, 0); io.observe(b); } });
+    attach(); setTimeout(attach, 1500); setTimeout(attach, 4000);
+  }
+
   function wire() {
     menu.addEventListener("click", (e) => {
       const b = e.target.closest("button,a"); if (!b || !menu.contains(b)) return;
       if (b.classList.contains("hsm-fold")) { setFolded(!root.classList.contains("hsm-folded")); return; }
+      if (b.classList.contains("hsm-jump")) { if (mobile()) openDrawer(false); openJump(); return; }
+      if (b.dataset.act === "neworg") { if (mobile()) openDrawer(false); const ob = document.getElementById("orgs-btn"); if (ob) { if (ob.getAttribute("aria-expanded") !== "true") ob.click(); setTimeout(() => { const nb = document.querySelector(".orgs-newbtn"); if (nb && nb.getAttribute("aria-expanded") !== "true") nb.click(); }, 80); } else location.href = "./"; return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
       if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
       if (b.dataset.act === "out") { signOut(); return; }
@@ -244,7 +349,12 @@
         if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
       }
     });
-    window.addEventListener("hashchange", mark); window.addEventListener("hermit:route", mark);
+    document.addEventListener("keydown", (e) => {
+      const t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+      if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); openJump(); }
+      else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && menu.querySelector(".hsm-jump")) { e.preventDefault(); openJump(); }
+    });
+    window.addEventListener("hashchange", () => { mark(); route(); }); window.addEventListener("hermit:route", mark);
     window.matchMedia("(max-width: 800px)").addEventListener("change", () => openDrawer(false));
   }
 
@@ -260,6 +370,7 @@
     const skip = document.querySelector("a.skip"); if (skip) skip.after(back, burger, menu); else document.body.prepend(back, burger, menu);      // the menu comes first in the tab order, after the skip link
     const f = root.classList.contains("hsm-folded"); const fb = menu.querySelector(".hsm-fold"); fb.setAttribute("aria-expanded", String(!f)); if (f) { fb.setAttribute("aria-label", "Unfold the menu"); fb.title = "Unfold the menu"; }
     wire(); mark(); suggestFace();
+    fillOrgs(); route(); spy();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
