@@ -1,5 +1,5 @@
 """The full web app keeps to the organization's plan: usage limits and switched-off functions are enforced by the server. A pretend engine; organizations made by hand keep working as before."""
-import json, os, sys, unittest
+import json, os, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_hermit_gateway import T as Gate, SEEN
 import licensing as L, store
@@ -65,12 +65,32 @@ class Plan(Gate):
         engine_connector.BASE = "http://127.0.0.1:9"                                      # nothing listens there
         try: self.assertEqual(self.call("POST", "/api/analyse", ASK, ck)[0], 502)
         finally: engine_connector.BASE = was; engine_connector.reader_for_app = reader; engine_connector.families = families
+        for _ in range(250):                                                              # the answer goes out a moment before the use is handed back
+            if not self.used(oid): break
+            time.sleep(0.02)
         self.assertEqual(self.used(oid), 0)
 
     def test_an_organization_made_by_hand_keeps_working_as_before(self):
         _, ck = self.app("Hand Made Co", signed_up=False, week=1, upload=False)
         for _ in range(3): self.assertEqual(self.read(ck)[0], 200)
         self.assertIsNone(self.call("GET", "/api/gate/plan", headers=ck)[1]["plan"])
+
+    def test_tension_signals_reach_the_ai_reader_when_the_plan_has_them(self):
+        import engine_connector
+        def sent(ck, asked):
+            self.call("POST", "/api/upload", headers=ck, raw=FILE); SEEN.clear()
+            s, d, _ = self.call("POST", "/api/analyse", {**ASK, **({"engine": asked} if asked else {})}, ck); self.assertEqual(s, 200, d)
+            return json.loads([b for m, p, b in SEEN if p == "/api/analyse"][0])["engine"]
+        _, on = self.app("Tense Co"); _, off = self.app("Calm Co", tension=False)
+        was = engine_connector.reader_for_app
+        engine_connector.reader_for_app = lambda: ("hermit_engine", {"key": "ollama", "reader": "hermit"})
+        try:
+            self.assertIs(sent(on, {"tension_layer": True}).get("tension_layer"), True)
+            self.assertNotIn("tension_layer", sent(on, None))                              # off unless the switch is on
+            self.assertNotIn("tension_layer", sent(off, {"tension_layer": True}))          # not in that plan
+            engine_connector.reader_for_app = lambda: ("word_rules", {"key": "rules"})
+            self.assertNotIn("tension_layer", sent(on, {"tension_layer": True}))           # the word rules cannot do it
+        finally: engine_connector.reader_for_app = was
 
     def test_nothing_changes_with_licences_off(self):
         oid, ck = self.app("Off Co", week=1)

@@ -709,6 +709,8 @@ def _read(h, org, target, req):
                 label, engine = pick
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
+    if asked.get("tension_layer") is True and engine.get("reader") == "hermit" and not _not_in_plan(org, "tension"):      # "Tension signals: On": only the AI reader can do it, and only when the plan has it
+        engine = {**engine, "tension_layer": True}
     req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or the person's allowed pick), whatever the page asked for; the family is the one Master assigned
     ref, accepted = None, []
     if config.LICENSE:                                               # one analysis of the plan is taken here and given back when the engine does not start it
