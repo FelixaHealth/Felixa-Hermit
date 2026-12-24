@@ -5,8 +5,16 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); });
   }
-  var LEAD = { fo: 'Forgot password', fc: 'Passcode', ft: 'Enter your code', fl: 'Create your login' }, canTrial = false;
-  function show(which) { ['f', 'fa', 'fo', 'fc', 'ft', 'fl'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = LEAD[which] || 'Welcome'; $('trial').hidden = !(canTrial && (which === 'f' || which === 'fa')); }
+  var LEAD = { fo: 'Forgot password', fc: 'Passcode', ft: 'Enter your code', fl: 'Create your login', fw: 'Request access' }, canTrial = false, canAsk = false, poll = 0;
+  function show(which) {
+    ['f', 'fa', 'fo', 'fc', 'ft', 'fl', 'fw'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = LEAD[which] || 'Welcome';
+    if (which !== 'fw') { clearInterval(poll); poll = 0; }
+    extras();
+  }
+  function extras() {                                        // the trial, "Request access" and "Use a code" sit under the two sign-in forms only
+    var first = !$('f').hidden || !$('fa').hidden;
+    $('trial').hidden = !(canTrial && first); $('more').hidden = !(canAsk && first);
+  }
   function run(btn, fn) { btn.disabled = true; say(''); fn().catch(function () { say('Could not reach the server. Try again.'); }).then(function () { btn.disabled = false; }); }
   function done(a) { if (a[0].ok) { signedInAgain(); location.replace('/'); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
 
@@ -105,7 +113,7 @@
   }
   function offer(enrol) {
     if (cond) cond.abort();                                                                   // only one passkey request can wait at a time
-    ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = true; }); $('trial').hidden = true; $('offer').hidden = false; $('lead').textContent = 'Welcome'; say('');
+    ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = true; }); extras(); $('offer').hidden = false; $('lead').textContent = 'Welcome'; say('');
     $('offerLater').onclick = function () { try { localStorage.setItem('hermit.face.later', String(Date.now() + 7 * 864e5)); } catch (e) { /* private mode */ } location.replace('/'); };
     $('offerGo').onclick = function () { run($('offerGo'), function () { return setUp(enrol); }); };
   }
@@ -129,8 +137,9 @@
   }
   if (location.hash === '#account') show('fa');       // the link at the end of an invitation opens the account form
 
-  // 6. the free trial: the same sign-up as the app on the website (Master's licence routes, asked through this address). Sign up, type the code, choose a password, and in.
-  var days = 0, mail = '', token = '';
+  // 6. the free trial and "Request access": the same steps as the app on the website (Master's licence routes, asked through this address).
+  //    Trial: sign up, type the code, choose a password, and in. Request: send it, wait for the Felixa team, type the code, and in.
+  var days = 0, mail = '', token = '', joining = false;
   // a sign-up waiting for its code is remembered, so a reload (after a look in the e-mail) comes back to the code and does not strand the person
   function waiting(v) {
     try {
@@ -140,7 +149,7 @@
     return null;
   }
   function askCode(w) {                                      // the code step: filled in when it was shown here, else to be typed from the e-mail
-    mail = w.mail; show('ft'); $('tcode').value = w.code || '';
+    joining = false; mail = w.mail; show('ft'); $('tcode').value = w.code || '';
     say(w.code ? 'Your code is ready. Press Activate to start your trial.' : 'We sent a code to ' + mail + '. Write it here and press Activate.', true);
     (w.code ? $('got') : $('tcode')).focus();
   }
@@ -150,10 +159,10 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); });
   }
   lic('config').then(function (a) {
-    if (!a[0].ok || !a[1].enabled || a[1].self_signup === false) return;
-    canTrial = true; days = +a[1].trial_days > 0 ? +a[1].trial_days : 0;
+    if (!a[0].ok || !a[1].enabled) return;
+    canAsk = true; canTrial = a[1].self_signup !== false; days = +a[1].trial_days > 0 ? +a[1].trial_days : 0;
     $('trial').textContent = days ? 'Start free ' + days + '-day trial' : 'Start free trial';
-    $('trial').hidden = $('f').hidden && $('fa').hidden;
+    extras();
   }).catch(function () {});
   function region() { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } }
   function withForm(fn) {                                    // the form is the one the app on the website uses
@@ -178,22 +187,80 @@
     });
   };
   $('backt').onclick = function () { waiting(null); show('f'); $('code').focus(); };
-  if (waiting() && !licence()) askCode(waiting());
+
+  // a sent request is kept where the app on the website keeps it, so one sent there is found here too
+  function kept() { try { return JSON.parse(localStorage.getItem('hermit.license') || '{}') || {}; } catch (e) { return {}; } }
+  function asked(v) {
+    var all = kept(); if (v === undefined) return all.req && all.req.id ? all.req : null;
+    if (v) all.req = v; else delete all.req;
+    try { localStorage.setItem('hermit.license', JSON.stringify(all)); } catch (e) { /* private mode: this page still waits */ }
+    return v;
+  }
+  var request = asked();
+  function labelAsk() { $('ask').textContent = request ? 'Check your request' : 'Request access'; }
+  labelAsk();
+  function forget() { request = null; asked(null); labelAsk(); }
+  function enterCode(code, note) {                           // a code for an organisation that exists already: no password step, as in the app on the website
+    show('ft'); joining = true; $('tcode').value = code || ''; say(note || '', true); (code ? $('got') : $('tcode')).focus();
+  }
+  function check(manual) {
+    if (!request) return; if (manual) say('Checking…', true);
+    lic('request/' + encodeURIComponent(request.id) + '?secret=' + encodeURIComponent(request.secret || '')).then(function (a) {
+      if ($('fw').hidden || !request) return;
+      var r = a[0], j = a[1];
+      if (r.ok && j.status === 'approved' && j.code) { enterCode(String(j.code), 'Approved. Your code is filled in. Press Activate to join.'); return; }
+      if (r.ok && j.status === 'approved') { forget(); enterCode('', 'Your request was approved. Write the code from the e-mail.'); return; }
+      if (r.ok && j.status === 'denied') { forget(); show('f'); say('The Felixa team did not approve this request.'); return; }
+      if (r.status === 404) { forget(); show('f'); say('That request is no longer known. You can send a new one.'); return; }
+      if (manual) say(r.ok ? 'Still waiting for the Felixa team.' : 'That did not work (error ' + r.status + ').', r.ok);
+    }, function () { if (manual) say('Cannot reach Felixa. Check the connection.'); });
+  }
+  function waitView() {
+    show('fw'); $('wtext').textContent = 'Your request was sent' + (request.email ? ' for ' + request.email : '') + '. Waiting for the Felixa team to approve it. You can leave this page open or come back later.';
+    $('wcancel').textContent = 'Cancel the request';
+    poll = setInterval(function () { if (!document.hidden) check(false); }, 8000); check(false);
+  }
+  $('ask').onclick = function () {
+    if (cond) cond.abort(); say('');
+    if (request) { waitView(); return; }
+    withForm(function () {
+      var sent = null;
+      window.FelixaForm.open({ mode: 'access', logo: "/icons/felixa-infinity-poster.webp", video: "/icons/felixa-infinity.mp4", icons: { hermit: "/icons/hermit-form-logo.png", phantom: "/icons/phantom-form-logo.png" },
+        onBack: function () { show('f'); },
+        onSubmit: function (d) {
+          return lic('request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile, options: d.options }).then(function (a) {
+            var s = a[0].status, j = a[1]; if (s === 201 && j.request_id) { sent = { id: j.request_id, secret: j.poll_secret, email: d.email }; return { ok: true }; }
+            return { error: s === 429 ? 'Too many requests. Wait a little and try again.' : s === 400 ? 'The Felixa team did not accept these details.' : 'That did not work (error ' + s + ').' };
+          });
+        },
+        onDone: function () { request = sent; asked(sent); labelAsk(); waitView(); } });
+    });
+  };
+  $('usecode').onclick = function () { if (cond) cond.abort(); enterCode('', ''); };
+  $('fw').addEventListener('submit', function (e) { e.preventDefault(); check(true); });
+  $('wcancel').onclick = function () {                       // asked twice, so one stray tap does not drop a request
+    if ($('wcancel').textContent !== 'Yes, cancel it') { $('wcancel').textContent = 'Yes, cancel it'; say('Cancel your request? You can send a new one later.'); return; }
+    forget(); show('f'); say('Request cancelled.', true);
+  };
+  $('backw').onclick = function () { show('f'); $('code').focus(); };
+  if (!licence() && location.hash !== '#account') { if (waiting()) askCode(waiting()); else if (request) waitView(); }
   $('ft').addEventListener('submit', function (e) {
     e.preventDefault();
     var code = $('tcode').value.replace(/\s+/g, ''); if (!code) { say('Write the code.'); return; }
     run($('got'), function () {
       return lic('activate', { code: code }).then(function (a) {
         var s = a[0].status, j = a[1];
-        if (!a[0].ok || !j.token) { say(s === 404 ? 'That code is not valid. Activation codes have 12 letters and numbers.' : s === 429 ? 'Too many tries. Wait an hour, then try again.' : 'That did not work (error ' + s + ').'); return; }
+        if (!a[0].ok || !j.token) { say(s === 404 ? 'That code is not valid, or it is used up. Activation codes have 12 letters and numbers.' : s === 429 ? 'Too many tries. Wait an hour, then try again.' : 'That did not work (error ' + s + ').'); return; }
         token = j.token; try { localStorage.setItem('hermit.license', JSON.stringify({ org_id: j.org_id, token: token, checked: 0 })); } catch (e2) { /* private mode: the password below still signs in */ }
-        waiting(null); signedInAgain(); show('fl'); $('temail').value = mail; $('tpw').focus();
+        waiting(null); request = null; labelAsk(); signedInAgain();
+        if (joining) return enterWithToken();
+        show('fl'); $('temail').value = mail; $('tpw').focus();
       });
     });
   });
   function enterWithToken() {
     return fetch('/api/gate/licence', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, credentials: 'same-origin' }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!done([r, j])) $('skip').hidden = false; });
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!done([r, j])) $('skip').hidden = false; });   // refused (an ended or locked licence): the message says why
     });
   }
   $('fl').addEventListener('submit', function (e) {

@@ -17,7 +17,8 @@ LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # t
 MAX_BODY = 100 * 1024 * 1024
 GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
               "/join.html": ("gate-join.html", "text/html"), "/gate-join.js": ("gate-join.js", "text/javascript")}
-TRIAL_ROUTES = frozenset({("GET", "/api/license/config"), ("POST", "/api/license/signup"), ("POST", "/api/license/activate"), ("POST", "/api/license/member/setup")})
+TRIAL_ROUTES = frozenset({("GET", "/api/license/config"), ("POST", "/api/license/signup"), ("POST", "/api/license/activate"), ("POST", "/api/license/member/setup"), ("POST", "/api/license/request")})
+REQUEST_STATUS = re.compile(r"/api/license/request/[A-Za-z0-9-]{4,40}")        # how a request stands; answered only with the secret that came back with it
 PASSKEY_ROUTES = {"/api/gate/passkey/options": "/api/passkey/login/options", "/api/gate/passkey": "/api/passkey/login",              # sign in with a passkey
                   "/api/gate/passkey/register/options": "/api/passkey/register/options", "/api/gate/passkey/register": "/api/passkey/register"}      # add one, right after typing the password
 OPEN_PUBLIC = frozenset({"/manifest.webmanifest", "/sw.js", "/favicon.ico"})        # a browser asks for these without the cookie when it installs the app; they hold nothing private
@@ -539,7 +540,7 @@ def handle(h):
     if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method == "POST" and p == "/api/gate/login": return _login(h)
     if method == "POST" and p == "/api/gate/licence": return _licence(h)
-    if config.LICENSE and (method, p) in TRIAL_ROUTES:          # the free trial of the sign-in page: Master's own licence routes, with their own limits
+    if config.LICENSE and ((method, p) in TRIAL_ROUTES or (method == "GET" and REQUEST_STATUS.fullmatch(p))):   # the free trial and "Request access" of the sign-in page: Master's own licence routes, with their own limits
         import licensing
         return (licensing.get if method == "GET" else licensing.post)(h, p)
     if method == "POST" and p == "/api/gate/signin": return _signin(h)
