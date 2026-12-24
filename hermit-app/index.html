@@ -11192,11 +11192,13 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 
 <style id="hm-rec-css">
 /* the Record button at the top of the app, and its window */
-#vr-top,#mbar #vr-top{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-width:46px;min-height:46px;padding:0 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffc83a,#e2a93a);color:#2A1A00;font:700 15px/1 var(--font,system-ui);cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.7)}
+#vr-top,#mbar #vr-top{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;min-height:46px;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--card);color:#14572b;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.6);transition:border-color .2s,box-shadow .2s}
+#vr-top::after{content:'';position:absolute;top:11px;right:11px;width:7px;height:7px;border-radius:50%;background:#c2452f;box-shadow:0 0 0 2px var(--card)}
+#vr-top:hover,#mbar #vr-top:hover{border-color:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.28)}
+@media screen{html.hm #vr-top,html.hm #mbar #vr-top{color:#e6c878}}
 #mbar #vr-top{margin-left:auto}
-#sbar .sbx-head #vr-top{position:absolute;left:118px;top:40px;z-index:2}
+#sbar .sbx-head #vr-top{position:absolute;left:122px;top:33px;z-index:2;color:#e6c878}      /* the side menu is black in both looks */
 #vr-top.vr-float{position:fixed;top:12px;right:16px;z-index:31}
-@media(max-width:360px){#vr-top span{display:none}#mbar #vr-top{padding:0;width:46px}}
 html.wl-on #vr-top{display:none!important}
 #vr-win{box-sizing:border-box;width:min(580px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:0;border:1.5px solid var(--line2);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden}
 #vr-win[open]{display:flex;flex-direction:column}
@@ -11236,7 +11238,7 @@ html.wl-on #vr-top{display:none!important}
   var MAX=60*60, RATE=16000, PEOPLE=6, BASE='voice/static/whisper/', AC=window.AudioContext||window.webkitAudioContext,
       COLORS=['#14572b','#8a5a08','#2257b0','#6a3aa8','#a8360a','#0b6478'], d=document;
   var win=null, S=null, lock=null, speaker=null, sounding=null, worker=null, served=null, seq=1, from='';
-  var MIC='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var MIC='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   var LANGS=['english','spanish','french','german','portuguese','italian','dutch','polish','turkish','russian','arabic','hindi','chinese','japanese','korean'];
 
   function two(n){ return String(n).padStart(2,'0'); }
@@ -11579,7 +11581,7 @@ html.wl-on #vr-top{display:none!important}
 
   /* the button: in the top bar on a phone, at the top of the side menu on a wider screen (at the top right while that menu is folded away). A plan without uploads hides it */
   var btn=d.createElement('button');
-  btn.type='button'; btn.id='vr-top'; btn.innerHTML=MIC+'<span>Record</span>';
+  btn.type='button'; btn.id='vr-top'; btn.innerHTML=MIC; btn.title='Record a conversation (up to 60 minutes)';
   btn.setAttribute('aria-label','Record a conversation, up to 60 minutes');
   btn.addEventListener('click',function(){ open(''); });
   var narrow=window.matchMedia('(max-width:900px)');
