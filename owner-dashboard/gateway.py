@@ -214,6 +214,21 @@ def _reads_blocked(org):
     return store.access(org) or ("The monthly cost cap is reached" if store.cap_reached(org) else None)
 
 
+def _plan(org):
+    if not config.LICENSE: return None
+    import licensing
+    return licensing.plan_of(org)
+
+
+def _not_in_plan(org, feature):
+    """True when the organization's plan leaves this feature out."""
+    plan = _plan(org)
+    return bool(plan) and plan["features"].get(feature) is False
+
+
+NOT_IN_PLAN = "This option is not part of your plan. Please ask the Felixa team."
+
+
 def _workplace(org):
     with store.db() as c:
         r = c.execute("SELECT name FROM workplaces WHERE org_id=? ORDER BY id LIMIT 1", (org,)).fetchone()
@@ -599,6 +614,7 @@ def handle(h):
                 return h._json(200, {"key": k}) if k else _msg(h, 404, "no_key", "No key yet.")
         except ValueError as e: return _msg(h, 400, "bad", str(e))
         return _msg(h, 404, "not_found", "Not found.")
+    if method == "GET" and p == "/api/gate/plan": return h._json(200, {"plan": _plan(org)})      # the app hides what the plan leaves out; the server refuses it anyway
     # --- the parts of the engine the pilot needs
     if method == "GET" and p == "/api/options":
         def mine(st, d):                                             # who reads is chosen by a testing organization only; for everyone else the page shows no choice (`may_pick`)
@@ -612,6 +628,7 @@ def handle(h):
     if method == "POST" and p in ("/api/upload", "/api/sources/upload"):
         why = _reads_blocked(org)
         if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+        if _not_in_plan(org, "upload"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
         try: body = _body(h)
         except ValueError: return _msg(h, 413, "too_large", "That file is too large.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
@@ -668,7 +685,8 @@ def _analyse(h, org, target):
 
 
 def _read(h, org, target, req):
-    """Starts one reading, for an uploaded file and for a source of the Analytics window alike: the same engine family, the same rule for who reads, the same counting and the same billing."""
+    """Starts one reading, for an uploaded file and for a source of the Analytics window alike: the same engine family, the same rule for who reads, the same plan limits, the same counting and the same billing."""
+    if _not_in_plan(org, "analysis"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
     owned = store.family_for(org)                                    # which engines this client has: Master decides, the page never does (whatever it sends in engine.family is dropped)
     if owned is None: return _msg(h, 403, "not_entitled", "Your organization has no engine switched on yet. Please contact Felixa.")
     can = engine_connector.families()                                # and which the engine computer can run
@@ -692,7 +710,16 @@ def _read(h, org, target, req):
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
     req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or the person's allowed pick), whatever the page asked for; the family is the one Master assigned
+    ref, accepted = None, []
+    if config.LICENSE:                                               # one analysis of the plan is taken here and given back when the engine does not start it
+        import licensing
+        ref = "gw-" + secrets.token_hex(8)
+        full = licensing.take_use(org, ref)
+        if full:
+            window = {"week": "weekly", "month": "monthly", "year": "yearly"}[full[0]]
+            return _msg(h, 403, "plan_limit", f"Your plan's {window} limit of {full[1]} {'analysis' if full[1] == 1 else 'analyses'} is used up. Please ask the Felixa team.")
     def started(st, d):
+        if st < 300 and isinstance(d, dict) and isinstance(d.get("job_id"), str): accepted.append(True)
         if st < 300 and isinstance(d, dict):
             _add(org, d)
             if isinstance(d.get("job_id"), str):
@@ -701,7 +728,10 @@ def _read(h, org, target, req):
                     JOB_LABEL[jid] = label
                     if service: JOB_BILL[jid] = (service, engine["model"], "phantom" if family == "phantom" else "hermit")
                 if service: threading.Thread(target=_watch, args=(org, jid), daemon=True, name="bill-" + jid[:8]).start()
-    return _proxy(h, "POST", target, json.dumps(req).encode(), started)
+    try:
+        return _proxy(h, "POST", target, json.dumps(req).encode(), started)
+    finally:
+        if ref and not accepted: licensing.give_back(org, ref)
 
 
 def _watch(org, jid):

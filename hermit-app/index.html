@@ -11935,7 +11935,9 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',deciphier:'decipher','man-chat':'chat'};
   var FCSS={upload:['#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
-  function featOn(k){ if(!enabled) return true; var s=st(); if(!s.token) return true; var f=s.status&&s.status.features; return !(f&&typeof f==='object'&&f[k]===false); }
+  var srv=null;      /* the full app served by Felixa's server: the plan the server keeps to (GET /api/gate/plan). The licence layer stays off there, so nothing is counted or locked twice. */
+  function gated(){ return enabled||!!srv; }
+  function featOn(k){ if(srv) return !(srv.features&&srv.features[k]===false); if(!enabled) return true; var s=st(); if(!s.token) return true; var f=s.status&&s.status.features; return !(f&&typeof f==='object'&&f[k]===false); }
   function featAll(){ var o={}; FKEYS.forEach(function(k){ o[k]=featOn(k); }); return o; }
   function pageOn(id){ var k=FPAGE[id]; return !k||featOn(k); }
   /* what a licensed customer does not get to read about how a chat is read (docs/REQUEST_OPTIONS_API.md, reader hidden): the manual pages that explain the reading are hidden, a call to show() one of them goes to the start page; the words left on the pages that stay are rewritten */
@@ -11976,20 +11978,20 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function featApply(){ try{
     if(!featStyle){ featStyle=document.createElement('style'); featStyle.id='lc-feat-css'; document.head.appendChild(featStyle); }
     var css=featCss(); if(featStyle.textContent!==css) featStyle.textContent=css;
-    sweepNav(); sweepControls(); if(enabled) guardCurrent(); scrubReader();
+    sweepNav(); sweepControls(); if(gated()) guardCurrent(); scrubReader();
     var rh=!!(window.__readerHidden&&window.__readerHidden()); if(rh!==featApply.rh){ featApply.rh=rh; if(typeof window.FLOWREFRESH==='function') try{ window.FLOWREFRESH(); }catch(e){}   /* the wizard was built before the licence was known: hide or show its Engine step now */
       if(rh){ try{ if(typeof ptbPaintWhere==='function') ptbPaintWhere(); document.dispatchEvent(new CustomEvent('ptb-result')); }catch(e){} } }      /* the source lines were drawn before the licence was known: draw them again without the reader */
     }catch(e){ console.warn('licence options',e); } }
   function featSoon(){ if(featRaf) return; featRaf=requestAnimationFrame(function(){ featRaf=0; featApply(); }); }
   function toast(t){ var e=$('lc-toast'); if(!e){ e=el('div','lc-toast'); e.id='lc-toast'; e.setAttribute('role','alert'); document.body.appendChild(e); } e.textContent=t; e.classList.add('on'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('on'); },6000); say(t); }
-  function guardUpload(e){ if(!enabled||featOn('upload')) return; var t=e.target;
+  function guardUpload(e){ if(!gated()||featOn('upload')) return; var t=e.target;
     if(e.type==='change'){ if(!(t&&t.type==='file'&&t.closest&&t.closest('#flow,#pm-live'))) return; try{ t.value=''; }catch(x){} }
     else if(!(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)) return;
     e.preventDefault(); e.stopImmediatePropagation(); toast(FMSG); }
   function featInstall(){ if(featDone) return; featDone=true;
-    var o=window.show; if(typeof o==='function'&&!o.__lc){ var w=function(id){ var a=arguments; if(enabled&&id!=null&&docOff(String(id))){ id='overview'; a=[id]; } if(enabled&&id!=null&&!pageOn(String(id))){ toast(FMSG); return; } if(id!=null) cur=String(id); return o.apply(this,a); }; w.__lc=1; window.show=w; }
+    var o=window.show; if(typeof o==='function'&&!o.__lc){ var w=function(id){ var a=arguments; if(enabled&&id!=null&&docOff(String(id))){ id='overview'; a=[id]; } if(gated()&&id!=null&&!pageOn(String(id))){ toast(FMSG); return; } if(id!=null) cur=String(id); return o.apply(this,a); }; w.__lc=1; window.show=w; }
     ['change','drop'].forEach(function(n){ document.addEventListener(n,guardUpload,true); });
-    document.addEventListener('dragover',function(e){ if(enabled&&!featOn('upload')&&e.dataTransfer&&e.dataTransfer.types&&[].indexOf.call(e.dataTransfer.types,'Files')>=0) e.preventDefault(); },true);
+    document.addEventListener('dragover',function(e){ if(gated()&&!featOn('upload')&&e.dataTransfer&&e.dataTransfer.types&&[].indexOf.call(e.dataTransfer.types,'Files')>=0) e.preventDefault(); },true);
     var m=document.querySelector('main'); if(m&&typeof MutationObserver==='function'){ featObs=new MutationObserver(featSoon); featObs.observe(m,{childList:true,subtree:true}); }
     featApply(); }
   /* ---- the options list of the request form (docs/REQUEST_OPTIONS_API.md): read from the master and shown with the owner's prices. The form works without it. ---- */
@@ -12029,7 +12031,14 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     return fetch('/api/contribute/config',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return (j&&okUrl(j.master_url))||null; },function(){ return null; });
   }
   function decide(on){ decided=true; enabled=!!on; readyRes(); }
-  function go(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
+  /* The plan of the full app's signed-in organization; null when this is not that copy (the app on the website runs as app.html and is never asked) or it has no plan. */
+  function serverPlan(){ if(!/^https?:$/.test(location.protocol)||/\/app\.html$/.test(location.pathname)) return Promise.resolve(null);
+    var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },6000):0;
+    return fetch('/api/gate/plan',{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ clearTimeout(t); return (j&&j.plan&&typeof j.plan==='object')?j.plan:null; },function(){ clearTimeout(t); return null; }); }
+  function underServerPlan(p){ srv=p; decide(false); featInstall(); featApply();
+    if(p.state==='trial'&&p.message){ var seen=false; try{ seen=sessionStorage.getItem('hermit.trial.said')==='1'; sessionStorage.setItem('hermit.trial.said','1'); }catch(e){} if(!seen) toast(p.message); } }
+  function go(){ serverPlan().then(function(p){ if(p){ underServerPlan(p); return; } ownLicence(); }); }
+  function ownLicence(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
       return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
         else if((r.status===0||r.status>=500)&&st().token){ cfg={}; decide(true); wizardHook(); featInstall(); start(); }      /* the master cannot be reached, but this device holds a licence: it stays under the licence (the last answer is trusted for 72 hours) */
         else decide(false); }); }).catch(function(e){ console.warn('licence',e); decide(false); }); }

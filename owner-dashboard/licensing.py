@@ -1159,6 +1159,48 @@ def workplace(h) -> None:
     return _reply(h, 200, {"ok": True})
 
 
+# ---- the plan, for the full web app (gateway.py): the server itself keeps to it, whatever the page does
+def _planned(c, org_id: str):
+    """The licence of an organisation that has a plan: it signed up, asked for access or activated a code. None for one the owner made by hand and nobody activated: it has a default record only, and keeps working as before."""
+    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if not lic or not (lic["contact_email"] or c.execute("SELECT 1 FROM lic_installs WHERE org_id=?", (org_id,)).fetchone()):
+        return None
+    return lic
+
+
+def plan_of(org_id: str) -> dict | None:
+    """What the plan allows. Reads only: status_of also notes changes of state and moves the organisation's status, which a page load must not do."""
+    with _db() as c:
+        lic = _planned(c, org_id)
+        if not lic:
+            return None
+        now = _now()
+        state, reason = compute(lic, now)
+        return {"state": state, "features": features_of(lic), "limits": _limits_of(lic), "used": _used(c, org_id, now),
+                "message": _message(state, reason, lic, now) if state in ("trial", "active") else ""}
+
+
+def take_use(org_id: str, ref: str) -> tuple[str, int] | None:
+    """Counts one analysis against the plan's limits. (window, limit) when that window is full, and then nothing is counted."""
+    with _db(immediate=True) as c:
+        lic = _planned(c, org_id)
+        if not lic:
+            return None
+        now = _now()
+        used, limits = _used(c, org_id, now), _limits_of(lic)
+        for k, _ in WINDOWS:
+            if limits[k] is not None and used[k] + 1 > limits[k]:
+                return k, limits[k]
+        c.execute("INSERT INTO lic_use(org_id, ts, n, ref) VALUES(?,?,?,?)", (org_id, now, 1, ref))
+    return None
+
+
+def give_back(org_id: str, ref: str) -> None:
+    """An analysis the engine did not start is not counted."""
+    with _db(immediate=True) as c:
+        c.execute("DELETE FROM lic_use WHERE org_id=? AND ref=?", (org_id, ref))
+
+
 def use(h) -> None:
     b = _body(h)
     n, ref = b.get("n"), b.get("ref")
