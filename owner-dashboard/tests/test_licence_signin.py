@@ -59,8 +59,25 @@ class Licence(Gate):
         s, m, _ = self.call("POST", "/api/gate/licence", headers=a); self.assertEqual((s, m["organization"]), (200, "Trial Door Co"), m)
         self.assertIn(store.family_for(got["org_id"]), ("hermit", "both"))        # there is an engine to read with
 
-    def test_only_the_trial_routes_open_and_only_with_licences_on(self):
-        for method, path in (("GET", "/api/license/status"), ("POST", "/api/license/use"), ("GET", "/api/license/admin/list"), ("POST", "/api/license/request")):
+    def test_a_request_for_access_is_approved_and_the_code_opens_the_app(self):
+        """The same steps as gate-login.js: ask, wait, the owner approves in Master, the code is read back with the secret, and in."""
+        L._HITS.clear()
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Test Person", "email": "ask@example.test", "org_name": "Asking Co"}); self.assertEqual(s, 201, d)
+        url = "/api/license/request/" + d["request_id"] + "?secret=" + d["poll_secret"]
+        s, j, _ = self.call("GET", url); self.assertEqual((s, j["status"]), (200, "pending"), j)
+        self.assertEqual(self.call("GET", "/api/license/request/" + d["request_id"] + "?secret=wrong")[0], 404)
+        answered = []
+        class Master:                                                        # what the owner's own page answers through
+            def _json(h, code, obj, **kw): answered.append((code, obj))
+            def _err(h, code, msg): answered.append((code, msg))
+        with L._db(immediate=True) as c: L._admin_decide(Master(), c, "owner@example.test", {"request_id": d["request_id"], "decision": "approve", "setup": {}})   # with its setup: released, so there is a code
+        self.assertEqual(answered[0][0], 200, answered)
+        s, j, _ = self.call("GET", url); self.assertEqual((s, j["status"]), (200, "approved"), j)
+        s, got, _ = self.call("POST", "/api/license/activate", {"code": j["code"]}); self.assertEqual(s, 200, got)
+        s, m, _ = self.call("POST", "/api/gate/licence", headers={"Authorization": "Bearer " + got["token"]}); self.assertEqual((s, m["organization"]), (200, "Asking Co"), m)
+
+    def test_only_the_sign_in_pages_own_routes_open_and_only_with_licences_on(self):
+        for method, path in (("GET", "/api/license/status"), ("POST", "/api/license/use"), ("GET", "/api/license/admin/list"), ("GET", "/api/license/request/REQ-ABCDEF/more")):
             s, d, _ = self.call(method, path); self.assertIn(s, (302, 401, 403, 404), (path, s, d))
         L.config.LICENSE = False
         self.assertNotEqual(self.call("POST", "/api/license/signup", {})[0], 201)

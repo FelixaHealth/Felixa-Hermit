@@ -23,6 +23,7 @@ button.lnk{height:auto;background:none;border:0;box-shadow:none;color:#ffd75e;fo
 form>button.lnk{margin:6px auto 0}
 .face{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:2px;border-radius:12px;border:1px solid rgba(215,210,201,.5);background:rgba(215,210,201,.08);color:#F6F1E6;font:600 15px system-ui;cursor:pointer}.face:hover{background:rgba(215,210,201,.16)}.face[hidden]{display:none}
 .trial{width:100%;height:48px;margin-top:14px;border-radius:999px;border:1.5px solid #ffc21a;background:transparent;color:#ffd75e;font:700 16px system-ui;cursor:pointer}
+.more{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin-top:14px}
 #offer{display:grid;gap:10px}#offer p{margin:0}.offer-t{font:700 17px/1.3 system-ui;color:#F6F1E6}#offer .hint{margin-bottom:6px;font-size:14px}
 #msg.ok{color:#b8f0c8}
 [hidden]{display:none!important}
