@@ -1,5 +1,5 @@
 """The full web app keeps to the organization's plan: usage limits and switched-off functions are enforced by the server. A pretend engine; organizations made by hand keep working as before."""
-import json, os, sys, unittest
+import json, os, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_hermit_gateway import T as Gate, SEEN
 import licensing as L, store
@@ -65,6 +65,9 @@ class Plan(Gate):
         engine_connector.BASE = "http://127.0.0.1:9"                                      # nothing listens there
         try: self.assertEqual(self.call("POST", "/api/analyse", ASK, ck)[0], 502)
         finally: engine_connector.BASE = was; engine_connector.reader_for_app = reader; engine_connector.families = families
+        for _ in range(250):                                                              # the answer goes out a moment before the use is handed back
+            if not self.used(oid): break
+            time.sleep(0.02)
         self.assertEqual(self.used(oid), 0)
 
     def test_an_organization_made_by_hand_keeps_working_as_before(self):
