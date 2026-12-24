@@ -226,6 +226,9 @@ def _upstream(h, method, target, body=None, timeout=120):
     hdrs = {"Accept": h.headers.get("Accept", "*/*"), "Accept-Encoding": "identity"}
     for k in ("Content-Type", "If-None-Match", "If-Modified-Since"):
         if h.headers.get(k): hdrs[k] = h.headers[k]
+    if method == "GET" and target.startswith("/icons/"):                 # the welcome film is asked for in parts (Safari plays no video without that)
+        for k in ("Range", "If-Range"):
+            if h.headers.get(k): hdrs[k] = h.headers[k]
     if body and "Content-Type" not in hdrs: hdrs["Content-Type"] = "application/json"      # a request the page sent with no body, filled in here: the engine refuses a body that does not say what it is
     conn.request(method, target, body=body, headers=hdrs)
     return conn, conn.getresponse()
@@ -247,6 +250,7 @@ def _relay(h, resp, body=None):
         h.send_header("Content-Length", str(len(body))); h.end_headers()
         if h.command != "HEAD": h.wfile.write(body)
         return
+    if resp.status == 206 and resp.getheader("Content-Length"): h.send_header("Content-Length", resp.getheader("Content-Length"))      # a part of a file says how long it is
     h.send_header("Connection", "close"); h.close_connection = True; h.end_headers()
     while True:
         chunk = resp.read(65536)

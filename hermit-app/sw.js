@@ -31,6 +31,7 @@ const keep = (request, response) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;                                  // only reads are kept
+  if (request.headers.has('range')) return;                              // a video asks for a file in parts: the browser asks the server itself
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;                       // other sites: the browser handles them
   if (url.pathname.indexOf('/api/') !== -1) return;                      // live calls to a server are never kept

@@ -3785,6 +3785,21 @@ html.wl-on,html.wl-on body{overflow:hidden}
 #inst-d .inst-addr code{flex:1 1 100%;font-size:13px;line-height:1.4;word-break:break-all;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;color:#cfd6e4}
 #inst-d .inst-addr button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,200,58,.7);background:rgba(255,200,58,.14);color:#fff;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
 #inst-d .inst-warn{flex:1 1 100%;font-size:14.5px;color:#ffb36b}
+/* the film welcome, the same as at /hermit/app/: logo, heading, sentence and button are drawn in the film; the real button lies over the drawn one. Without the film files the class wl-film goes and the plain screen below it shows. */
+#welcome .wl-vw{display:contents}
+#welcome .wl-full{display:none}
+#welcome.wl-film .wl-stage{display:none}
+#welcome.wl-film .wl-vw{display:block;position:relative;flex:none;width:min(100vw,calc(100vh * .46025));width:min(100vw,calc(100dvh * .46025));aspect-ratio:1320/2868}
+#welcome.wl-film .wl-full{position:absolute;top:0;left:0;width:100%;height:100%;display:block;object-fit:contain;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+#welcome.wl-film .wl-vw .wl-start{position:absolute;left:22%;top:83%;width:56%;height:8.6%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:transparent;font-size:0;opacity:1;animation:none}
+#welcome.wl-film .wl-vw .wl-start svg{display:none}
+#welcome.wl-film .wl-vw .wl-start:active{transform:scale(.97)}
+#welcome.wl-film .wl-h,#welcome.wl-film .wl-p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
+.wl-stars{display:none;position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+#welcome.wl-film .wl-stars{display:block}
+.wl-stars i{position:absolute;border-radius:50%;background:#ffe9c4;box-shadow:0 0 6px 1px rgba(255,214,150,.55);opacity:.08;animation:wlBlink var(--d,6s) ease-in-out var(--l,0s) infinite alternate}
+@keyframes wlBlink{from{opacity:.06;transform:scale(.6)}to{opacity:.9;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.wl-stars i{animation:none;opacity:.5}}
 </style>
 <script>/* Tap safety net. On some phones a tap reaches the page as a touch but never becomes a click, so buttons seem dead. If a short tap on a button or link produces no click, the page makes the click itself. A real click that arrives anyway is blocked so nothing runs twice. */
 (function(){
@@ -3899,7 +3914,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <script>/* the light look (light page, black menu) is the default; the Dark mode button in the menu and Settings, Appearance (Same as my computer, Light, Dark) switch it and the choice is remembered */var __g=false;try{var __l=localStorage.getItem("hermit.look");if(__l==="gold"||(__l==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))__g=true}catch(e){}if(__g)document.documentElement.classList.add("hm")</script>
 </head>
 <body>
-<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
+<div id="welcome" class="wl-film" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
   <div class="wl-stage" aria-hidden="true">
     <svg class="wl-ring wl-r1" viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(255,200,58,.55)" stroke-width="1.6" stroke-dasharray="70 36 18 36" stroke-linecap="round"/></svg>
     <svg class="wl-ring wl-r2" viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,214,150,.4)" stroke-width="1" stroke-dasharray="3 9" stroke-linecap="round"/></svg>
@@ -3909,7 +3924,8 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   </div>
   <h1 id="wl-h" class="wl-h">Welcome</h1>
   <p class="wl-p">Felixa Hermit identifies behavioural patterns and early signs of escalation in online conversations.</p>
-  <button type="button" id="wl-start" class="wl-start"><span>Start</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <div class="wl-vw"><video id="wl-film" class="wl-full" aria-hidden="true" muted playsinline disablepictureinpicture preload="none" poster="icons/welcome-full-poster.webp"><source src="icons/welcome-full.mp4" type="video/mp4"></video>
+  <button type="button" id="wl-start" class="wl-start"><span>Start</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 </div>
 <script>/* Welcome screen: shown once per visit. It has its own script, so it can never lock anyone out of the app. */
 (function(){
@@ -3917,6 +3933,18 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   var seen=false; try{ seen=sessionStorage.getItem('hermit-welcomed')==='1'; }catch(e){}
   if(!seen){ w.hidden=false; document.documentElement.classList.add('wl-on'); }
   var H=w.querySelector('.wl-h'), P=w.querySelector('.wl-p'), reduce=false;
+  /* the film: it plays its intro once (0 to 5 s), then 5 to 19 s loops without a jump */
+  var F=document.getElementById('wl-film');
+  function roll(fromStart){ if(!F||!w.classList.contains('wl-film')) return; try{ F.muted=true; if(fromStart&&F.readyState) F.currentTime=0; var q=F.play(); if(q&&q.catch) q.catch(function(){}); }catch(e){} }
+  if(F){
+    var probe=new Image(); probe.onerror=function(){ w.classList.remove('wl-film'); }; probe.src=F.getAttribute('poster');
+    var A=5, B=19, wrap=function(){ if(F.currentTime>=B-0.04){ F.currentTime=A; if(F.paused) roll(); } };
+    if(F.requestVideoFrameCallback){ var cb=function(){ wrap(); F.requestVideoFrameCallback(cb); }; F.requestVideoFrameCallback(cb); } else { F.addEventListener('timeupdate',wrap); }
+    F.addEventListener('ended',function(){ F.currentTime=A; roll(); });
+    var stars=document.createElement('div'); stars.className='wl-stars'; stars.setAttribute('aria-hidden','true');
+    for(var si=0;si<70;si++){ var st=document.createElement('i'), sz=(Math.random()*1.9+0.8).toFixed(1); st.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;--d:'+(4+Math.random()*6).toFixed(1)+'s;--l:-'+(Math.random()*8).toFixed(1)+'s'; stars.appendChild(st); }
+    w.insertBefore(stars,w.firstChild);
+  }
   try{ reduce=!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
   var GL='01ABCDEF23456789#$%&*+=<>/\\|?!@;:~^', cip=[];
   function rnd(){ return GL.charAt(Math.floor(Math.random()*GL.length)); }
@@ -3945,7 +3973,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   /* (re)start the whole welcome animation: the text scrambles into code and decodes, the rings turn, the logo rises, Start fades in */
   function play(replay){
     gen++; var g=gen; cip=[]; window.__wlc=null; if(timer){ clearInterval(timer); timer=null; }
-    w.classList.remove('wl-ready','wl-done','wl-out'); started=false;
+    w.classList.remove('wl-ready','wl-done','wl-out'); started=false; roll(replay);
     H.textContent=T.h; P.textContent=T.p; H.removeAttribute('data-decoded'); P.removeAttribute('data-decoded');
     void w.offsetWidth;
     if(reduce){ w.classList.add('wl-done'); if(replay) ready(); return; }
@@ -3965,7 +3993,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   function start(){ if(done) return; done=true; try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){}
     w.classList.add('wl-out'); document.documentElement.classList.remove('wl-on');
     var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); else if(typeof window.show==='function') window.show('flow');
-    setTimeout(function(){ if(done) w.hidden=true; },460); }
+    setTimeout(function(){ if(done){ w.hidden=true; if(F) F.pause(); } },460); }
   go.addEventListener('click',start);
   /* the Hermit logo in the sidebar opens the Welcome screen again, without reloading the page */
   window.__showWelcome=function(viaKey){ if(!w.hidden&&!w.classList.contains('wl-out')) return; var sb=document.getElementById('sbar'); if(sb){ sb.classList.remove('open'); sb.classList.remove('hm-force'); } w.hidden=false; document.documentElement.classList.add('wl-on'); done=false; play(true); if(viaKey){ try{ go.focus(); }catch(e){} } };
