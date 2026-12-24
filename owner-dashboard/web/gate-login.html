@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Felixa Hermit">
-<link rel="stylesheet" href="/gate-login.css?v=8">
+<link rel="stylesheet" href="/gate-login.css?v=9">
 </head>
 <body>
 <main>
@@ -43,6 +43,19 @@
     <button class="go" type="submit">Send me a reset link</button>
     <button type="button" class="lnk" id="back">Back to sign in</button>
   </form>
+  <form id="ft" hidden autocomplete="off" novalidate>
+    <input id="tcode" class="in" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40" aria-label="Activation code" placeholder="Activation code">
+    <button id="got" class="go" type="submit">Activate</button>
+    <button type="button" class="lnk" id="backt">Back to sign in</button>
+  </form>
+  <form id="fl" hidden autocomplete="on" novalidate>
+    <p class="hint">You use this e-mail and password to sign in next time. Use at least 12 characters.</p>
+    <input id="temail" class="in" name="username" type="email" readonly aria-label="Email" autocomplete="username">
+    <input id="tpw" class="in" name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="new-password">
+    <button id="gol" class="go" type="submit">Save login</button>
+    <button type="button" class="lnk" id="skip" hidden>Continue</button>
+  </form>
+  <button type="button" class="trial" id="trial" hidden>Start free trial</button>
   <div id="offer" hidden>
     <p class="offer-t">Sign in with your face or fingerprint</p>
     <p class="hint">No password next time. This device checks it is you; Hermit keeps only a public key, never a picture.</p>
@@ -52,6 +65,6 @@
   <div id="msg" role="status" aria-live="polite"></div>
   <div id="inst" hidden><button type="button" class="lnk" id="install">Install the app on this device</button><p id="iosHint" hidden>To install: tap the Share button, then Add to Home Screen. It opens here and asks for your code.</p></div>
 </main>
-<script src="/gate-login.js?v=6"></script>
+<script src="/gate-login.js?v=7"></script>
 <script src="/felixa-infinity.js?v=1" defer></script></body>
 </html>

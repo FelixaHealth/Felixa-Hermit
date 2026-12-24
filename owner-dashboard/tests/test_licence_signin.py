@@ -47,6 +47,24 @@ class Licence(Gate):
         with L._db() as c: c.execute("UPDATE licenses SET paid_until=NULL, trial_ends=1 WHERE org_id=?", (oid,))
         self.assertEqual(self.call("POST", "/api/gate/licence", headers=a)[0], 403)
 
+    def test_a_new_visitor_starts_the_free_trial_from_the_sign_in_page(self):
+        """The same steps as gate-login.js, all on the app's own address: ask, sign up, activate the code, choose a password, and in."""
+        L._HITS.clear()
+        s, d, _ = self.call("GET", "/api/license/config"); self.assertEqual((s, d["self_signup"]), (200, True), d)
+        s, d, _ = self.call("POST", "/api/license/signup", {"org_name": "Trial Door Co", "contact_name": "Test Person", "contact_email": "door@example.test", "region": "EU", "want_code": True})
+        self.assertEqual(s, 201, d)
+        s, got, _ = self.call("POST", "/api/license/activate", {"code": d["code"]}); self.assertEqual(s, 200, got)
+        a = {"Authorization": "Bearer " + got["token"]}
+        s, m, _ = self.call("POST", "/api/license/member/setup", {"product": "hermit", "password": "a-long-test-password"}, headers=a); self.assertEqual(s, 200, m)
+        s, m, _ = self.call("POST", "/api/gate/licence", headers=a); self.assertEqual((s, m["organization"]), (200, "Trial Door Co"), m)
+        self.assertIn(store.family_for(got["org_id"]), ("hermit", "both"))        # there is an engine to read with
+
+    def test_only_the_trial_routes_open_and_only_with_licences_on(self):
+        for method, path in (("GET", "/api/license/status"), ("POST", "/api/license/use"), ("GET", "/api/license/admin/list"), ("POST", "/api/license/request")):
+            s, d, _ = self.call(method, path); self.assertIn(s, (302, 401, 403, 404), (path, s, d))
+        L.config.LICENSE = False
+        self.assertNotEqual(self.call("POST", "/api/license/signup", {})[0], 201)
+
     def test_logout_marks_the_device_so_it_does_not_sign_itself_in_again(self):
         _, a = self.device("Out Co")
         import http.client
