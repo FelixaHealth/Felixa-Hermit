@@ -18,7 +18,7 @@
   const open = (d) => { d.hidden = false; if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } };
   const shut = (d) => { if (d.close) { try { d.close(); } catch (e) {} } d.removeAttribute('open'); d.hidden = true; };
 
-  const UNSAVED = 'Not saved yet. Save keeps the recording and its text in this app, in the folder above.';
+  const UNSAVED = 'Continue saves the recording and its text in the folder above, then goes on to the analysis.';
   let S = null;                        // the take in the window
   let speaker = null, source = null;   // playing back: the audio output and what is sounding now
   let lock = null;                     // keeps the screen on while recording and while turning into text: a phone that locks stops both
@@ -225,7 +225,7 @@
       return;
     }
     take.busy = false; awake(false); idle(false); el.bar.hidden = true;
-    if (!take.lines.length) { big('No speech was heard.', 'Record again, or choose another file.'); return; }
+    if (!take.lines.length) { big('No speech was heard.', 'Press Record again.'); return; }
     words(take);
   }
 
@@ -341,4 +341,13 @@
   $('[data-rec-x]').addEventListener('click', close);
   win.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   window.PhantomRec = { open: () => { open(win); if (!S || !S.blob && !(S.mr && S.mr.state !== 'inactive')) start(); } };
+
+  // The microphone at the top of every page. On this page it opens the window; from any other it leads here with ?record=1, which opens it once.
+  document.querySelectorAll('[data-quick-rec]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); window.PhantomRec.open(); }));
+  const address = new URL(location.href);
+  if (address.searchParams.has('record')) {
+    address.searchParams.delete('record');      // a reload or a bookmark must not start the microphone by itself
+    history.replaceState(history.state, '', address.pathname + address.search + address.hash);
+    window.PhantomRec.open();
+  }
 })();
