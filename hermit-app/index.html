@@ -9037,7 +9037,7 @@ show('radar');
   function updateTabs(){
     let shown=0;
     [].slice.call(tablist.children).forEach((b,i)=>{
-      const gone=i===3&&!ENGON(); b.style.display=gone?'none':''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
+      const gone=false; b.style.display=''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
       const sel=i===idx, dn=DONE[i](), at=attn(i);
       b.setAttribute('aria-selected',sel); b.tabIndex=sel?0:-1; b.classList.toggle('done',dn&&!at); b.classList.toggle('attn',at);
       if(sel) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
@@ -9049,12 +9049,11 @@ show('radar');
   }
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
-    if(i===3&&!ENGON()) i=idx>=4?2:4;      /* no Engine step: Next goes past it, Back goes before it */
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
   function paintPanel(){
-    loadReaders(); if(idx===3&&!ENGON()) idx=4;
+    loadReaders();
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
     st.live=null; syncLv(); attachSrc();
     panel.className='an-panel an-c-'+TABS[idx][1]; panel.setAttribute('aria-labelledby','an-t'+idx);
@@ -9322,6 +9321,7 @@ show('radar');
   }
   window.ANENG=()=>loadReaders().then(engBody);
   function panelEngine(){
+    if(!ENGON()) return [h('div',{class:'an-fixed',role:'status'},h('b',{text:'Felixa chooses the engine for you.'}),h('p',{class:'note',text:'Felixa picks it during a trial and on plans without a choice. Paid plans can choose.'}))];
     const r=reader(), pick=id=>{ st.rd=id; keep(RDK,id); paintPanel(); };
     const picks=h('div',{class:'an-picks',role:'group','aria-label':'Quick picks'});
     const all=readerList(), only=paidOnly();
@@ -9447,7 +9447,7 @@ show('radar');
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(ENGON()?[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]:[]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
     out.push(folderRow());
@@ -11380,6 +11380,7 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 #flow .an-secv .an-vol-in{width:132px;height:46px;padding:0 12px;border:1.5px solid var(--t-ring);border-radius:12px;font-size:22px;font-weight:700;text-align:center}
 #flow .an-secv .an-vol-in:focus{border-color:var(--t-tx)}
 #flow .an-secv .an-vol-in::placeholder{font-size:14px;font-weight:500;color:var(--ink2)}
+#flow .an-fixed{padding:18px 16px;border:1.5px dashed var(--t-ring);border-radius:12px;background:var(--t-bg);color:var(--t-tx)}#flow .an-fixed b{font-size:16px}#flow .an-fixed p{margin:6px 0 0}
 /* every choice of the step in one row, small */
 #flow .an-sec .an-chip{height:30px;padding:0 11px;font-size:13px;flex:none}
 #flow .an-secp .an-grp[role=radiogroup],#flow .an-secv .an-grp{flex-wrap:nowrap;overflow-x:auto;gap:6px;min-width:0;scrollbar-width:none}
@@ -11953,7 +11954,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       .replace(/\bengine\b/g,'Hermit'); }
   var SCRUBRE=/engine|word rules|No AI|\bAI\b|claude|anthropic|ollama/i;
   function scrubReader(){ var m=document.querySelector('main'); if(!m||!rh()) return;
-    var w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT,null), n, list=[]; while((n=w.nextNode())){ var pn=n.parentNode&&n.parentNode.nodeName; if(pn==='SCRIPT'||pn==='STYLE') continue; if(SCRUBRE.test(n.nodeValue)) list.push(n); }
+    var w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT,null), n, list=[]; while((n=w.nextNode())){ var pn=n.parentNode&&n.parentNode.nodeName; if(pn==='SCRIPT'||pn==='STYLE') continue; var pe=n.parentNode; if(pe&&pe.closest&&(pe.closest('.an-tab,.an-fixed')||(n.nodeValue.trim()==='Engine'&&pe.closest('.an-sum')))) continue; /* the Engine step is shown to everyone: its name and its one sentence say Felixa chooses and name no reader */ if(SCRUBRE.test(n.nodeValue)) list.push(n); }
     list.forEach(function(x){ var v=x.nodeValue, t=v.trim(); var nv=(t==='Engine'||t==='ENGINE')?v.replace(/ENGINE|Engine/,'Read by'):scrubStr(v); if(nv!==v) x.nodeValue=nv; });
     var at=m.querySelectorAll('[title],[aria-label],[placeholder]'); for(var i=0;i<at.length;i++){ ['title','aria-label','placeholder'].forEach(function(a){ var v=at[i].getAttribute(a); if(v&&SCRUBRE.test(v)){ var nv=scrubStr(v); if(nv!==v) at[i].setAttribute(a,nv); } }); } }
   function mark(e,off){ if(e) e.classList.toggle('lc-off',!!off); }

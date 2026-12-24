@@ -85,7 +85,8 @@ const gom = async (p, withMaster = true) => { await p.goto(APP + (withMaster ? '
 const SAMPLE_TXT = SAMPLE;
 const seen = [];                                           // every piece of visible text that was checked, for the summary
 const DOC_WORDS = /claude|anthropic|ollama|\bengine\b|word rules|second reader|\bopus\b|\bsonnet\b|\bhaiku\b|\bgpt\b|openai|gemini|mistral|deepseek|\bgrok\b|\bAI reader\b|\bno AI\b|\bthe AI\b|\bAI was\b|\bAI read\b|by the AI|from the AI/i;   // the pages: a Mac helper page may say Mac and Terminal, they are about copying a file, not about the reader
-function clean(where, text, re = READER_WORDS) { const t = String(text || '').replace(/\s+/g, ' '); seen.push(where); const m = t.match(re); if (m && process.env.COLLECT) { const g = new RegExp(re.source, 'gi'); let x; while ((x = g.exec(t))) console.log('HIT  ' + where + ': ...' + t.slice(Math.max(0, x.index - 70), x.index + 90) + '...'); return; } ok(!m, where + ' names or implies a reader ("' + (m && m[0]) + '"): ' + t.slice(Math.max(0, (m ? m.index : 0) - 60), (m ? m.index : 0) + 80)); }
+const ALLOWED = /\b[1-5] Engine\b|Sensitivity \| Sensitivity \| Engine \| Engine \| Run|Engine (?=Chosen by Felixa)|Felixa chooses the engine for you\./g;   // the Engine step is shown to everyone: its name, its one sentence and its summary row say Felixa chooses and name no reader
+function clean(where, text, re = READER_WORDS) { const t = String(text || '').replace(/\s+/g, ' ').replace(ALLOWED, ' '); seen.push(where); const m = t.match(re); if (m && process.env.COLLECT) { const g = new RegExp(re.source, 'gi'); let x; while ((x = g.exec(t))) console.log('HIT  ' + where + ': ...' + t.slice(Math.max(0, x.index - 70), x.index + 90) + '...'); return; } ok(!m, where + ' names or implies a reader ("' + (m && m[0]) + '"): ' + t.slice(Math.max(0, (m ? m.index : 0) - 60), (m ? m.index : 0) + 80)); }
 async function visibleDialogs(p) { return p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => ({ id: d.id, text: d.innerText }))); }
 async function openSettings(p) { await p.click('#sx2-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
 async function settingsEverywhere(p, key) {          // the Settings menu, the Danger zone and the removal request of a licensed customer: no engine item, no reader word
@@ -160,15 +161,15 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
   const tabsOf = p => p.evaluate(() => [...document.querySelectorAll('#flow .an-tab')].filter(b => getComputedStyle(b).display !== 'none').map(b => ({ label: b.getAttribute('aria-label'), n: (b.querySelector('.an-n') || {}).textContent, sel: b.getAttribute('aria-selected') === 'true' })));
   const selTab = async p => (await tabsOf(p)).find(t => t.sel);
   for (const key of ['claude_login', 'engine', 'engine_claude']) {
-    await step('wizard, reader ' + key + ': no Engine step, Next and Back skip it, the steps are numbered 1 to 4, nothing names a reader or a model, and a run starts', async () => {
+    await step('wizard, reader ' + key + ': the Engine step says Felixa chooses, the steps are numbered 1 to 5, nothing names a reader or a model, and a run starts', async () => {
       site.eng = key === 'engine';
       const p = await open(key); await gom(p); const loaded = await wizardTo(p);
-      let t = await tabsOf(p); eq(t.map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps'); eq(t.map(x => x.n), ['1', '2', '3', '4'], 'the numbering');
+      let t = await tabsOf(p); eq(t.map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Engine', 'Run'], 'the steps'); eq(t.map(x => x.n), ['1', '2', '3', '4', '5'], 'the numbering');
       const src = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Source step', src);
       if (!loaded) {                                      // the stand-in engine of this check is not a real one, so a file cannot be read here: only the neutral text and the tabs are checked
         ok(src.includes('Reading chats is not available in this copy of Hermit.'), 'the Source step does not carry the neutral text: ' + src.slice(0, 300));
         await p.locator('#so-x').click(); await p.waitForTimeout(200);          // the pop-up that carries the text is closed before the other steps are opened
-        for (const name of ['Timeframe and volume', 'Sensitivity', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
+        for (const name of ['Timeframe and volume', 'Sensitivity', 'Engine', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
         eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false; return;
       }
       await p.getByRole('tab', { name: 'Timeframe and volume' }).click(); await p.waitForTimeout(400);
@@ -176,8 +177,10 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
       await p.locator('#fl-nx').click(); await p.waitForTimeout(500); eq((await selTab(p)).label, 'Sensitivity', 'Next from Timeframe');
       clean('wizard Sensitivity step', await p.evaluate(() => document.getElementById('flow').innerText));
       await p.locator('#fl-bk').click(); await p.waitForTimeout(400); eq((await selTab(p)).label, 'Timeframe and volume', 'Back from Sensitivity');
+      await p.getByRole('tab', { name: 'Engine' }).click(); await p.waitForTimeout(400);
+      const eng = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Engine step', eng); ok(/Felixa chooses the engine for you/.test(eng), 'the Engine step does not say Felixa chooses: ' + eng.slice(0, 300));
       await p.getByRole('tab', { name: 'Run' }).click(); await p.waitForTimeout(500);
-      const run = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Run step', run); ok(!/Engine/i.test(run), 'the Run summary still lists an Engine row: ' + run.slice(0, 300));
+      const run = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Run step', run); ok(/Chosen by Felixa/.test(run), 'the Run summary does not say Felixa chooses the engine: ' + run.slice(0, 300));
       await p.locator('#fl-nx').click(); await p.waitForTimeout(key === 'engine' ? 2500 : 5000);
       const after = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard after the run started', after);
       ok(/Running|Done|Did not finish/.test(after) && !/not available in this copy/.test(after), 'the run did not start: ' + after.slice(0, 300));
@@ -186,9 +189,9 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
       eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false;
     });
   }
-  await step('the owner\'s own copy (no licence layer): the wizard has no Engine step (it is in Settings) and the manual pages are all there', async () => {
+  await step('the owner\'s own copy (no licence layer): the wizard shows the Engine step (Felixa chooses; the choice itself is in Settings) and the manual pages are all there', async () => {
     const p = await open(null, { mock: false }); await gom(p, false); await wizardTo(p);
-    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps of an unlicensed copy: the Engine step moved to Settings');
+    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Engine', 'Run'], 'the steps of an unlicensed copy');
     for (const id of HIDDEN_PAGES) { await p.evaluate(i => show(i), id); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('main > section:not(.hide)').id) !== 'overview', 'the page ' + id + ' is hidden for the owner'); }
     eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
