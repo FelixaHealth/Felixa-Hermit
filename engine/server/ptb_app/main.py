@@ -849,7 +849,7 @@ def create_app() -> FastAPI:
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
-    def make_upload_source(name: str, raw: bytes):
+    def make_upload_source(name: str, raw: bytes, label: str = ""):
         """Reads a chat file or a voice file into a source (ingest.py keeps its messages in memory only). A Felixa Decipher Lab export is told by what it says about itself (its schema), not by its name."""
         try: parsed = parsing.parse(raw, name)
         except parsing.TooBig as e: return err(413, "too_large", str(e))
@@ -875,7 +875,7 @@ def create_app() -> FastAPI:
         except (ValueError, TypeError): pass
         if not deci and name.lower().endswith(".csv") and raw[:60].lstrip().startswith(b"sequence,sender_alias"): deci = 1          # its CSV has a fixed first line
         msgs = [{"who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for m in real]
-        res = ingest.add_upload("Decipher Lab" if deci else "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
+        res = ingest.add_upload("Decipher Lab" if deci else label or "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
         return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
 
     @app.post("/api/sources/upload")
@@ -884,14 +884,15 @@ def create_app() -> FastAPI:
         try: form = await request.form(max_files=1, max_fields=3, max_part_size=limits.upload_cap() + limits.OVERHEAD)
         except Exception: return err(422, "unreadable", "We could not read that. Choose a file.")
         try:
-            f = form.get("file"); rid = form.get("read_id")
+            f = form.get("file"); rid = form.get("read_id"); given = form.get("label")
             if f is None or not hasattr(f, "read"): return err(422, "unreadable", "Nothing arrived. Choose a file.")
             raw = await f.read(); name = (getattr(f, "filename", "") or "chat").replace("\\", "/").split("/")[-1]
         finally: await form.close()
         sound = filetypes.sniff(raw, False) in ("audio", "video")
         if len(raw) > (limits.media_budget() if sound else limits.upload_cap(filetypes.is_container(raw))): return err(413, "too_large", fm.TOO_BIG_MEMORY if sound else too_big_text("/api/upload", True))
         async with watched(request, rid if isinstance(rid, str) else None):
-            try: return await run_in_threadpool(make_upload_source, name, raw)
+            label = " ".join(given.split())[:60] if isinstance(given, str) else ""          # the name the person gave a recording (the app's Record window)
+            try: return await run_in_threadpool(make_upload_source, name, raw, label)
             except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
             except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
 
@@ -1336,6 +1337,9 @@ def create_app() -> FastAPI:
     app.include_router(ocr_routes.make_router(register))                      # Pictures and OCR: its own module and routes (README, "Pictures and OCR"); a chat read from pictures goes through `register`; before the static mount
     from . import drive
     app.include_router(drive.make_router(store))                              # Google Drive for the Workplace (drive.py): local use only
+
+    from . import voice_assets
+    app.include_router(voice_assets.router)                                   # the speech program and models of the app's Record button; before the static mount
 
     if (WEB_DIR / "assets" / "favicon.png").is_file():
         @app.get("/favicon.ico", include_in_schema=False)

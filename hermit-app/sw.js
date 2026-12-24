@@ -1,7 +1,7 @@
 /* Felixa Hermit: service worker.
    Keeps a copy of the app on the device so it opens without a network, and lets the browser offer Install.
    Change VERSION when the file list changes; old copies are removed when the new worker takes over. */
-const VERSION = 'hermit-v24';
+const VERSION = 'hermit-v25';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png'];
 
 self.addEventListener('install', (event) => {
@@ -35,6 +35,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;                       // other sites: the browser handles them
   if (url.pathname.indexOf('/api/') !== -1) return;                      // live calls to a server are never kept
+  if (url.pathname.indexOf('/voice/') !== -1) return;                    // the speech program and models are large: the browser keeps them itself
 
   if (request.mode === 'navigate') {                                     // the page: newest copy when online, kept copy when not
     event.respondWith(

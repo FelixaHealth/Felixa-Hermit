@@ -60,7 +60,7 @@ The contract with the Hermit master (the owner dashboard) is `docs/CONTRIBUTE_AP
 Text and Voice cards, then every platform by type (Messaging, Social, Gaming) with the ways it can be added: upload a file, paste, a recording, a link, connect. Below: Live, Add link, Other, Request, and **Folders** (what was added). The list of platforms and the pop-ups are `v9Build` and `v9Act` in `index.html`; Live and Connect open the Connect page, which keeps its own cards.
 
 - **Add link** saves the link and marks it as not read. No copy of Hermit reads the page behind a link, so no counts are shown for it and it cannot be analysed.
-- **Record** uses the browser's microphone. The sound stays in the page until it is turned into text or downloaded.
+- **Record** (the button at the top of every page, and the Voice card) opens the Record window (`hm-rec` in `index.html`): up to 60 minutes, listen back, turn into text, say who spoke, continue to the Source step under the name given. The full app serves its own speech files (`voice/`, `engine/server/ptb_app/voice_assets.py`, the sealed Phantom copy), so voices are told apart (a best guess). A copy without them (the website's `/hermit/app/`) uses `HermitVoice` below: words only, and it cannot analyse, which the window says. The sound stays in the page; keep the screen on, a locked phone stops the microphone.
 - **Request** is kept on the device (`hermit.source-requests`). Nothing sends it yet; the person can copy it.
 
 ## Voice in this browser (free, no engine, no account)
