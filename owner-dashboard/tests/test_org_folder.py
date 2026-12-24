@@ -194,7 +194,7 @@ class ManageAccess(Base):
         return s, a
 
     def test_the_menu_and_the_page_say_manage_access_and_the_folder_has_its_controls(self):
-        self.assertIn('label: "Manage Access"', read("sidemenu.js")); self.assertNotIn('label: "Licences"', read("sidemenu.js"))
+        self.assertIn('["licences", "Manage Access", "licences.html"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
         self.assertIn("<h1>Manage Access</h1>", read("licences.html"))
         hub, hjs = read("licences.html"), read("licences.js")
         for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"', 'id="a-price"'):
