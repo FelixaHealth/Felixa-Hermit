@@ -72,6 +72,23 @@ class Plan(Gate):
         for _ in range(3): self.assertEqual(self.read(ck)[0], 200)
         self.assertIsNone(self.call("GET", "/api/gate/plan", headers=ck)[1]["plan"])
 
+    def test_tension_signals_reach_the_ai_reader_when_the_plan_has_them(self):
+        import engine_connector
+        def sent(ck, asked):
+            self.call("POST", "/api/upload", headers=ck, raw=FILE); SEEN.clear()
+            s, d, _ = self.call("POST", "/api/analyse", {**ASK, **({"engine": asked} if asked else {})}, ck); self.assertEqual(s, 200, d)
+            return json.loads([b for m, p, b in SEEN if p == "/api/analyse"][0])["engine"]
+        _, on = self.app("Tense Co"); _, off = self.app("Calm Co", tension=False)
+        was = engine_connector.reader_for_app
+        engine_connector.reader_for_app = lambda: ("hermit_engine", {"key": "ollama", "reader": "hermit"})
+        try:
+            self.assertIs(sent(on, {"tension_layer": True}).get("tension_layer"), True)
+            self.assertNotIn("tension_layer", sent(on, None))                              # off unless the switch is on
+            self.assertNotIn("tension_layer", sent(off, {"tension_layer": True}))          # not in that plan
+            engine_connector.reader_for_app = lambda: ("word_rules", {"key": "rules"})
+            self.assertNotIn("tension_layer", sent(on, {"tension_layer": True}))           # the word rules cannot do it
+        finally: engine_connector.reader_for_app = was
+
     def test_nothing_changes_with_licences_off(self):
         oid, ck = self.app("Off Co", week=1)
         L.config.LICENSE = False

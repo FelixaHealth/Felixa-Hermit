@@ -62,14 +62,19 @@ def read(req: Mapping, all_msgs: Sequence[Mapping], caller, say: Callable[[str, 
     call = None if word_rules else bridge.sync_call(caller, eng.get("model") or "")
     stopped = getattr(caller, "_cancelled", None)
     say("Reading with Phantom", 0, 1)
+    templated = call is not None and hasattr(caller, "follow_schema")
+    if templated: caller.follow_schema = True
     try:
         got = bridge.run_phantom(units, call, sensitivity=SENSITIVITY.get(str(req.get("sensitivity") or ""), "medium"), rules=word_rules, pages=True, progress=lambda msg: say("Reading with Phantom", 0, 1),
                                  cancelled=(stopped.is_set if stopped is not None else None))
     except bridge.BridgeError as e:
         raise AnalysisError("phantom_failed", str(e)) from None
+    finally:
+        if templated: caller.follow_schema = False
     if got["status"] == "cancelled": raise AnalysisError("stopped", "The run was stopped.")
     say("Reading with Phantom", 1, 1)
-    return {"version": VERSION, "status": got["status"], "message": got["message"], "read": len(units), "set_aside": set_aside, "reader": "word_rules" if word_rules else eng["key"],
+    status = "failed" if got["status"] == "complete" and not got.get("metrics") else got["status"]      # no scores, so no result pages: say it could not read the chat, not "complete"
+    return {"version": VERSION, "status": status, "message": got["message"], "read": len(units), "set_aside": set_aside, "reader": "word_rules" if word_rules else eng["key"],
             **{k: got.get(k) for k in ("metrics", "guidance", "vibe", "measures", "flags", "coverage", "pages")}}
 
 

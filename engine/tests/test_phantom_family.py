@@ -1,13 +1,15 @@
 """engine.family: "hermit" (the default) is the run as it always was; "phantom" and "both" add the Phantom engine (the sealed copy in engine/phantom/, run by engine/phantom_bridge/) through Hermit's own reader.
 The model is Phantom's keyword stand-in, so the numbers mean nothing: these tests check the plumbing and that Hermit's own result stays as it was."""
+import asyncio
 import json
 import sys
 from pathlib import Path
 
+import httpx
 import pytest
 
 from conftest import wait_job
-from ptb_app import config, parsing, phantom_family, pipeline
+from ptb_app import callers, config, parsing, phantom_family, pipeline
 from test_phantom_bridge import fake_model  # noqa: F401  (a fixture)
 
 pytest.importorskip("reportlab"); pytest.importorskip("jinja2")                       # what the Phantom worker needs (engine/phantom/requirements.txt)
@@ -116,3 +118,23 @@ def test_hermits_sensitivity_sets_phantoms_sensitivity(monkeypatch):
     for level in ("careful", "balanced", "sensitive", "very_sensitive"):
         phantom_family.read({**request(), "sensitivity": level}, messages(), None, lambda *a: None)
     assert seen == ["low", "medium", "medium", "high"]
+
+
+def test_the_local_model_must_follow_phantoms_template_only_during_a_phantom_reading(monkeypatch):
+    """Without the template a small model leaves ratings out and the whole Community side stays empty; Hermit's own reading is asked as before."""
+    seen = []
+
+    def answer(req):
+        seen.append(json.loads(req.content)); return httpx.Response(200, json={"message": {"content": "{\"a\": 1}"}, "done_reason": "stop"})
+    monkeypatch.setattr(callers, "_TRANSPORT", httpx.MockTransport(answer))
+    caller, schema = callers.OllamaCaller(), {"type": "object"}
+    bridge = phantom_family._bridge()
+
+    def run_phantom(units, call, **kw):
+        call("rate these", "[]", schema=schema)
+        return {"status": "complete", "message": "The model gave an incomplete or invalid rating.", "metrics": []}
+    monkeypatch.setattr(bridge, "run_phantom", run_phantom)
+    got = phantom_family.read(request(key="ollama", model="m"), messages(), caller, lambda *a: None)
+    asyncio.run(caller("hermit", "text", "m", schema))                                  # Hermit, afterwards, with the same caller
+    assert [(p["format"], p["options"]["num_predict"]) for p in seen] == [(schema, 2600), ("json", 700)]
+    assert got["status"] == "failed" and "rating" in got["message"]                     # no scores: never reported as a finished reading
