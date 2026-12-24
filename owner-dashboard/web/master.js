@@ -42,11 +42,11 @@
     } catch (e) { if (e.message !== 'signed out') fail(box, 'Could not load this app. Reload the page.'); }
   }
   function panel(p) {                                                       // the Overview card: Activity, Versions and readers, Sign-ins and changes
-    const g = $('mtab-card'); if (!g) return; g.dataset.p = p;
+    const g = $('ptab-card'); if (!g) return; g.dataset.p = p;
     qa('#itabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p)));
   }
   function initTabs() {
-    const g = $('mtab-card'); if (!g || $('itabs')) return;
+    const g = $('ptab-card'); if (!g || $('itabs')) return;
     g.before(h('div', {class: 'itabs', id: 'itabs', role: 'tablist', 'aria-label': 'Overview', 'data-t': 'over'}, ...[['act', 'Activity'], ['ver', 'Versions and readers'], ['aud', 'Sign-ins and changes']].map(([p, l]) => h('button', {type: 'button', role: 'tab', 'data-p': p, onclick: () => panel(p)}, l))));
     g.append($('audit')); $('audit').open = true; panel('act');
   }
@@ -61,14 +61,14 @@
   }
   function view(v) {
     if (ALIAS[v]) { const [t, p] = ALIAS[v].split(':'); if (p) panel(p); try { history.replaceState(null, '', '#' + t); } catch (e) { /* none */ } v = t; }
-    const bar = $('mtabs'), sub = $('msub');
+    const bar = $('ptabs'), sub = $('psub');
     if (APPS[v]) { if (bar) bar.hidden = true; if (sub) sub.hidden = true; appView(v); return; }
     $('v-app').hidden = true;
     let key = v; if (TABS[v]) { $('v-master').dataset.tab = TABS[v]; v = 'master'; }
     if (!VIEWS[v]) { v = 'master'; key = 'master'; $('v-master').dataset.tab = 'over'; }
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
-    if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#mtabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
-    if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#msub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
+    if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
+    if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#psub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') engines();

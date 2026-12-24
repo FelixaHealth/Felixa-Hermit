@@ -70,7 +70,7 @@ class Served(unittest.TestCase):
         for label in ('"Play"', '"Rate chats"', '"Chats and raters"', '"Results"'):
             self.assertIn(label, menu, label)
         self.assertNotIn('"Home", "teach.html#overview"', menu); self.assertIn('home: "teach.html#overview"', menu)         # the Training Lab row itself opens Home; no extra Home item
-        self.assertNotIn('"Overview"', menu); self.assertNotIn('"Teaching dashboard"', menu)
+        self.assertNotIn('["overview", "Overview"', menu); self.assertNotIn('"Teaching dashboard"', menu)      # no menu row called Overview (the Jump window knows the tabs of the Master page, which is not a row)
 
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")

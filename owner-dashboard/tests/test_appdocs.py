@@ -64,8 +64,8 @@ class AppDocs(Base):
     def test_the_owner_menu_links_to_it_for_owners_only(self):
         # the Master's side menu (sidemenu.js) builds its items from /api/me; the documentation entry is added only for the owner
         with open(os.path.join(os.path.dirname(__file__), "..", "web", "sidemenu.js"), encoding="utf8") as f: js = f.read()
-        self.assertIn('if (owner) groups.push({ k: "appdocs", label: "App documentation"', js)
-        self.assertIn('href: "appdocs.html"', js)
+        self.assertIn('if (owner) groups.push({ k: "about", label: "About"', js); self.assertIn('["appdocs", "App documentation", "appdocs.html"', js)      # the owner's About group holds it
+        self.assertIn('"appdocs.html"', js)
 
 
 if __name__ == "__main__":
