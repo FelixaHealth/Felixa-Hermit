@@ -12036,7 +12036,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },6000):0;
     return fetch('/api/gate/plan',{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ clearTimeout(t); return (j&&j.plan&&typeof j.plan==='object')?j.plan:null; },function(){ clearTimeout(t); return null; }); }
   function underServerPlan(p){ srv=p; decide(false); featInstall(); featApply();
-    if(p.state==='trial'&&p.message){ var seen=false; try{ seen=sessionStorage.getItem('hermit.trial.said')==='1'; sessionStorage.setItem('hermit.trial.said','1'); }catch(e){} if(!seen) toast(p.message); } }
+    var d=/^Trial: (\d+) /.exec(p.message||''); if(p.state==='trial'&&d&&+d[1]<=30){ var seen=false;      /* said only when the end is near: the owner's own organisation is kept a year ahead */ try{ seen=sessionStorage.getItem('hermit.trial.said')==='1'; sessionStorage.setItem('hermit.trial.said','1'); }catch(e){} if(!seen) toast(p.message); } }
   function go(){ serverPlan().then(function(p){ if(p){ underServerPlan(p); return; } ownLicence(); }); }
   function ownLicence(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
       return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
