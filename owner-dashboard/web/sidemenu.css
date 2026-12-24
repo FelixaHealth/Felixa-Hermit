@@ -147,3 +147,7 @@ dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-ra
 .hsm-count{margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(255,194,26,.16);color:var(--hsm-gold);font-size:12px;font-weight:700}
 .hsm-nav>ul>li>.hsm-i{min-height:42px;font-size:15px}
 .hsm-nav>ul>li+li{margin-top:3px}
+
+/* the logo and name at the top are the way home (the menu has no Master row) */
+.hsm-home{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none;border-radius:8px}
+.hsm-home:hover .hsm-brand b{color:var(--hsm-gold)}

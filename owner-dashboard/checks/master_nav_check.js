@@ -11,23 +11,31 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#hsm .hsm-i'
   const open = async vp => { const cx = await b.newContext({ viewport: vp }), r = await cx.request.post(B + '/api/login', { data: { email: EMAIL, password: PW } }); ok(r.status() === 200, 'sign in ' + r.status()); const pg = await cx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message)); await pg.addInitScript(() => { try { localStorage.setItem('hermit.face.later', String(Date.now() + 864e5)); } catch (e) { /* none */ } }); return { cx, pg }; };
   const { cx, pg } = await open({ width: 1440, height: 900 });
   await pg.goto(B + '/'); await pg.waitForSelector('#hsm', { timeout: 10000 }); await pg.waitForTimeout(2500);
-  // 1. a short menu: eight rows and the Jump row; the group of the page you are on is open, the others open with one click
-  const top = await rows(pg); ok(JSON.stringify(top) === JSON.stringify(['Master', 'Organizations', 'Hermit', 'Felixa Phantom', 'Keys and access', 'App documentation', 'Training Lab', 'Account and settings']) || (top.length <= 14 && ['Master', 'Organizations', 'Hermit', 'Felixa Phantom', 'Keys and access', 'App documentation', 'Training Lab', 'Account and settings'].every(w => top.includes(w))), 'the menu is short: ' + top.join(' | '));
+  // 1. a short menu: seven rows and the Jump row; the logo and name at the top are the way home
+  const WANT = ['Organizations', 'Hermit', 'Felixa Phantom', 'Keys and access', 'Training Lab', 'About', 'Account and settings'];
+  const top = await rows(pg); ok(WANT.every(w => top.includes(w)) && !top.includes('Master') && !top.includes('App documentation'), 'the menu is short, with no Master row: ' + top.join(' | '));
   ok(await pg.locator('#hsm .hsm-jump').isVisible(), 'the menu has the Jump row');
-  for (const g of ['master', 'orgs', 'access', 'lab', 'settings']) { const bt = pg.locator('#hsm button.hsm-i[data-g="' + g + '"]'); if ((await bt.getAttribute('aria-expanded')) !== 'true') await bt.locator('.chev').click(); }      // the small arrow only opens the list (the Master and Training Lab rows also open their home page)
+  ok(await pg.locator('#hsm a.hsm-home').getAttribute('href') === './', 'the logo and name at the top go home');
+  ok(await pg.locator('header .brandm').count() === 0, 'the page header has no second logo and title');
+  for (const g of ['orgs', 'access', 'lab', 'about', 'settings']) { const bt = pg.locator('#hsm button.hsm-i[data-g="' + g + '"]'); if ((await bt.getAttribute('aria-expanded')) !== 'true') await bt.locator('.chev').click(); }
   const r = await rows(pg);
-  for (const w of ['Engine', 'Trained models', 'New organization', 'Keys', 'Manage Access', 'Subscriptions', 'Play', 'Rate chats', 'Chats and raters', 'Results', 'Face ID login', 'Change password', 'Sign out']) ok(r.includes(w), 'opening its group lists ' + w);
+  for (const w of ['New organization', 'Keys', 'Manage Access', 'Subscriptions', 'Play', 'Rate chats', 'Chats and raters', 'Results', 'App documentation', 'Face ID login', 'Change password', 'Sign out']) ok(r.includes(w), 'opening its group lists ' + w);
   const orgs = await pg.evaluate(async () => (await (await fetch('api/license/admin/overview')).json()).orgs.filter(o => !o.removed).map(o => o.org_name));
   for (const n of orgs) ok(r.includes(n), 'the Organizations group lists ' + n);
-  // 2. the sections of the Master page: one bar at the top of the page, one click each, shown, opened when folded
-  ok((await pg.locator('.hsm-chips a').allInnerTexts()).join('|') === 'AI connections|Numbers|Activity|Versions and readers|Organizations|Sign-ins and changes|Prices and engines', 'the Master page has its section bar: ' + (await pg.locator('.hsm-chips a').allInnerTexts()).join('|'));
-  const sec = async (label, test) => { await pg.goto(B + '/'); await pg.waitForTimeout(1800); await pg.locator('.hsm-chips a', { hasText: new RegExp('^' + label + '$') }).click(); await pg.waitForTimeout(1500); ok(await pg.evaluate(test), label + ' opens its section'); ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.hsm-chips')).position === 'sticky' && document.querySelector('.hsm-chips').getBoundingClientRect().top >= 0), label + ': the bar stays in view'); };
-  await sec('Prices and engines', () => document.getElementById('pricesbox').open && document.getElementById('pricesbox').getBoundingClientRect().top < innerHeight);
-  await sec('Sign-ins and changes', () => document.getElementById('audit').open && document.getElementById('audit').getBoundingClientRect().top < innerHeight);
-  await sec('Organizations', () => document.getElementById('orgtable').getBoundingClientRect().top < innerHeight);
-  await sec('Versions and readers', () => document.getElementById('fleet').getBoundingClientRect().top < innerHeight);
-  await sec('Activity', () => document.getElementById('feed').getBoundingClientRect().top < innerHeight); await sec('Numbers', () => document.getElementById('kpis').getBoundingClientRect().top < innerHeight); await sec('AI connections', () => true);
-  for (const [label, view] of [['Engine', 'v-engine'], ['Trained models', 'v-models']]) { await pg.goto(B + '/'); await pg.waitForTimeout(1500); const bt = pg.locator('#hsm button.hsm-i[data-g="master"]'); if ((await bt.getAttribute('aria-expanded')) !== 'true') await bt.locator('.chev').click(); await pg.locator('#hsm a.hsm-i', { hasText: new RegExp('^' + label + '$') }).click(); await pg.waitForTimeout(1200); ok(await pg.evaluate(v => !document.getElementById(v).hidden && document.querySelector('.hsm-chips').hidden, view), label + ' opens its page and the section bar steps aside'); }
+  // 2. the Master page has four tabs; each shows its own blocks
+  const tabs = async () => (await pg.locator('#ptabs a').allInnerTexts()).join('|'); ok(await tabs() === 'Overview|Organizations|Engine|Money', 'the tabs: ' + await tabs());
+  const showing = () => pg.evaluate(() => ({ tab: document.getElementById('v-master').dataset.tab, kpis: !!document.getElementById('kpis').offsetParent, table: !!document.getElementById('orgtable').offsetParent, prices: !!document.getElementById('pricesbox').offsetParent, aibar: !!document.querySelector('.aibar').offsetParent, cur: [...document.querySelectorAll('#ptabs a[aria-current=page]')].map(a => a.textContent).join(), cols: [...document.querySelectorAll('#orgtable thead th')].filter(t => !t.hidden).map(t => t.textContent.trim()).join('|') }));
+  const go = async t => { await pg.locator('#ptabs a', { hasText: new RegExp('^' + t + '$') }).click(); await pg.waitForTimeout(900); return showing(); };
+  let st = await showing(); ok(st.cur === 'Overview' && st.kpis && st.aibar && st.table && !st.prices && st.cols === 'Name|Status|Last active', 'Overview: the numbers, the AI connections and a short list of organizations: ' + JSON.stringify(st));
+  for (const [p, label] of [['act', 'Activity'], ['ver', 'Versions and readers'], ['aud', 'Sign-ins and changes']]) { await pg.locator('#itabs button', { hasText: new RegExp('^' + label + '$') }).click(); ok(await pg.evaluate(p => { const g = document.getElementById('ptab-card'), kids = [...g.children].filter(c => c.offsetParent); return g.dataset.p === p && kids.length === 1; }, p), 'Overview card: ' + label + ' shows alone'); }
+  st = await go('Organizations'); ok(st.cur === 'Organizations' && st.table && !st.kpis && !st.prices && st.cols === 'Name|Plan|Status|Setup|People|Monthly fee|Last active', 'Organizations: the table with its main columns: ' + st.cols);
+  await pg.locator('#allcols').click(); await pg.waitForTimeout(400); ok((await showing()).cols.split('|').length >= 12, 'All columns shows every column: ' + (await showing()).cols); await pg.locator('#allcols').click();
+  st = await go('Money'); ok(st.cur === 'Money' && st.prices && !st.table && !st.kpis, 'Money: the prices page');
+  ok(await pg.evaluate(() => ['p-save', 'd-add', 'p-rm', 'envs', 'purch'].every(i => document.getElementById(i) && document.getElementById(i).offsetParent !== null || i === 'envs')), 'Money has the price fields, the Deciphier purchase form and the purchases');
+  st = await go('Engine'); ok(st.cur === 'Engine' && await pg.evaluate(() => !document.getElementById('v-engine').hidden && !document.getElementById('psub').hidden), 'Engine: its page and the Engines | Trained models switch');
+  await pg.locator('#psub a', { hasText: 'Trained models' }).click(); await pg.waitForTimeout(800); ok(await pg.evaluate(() => !document.getElementById('v-models').hidden && [...document.querySelectorAll('#ptabs a[aria-current=page]')].map(a => a.textContent).join() === 'Engine'), 'Trained models opens inside the Engine tab');
+  for (const [hash, tab] of [['price', 'Money'], ['s-prices', 'Money'], ['s-orgs', 'Organizations'], ['s-audit', 'Overview']]) { await pg.goto(B + '/#' + hash); await pg.waitForTimeout(1500); ok((await showing()).cur === tab, 'the older address #' + hash + ' opens ' + tab); }
+  await pg.goto(B + '/#s-audit'); await pg.waitForTimeout(1500); ok(await pg.evaluate(() => document.getElementById('ptab-card').dataset.p === 'aud'), '#s-audit shows Sign-ins and changes');
   // 3. an organization is one click from the menu, and is marked there
   await pg.goto(B + '/'); await pg.waitForTimeout(1800); { const ob = pg.locator('#hsm button.hsm-i[data-g="orgs"]'); if ((await ob.getAttribute('aria-expanded')) !== 'true') await ob.click(); } await pg.locator('#hsm .hsm-org a').first().click(); await pg.waitForURL(/organization\.html\?org=/); await pg.waitForTimeout(1200);
   ok(await pg.evaluate(() => !!document.querySelector('#hsm .hsm-org a[aria-current=page]')), 'the organization page marks its organization in the menu');
@@ -44,10 +52,10 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#hsm .hsm-i'
   // 6. a phone: the drawer lists everything, Jump works inside it and closes it
   { const { cx: c2, pg: p2 } = await open({ width: 390, height: 844 }); await p2.goto(B + '/'); await p2.waitForSelector('#hsm-burger'); await p2.waitForTimeout(2000);
     ok(!(await p2.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)), 'phone: no sideways scroll'); await p2.click('#hsm-burger'); await p2.waitForTimeout(500);
-    ok((await rows(p2)).includes('Organizations') && (await rows(p2)).includes('Training Lab'), 'phone: the drawer lists the groups');
-    ok(await p2.locator('.hsm-chips a').count() === 7, 'phone: the section bar is there');
-    await p2.click('.hsm-jump'); await p2.waitForSelector('dialog#hsm-jump[open]'); await p2.keyboard.type('pric'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(2200);
-    ok(await p2.evaluate(() => document.getElementById('pricesbox').open && !document.documentElement.classList.contains('hsm-open')), 'phone: Jump opens Prices and engines and the drawer is closed');
+    ok((await rows(p2)).includes('Organizations') && (await rows(p2)).includes('Training Lab') && (await rows(p2)).includes('About'), 'phone: the drawer lists the groups');
+    ok(await p2.locator('#ptabs a').count() === 4, 'phone: the four tabs are there');
+    await p2.click('.hsm-jump'); await p2.waitForSelector('dialog#hsm-jump[open]'); await p2.keyboard.type('money'); await p2.keyboard.press('Enter'); await p2.waitForTimeout(2200);
+    ok(await p2.evaluate(() => document.getElementById('v-master').dataset.tab === 'money' && !document.documentElement.classList.contains('hsm-open')), 'phone: Jump opens Money and the drawer is closed');
     ok(p2.errs.length === 0, 'phone: no script errors: ' + p2.errs.join(' | ')); await c2.close(); }
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); await b.close(); process.exit(bad.length ? 1 : 0);
 })();

@@ -254,7 +254,7 @@ class ManageAccess(Base):
 class ModelsPage(Base):
     def test_the_models_page_says_it_is_for_trained_models_and_lists_the_outside_ai_models(self):
         menu, idx, js = read("sidemenu.js"), read("index.html"), read("master.js")
-        self.assertIn('["models", "Trained models",', menu)
+        self.assertIn('<a href="#models" data-v="models">Trained models</a>', idx)      # the Engine tab's switch: Engines | Trained models
         v = idx[idx.index('id="v-models"'):]
         for need in ("Trained models", "empty until the first run", 'id="mpricelist"', "AI models you can give to an organization", 'href="#engine"'):
             self.assertIn(need, v, need)

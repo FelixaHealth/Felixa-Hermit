@@ -5,7 +5,7 @@ body.master header{background:rgba(10,8,6,.88);border-bottom:1px solid var(--lin
 .brandm{display:flex;align-items:center;gap:10px}.brandm img{width:auto;height:38px;display:block;filter:drop-shadow(0 0 10px rgba(255,170,30,.4))}
 .brandm span{display:none;font-size:10.5px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:2px}
 .brandm b{display:block;font:800 19px/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.mtabs{display:flex;gap:4px;margin-left:16px}
+.ptabs{display:flex;gap:4px;margin-left:16px}
 .mtab{height:28px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-weight:500}
 .mtab:hover{color:var(--ink);background:rgba(255,194,26,.08)}
 .mtab[aria-selected=true]{color:#1a1203;background:var(--grad);font-weight:600}
@@ -75,7 +75,7 @@ figure{margin:0}.dist{width:100%;height:auto;display:block}figcaption{color:var(
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ink3);display:inline-block}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
 body.master .tag.have{color:var(--ok);background:transparent;border:1px solid rgba(61,220,132,.45);font-size:10.5px;border-radius:5px;padding:0 6px;position:static}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
-@media(max-width:640px){body.master header{flex-wrap:wrap}.mtabs{margin-left:0}body.master .who{display:none}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){body.master header{flex-wrap:wrap}.ptabs{margin-left:0}body.master .who{display:none}.kpis{grid-template-columns:1fr 1fr}}
 
 .frow>span:nth-child(2){display:block;height:8px;border-radius:4px;background:rgba(255,194,26,.08);overflow:hidden}.frow .bar{display:block;height:8px}
 .frow .bar.w0{width:0%}.frow .bar.w5{width:5%}.frow .bar.w10{width:10%}.frow .bar.w15{width:15%}.frow .bar.w20{width:20%}.frow .bar.w25{width:25%}.frow .bar.w30{width:30%}.frow .bar.w35{width:35%}.frow .bar.w40{width:40%}.frow .bar.w45{width:45%}.frow .bar.w50{width:50%}.frow .bar.w55{width:55%}.frow .bar.w60{width:60%}.frow .bar.w65{width:65%}.frow .bar.w70{width:70%}.frow .bar.w75{width:75%}.frow .bar.w80{width:80%}.frow .bar.w85{width:85%}.frow .bar.w90{width:90%}.frow .bar.w95{width:95%}.frow .bar.w100{width:100%}
@@ -114,8 +114,8 @@ body.master .person .dot{width:9px;height:9px;flex:none;margin-right:6px}
 body.hasmenu.master header{flex-wrap:wrap}
 body.hasmenu.master header .who,body.hasmenu.master header #out{display:none}
 /* The view tabs scroll inside their own row instead of pushing the page sideways on a small phone. */
-.mtabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
-.mtabs::-webkit-scrollbar{display:none}
+.ptabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
 /* the Apps view heading (was an inline style, which the page's content policy blocks) */
 #app-name{margin:0;font-size:20px}
 @media(max-width:420px){.fgrid3{grid-template-columns:minmax(0,1fr) 76px 76px;gap:8px}.colh{font-size:10px}}
@@ -175,7 +175,7 @@ svg path.sp{stroke:var(--gold,#ffc21a)}
 .chip.warn{border-color:#6e3030;color:#FF7A7A;background:rgba(255,90,77,.08)}
 .oeng-key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px}.oeng-key input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--p1);color:var(--ink);font:inherit}
 
-.pricesbox{margin-top:18px}.pricesbox>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 18px/1.2 inherit;color:var(--gold)}
+.pricesbox{margin-top:18px}.pricesbox>summary{display:none}
 .pricesbox .pricesin{margin-top:10px}.pricesbox .pricesin>.card,.pricesbox .pricesin .g2{margin-bottom:12px}
 #orgtable .bill-td.tot{font-weight:700;color:var(--gold)}#orgtable tfoot td{border-top:2px solid var(--line2);font-weight:700;padding-top:10px}
 
@@ -189,3 +189,29 @@ details#audit[open]>summary{margin-bottom:8px}
 .orgs-row{display:flex;gap:8px;margin:0 0 8px}.orgs-sel{flex:1;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--p2);color:var(--ink);font:inherit}
 .orgs-go{width:100%;min-height:42px;border:0;border-radius:10px;background:var(--grad);color:#1a1203;cursor:pointer;font:inherit;font-weight:700}.orgs-go:disabled{opacity:.6}
 .orgs-msg{margin:6px 0 0;font-size:14px;color:var(--muted)}.orgs-msg:empty{display:none}
+
+/* ---- Master as four tabs: Overview, Organizations, Engine, Money ---- */
+.ptabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px;position:sticky;top:0;z-index:30;padding:8px 0 10px;background:linear-gradient(180deg,#070605 78%,rgba(7,6,5,0))}
+.ptabs[hidden],.psub[hidden]{display:none}
+.ptabs a{display:inline-flex;align-items:center;height:38px;padding:0 20px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;font-weight:600}
+.ptabs a:hover{color:#fff;border-color:var(--gold)}
+.ptabs a[aria-current=page]{background:rgba(255,194,26,.16);border-color:var(--gold);color:var(--gold)}
+.psub{display:flex;gap:6px;margin:-4px 0 12px}
+.psub a{padding:7px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:2px solid transparent}
+.psub a[aria-current=page]{color:var(--gold);border-bottom-color:var(--gold)}
+#v-master[data-tab="over"] [data-t]:not([data-t~="over"]),#v-master[data-tab="orgs"] [data-t]:not([data-t~="orgs"]),#v-master[data-tab="money"] [data-t]:not([data-t~="money"]){display:none!important}
+.itabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.itabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 16px;font:600 14px/1 inherit;cursor:pointer}
+.itabs button[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
+.itabs button:hover{color:#fff}
+#ptab-card{display:block}
+#ptab-card>*{display:none}
+#ptab-card[data-p=act]>:nth-child(1),#ptab-card[data-p=ver]>:nth-child(2),#ptab-card[data-p=aud]>:nth-child(3){display:block}
+#ptab-card #audit>summary{display:none}
+#ptab-card #audit{margin:0;border:0;background:none;padding:0}
+.colsbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+details.fold>summary{cursor:pointer;font-weight:700;font-size:16px;min-height:36px;display:flex;align-items:center;gap:12px}
+details.fold>summary .note{font-weight:500;margin-left:auto}
+details.fold[open]>summary{margin-bottom:8px}
+
+.pricesbox .price-top{align-items:start}
