@@ -135,3 +135,15 @@ dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-ra
 .hsm-jl li.on,.hsm-jl li:hover{background:rgba(255,194,26,.16)}
 .hsm-jl li.none{color:var(--hsm-muted);cursor:default}
 .hsm-jh{margin:8px 4px 0;color:var(--hsm-muted);font-size:12px}
+
+/* ---- the simple menu: a short list, and the sections of the Master page in one bar on that page ---- */
+.hsm-chips{position:sticky;top:0;z-index:40;display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;margin:0 0 6px;background:linear-gradient(180deg,#070605 72%,rgba(7,6,5,0));scrollbar-width:none}
+.hsm-chips::-webkit-scrollbar{display:none}
+.hsm-chips[hidden]{display:none}
+.hsm-chips a{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--hsm-line);background:rgba(255,255,255,.03);color:var(--hsm-muted);text-decoration:none;font:600 13.5px system-ui,-apple-system,sans-serif;white-space:nowrap}
+.hsm-chips a:hover{color:var(--hsm-ink);border-color:var(--hsm-gold)}
+.hsm-chips a.on{background:rgba(255,194,26,.16);border-color:var(--hsm-gold);color:var(--hsm-gold)}
+.hsm-chips a:focus-visible{outline:2px solid var(--hsm-gold);outline-offset:2px}
+.hsm-count{margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(255,194,26,.16);color:var(--hsm-gold);font-size:12px;font-weight:700}
+.hsm-nav>ul>li>.hsm-i{min-height:42px;font-size:15px}
+.hsm-nav>ul>li+li{margin-top:3px}

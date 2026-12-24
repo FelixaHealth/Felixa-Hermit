@@ -4,7 +4,7 @@
    Nothing here changes what a person is allowed to do: the server still decides every request. */
 (() => {
   "use strict";
-  const KEY = "hermit.menu", GKEY = "hermit.menu.groups2", root = document.documentElement;
+  const KEY = "hermit.menu", GKEY = "hermit.menu.groups3", root = document.documentElement;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* no storage: the menu still works */ } },
@@ -52,12 +52,10 @@
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
     const groups = [];
-    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["s-ai", "AI connections", "./#s-ai", ICON.chip], ["s-numbers", "Numbers", "./#s-numbers", ICON.bars], ["s-activity", "Activity", "./#s-activity", ICON.section], ["s-versions", "Versions and readers", "./#s-versions", ICON.section], ["s-orgs", "Organizations table", "./#s-orgs", ICON.org], ["s-audit", "Sign-ins and changes", "./#s-audit", ICON.section], ["s-prices", "Prices and engines", "./#s-prices", ICON.price], ["engine", "Engine", "./#engine", ICON.chip], ["models", "Trained models", "./#models", ICON.chip]] }, { k: "orgs", special: "orgs" });
+    if (owner) groups.push({ k: "master", label: "Master", icon: "master-dial.png", href: "./", home: "./#master", items: [["engine", "Engine", "./#engine", ICON.chip], ["models", "Trained models", "./#models", ICON.chip]] }, { k: "orgs", special: "orgs" });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
-    if (owner) groups.push({ k: "keys", label: "Keys", icon: ICON.key, href: "keys.html", items: [] });
-    if (owner && me && me.license) groups.push({ k: "licences", label: "Manage Access", icon: ICON.people, href: "licences.html", items: [] });
-    if (owner && me && me.license) groups.push({ k: "subscriptions", label: "Subscriptions", icon: ICON.mail, href: "subscriptions.html", items: [] });
+    if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["licences", "Manage Access", "licences.html", ICON.people], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
     if (owner) groups.push({ k: "appdocs", label: "App documentation", icon: ICON.apps, href: "appdocs.html", items: [] });
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
     else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });
@@ -70,7 +68,7 @@
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
     if (owner || teacher) aside.append(el("button", { class: "hsm-jump", type: "button", "aria-haspopup": "dialog", title: "Jump to any page, organization or action (press / or Ctrl K)" }, svg(ICON.search, "ic"), el("span", { class: "tx" }, "Jump to\u2026"), el("kbd", {}, "/")));
     const mkOrgs = () => {                                    // every organization is listed: one click opens its folder
-      const li = el("li", { "data-g": "orgs" }), sid = "hsm-g-orgs", open = groupsOpen.orgs !== false;
+      const li = el("li", { "data-g": "orgs" }), sid = "hsm-g-orgs", open = groupsOpen.orgs === true;
       const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: "Organizations", "data-g": "orgs" }, svg(ICON.org, "ic"), el("span", { class: "tx" }, "Organizations"), svg(ICON.chev, "chev"));
       const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
       sub.append(el("li", { class: "hsm-newrow" }, el("button", { class: "hsm-i", type: "button", "data-act": "neworg" }, svg(ICON.plus, "ic"), el("span", { class: "tx" }, "New organization"))));
@@ -80,7 +78,7 @@
     const mkGroup = (id, label, icon, items, href, home) => {
       const li = el("li", { "data-g": id });
       if (!items.length && href) { li.append(el("a", { class: "hsm-i", href, "data-k": id, title: label }, ico(icon, "ic"), el("span", { class: "tx" }, label))); ul.append(li); return; }
-      const sid = "hsm-g-" + id, open = groupsOpen[id] !== false;      // every group starts open: everything is one click away; a group the person folds stays folded
+      const sid = "hsm-g-" + id, open = groupsOpen[id] === true;      // groups start folded (a short menu); the group of the page you are on opens by itself, and what you open stays open
       const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: label, "data-g": id, "data-home": home || false }, ico(icon, "ic"), el("span", { class: "tx" }, label), svg(ICON.chev, "chev"));
       const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
       for (const it of items) {
@@ -109,7 +107,7 @@
     if (!a && h.page === "lab" && !(menu.querySelector('li[data-g="lab"] > button.hsm-i.here'))) { const gb = menu.querySelector('li[data-g="lab"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // a rater has no Results or Chats and raters: those routes open Home
     if (!a && h.page) a = menu.querySelector(`a[data-k="${h.page}"]`);
     if (!a && h.file) a = menu.querySelector(`a.hsm-i[href="${h.file}"]`);      // Keys, Manage Access, Subscriptions and App documentation: the row of the page you are on
-    if (a) { a.setAttribute("aria-current", "page"); const g = a.closest("li[data-g]"); const gb = g && g.parentElement.closest("li[data-g]"); const grp = gb || g; if (grp) { const b = grp.querySelector(":scope > button.hsm-i"); if (b) b.classList.add("here"); if (b && !(b.getAttribute("aria-expanded") === "true") && groupsOpen[b.dataset.g] === undefined) setGroup(b, true); } }
+    if (a) { a.setAttribute("aria-current", "page"); const g = a.closest("li[data-g]"); const gb = g && g.parentElement.closest("li[data-g]"); const grp = gb || g; if (grp) { const b = grp.querySelector(":scope > button.hsm-i"); if (b) b.classList.add("here"); if (b && b.hasAttribute("aria-controls") && b.getAttribute("aria-expanded") !== "true") setGroup(b, true); } }      // the group of the page you are on is open
     // the Menu button is hidden by the Training Lab itself while a round is on (html.hsm-noburger): the round has its own close button
   }
 
@@ -243,7 +241,7 @@
     let orgs = []; try { orgs = await orgList(); } catch (e) { slot.replaceChildren(el("span", { class: "hsm-note" }, "Could not load the organizations.")); return; }
     orgs.sort((a, b) => a.name.localeCompare(b.name));
     const sub = slot.parentElement, rows = orgs.map((o) => el("li", { class: "hsm-org", "data-name": o.name.toLowerCase() }, el("a", { class: "hsm-i", href: "organization.html?org=" + encodeURIComponent(o.id), "data-k": "org:" + o.id, title: o.name + (o.state ? " (" + o.state + ")" : "") }, el("i", { class: "hsm-dot " + dotClass(o.state), "aria-hidden": "true" }), el("span", { class: "tx" }, o.name))));
-    slot.remove();
+    slot.remove(); const hb = menu.querySelector('li[data-g="orgs"] > button.hsm-i .tx'); if (hb) hb.after(el("span", { class: "hsm-count" }, String(orgs.length)));
     if (!orgs.length) { sub.append(el("li", {}, el("span", { class: "hsm-note" }, "No organizations yet."))); return; }
     if (orgs.length > 7) {                                   // many organizations: a field narrows the list as you type
       const find = el("input", { class: "hsm-find", type: "search", placeholder: "Find an organization", "aria-label": "Find an organization", autocomplete: "off" });
@@ -262,8 +260,18 @@
     box.scrollIntoView({ block: "start", behavior: "smooth" }); box.classList.add("hsm-flash"); setTimeout(() => box.classList.remove("hsm-flash"), 1600);
     return true;
   }
+  const SECTION_LABELS = [["s-ai", "AI connections"], ["s-numbers", "Numbers"], ["s-activity", "Activity"], ["s-versions", "Versions and readers"], ["s-orgs", "Organizations"], ["s-audit", "Sign-ins and changes"], ["s-prices", "Prices and engines"]];
+  function chips() {                                         // the Master page's own sections: one bar at the top of the page, one click each
+    const main = document.querySelector("main"); if (!main || here().page !== "master" || document.querySelector(".hsm-chips")) return;
+    const bar = el("nav", { class: "hsm-chips", "aria-label": "Sections of this page" });
+    for (const [id, label] of SECTION_LABELS) { const a = el("a", { href: "#" + id, "data-s": id }, label); a.addEventListener("click", (e) => { e.preventDefault(); if (location.hash === "#" + id) goSection(id); else location.hash = id; }); bar.append(a); }
+    main.prepend(bar);
+    const show = () => { const h = location.hash.slice(1); bar.hidden = !(h === "" || h === "master" || h in SECTIONS || h === "price"); };
+    show(); window.addEventListener("hashchange", show);
+  }
   const route = () => { const h = here(); if (h.page === "master" && SECTIONS[h.hash]) setTimeout(() => goSection(h.hash), 120); };
 
+  const owner = () => !!(me && (me.is_owner || me.owner));
   function items() {                                         // everything the Jump palette can open: the rows of the menu
     const out = [];
     menu.querySelectorAll("a.hsm-i, button[data-act]").forEach((n) => {
@@ -271,6 +279,9 @@
       const label = (n.querySelector(".tx") || n).textContent.trim(), grp = n.closest("li[data-g]"), gl = grp ? (grp.querySelector(":scope > button.hsm-i .tx, :scope > a.hsm-i .tx") || {}).textContent : "";
       out.push({ label, group: n.closest("ul.hsm-sub") && gl && gl.trim() !== label ? gl.trim() : "", node: n });
     });
+    const cs = document.querySelectorAll(".hsm-chips a");
+    if (cs.length) cs.forEach((n) => out.push({ label: n.textContent.trim(), group: "Master page", node: n }));
+    else if (owner()) SECTION_LABELS.forEach(([id, label]) => out.push({ label, group: "Master page", url: "./#" + id }));      // on another page the sections open the Master page at that section
     menu.querySelectorAll("li[data-g] > button.hsm-i[data-home]").forEach((n) => out.push({ label: n.querySelector(".tx").textContent.trim(), group: "Home", node: n, home: true }));
     return out;
   }
@@ -288,8 +299,9 @@
       const on = list.querySelector(".on"); if (on) on.scrollIntoView({ block: "nearest" });
     };
     const go = (it) => {
-      d.close(); const n = it.node;
-      if (n.tagName === "A") { if (n.getAttribute("href").startsWith("./#") && location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, "") === "") { location.hash = n.getAttribute("href").slice(2); route(); } else n.click(); }
+      d.close(); const n = it.node; if (it.url) { location.href = it.url; return; }
+      if (n.closest(".hsm-chips")) { n.click(); }
+      else if (n.tagName === "A") { if (n.getAttribute("href").startsWith("./#") && location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, "") === "") { location.hash = n.getAttribute("href").slice(2); route(); } else n.click(); }
       else if (it.home) { const h = n.dataset.home; if (h) location.href = h; }
       else n.click();
     };
@@ -311,8 +323,8 @@
     const seen = new Map(), io = new IntersectionObserver((es) => {
       es.forEach((e) => seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0));
       let best = null, r = 0; seen.forEach((v, n) => { if (v > r) { r = v; best = n; } });
-      menu.querySelectorAll('a[data-k^="master:s-"]').forEach((a) => a.classList.remove("in-view"));
-      if (best) { const k = Object.keys(SECTIONS).find((x) => best.matches && (best === document.querySelector(SECTIONS[x]) || best.contains(document.querySelector(SECTIONS[x])))); const a = k && menu.querySelector('a[data-k="master:' + k + '"]'); if (a) a.classList.add("in-view"); }
+      document.querySelectorAll(".hsm-chips a").forEach((a) => a.classList.remove("on"));
+      if (best) { const k = Object.keys(SECTIONS).find((x) => best.matches && (best === document.querySelector(SECTIONS[x]) || best.contains(document.querySelector(SECTIONS[x])))); const a = k && document.querySelector('.hsm-chips a[data-s="' + k + '"]'); if (a) a.classList.add("on"); }
     }, { threshold: [0.15, 0.4, 0.7] });
     const attach = () => Object.values(SECTIONS).forEach((sel) => { const n = document.querySelector(sel), b = n && (n.matches("details") ? n : (n.closest(".card, section.aibar") || n)); if (b && !seen.has(b)) { seen.set(b, 0); io.observe(b); } });
     attach(); setTimeout(attach, 1500); setTimeout(attach, 4000);
@@ -370,7 +382,7 @@
     const skip = document.querySelector("a.skip"); if (skip) skip.after(back, burger, menu); else document.body.prepend(back, burger, menu);      // the menu comes first in the tab order, after the skip link
     const f = root.classList.contains("hsm-folded"); const fb = menu.querySelector(".hsm-fold"); fb.setAttribute("aria-expanded", String(!f)); if (f) { fb.setAttribute("aria-label", "Unfold the menu"); fb.title = "Unfold the menu"; }
     wire(); mark(); suggestFace();
-    fillOrgs(); route(); spy();
+    chips(); fillOrgs(); route(); spy();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
