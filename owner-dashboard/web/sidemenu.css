@@ -87,3 +87,51 @@ html.hsm-folded .hsm-i{justify-content:center;padding:8px 0}
 .hsm-suggest span{color:#b3a995}.hsm-suggest .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 .hsm-suggest button{height:30px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,194,26,.4);background:transparent;color:#f5efe4;font:inherit;cursor:pointer}.hsm-suggest .go{background:linear-gradient(180deg,#fff0a0,#ffc21a 50%,#ff9a1f);color:#1a1203;border:0;font-weight:700}
 .hsm-i .chev{margin:-8px;padding:8px;box-sizing:content-box}
+
+/* ---- the second design of the menu: everything is listed, so everything is one click away ---- */
+:root{--hsm-w:256px}
+html.hsm-folded{--hsm-w:60px}
+.hsm-nav{padding:6px 8px 12px;scrollbar-width:thin;scrollbar-color:rgba(255,194,26,.35) transparent}
+.hsm-nav>ul>li+li{margin-top:1px}
+.hsm-nav>ul>li>.hsm-i{min-height:36px;font-weight:600}
+.hsm-nav>ul>li>.hsm-i .ic.logo{width:22px;height:22px;border-radius:50%}
+.hsm-sub{margin:1px 0 8px 19px;padding-left:8px}
+.hsm-sub .hsm-i{min-height:28px;padding:3px 10px;font-size:13.5px;gap:10px}
+.hsm-sub .hsm-i .ic{width:16px;height:16px}
+/* the jump row */
+.hsm-jump{flex:none;display:flex;align-items:center;gap:10px;width:calc(100% - 20px);height:38px;margin:10px 10px 2px;padding:0 10px;border:1px solid var(--hsm-line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--hsm-muted);font:500 14px/1 system-ui,-apple-system,sans-serif;text-align:left;cursor:pointer}
+.hsm-jump:hover{border-color:var(--hsm-gold);color:var(--hsm-ink)}
+.hsm-jump .ic{width:17px;height:17px;flex:none;color:var(--hsm-gold)}
+.hsm-jump .tx{flex:1}
+.hsm-jump kbd{border:1px solid var(--hsm-line);border-radius:5px;padding:1px 7px;font:12px/1.5 system-ui,sans-serif;color:var(--hsm-muted)}
+html.hsm-folded .hsm-jump{width:40px;margin:10px auto 2px;justify-content:center;padding:0}
+html.hsm-folded .hsm-jump .tx,html.hsm-folded .hsm-jump kbd{display:none}
+@media (max-width:800px){html.hsm-folded .hsm-jump{width:calc(100% - 20px);margin:10px 10px 2px;justify-content:flex-start;padding:0 10px}html.hsm-folded .hsm-jump .tx,html.hsm-folded .hsm-jump kbd{display:revert}}
+/* organizations in the menu */
+.hsm-dot{width:9px;height:9px;border-radius:50%;background:#6b6455;flex:none;margin:0 3px}
+.hsm-dot.ok{background:#3ecf8e}.hsm-dot.trial{background:#4aa3ff}.hsm-dot.warn{background:#ff9f43}
+.hsm-org .hsm-i{padding-left:8px}
+.hsm-newrow .hsm-i{color:var(--hsm-gold)}
+.hsm-newrow .hsm-i .ic{color:var(--hsm-gold)}
+.hsm-note{display:block;padding:6px 10px;color:var(--hsm-muted);font-size:12.5px}
+.hsm-findrow{padding:2px 2px 6px}
+.hsm-find{width:100%;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--hsm-line);background:var(--hsm-p);color:var(--hsm-ink);font:inherit;font-size:13px}
+.hsm-find::placeholder{color:var(--hsm-muted)}
+.hsm-orgs-scroll{max-height:260px;overflow:auto}
+/* the section of the Master page in view */
+.hsm-sub .hsm-i.in-view:not([aria-current=page]){background:rgba(255,194,26,.08);color:var(--hsm-ink)}
+.hsm-flash{animation:hsmflash 1.5s ease-out}
+@keyframes hsmflash{0%{box-shadow:0 0 0 3px rgba(255,194,26,.85)}100%{box-shadow:0 0 0 3px rgba(255,194,26,0)}}
+@media (prefers-reduced-motion:reduce){.hsm-flash{animation:none}}
+main :is(.aibar,#kpis,#feed,#fleet,#orgtable,#audit,#pricesbox,.card){scroll-margin-top:14px}
+/* the Jump window */
+dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.hsm-jq{width:100%;height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--hsm-line);background:var(--hsm-p);color:var(--hsm-ink);font:500 16px system-ui,-apple-system,sans-serif}
+.hsm-jq:focus{outline:none;border-color:var(--hsm-gold)}
+.hsm-jl{margin:8px 0 0;max-height:min(52vh,420px);overflow:auto}
+.hsm-jl li{display:flex;align-items:baseline;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer}
+.hsm-jl li b{font-weight:600}
+.hsm-jl li span{margin-left:auto;color:var(--hsm-muted);font-size:12.5px}
+.hsm-jl li.on,.hsm-jl li:hover{background:rgba(255,194,26,.16)}
+.hsm-jl li.none{color:var(--hsm-muted);cursor:default}
+.hsm-jh{margin:8px 4px 0;color:var(--hsm-muted);font-size:12px}
