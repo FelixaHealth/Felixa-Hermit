@@ -175,7 +175,7 @@ svg path.sp{stroke:var(--gold,#ffc21a)}
 .chip.warn{border-color:#6e3030;color:#FF7A7A;background:rgba(255,90,77,.08)}
 .oeng-key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;padding:8px 12px;border:1px dashed var(--line2);border-radius:10px}.oeng-key input{flex:1 1 220px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--p1);color:var(--ink);font:inherit}
 
-.pricesbox{margin-top:18px}.pricesbox>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 18px/1.2 inherit;color:var(--gold)}
+.pricesbox{margin-top:18px}.pricesbox>summary{display:none}
 .pricesbox .pricesin{margin-top:10px}.pricesbox .pricesin>.card,.pricesbox .pricesin .g2{margin-bottom:12px}
 #orgtable .bill-td.tot{font-weight:700;color:var(--gold)}#orgtable tfoot td{border-top:2px solid var(--line2);font-weight:700;padding-top:10px}
 
@@ -189,3 +189,29 @@ details#audit[open]>summary{margin-bottom:8px}
 .orgs-row{display:flex;gap:8px;margin:0 0 8px}.orgs-sel{flex:1;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--p2);color:var(--ink);font:inherit}
 .orgs-go{width:100%;min-height:42px;border:0;border-radius:10px;background:var(--grad);color:#1a1203;cursor:pointer;font:inherit;font-weight:700}.orgs-go:disabled{opacity:.6}
 .orgs-msg{margin:6px 0 0;font-size:14px;color:var(--muted)}.orgs-msg:empty{display:none}
+
+/* ---- Master as four tabs: Overview, Organizations, Engine, Money ---- */
+.mtabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px;position:sticky;top:0;z-index:30;padding:8px 0 10px;background:linear-gradient(180deg,#070605 78%,rgba(7,6,5,0))}
+.mtabs[hidden],.msub[hidden]{display:none}
+.mtabs a{display:inline-flex;align-items:center;height:38px;padding:0 20px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;font-weight:600}
+.mtabs a:hover{color:#fff;border-color:var(--gold)}
+.mtabs a[aria-current=page]{background:rgba(255,194,26,.16);border-color:var(--gold);color:var(--gold)}
+.msub{display:flex;gap:6px;margin:-4px 0 12px}
+.msub a{padding:7px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:2px solid transparent}
+.msub a[aria-current=page]{color:var(--gold);border-bottom-color:var(--gold)}
+#v-master[data-tab="over"] [data-t]:not([data-t~="over"]),#v-master[data-tab="orgs"] [data-t]:not([data-t~="orgs"]),#v-master[data-tab="money"] [data-t]:not([data-t~="money"]){display:none!important}
+.itabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.itabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 16px;font:600 14px/1 inherit;cursor:pointer}
+.itabs button[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
+.itabs button:hover{color:#fff}
+#mtab-card{display:block}
+#mtab-card>*{display:none}
+#mtab-card[data-p=act]>:nth-child(1),#mtab-card[data-p=ver]>:nth-child(2),#mtab-card[data-p=aud]>:nth-child(3){display:block}
+#mtab-card #audit>summary{display:none}
+#mtab-card #audit{margin:0;border:0;background:none;padding:0}
+.colsbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+details.fold>summary{cursor:pointer;font-weight:700;font-size:16px;min-height:36px;display:flex;align-items:center;gap:12px}
+details.fold>summary .note{font-weight:500;margin-left:auto}
+details.fold[open]>summary{margin-bottom:8px}
+
+.pricesbox .price-top{align-items:start}

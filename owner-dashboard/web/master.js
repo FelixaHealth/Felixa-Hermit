@@ -1,7 +1,9 @@
 /* Felixa Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
-  const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // the side menu opens them; there is no tab bar (prices and engines live at the end of the Master page)
+  const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // Overview, Organizations and Money share the Master page (a tab shows its blocks); Engine and Trained models are their own pages
+  const TABS = {master: 'over', orgs: 'orgs', money: 'money'};
+  const ALIAS = {price: 'money', 's-prices': 'money', 's-orgs': 'orgs', 's-audit': 'master:aud', 's-activity': 'master:act', 's-versions': 'master:ver', 's-numbers': 'master', 's-ai': 'master'};      // older addresses still work
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
   const when = ts => new Date(ts * 1000).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short'});
@@ -39,13 +41,35 @@
       feedBox.append(...(a.feed.length ? a.feed.slice(0, 20).map(e => h('li', {}, h('span', {class: 't'}, ago(e.ts)), icon(e.kind), h('span', {class: 'e'}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text))) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
     } catch (e) { if (e.message !== 'signed out') fail(box, 'Could not load this app. Reload the page.'); }
   }
+  function panel(p) {                                                       // the Overview card: Activity, Versions and readers, Sign-ins and changes
+    const g = $('mtab-card'); if (!g) return; g.dataset.p = p;
+    qa('#itabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p)));
+  }
+  function initTabs() {
+    const g = $('mtab-card'); if (!g || $('itabs')) return;
+    g.before(h('div', {class: 'itabs', id: 'itabs', role: 'tablist', 'aria-label': 'Overview', 'data-t': 'over'}, ...[['act', 'Activity'], ['ver', 'Versions and readers'], ['aud', 'Sign-ins and changes']].map(([p, l]) => h('button', {type: 'button', role: 'tab', 'data-p': p, onclick: () => panel(p)}, l))));
+    g.append($('audit')); $('audit').open = true; panel('act');
+  }
+  let allcols = false; try { allcols = localStorage.getItem('hermit.master.allcols') === '1'; } catch (e) { /* no storage */ }
+  const COLS = {over: ['name', 'status', 'last active'], orgs: ['name', 'plan', 'status', 'setup', 'people', 'monthly fee', 'last active']};
+  function columns() {                                                      // the table of organizations: a few columns by default, all of them with one button
+    const tbl = $('orgtable'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
+    const tab = $('v-master').dataset.tab === 'orgs' ? 'orgs' : 'over', every = tab === 'orgs' && allcols, show = new Set(COLS[tab]);
+    const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => every || show.has(x));
+    tbl.querySelectorAll('tr').forEach(tr => { if (tr.cells.length === heads.length) [...tr.cells].forEach((c, i) => { c.hidden = !vis[i]; }); });
+    const b = $('allcols'); if (b) { b.setAttribute('aria-pressed', String(allcols)); b.textContent = allcols ? 'Fewer columns' : 'All columns'; }
+  }
   function view(v) {
-    const wantPrices = v === 'price';
-    if (APPS[v]) { appView(v); return; }
+    if (ALIAS[v]) { const [t, p] = ALIAS[v].split(':'); if (p) panel(p); try { history.replaceState(null, '', '#' + t); } catch (e) { /* none */ } v = t; }
+    const bar = $('mtabs'), sub = $('msub');
+    if (APPS[v]) { if (bar) bar.hidden = true; if (sub) sub.hidden = true; appView(v); return; }
     $('v-app').hidden = true;
-    if (!VIEWS[v]) v = 'master';
+    let key = v; if (TABS[v]) { $('v-master').dataset.tab = TABS[v]; v = 'master'; }
+    if (!VIEWS[v]) { v = 'master'; key = 'master'; $('v-master').dataset.tab = 'over'; }
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
-    if (wantPrices) { const b = $('pricesbox'); if (b) { b.open = true; setTimeout(() => b.scrollIntoView({block: 'start'}), 50); } }       // the old #price address opens the prices box on the Master page
+    if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#mtabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
+    if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#msub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
+    columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') engines();
   }
@@ -245,8 +269,10 @@
   window.masterInit = function () {
     if (!ME || !ME.is_owner) return;
     $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
-    $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
+    initTabs(); $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
     addEventListener('hashchange', route);
+    $('allcols').addEventListener('click', () => { allcols = !allcols; try { localStorage.setItem('hermit.master.allcols', allcols ? '1' : '0'); } catch (e) { /* none */ } columns(); });
+    if (window.MutationObserver) { let t = 0; const again = () => { clearTimeout(t); t = setTimeout(columns, 60); }; ['orgtable'].forEach(id => new MutationObserver(again).observe($(id), {childList: true, subtree: true})); }
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
     qa('.evf').forEach(b => b.addEventListener('click', () => { filt = b.dataset.e; qa('.evf').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (ACT) feed(); }));
     ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));

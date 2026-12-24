@@ -1,39 +1,41 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=4"><link rel="stylesheet" href="sidemenu.css?v=19"><script src="sidemenu.js?v=15" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
+<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=6"><link rel="stylesheet" href="sidemenu.css?v=23"><script src="sidemenu.js?v=15" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
 <header>
- <div class="brandm"><img src="master-dial.png" alt="" width="42" height="42"><div><span>Felixa</span><b>Master</b></div></div>
  <span class="badge" id="demo" hidden>Demo data</span><span class="eng" id="eng" hidden></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button>
 </header>
 <main>
+<nav class="mtabs" id="mtabs" aria-label="Master" hidden><a href="#master" data-v="master">Overview</a><a href="#orgs" data-v="orgs">Organizations</a><a href="#engine" data-v="engine">Engine</a><a href="#money" data-v="money">Money</a></nav>
+<div class="msub" id="msub" hidden><a href="#engine" data-v="engine">Engines</a><a href="#models" data-v="models">Trained models</a></div>
 <div id="v-master" role="tabpanel" aria-labelledby="tab-master">
  <section id="mm" hidden>
-  <section class="aibar" aria-label="AI connections"><div class="tiles" id="ollama" aria-live="polite"><div class="hk-think" role="status"><span class="hk-key" aria-hidden="true"></span><span class="hk-cap">Checking the AI connections</span></div></div><div class="aisign" id="aisign" hidden></div></section>
-  <div class="mbar"><div class="seg2" role="group" aria-label="Period"><button class="chip rng" data-r="7" aria-pressed="false">7 days</button><button class="chip rng" data-r="30" aria-pressed="true">30 days</button><button class="chip rng" data-r="90" aria-pressed="false">90 days</button></div>
+  <section class="aibar" data-t="over" aria-label="AI connections"><div class="tiles" id="ollama" aria-live="polite"><div class="hk-think" role="status"><span class="hk-key" aria-hidden="true"></span><span class="hk-cap">Checking the AI connections</span></div></div><div class="aisign" id="aisign" hidden></div></section>
+  <div class="mbar" data-t="over orgs"><div class="seg2" role="group" aria-label="Period"><button class="chip rng" data-r="7" aria-pressed="false">7 days</button><button class="chip rng" data-r="30" aria-pressed="true">30 days</button><button class="chip rng" data-r="90" aria-pressed="false">90 days</button></div>
    <span class="note">Counts only. No chat text is stored here.</span></div>
-  <div class="kpis" id="kpis" aria-live="polite"></div>
-  <div class="g2">
+  <div class="kpis" id="kpis" data-t="over" aria-live="polite"></div>
+  <div class="g2" id="mtab-card" data-t="over">
    <section class="card"><div class="ch"><h2>Activity</h2><span class="grow"></span><div class="seg2" role="group" aria-label="Filter activity"><button class="chip evf" data-e="all" aria-pressed="true">All</button><button class="chip evf" data-e="install" aria-pressed="false">Installs</button><button class="chip evf" data-e="download" aria-pressed="false">Downloads</button><button class="chip evf" data-e="run" aria-pressed="false">Runs</button><button class="chip evf" data-e="login" aria-pressed="false">Sign-ins</button></div></div>
     <ul class="feed" id="feed" aria-live="polite"></ul></section>
    <section class="card"><div class="ch"><h2>Versions and readers</h2><span class="grow"></span><span class="pill" id="behind" hidden></span></div><div id="fleet"></div></section>
   </div>
  </section>
- <h1 id="h1">All organizations</h1>
- <section class="totals" id="totals" aria-live="polite"></section>
- <div class="lock" role="note">🔒 Chat text is locked. Numbers only.</div>
- <div class="cols" id="cols">
+ <h1 id="h1" data-t="over orgs">All organizations</h1>
+ <section class="totals" id="totals" data-t="over orgs" aria-live="polite"></section>
+ <div class="lock" data-t="over orgs" role="note">🔒 Chat text is locked. Numbers only.</div>
+ <div class="colsbar" id="colsbar" data-t="orgs"><button type="button" class="ibtn" id="allcols" aria-pressed="false">All columns</button></div>
+ <div class="cols" id="cols" data-t="over orgs">
   <section class="card"><h2>Organizations</h2><div class="scroll"><table id="orgtable"><thead><tr><th>Name</th><th>Region</th><th>Plan</th><th>Status</th><th id="thSetup">Setup</th><th class="n">Workplaces</th><th class="n">People</th><th class="n" id="thTok">Tokens</th><th class="n" id="thCost">Cost</th><th id="thRdr">Reader</th><th id="thApp">App</th><th>Last active</th></tr></thead><tbody id="orgs"></tbody><tfoot id="orgs-foot"></tfoot></table></div><p class="note" id="bill-note"></p><p class="empty" id="empty" hidden>No organizations yet.</p></section>
   <aside class="card panel" id="panel" aria-label="Details" hidden>
    <div class="phead"><button class="ibtn" id="back" aria-label="Back to workplaces" hidden>&#8249; Back</button><h2 id="ptitle"></h2>
     <button class="ibtn" id="wide" aria-label="Expand" aria-pressed="false" title="Expand">&#10530;</button><button class="ibtn" id="close" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
    <div id="pbody" aria-live="polite"></div></aside>
  </div>
- <details class="card" id="audit" hidden><summary>Sign-ins and changes <span class="note">Audit log, newest first</span></summary><div id="auditlist"></div></details>
- <section class="card" id="keys" hidden><h2>Keys</h2><p class="muted">Every key of the Felixa apps. Nothing works until you allow it for an organization or a workplace.</p><div id="keylist"></div>
+ <details class="card" id="audit" data-t="over" hidden><summary>Sign-ins and changes <span class="note">Audit log, newest first</span></summary><div id="auditlist"></div></details>
+ <section class="card" id="keys" data-t="over" hidden><h2>Keys</h2><p class="muted">Every key of the Felixa apps. Nothing works until you allow it for an organization or a workplace.</p><div id="keylist"></div>
   <div class="actions"><h4>Remember a key</h4><div class="row"><select id="kkind" aria-label="Kind"><option value="radar_source">Radar source</option><option value="discord_bot">Discord bot</option><option value="youtube">YouTube</option><option value="reddit">Reddit</option><option value="other">Other</option></select><input type="text" id="klabel" maxlength="80" placeholder="Label, for example Radar bot, main office"><input type="password" id="ksecret" autocomplete="off" placeholder="The key" aria-label="The key"><button class="ibtn" id="kadd">Remember</button></div><p class="muted" id="kmsg" role="status"></p></div></section>
-<details class="card pricesbox" id="pricesbox"><summary>Prices and engines</summary>
+<section class="pricesbox" id="pricesbox" data-t="money">
 <div class="pricesin">
  <div class="g2 price-top">
-  <section class="card"><div class="ch"><h2>What we charge for</h2></div>
+  <details class="card fold"><summary>How pricing works <span class="note">What we charge for, and what is not charged for</span></summary>
    <ul class="plain">
     <li><b>One monthly fee that follows usage.</b> One invoice a month, in arrears. The AI cost passes through at the engine's list price. No margin is added unless you set a markup. You can also set a fee per 1,000 messages read.</li>
     <li><b>Live and Reports are priced apart.</b> Live is a chat read as it happens (Radar, Moderation). Reports are finished chats and files. Each has its own markup and its own fee per 1,000 messages.</li>
@@ -41,7 +43,7 @@
     <li><b>Deciphier, one time and optional.</b> A single fee when an organization asks for the Mac helper.</li>
     <li><b>Not charged for:</b> seats, workplaces, viewing results, the Training Lab, the app itself.</li>
    </ul>
-   <p class="note">Payment collection is not built into Hermit yet. Record each Deciphier purchase here, and use the billing table to issue the invoice.</p></section>
+   <p class="note">Payment collection is not built into Hermit yet. Record each Deciphier purchase here, and use the billing table to issue the invoice.</p></details>
   <section class="card"><div class="ch"><h2>Prices</h2></div>
    <div class="fgrid3">
     <span></span><b class="colh">Reports</b><b class="colh">Live</b>
@@ -58,10 +60,10 @@
    <div class="row"><select id="d-org" aria-label="Organization"></select><input id="d-qty" type="number" min="1" max="1000" step="1" value="1" aria-label="How many"><button class="ibtn" id="d-add">Record</button></div>
    <p class="muted" id="d-msg" role="status"></p></section>
  </div>
- <section class="card"><div class="ch"><h2>Environment Setup, optional add-on</h2></div><div id="envs"></div>
-  <p class="note">Off for every organization until you turn it on. It looks up a game, channel, server, community, company or platform by name, never a person. Each setup is billed once, whichever sources answer. Free sources (Wikipedia, Wikidata) come first. Each organization connects its own YouTube, Twitch and Reddit keys in its panel.</p></section>
+ <details class="card fold"><summary>Environment Setup, optional add-on <span class="note">Off for every organization until you turn it on</span></summary><div id="envs"></div>
+  <p class="note">Off for every organization until you turn it on. It looks up a game, channel, server, community, company or platform by name, never a person. Each setup is billed once, whichever sources answer. Free sources (Wikipedia, Wikidata) come first. Each organization connects its own YouTube, Twitch and Reddit keys in its panel.</p></details>
  <section class="card"><div class="ch"><h2>Deciphier purchases</h2></div><div id="purch"></div></section>
-</div></details>
+</div></section>
 </div>
 
 <div id="v-app" role="tabpanel" aria-labelledby="app-name" hidden>
