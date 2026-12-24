@@ -34,7 +34,11 @@ class FakeEngine(BaseHTTPRequestHandler):
         if p == "/": return self._out(b"<html>the app</html>", ctype="text/html")
         if p == "/manifest.webmanifest": return self._out(b"{}", ctype="application/manifest+json")
         if p == "/sw.js": return self._out(b"//sw", ctype="text/javascript")
-        if p.startswith("/icons/"): return self._out(b"PNG", ctype="image/png")
+        if p.startswith("/icons/"):
+            r = self.headers.get("Range")
+            if r == "bytes=0-3":
+                self.send_response(206); self.send_header("Content-Type", "video/mp4"); self.send_header("Content-Range", "bytes 0-3/10"); self.send_header("Content-Length", "4"); self.end_headers(); self.wfile.write(b"FILM"); return
+            return self._out(b"PNG", ctype="image/png")
         return self._out({"leak": True})
     do_GET = lambda self: self._go("GET"); do_POST = lambda self: self._go("POST"); do_DELETE = lambda self: self._go("DELETE"); do_PUT = lambda self: self._go("PUT")
 
@@ -94,6 +98,11 @@ class T(unittest.TestCase):
         for p in ("/manifest.webmanifest", "/sw.js", "/icons/icon-192.png"): self.assertEqual(self.call("GET", p)[0], 200, p)      # a browser asks for these without the cookie when it installs the app
         s, _, _ = self.call("POST", "/api/upload", raw=b"x"); self.assertEqual(s, 401)
         self.assertNotIn(("GET", "/"), [(m, p) for m, p, _ in SEEN])                                                               # the app page itself never left the engine
+
+    def test_a_film_can_be_asked_for_in_parts(self):
+        s, d, h = self.call("GET", "/icons/welcome-full.mp4", headers={"Range": "bytes=0-3"})
+        self.assertEqual((s, d, h["content-range"], h["content-length"]), (206, b"FILM", "bytes 0-3/10", "4"))
+        self.assertEqual(self.call("GET", "/icons/welcome-full.mp4")[0], 200)
 
     def test_a_visitor_never_reaches_the_dashboard_from_the_app_address(self):
         oid, code = self.org(); ck = self.signin(code)
