@@ -7711,7 +7711,7 @@ show('radar');
       const span=x.relative_times?'Relative timing only':x.first_at?(dd(x.first_at)===dd(x.last_at)?dd(x.first_at):dd(x.first_at)+' – '+dd(x.last_at)):'No dates';
       const notes=[]; if(x.incomplete) notes.push(x.incomplete+' messages incomplete'); if(x.partial) notes.push('Only part of the file was read');
       const days=x.first_at&&x.last_at&&!isNaN(Date.parse(x.first_at))&&!isNaN(Date.parse(x.last_at))?Math.max(1,Math.round((Date.parse(x.last_at)-Date.parse(x.first_at))/864e5)+1):0;
-      return {id:nid++,k:x.k,msgs:x.messages.toLocaleString('en-US'),ppl:x.people,span,days,st:x.status,note:notes.join(' · '),real:x.id};
+      return {id:nid++,k:x.k,label:x.label&&!['Text file','Decipher Lab','Voice'].includes(x.label)?x.label:undefined,msgs:x.messages.toLocaleString('en-US'),ppl:x.people,span,days,st:x.status,note:notes.join(' · '),real:x.id};
     }
     return {id:nid++,k:x.k||'api',msgs:x.total_received?x.messages_in_window:0,ppl:x.people,span:'Now',st:x.total_received?'Live':'Waiting',note:x.channels&&x.channels.length?x.channels.length+(x.channels.length===1?' channel':' channels'):'',real:x.id};
   }
@@ -7754,7 +7754,7 @@ show('radar');
     if(!REAL&&window.__builtinOk&&window.HermitReader&&pick==='text') return uploadLocal(file,pick,rep,box,quiet);
     if(!quiet) box.innerHTML='<b>Reading '+(pick==='voice'?'and listening to ':'')+'the file…</b><div class="so-hint" style="margin:4px 0 0">This can take a while for a long recording.</div>';
     try{
-      const fd=new FormData(); fd.append('file',file);
+      const fd=new FormData(); fd.append('file',file); if(file.hmName) fd.append('label',file.hmName);
       const r=await fetch('/api/sources/upload',{method:'POST',body:fd}); let j=null; try{ j=await r.json(); }catch(e){}
       if(!r.ok&&j&&j.offer==='ocr'&&window.__screens){ try{ const g=await window.__screens([file],t=>{ if(!quiet) box.textContent=t; }); return uploadFile(g,pick,rep,box,quiet); }catch(err){ const m=(err&&err.message)||'The screenshot could not be read.'; if(quiet) return m; box.innerHTML='<b style="color:var(--bad)"></b>'; box.firstChild.textContent=m; return; } }
       if(!r.ok||!j||!j.id){ const bad=(j&&j.message)||'That did not work. Try another file.'; if(quiet) return bad; box.innerHTML='<b style="color:var(--bad)">'+bad+'</b><div class="so-hint" style="margin:4px 0 0">Choose another file or drop it here.</div>'; return; }
@@ -8258,37 +8258,9 @@ show('radar');
     if(pick){ const i=$('fz-in'); if(i) i.click(); }
   }
   /* Record: the sound stays in this page until it is turned into text or downloaded */
-  function record(name){
-    FROM=name||'';
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ push({title:'Voice · Record',html:()=>'<div class="so-hint">This browser cannot record. Use the upload box on the Source step instead.</div>'}); return; }
-    const R={stream:null,rec:null,parts:[],sec:0,timer:0,gone:false,url:''}, from=FROM;
-    const off=()=>{ clearInterval(R.timer); if(R.stream) R.stream.getTracks().forEach(t=>t.stop()); };
-    const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
-    const view={keep:true,title:'Voice · Record',html:()=>'<div id="rc-body"><div class="so-hint">Allow microphone access to begin recording.</div><div class="v9-meter" role="status">Waiting for microphone…</div></div>',
-      leave:()=>{ R.gone=true; if(R.rec&&R.rec.state!=='inactive') R.rec.stop(); off(); if(R.url) URL.revokeObjectURL(R.url); }};
-    push(view);
-    const review=()=>{
-      off(); if(R.gone) return;
-      const type=R.rec.mimeType||'audio/webm', ext=/mp4|m4a|aac/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm', blob=new Blob(R.parts,{type});
-      const file=new File([blob],(from?from+' ':'')+'Recording.'+ext,{type}); R.url=URL.createObjectURL(blob);
-      const canRead=REAL||(window.HermitVoice&&window.HermitVoice.ok());
-      const body=$('rc-body'); if(!body) return;
-      body.innerHTML=`<audio controls class="v9-audio" src="${R.url}"></audio><div class="so-hint"><a href="${R.url}" download="${file.name}">Download the audio</a></div>${canRead?'<div class="so-act"><button class="so-btn pri" id="rc-read" type="button">Turn into text</button></div>':'<div class="so-hint">Hermit cannot turn sound into text in this copy. Download the audio to keep it.</div>'}<div id="rc-out"></div>`;
-      if($('rc-read')) $('rc-read').onclick=()=>{ $('rc-read').disabled=true; FROM=from; uploadFile(file,'voice',null,$('rc-out')); };
-    };
-    navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{
-      if(R.gone){ s.getTracks().forEach(t=>t.stop()); return; }
-      R.stream=s; const rec=R.rec=new MediaRecorder(s);
-      rec.ondataavailable=e=>{ if(e.data.size) R.parts.push(e.data); };
-      rec.onstop=review;
-      rec.start(500);
-      const body=$('rc-body'); if(!body) return;
-      body.innerHTML='<div class="v9-meter"><div class="v9-mrow"><b id="rc-state" role="status">● Listening</b><strong id="rc-time">0:00 / 5:00</strong></div><progress id="rc-bar" max="300" value="0" aria-label="Recording length"></progress><div class="v9-mrow"><button class="so-btn" id="rc-pause" type="button">Pause</button><button class="so-btn pri" id="rc-stop" type="button">Stop and review</button></div></div>';
-      R.timer=setInterval(()=>{ if(rec.state!=='recording') return; R.sec++; if($('rc-time')){ $('rc-time').textContent=clock(R.sec)+' / 5:00'; $('rc-bar').value=R.sec; } if(R.sec>=300) rec.stop(); },1000);
-      $('rc-pause').onclick=()=>{ const on=rec.state==='recording'; if(on) rec.pause(); else rec.resume(); $('rc-pause').textContent=on?'Resume':'Pause'; $('rc-state').textContent=on?'Paused':'● Listening'; };
-      $('rc-stop').onclick=()=>{ if(rec.state!=='inactive') rec.stop(); };
-    }).catch(()=>{ if(!R.gone&&$('rc-body')) $('rc-body').innerHTML='<div class="so-hint">The microphone is not allowed. Allow it in your browser, or use the upload box on the Source step.</div>'; });
-  }
+  function record(name){ FROM=name||''; closeAll(); if(window.HermitRec) window.HermitRec.open(FROM); }
+  /* the Record window hands its transcript over here, as a file added on the Source step */
+  window.HermitSource={ can:()=>REAL||!!window.__builtinOk, add:async file=>{ const before=S.length, r=await uploadFile(file,'text',null,null,true); if(r!==true) throw new Error(r||'That did not work.'); const e=S[S.length-1]; if(S.length>before&&window.ANUSE&&(e.st==='Ready'||e.st==='Live')) window.ANUSE(e.id); window.show('source'); if(e.st==='Add who spoke') speakers(e); return e; } };
   /* a link is kept in the list and marked as not read: no copy of Hermit reads the page behind it, so no numbers are shown for it */
   function linkBox(name){
     const store=name==='App Store reviews';
@@ -11218,6 +11190,419 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 })();
 </script>
 
+<style id="hm-rec-css">
+/* the Record button at the top of the app, and its window */
+#vr-top,#mbar #vr-top{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-width:46px;min-height:46px;padding:0 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#ffc83a,#e2a93a);color:#2A1A00;font:700 15px/1 var(--font,system-ui);cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.7)}
+#mbar #vr-top{margin-left:auto}
+#sbar .sbx-head #vr-top{position:absolute;left:118px;top:40px;z-index:2}
+#vr-top.vr-float{position:fixed;top:12px;right:16px;z-index:31}
+@media(max-width:360px){#vr-top span{display:none}#mbar #vr-top{padding:0;width:46px}}
+html.wl-on #vr-top{display:none!important}
+#vr-win{box-sizing:border-box;width:min(580px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:0;border:1.5px solid var(--line2);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden}
+#vr-win[open]{display:flex;flex-direction:column}
+#vr-win::backdrop{background:rgba(0,0,0,.66)}
+#vr-win [hidden]{display:none!important}
+.vr-head{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
+.vr-head h2{flex:1;margin:0;font-size:18px}
+.vr-x{width:44px;height:44px;border:0;background:transparent;color:inherit;font-size:28px;line-height:1;cursor:pointer}
+.vr-body{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px}
+.vr-state{margin:0;font-weight:700;font-size:17px}
+.vr-help{margin:4px 0 0;line-height:1.45;color:var(--ink2)}
+.vr-time{margin:10px 0 0;text-align:center;font:800 56px/1.1 var(--font,system-ui);font-variant-numeric:tabular-nums}
+.vr-wave{display:block;width:100%;height:56px;margin:6px 0}
+.vr-bar{display:block;width:100%;margin:10px 0 0}
+.vr-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
+.vr-row label{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;font-size:13px;font-weight:600}
+.vr-row select,.vr-name{box-sizing:border-box;min-height:44px;width:100%;padding:6px 10px;border:1.5px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:16px var(--font,system-ui)}
+.vr-tr{list-style:none;margin:12px 0 0;padding:0}
+.vr-tr li{display:grid;grid-template-columns:auto auto 1fr;column-gap:8px;row-gap:4px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.vr-tr li span{grid-column:1/-1;line-height:1.45}
+.vr-ts{min-height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:inherit;font:600 13px var(--font,system-ui);cursor:pointer}
+.vr-ts.on{background:#e2a93a;color:#2A1A00}
+.vr-who{min-height:36px;padding:0 8px;border:0;border-radius:999px;color:#fff;font:700 14px var(--font,system-ui)}
+.vr-text{box-sizing:border-box;width:100%;min-height:180px;margin:10px 0 0;padding:10px 12px;border:1.5px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.5 var(--font,system-ui)}
+.vr-note{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.vr-foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.vr-b{flex:1 1 auto;min-height:48px;padding:0 14px;border:1.5px solid var(--line2);border-radius:12px;background:transparent;color:inherit;font:700 15px var(--font,system-ui);cursor:pointer}
+.vr-b.pri{flex-basis:100%;border-color:transparent;background:linear-gradient(135deg,#ffc83a,#e2a93a);color:#2A1A00}
+.vr-b:disabled{opacity:.45;cursor:default}
+#vr-win button:focus-visible,#vr-top:focus-visible{outline:3px solid #ff9a1f;outline-offset:2px}
+@media print{#vr-top,#vr-win{display:none!important}}
+</style>
+<script id="hm-rec">/* Record a conversation, up to 60 minutes: listen, turn into text on this device, say who spoke, hand the text to the Source step.
+   Where this copy has its own speech files (voice/, served with the full app) the voices are told apart; elsewhere HermitVoice gives the words only. */
+(function(){
+  'use strict';
+  var MAX=60*60, RATE=16000, PEOPLE=6, BASE='voice/static/whisper/', AC=window.AudioContext||window.webkitAudioContext,
+      COLORS=['#14572b','#8a5a08','#2257b0','#6a3aa8','#a8360a','#0b6478'], d=document;
+  var win=null, S=null, lock=null, speaker=null, sounding=null, worker=null, served=null, seq=1, from='';
+  var MIC='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var LANGS=['english','spanish','french','german','portuguese','italian','dutch','polish','turkish','russian','arabic','hindi','chinese','japanese','korean'];
+
+  function two(n){ return String(n).padStart(2,'0'); }
+  function clock(sec){ sec=Math.max(0,Math.floor(sec)); var h=Math.floor(sec/3600); return (h?h+':':'')+two(Math.floor(sec/60)%60)+':'+two(sec%60); }
+  function stamp(ms){ var x=new Date(ms); return x.getFullYear()+'-'+two(x.getMonth()+1)+'-'+two(x.getDate())+' '+two(x.getHours())+':'+two(x.getMinutes())+':'+two(x.getSeconds()); }
+  function hms(sec){ sec=Math.max(0,Math.floor(sec)); return two(Math.floor(sec/3600))+':'+two(Math.floor(sec/60)%60)+':'+two(sec%60); }
+  function $(s){ return win.querySelector(s); }
+  function el(name){ return win.querySelector('[data-vr="'+name+'"]'); }
+  function canRead(){ return !!(window.HermitSource&&window.HermitSource.can()); }
+
+  /* does this copy serve its own speech files? Only the full app does; asked once */
+  function ownSpeech(){
+    if(!served) served=(location.protocol==='file:'||!window.Worker)?Promise.resolve(false):
+      fetch(BASE+'worker.js',{method:'HEAD',credentials:'same-origin'}).then(function(r){ return r.ok&&/javascript/.test(r.headers.get('content-type')||''); },function(){ served=null; return false; });
+    return served;
+  }
+
+  function awake(on){
+    try{
+      if(on&&!lock&&navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ lock=l; l.addEventListener('release',function(){ if(lock===l) lock=null; }); },function(){});
+      else if(!on&&lock){ var l=lock; lock=null; l.release(); }
+    }catch(e){}
+  }
+
+  function fresh(){ return {stream:null,mr:null,ctx:null,tick:0,ran:0,since:0,parts:[],blob:null,url:'',ext:'webm',pcm:null,seconds:0,lines:null,text:null,busy:false,safe:false,chosen:false,name:'',ctl:{stop:false},missed:false,began:0}; }
+  function recording(t){ return !!(t&&t.mr&&t.mr.state!=='inactive'); }
+  function unsaved(){ return !!(S&&!S.safe&&(recording(S)||S.lines||S.text!==null||(S.blob&&!S.chosen&&(!S.pcm||S.seconds>1)))); }
+
+  function big(state,help){ el('state').textContent=state; el('help').textContent=help||''; el('help').hidden=!help; }
+  function say(t){ el('say').textContent=t||''; el('say').hidden=!t; }
+  function bar(done,all){ var b=el('bar'); b.hidden=all===undefined; if(all!==undefined){ b.max=all||1; if(done===null) b.removeAttribute('value'); else b.value=done; } }
+  function stage(name){
+    win.setAttribute('data-stage',name);
+    [].forEach.call(win.querySelectorAll('[data-on]'),function(n){ n.hidden=n.getAttribute('data-on').split(' ').indexOf(name)<0; });
+    [].forEach.call(win.querySelectorAll('button,select'),function(n){ n.disabled=false; });
+    bar(); say('');
+  }
+
+  /* ---- playing back ---- */
+  function stopPlay(){
+    if(sounding){ sounding.onended=null; try{ sounding.stop(); }catch(e){} sounding=null; }
+    if(!win) return;
+    el('play').textContent='Play';
+    [].forEach.call(win.querySelectorAll('.vr-ts.on'),function(b){ b.classList.remove('on'); });
+  }
+  function floats(t,a,b){ var part=t.pcm.subarray(a,b), out=new Float32Array(part.length); for(var i=0;i<part.length;i++) out[i]=part[i]/32768; return out; }
+  function play(t,a,b){
+    stopPlay();
+    if(!AC||!t.pcm) return false;
+    var audio=floats(t,Math.max(0,Math.floor(a*RATE)),Math.min(t.pcm.length,Math.ceil(b*RATE)));
+    if(!audio.length) return false;
+    speaker=speaker||new AC(); if(speaker.resume) speaker.resume();
+    var sound=speaker.createBuffer(1,audio.length,RATE); sound.getChannelData(0).set(audio);
+    sounding=speaker.createBufferSource(); sounding.buffer=sound; sounding.connect(speaker.destination);
+    sounding.onended=function(){ sounding=null; stopPlay(); };
+    sounding.start(); return true;
+  }
+
+  /* ---- listening ---- */
+  function release(t){
+    if(!t) return;
+    clearInterval(t.tick);
+    if(t.stream) t.stream.getTracks().forEach(function(x){ x.onended=null; x.stop(); });
+    if(t.ctx){ try{ t.ctx.close(); }catch(e){} }
+    t.stream=null; t.ctx=null;
+  }
+  function drop(){
+    stopPlay(); awake(false);
+    var old=S; S=null;                               /* first, so a recording or a reading that ends now is ignored */
+    if(!old) return;
+    old.ctl.stop=true;
+    if(old.busy&&worker){ worker.terminate(); worker=null; }
+    if(recording(old)){ try{ old.mr.stop(); }catch(e){} }
+    release(old);
+    if(old.url) URL.revokeObjectURL(old.url);
+  }
+  function elapsed(t){ return (t.ran+(t.since?performance.now()-t.since:0))/1000; }
+  function wave(an,seen){
+    var c=el('wave'), g=c.getContext('2d'), w=c.width, h=c.height, buf=new Uint8Array(an.fftSize), peak=0, i;
+    an.getByteTimeDomainData(buf);
+    for(i=0;i<buf.length;i++) peak=Math.max(peak,Math.abs(buf[i]-128)/128);
+    seen.push(peak); if(seen.length>48) seen.shift();
+    g.clearRect(0,0,w,h); g.fillStyle='#e2a93a';
+    seen.forEach(function(v,n){ var bh=Math.max(3,Math.min(h,v*h*1.6)); g.fillRect(n*(w/48),(h-bh)/2,Math.max(2,w/48-2),bh); });
+  }
+  function why(e){
+    var n=(e&&e.name)||'';
+    if(n==='NotAllowedError'||n==='SecurityError') return ['The microphone is blocked for this page.','Allow the microphone in your browser (the icon beside the web address, or the phone\u2019s settings for this site), then press Try again.'];
+    if(n==='NotFoundError'||n==='OverconstrainedError') return ['No microphone was found.','Connect one and press Try again, or choose a recording file.'];
+    if(n==='NotReadableError'||n==='AbortError') return ['The microphone is busy.','Close the other app or call that is using it, then press Try again.'];
+    return ['The microphone did not start.','Press Try again, or choose a recording file.'];
+  }
+  function blocked(state,help){ stage('blocked'); el('time').hidden=true; big(state,help); }
+
+  function start(){
+    drop();
+    var take=S=fresh();
+    stage('wait'); el('time').hidden=true; big('Waiting for the microphone\u2026','Allow microphone access to begin recording.');
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ blocked('This browser cannot record.','Choose a recording file instead.'); el('retry').hidden=true; return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      if(S!==take){ stream.getTracks().forEach(function(x){ x.stop(); }); return; }       /* closed while the browser was still asking */
+      take.stream=stream;
+      try{
+        take.mr=new MediaRecorder(stream,{audioBitsPerSecond:32000});
+        take.mr.ondataavailable=function(e){ if(e.data&&e.data.size) take.parts.push(e.data); };
+        take.mr.onstop=function(){ finished(take); };
+        take.mr.onerror=function(){ take.missed=true; stopRecording(); };
+        take.mr.start(1000);
+      }catch(e){ release(take); blocked('This browser cannot record.','Choose a recording file instead.'); el('retry').hidden=true; return; }
+      stream.getTracks().forEach(function(x){ x.onended=function(){ take.missed=true; stopRecording(); }; });     /* a call or another app took the microphone: what was heard is kept */
+      take.since=performance.now(); take.began=Date.now();
+      var an=null, seen=[];
+      try{ take.ctx=new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=512; take.ctx.createMediaStreamSource(stream).connect(an); }catch(e){ an=null; }
+      stage('listen'); el('time').hidden=false; el('time').textContent=clock(0); el('pause').textContent='Pause';
+      take.tick=setInterval(function(){
+        if(S!==take) return;
+        var sec=elapsed(take); el('time').textContent=clock(sec); bar(sec,MAX);
+        if(an&&take.since) wave(an,seen);
+        if(sec>=MAX) stopRecording();
+      },200);
+      awake(true);
+      big('\u25cf Listening','Up to 60 minutes. Keep the screen on and Hermit open: a locked phone stops the microphone.');
+    },function(e){ if(S===take) blocked.apply(null,why(e)); });
+  }
+  function pause(){
+    var t=S; if(!t||!t.mr) return;
+    if(t.mr.state==='recording'){ t.mr.pause(); t.ran+=performance.now()-t.since; t.since=0; el('pause').textContent='Resume'; big('Paused','Press Resume to go on.'); }
+    else if(t.mr.state==='paused'){ t.mr.resume(); t.since=performance.now(); el('pause').textContent='Pause'; big('\u25cf Listening','Keep the screen on and Hermit open.'); }
+  }
+  function stopRecording(){
+    var t=S; if(!recording(t)) return;
+    t.ran=elapsed(t)*1000; t.since=0;
+    try{ t.mr.stop(); }catch(e){}
+  }
+  function defaultName(ms){ var x=new Date(ms); return (from?from+' ':'')+'Recording '+x.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+two(x.getHours())+'h'+two(x.getMinutes()); }
+  function finished(t){
+    release(t); awake(false);
+    if(S!==t) return;
+    var type=t.mr.mimeType||'audio/webm';
+    t.blob=new Blob(t.parts,{type:type}); t.parts=[];
+    t.ext=/mp4|m4a|aac/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm';
+    t.url=URL.createObjectURL(t.blob);
+    t.name=defaultName(Date.now()-t.ran);
+    review(t);
+  }
+
+  /* ---- listening back ---- */
+  /* decoded straight at 16 kHz: at the device's own rate an hour of sound needs more memory than a phone gives one page */
+  function decode(blob){
+    var Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    return blob.arrayBuffer().then(function(buf){ return new Promise(function(res,rej){ var p=new Off(1,1,RATE).decodeAudioData(buf,res,rej); if(p&&p.then) p.then(res,rej); }); })
+      .then(function(a){
+        var n=a.length, out=new Int16Array(n), c, i, ch=[];
+        for(c=0;c<a.numberOfChannels;c++) ch.push(a.getChannelData(c));
+        for(i=0;i<n;i++){ var v=ch[0][i]; for(c=1;c<ch.length;c++) v+=ch[c][i]; v/=ch.length; out[i]=Math.max(-1,Math.min(1,v))*32767; }
+        return out;
+      });
+  }
+  function review(t){
+    stage('review'); el('time').hidden=true; el('own').hidden=true; big('Reading the recording\u2026');
+    el('read').disabled=true; el('play').disabled=true;
+    Promise.all([decode(t.blob),ownSpeech()]).then(function(got){
+      if(S!==t) return;
+      t.pcm=got[0]; t.seconds=got[0].length/RATE; el('own').hidden=!got[1];
+      el('time').hidden=false; el('time').textContent=clock(t.seconds);
+      if(t.seconds<0.6){ big('The recording is empty.','Press Record again.'); return; }
+      big(t.chosen?t.name:'Recording ready',(t.seconds>=MAX-1&&!t.chosen?'That is the 60 minute limit. ':'')+(t.missed?'The microphone was interrupted or the screen went off, so parts may be missing. ':'')+'Listen if you like, then turn it into text.');
+      el('read').disabled=false; el('play').disabled=false;
+    },function(){
+      if(S!==t) return;
+      big('This browser cannot read the sound.','Download it to keep it, or record again.');
+    });
+  }
+
+  /* ---- turning it into text ---- */
+  function readOwn(t){
+    var audio=floats(t,0,t.pcm.length), id=seq++, minutes=Math.round(t.seconds/60);
+    return new Promise(function(res,rej){
+      if(!worker) worker=new Worker(BASE+'worker.js',{type:'module'});
+      worker.onmessage=function(e){
+        var m=e.data; if(S!==t) return;
+        if(m.type==='download'){ big('Getting the speech model\u2026',(m.loaded/1048576).toFixed(0)+' of '+(m.total/1048576).toFixed(0)+' MB, once on this device.'); bar(m.loaded,m.total); }
+        else if(m.id!==id) return;
+        else if(m.type==='ready'){ big('Turning it into text\u2026','On this device. Keep the screen on and Hermit open'+(minutes>15?', and plug the phone in: this can take as long as the recording or longer.':'.')); bar(null,1); }
+        else if(m.type==='progress'&&m.stage==='voices'){ big('Telling the voices apart\u2026',m.done+' of '+m.total+' lines.'); bar(m.done,m.total); }
+        else if(m.type==='progress'){ if(minutes>5){ big('Turning it into text\u2026',Math.min(minutes,Math.round(m.done/60))+' of '+minutes+' minutes done. Keep the screen on and Hermit open.'); bar(m.done,m.total); } }
+        else if(m.type==='done') res(m);
+        else if(m.type==='error') rej(new Error(m.message));
+      };
+      worker.onerror=function(e){ worker=null; rej(new Error(e.message||'The speech model could not start in this browser.')); };
+      worker.postMessage({id:id,model:el('model').value,language:el('lang').value,audio:audio},[audio.buffer]);
+    });
+  }
+  function read(){
+    var t=S; if(!t||!t.pcm||t.busy) return;
+    t.busy=true; t.ctl={stop:false}; stopPlay(); awake(true);
+    ownSpeech().then(function(own){
+      if(S!==t) return null;
+      stage('working'); el('time').hidden=true; big('Getting the speech model ready\u2026','Keep the screen on and Hermit open.'); bar(null,1);
+      if(own) return readOwn(t).then(function(m){
+        t.prints=m.prints;
+        return {lines:(m.sentences||[]).map(function(s,i){ return {text:s.text,start:s.start||0,end:s.end||0,print:m.prints?m.prints[i]:null,who:Math.min(PEOPLE,Math.max(1,s.speaker||1))}; }).filter(function(s){ return s.text&&/[\p{L}\p{N}]/u.test(s.text); })};
+      });
+      var V=window.HermitVoice;
+      if(!V||!V.ok()) throw new Error('This browser cannot turn speech into text.');
+      return V.transcribe(new File([t.blob],t.name+'.'+t.ext,{type:t.blob.type}),function(x){ if(S===t) big('Turning it into text\u2026',x); },t.ctl).then(function(o){ return {text:o.text.trim()}; });
+    }).then(function(out){
+      if(S!==t||!out) return;
+      t.busy=false; awake(false);
+      if(out.lines?!out.lines.length:!out.text){ review(t); setTimeout(function(){ if(S===t) say('No speech was heard. Record again, or choose another file.'); },300); return; }
+      t.lines=out.lines||null; t.text=out.lines?null:out.text; t.edited=false;
+      words(t);
+    },function(e){
+      if(S!==t) return;
+      t.busy=false; awake(false); stage('review'); el('time').hidden=true;
+      big('It could not be turned into text.',(e&&e.hermit&&e.message)||(e&&e.message)||'Try again, or use another browser.');
+    });
+  }
+
+  /* ---- who is speaking, then on to the analysis ---- */
+  function paintWho(sel,who){ sel.value=String(who); sel.style.backgroundColor=COLORS[who-1]; }
+  function words(t){
+    stage('words'); el('time').hidden=true;
+    var list=el('tr'); list.textContent='';
+    list.hidden=!t.lines; el('text').hidden=!!t.lines; el('peoplewrap').hidden=true; el('namewrap').hidden=!t.lines;
+    if(t.lines){
+      big('Check who is speaking','Speakers are a best guess from the sound. Change any that are wrong; press a time to hear that line.');
+      t.lines.forEach(function(line){
+        var li=d.createElement('li'), ts=d.createElement('button'), who=d.createElement('select'), tx=d.createElement('span');
+        ts.type='button'; ts.className='vr-ts'; ts.textContent=clock(line.start); ts.setAttribute('aria-label','Play from '+clock(line.start));
+        ts.addEventListener('click',function(){ if(ts.classList.contains('on')){ stopPlay(); return; } if(play(t,line.start,Math.max(line.end,line.start+1))) ts.classList.add('on'); });
+        who.className='vr-who'; who.setAttribute('aria-label','Who is speaking at '+clock(line.start));
+        for(var n=1;n<=PEOPLE;n++){ var o=d.createElement('option'); o.value=String(n); o.textContent='Speaker '+n; who.appendChild(o); }
+        paintWho(who,line.who);
+        who.addEventListener('change',function(){ line.who=Number(who.value); paintWho(who,line.who); t.edited=true; });
+        tx.textContent=line.text;
+        li.appendChild(ts); li.appendChild(who); li.appendChild(tx); list.appendChild(li);
+      });
+      el('peoplewrap').hidden=t.lines.filter(function(l){ return l.print; }).length<2; el('people').value='0';
+      el('name').value=t.name;
+    } else { big('Here is the text','This copy of Hermit cannot tell the voices apart. Write who spoke as "Name: message" lines if you need it.'); el('text').value=t.text; }
+    var can=canRead();
+    el('go').hidden=!can;
+    say(can?'The sound stays on this device. The text goes to Hermit when you press Continue. Download the sound first if you want to keep it.'
+           :'This copy of Hermit cannot analyse chats: copy or download the text. Analysis works in the signed-in app.');
+    el('body').scrollTop=0;
+  }
+  function regroup(){
+    var t=S; if(!t||!t.lines) return;
+    if(t.edited&&!window.confirm('Sort every line again? Changes you made to single lines are replaced.')){ el('people').value=String(t.people||0); return; }
+    import(new URL(BASE+'speakers.js',d.baseURI).href).then(function(m){
+      if(S!==t) return;
+      var count=Number(el('people').value), who=m.groupVoices(t.lines.map(function(l){ return l.print; }),t.lines.map(function(l){ return l.end-l.start; }),{count:count});
+      t.lines.forEach(function(l,i){ l.who=Math.min(PEOPLE,who?who[i]+1:1); });
+      t.people=count; t.edited=false;
+      [].forEach.call(win.querySelectorAll('.vr-who'),function(s,i){ paintWho(s,t.lines[i].who); });
+    }).catch(function(){ say('Could not sort the lines again.'); });
+  }
+  function cell(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }
+  function asText(t){ return t.lines?t.lines.map(function(l){ return '['+hms(l.start)+'] Speaker '+l.who+': '+l.text; }).join('\n'):el('text').value; }
+  function fileName(t){ return ((t.lines&&el('name').value.trim())||t.name).replace(/[\\/:*?"<>|]+/g,' ').trim()||'Recording'; }
+  function download(blob,name){
+    var a=d.createElement('a'), u=URL.createObjectURL(blob);
+    a.href=u; a.download=name; d.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); },60000);
+  }
+  function goOn(){
+    var t=S; if(!t||!canRead()) return;
+    var file=t.lines
+      ?new File(['Speaker,Text,'+(t.began?'Timestamp':'seconds_since_start')+'\n'+t.lines.map(function(l){ return [cell('Speaker '+l.who),cell(l.text),cell(t.began?stamp(t.began+l.start*1000):Math.round(l.start))].join(','); }).join('\n')+'\n'],fileName(t)+'.csv',{type:'text/csv'})
+      :new File([el('text').value],fileName(t)+'.txt',{type:'text/plain'});
+    file.hmName=fileName(t);
+    el('go').disabled=true; say('Adding it to Hermit\u2026');
+    window.HermitSource.add(file).then(function(){ if(S!==t) return; t.safe=true; drop(); shut(); },function(e){ if(S!==t) return; el('go').disabled=false; say((e&&e.message)||'That did not work. Try again.'); });
+  }
+
+  /* ---- the window ---- */
+  function shut(){ if(win.close){ try{ win.close(); }catch(e){} } win.removeAttribute('open'); win.hidden=true; }
+  function close(){
+    if(unsaved()&&!window.confirm('Close this window? The recording and its text are lost.')) return;
+    drop(); shut();
+  }
+  function again(){
+    if(unsaved()&&!window.confirm('Start a new recording? The one here is lost.')) return;
+    start();
+  }
+  function choose(file){
+    if(!file) return;
+    if(unsaved()&&!window.confirm('Use this file instead? The recording here is lost.')) return;
+    drop();
+    var t=S=fresh();
+    t.chosen=true; t.blob=file; t.url=URL.createObjectURL(file); t.ext=(/\.([A-Za-z0-9]+)$/.exec(file.name)||[])[1]||'audio'; t.name=file.name.replace(/\.[^.]+$/,'')||'Recording';
+    review(t);
+  }
+  function build(){
+    win=d.createElement('dialog'); win.id='vr-win'; win.hidden=true; win.setAttribute('aria-labelledby','vr-h');
+    win.innerHTML='<div class="vr-head"><h2 id="vr-h">Record a conversation</h2><button type="button" class="vr-x" data-vr="x" aria-label="Close">\u00d7</button></div>'
+      +'<div class="vr-body" data-vr="body"><p class="vr-state" data-vr="state" role="status"></p><p class="vr-help" data-vr="help"></p>'
+      +'<div class="vr-time" data-vr="time" hidden></div><canvas class="vr-wave" data-vr="wave" data-on="listen" width="480" height="56" aria-hidden="true"></canvas>'
+      +'<progress class="vr-bar" data-vr="bar" aria-label="Progress" hidden></progress>'
+      +'<p class="vr-note" data-on="wait listen">Tell the others that you are recording. The sound stays on this device.</p>'
+      +'<div data-on="review"><div class="vr-row" data-vr="own"><label>Spoken language<select data-vr="lang">'+LANGS.map(function(l){ return '<option value="'+l+'">'+l.charAt(0).toUpperCase()+l.slice(1)+'</option>'; }).join('')+'</select></label>'
+      +'<label>Speech model<select data-vr="model"><option value="Xenova/whisper-tiny">Fast (about 40 MB)</option><option value="Xenova/whisper-base">Better (about 80 MB, slower)</option></select></label></div></div>'
+      +'<div data-on="words"><div class="vr-row"><label data-vr="namewrap">Name<input class="vr-name" data-vr="name" maxlength="80"></label><label data-vr="peoplewrap">People who spoke<select data-vr="people"><option value="0">Work it out</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>'
+      +'<ol class="vr-tr" data-vr="tr"></ol><textarea class="vr-text" data-vr="text" aria-label="The text of the recording"></textarea></div>'
+      +'<p class="vr-note" data-vr="say" role="status" hidden></p></div>'
+      +'<div class="vr-foot">'
+      +'<button type="button" class="vr-b pri" data-vr="stop" data-on="listen">Stop</button>'
+      +'<button type="button" class="vr-b" data-vr="pause" data-on="listen">Pause</button>'
+      +'<button type="button" class="vr-b pri" data-vr="read" data-on="review">Turn into text</button>'
+      +'<button type="button" class="vr-b pri" data-vr="go" data-on="words">Continue to analysis</button>'
+      +'<button type="button" class="vr-b pri" data-vr="retry" data-on="blocked">Try again</button>'
+      +'<button type="button" class="vr-b" data-vr="play" data-on="review">Play</button>'
+      +'<button type="button" class="vr-b" data-vr="copy" data-on="words">Copy text</button>'
+      +'<button type="button" class="vr-b" data-vr="dltext" data-on="words">Download text</button>'
+      +'<button type="button" class="vr-b" data-vr="dlsound" data-on="review words">Download sound</button>'
+      +'<button type="button" class="vr-b" data-vr="again" data-on="review words">Record again</button>'
+      +'<button type="button" class="vr-b" data-vr="cancel" data-on="working">Cancel</button>'
+      +'<button type="button" class="vr-b" data-vr="pick" data-on="blocked">Choose a recording file</button>'
+      +'<input type="file" data-vr="file" accept="audio/*,video/*" hidden></div>';
+    d.body.appendChild(win);
+    var on=function(name,fn){ el(name).addEventListener('click',fn); };
+    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('go',goOn);
+    on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)) el('play').textContent='Stop playing'; });
+    on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
+    on('copy',function(){ if(!S) return; var done=function(x){ say(x); }; if(!navigator.clipboard) return done('This browser cannot copy. Use Download text.'); navigator.clipboard.writeText(asText(S)).then(function(){ done('Copied.'); },function(){ done('Could not copy. Use Download text.'); }); });
+    on('dltext',function(){ if(S) download(new Blob([asText(S)],{type:'text/plain'}),fileName(S)+'.txt'); });
+    on('dlsound',function(){ if(S&&S.blob) download(S.blob,fileName(S)+'.'+S.ext); });
+    on('pick',function(){ el('file').click(); });
+    el('file').addEventListener('change',function(){ var f=el('file').files[0]; el('file').value=''; choose(f); });
+    el('people').addEventListener('change',regroup);
+    win.addEventListener('cancel',function(e){ e.preventDefault(); close(); });
+  }
+  function open(name){
+    from=String(name||'').slice(0,30);
+    if(!win) build();
+    win.hidden=false; if(!win.open){ if(win.showModal) win.showModal(); else win.setAttribute('open',''); }
+    if(!S||S.safe||(!S.blob&&!recording(S))) start();
+  }
+
+  /* the button: in the top bar on a phone, at the top of the side menu on a wider screen (at the top right while that menu is folded away). A plan without uploads hides it */
+  var btn=d.createElement('button');
+  btn.type='button'; btn.id='vr-top'; btn.innerHTML=MIC+'<span>Record</span>';
+  btn.setAttribute('aria-label','Record a conversation, up to 60 minutes');
+  btn.addEventListener('click',function(){ open(''); });
+  var narrow=window.matchMedia('(max-width:900px)');
+  function place(){
+    var top=d.getElementById('mbar'), head=d.querySelector('#sbar .sbx-head'), shown=!!(head&&head.getClientRects().length);
+    var to=narrow.matches&&top?top:shown?head:d.body;
+    btn.classList.toggle('vr-float',to===d.body);
+    if(btn.parentNode!==to) to.appendChild(btn);
+  }
+  if(narrow.addEventListener) narrow.addEventListener('change',place); else if(narrow.addListener) narrow.addListener(place);
+  place(); d.addEventListener('DOMContentLoaded',place); window.addEventListener('load',place);
+  d.addEventListener('click',function(){ setTimeout(place,350); });      /* the menu was folded or opened */
+
+  window.addEventListener('beforeunload',function(e){ if(unsaved()||(S&&S.busy)){ e.preventDefault(); e.returnValue=''; } });
+  d.addEventListener('visibilitychange',function(){
+    if(!S) return;
+    if(d.visibilityState==='hidden'){ if(recording(S)&&S.mr.state==='recording') S.missed=true; }
+    else if(recording(S)||S.busy) awake(true);
+  });
+  window.HermitRec={open:open};
+})();
+</script>
+
 <style id="hm-read">
 /* ===== easier to read: bigger text, rows with room, bigger touch targets ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -11933,7 +12318,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
   window.__readerHidden=function(){ return !!(enabled&&st().token&&!window.__canPick); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
   var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',deciphier:'decipher','man-chat':'chat'};
-  var FCSS={upload:['#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
+  var FCSS={upload:['#vr-top','#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
   var srv=null;      /* the full app served by Felixa's server: the plan the server keeps to (GET /api/gate/plan). The licence layer stays off there, so nothing is counted or locked twice. */
   function gated(){ return enabled||!!srv; }
@@ -12571,10 +12956,6 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #flow #source[data-kind=up] #so-lists .so-sec h2::before{content:"";width:42px;height:42px;flex:none;background-position:-39px -1231px}
 #flow #source[data-kind=up] #so-lists .so-sec h2 small{font-size:15px;font-weight:400;color:var(--ink2)}
 /* the recorder and the pop-ups of this step */
-.v9-meter{margin:10px 0;padding:14px;border:1px solid var(--line2,#d8ceb2);border-radius:12px;background:var(--s1,#f4f0e3)}
-.v9-mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.v9-meter progress{width:100%;margin:10px 0}
-.v9-audio{width:100%;margin:4px 0 8px}
 #so-mb[data-only=paste] .so-two,#so-mb[data-only=file] .so-two{grid-template-columns:minmax(0,1fr)}
 #so-mb[data-only=paste] .so-two>.so-pane:first-child,#so-mb[data-only=file] .so-two>.so-pane:last-child{display:none}
 </style>
