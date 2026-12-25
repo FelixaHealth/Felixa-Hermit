@@ -8500,6 +8500,8 @@ show('radar');
 
   /* ---- volume ---- */
   function winOk(){ const r=cur(); if(r&&r.k==='discord'&&CH.length&&!st.ch.length) return false; if(st.win==='pick'&&(!st.from||!st.to||st.from>st.to)) return false; if(st.win==='event'&&!evById(st.ev)) return false; return true; }
+  function dayBounds(){ const r=cur(); if(!r||!r.local||!r.local.messages) return null; const x=r.local.messages.map(m=>m&&m.at?new Date(String(m.at).replace(' ','T')).getTime():NaN).filter(v=>!isNaN(v)); if(!x.length) return null; const d=v=>{ const t=new Date(v); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }; return {min:d(Math.min.apply(null,x)),max:d(Math.max.apply(null,x))}; }   /* the first and last day of the upload: a chosen period stays inside it */
+  const clampDay=v=>{ const b=dayBounds(); return !v||!b?v:v<b.min?b.min:v>b.max?b.max:v; };
   function cap(){ const r=cur(); return r&&!isLive(r)&&num(r.msgs)>0?num(r.msgs):MAX_VOL; }
   function est(){
     const r=cur(); if(!r) return 0;
@@ -9174,8 +9176,8 @@ show('radar');
     pw.append(pg);
     if(st.win==='pick'&&st.pop){
       pw.append(h('div',{class:'an-pop',role:'group','aria-label':'Pick dates'},
-        h('label',{class:'an-pl',for:'fl-from'},'From'),h('input',{type:'date',class:'an-in',id:'fl-from','data-fk':'from',value:st.from,onchange:e=>{ st.from=e.target.value; autoVol(); paintPanel(); }}),
-        h('label',{class:'an-pl',for:'fl-to'},'To'),h('input',{type:'date',class:'an-in',id:'fl-to','data-fk':'to',value:st.to,onchange:e=>{ st.to=e.target.value; autoVol(); paintPanel(); }}),
+        h('label',{class:'an-pl',for:'fl-from'},'From'),h('input',Object.assign({type:'date',class:'an-in',id:'fl-from','data-fk':'from',value:st.from},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ st.from=clampDay(e.target.value); e.target.value=st.from; autoVol(); paintPanel(); }})),
+        h('label',{class:'an-pl',for:'fl-to'},'To'),h('input',Object.assign({type:'date',class:'an-in',id:'fl-to','data-fk':'to',value:st.to},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ st.to=clampDay(e.target.value); e.target.value=st.to; autoVol(); paintPanel(); }})),
         h('button',{type:'button',class:'an-chip','data-fk':'popdone',onclick:()=>{ st.pop=false; paintPanel(); focusFk('win-pick'); }},'Done')));
     }
     if(whole) row.append(h('span',{class:'an-lab',text:'Period'}),h('span',{class:'note',text:'The whole file'+(r.span?' ('+r.span+').':'.')}),h('button',{type:'button',class:'an-link','data-fk':'more',onclick:()=>{ st.more=true; paintPanel(); focusFk('win-all'); }},'Read only part of it'));
