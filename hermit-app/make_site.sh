@@ -30,7 +30,7 @@ PY
 else
   cp "$here/index.html" "$here/manifest.webmanifest" "$here/sw.js" "$out/"
 fi
-cp "$here"/icons/icon-192.png "$here"/icons/icon-512.png "$here"/icons/icon-512-maskable.png "$here"/icons/welcome-logo.png "$here"/icons/menu-logo.mp4 "$here"/icons/welcome-full.mp4 "$here"/icons/welcome-full-poster.webp "$here"/icons/welcome-chats.mp4 "$here"/icons/welcome-chats-poster.webp "$here"/icons/felixa-logo.webp "$here"/icons/felixa-signin-logo.webp "$here"/icons/felixa-infinity.js "$here"/icons/felixa-form.js "$here"/icons/felixa-form-logo.webp "$here"/icons/hermit-form-logo.png "$here"/icons/phantom-form-logo.png "$here"/icons/felixa-infinity.mp4 "$here"/icons/felixa-infinity-poster.webp "$out/icons/"
+cp "$here"/icons/icon-192.png "$here"/icons/icon-512.png "$here"/icons/icon-512-maskable.png "$here"/icons/welcome-logo.png "$here"/icons/menu-logo.mp4 "$here"/icons/felixa-inter.woff2 "$here"/icons/welcome-full.mp4 "$here"/icons/welcome-full-poster.webp "$here"/icons/welcome-chats.mp4 "$here"/icons/welcome-chats-poster.webp "$here"/icons/felixa-logo.webp "$here"/icons/felixa-signin-logo.webp "$here"/icons/felixa-infinity.js "$here"/icons/felixa-form.js "$here"/icons/felixa-form-logo.webp "$here"/icons/hermit-form-logo.png "$here"/icons/phantom-form-logo.png "$here"/icons/felixa-infinity.mp4 "$here"/icons/felixa-infinity-poster.webp "$out/icons/"
 touch "$out/.nojekyll"
 # a quick check that the pieces the browser needs are there and well formed
 if [ "$strict" = 1 ]; then
