@@ -4111,7 +4111,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     </div>
   </section>
   <section id="folders" class="ovsec ovf has-edit" data-oc="fr" aria-labelledby="ov-folders-h">
-    <h2 id="ov-folders-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-folders-b"><i class="chev" aria-hidden="true">&#9656;</i>Folders<span class="fo-i" role="button" tabindex="0" aria-label="About Folders" data-tip="Folders organize events and graphs by game, team, or month. They do not store messages or personal information. Deleting a folder removes its grouping and graphs only.">i</span></button></h2>
+    <h2 id="ov-folders-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-folders-b"><i class="chev" aria-hidden="true">&#9656;</i>Folders<span class="fo-i" role="button" tabindex="0" aria-label="About Folders" data-tip="Folders organize events, graphs and recordings by game, team, or month. Deleting a folder removes its grouping and graphs; its recordings move to the folder Recordings.">i</span></button></h2>
     <button type="button" class="ovf-edit" data-todo="Use the pencil on a folder to rename it." aria-label="Edit folders" title="Edit folders"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
     <div class="ovf-b" id="ov-folders-b" hidden>
       <div class="fo-bar"><button type="button" class="btn pri" id="fo-new">New folder</button><button type="button" class="btn" id="fo-move" disabled>Move selected to&hellip;</button><label class="fo-by"><span class="k">Organize by</span><select class="t" id="fo-by" aria-label="Organize folders by"><option value="none">None</option><option value="date">Date</option><option value="frame">Frame</option><option value="kind">Live or Uploaded</option><option value="plat">Platform</option></select></label><span class="note" id="fo-hint" role="status">Open a folder and tick events to move them.</span></div>
@@ -5354,7 +5354,14 @@ const FOROWS={};
  const fdate=iso=>{ if(!iso) return 'No date'; const p=iso.split('-'); return +p[2]+' '+FM[+p[1]-1]+' '+p[0]; };
  const KINDS=['Live','Uploaded'], PLATS=['Discord','Twitch','YouTube','Reddit','API','Other'], FRAMES=['Gaming','Esports','Gambling','Sports and fan talk','Streaming and live chat'];
  /* an event row: [name, date, highest stage, High Risk, Live or Uploaded, platform, frame] */
- const cnt=f=>{ const m=mk('span','rw-m',String(f.n)); m.appendChild(mk('span','wd',f.n===1?' event':' events')); return m; };
+ const recsOf=f=>window.HmRecs?window.HmRecs.inFolder(f.name):[];
+ const HOME='Recordings';
+ const cnt=f=>{ const m=mk('span','rw-m',String(f.n)); m.appendChild(mk('span','wd',f.n===1?' event':' events')); const k=recsOf(f).length; if(k){ const r=mk('span','fo-nrec'), words=k+(k===1?' recording':' recordings'); r.innerHTML=sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'); r.append(document.createTextNode(String(k))); r.title=words; r.setAttribute('role','img'); r.setAttribute('aria-label',words); if(f.n) m.append(document.createTextNode(' \u00B7 '),r); else m.replaceChildren(r); } return m; };
+ /* a folder's recordings: the name opens the recording with its sound and text */
+ function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
+   nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
+   const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"? Its sound and its text are deleted from this device.','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
+   row.append(nm,mk('span','fo-rm',x.getDate()+' '+FM[x.getMonth()]+' '+x.getFullYear()+' \u00B7 '+pad(Math.floor(sec/60))+':'+pad(sec%60)),del); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
  const KEYF={ date:f=>{ const d=latest(f); return d?FMF[+d.slice(5,7)-1]+' '+d.slice(0,4):'No events listed'; }, frame:f=>only(f,6,'Mixed'), kind:f=>only(f,4,'Mixed'), plat:f=>only(f,5,'Several') };
@@ -5374,8 +5381,8 @@ const FOROWS={};
   hint.textContent=n?n+(n===1?' event':' events')+' ticked.':'Open a folder and tick events to move them.';
   fl.querySelectorAll('.fo-all').forEach(c=>{ const f=c.fo, k=f.rows.filter(r=>SEL.has(r)).length; c.checked=k>0&&k===f.rows.length; c.indeterminate=k>0&&k<f.rows.length; }); }
  function detail(f){
-  const d=mk('li','rwd fo-d'); d.id='fo-d'+f.id;
-  if(!f.rows.length){ d.appendChild(mk('span','k','No events listed in this folder. Use + on the folder to add one.')); return d; }
+  const d=mk('li','rwd fo-d'); d.id='fo-d'+f.id; const recs=recsOf(f);
+  if(!f.rows.length){ if(!recs.length) d.appendChild(mk('span','k','No events listed in this folder. Use + on the folder to add one.')); recList(d,f,recs); return d; }
   const hd=mk('label','fo-selall'), all=mk('input','fo-all'); all.type='checkbox'; all.fo=f; all.addEventListener('change',()=>{ f.rows.forEach(r=>all.checked?SEL.add(r):SEL.delete(r)); fl.querySelectorAll('.fo-d input.fo-c').forEach(c=>{ if(c.row&&f.rows.includes(c.row)) c.checked=all.checked; }); syncSel(); });
   hd.append(all,mk('span',null,'Select all in '+f.name)); d.appendChild(hd);
   f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('label','fo-ck'), c=mk('input','fo-c'); c.type='checkbox'; c.row=r; c.checked=SEL.has(r); c.addEventListener('change',()=>{ c.checked?SEL.add(r):SEL.delete(r); syncSel(); });
@@ -5383,21 +5390,27 @@ const FOROWS={};
    const meta=mk('span','fo-em',[fdate(r[1]),r[6],r[4],r[5]].filter(Boolean).join(' · ')), st=mk('span','pill tg','Stage '+(r[2]||'S0')), hr=mk('span','fo-hr',r[3]==='0'?'No High Risk':'High Risk: '+String(r[3]).replace(/\s*HR$/,''));
    const b=ib('minus','Remove '+r[0]+' from '+f.name,'dng'); b.addEventListener('click',()=>ask(d,'prepend','Remove "'+r[0]+'" from "'+f.name+'"?','Remove',()=>{ f.rows.splice(f.rows.indexOf(r),1); f.n=Math.max(0,f.n-1); SEL.delete(r); render(); focusF(f,'View'); say(r[0]+' removed from '+f.name+'.'); },{tag:'div',focus:b}));
    ev.append(lb,meta,st,hr,b); d.appendChild(ev); if(r[7]) d.appendChild(mk('div','fo-set',Object.keys(r[7]).map(k=>k+': '+r[7][k]).join(' \u00B7 '))); });
-  return d; }
+  recList(d,f,recs); return d; }
  function rename(li,f){ const nm=li.querySelector('.rw-n'), inp=mk('input','t rw-n'); inp.value=f.name; inp.setAttribute('aria-label','Folder name'); nm.replaceWith(inp); inp.focus(); inp.select(); let done=false;
   const fin=save=>{ if(done) return; done=true; const v=inp.value.trim(); render(); const row=rowOf(f);
    if(!save||v===f.name){ focusF(f,'Rename'); return; } if(!v){ say('A folder needs a name.'); focusF(f,'Rename'); return; }
-   ask(row,'after','Rename "'+f.name+'" to "'+v+'"?','Rename',()=>{ f.name=v; render(); say('Renamed to '+v+'.'); focusF(f,'Rename'); },{no:'Cancel',focus:row&&row.querySelector('[aria-label^="Rename"]')}); };
+   ask(row,'after','Rename "'+f.name+'" to "'+v+'"?','Rename',()=>{ if(window.HmRecs) window.HmRecs.renameFolder(f.name,v); f.name=v; render(); say('Renamed to '+v+'.'); focusF(f,'Rename'); },{no:'Cancel',focus:row&&row.querySelector('[aria-label^="Rename"]')}); };
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); fin(true); } if(e.key==='Escape') fin(false); }); inp.addEventListener('blur',()=>fin(false)); }
  function folderRow(f){
   const li=mk('li','rw'); li.fo=f; li.append(mk('span','rw-n',f.name),cnt(f),mk('span','pill tg',f.tag||'No tag'));
   const eye=ib(f.open?'x':'folder',(f.open?'Close ':'Open ')+f.name,'fo-tg'); eye.setAttribute('aria-expanded',String(f.open)); eye.setAttribute('aria-controls','fo-d'+f.id);
   eye.addEventListener('click',()=>{ f.open=!f.open; if(!f.open) f.rows.forEach(r=>SEL.delete(r)); render(); focusF(f,'View'); });
   const add=ib('plus','Add an event to '+f.name); add.addEventListener('click',()=>panel(li,mini([{k:'n',label:'Event name',req:true},{k:'d',label:'Date',type:'date',val:new Date().toISOString().slice(0,10)},{k:'k',label:'Live or uploaded',opts:KINDS},{k:'p',label:'Platform',opts:PLATS},{k:'fr',label:'Frame',opts:FRAMES}],'Add event',v=>{ f.rows.push([v.n,v.d||'','S0','0',v.k,v.p,v.fr]); f.n++; f.open=true; render(); focusF(f,'Add'); say(v.n+' added to '+f.name+'.'); })));
-  const del=ib('minus','Delete '+f.name,'dng'); del.addEventListener('click',()=>ask(li,'after','Delete the folder "'+f.name+'"? Its events keep their data; only the grouping goes.','Delete',()=>{ f.rows.forEach(r=>SEL.delete(r)); FOL.splice(FOL.indexOf(f),1); render(); say(f.name+' deleted.'); },{focus:del}));
+  const del=ib('minus','Delete '+f.name,'dng'); del.addEventListener('click',()=>{ const k=recsOf(f).length;
+    if(k&&f.name===HOME){ say('Move or delete its recordings first.'); return; }
+    ask(li,'after','Delete the folder "'+f.name+'"? Its events keep their data; only the grouping goes.'+(k?' Its '+(k===1?'recording moves':k+' recordings move')+' to the folder '+HOME+'.':''),'Delete',()=>{ f.rows.forEach(r=>SEL.delete(r)); FOL.splice(FOL.indexOf(f),1); if(k) window.HmRecs.renameFolder(f.name,HOME); render(); say(f.name+' deleted.'); },{focus:del}); });
   const pen=ib('pen','Rename '+f.name); pen.addEventListener('click',()=>rename(li,f));
   li.append(eye,add,del,pen); return li; }
- function render(){ fl.textContent='';
+ /* a recording whose folder is gone is kept in "Recordings": nothing is ever out of reach */
+ const folder=name=>({id:++fid,name:name,n:0,tag:'',open:false,rows:[]});
+ function home(){ if(!keepKey||!window.HmRecs) return; const known=new Set(FOL.concat(window.ENVFOLDERS?window.ENVFOLDERS():[]).map(x=>x.name)), lost=window.HmRecs.all().filter(r=>!known.has(r.folder)); if(!lost.length) return;
+  if(!known.has(HOME)) FOL.push(folder(HOME)); lost.forEach(r=>{ if(r.folder!==HOME) window.HmRecs.move(r,HOME); }); }
+ function render(){ fl.textContent=''; home();
   groups().forEach(g=>{ if(g[0]!==null){ const h=mk('li','rwg'); h.append(mk('b',null,g[0]),mk('span','rw-m',g[1].length+(g[1].length===1?' folder':' folders'))); fl.appendChild(h); }
    g[1].forEach(f=>{ fl.appendChild(folderRow(f)); if(f.open) fl.appendChild(detail(f)); }); });
   if(!FOL.length) fl.appendChild(mk('li','rw-empty','No folders. Use New folder to make one.'));
@@ -5418,12 +5431,15 @@ const FOROWS={};
  /* the Analytics window stores every run here: its settings and, later, its results. Never chat text. */
  window.FOLH={names:()=>FOL.map(f=>f.name),
    lastRun:()=>FOL.reduce((n,f)=>f.rows.reduce((m,r)=>{ const x=/^Run (\d+)\b/.exec(r[0]); return x?Math.max(m,+x[1]):m; },n),0),
-   drop:(name,row)=>{ const f=FOL.find(x=>x.name===name), i=f?f.rows.indexOf(row):-1; if(i<0) return; f.rows.splice(i,1); f.n=Math.max(0,f.n-1); SEL.delete(row); if(f.auto&&!f.rows.length) FOL.splice(FOL.indexOf(f),1); render(); },   /* a run that did not finish leaves nothing behind */
+   drop:(name,row)=>{ const f=FOL.find(x=>x.name===name), i=f?f.rows.indexOf(row):-1; if(i<0) return; f.rows.splice(i,1); f.n=Math.max(0,f.n-1); SEL.delete(row); if(f.auto&&!f.rows.length&&!recsOf(f).length) FOL.splice(FOL.indexOf(f),1); render(); },   /* a run that did not finish leaves nothing behind */
   add:(folder,row,o)=>{ let f=folder&&FOL.find(x=>x.name===folder);
    if(!f){ let nm=o.name, k=1; while(FOL.some(x=>x.name===nm)) nm=o.name+' ('+(++k)+')'; f={id:++fid,name:nm,n:0,tag:o.tag||'',auto:true,open:false,rows:[]}; FOL.push(f); }
    f.rows.push(row); f.n++; render(); return f.name; },
   create:name=>{ name=String(name||'').trim().slice(0,60); if(name.length<1) return 'Write a name.'; if(FOL.some(x=>x.name.toLowerCase()===name.toLowerCase())) return 'A folder with this name exists.'; FOL.push({id:++fid,name:name,n:0,tag:'',open:false,rows:[]}); render(); return ''; },
-  touch:(name,tag)=>{ const f=FOL.find(x=>x.name===name); if(f&&tag!=null) f.tag=tag; render(); }};
+  touch:(name,tag)=>{ const f=FOL.find(x=>x.name===name); if(f&&tag!=null) f.tag=tag; render(); },
+   redraw:()=>render(),
+   ensure:name=>{ if(!FOL.some(x=>x.name===name)){ FOL.push(folder(name)); render(); } },
+   open:name=>{ const f=FOL.find(x=>x.name===name); if(!f) return; f.open=true; render(); setTimeout(()=>{ const li=rowOf(f); if(li) li.scrollIntoView({block:'start'}); },0); }};
  $('#fo-new').addEventListener('click',()=>panelTop(fl,mini([{k:'n',label:'Name',req:true},{k:'t',label:'Tag (optional)'}],'Create folder',v=>{ ask(fl,'prepend','Create the folder "'+v.n+'"?','Create',()=>{ FOL.push({id:++fid,name:v.n,n:0,tag:v.t,open:false,rows:[]}); render(); say('Folder '+v.n+' created.'); },{no:'Cancel'}); })));
  $('#fo-by').addEventListener('change',e=>{ by=e.target.value; render(); say(by==='none'?'Folders in your order.':'Folders organized by '+e.target.options[e.target.selectedIndex].text.toLowerCase()+'.'); });
  /* Move selected to a folder: pick the folder, then confirm */
@@ -8189,7 +8205,7 @@ show('radar');
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       
       if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+((REAL||window.__builtinOk)?fileZone('Choose or drop your chat files',REAL?(HOSTED?'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip. Screenshots are not read yet. Pick several at once.':'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip, or screenshots of a chat: Hermit reads the words in them. Pick several at once. On a phone, choose Files or Photo Library.'):'Any file: WhatsApp export, text, CSV, Excel, Word, PDF, zip or screenshots. Hermit turns it into a chat with P1, P2 and timestamps. Pick several at once. On a phone, choose Files or Photo Library.',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
-      if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text by Hermit. The sound is not saved.',pick,rep):(window.HermitVoice&&window.HermitVoice.ok())?fileZone('Drop a voice recording here or choose it','Turned into text in this browser, free. The first time, a speech model of about 46 MB is downloaded from public hosts and kept on this device. The sound is not uploaded and not saved. English comes out best; other languages are rougher.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text by Hermit. The sound is not saved.');
+      if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text by Hermit.',pick,rep):(window.HermitVoice&&window.HermitVoice.ok())?fileZone('Drop a voice recording here or choose it','Turned into text in this browser, free. The first time, a speech model of about 46 MB is downloaded from public hosts and kept on this device. English comes out best; other languages are rougher.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text by Hermit.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>';
       if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:15px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel"><div class="so-hint" id="lv-miss" style="margin:4px 2px 0">Enter the channel name to connect.</div>`;
       if(pick==='yt') h=link('Paste a YouTube video link','Public comments only.')+'<div class="so-hint" id="mk-st" style="margin:6px 2px 0"></div>';
@@ -8296,7 +8312,7 @@ show('radar');
     
     discord:['VibeCheck Bot V2','Add the bot to a server you manage. Hermit then reads the messages of the channels you choose. You confirm before anything is saved or removed.',['Press <b>Add VibeCheck Bot V2 to your server</b>. Discord opens in a new tab.','Choose the server there, press <b>Continue</b>, come back and press <b>I added it</b>.','Choose the channels and confirm. Messages start to arrive.']],
     text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows in Files.']],
-    voice:['Voice','Turns a recording into text with Hermit. The sound is not saved.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
+    voice:['Voice','Turns a recording into text with Hermit.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
     dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key. Felixa keeps it for your organisation.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key. Felixa keeps it for your organisation.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
@@ -8328,7 +8344,7 @@ show('radar');
     form('voice',null,false,{title:name?'Voice · '+name:'Voice'}); FROM=name||'';
     if(pick){ const i=$('fz-in'); if(i) i.click(); }
   }
-  /* Record: the sound stays in this page until it is turned into text or downloaded */
+  /* Record: the recording is turned into text on the device and kept in the app */
   function record(name){ FROM=name||''; closeAll(); if(window.HermitRec) window.HermitRec.open(FROM); }
   /* the Record window hands its transcript over here, as a file added on the Source step */
   window.HermitSource={ can:()=>REAL||!!window.__builtinOk, add:async file=>{ const before=S.length, r=await uploadFile(file,'text',null,null,true); if(r!==true) throw new Error(r||'That did not work.'); const e=S[S.length-1]; if(S.length>before&&window.ANUSE&&(e.st==='Ready'||e.st==='Live')) window.ANUSE(e.id); window.show('source'); if(e.st==='Add who spoke') speakers(e); return e; } };
@@ -11286,44 +11302,152 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 #mbar #vr-top{margin-left:auto}
 #vr-top.vr-float{position:fixed;top:12px;right:16px;z-index:31}
 html.wl-on #vr-top{display:none!important}
-#vr-win{box-sizing:border-box;width:min(580px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:0;border:1.5px solid var(--line2);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden}
-#vr-win[open]{display:flex;flex-direction:column}
-#vr-win::backdrop{background:rgba(0,0,0,.66)}
-#vr-win [hidden]{display:none!important}
-.vr-head{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
-.vr-head h2{flex:1;margin:0;font-size:18px}
-.vr-x{width:44px;height:44px;border:0;background:transparent;color:inherit;font-size:28px;line-height:1;cursor:pointer}
-.vr-body{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px}
-.vr-state{margin:0;font-weight:700;font-size:17px}
-.vr-help{margin:4px 0 0;line-height:1.45;color:var(--ink2)}
-.vr-time{margin:10px 0 0;text-align:center;font:800 56px/1.1 var(--font,system-ui);font-variant-numeric:tabular-nums}
-.vr-wave{display:block;width:100%;height:56px;margin:6px 0}
-.vr-bar{display:block;width:100%;margin:10px 0 0}
-.vr-row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}
-.vr-row label{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;font-size:13px;font-weight:600}
-.vr-row select,.vr-name{box-sizing:border-box;min-height:44px;width:100%;padding:6px 10px;border:1.5px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:16px var(--font,system-ui)}
-.vr-tr{list-style:none;margin:12px 0 0;padding:0}
-.vr-tr li{display:grid;grid-template-columns:auto auto 1fr;column-gap:8px;row-gap:4px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.vr-tr li span{grid-column:1/-1;line-height:1.45}
-.vr-ts{min-height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:inherit;font:600 13px var(--font,system-ui);cursor:pointer}
-.vr-ts.on{background:#e2a93a;color:#2A1A00}
-.vr-who{min-height:36px;padding:0 8px;border:0;border-radius:999px;color:#fff;font:700 14px var(--font,system-ui)}
-.vr-text{box-sizing:border-box;width:100%;min-height:180px;margin:10px 0 0;padding:10px 12px;border:1.5px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.5 var(--font,system-ui)}
-.vr-note{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink2)}
-.vr-foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-.vr-b{flex:1 1 auto;min-height:48px;padding:0 14px;border:1.5px solid var(--line2);border-radius:12px;background:transparent;color:inherit;font:700 15px var(--font,system-ui);cursor:pointer}
-.vr-b.pri{flex-basis:100%;border-color:transparent;background:linear-gradient(135deg,#ffc83a,#e2a93a);color:#2A1A00}
-.vr-b:disabled{opacity:.45;cursor:default}
-#vr-win button:focus-visible,#vr-top:focus-visible{outline:3px solid #ff9a1f;outline-offset:2px}
-@media print{#vr-top,#vr-win{display:none!important}}
+#vr-win,#vr-page{box-sizing:border-box;width:min(640px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:0;border:1px solid var(--line2);border-radius:24px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+#vr-win[open],#vr-page[open]{display:flex;flex-direction:column}
+#vr-win::backdrop,#vr-page::backdrop{background:rgba(0,0,0,.66)}
+#vr-win [hidden],#vr-page [hidden]{display:none!important}
+.vr-head{display:flex;align-items:center;gap:10px;flex:none;padding:10px 14px;background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+.vr-dot{width:11px;height:11px;flex:none;border-radius:50%;background:#7a7a6a}.vr-dot.on{background:#e23b2e;box-shadow:0 0 0 4px rgba(226,59,46,.3)}
+.vr-head h2{flex:1;min-width:0;margin:0;color:inherit;font-size:18px;overflow-wrap:anywhere}
+#vr-win .vr-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.vr-time{flex:none;font:800 22px/1.2 var(--font,system-ui);font-variant-numeric:tabular-nums}
+.vr-wave{flex:1;min-width:0;height:28px;visibility:hidden}#vr-win[data-stage=listen] .vr-wave{visibility:visible}
+.vr-x{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.vr-body{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0;overflow:auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+.vr-body>*{flex:none}
+.vr-big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:min(230px,34vh);padding:20px 16px;text-align:center;border:1px solid var(--line);border-radius:16px}
+.vr-mic{display:grid;place-items:center;flex:none;width:68px;height:68px;border-radius:50%;background:rgba(201,162,74,.18);color:#8a5a00}.vr-mic svg{width:32px;height:32px}
+html.hm .vr-mic{color:#e6c878}
+#vr-win[data-stage=listen] .vr-mic{background:#b3392a;color:#fff}
+.vr-state{margin:0;font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.vr-help{max-width:42ch;margin:0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.vr-bar{width:min(320px,100%);margin:0}
+.vr-words{display:flex;flex-direction:column;gap:6px;min-height:0}
+.vr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vr-top h3{margin:0;font-size:16px}
+.vr-people{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:700}
+.vr-people select{min-height:34px;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px var(--font,system-ui)}
+.vr-hint{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.vr-tr{list-style:none;margin:0;padding:0 12px;max-height:min(300px,36vh);overflow:auto;border:1px solid var(--line);border-radius:16px}
+.vr-tr li{display:grid;grid-template-columns:auto auto 1fr;align-items:start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.vr-tr li:last-child{border-bottom:0}.vr-tr li>span:last-child{padding-top:5px;overflow-wrap:anywhere}
+.vr-ts{min-width:44px;min-height:30px;padding:0 6px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:inherit;font:700 12px var(--font,system-ui);font-variant-numeric:tabular-nums;cursor:pointer}
+span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
+.vr-ts.on{background:#14572b;border-color:#14572b;color:#fff}
+.vr-who{-webkit-appearance:none;appearance:none;min-height:30px;padding:0 12px;border:0;border-radius:999px;color:#fff;font:800 12px var(--font,system-ui);text-align:center;cursor:pointer}
+.vr-who:disabled{opacity:1;cursor:default}
+.vr-av{display:inline-grid;place-items:center;width:24px;height:24px;margin-top:3px;border-radius:50%;color:#fff;font-size:11px;font-weight:800}
+.vr-text{box-sizing:border-box;width:100%;min-height:170px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink);font:16px/1.5 var(--font,system-ui)}
+.vr-flt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.vr-dd{display:inline-flex;align-items:center;gap:6px;height:38px;margin:0;padding:0 12px;border:1px solid var(--line2);border-radius:999px;font-size:13px;font-weight:700}
+.vr-dd select{max-width:150px;border:0;background:var(--card);color:var(--ink);font:700 13px var(--font,system-ui);cursor:pointer}
+.vr-keep{display:grid;grid-template-columns:3fr 2fr;gap:8px}
+.vr-keep label{display:flex;align-items:center;gap:6px;min-width:0;margin:0;font-size:13px;font-weight:700}
+.vr-keep input,.vr-keep select{box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:40px;padding:4px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:600 16px var(--font,system-ui)}
+.vr-path{margin:0;padding:8px 12px;border:1px solid rgba(20,87,43,.3);border-radius:12px;background:rgba(20,87,43,.09);font-size:13px;line-height:1.45}
+.vr-acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px 12px}
+.vr-act{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:700 12px var(--font,system-ui);text-align:center;cursor:pointer}
+.vr-act:disabled{opacity:.45;cursor:default}
+.vr-ib{box-sizing:border-box;display:grid;place-items:center;width:48px;height:48px;border:1px solid #c9a24a;border-radius:50%;background:var(--card);color:var(--ink)}
+.vr-ib svg{width:22px;height:22px}
+.vr-ib.stop{background:#b3392a;border-color:#b3392a;color:#fff}.vr-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+.vr-act.on .vr-ib{background:rgba(201,162,74,.25)}
+.vr-more{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.vr-b{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:inherit;font:700 13px var(--font,system-ui);cursor:pointer}
+.vr-b.pri{border-color:transparent;background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+.vr-b.dng{border-color:#b3392a;color:#b3392a}html.hm .vr-b.dng{color:#ff8d7d}
+.vr-meta{margin:0;font-size:14px;color:var(--ink2)}
+#vr-page audio{width:100%}
+.vr-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:16px}
+.vr-card h3{margin:0;font-size:16px}
+#vr-page .vr-tr{max-height:min(320px,38vh)}
+#vr-win button:focus-visible,#vr-page button:focus-visible,#vr-top:focus-visible,.fo-rec button:focus-visible{outline:3px solid #ff9a1f;outline-offset:2px}
+.fo-rec{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.fo-rec .ib{grid-column:2;grid-row:1/span 2}
+.fo-rec .fo-rn{grid-column:1;min-width:0;min-height:40px;padding:0;border:0;background:transparent;color:inherit;font:700 15px var(--font,system-ui);text-align:left;text-decoration:underline;overflow-wrap:anywhere;cursor:pointer}
+.fo-rec .fo-rm{grid-column:1;font-size:13px;color:var(--ink2)}
+.fo-nrec{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:middle}.fo-nrec svg{width:14px;height:14px}
+@media(max-width:560px){#vr-win,#vr-page{width:100vw;max-width:none;max-height:100dvh;margin:0;border-radius:0 0 24px 24px}.vr-keep{grid-template-columns:1fr}}
+@media print{#vr-top,#vr-win,#vr-page{display:none!important}}
 </style>
+<script id="hm-recstore">/* Recordings kept in the app: the sound, its name, its folder and its text, in this browser (IndexedDB). One person's recordings are not shown to another
+   account of the same browser. Folders are the ones on the Folders page; a recording points at its folder by name, as that page keeps them. */
+(function(){
+  'use strict';
+  var NAME='hermit-recordings', MOST=45000000, KEPT=[], owner=null, db=null;   /* as in Phantom: a larger sound (a long video) keeps its text only */
+  function ask(req){ return new Promise(function(res,rej){ req.onsuccess=function(){ res(req.result); }; req.onerror=function(){ rej(req.error); }; }); }
+  function done(tx){ return new Promise(function(res,rej){ tx.oncomplete=function(){ res(); }; tx.onerror=tx.onabort=function(){ rej(tx.error); }; }); }
+  function open(){
+    if(db) return Promise.resolve(db);
+    if(!window.indexedDB) return Promise.reject(new Error('this browser cannot keep recordings'));
+    var req=indexedDB.open(NAME,1);
+    req.onupgradeneeded=function(){ var d=req.result; d.createObjectStore('rec',{keyPath:'id',autoIncrement:true}).createIndex('owner','owner'); d.createObjectStore('sound',{keyPath:'id'}); };
+    return ask(req).then(function(d){ db=d; d.onversionchange=function(){ d.close(); db=null; }; return d; });
+  }
+  function who(){
+    if(!/^https?:$/.test(location.protocol)) return Promise.resolve('local');
+    return fetch('/api/gate/session',{credentials:'same-origin',cache:'no-store'}).then(function(r){
+      if(r.status===404) return 'local';
+      if(!r.ok) return null;
+      return r.json().then(function(j){ return j&&typeof j.space==='string'?j.space+(j.you?'|'+j.you:''):'local'; });
+    }).catch(function(){ return null; });
+  }
+  function redraw(){ if(window.FOLH&&window.FOLH.redraw) window.FOLH.redraw(); }
+  function load(){
+    return who().then(function(o){
+      owner=o; if(!o) return;
+      return open().then(function(d){
+        var tx=d.transaction('rec','readwrite'), st=tx.objectStore('rec');
+        /* the copy without sign-in kept them under 'local'; the first account that signs in on this browser takes them over, as with folders */
+        if(o!=='local') st.index('owner').getAll('local').onsuccess=function(e){ e.target.result.forEach(function(r){ r.owner=o; st.put(r); }); };
+        var all=ask(st.getAll());
+        return done(tx).then(function(){ return all; }).then(function(rows){ KEPT=rows.filter(function(r){ return r.owner===o; }); redraw(); });
+      });
+    }).catch(function(e){ console.warn('recordings',e); });
+  }
+  var ready=load();
+  function need(){ return (owner?Promise.resolve():(ready=load())).then(function(){ if(!owner) throw new Error('Hermit could not reach your account. Check the connection and try again.'); return open(); }); }
+  function get(id){ return KEPT.filter(function(r){ return r.id===id; })[0]||null; }
+  function put(r){ return open().then(function(d){ var tx=d.transaction('rec','readwrite'); tx.objectStore('rec').put(r); return done(tx); }); }
+
+  window.HmRecs={
+    get:get,
+    all:function(){ return KEPT.slice().sort(function(a,b){ return b.id-a.id; }); },
+    inFolder:function(name){ return this.all().filter(function(r){ return r.folder===name; }); },
+    /* one recording, sound and text together or not at all; the same sound is never kept twice */
+    add:function(rec,blob){
+      return Promise.all([need(),blob.arrayBuffer()]).then(function(got){
+        var d=got[0], same=KEPT.filter(function(r){ return r.digest===rec.digest; })[0];
+        if(same) return {rec:same,again:true};
+        var keep=got[1].byteLength<=MOST, row=Object.assign({},rec,{owner:owner,size:keep?got[1].byteLength:0,mime:blob.type||'audio/webm'});
+        var tx=d.transaction(['rec','sound'],'readwrite'), id=tx.objectStore('rec').add(row);
+        if(keep) id.onsuccess=function(){ tx.objectStore('sound').put({id:id.result,bytes:got[1]}); };
+        return done(tx).then(function(){
+          row.id=id.result; KEPT.push(row);
+          if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
+          redraw(); return {rec:row,again:false};
+        });
+      });
+    },
+    sound:function(id){ return open().then(function(d){ return ask(d.transaction('sound').objectStore('sound').get(id)); }).then(function(x){ var r=get(id); return x?new Blob([x.bytes],{type:(r&&r.mime)||'audio/webm'}):null; }); },
+    update:function(id,change){ var r=get(id); if(!r) return Promise.reject(new Error('That recording is gone.')); var next=Object.assign({},r,change); return put(next).then(function(){ Object.assign(r,change); redraw(); }); },
+    /* changed in memory at once, so the Folders page can be drawn straight after; then written */
+    renameFolder:function(from,to){ KEPT.forEach(function(r){ if(r.folder===from){ r.folder=to; put(r).catch(function(e){ console.warn('recordings',e); }); } }); },
+    move:function(r,to){ r.folder=to; put(r).catch(function(e){ console.warn('recordings',e); }); },
+    remove:function(id){ return open().then(function(d){ var tx=d.transaction(['rec','sound'],'readwrite'); tx.objectStore('rec').delete(id); tx.objectStore('sound').delete(id); return done(tx); }).then(function(){ KEPT=KEPT.filter(function(r){ return r.id!==id; }); redraw(); }); },
+    /* Delete workplace: every recording on this device */
+    wipe:function(){ if(db){ db.close(); db=null; } KEPT=[]; if(!window.indexedDB) return Promise.resolve(); return new Promise(function(res){ var q=indexedDB.deleteDatabase(NAME); q.onsuccess=q.onerror=q.onblocked=function(){ res(); }; }); }
+  };
+})();
+</script>
 <script id="hm-rec">/* Record a conversation, up to 60 minutes: listen, turn into text on this device, say who spoke, hand the text to the Source step.
+   The recording is kept in the app (hm-recstore) with its name, folder and text, and has its own window with a player, as in Felixa Phantom.
    Where this copy has its own speech files (voice/, served with the full app) the voices are told apart; elsewhere HermitVoice gives the words only. */
 (function(){
   'use strict';
   var MAX=60*60, RATE=16000, PEOPLE=6, BASE='voice/static/whisper/', AC=window.AudioContext||window.webkitAudioContext,
       COLORS=['#14572b','#8a5a08','#2257b0','#6a3aa8','#a8360a','#0b6478'], d=document;
-  var win=null, S=null, lock=null, speaker=null, sounding=null, worker=null, served=null, seq=1, from='';
+  var win=null, page=null, P=null, S=null, lock=null, speaker=null, sounding=null, worker=null, served=null, seq=1, from='';
   var MIC='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   var LANGS=['english','spanish','french','german','portuguese','italian','dutch','polish','turkish','russian','arabic','hindi','chinese','japanese','korean'];
 
@@ -11333,6 +11457,13 @@ html.wl-on #vr-top{display:none!important}
   function hms(sec){ sec=Math.max(0,Math.floor(sec)); return two(Math.floor(sec/3600))+':'+two(Math.floor(sec/60)%60)+':'+two(sec%60); }
   function $(s){ return win.querySelector(s); }
   function el(name){ return win.querySelector('[data-vr="'+name+'"]'); }
+  var UNSAVED='Continue saves the recording and its text in the folder above, then goes on to the analysis.', HOME='Recordings';
+  function svg(path){ return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
+  var IC={pause:svg('<path d="M9 5v14M15 5v14"/>'),stop:svg('<rect x="7" y="7" width="10" height="10" rx="1"/>'),retry:svg('<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/>'),again:svg('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>'),
+    pick:svg('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>'),play:svg('<path d="M7 5l12 7-12 7z"/>'),read:svg('<path d="M5 6h14M5 12h14M5 18h9"/>'),save:svg('<path d="M5 12l4 4 10-10"/>'),
+    open:svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),go:svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),cancel:svg('<path d="M6 6l12 12M18 6L6 18"/>')};
+  function act(key,on,label,tone){ return '<button type="button" class="vr-act" data-vr="'+key+'" data-on="'+on+'" aria-label="'+label+'" title="'+label+'"><span class="vr-ib'+(tone?' '+tone:'')+'">'+IC[key]+'</span><span class="vr-cap">'+label+'</span></button>'; }
+  function label(name,text){ var b=el(name); b.querySelector('.vr-cap').textContent=text; b.setAttribute('aria-label',text); b.title=text; }
   function canRead(){ return !!(window.HermitSource&&window.HermitSource.can()); }
 
   /* does this copy serve its own speech files? Only the full app does; asked once */
@@ -11349,7 +11480,7 @@ html.wl-on #vr-top{display:none!important}
     }catch(e){}
   }
 
-  function fresh(){ return {stream:null,mr:null,ctx:null,tick:0,ran:0,since:0,parts:[],blob:null,url:'',ext:'webm',pcm:null,seconds:0,lines:null,text:null,busy:false,safe:false,chosen:false,name:'',ctl:{stop:false},missed:false,began:0}; }
+  function fresh(){ return {stream:null,mr:null,ctx:null,tick:0,ran:0,since:0,parts:[],blob:null,ext:'webm',pcm:null,seconds:0,lines:null,text:null,busy:false,safe:false,saving:null,kept:null,chosen:false,name:'',ctl:{stop:false},missed:false,began:0}; }
   function recording(t){ return !!(t&&t.mr&&t.mr.state!=='inactive'); }
   function unsaved(){ return !!(S&&!S.safe&&(recording(S)||S.lines||S.text!==null||(S.blob&&!S.chosen&&(!S.pcm||S.seconds>1)))); }
 
@@ -11359,7 +11490,8 @@ html.wl-on #vr-top{display:none!important}
   function stage(name){
     win.setAttribute('data-stage',name);
     [].forEach.call(win.querySelectorAll('[data-on]'),function(n){ n.hidden=n.getAttribute('data-on').split(' ').indexOf(name)<0; });
-    [].forEach.call(win.querySelectorAll('button,select'),function(n){ n.disabled=false; });
+    [].forEach.call(win.querySelectorAll('button,select,input'),function(n){ n.disabled=false; });
+    el('name').readOnly=false; el('text').readOnly=false; el('more').hidden=true; el('dot').classList.remove('on');
     bar(); say('');
   }
 
@@ -11367,7 +11499,7 @@ html.wl-on #vr-top{display:none!important}
   function stopPlay(){
     if(sounding){ sounding.onended=null; try{ sounding.stop(); }catch(e){} sounding=null; }
     if(!win) return;
-    el('play').textContent='Play';
+    label('play','Play'); el('play').classList.remove('on');
     [].forEach.call(win.querySelectorAll('.vr-ts.on'),function(b){ b.classList.remove('on'); });
   }
   function floats(t,a,b){ var part=t.pcm.subarray(a,b), out=new Float32Array(part.length); for(var i=0;i<part.length;i++) out[i]=part[i]/32768; return out; }
@@ -11399,7 +11531,6 @@ html.wl-on #vr-top{display:none!important}
     if(old.busy&&worker){ worker.terminate(); worker=null; }
     if(recording(old)){ try{ old.mr.stop(); }catch(e){} }
     release(old);
-    if(old.url) URL.revokeObjectURL(old.url);
   }
   function elapsed(t){ return (t.ran+(t.since?performance.now()-t.since:0))/1000; }
   function wave(an,seen){
@@ -11407,7 +11538,7 @@ html.wl-on #vr-top{display:none!important}
     an.getByteTimeDomainData(buf);
     for(i=0;i<buf.length;i++) peak=Math.max(peak,Math.abs(buf[i]-128)/128);
     seen.push(peak); if(seen.length>48) seen.shift();
-    g.clearRect(0,0,w,h); g.fillStyle='#e2a93a';
+    g.clearRect(0,0,w,h); g.fillStyle='#7bd08f';
     seen.forEach(function(v,n){ var bh=Math.max(3,Math.min(h,v*h*1.6)); g.fillRect(n*(w/48),(h-bh)/2,Math.max(2,w/48-2),bh); });
   }
   function why(e){
@@ -11417,12 +11548,12 @@ html.wl-on #vr-top{display:none!important}
     if(n==='NotReadableError'||n==='AbortError') return ['The microphone is busy.','Close the other app or call that is using it, then press Try again.'];
     return ['The microphone did not start.','Press Try again, or choose a recording file.'];
   }
-  function blocked(state,help){ stage('blocked'); el('time').hidden=true; big(state,help); }
+  function blocked(state,help){ stage('blocked'); el('time').textContent=clock(0); big(state,help); }
 
   function start(){
     drop();
     var take=S=fresh();
-    stage('wait'); el('time').hidden=true; big('Waiting for the microphone\u2026','Allow microphone access to begin recording.');
+    stage('wait'); el('time').textContent=clock(0); big('Waiting for the microphone\u2026','Allow microphone access to begin recording.');
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ blocked('This browser cannot record.','Choose a recording file instead.'); el('retry').hidden=true; return; }
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
       if(S!==take){ stream.getTracks().forEach(function(x){ x.stop(); }); return; }       /* closed while the browser was still asking */
@@ -11438,7 +11569,7 @@ html.wl-on #vr-top{display:none!important}
       take.since=performance.now(); take.began=Date.now();
       var an=null, seen=[];
       try{ take.ctx=new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=512; take.ctx.createMediaStreamSource(stream).connect(an); }catch(e){ an=null; }
-      stage('listen'); el('time').hidden=false; el('time').textContent=clock(0); el('pause').textContent='Pause';
+      stage('listen'); el('dot').classList.add('on'); el('time').textContent=clock(0); label('pause','Pause'); el('pause').classList.remove('on');
       take.tick=setInterval(function(){
         if(S!==take) return;
         var sec=elapsed(take); el('time').textContent=clock(sec); bar(sec,MAX);
@@ -11451,8 +11582,8 @@ html.wl-on #vr-top{display:none!important}
   }
   function pause(){
     var t=S; if(!t||!t.mr) return;
-    if(t.mr.state==='recording'){ t.mr.pause(); t.ran+=performance.now()-t.since; t.since=0; el('pause').textContent='Resume'; big('Paused','Press Resume to go on.'); }
-    else if(t.mr.state==='paused'){ t.mr.resume(); t.since=performance.now(); el('pause').textContent='Pause'; big('\u25cf Listening','Keep the screen on and Hermit open.'); }
+    if(t.mr.state==='recording'){ t.mr.pause(); t.ran+=performance.now()-t.since; t.since=0; el('dot').classList.remove('on'); el('pause').classList.add('on'); label('pause','Resume'); big('Paused','Press Resume to go on.'); }
+    else if(t.mr.state==='paused'){ t.mr.resume(); t.since=performance.now(); el('dot').classList.add('on'); el('pause').classList.remove('on'); label('pause','Pause'); big('\u25cf Listening','Keep the screen on and Hermit open.'); }
   }
   function stopRecording(){
     var t=S; if(!recording(t)) return;
@@ -11466,7 +11597,7 @@ html.wl-on #vr-top{display:none!important}
     var type=t.mr.mimeType||'audio/webm';
     t.blob=new Blob(t.parts,{type:type}); t.parts=[];
     t.ext=/mp4|m4a|aac/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm';
-    t.url=URL.createObjectURL(t.blob);
+    t.endedAt=Date.now();
     t.name=defaultName(Date.now()-t.ran);
     review(t);
   }
@@ -11484,12 +11615,12 @@ html.wl-on #vr-top{display:none!important}
       });
   }
   function review(t){
-    stage('review'); el('time').hidden=true; el('own').hidden=true; big('Reading the recording\u2026');
+    stage('review'); el('own').hidden=true; big('Reading the recording\u2026');
     el('read').disabled=true; el('play').disabled=true;
     Promise.all([decode(t.blob),ownSpeech()]).then(function(got){
       if(S!==t) return;
       t.pcm=got[0]; t.seconds=got[0].length/RATE; el('own').hidden=!got[1];
-      el('time').hidden=false; el('time').textContent=clock(t.seconds);
+      el('time').textContent=clock(t.seconds);
       if(t.seconds<0.6){ big('The recording is empty.','Press Record again.'); return; }
       big(t.chosen?t.name:'Recording ready',(t.seconds>=MAX-1&&!t.chosen?'That is the 60 minute limit. ':'')+(t.missed?'The microphone was interrupted or the screen went off, so parts may be missing. ':'')+'Listen if you like, then turn it into text.');
       el('read').disabled=false; el('play').disabled=false;
@@ -11523,7 +11654,7 @@ html.wl-on #vr-top{display:none!important}
     t.busy=true; t.ctl={stop:false}; stopPlay(); awake(true);
     ownSpeech().then(function(own){
       if(S!==t) return null;
-      stage('working'); el('time').hidden=true; big('Getting the speech model ready\u2026','Keep the screen on and Hermit open.'); bar(null,1);
+      stage('working'); big('Getting the speech model ready\u2026','Keep the screen on and Hermit open.'); bar(null,1);
       if(own) return readOwn(t).then(function(m){
         t.prints=m.prints;
         return {lines:(m.sentences||[]).map(function(s,i){ return {text:s.text,start:s.start||0,end:s.end||0,print:m.prints?m.prints[i]:null,who:Math.min(PEOPLE,Math.max(1,s.speaker||1))}; }).filter(function(s){ return s.text&&/[\p{L}\p{N}]/u.test(s.text); })};
@@ -11539,19 +11670,22 @@ html.wl-on #vr-top{display:none!important}
       words(t);
     },function(e){
       if(S!==t) return;
-      t.busy=false; awake(false); stage('review'); el('time').hidden=true;
+      t.busy=false; awake(false); stage('review');
       big('It could not be turned into text.',(e&&e.hermit&&e.message)||(e&&e.message)||'Try again, or use another browser.');
     });
   }
 
-  /* ---- who is speaking, then on to the analysis ---- */
+  /* ---- who is speaking, then keep it and go on to the analysis ---- */
   function paintWho(sel,who){ sel.value=String(who); sel.style.backgroundColor=COLORS[who-1]; }
+  function folderNames(){ var n=(window.FOLH?window.FOLH.names():[]).slice(); if(n.indexOf(HOME)<0) n.unshift(HOME); return n.filter(function(x,i){ return n.indexOf(x)===i; }); }
+  function fillFolders(sel,chosen){ sel.textContent=''; folderNames().forEach(function(n){ var o=d.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); }); sel.value=chosen||HOME; }
   function words(t){
-    stage('words'); el('time').hidden=true;
+    stage('words');
     var list=el('tr'); list.textContent='';
-    list.hidden=!t.lines; el('text').hidden=!!t.lines; el('peoplewrap').hidden=true; el('namewrap').hidden=!t.lines;
+    list.hidden=!t.lines; el('text').hidden=!!t.lines; el('peoplewrap').hidden=true; el('hint').hidden=false;
     if(t.lines){
-      big('Check who is speaking','Speakers are a best guess from the sound. Change any that are wrong; press a time to hear that line.');
+      el('h').textContent='Who is speaking?';
+      el('hint').textContent='A best guess from the sound. Wrong number? Choose how many people spoke. Change any line; press its time to hear it.';
       t.lines.forEach(function(line){
         var li=d.createElement('li'), ts=d.createElement('button'), who=d.createElement('select'), tx=d.createElement('span');
         ts.type='button'; ts.className='vr-ts'; ts.textContent=clock(line.start); ts.setAttribute('aria-label','Play from '+clock(line.start));
@@ -11564,19 +11698,18 @@ html.wl-on #vr-top{display:none!important}
         li.appendChild(ts); li.appendChild(who); li.appendChild(tx); list.appendChild(li);
       });
       el('peoplewrap').hidden=t.lines.filter(function(l){ return l.print; }).length<2; el('people').value='0';
-      el('name').value=t.name;
-    } else { big('Here is the text','This copy of Hermit cannot tell the voices apart. Write who spoke as "Name: message" lines if you need it.'); el('text').value=t.text; }
+    } else { el('h').textContent='The text'; el('hint').textContent='This copy of Hermit cannot tell the voices apart. Write who spoke as "Name: message" lines if you need it.'; el('text').value=t.text; }
+    el('name').value=t.name; fillFolders(el('folder'),HOME);
     var can=canRead();
-    el('go').hidden=!can;
-    say(can?'The sound stays on this device. The text goes to Hermit when you press Continue. Download the sound first if you want to keep it.'
-           :'This copy of Hermit cannot analyse chats: copy or download the text. Analysis works in the signed-in app.');
+    el('go').hidden=!can; el('open').disabled=true; el('more').hidden=true;
+    say(can?UNSAVED:'Save keeps the recording and its text in the folder above.');
     el('body').scrollTop=0;
   }
   function regroup(){
-    var t=S; if(!t||!t.lines) return;
+    var t=S; if(!t||!t.lines||t.safe) return;
     if(t.edited&&!window.confirm('Sort every line again? Changes you made to single lines are replaced.')){ el('people').value=String(t.people||0); return; }
     import(new URL(BASE+'speakers.js',d.baseURI).href).then(function(m){
-      if(S!==t) return;
+      if(S!==t||t.safe) return;
       var count=Number(el('people').value), who=m.groupVoices(t.lines.map(function(l){ return l.print; }),t.lines.map(function(l){ return l.end-l.start; }),{count:count});
       t.lines.forEach(function(l,i){ l.who=Math.min(PEOPLE,who?who[i]+1:1); });
       t.people=count; t.edited=false;
@@ -11584,75 +11717,190 @@ html.wl-on #vr-top{display:none!important}
     }).catch(function(){ say('Could not sort the lines again.'); });
   }
   function cell(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }
-  function asText(t){ return t.lines?t.lines.map(function(l){ return '['+hms(l.start)+'] Speaker '+l.who+': '+l.text; }).join('\n'):el('text').value; }
-  function fileName(t){ return ((t.lines&&el('name').value.trim())||t.name).replace(/[\\/:*?"<>|]+/g,' ').trim()||'Recording'; }
+  function asText(r){ return r.lines?r.lines.map(function(l){ return '['+hms(l.start)+'] Speaker '+l.who+': '+l.text; }).join('\n'):r.text; }
+  function safeName(n){ return String(n).replace(/[\\/:*?"<>|]+/g,' ').trim()||'Recording'; }
+  /* the file the Source step is given: speakers, words and the time of day each line was said */
+  function sourceFile(r){
+    var name=safeName(r.name), file=r.lines
+      ?new File(['Speaker,Text,'+(r.began?'Timestamp':'seconds_since_start')+'\n'+r.lines.map(function(l){ return [cell('Speaker '+l.who),cell(l.text),cell(r.began?stamp(r.began+l.start*1000):Math.round(l.start))].join(','); }).join('\n')+'\n'],name+'.csv',{type:'text/csv'})
+      :new File([r.text],name+'.txt',{type:'text/plain'});
+    file.hmName=name; return file;
+  }
   function download(blob,name){
     var a=d.createElement('a'), u=URL.createObjectURL(blob);
     a.href=u; a.download=name; d.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(u); },60000);
   }
+  function copy(text,tell){
+    if(!navigator.clipboard){ tell('This browser cannot copy. Use Download text.'); return; }
+    navigator.clipboard.writeText(text).then(function(){ tell('Copied.'); },function(){ tell('Could not copy. Use Download text.'); });
+  }
+  /* what would be kept, as the window stands now */
+  function asKept(t){
+    var r={name:el('name').value.trim()||t.name,folder:el('folder').value||HOME,recorded:t.endedAt||Date.now(),began:t.began,seconds:Math.round(t.seconds*10)/10,ext:t.ext};
+    if(t.lines) r.lines=t.lines.map(function(l){ return {text:l.text,start:Math.round(l.start*10)/10,end:Math.round(l.end*10)/10,who:l.who}; });
+    else r.text=el('text').value;
+    return r;
+  }
+  /* Keeps the recording in the app. True once it is there. A press while it is still on its way waits for that same save. */
+  function save(){
+    var t=S; if(!t||win.getAttribute('data-stage')!=='words') return Promise.resolve(false);
+    if(t.safe) return Promise.resolve(true);
+    if(!t.saving) t.saving=send(t).then(function(ok){ t.saving=null; return ok; });
+    return t.saving;
+  }
+  function send(t){
+    var rec=asKept(t);                               /* as they were at the press */
+    el('save').disabled=true; say('Saving in the app\u2026');
+    return t.blob.arrayBuffer().then(function(bytes){ return window.crypto.subtle.digest('SHA-256',bytes); }).then(function(h){
+      rec.digest=[].map.call(new Uint8Array(h),function(b){ return two(b.toString(16)); }).join('');
+      if(window.FOLH) window.FOLH.ensure(rec.folder);
+      return window.HmRecs.add(rec,t.blob);
+    }).then(function(out){
+      t.safe=true; t.kept=out.rec;
+      if(S!==t) return true;                         /* the window has moved on to another recording */
+      el('open').disabled=false; el('name').value=out.rec.name; el('name').readOnly=true; fillFolders(el('folder'),out.rec.folder); el('folder').disabled=true; el('text').readOnly=true;
+      [].forEach.call(win.querySelectorAll('.vr-who'),function(s){ s.disabled=true; }); el('people').disabled=true;
+      say(out.again?'This recording is already saved.':'Saved "'+out.rec.name+'" in the folder "'+out.rec.folder+'".'+(out.rec.size?'':' Only the text was kept, not the sound: it is too large.'));
+      return true;
+    },function(e){
+      if(S===t){ el('save').disabled=false; el('more').hidden=false; say('Could not save: '+((e&&e.message)||e)+' You can still download it.'); }
+      return false;
+    });
+  }
   function goOn(){
-    var t=S; if(!t||!canRead()) return;
-    var file=t.lines
-      ?new File(['Speaker,Text,'+(t.began?'Timestamp':'seconds_since_start')+'\n'+t.lines.map(function(l){ return [cell('Speaker '+l.who),cell(l.text),cell(t.began?stamp(t.began+l.start*1000):Math.round(l.start))].join(','); }).join('\n')+'\n'],fileName(t)+'.csv',{type:'text/csv'})
-      :new File([el('text').value],fileName(t)+'.txt',{type:'text/plain'});
-    file.hmName=fileName(t);
-    el('go').disabled=true; say('Adding it to Hermit\u2026');
-    window.HermitSource.add(file).then(function(){ if(S!==t) return; t.safe=true; drop(); shut(); },function(e){ if(S!==t) return; el('go').disabled=false; say((e&&e.message)||'That did not work. Try again.'); });
+    var t=S; if(!t||!canRead()||t.going) return;
+    t.going=true; el('go').disabled=true;            /* one press, one source */
+    var again=function(){ t.going=false; if(S===t) el('go').disabled=false; };
+    save().then(function(ok){
+      if(!ok||S!==t){ again(); return; }
+      say('Adding it to Hermit\u2026');
+      return window.HermitSource.add(sourceFile(t.kept)).then(function(){ if(S!==t) return; drop(); shut(win); },function(e){ again(); if(S===t) say((e&&e.message)||'That did not work. Try again.'); });
+    });
+  }
+  function openFolder(){
+    var t=S; if(!t||!t.kept) return;
+    var id=t.kept.id; drop(); shut(win); toFolder(id);
+  }
+  /* the Folders page with this recording's folder open, and the recording's own window over it */
+  function toFolder(id){
+    var r=window.HmRecs.get(id); if(!r) return;
+    if(window.show) window.show('folders');
+    var title=d.getElementById('mtitle'); if(title) title.textContent='Folders';
+    if(window.FOLH) window.FOLH.open(r.folder);
+    showPage(id);
+  }
+
+  /* ---- the window of one kept recording: listen, read, rename, move, delete ---- */
+  function shut(box){ if(box.close){ try{ box.close(); }catch(e){} } box.removeAttribute('open'); box.hidden=true; }
+  function reveal(box){ box.hidden=false; if(!box.open){ if(box.showModal) box.showModal(); else box.setAttribute('open',''); } }
+  function pg(name){ return page.querySelector('[data-pg="'+name+'"]'); }
+  function tell(t){ pg('say').textContent=t||''; pg('say').hidden=!t; }
+  function closePage(){
+    if(!P) return;
+    var p=pg('audio'); p.pause(); p.removeAttribute('src'); p.load();
+    if(P.url) URL.revokeObjectURL(P.url);
+    P=null; shut(page);
+  }
+  function buildPage(){
+    page=d.createElement('dialog'); page.id='vr-page'; page.hidden=true; page.setAttribute('aria-labelledby','vr-pg-h');
+    page.innerHTML='<div class="vr-head"><h2 id="vr-pg-h" data-pg="h"></h2><button type="button" class="vr-x" data-pg="x" aria-label="Close">\u00d7</button></div>'
+      +'<div class="vr-body"><p class="vr-meta" data-pg="meta"></p><audio controls preload="metadata" data-pg="audio"></audio>'
+      +'<div class="vr-more"><button type="button" class="vr-b pri" data-pg="go">Continue to analysis</button><button type="button" class="vr-b" data-pg="copy">Copy text</button><button type="button" class="vr-b" data-pg="dltext">Download text</button><button type="button" class="vr-b" data-pg="dlsound">Download sound</button></div>'
+      +'<p class="vr-path" data-pg="say" role="status" hidden></p>'
+      +'<div class="vr-card"><h3>Transcript</h3><ol class="vr-tr" data-pg="tr"></ol><textarea class="vr-text" data-pg="text" aria-label="The text of the recording" readonly></textarea></div>'
+      +'<div class="vr-card"><h3>Name and folder</h3><div class="vr-keep"><label>Name<input data-pg="name" maxlength="80"></label><label>Folder<select data-pg="folder"></select></label></div>'
+      +'<div class="vr-more"><button type="button" class="vr-b" data-pg="keep">Save changes</button><button type="button" class="vr-b dng" data-pg="del">Delete recording</button></div></div></div>';
+    d.body.appendChild(page);
+    var on=function(name,fn){ pg(name).addEventListener('click',function(){ if(P) fn(P); }); };
+    on('x',closePage);
+    on('copy',function(p){ copy(asText(p.rec),tell); });
+    on('dltext',function(p){ download(new Blob([asText(p.rec)],{type:'text/plain'}),safeName(p.rec.name)+'.txt'); });
+    on('dlsound',function(p){ if(p.blob) download(p.blob,safeName(p.rec.name)+'.'+p.rec.ext); });
+    on('go',function(p){
+      pg('go').disabled=true; tell('Adding it to Hermit\u2026');
+      window.HermitSource.add(sourceFile(p.rec)).then(function(){ if(P===p) closePage(); },function(e){ if(P!==p) return; pg('go').disabled=false; tell((e&&e.message)||'That did not work. Try again.'); });
+    });
+    on('keep',function(p){
+      var name=pg('name').value.trim(), folder=pg('folder').value;
+      if(!name){ tell('A recording needs a name.'); return; }
+      if(window.FOLH) window.FOLH.ensure(folder);
+      window.HmRecs.update(p.rec.id,{name:name,folder:folder}).then(function(){ if(P!==p) return; pg('h').textContent=name; if(window.FOLH) window.FOLH.open(folder); tell('Saved.'); },function(e){ tell('Could not save: '+((e&&e.message)||e)); });
+    });
+    on('del',function(p){
+      if(!window.confirm('Delete "'+p.rec.name+'"? Its sound and its text are deleted from this device.')) return;
+      window.HmRecs.remove(p.rec.id).then(function(){ if(P===p) closePage(); },function(e){ tell('Could not delete: '+((e&&e.message)||e)); });
+    });
+    page.addEventListener('cancel',function(e){ e.preventDefault(); closePage(); });
+  }
+  function showPage(id){
+    var r=window.HmRecs.get(id); if(!r) return;
+    if(!page) buildPage();
+    closePage();
+    var p=P={rec:r,url:'',blob:null};
+    pg('h').textContent=r.name;
+    pg('meta').textContent=new Date(r.recorded).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' \u00b7 '+clock(r.seconds);
+    var list=pg('tr'); list.textContent=''; list.hidden=!r.lines; pg('text').hidden=!!r.lines; pg('text').value=r.text||'';
+    (r.lines||[]).forEach(function(l){
+      var li=d.createElement('li'), ts=d.createElement('button'), av=d.createElement('span'), tx=d.createElement('span');
+      ts.type='button'; ts.className='vr-ts'; ts.textContent=clock(l.start); ts.setAttribute('aria-label','Play from '+clock(l.start));
+      ts.addEventListener('click',function(){ var a=pg('audio'); try{ a.currentTime=l.start; }catch(e){} a.play(); });
+      av.className='vr-av'; av.style.backgroundColor=COLORS[l.who-1]; av.textContent=String(l.who); av.title='Speaker '+l.who; tx.textContent=l.text;
+      li.appendChild(ts); li.appendChild(av); li.appendChild(tx); list.appendChild(li);
+    });
+    pg('name').value=r.name; fillFolders(pg('folder'),r.folder);
+    pg('go').hidden=!canRead(); pg('go').disabled=false; pg('audio').hidden=false; pg('dlsound').disabled=true; tell('');
+    reveal(page);
+    window.HmRecs.sound(r.id).then(function(blob){
+      if(P!==p) return;
+      if(!blob){ pg('audio').hidden=true; tell('The sound of this recording was not kept.'); return; }
+      p.blob=blob; p.url=URL.createObjectURL(blob); var a=pg('audio');
+      /* sound straight from a recorder carries no length: going to the far end once makes the browser find it, so the player shows it and can be moved */
+      a.onloadedmetadata=function(){ if(a.duration!==Infinity) return; a.ontimeupdate=function(){ a.ontimeupdate=null; a.currentTime=0; }; a.currentTime=1e7; };
+      a.src=p.url; pg('dlsound').disabled=false;
+    },function(){ if(P===p) tell('The sound could not be opened.'); });
   }
 
   /* ---- the window ---- */
-  function shut(){ if(win.close){ try{ win.close(); }catch(e){} } win.removeAttribute('open'); win.hidden=true; }
   function close(){
-    if(unsaved()&&!window.confirm('Close this window? The recording and its text are lost.')) return;
-    drop(); shut();
+    if(unsaved()&&!window.confirm('Close this window? The recording is not saved, so its sound and text are lost.')) return;
+    drop(); shut(win);
   }
   function again(){
-    if(unsaved()&&!window.confirm('Start a new recording? The one here is lost.')) return;
+    if(unsaved()&&!window.confirm('Start a new recording? The one here is not saved, so it is lost.')) return;
     start();
   }
   function choose(file){
     if(!file) return;
-    if(unsaved()&&!window.confirm('Use this file instead? The recording here is lost.')) return;
+    if(unsaved()&&!window.confirm('Use this file instead? The recording here is not saved, so it is lost.')) return;
     drop();
     var t=S=fresh();
-    t.chosen=true; t.blob=file; t.url=URL.createObjectURL(file); t.ext=(/\.([A-Za-z0-9]+)$/.exec(file.name)||[])[1]||'audio'; t.name=file.name.replace(/\.[^.]+$/,'')||'Recording';
+    t.chosen=true; t.blob=file; t.endedAt=file.lastModified||Date.now(); t.ext=(/\.([A-Za-z0-9]+)$/.exec(file.name)||[])[1]||'audio'; t.name=file.name.replace(/\.[^.]+$/,'')||'Recording';
     review(t);
   }
   function build(){
     win=d.createElement('dialog'); win.id='vr-win'; win.hidden=true; win.setAttribute('aria-labelledby','vr-h');
-    win.innerHTML='<div class="vr-head"><h2 id="vr-h">Record a conversation</h2><button type="button" class="vr-x" data-vr="x" aria-label="Close">\u00d7</button></div>'
-      +'<div class="vr-body" data-vr="body"><p class="vr-state" data-vr="state" role="status"></p><p class="vr-help" data-vr="help"></p>'
-      +'<div class="vr-time" data-vr="time" hidden></div><canvas class="vr-wave" data-vr="wave" data-on="listen" width="480" height="56" aria-hidden="true"></canvas>'
-      +'<progress class="vr-bar" data-vr="bar" aria-label="Progress" hidden></progress>'
-      +'<p class="vr-note" data-on="wait listen">Tell the others that you are recording. The sound stays on this device.</p>'
-      +'<div data-on="review"><div class="vr-row" data-vr="own"><label>Spoken language<select data-vr="lang">'+LANGS.map(function(l){ return '<option value="'+l+'">'+l.charAt(0).toUpperCase()+l.slice(1)+'</option>'; }).join('')+'</select></label>'
-      +'<label>Speech model<select data-vr="model"><option value="Xenova/whisper-tiny">Fast (about 40 MB)</option><option value="Xenova/whisper-base">Better (about 80 MB, slower)</option></select></label></div></div>'
-      +'<div data-on="words"><div class="vr-row"><label data-vr="namewrap">Name<input class="vr-name" data-vr="name" maxlength="80"></label><label data-vr="peoplewrap">People who spoke<select data-vr="people"><option value="0">Work it out</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>'
-      +'<ol class="vr-tr" data-vr="tr"></ol><textarea class="vr-text" data-vr="text" aria-label="The text of the recording"></textarea></div>'
-      +'<p class="vr-note" data-vr="say" role="status" hidden></p></div>'
-      +'<div class="vr-foot">'
-      +'<button type="button" class="vr-b pri" data-vr="stop" data-on="listen">Stop</button>'
-      +'<button type="button" class="vr-b" data-vr="pause" data-on="listen">Pause</button>'
-      +'<button type="button" class="vr-b pri" data-vr="read" data-on="review">Turn into text</button>'
-      +'<button type="button" class="vr-b pri" data-vr="go" data-on="words">Continue to analysis</button>'
-      +'<button type="button" class="vr-b pri" data-vr="retry" data-on="blocked">Try again</button>'
-      +'<button type="button" class="vr-b" data-vr="play" data-on="review">Play</button>'
-      +'<button type="button" class="vr-b" data-vr="copy" data-on="words">Copy text</button>'
-      +'<button type="button" class="vr-b" data-vr="dltext" data-on="words">Download text</button>'
-      +'<button type="button" class="vr-b" data-vr="dlsound" data-on="review words">Download sound</button>'
-      +'<button type="button" class="vr-b" data-vr="again" data-on="review words">Record again</button>'
-      +'<button type="button" class="vr-b" data-vr="cancel" data-on="working">Cancel</button>'
-      +'<button type="button" class="vr-b" data-vr="pick" data-on="blocked">Choose a recording file</button>'
-      +'<input type="file" data-vr="file" accept="audio/*,video/*" hidden></div>';
+    win.innerHTML='<div class="vr-head"><h2 id="vr-h">Record a conversation</h2><span class="vr-dot" data-vr="dot" aria-hidden="true"></span><b class="vr-time" data-vr="time" role="timer" aria-label="Recording time">00:00</b>'
+      +'<canvas class="vr-wave" data-vr="wave" width="240" height="28" aria-hidden="true"></canvas><button type="button" class="vr-x" data-vr="x" aria-label="Close">\u00d7</button></div>'
+      +'<div class="vr-body" data-vr="body">'
+      +'<div class="vr-big" data-on="wait listen review working blocked"><span class="vr-mic">'+MIC+'</span><p class="vr-state" data-vr="state" role="status"></p><p class="vr-help" data-vr="help"></p><progress class="vr-bar" data-vr="bar" aria-label="Progress" hidden></progress></div>'
+      +'<div class="vr-words" data-on="words"><div class="vr-top"><h3 data-vr="h"></h3><label class="vr-people" data-vr="peoplewrap">People<select data-vr="people"><option value="0">Work it out</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>'
+      +'<p class="vr-hint" data-vr="hint"></p><ol class="vr-tr" data-vr="tr"></ol><textarea class="vr-text" data-vr="text" aria-label="The text of the recording"></textarea></div>'
+      +'<div data-on="review"><div class="vr-flt" data-vr="own"><label class="vr-dd">Language<select data-vr="lang">'+LANGS.map(function(l){ return '<option value="'+l+'">'+l.charAt(0).toUpperCase()+l.slice(1)+'</option>'; }).join('')+'</select></label>'
+      +'<label class="vr-dd">Model<select data-vr="model"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base">Better</option></select></label></div></div>'
+      +'<div class="vr-keep" data-on="words"><label>Name<input data-vr="name" maxlength="80" autocomplete="off"></label><label>Folder<select data-vr="folder"></select></label></div>'
+      +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
+      +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
+      +'<div class="vr-acts">'+act('pause','listen','Pause')+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
+      +act('play','review','Play')+act('read','review','Turn into text','pri')+act('save','words','Save','pri')+act('open','words','Open folder')+act('go','words','Continue','pri')+act('cancel','working','Cancel')+'</div>'
+      +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
-    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('go',goOn);
-    on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)) el('play').textContent='Stop playing'; });
+    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('save',save); on('open',openFolder); on('go',goOn);
+    on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
     on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
-    on('copy',function(){ if(!S) return; var done=function(x){ say(x); }; if(!navigator.clipboard) return done('This browser cannot copy. Use Download text.'); navigator.clipboard.writeText(asText(S)).then(function(){ done('Copied.'); },function(){ done('Could not copy. Use Download text.'); }); });
-    on('dltext',function(){ if(S) download(new Blob([asText(S)],{type:'text/plain'}),fileName(S)+'.txt'); });
-    on('dlsound',function(){ if(S&&S.blob) download(S.blob,fileName(S)+'.'+S.ext); });
+    on('dltext',function(){ if(S){ var r=asKept(S); download(new Blob([asText(r)],{type:'text/plain'}),safeName(r.name)+'.txt'); } });
+    on('dlsound',function(){ if(S&&S.blob) download(S.blob,safeName(el('name').value||S.name)+'.'+S.ext); });
     on('pick',function(){ el('file').click(); });
     el('file').addEventListener('change',function(){ var f=el('file').files[0]; el('file').value=''; choose(f); });
     el('people').addEventListener('change',regroup);
@@ -11661,7 +11909,8 @@ html.wl-on #vr-top{display:none!important}
   function open(name){
     from=String(name||'').slice(0,30);
     if(!win) build();
-    win.hidden=false; if(!win.open){ if(win.showModal) win.showModal(); else win.setAttribute('open',''); }
+    closePage();
+    reveal(win);
     if(!S||S.safe||(!S.blob&&!recording(S))) start();
   }
 
@@ -11693,7 +11942,7 @@ html.wl-on #vr-top{display:none!important}
     if(d.visibilityState==='hidden'){ if(recording(S)&&S.mr.state==='recording') S.missed=true; }
     else if(recording(S)||S.busy) awake(true);
   });
-  window.HermitRec={open:open};
+  window.HermitRec={open:open,show:showPage};
 })();
 </script>
 
@@ -12369,7 +12618,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* ---- Settings: Danger zone (docs/OWNER_ENGINE_AND_DANGER_API.md). Delete this workplace from this device; ask the Felixa team to remove the organisation (only they can). ---- */
   var WSKEYS=['felixa.look','hermit.policies.v1'];
   function wipeWorkplace(){ try{ var ks=[], i, k; for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&(WSKEYS.indexOf(k)>=0||k.indexOf('felixa.man.')===0||k.indexOf('hermit.folders.')===0)) ks.push(k); } ks.forEach(function(x){ localStorage.removeItem(x); }); window.HKEEP.forget(); }catch(e){}
-    try{ sessionStorage.setItem('hermit-ws-deleted','1'); }catch(e){} location.reload(); }
+    try{ sessionStorage.setItem('hermit-ws-deleted','1'); }catch(e){} (window.HmRecs?window.HmRecs.wipe():Promise.resolve()).then(function(){ location.reload(); }); }
   function openDanger(){ if(dlg) closeD(dlg); var d=mk('lc-dz','',true); dlg=d; dlgKind='danger'; drawDanger(); if(!lastFocus) lastFocus=$('sbf-set')||document.activeElement; openD(d,d.querySelector('h2')); if(enabled&&st().token) fetchStatus(); }
   function dzBox(inn,title,text){ var b=el('div','lc-dz'); b.appendChild(el('h3','',title)); if(text) b.appendChild(el('p','cb-small',text)); inn.appendChild(b); return b; }
   function drawDanger(){ var d=dlg; if(!d||dlgKind!=='danger') return; var keep=document.activeElement&&d.contains(document.activeElement)&&document.activeElement.tagName==='BUTTON'?document.activeElement.textContent:''; d.textContent='';
@@ -12378,7 +12627,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, members, rules and policies, and your uploaded manual pages.');
     var ar=el('div','cb-row'); a.appendChild(ar);
     ar.appendChild(btn('Delete workplace','danger',function(){ if(a.querySelector('.lc-ask')) return; var nm=wsName()||'this workplace', q=el('div','lc-ask'); q.setAttribute('role','alert');
-      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, members, rules and policies, your uploaded manual pages and the results on this page. Your licence and your organisation stay as they are. This app does not store your chats.'));
+      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, members, rules and policies, your uploaded manual pages, your recordings and the results on this page. Your licence and your organisation stay as they are.'));
       var inp=field(q,'Type the workplace name to confirm','text',''); inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','off'); inp.setAttribute('spellcheck','false');
       var r2=el('div','cb-row'), go=btn('Delete','danger',function(){ if(go.disabled) return; wipeWorkplace(); }); go.disabled=true;
       inp.addEventListener('input',function(){ go.disabled=(inp.value.trim().toLowerCase()!==nm.toLowerCase()); });

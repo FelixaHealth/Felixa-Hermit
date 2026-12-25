@@ -1,7 +1,7 @@
 """Contributing chats (docs/CONTRIBUTE_API.md), engine side: the master address is OFF unless PTB_MASTER_URL is set. Off: the page headers and the routes are exactly as before. On: one extra origin in connect-src and a config route."""
 import pytest
 
-APP_CSP_OLD = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' data: blob:; frame-ancestors 'none'"
+APP_CSP_OLD = "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self' data: blob:; frame-ancestors 'none'"
 API_CSP_OLD = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'"
 
 
