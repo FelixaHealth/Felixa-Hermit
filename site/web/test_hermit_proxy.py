@@ -54,6 +54,11 @@ class HermitProxy(unittest.TestCase):
     def test_at_the_real_address_the_root_addresses_pass_for_everyone(self):
         self.tried = False; s.HA_PREFIX = "/hermit/app"
         self.assertEqual(self.ask("POST", "/api/analyse")[0], 200)
+    def test_at_the_real_address_links_to_the_older_app_still_work(self):
+        s.HA_PREFIX = "/hermit/app"
+        for old in ("/hermit/app/app.html", "/hermit/app/app.html?go=1", "/hermit/try", "/hermit/try/index.html"):
+            st, _, r = self.ask("GET", old); self.assertEqual((st, r.getheader("Location")), (302, "/hermit/app/"), old)
+        self.assertEqual(SEEN, [])
     def test_phantom_never_sees_hermits_sign_in(self):
         self.assertEqual(s._no_hermit_cookies("a=1; hg_session=x; hg_member=y; hg_out=1; b=2"), "a=1; b=2")
 
