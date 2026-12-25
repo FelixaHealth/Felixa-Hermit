@@ -8384,7 +8384,7 @@ show('radar');
     box.innerHTML=`<h2 class="v9-sr">Add a source</h2>
       <div class="v9-quick"><section class="v9-way v9-up" aria-label="Text">${big('p','p','Paste','text-paste')}</section>
       <section class="v9-way v9-up" aria-label="Voice">${big('rec','a','Record','voice-rec')}</section></div>
-      <div class="v9-dz v9-up" id="v9-dz"><span class="v9-dzi" aria-hidden="true">${v9ic('u')}</span><b>Drag and drop files here</b><span class="v9-hint">Chats, documents or voice recordings</span><button type="button" id="v9-choose">Choose file</button><input type="file" id="v9-file" class="hide" multiple></div>
+      <div class="v9-dz v9-up" id="v9-dz"><span class="v9-dzi" aria-hidden="true">${v9ic('u')}</span><b><span class="v9-wide">Drag and drop files here</span><span class="v9-narrow">Add a file</span></b><span class="v9-hint">Chats, documents or voice recordings</span><button type="button" id="v9-choose">Choose file</button><input type="file" id="v9-file" class="hide" multiple></div>
       <div class="v9-bar"><h3>Platforms</h3><select id="v9-flt" aria-label="Filter platforms"><option value="">All sources</option><option value="p">Text</option><option value="a">Voice</option><option value="c" class="v9-live">Live connections</option></select></div>
       ${V9.map(g=>`<div class="v9-group"><h3>${g[0]}</h3><div class="v9-list">${g[1].map(p=>`<div class="v9-svc">${v9logo(p[1],p[2])}<b>${p[0]}</b><div class="v9-acts">${[...p[3]].map(k=>way(k,p[0])).join('')}</div></div>`).join('')}</div></div>`).join('')}
       <div class="v9-more"><div class="v9-line v9-live"><button type="button" data-v="live">${v9ic('c')}<b>Live</b><span aria-hidden="true">›</span></button></div><div class="v9-line v9-linkb"><button type="button" data-v="l" data-n="Public page" data-keep-text>${v9ic('l')}<b>Add link</b></button></div>
@@ -9115,7 +9115,7 @@ show('radar');
   function paintFoot(){
     foot.textContent='';
     const ok=[d0(),winOk()&&vol()>0,d3(),d2()&&vol()>0,ready()][idx];
-    const hint=[ !st.kind?'Choose Live or Uploaded.':st.kind==='live'?'Pick a connected chat, or connect one.':'Pick a file that is ready, or add one.', !winOk()?'Fix the period first.':'Enter how many messages to read.', 'Save the level to continue.',vol()>0?'Pick one engine.':'Enter how many messages to read.','Finish the steps marked to do.' ][idx];
+    const hint=[ !st.kind?'Choose Live or Uploaded.':st.kind==='live'?'Pick a connected chat, or connect one.':'Add or pick a file.', !winOk()?'Fix the period first.':'Enter how many messages to read.', 'Save the level to continue.',vol()>0?'Pick one engine.':'Enter how many messages to read.','Finish the steps marked to do.' ][idx];
     if(idx===4&&st.prog){ foot.append(h('button',{type:'button',class:'so-btn an-b',onclick:()=>reset()},'Start another analysis')); return; }
     foot.append(h('button',{type:'button',class:'fl-back an-b',id:'fl-bk',disabled:idx===0,onclick:()=>go(idx-1,true)},'Back'));
     if(idx<4){ foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:()=>go(idx+1,true)},'Next')); if(ready()) foot.append(h('button',{type:'button',class:'an-link',id:'fl-skip','data-fk':'skip',title:'Everything is set. Go straight to Run.',onclick:()=>go(4,true)},'Skip to Run')); }
@@ -11290,7 +11290,6 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 #vr-top:hover,#mbar #vr-top:hover{border-color:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.28)}
 @media screen{html.hm #vr-top,html.hm #mbar #vr-top{color:#e6c878}}
 #mbar #vr-top{margin-left:auto}
-#sbar .sbx-head #vr-top{position:absolute;left:122px;top:33px;z-index:2;color:#e6c878}      /* the side menu is black in both looks */
 #vr-top.vr-float{position:fixed;top:12px;right:16px;z-index:31}
 html.wl-on #vr-top{display:none!important}
 #vr-win{box-sizing:border-box;width:min(580px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:0;border:1.5px solid var(--line2);border-radius:18px;background:var(--card);color:var(--ink);overflow:hidden}
@@ -11679,8 +11678,8 @@ html.wl-on #vr-top{display:none!important}
   btn.addEventListener('click',function(){ open(''); });
   var narrow=window.matchMedia('(max-width:900px)');
   function place(){
-    var top=d.getElementById('mbar'), head=d.querySelector('#sbar .sbx-head'), shown=!!(head&&head.getClientRects().length);
-    var to=narrow.matches&&top?top:shown?head:d.body;
+    var top=d.getElementById('mbar');
+    var to=narrow.matches&&top?top:d.body;      /* always the upper right: in the phone's top bar, or floating in the corner */
     btn.classList.toggle('vr-float',to===d.body);
     if(btn.parentNode!==to) to.appendChild(btn);
   }
@@ -13074,16 +13073,48 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #source #so-v9 .v9-gold{flex:none;display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:50%;background:linear-gradient(180deg,#f6c453,#dc9114);color:#2a1d03}
 #source #so-v9 .v9-gold svg{width:20px;height:20px}
 #source #so-v9 .v9-req{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#0f4a2e;color:#fff;font-size:14px;font-weight:700}
+#source #so-v9 .v9-narrow{display:none}
+/* a phone: every row is one line and 44px tall */
 @container (max-width:560px){
-  #source #so-v9 .v9-quick{grid-template-columns:1fr}
+  #source #so-v9 .v9-quick{gap:8px}
+  #source #so-v9 .v9-way{padding:0;border:0;background:none}
+  #source #so-v9 .v9-big{height:44px;min-height:44px;font-size:15px}
+  #source #so-v9 .v9-big svg{width:20px;height:20px}
+  #source #so-v9 .v9-dz{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-items:start;gap:8px;padding:2px 4px;border-width:1px;border-radius:12px;text-align:left}
+  #source #so-v9 .v9-dzi{width:36px;height:36px;border-radius:10px}
+  #source #so-v9 .v9-dzi svg{width:20px;height:20px}
+  #source #so-v9 .v9-dz b{font-size:14px}
+  #source #so-v9 .v9-wide,#source #so-v9 .v9-hint{display:none}
+  #source #so-v9 .v9-narrow{display:inline}
+  #source #so-v9 .v9-dz button{height:36px;min-height:36px;padding:0 14px;font-size:14px}
+  #source #so-v9 .v9-bar h3{font-size:16px}
+  #source #so-v9 select{height:36px;min-height:36px;font-size:16px}
   #source #so-v9 .v9-group{grid-template-columns:minmax(0,1fr)}
-  #source #so-v9 .v9-group>h3{padding:2px 0}
+  #source #so-v9 .v9-group>h3{padding:0 4px;font-size:13px}
+  #source #so-v9 .v9-svc{height:44px;min-height:44px;flex-wrap:nowrap;gap:6px;padding:0 2px}
+  #source #so-v9 .v9-svc>b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #source #so-v9 .v9-lg{width:22px;height:22px}
+  #source #so-v9 .v9-lg svg,#source #so-v9 .v9-lg i{width:20px;height:20px}
+  #source #so-v9 .v9-acts{gap:3px}
+  #source #so-v9 .v9-acts button{width:32px;height:32px}
+  #source #so-v9 .v9-more{gap:6px}
+  #source #so-v9 .v9-line{height:44px;min-height:44px;gap:6px;padding:0 6px;border-radius:12px}
   #source #so-v9 .v9-live,#source #so-v9 .v9-linkb{flex:1 1 40%}
-  #source #so-v9 .v9-line>button:only-child{width:100%}
-  #source #so-v9 .v9-other{flex:1 1 100%;gap:6px;padding:4px 6px}
-  #source #so-v9 .v9-other .v9-lg{display:none}
+  #source #so-v9 .v9-line>button:only-child{width:100%;height:40px;min-height:40px;justify-content:center}
+  #source #so-v9 .v9-line svg{width:18px;height:18px}
+  #source #so-v9 .v9-other{flex:1 1 100%;flex-wrap:nowrap}
+  #source #so-v9 .v9-other .v9-lg,#source #so-v9 .v9-other>b{display:none}
+  #source #so-v9 .v9-other input{height:34px;min-height:34px;padding:2px 10px;font-size:16px}
+  #source #so-v9 .v9-gold{width:34px;height:34px;min-height:34px}
+  #source #so-v9 .v9-req{height:34px;min-height:34px;padding:0 10px;font-size:13px}
 }
-@media(max-width:700px){#source #so-v9 .v9-acts button{width:40px;height:40px}#source #so-v9 .v9-svc{flex-wrap:wrap}#source #so-v9 .v9-acts{margin-left:auto}}
+@media(max-width:700px){#flow .an-body{padding:8px}}
+@media(max-width:700px){
+  #flow #source[data-kind=up] #so-lists .so-sec h2{gap:8px;font-size:15px;white-space:nowrap}
+  #flow #source[data-kind=up] #so-lists .so-sec h2::before{zoom:.7}
+  #flow #source[data-kind=up] #so-lists .so-sec h2 small{font-size:13px;white-space:nowrap}
+  #flow .an-foot .an-hint{font-size:12.5px;line-height:1.3;margin:0}
+}
 /* step 1 is as tall as its list, and the page scrolls, as in Phantom */
 @media(min-width:760px){#flow .an-panel:has(#so-v9:not([hidden])){height:auto}}
 /* what was added: the Folders line under the platforms */
