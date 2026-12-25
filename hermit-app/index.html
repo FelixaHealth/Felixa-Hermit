@@ -11326,9 +11326,10 @@ html.hm .vr-mic{color:#e6c878}
 .vr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .vr-top h3{margin:0;font-size:16px}
 .vr-people{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:700}
-.vr-people select{min-height:34px;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px var(--font,system-ui)}
+.vr-people select{min-height:0;padding:3px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font:600 13px var(--font,system-ui)}
 .vr-hint{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink2)}
 .vr-tr{list-style:none;margin:0;padding:0 12px;max-height:min(300px,36vh);overflow:auto;border:1px solid var(--line);border-radius:16px}
+@media(max-width:560px){@supports (height:1dvh){.vr-tr{max-height:min(360px,40dvh)}}}
 .vr-tr li{display:grid;grid-template-columns:auto auto 1fr;align-items:start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}
 .vr-tr li:last-child{border-bottom:0}.vr-tr li>span:last-child{padding-top:5px;overflow-wrap:anywhere}
 .vr-ts{min-width:44px;min-height:30px;padding:0 6px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:inherit;font:700 12px var(--font,system-ui);font-variant-numeric:tabular-nums;cursor:pointer}
@@ -11339,12 +11340,15 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
 .vr-av{display:inline-grid;place-items:center;width:24px;height:24px;margin-top:3px;border-radius:50%;color:#fff;font-size:11px;font-weight:800}
 .vr-text{box-sizing:border-box;width:100%;min-height:170px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink);font:16px/1.5 var(--font,system-ui)}
 .vr-flt{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.vr-dd{display:inline-flex;align-items:center;gap:6px;height:38px;margin:0;padding:0 12px;border:1px solid var(--line2);border-radius:999px;font-size:13px;font-weight:700}
-.vr-dd select{max-width:150px;border:0;background:var(--card);color:var(--ink);font:700 13px var(--font,system-ui);cursor:pointer}
+.vr-dd{display:inline-flex;align-items:center;gap:6px;height:36px;margin:0;padding:0 10px 0 8px;border:1px solid var(--line2);border-radius:999px;font-size:13px;font-weight:700}
+.vr-dd svg{width:17px;height:17px;flex:none;color:#8a5a00}html.hm .vr-dd svg{color:#e6c878}
+html.hm .vr-dd select{background:transparent}
+.vr-dd select{-webkit-appearance:none;appearance:none;max-width:110px;min-height:0;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:700 13px var(--font,system-ui);cursor:pointer}
 .vr-keep{display:grid;grid-template-columns:3fr 2fr;gap:8px}
 .vr-keep label{display:flex;align-items:center;gap:6px;min-width:0;margin:0;font-size:13px;font-weight:700}
 .vr-keep input,.vr-keep select{box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:40px;padding:4px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:600 16px var(--font,system-ui)}
-.vr-path{margin:0;padding:8px 12px;border:1px solid rgba(20,87,43,.3);border-radius:12px;background:rgba(20,87,43,.09);font-size:13px;line-height:1.45}
+.vr-path svg{width:16px;height:16px;flex:none}
+.vr-path{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border:1px solid rgba(20,87,43,.3);border-radius:12px;background:rgba(20,87,43,.09);font-size:13px;line-height:1.45}
 .vr-acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px 12px}
 .vr-act{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:700 12px var(--font,system-ui);text-align:center;cursor:pointer}
 .vr-act:disabled{opacity:.45;cursor:default}
@@ -11362,6 +11366,41 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
 .vr-card h3{margin:0;font-size:16px}
 #vr-page .vr-tr{max-height:min(320px,38vh)}
 #vr-win button:focus-visible,#vr-page button:focus-visible,#vr-top:focus-visible,.fo-rec button:focus-visible{outline:3px solid #ff9a1f;outline-offset:2px}
+/* The recording window looks exactly as Felixa Phantom's does (its static/style.css, .rec-*). */
+dialog#vr-win{border-color:#e3d9bd;background:linear-gradient(180deg,#fffdf6,#f7f0dd);color:#16251d;font-family:"Felixa Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#vr-win::backdrop{background:rgba(20,28,20,.55)}
+#vr-win button,#vr-win input,#vr-win select,#vr-win textarea{font-family:inherit}
+#vr-win .vr-x{width:28px;height:28px;min-height:28px;font-size:18px}
+#vr-win .vr-body{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#vr-win .vr-big{min-height:min(250px,36dvh);padding:22px 16px;background:#fff;border-color:#e8dfc4}
+#vr-win .vr-mic{background:#f3ead2;color:#8a5a00}#vr-win[data-stage=listen] .vr-mic{background:#b3392a;color:#fff}
+#vr-win .vr-help{color:#6b6046}
+#vr-win .vr-words{gap:4px}
+#vr-win .vr-people select{border-color:#d9d0b4;background:#fff;color:#2f2a1a}
+#vr-win .vr-tr{padding:2px 12px;background:#fff;border-color:#e8dfc4}
+#vr-win .vr-tr li{font-size:14px;line-height:1.35;border-color:#f0e8d0}#vr-win .vr-tr li:last-child{border:0}#vr-win .vr-tr li>span:last-child{padding-top:3px}
+#vr-win .vr-ts{min-width:46px;min-height:24px;height:24px;border-color:#e1d6b8;color:#6b5a1f}#vr-win .vr-ts.on{background:#14572b;border-color:#14572b;color:#fff}
+#vr-win .vr-who{min-height:24px;height:24px;padding:0 10px}
+#vr-win .vr-dd{background:#f3ead2;border-color:#e1d6b8;color:#16251d}#vr-win .vr-dd svg{color:#8a5a00}#vr-win .vr-dd select{color:#16251d}
+#vr-win .vr-keep input,#vr-win .vr-keep select{height:34px;min-height:34px;padding:0 8px;border-color:#e1d6b8;background:#fff;color:#16251d;font-weight:600;font-size:13px}
+@media(pointer:coarse){#vr-win .vr-keep input,#vr-win .vr-keep select{font-size:16px}}
+@media(max-width:560px){#vr-win .vr-keep{grid-template-columns:1fr}}
+#vr-win .vr-path{gap:6px;padding:6px 10px;border-color:#cfe3c7;background:#eef6ea;color:#4d6a45;font-size:12px}
+#vr-win .vr-acts{gap:8px 10px}
+#vr-win .vr-act{min-width:68px;color:#16251d}
+#vr-win .vr-ib{width:46px;height:46px;border-color:#d8b64a;background:#fff;color:#16251d}
+#vr-win .vr-ib.stop{background:#b3392a;border-color:#b3392a;color:#fff}#vr-win .vr-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+html.hm dialog#vr-win{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}
+html.hm #vr-win .vr-big,html.hm #vr-win .vr-tr{background:#1f271f;border-color:#34402f}
+html.hm #vr-win .vr-help{color:#c2bda9}
+html.hm #vr-win .vr-tr li{border-color:#2d382d}
+html.hm #vr-win .vr-ts{color:#c9b57a;border-color:#3b4a38}html.hm #vr-win .vr-ts.on{color:#fff}
+html.hm #vr-win .vr-people select,html.hm #vr-win .vr-dd,html.hm #vr-win .vr-keep input,html.hm #vr-win .vr-keep select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}
+html.hm #vr-win .vr-dd select{background:transparent;color:#f1ede2}
+html.hm #vr-win .vr-act{color:#f1ede2}
+html.hm #vr-win .vr-ib{background:#2a342b;color:#f1ede2}
+html.hm #vr-win .vr-ib.stop{background:#b3392a;color:#fff}html.hm #vr-win .vr-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
 .fo-d .fo-rec{display:flex;align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line)}
 .fo-d>.fo-rec:first-child{border-top:0}
 .fo-d .fo-rec .fo-rn{flex:1;min-width:0;min-height:36px;padding:0;border:0;background:transparent;color:inherit;font:700 14.5px var(--font,system-ui);text-align:left;text-decoration:underline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -11461,9 +11500,15 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
   function el(name){ return win.querySelector('[data-vr="'+name+'"]'); }
   var UNSAVED='Continue saves the recording and its text in the folder above, then goes on to the analysis.', HOME='Recordings';
   function svg(path){ return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'; }
-  var IC={pause:svg('<path d="M9 5v14M15 5v14"/>'),stop:svg('<rect x="7" y="7" width="10" height="10" rx="1"/>'),retry:svg('<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/>'),again:svg('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>'),
-    pick:svg('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>'),play:svg('<path d="M7 5l12 7-12 7z"/>'),read:svg('<path d="M5 6h14M5 12h14M5 18h9"/>'),save:svg('<path d="M5 12l4 4 10-10"/>'),
-    open:svg('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),go:svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),cancel:svg('<path d="M6 6l12 12M18 6L6 18"/>')};
+  var IC={pause:svg('<path d="M9 5v14M15 5v14"/>'),stop:svg('<rect width="14" height="14" x="5" y="5" rx="2" fill="currentColor"/>'),
+    retry:svg('<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>'),again:svg('<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>'),
+    pick:svg('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.7.7l3.6 3.6A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>'),play:svg('<path d="M7 5l12 7-12 7z"/>'),
+    read:svg('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.7.7l3.6 3.6A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8M16 13H8M16 17H8"/>'),
+    save:svg('<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'),
+    open:svg('<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>'),
+    go:svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'),cancel:svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    globe:svg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>'),bars:svg('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/>'),
+    folder:svg('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>')};
   function act(key,on,label,tone){ return '<button type="button" class="vr-act" data-vr="'+key+'" data-on="'+on+'" aria-label="'+label+'" title="'+label+'"><span class="vr-ib'+(tone?' '+tone:'')+'">'+IC[key]+'</span><span class="vr-cap">'+label+'</span></button>'; }
   function label(name,text){ var b=el(name); b.querySelector('.vr-cap').textContent=text; b.setAttribute('aria-label',text); b.title=text; }
   function canRead(){ return !!(window.HermitSource&&window.HermitSource.can()); }
@@ -11487,7 +11532,7 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
   function unsaved(){ return !!(S&&!S.safe&&(recording(S)||S.lines||S.text!==null||(S.blob&&!S.chosen&&(!S.pcm||S.seconds>1)))); }
 
   function big(state,help){ el('state').textContent=state; el('help').textContent=help||''; el('help').hidden=!help; }
-  function say(t){ el('say').textContent=t||''; el('say').hidden=!t; }
+  function say(t){ var p=el('say'); p.textContent=''; p.hidden=!t; if(!t) return; var x=d.createElement('span'); x.textContent=t; p.insertAdjacentHTML('afterbegin',IC.folder); p.appendChild(x); }
   function bar(done,all){ var b=el('bar'); b.hidden=all===undefined; if(all!==undefined){ b.max=all||1; if(done===null) b.removeAttribute('value'); else b.value=done; } }
   function stage(name){
     win.setAttribute('data-stage',name);
@@ -11579,20 +11624,20 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
         if(sec>=MAX) stopRecording();
       },200);
       awake(true);
-      big('\u25cf Listening','Up to 60 minutes. Keep the screen on and Hermit open: a locked phone stops the microphone.');
+      big('\u25cf Listening','Up to 60 minutes. Keep this window open. Press Stop and review when you are done.');
     },function(e){ if(S===take) blocked.apply(null,why(e)); });
   }
   function pause(){
     var t=S; if(!t||!t.mr) return;
     if(t.mr.state==='recording'){ t.mr.pause(); t.ran+=performance.now()-t.since; t.since=0; el('dot').classList.remove('on'); el('pause').classList.add('on'); label('pause','Resume'); big('Paused','Press Resume to go on.'); }
-    else if(t.mr.state==='paused'){ t.mr.resume(); t.since=performance.now(); el('dot').classList.add('on'); el('pause').classList.remove('on'); label('pause','Pause'); big('\u25cf Listening','Keep the screen on and Hermit open.'); }
+    else if(t.mr.state==='paused'){ t.mr.resume(); t.since=performance.now(); el('dot').classList.add('on'); el('pause').classList.remove('on'); label('pause','Pause'); big('\u25cf Listening','Keep this window open. Press Stop and review when you are done.'); }
   }
   function stopRecording(){
     var t=S; if(!recording(t)) return;
     t.ran=elapsed(t)*1000; t.since=0;
     try{ t.mr.stop(); }catch(e){}
   }
-  function defaultName(ms){ var x=new Date(ms); return (from?from+' ':'')+'Recording '+x.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+two(x.getHours())+'h'+two(x.getMinutes()); }
+  function defaultName(ms){ var x=new Date(ms); return (from?from+' ':'')+'Recording '+x.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+two(x.getHours())+':'+two(x.getMinutes()); }
   function finished(t){
     release(t); awake(false);
     if(S!==t) return;
@@ -11624,7 +11669,7 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
       t.pcm=got[0]; t.seconds=got[0].length/RATE; el('own').hidden=!got[1];
       el('time').textContent=clock(t.seconds);
       if(t.seconds<0.6){ big('The recording is empty.','Press Record again.'); return; }
-      big(t.chosen?t.name:'Recording ready',(t.seconds>=MAX-1&&!t.chosen?'That is the 60 minute limit. ':'')+(t.missed?'The microphone was interrupted or the screen went off, so parts may be missing. ':'')+'Listen if you like, then turn it into text.');
+      big(t.chosen?t.name:'Recording ready',clock(t.seconds)+' long. '+(t.seconds>=MAX-1&&!t.chosen?'That is the 60 minute limit. ':'')+(t.missed?'The microphone was interrupted or the screen went off, so parts may be missing. ':'')+'Listen to it, then turn it into text.');
       el('read').disabled=false; el('play').disabled=false;
     },function(){
       if(S!==t) return;
@@ -11684,10 +11729,9 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
   function words(t){
     stage('words');
     var list=el('tr'); list.textContent='';
-    list.hidden=!t.lines; el('text').hidden=!!t.lines; el('peoplewrap').hidden=true; el('hint').hidden=false;
+    list.hidden=!t.lines; el('text').hidden=!!t.lines; el('peoplewrap').hidden=true; el('hint').hidden=!!t.lines;
     if(t.lines){
       el('h').textContent='Who is speaking?';
-      el('hint').textContent='A best guess from the sound. Wrong number? Choose how many people spoke. Change any line; press its time to hear it.';
       t.lines.forEach(function(line){
         var li=d.createElement('li'), ts=d.createElement('button'), who=d.createElement('select'), tx=d.createElement('span');
         ts.type='button'; ts.className='vr-ts'; ts.textContent=clock(line.start); ts.setAttribute('aria-label','Play from '+clock(line.start));
@@ -11888,8 +11932,8 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
       +'<div class="vr-big" data-on="wait listen review working blocked"><span class="vr-mic">'+MIC+'</span><p class="vr-state" data-vr="state" role="status"></p><p class="vr-help" data-vr="help"></p><progress class="vr-bar" data-vr="bar" aria-label="Progress" hidden></progress></div>'
       +'<div class="vr-words" data-on="words"><div class="vr-top"><h3 data-vr="h"></h3><label class="vr-people" data-vr="peoplewrap">People<select data-vr="people"><option value="0">Work it out</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>'
       +'<p class="vr-hint" data-vr="hint"></p><ol class="vr-tr" data-vr="tr"></ol><textarea class="vr-text" data-vr="text" aria-label="The text of the recording"></textarea></div>'
-      +'<div data-on="review"><div class="vr-flt" data-vr="own"><label class="vr-dd">Language<select data-vr="lang">'+LANGS.map(function(l){ return '<option value="'+l+'">'+l.charAt(0).toUpperCase()+l.slice(1)+'</option>'; }).join('')+'</select></label>'
-      +'<label class="vr-dd">Model<select data-vr="model"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base">Better</option></select></label></div></div>'
+      +'<div data-on="review"><div class="vr-flt" data-vr="own"><label class="vr-dd" title="Language spoken">'+IC.globe+'<select data-vr="lang" aria-label="Language spoken">'+LANGS.map(function(l){ return '<option value="'+l+'">'+l.charAt(0).toUpperCase()+l.slice(1)+'</option>'; }).join('')+'</select></label>'
+      +'<label class="vr-dd" title="Speech model">'+IC.bars+'<select data-vr="model" aria-label="Speech model"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base">Better</option></select></label></div></div>'
       +'<div class="vr-keep" data-on="words"><label>Name<input data-vr="name" maxlength="80" autocomplete="off"></label><label>Folder<select data-vr="folder"></select></label></div>'
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
@@ -11904,6 +11948,11 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
     on('dltext',function(){ if(S){ var r=asKept(S); download(new Blob([asText(r)],{type:'text/plain'}),safeName(r.name)+'.txt'); } });
     on('dlsound',function(){ if(S&&S.blob) download(S.blob,safeName(el('name').value||S.name)+'.'+S.ext); });
     on('pick',function(){ el('file').click(); });
+    var phone=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+    [['model','hermit-whisper',phone?'Xenova/whisper-tiny':'Xenova/whisper-base'],['lang','hermit-whisper-lang','english']].forEach(function(x){
+      var box=el(x[0]); try{ box.value=localStorage.getItem(x[1])||x[2]; }catch(e){ box.value=x[2]; } if(!box.value) box.selectedIndex=0;
+      box.addEventListener('change',function(){ try{ localStorage.setItem(x[1],box.value); }catch(e){} });
+    });
     el('file').addEventListener('change',function(){ var f=el('file').files[0]; el('file').value=''; choose(f); });
     el('people').addEventListener('change',regroup);
     win.addEventListener('cancel',function(e){ e.preventDefault(); close(); });
