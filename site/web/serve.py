@@ -22,6 +22,7 @@ PH_UP = os.environ.get("PHANTOM_UPSTREAM", "https://phantomapp.felixahealth.com"
 if PH_UP.lower() in ("off", "none", "0"): PH_UP = ""
 # The first path word of every Phantom page lives in PH_SEGS below; a new top-level page in Phantom needs its word added here.
 PH_STATIC = {PH_PREFIX + "/sw.js": None, PH_PREFIX + "/manifest.webmanifest": "/assets/phantom.webmanifest"}   # these two come from the site so the installed app's scope is /phantom/app/
+PH_MAX_BODY = 80 * 1024 * 1024      # Phantom's own limits are the real ones: a recording is up to 45 MB, five chat files up to 75 MB. A smaller limit here refused what Phantom accepts.
 PH_SEGS = "analysis|ask|dashboard|demo|go|health|login|logout|new|search|settings|update|vault|static|v|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|logo\\.png|logo-side\\.png|logo-anim\\.webp|icon-192\\.png|icon-512\\.png|icon-maskable-192\\.png|icon-maskable-512\\.png|manifest\\.webmanifest|sw\\.js|pwa\\.js"
 PH_PATH = re.compile(r"""(["'`(=])/(""" + PH_SEGS + r""")(?=[/?#"'`)\s&]|$)""")
 PH_ROOT = re.compile(r"""((?:href|action)=["']|location\.(?:href\s*=|replace\()\s*["']|\|\|\s*["']|:\s*["'])/(?=["'])""")   # also the home fallbacks `|| '/'` and `: '/'`
@@ -68,6 +69,12 @@ def hermit_rewrite(data, path, prefix):
 def _no_hermit_cookies(v):
     return "; ".join(p for p in (x.strip() for x in v.split(";")) if p and not p.startswith(("hg_session=", "hg_member=", "hg_out=", "hg_try=")))
 
+def _ask(conn, method, url, body, headers):
+    """Sends the request on and returns the app's answer. An app may answer before it has read a large body (not signed in, say) and close: that answer is the one to pass on, not "not reachable"."""
+    try: conn.request(method, url, body=body, headers=headers)
+    except (BrokenPipeError, ConnectionResetError): pass
+    return conn.getresponse()
+
 def _ip_ok(v): return bool(re.fullmatch(r"[0-9a-fA-F:.]{3,45}", v or ""))
 
 class H(SimpleHTTPRequestHandler):
@@ -111,7 +118,7 @@ class H(SimpleHTTPRequestHandler):
             return False
         if p == PH_PREFIX: self.send_response(301); self.send_header("Location", PH_PREFIX + "/" + self.path[len(PH_PREFIX):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
         n = int(self.headers.get("Content-Length") or 0)
-        if n > MAX_BODY: self._plain(413, b"Too large"); return True
+        if n > PH_MAX_BODY: self._plain(413, b"Too large"); return True
         body = self.rfile.read(n) if n else None
         up = urlsplit(PH_UP); origin = up.scheme + "://" + up.netloc
         www = "https://" + (self.headers.get("Host") or "")
@@ -125,8 +132,7 @@ class H(SimpleHTTPRequestHandler):
         if body is not None: hdr["Content-Length"] = str(len(body))
         conn = (http.client.HTTPSConnection if up.scheme == "https" else http.client.HTTPConnection)(up.netloc, timeout=120)
         try:
-            conn.request(self.command, (up.path or "") + (self.path[len(PH_PREFIX):] or "/"), body=body, headers=hdr)
-            r = conn.getresponse(); data = r.read()
+            r = _ask(conn, self.command, (up.path or "") + (self.path[len(PH_PREFIX):] or "/"), body, hdr); data = r.read()
         except (OSError, http.client.HTTPException):
             self._plain(502, b"Phantom is not reachable right now."); return True
         finally: conn.close()
@@ -167,8 +173,7 @@ class H(SimpleHTTPRequestHandler):
         if body is not None: hdr["Content-Length"] = str(len(body))
         conn = (http.client.HTTPSConnection if up.scheme == "https" else http.client.HTTPConnection)(up.netloc, timeout=300)
         try:
-            conn.request(self.command, (up.path or "") + (target or "/"), body=body, headers=hdr)
-            r = conn.getresponse(); data = r.read()
+            r = _ask(conn, self.command, (up.path or "") + (target or "/"), body, hdr); data = r.read()
         except (OSError, http.client.HTTPException):
             self._plain(502, b"Hermit is not reachable right now."); return True
         finally: conn.close()
