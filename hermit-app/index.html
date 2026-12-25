@@ -3786,6 +3786,7 @@ html.wl-on,html.wl-on body{overflow:hidden}
 #inst-d .inst-addr code{flex:1 1 100%;font-size:13px;line-height:1.4;word-break:break-all;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;color:#cfd6e4}
 #inst-d .inst-addr button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,200,58,.7);background:rgba(255,200,58,.14);color:#fff;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
 #inst-d .inst-warn{flex:1 1 100%;font-size:14.5px;color:#ffb36b}
+/* The film is off (2026-12-25): on an iPhone it drew nothing and hid Start. Add class wl-film to #welcome to turn it on again, after testing on an iPhone. */
 /* the film welcome, the same as at /hermit/app/: logo, heading, sentence and button are drawn in the film; the real button lies over the drawn one. Without the film files the class wl-film goes and the plain screen below it shows. */
 #welcome .wl-vw{display:contents}
 #welcome .wl-full{display:none}
@@ -3915,7 +3916,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <script>/* the light look (light page, black menu) is the default; the Dark mode button in the menu and Settings, Appearance (Same as my computer, Light, Dark) switch it and the choice is remembered */var __g=false;try{var __l=localStorage.getItem("hermit.look");if(__l==="gold"||(__l==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))__g=true}catch(e){}if(__g)document.documentElement.classList.add("hm")</script>
 </head>
 <body>
-<div id="welcome" class="wl-film" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
+<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
   <div class="wl-stage" aria-hidden="true">
     <svg class="wl-ring wl-r1" viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(255,200,58,.55)" stroke-width="1.6" stroke-dasharray="70 36 18 36" stroke-linecap="round"/></svg>
     <svg class="wl-ring wl-r2" viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,214,150,.4)" stroke-width="1" stroke-dasharray="3 9" stroke-linecap="round"/></svg>
