@@ -4074,6 +4074,12 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <section id="overview">
   <div class="top"><span id="ws-hic" class="lk-ic lk-big" hidden></span><h1 id="ov-h1">Raid Night Guild</h1><button type="button" class="ib" id="ws-rename" aria-label="Rename the workplace" title="Rename the workplace"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button><div class="vsw wptabs" role="group" aria-label="Workplace tabs"><button type="button" data-v="overview" class="on">Overview</button><button type="button" data-v="usage" class="">Usage</button></div><span class="sp badge">Viewing as admin</span></div>
   <p class="ov-sub" id="ov-sub" role="status"></p>
+  <nav class="ovtiles" aria-label="Organization pages">
+    <button type="button" class="card ovtile" data-go="folders" style="--tc:#b7831f"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18Z"/></svg></span><span>Folders</span></button>
+    <button type="button" class="card ovtile" data-go="events" style="--tc:#2f7d5b"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5ZM3.5 10h17M8 3v4M16 3v4"/></svg></span><span>Events</span></button>
+    <button type="button" class="card ovtile" data-go="policies" style="--tc:#5b63b7"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6ZM8.8 12l2.2 2.2 4.2-4.4"/></svg></span><span>Policies</span></button>
+    <button type="button" class="card ovtile" data-go="hr" style="--tc:#c0392b"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21 19.5H3ZM12 10v4M12 17v.1"/></svg></span><span>High Risk</span></button>
+  </nav>
   <section id="ov-envs" class="ovsec" aria-labelledby="ov-envs-h">
     <div class="ovx-h"><div><h2 id="ov-envs-h">Environments</h2><p>The places Hermit watches. Each one has its own setup, research and results.</p></div><button type="button" class="ib pri" id="env-new" aria-label="Add an environment" title="Add an environment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <ul class="envgrid" id="env-cards" aria-label="Environments"></ul>
@@ -4871,7 +4877,7 @@ const _dman=drawManual; drawManual=function(id){ const bar=document.querySelecto
 
 function show(id){ if(id==='moderation'){ show('radar'); return; } if(id==='hr'){ show('temtrac'); const c=document.getElementById('hr-card'); if(c) c.scrollIntoView(); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['results','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.getElementById('results').classList.toggle('fl-only',id==='flags'); document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
-  { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); if(id==='setup'&&mt) mt.textContent='Environment'; }
+  { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); if(id==='setup'&&mt) mt.textContent='Environment'; const pt={folders:'Folders',events:'Events',policies:'Policies'}[id]; if(pt&&mt) mt.textContent=pt; }
  { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
  window.scrollTo(0,0); if(MANS[id]) drawManual(id); if(id==='hermit') drawHermit(); if(id==='profiles') drawProfiles(); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac'){ drawTemTrac(); drawHr(); } if(id==='bpt'){ drawBpt(); setTimeout(fitBpt,120); setTimeout(fitBpt,700); const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='hr') drawHr(); if(id==='radar'||id==='moderation')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }(document.getElementById('te-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); });
 (document.getElementById('dem-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); });
@@ -13158,6 +13164,35 @@ html body #sbar#sbar #env-add:hover{background:var(--sx-hover);color:var(--sx-in
  function sync(){ var o=f.getAttribute('aria-expanded')==='true'; a.setAttribute('aria-expanded',String(o)); a.setAttribute('aria-label',o?'Hide environments':'Show environments'); a.title=a.getAttribute('aria-label'); }
  a.addEventListener('click',function(e){ e.stopPropagation(); if(typeof wpFold==='function') wpFold(f.getAttribute('aria-expanded')!=='true'); });      /* the arrow only opens or closes; the name opens the organization page */
  new MutationObserver(sync).observe(f,{attributes:true,attributeFilter:['aria-expanded']}); sync();
+})();
+</script>
+<style id="org-tiles">
+/* the organization page: the four pages that have no menu row */
+#overview .ovtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+#overview button.ovtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:96px;margin:0;padding:14px 8px;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;text-align:center;cursor:pointer}
+#overview button.ovtile:hover{border-color:var(--tc)}
+#overview button.ovtile:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+#overview .ovtile[hidden]{display:none}
+.ovtile-ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.ovtile-ic svg{width:22px;height:22px}
+.envpage .top .orgback{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font:400 22px/1 Arial,sans-serif;cursor:pointer;padding:0 2px 3px 0}
+@media (max-width:560px){ #overview .ovtiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:901px) and (max-width:1500px){ #overview>.top{padding-right:120px} }
+</style>
+<script id="org-tiles-js">
+(function(){
+ var ov=document.getElementById('overview'); if(!ov) return;
+ var tiles=ov.querySelectorAll('.ovtile');
+ tiles.forEach(function(b){ b.addEventListener('click',function(){ var id=b.dataset.go; window.scrollTo(0,0); show(id); var mt=document.getElementById('mtitle'); if(id==='hr'&&mt) mt.textContent='High Risk'; }); });
+ ['folders','events','policies'].forEach(function(id){ var top=document.querySelector('section#'+id+'.envpage>.top'); if(!top) return;
+   var k=document.createElement('button'); k.type='button'; k.className='orgback'; k.setAttribute('aria-label','Back to the organization'); k.title='Back to the organization'; k.textContent='\u2039';
+   k.addEventListener('click',function(){ show('overview'); window.scrollTo(0,0); }); top.prepend(k); });
+ /* an organization whose plan has no High Risk has no tile for it, as in the menu */
+ function plan(){ var row=document.querySelector('#sbar .nv[data-s="temtrac"]'), t=ov.querySelector('.ovtile[data-go="hr"]'); if(row&&t) t.hidden=getComputedStyle(row).display==='none'; }
+ new MutationObserver(plan).observe(ov,{attributes:true,attributeFilter:['class']}); plan();
+ /* on a phone the organization's name shows its page, so the menu gets out of the way; the arrow beside it keeps the menu open */
+ var sb=document.getElementById('sbar');
+ sb.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#wp-fold')&&matchMedia('(max-width:900px)').matches) setTimeout(function(){ var x=document.getElementById('sbclose'); if(x&&sb.classList.contains('open')) x.click(); },0); },true);
 })();
 </script>
 <style id="sb-phone">
