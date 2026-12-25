@@ -4014,6 +4014,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <button class="nv" data-s="tem" data-rp="1" data-title="Stage chart: TEM"><i class="dot d-s3"></i>Stage chart</button>
     <button class="nv" data-s="temtrac" data-rp="1" data-title="Traction: TEM"><i class="dot d-s3"></i>Traction</button>
   </div>
+  <button class="nv" data-s="hr" data-rp="1" data-title="High Risk"><i class="dot d-hr"></i>High Risk</button>
   <button class="nv nvfold" id="rd-fold" type="button" aria-expanded="false" aria-controls="rd-items"><i class="dot d-s0"></i>De-escalation<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="rd-items" class="nvsub hide">
     <button class="nv" data-s="dem" data-rp="1" data-title="Stage chart: DEM"><i class="dot d-s0"></i>Stage chart</button>
@@ -4078,7 +4079,6 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <button type="button" class="card ovtile" data-go="folders" style="--tc:#b7831f"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18Z"/></svg></span><span>Folders</span></button>
     <button type="button" class="card ovtile" data-go="events" style="--tc:#2f7d5b"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5ZM3.5 10h17M8 3v4M16 3v4"/></svg></span><span>Events</span></button>
     <button type="button" class="card ovtile" data-go="policies" style="--tc:#5b63b7"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6ZM8.8 12l2.2 2.2 4.2-4.4"/></svg></span><span>Policies</span></button>
-    <button type="button" class="card ovtile" data-go="hr" style="--tc:#c0392b"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21 19.5H3ZM12 10v4M12 17v.1"/></svg></span><span>High Risk</span></button>
   </nav>
   <section id="ov-envs" class="ovsec" aria-labelledby="ov-envs-h">
     <div class="ovx-h"><div><h2 id="ov-envs-h">Environments <span class="fo-i" role="button" tabindex="0" aria-label="About Environments" data-tip="The places Hermit watches. Each one has its own setup, research and results.">i</span></h2></div><button type="button" class="ib pri" id="env-new" aria-label="Add an environment" title="Add an environment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
@@ -4875,7 +4875,7 @@ function manUp(id){
 const _showC=show; show=function(id){ _showC(id); if(id==='connect'&&window.CONNECT) window.CONNECT(document.getElementById('cn-host')); else if(window.ANBACK) window.ANBACK(); };
 const _dman=drawManual; drawManual=function(id){ const bar=document.querySelector('#manual .man-up'); if(bar) bar.remove(); const sc=document.getElementById('manual'); sc.ondragover=sc.ondragleave=sc.ondrop=null; document.getElementById('man-b').classList.remove('man-wide'); _dman(id); if(UPM.has(id)) manUp(id); };
 
-function show(id){ if(id==='moderation'){ show('radar'); return; } if(id==='hr'){ show('temtrac'); const c=document.getElementById('hr-card'); if(c) c.scrollIntoView(); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['results','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
+function show(id){ if(id==='moderation'){ show('radar'); return; } { const t=document.getElementById('temtrac'); if(t&&t.classList.contains('hr-only')){ t.classList.remove('hr-only'); t.querySelector('.top h1').textContent='Traction (TEM)'; } } if(id==='hr'){ const f=document.getElementById('rm-fold'), was=f.getAttribute('aria-expanded')==='true'; show('temtrac'); rmFold(was); const t=document.getElementById('temtrac'); t.classList.add('hr-only'); t.querySelector('.top h1').textContent='High Risk'; $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s==='hr')); const mt=document.getElementById('mtitle'); if(mt) mt.textContent='High Risk'; window.scrollTo(0,0); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['results','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.getElementById('results').classList.toggle('fl-only',id==='flags'); document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); if(id==='setup'&&mt) mt.textContent='Environment'; const pt={folders:'Folders',events:'Events',policies:'Policies'}[id]; if(pt&&mt) mt.textContent=pt; }
  { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
@@ -13418,8 +13418,11 @@ html body #sbar#sbar #env-add:hover{background:var(--sx-hover);color:var(--sx-in
 })();
 </script>
 <style id="org-tiles">
+/* High Risk has its own row under Escalation: only its card shows */
+#temtrac.hr-only #temtrac-root,#temtrac.hr-only>.top>h1+.badge{display:none}
+#temtrac.hr-only #hr-card{margin-top:0!important}
 /* the organization page: the four pages that have no menu row */
-#overview .ovtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+#overview .ovtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
 #overview button.ovtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:96px;margin:0;padding:14px 8px;font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;color:inherit;text-align:center;cursor:pointer}
 #overview button.ovtile:hover{border-color:var(--tc)}
 #overview button.ovtile:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
@@ -13430,7 +13433,7 @@ html body #sbar#sbar #env-add:hover{background:var(--sx-hover);color:var(--sx-in
 /* one row each, and no wasted room */
 #overview>.top{margin-bottom:0;row-gap:6px}
 #overview #ov-sub,#overview #people .ovx-d,#overview #people .mleg{display:none}
-#overview .ovtiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+#overview .ovtiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
 #overview button.ovtile{flex-direction:row;gap:9px;min-height:52px;padding:8px}
 #overview .ovtile-ic{width:32px;height:32px;border-radius:10px}
 #overview .ovtile-ic svg{width:18px;height:18px}
@@ -13503,13 +13506,10 @@ section.envpage>.top .envact{flex:none;margin:0 0 0 auto;width:36px;height:36px}
 (function(){
  var ov=document.getElementById('overview'); if(!ov) return;
  var tiles=ov.querySelectorAll('.ovtile');
- tiles.forEach(function(b){ b.addEventListener('click',function(){ var id=b.dataset.go; window.scrollTo(0,0); show(id); var mt=document.getElementById('mtitle'); if(id==='hr'&&mt) mt.textContent='High Risk'; }); });
+ tiles.forEach(function(b){ b.addEventListener('click',function(){ var id=b.dataset.go; window.scrollTo(0,0); show(id); }); });
  ['folders','events','policies'].forEach(function(id){ var top=document.querySelector('section#'+id+'.envpage>.top'); if(!top) return;
    var k=document.createElement('button'); k.type='button'; k.className='orgback'; k.setAttribute('aria-label','Back to the organization'); k.title='Back to the organization'; k.textContent='\u2039';
    k.addEventListener('click',function(){ show('overview'); window.scrollTo(0,0); }); top.prepend(k); });
- /* an organization whose plan has no High Risk has no tile for it, as in the menu */
- function plan(){ var row=document.querySelector('#sbar .nv[data-s="temtrac"]'), t=ov.querySelector('.ovtile[data-go="hr"]'); if(row&&t) t.hidden=getComputedStyle(row).display==='none'; }
- new MutationObserver(plan).observe(ov,{attributes:true,attributeFilter:['class']}); plan();
  /* on a phone the organization's name shows its page, so the menu gets out of the way; the arrow beside it keeps the menu open */
  var sb=document.getElementById('sbar');
  sb.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#wp-fold')&&matchMedia('(max-width:900px)').matches) setTimeout(function(){ var x=document.getElementById('sbclose'); if(x&&sb.classList.contains('open')) x.click(); },0); },true);
@@ -13531,9 +13531,10 @@ section.envpage>.top .envact{flex:none;margin:0 0 0 auto;width:36px;height:36px}
  html body #sbar#sbar .grpbtn.grpbtn:not(#wp-fold),html body #sbar#sbar .nv.nvplus{margin-top:2px!important;margin-bottom:2px!important}
  #sbar#sbar .sx2-chev{top:2px}
  html body #sbar#sbar #cm-items>.nv,html body #sbar#sbar #rp-items>.nv,html body #sbar#sbar #lv-items>.nv{height:36px}
- html body #sbar#sbar #rp-items>.nvsub>.nv{height:32px}
- html body #sbar#sbar .grpbtn.grpbtn:not(#wp-fold),html body #sbar#sbar .nv.nvplus{height:40px}
- #sbar#sbar .sx2-chev{height:40px}
+ html body #sbar#sbar #rp-items>.nvsub>.nv{height:31px}
+ html body #sbar#sbar .grpbtn.grpbtn:not(#wp-fold),html body #sbar#sbar .nv.nvplus{height:38px}
+ html body #sbar#sbar #rp-items>.nv{height:33px}
+ #sbar#sbar .sx2-chev{height:38px}
  html body #sbar#sbar .sbf.sbf-in{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 }
 </style>
