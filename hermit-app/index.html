@@ -5361,7 +5361,7 @@ const FOROWS={};
  function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
    nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
    const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"? Its sound and its text are deleted from this device.','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
-   row.append(nm,mk('span','fo-rm',x.getDate()+' '+FM[x.getMonth()]+' '+x.getFullYear()+' \u00B7 '+pad(Math.floor(sec/60))+':'+pad(sec%60)),del); d.appendChild(row); }); }
+   row.append(nm,mk('span','fo-rm',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '+pad(Math.floor(sec/60))+':'+pad(sec%60)),del); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
  const KEYF={ date:f=>{ const d=latest(f); return d?FMF[+d.slice(5,7)-1]+' '+d.slice(0,4):'No events listed'; }, frame:f=>only(f,6,'Mixed'), kind:f=>only(f,4,'Mixed'), plat:f=>only(f,5,'Several') };
@@ -11362,10 +11362,12 @@ span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
 .vr-card h3{margin:0;font-size:16px}
 #vr-page .vr-tr{max-height:min(320px,38vh)}
 #vr-win button:focus-visible,#vr-page button:focus-visible,#vr-top:focus-visible,.fo-rec button:focus-visible{outline:3px solid #ff9a1f;outline-offset:2px}
-.fo-rec{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:6px 0;border-top:1px solid var(--line)}
-.fo-rec .ib{grid-column:2;grid-row:1/span 2}
-.fo-rec .fo-rn{grid-column:1;min-width:0;min-height:40px;padding:0;border:0;background:transparent;color:inherit;font:700 15px var(--font,system-ui);text-align:left;text-decoration:underline;overflow-wrap:anywhere;cursor:pointer}
-.fo-rec .fo-rm{grid-column:1;font-size:13px;color:var(--ink2)}
+.fo-d .fo-rec{display:flex;align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line)}
+.fo-d>.fo-rec:first-child{border-top:0}
+.fo-d .fo-rec .fo-rn{flex:1;min-width:0;min-height:36px;padding:0;border:0;background:transparent;color:inherit;font:700 14.5px var(--font,system-ui);text-align:left;text-decoration:underline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.fo-d .fo-rec .fo-rm{flex:none;white-space:nowrap;font-size:12.5px;color:var(--ink2)}
+.fo-d .fo-rec .ib{flex:none;width:32px;height:32px;min-height:32px}
+.fo-d:has(>.fo-rec){gap:0;padding-top:2px;padding-bottom:2px}
 .fo-nrec{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:middle}.fo-nrec svg{width:14px;height:14px}
 @media(max-width:560px){#vr-win,#vr-page{width:100vw;max-width:none;max-height:100dvh;margin:0;border-radius:0 0 24px 24px}.vr-keep{grid-template-columns:1fr}}
 @media print{#vr-top,#vr-win,#vr-page{display:none!important}}
