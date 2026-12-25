@@ -4021,6 +4021,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <button class="nv" data-s="profiles" data-title="Profiles"><i class="dot d-s1"></i>Individual Profiles</button>
   </div>
   <button class="nv nvplus nv-top" data-s="insights" data-title="Insights" type="button"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0 0 12 3z"/></svg>Insights</button>
+  <button class="nv nvplus nv-top" data-s="reports" data-title="Reports" type="button"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l5 5v15H5ZM14 2v6h6M9 17v-3M13 17V10M17 17v-5"/></svg>Reports</button>
   <button class="grp grpbtn g-live" id="lv-fold" type="button" aria-expanded="true" aria-controls="lv-items"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5Q-2 12 5 19M19 5Q26 12 19 19M8 8Q4 12 8 16M16 8Q20 12 16 16M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Live<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="lv-items">
   <button class="nv" data-s="connect" data-title="Connect"><i class="dot d-s1"></i>Connect</button>
@@ -4867,7 +4868,7 @@ function manUp(id){
 const _showC=show; show=function(id){ _showC(id); if(id==='connect'&&window.CONNECT) window.CONNECT(document.getElementById('cn-host')); else if(window.ANBACK) window.ANBACK(); };
 const _dman=drawManual; drawManual=function(id){ const bar=document.querySelector('#manual .man-up'); if(bar) bar.remove(); const sc=document.getElementById('manual'); sc.ondragover=sc.ondragleave=sc.ondrop=null; document.getElementById('man-b').classList.remove('man-wide'); _dman(id); if(UPM.has(id)) manUp(id); };
 
-function show(id){ if(id==='moderation'){ show('radar'); return; } if(id==='hr'){ show('temtrac'); const c=document.getElementById('hr-card'); if(c) c.scrollIntoView(); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['reports','results','insights','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
+function show(id){ if(id==='moderation'){ show('radar'); return; } if(id==='hr'){ show('temtrac'); const c=document.getElementById('hr-card'); if(c) c.scrollIntoView(); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['results','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.getElementById('results').classList.toggle('fl-only',id==='flags'); document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); if(id==='setup'&&mt) mt.textContent='Environment'; }
  { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
@@ -12403,7 +12404,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function engineHelpWrap(){}      /* the help dialog is one neutral text for every reader; nothing to adapt */
   window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
   window.__readerHidden=function(){ return !!(enabled&&st().token&&!window.__canPick); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
-  var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',deciphier:'decipher','man-chat':'chat'};
+  var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',reports:'results',deciphier:'decipher','man-chat':'chat'};
   var FCSS={upload:['#vr-top','#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
   var srv=null;      /* the full app served by Felixa's server: the plan the server keeps to (GET /api/gate/plan). The licence layer stays off there, so nothing is counted or locked twice. */
@@ -13156,8 +13157,11 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
  #sbar#sbar .wprow{margin:8px 15px 2px}
  html body #sbar#sbar .grpbtn.grpbtn:not(#wp-fold),html body #sbar#sbar .nv.nvplus{margin-top:2px!important;margin-bottom:2px!important}
  #sbar#sbar .sx2-chev{top:2px}
- html body #sbar#sbar #cm-items>.nv,html body #sbar#sbar #rp-items>.nv,html body #sbar#sbar #lv-items>.nv{height:38px}
- html body #sbar#sbar #rp-items>.nvsub>.nv{height:34px}
+ html body #sbar#sbar #cm-items>.nv,html body #sbar#sbar #rp-items>.nv,html body #sbar#sbar #lv-items>.nv{height:36px}
+ html body #sbar#sbar #rp-items>.nvsub>.nv{height:32px}
+ html body #sbar#sbar .grpbtn.grpbtn:not(#wp-fold),html body #sbar#sbar .nv.nvplus{height:40px}
+ #sbar#sbar .sx2-chev{height:40px}
+ html body #sbar#sbar .sbf.sbf-in{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 <script id="sb-one-open">
@@ -13199,6 +13203,7 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 html:not(.hm) #mbar #mbar-look{color:#14572b;background:#fff}html.hm #mbar-look{color:#e6c878}
 #mbar-look.vr-float{position:fixed;top:12px;right:70px;z-index:31;box-shadow:0 4px 14px rgba(0,0,0,.14)}
 #sbar#sbar .nv-top{--c:#f2d06b}
+html body #sbar#sbar .nv.nvplus,html body #sbar#sbar #lv-fold{width:calc(100% - 30px)}
 #abt-guides{padding:0 18px 16px}#abt-guides h3{margin:10px 0 8px;font-size:16px}
 #abt-guides .abt-list{display:flex;flex-wrap:wrap;gap:8px}
 #abt-guides button{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer}
