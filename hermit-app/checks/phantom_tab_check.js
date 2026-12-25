@@ -44,7 +44,7 @@ const open = async pg => { await pg.locator('#cm-fold').click(); await pg.waitFo
   ({ b, pg } = await run({ hermit: true, phantom: true, requested: { hermit: false, phantom: false } }, bad, errs, posts));
   ok(await pg.locator('#cm-fold').evaluate(e => !e.classList.contains('ph-pale')), 'the group is normal with Phantom');
   await open(pg);
-  ok(/No Community results yet/.test(await pg.locator('#ph-gate').textContent()) && await pg.locator('#ph-gate button').textContent() === 'Run an analysis', 'with Phantom and no result the page says to run an analysis');
+  ok(/No Interactions results yet/.test(await pg.locator('#ph-gate').textContent()) && await pg.locator('#ph-gate button').textContent() === 'Run an analysis', 'with Phantom and no result the page says to run an analysis');
   await b.close();
   // 4. Phantom on, the run failed for Phantom only
   ({ b, pg } = await run({ hermit: true, phantom: true, requested: { hermit: false, phantom: false } }, bad, errs, posts));

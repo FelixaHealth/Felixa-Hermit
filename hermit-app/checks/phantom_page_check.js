@@ -19,7 +19,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   await feed({}); ok(!(await pg.locator('#cm-fold').isVisible()), 'nothing for a real result without Phantom');
   await feed({ family: 'both', phantom: { status: 'complete', read: 3 } }); ok(!(await pg.locator('#cm-fold').isVisible()), 'nothing while the result has Phantom numbers but no pages');
   await feed({ family: 'both', phantom: PHANTOM });
-  ok(await pg.locator('#cm-fold').isVisible() && (await pg.locator('#cm-fold').textContent()).includes('Community'), 'the Community group appears');
+  ok(await pg.locator('#cm-fold').isVisible() && (await pg.locator('#cm-fold').textContent()).includes('Interactions'), 'the Community group appears');
   ok(await pg.evaluate(() => { const a = document.querySelector('.sb .nv.nvplus'), c = document.getElementById('cm-fold'); return a.nextElementSibling === c.parentNode && !!(c.compareDocumentPosition(document.getElementById('rp-fold')) & 4); }), 'it sits directly under Analysis, above Escalation');
   ok(await pg.locator('#cm-fold').getAttribute('aria-expanded') === 'false' && await pg.locator('#cm-items').isHidden(), 'it starts folded');
   ok(!await off('lv-fold') && !await off('hm-fold') && !await off('rp-fold') && !await off('ap-fold'), 'every Hermit group is still there');
