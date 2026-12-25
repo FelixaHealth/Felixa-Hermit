@@ -19,9 +19,9 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   // names and order
   await openAll(); await pg.waitForTimeout(300);
   const groups = await pg.evaluate(() => [...document.querySelectorAll('#sbar .nvplus,#sbar .grpbtn')].filter(e => e.offsetParent).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains('sx2-al'))).map(n => n.textContent).join('').replace(/[▸+]/g, '').trim()));
-  ok(groups.join('|') === 'Raid Night Guild|Analysis|Community|Escalation|Live|Help', 'the groups: workspace, Analysis, Community, Escalation, Live, Help: ' + groups.join('|'));
+  ok(groups.join('|') === 'Raid Night Guild|Analysis|Community|Escalation|Insights|Live', 'the rows: workspace, Analysis, Community, Escalation, Insights, Live: ' + groups.join('|'));
   const reports = await pg.evaluate(() => [...document.querySelectorAll('#rp-items > .nv:not([hidden])')].map(e => e.textContent.replace(/[▸›]/g, '').trim()));
-  ok(reports.join('|') === 'Stage Chart|Pattern Map|Pre-toxic Patterns|Toxic Patterns|De-escalation|Individual Profiles|Insights', 'Escalation (no Review row): ' + reports.join('|'));
+  ok(reports.join('|') === 'Stage Chart|Pattern Map|Pre-toxic Patterns|Toxic Patterns|De-escalation|Individual Profiles', 'Escalation (no Review row): ' + reports.join('|'));
   ok((await pg.evaluate(() => [...document.querySelectorAll('#lv-items > .nv:not([hidden])')].map(e => e.textContent.trim()).join('|'))) === 'Connect|Radar', 'Live: Connect, Radar (Moderation is not listed)');
   ok((await pg.evaluate(() => [...document.querySelectorAll('#ap-items > .nv')].map(e => e.textContent.replace(/[▸›]/g, '').trim()).join('|')))=== 'Decipher|Running an Analysis|Felixa Chat|Behaviour Patterns|Manuals', 'Help: Decipher, Running an Analysis, Felixa Chat, Behaviour Patterns, Manuals');
   await pg.evaluate(() => document.querySelector('#lv-items [data-s="moderation"]').click()); await pg.waitForTimeout(300);
@@ -34,15 +34,15 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   await pg.click('#sbx-all'); await pg.waitForTimeout(250); ok(await pg.evaluate(() => [...document.querySelectorAll('#sbar .grpbtn[aria-controls]')].filter(b => b.id !== 'wp-fold' && b.id !== 'hm-fold' && b.offsetParent).every(b => b.getAttribute('aria-expanded') === 'false')) && await pg.textContent('#sbx-all') === 'Expand all', 'Collapse all folds every group and the button then says Expand all');
   await pg.click('#sbx-all'); await pg.waitForTimeout(250); ok(await pg.getAttribute('#sbx-all', 'aria-label') === 'Collapse all' && (await seen()).includes('Stage Chart'), 'Expand all opens them again');
   // the footer: Settings, Dark mode, Help and Logout
-  ok((await pg.evaluate(() => [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join())) === 'Dark mode,Logout', 'the footer: Dark mode, Logout');
-  ok(await pg.evaluate(() => { const s = document.getElementById('sx2-set'), h = document.getElementById('ap-fold'), f = document.querySelector('#sbar > .sbf'), l = document.getElementById('sbf-look'), o = document.getElementById('sbf-login'), box = document.getElementById('sb-scroll'), F = Node.DOCUMENT_POSITION_FOLLOWING; return !!s && !!h && !!f && !!box && f.contains(s) && !!(s.compareDocumentPosition(l) & F) && !!(l.compareDocumentPosition(h) & F) && !!(h.compareDocumentPosition(o) & F) && box.nextElementSibling === f; }), 'the footer reads Settings, Dark mode, Help, Logout, under the menu list');
+  ok((await pg.evaluate(() => [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join())) === 'Logout', 'the footer: Logout');
+  ok(await pg.evaluate(() => !document.getElementById('ap-fold').offsetParent && !document.getElementById('sbf-look').offsetParent && !!document.getElementById('sbf-login').offsetParent), 'Help and the Dark mode row have left the menu; Logout stays');
   ok(await pg.evaluate(() => { const box = document.getElementById('sb-scroll').getBoundingClientRect(), f = document.querySelector('#sbar > .sbf').getBoundingClientRect(); return box.bottom <= f.top + 1; }), 'the menu list ends where the footer begins: nothing is covered');
   ok(await pg.evaluate(() => { const s = document.querySelector('#sx2-set svg path'); return !!s && s.getAttribute('stroke') === '#efc884'; }), 'Settings has the gold gear');
   // always black: the same in a light page and in a dark page; the switch changes the pages only
   const panel = () => pg.evaluate(() => { const c = getComputedStyle(document.getElementById('sbar')); return c.backgroundColor + ' ' + (c.backgroundImage.match(/rgb\([^)]*\)/g) || []).join(' '); });
   const lum = t => { const m = t.match(/\d+/g).map(Number); return (m[0] + m[1] + m[2]) / 3; };
   const light = await panel(), pageLight = await pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await pg.click('#sbf-look'); await pg.waitForTimeout(400); const dark = await panel(), pageDark = await pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await pg.click('#mbar-look'); await pg.waitForTimeout(400); const dark = await panel(), pageDark = await pg.evaluate(() => getComputedStyle(document.body).backgroundColor);
   ok(lum(light) < 30 && lum(dark) < 30 && pageLight !== pageDark, 'the menu is black in a light page and in a dark page, and the switch changed the page: ' + light + ' / ' + dark + ' | ' + pageLight + ' / ' + pageDark);
   // the title and the arrow are two controls
   await pg.evaluate(() => { document.querySelectorAll('#sbar .grpbtn[aria-controls]').forEach(b => { if (b.id !== 'wp-fold') { b.setAttribute('aria-expanded', 'false'); const c = document.getElementById(b.getAttribute('aria-controls')); if (c) c.classList.add('hide'); } }); });

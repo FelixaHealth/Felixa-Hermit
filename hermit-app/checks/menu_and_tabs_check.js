@@ -1,5 +1,5 @@
 // Checks the bottom of the side menu of hermit-app/index.html in a real headless Chromium.
-// Menu: three rows: Settings, Dark mode, and Login or Logout. Everybody who is signed in (the access code, a passkey, e-mail and password; a member or not)
+// Menu: Settings, then Login or Logout; Dark mode is a button beside the microphone. Everybody who is signed in (the access code, a passkey, e-mail and password; a member or not)
 //   gets Logout, and one press signs them out. Everybody else gets Login. The row stays hidden until the gateway has answered, so a signed-in person never sees Login flash by.
 // The gateway is a stand-in here (page.route); the real one is checked in login_button_check.js.
 // Run: node hermit-app/checks/menu_and_tabs_check.js   (needs Playwright; one line per step and a JSON summary; exit code 1 when a step failed)
@@ -47,19 +47,19 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
     for (const look of ['plain', 'gold']) {
       const { ctx, pg } = await open(browser, { look });
       ok(await reads(pg, 'Logout'), '[' + look + '] a signed-in person gets a last row that reads Logout');
-      ok(JSON.stringify(await rows(pg)) === JSON.stringify(['Dark mode', 'Logout']), '[' + look + '] the rows are Dark mode, Logout, in that order');
+      ok(JSON.stringify(await rows(pg)) === JSON.stringify(['Logout']), '[' + look + '] the only row is Logout');
       const g = await geometry(pg), step = g.length > 1 ? g[1].top - g[0].top : 0;
-      ok(g.length === 2 && g.every(x => Math.abs(x.iw - 19) < .6 && Math.abs(x.ih - 19) < .6), '[' + look + '] both icons are the same size (19 px)');
+      ok(g.length === 1 && g.every(x => Math.abs(x.iw - 19) < .6 && Math.abs(x.ih - 19) < .6), '[' + look + '] the icon is 19 px');
       ok(g.every(x => x.il === g[0].il && x.ll === g[0].ll), '[' + look + '] the icons line up in one column and the words in another');
       ok(g.every(x => x.h >= 36 && Math.abs(x.h - g[0].h) < 1) && g.every((x, i) => i === 0 || Math.abs(x.top - g[i - 1].top - step) < 1.5), '[' + look + '] the rows are equally tall (at least 36 px) and equally spaced');
       ok(await pg.evaluate(() => window.__rows.every(x => x !== 'Login') && window.__rows[window.__rows.length - 1] === 'Logout'), '[' + look + '] Login never showed while the page loaded');
-      // Dark mode: the words stay, the state is in aria-pressed
-      const lab = () => pg.textContent('#sbf-look .sbf-l'), pressed = () => pg.getAttribute('#sbf-look', 'aria-pressed'), dark = () => pg.evaluate(() => document.documentElement.classList.contains('hm'));
-      const was = await dark(); ok((await lab()) === 'Dark mode', '[' + look + '] the row says Dark mode');
-      await pg.click('#sbf-look'); await pg.waitForTimeout(250);
-      ok((await dark()) === !was && (await pressed()) === String(!was) && (await lab()) === 'Dark mode', '[' + look + '] pressing it switches the look and the row still says Dark mode');
-      await pg.click('#sbf-look'); await pg.waitForTimeout(250);
-      ok((await dark()) === was && (await pressed()) === String(was) && (await lab()) === 'Dark mode', '[' + look + '] pressing it again switches back');
+      // Dark mode: one round button beside the microphone, which stays at the far right
+      const pressed = () => pg.getAttribute('#mbar-look', 'aria-pressed'), dark = () => pg.evaluate(() => document.documentElement.classList.contains('hm'));
+      const was = await dark(); ok((await pg.evaluate(() => document.getElementById('mbar-look').getBoundingClientRect().right <= document.getElementById('vr-top').getBoundingClientRect().left)), '[' + look + '] the button sits left of the microphone');
+      await pg.click('#mbar-look'); await pg.waitForTimeout(250);
+      ok((await dark()) === !was && (await pressed()) === String(!was), '[' + look + '] pressing it switches the look');
+      await pg.click('#mbar-look'); await pg.waitForTimeout(250);
+      ok((await dark()) === was && (await pressed()) === String(was), '[' + look + '] pressing it again switches back');
       await ctx.close();
     }
     // ------------------------------------------------------------------ who gets Logout and who gets Login
@@ -119,7 +119,7 @@ const geometry = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf
       const { ctx, pg } = await open(browser, { look, w: 390, h: 844 });
       await drawer(pg); ok(await reads(pg, 'Logout'), '[phone ' + look + '] the last row reads Logout');
       const g = await geometry(pg);
-      ok(JSON.stringify(g.map(x => x.lab)) === JSON.stringify(['Dark mode', 'Logout']), '[phone ' + look + '] the rows are Dark mode, Logout');
+      ok(JSON.stringify(g.map(x => x.lab)) === JSON.stringify(['Logout']), '[phone ' + look + '] the only row is Logout');
       ok(g.every(x => x.right <= 390 && x.bottom <= 844 && Math.abs(x.iw - 19) < .6 && x.h >= 44), '[phone ' + look + '] every row is on the screen, 19 px icons, at least 44 px tall');
       await ctx.close();
     }
