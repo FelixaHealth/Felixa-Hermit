@@ -214,4 +214,5 @@ details.fold>summary{cursor:pointer;font-weight:700;font-size:16px;min-height:36
 details.fold>summary .note{font-weight:500;margin-left:auto}
 details.fold[open]>summary{margin-bottom:8px}
 
-.pricesbox .price-top{align-items:start}
+.pricesbox .price-top{align-items:start}.stack{display:grid;gap:10px;min-width:0}.stack>*{margin:0!important}
+#v-master[data-tab=orgs] #h1{display:none!important}#v-master[data-tab=orgs] .lock{margin-top:0}

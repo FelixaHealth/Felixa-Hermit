@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=7"><link rel="stylesheet" href="sidemenu.css?v=24"><script src="sidemenu.js?v=15" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
+<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=8"><link rel="stylesheet" href="sidemenu.css?v=24"><script src="sidemenu.js?v=15" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
 <header>
  <span class="badge" id="demo" hidden>Demo data</span><span class="eng" id="eng" hidden></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button>
 </header>
@@ -35,6 +35,7 @@
 <section class="pricesbox" id="pricesbox" data-t="money">
 <div class="pricesin">
  <div class="g2 price-top">
+  <div class="stack">
   <details class="card fold"><summary>How pricing works <span class="note">What we charge for, and what is not charged for</span></summary>
    <ul class="plain">
     <li><b>One monthly fee that follows usage.</b> One invoice a month, in arrears. The AI cost passes through at the engine's list price. No margin is added unless you set a markup. You can also set a fee per 1,000 messages read.</li>
@@ -44,6 +45,12 @@
     <li><b>Not charged for:</b> seats, workplaces, viewing results, the Training Lab, the app itself.</li>
    </ul>
    <p class="note">Payment collection is not built into Hermit yet. Record each Deciphier purchase here, and use the billing table to issue the invoice.</p></details>
+  <section class="card"><div class="ch"><h2>Record a Deciphier purchase</h2></div>
+   <div class="row"><select id="d-org" aria-label="Organization"></select><input id="d-qty" type="number" min="1" max="1000" step="1" value="1" aria-label="How many"><button class="ibtn" id="d-add">Record</button></div>
+   <p class="muted" id="d-msg" role="status"></p></section>
+ <details class="card fold"><summary>Environment Setup, optional add-on <span class="note">Off for every organization until you turn it on</span></summary><div id="envs"></div>
+  <p class="note">Off for every organization until you turn it on. It looks up a game, channel, server, community, company or platform by name, never a person. Each setup is billed once, whichever sources answer. Free sources (Wikipedia, Wikidata) come first. Each organization connects its own YouTube, Twitch and Reddit keys in its panel.</p></details>
+  </div>
   <section class="card"><div class="ch"><h2>Prices</h2></div>
    <div class="fgrid3">
     <span></span><b class="colh">Reports</b><b class="colh">Live</b>
@@ -55,13 +62,6 @@
    </div>
    <div class="row"><button class="ibtn pri" id="p-save">Save prices</button><span class="muted" id="p-msg" role="status"></span></div></section>
  </div>
- <div class="g2">
-  <section class="card"><div class="ch"><h2>Record a Deciphier purchase</h2></div>
-   <div class="row"><select id="d-org" aria-label="Organization"></select><input id="d-qty" type="number" min="1" max="1000" step="1" value="1" aria-label="How many"><button class="ibtn" id="d-add">Record</button></div>
-   <p class="muted" id="d-msg" role="status"></p></section>
- </div>
- <details class="card fold"><summary>Environment Setup, optional add-on <span class="note">Off for every organization until you turn it on</span></summary><div id="envs"></div>
-  <p class="note">Off for every organization until you turn it on. It looks up a game, channel, server, community, company or platform by name, never a person. Each setup is billed once, whichever sources answer. Free sources (Wikipedia, Wikidata) come first. Each organization connects its own YouTube, Twitch and Reddit keys in its panel.</p></details>
  <section class="card"><div class="ch"><h2>Deciphier purchases</h2></div><div id="purch"></div></section>
 </div></section>
 </div>
