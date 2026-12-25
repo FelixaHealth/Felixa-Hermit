@@ -7687,11 +7687,13 @@ show('radar');
   const stCls=r=>r.st==='Live'?'live':r.st==='Ready'?'ok':r.st==='Waiting'?'':'warn';
   /* popup: a stack of views; X goes back one view, the last X closes */
   let inlineHost=null;
+  let POPSRC='';   /* the source whose button opened the pop-up: its own logo and name head the window */
+  function brandHead(){ const t=$('so-mt'); if(!t||t.querySelector('.v9-brand')||typeof V9==='undefined') return; const all=V9.reduce((a,g)=>a.concat(g[1]),[]), txt=t.textContent; const hit=all.find(q=>q[0]===POPSRC)||all.find(q=>txt.includes(q[0])); if(!hit) return; const ic=t.querySelector('.so-ic'); if(ic) ic.remove(); t.insertAdjacentHTML('afterbegin',v9spr(hit[1],hit[2],44,36,'v9-brand')); if(!txt.includes(hit[0])) t.insertAdjacentHTML('beforeend',' \u00b7 '+hit[0]); }
   function render(){
     const v=stack[stack.length-1];
     if(!v){ $('so-ov').classList.add('hide'); [$('so-inl'),inlineHost].forEach(e=>{ if(e) e.innerHTML=''; }); inlineHost=null; document.querySelectorAll('#so-opts .so-opt.on').forEach(x=>x.classList.remove('on')); return; }
     if(v.inline&&(inlineHost||$('so-inl'))){ const h=inlineHost||$('so-inl'); $('so-ov').classList.add('hide'); h.innerHTML=v.html(); v.bind&&v.bind(); const xb=document.createElement('button'); xb.type='button'; xb.className='so-x so-inx'; xb.setAttribute('aria-label','Close'); xb.textContent='\u00d7'; xb.onclick=()=>closeAll(); h.prepend(xb); return; }
-    $('so-ov').classList.remove('hide'); $('so-mb').dataset.only=v.only||''; $('so-mt').innerHTML=v.title; $('so-mb').innerHTML=v.html(); v.bind&&v.bind(); $('so-x').focus();
+    $('so-ov').classList.remove('hide'); $('so-mb').dataset.only=v.only||''; $('so-mt').innerHTML=v.title; brandHead(); $('so-mb').innerHTML=v.html(); v.bind&&v.bind(); $('so-x').focus();
   }
   const push=v=>{stack.push(v);render();};
   const leave=v=>{ if(v&&v.leave) v.leave(); };
@@ -8388,7 +8390,7 @@ show('radar');
       ${V9.map(g=>`<div class="v9-group"><h3>${g[0]}</h3><div class="v9-list">${g[1].map(p=>`<div class="v9-svc">${v9spr(p[1],p[2],44,36,'v9-brand')}<b>${p[0]}</b><div class="v9-acts">${[...p[3]].map(k=>way(k,p[0])).join('')}</div></div>`).join('')}</div></div>`).join('')}
       <div class="v9-more"><button type="button" class="v9-line v9-live" data-v="live">${v9ic('c')}<b>Live</b> ›</button><button type="button" class="v9-line v9-linkb" data-v="l" data-n="Public page" data-keep-text>${v9ic('l')}<b>Add link</b></button>
       <div class="v9-line v9-other">${v9spr(-269,-1158,30,30,'v9-brand')}<b>Other</b><input id="v9-ask" aria-label="Other source" placeholder="Enter a source name" maxlength="60" autocomplete="off"><button type="button" class="v9-gold" data-v="other" aria-label="Add another source" title="Add a source">+</button><button type="button" class="v9-req" data-v="req" id="v9-request">Request</button></div></div>`;
-    box.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(b&&box.contains(b)) v9Act(b.dataset.v,b.dataset.n||''); });
+    box.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(b&&box.contains(b)){ POPSRC=b.dataset.n||''; v9Act(b.dataset.v,b.dataset.n||''); } });
     $('v9-ask').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); otherBox(); } };
     /* Text shows the upload and paste ways, Voice the recording way, Live connections the connect way; a platform with none of them leaves the list */
     $('v9-flt').onchange=e=>{ const f=e.target.value, keep=f==='p'?'up':f;
