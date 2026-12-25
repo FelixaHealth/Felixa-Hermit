@@ -163,6 +163,7 @@
     canAsk = true; canTrial = a[1].self_signup !== false; days = +a[1].trial_days > 0 ? +a[1].trial_days : 0;
     $('trial').textContent = days ? 'Start free ' + days + '-day trial' : 'Start free trial';
     extras();
+    if (canTrial && /[?&]trial=1(&|$)/.test(location.search) && !licence() && !waiting() && !request && !$('f').hidden) $('trial').click();      // came from the website's "Free Trial" button
   }).catch(function () {});
   function region() { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } }
   function withForm(fn) {                                    // the form is the one the app on the website uses

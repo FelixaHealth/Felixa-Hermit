@@ -4771,7 +4771,7 @@ const MANS={
  ["The tick box",["The box at the top says what the chat does with your questions. Until you tick it, the text field and the buttons stay off. Your tick starts the chat."]],
  ["Asking",["Type a question and press Enter. Shift and Enter start a new line. A question can have up to 1,000 characters.","Or press a button under the chat: Explain this pattern, Why was this not lowered? or What should I check first?"]],
  ["What Felixa answers",["Felixa answers from the result on screen: the patterns, the flags, the stages, what was lowered, what to check first, calming moves, the forecast, or one message by its number, for example message 12.","If it cannot match your question, it says what you can ask."],"chatans"],
- ["In this version",["The answers are made inside the app from your result. No AI writes them, so it cannot answer every question. Nothing you type leaves the app, and your questions are not stored."]]],
+ ["In this version",["The answers are made inside the app from your result. Nothing you type leaves the app, and your questions are not stored."]]],
  go:[["Open Felixa Chat","chat"],["Open the Pattern Map","patterns"],["Open Flags","flags"]]},
 "man-run":{t:"Running an analysis",plain:1,s:[
  ["The idea",["An analysis reads one chat and shows you how its messages move over time. You make it in five short steps. The last step starts it."]],
@@ -5415,6 +5415,12 @@ const FOROWS={};
  /* every environment's folders are kept together; after a reload they are all in the first environment */
  function keepFolders(){ if(!keepKey) return; const all=[...new Set(FOL.concat(window.ENVFOLDERS?window.ENVFOLDERS():[]))]; try{ localStorage.setItem(keepKey,JSON.stringify({f:all.map(f=>({name:f.name,tag:f.tag,n:f.n,auto:!!f.auto,rows:f.rows}))})); }catch(e){} }
  window.HKEEP.space.then(sp=>{ if(!sp) return; const key='hermit.folders.v1.'+sp; let d=null; try{ d=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
+  /* The copy without sign-in kept its folders under 'local'. The first organization that signs in on this browser takes them over, once: same name, the events are put together. */
+  if(sp!=='local') try{ const was='hermit.folders.v1.local', o=JSON.parse(localStorage.getItem(was)||'null');
+    if(o&&Array.isArray(o.f)){ const all=d&&Array.isArray(d.f)?d.f:[];
+      o.f.forEach(x=>{ if(!x||typeof x.name!=='string'||!Array.isArray(x.rows)) return; const same=all.find(y=>y&&y.name===x.name&&Array.isArray(y.rows));
+        if(!same){ all.push(x); return; } const have=new Set(same.rows.map(r=>JSON.stringify(r))), more=x.rows.filter(r=>!have.has(JSON.stringify(r))); same.rows=same.rows.concat(more); same.n=(+same.n||0)+more.length; });
+      d={f:all}; localStorage.setItem(key,JSON.stringify(d)); localStorage.removeItem(was); } }catch(e){}
   if(d&&Array.isArray(d.f)){ const old=d.f.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).map(x=>({id:++fid,name:x.name,n:+x.n||0,tag:x.tag||'',auto:!!x.auto,open:false,rows:x.rows.filter(Array.isArray)}));
    old.forEach(f=>f.rows.forEach(r=>{ if(r[7]&&r[7].Status==='Started') r[7].Status='Not finished: the page was closed'; })); const made=FOL.splice(0,FOL.length); FOL.push(...old,...made); }
   keepKey=key; render(); });
@@ -7687,11 +7693,13 @@ show('radar');
   const stCls=r=>r.st==='Live'?'live':r.st==='Ready'?'ok':r.st==='Waiting'?'':'warn';
   /* popup: a stack of views; X goes back one view, the last X closes */
   let inlineHost=null;
+  let POPSRC='';   /* the source whose button opened the pop-up: its own logo and name head the window */
+  function brandHead(){ const t=$('so-mt'); if(!t||t.querySelector('.v9-brand')||typeof V9==='undefined') return; const all=V9.reduce((a,g)=>a.concat(g[1]),[]), txt=t.textContent; const hit=all.find(q=>q[0]===POPSRC)||all.find(q=>txt.includes(q[0])); if(!hit) return; const ic=t.querySelector('.so-ic'); if(ic) ic.remove(); t.insertAdjacentHTML('afterbegin',v9logo(hit[1],hit[2]).replace('class="v9-lg"','class="v9-lg v9-brand"')); if(!txt.includes(hit[0])) t.insertAdjacentHTML('beforeend',' \u00b7 '+hit[0]); }
   function render(){
     const v=stack[stack.length-1];
     if(!v){ $('so-ov').classList.add('hide'); [$('so-inl'),inlineHost].forEach(e=>{ if(e) e.innerHTML=''; }); inlineHost=null; document.querySelectorAll('#so-opts .so-opt.on').forEach(x=>x.classList.remove('on')); return; }
     if(v.inline&&(inlineHost||$('so-inl'))){ const h=inlineHost||$('so-inl'); $('so-ov').classList.add('hide'); h.innerHTML=v.html(); v.bind&&v.bind(); const xb=document.createElement('button'); xb.type='button'; xb.className='so-x so-inx'; xb.setAttribute('aria-label','Close'); xb.textContent='\u00d7'; xb.onclick=()=>closeAll(); h.prepend(xb); return; }
-    $('so-ov').classList.remove('hide'); $('so-mb').dataset.only=v.only||''; $('so-mt').innerHTML=v.title; $('so-mb').innerHTML=v.html(); v.bind&&v.bind(); $('so-x').focus();
+    $('so-ov').classList.remove('hide'); $('so-mb').dataset.only=v.only||''; $('so-mt').innerHTML=v.title; brandHead(); $('so-mb').innerHTML=v.html(); v.bind&&v.bind(); $('so-x').focus();
   }
   const push=v=>{stack.push(v);render();};
   const leave=v=>{ if(v&&v.leave) v.leave(); };
@@ -8389,7 +8397,7 @@ show('radar');
       ${V9.map(g=>`<div class="v9-group"><h3>${g[0]}</h3><div class="v9-list">${g[1].map(p=>`<div class="v9-svc">${v9logo(p[1],p[2])}<b>${p[0]}</b><div class="v9-acts">${[...p[3]].map(k=>way(k,p[0])).join('')}</div></div>`).join('')}</div></div>`).join('')}
       <div class="v9-more"><div class="v9-line v9-live"><button type="button" data-v="live">${v9ic('c')}<b>Live</b><span aria-hidden="true">›</span></button></div><div class="v9-line v9-linkb"><button type="button" data-v="l" data-n="Public page" data-keep-text>${v9ic('l')}<b>Add link</b></button></div>
       <div class="v9-line v9-other"><span class="v9-lg" aria-hidden="true">${v9ic('other')}</span><b>Other</b><input id="v9-ask" aria-label="Other source" placeholder="Source name" maxlength="60" autocomplete="off"><button type="button" class="v9-gold" data-v="other" aria-label="Add another source" title="Add a source">${v9ic('plus')}</button><button type="button" class="v9-req" id="v9-request" data-v="req">Request</button></div></div>`;
-    box.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(b&&box.contains(b)) v9Act(b.dataset.v,b.dataset.n||''); });
+    box.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(b&&box.contains(b)){ POPSRC=b.dataset.n||''; v9Act(b.dataset.v,b.dataset.n||''); } });
     $('v9-ask').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); otherBox(); } };
     /* Text shows the upload and paste ways, Voice the recording way, Live connections the connect way; a platform with none of them leaves the list */
     $('v9-flt').onchange=e=>{ const f=e.target.value, keep=f==='p'?'up':f;
@@ -13058,6 +13066,11 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #source #so-v9 .v9-svc>b{flex:1;min-width:0;font-size:14px;font-weight:650;line-height:1.25}
 #source #so-v9 .v9-lg{display:flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none;color:var(--v9m)}
 #source #so-v9 .v9-lg svg{width:22px;height:22px}
+/* the same logo at the head of a source's own window */
+#so-mt{--v9i:var(--ink)}
+#so-mt .v9-brand{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none}
+#so-mt .v9-brand svg{width:28px;height:28px}
+#so-mt .v9-brand i{display:block;width:30px;height:30px;background:var(--brand);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
 #source #so-v9 .v9-lg i{display:block;width:24px;height:24px;background:var(--brand);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
 #source #so-v9 .v9-acts{display:flex;gap:4px;flex:none}
 #source #so-v9 .v9-acts button{display:grid;place-items:center;width:32px;height:32px;min-width:0;min-height:0;padding:0;border:1px solid var(--v9l2);border-radius:50%;background:var(--v9t);color:var(--v9i)}
