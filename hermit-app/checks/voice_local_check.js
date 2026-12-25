@@ -101,13 +101,13 @@ const mk = (text, out) => { const a = out.replace(/\.wav$/, '.aiff'); cp.execFil
     const q = await c3.newPage(), e3 = []; q.on('pageerror', e => e3.push(String(e))); await q.goto(base);
     await q.waitForFunction(() => window.__builtinOk === true, null, { timeout: 20000 });
     await q.evaluate(() => show('source')); await q.waitForTimeout(400);
-    const cards = await q.evaluate(() => [...document.querySelectorAll('#so-v9 .v9-quick section')].map(s => [s.querySelector('h3').textContent, ...[...s.querySelectorAll('button')].map(b => b.textContent.trim())]));
+    const cards = await q.evaluate(() => [...document.querySelectorAll('#so-v9 .v9-quick section')].map(s => [s.getAttribute('aria-label'), ...[...s.querySelectorAll('button')].map(b => b.textContent.trim())]));
     ok(JSON.stringify(cards) === JSON.stringify([['Text', 'Paste'], ['Voice', 'Record']]), 'the cards: ' + JSON.stringify(cards));
     const below = await q.evaluate(() => document.getElementById('v9-dz').getBoundingClientRect().top >= document.querySelector('#so-v9 .v9-quick').getBoundingClientRect().bottom); ok(below, 'the upload box is not below the cards');
     const [chooser] = await Promise.all([q.waitForEvent('filechooser', { timeout: 5000 }), q.locator('#v9-choose').click()]); ok(chooser.isMultiple(), 'only one file can be chosen');
     ok(await q.evaluate(() => document.getElementById('so-ov').classList.contains('hide')), 'a window opened before a file was chosen');
     await chooser.setFiles({ name: 'chat.txt', mimeType: 'text/plain', buffer: Buffer.from('[02/10/2026, 10:00] Anna: hello\n[02/10/2026, 10:01] Ben: hi there\n') });
-    await q.waitForFunction(() => !/Pick a file that is ready, or add one/.test(document.getElementById('flow').innerText), null, { timeout: 20000 });   /* the chosen file is added and picked for the analysis */
+    await q.waitForFunction(() => !/Add or pick a file/.test(document.getElementById('flow').innerText), null, { timeout: 20000 });   /* the chosen file is added and picked for the analysis */
     ok(!e3.length, 'page errors: ' + e3.join(' | ')); await c3.close();
   });
 
