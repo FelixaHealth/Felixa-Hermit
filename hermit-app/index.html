@@ -4081,7 +4081,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <button type="button" class="card ovtile" data-go="hr" style="--tc:#c0392b"><span class="ovtile-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21 19.5H3ZM12 10v4M12 17v.1"/></svg></span><span>High Risk</span></button>
   </nav>
   <section id="ov-envs" class="ovsec" aria-labelledby="ov-envs-h">
-    <div class="ovx-h"><div><h2 id="ov-envs-h">Environments</h2><p>The places Hermit watches. Each one has its own setup, research and results.</p></div><button type="button" class="ib pri" id="env-new" aria-label="Add an environment" title="Add an environment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="ovx-h"><div><h2 id="ov-envs-h">Environments <span class="fo-i" role="button" tabindex="0" aria-label="About Environments" data-tip="The places Hermit watches. Each one has its own setup, research and results.">i</span></h2></div><button type="button" class="ib pri" id="env-new" aria-label="Add an environment" title="Add an environment"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <ul class="envgrid" id="env-cards" aria-label="Environments"></ul>
   </section>
   <section id="ov-setup" class="ovsec ovf has-edit" data-oc="ws" aria-labelledby="ov-setup-h">
@@ -4095,7 +4095,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   </section>
   <!-- Members, Events, Folders and Policies: pages of their own before, sections of the Overview now -->
   <section id="people" class="ovsec mem-sec" aria-labelledby="ov-people-h">
-    <div class="mhead"><h2 id="ov-people-h">Members</h2><span class="fo-i" role="button" tabindex="0" aria-label="About Members" data-tip="The people who can use this workspace, their role, and the environments they can open. Admins change roles.">i</span><span class="mcount" id="mem-count"></span><button type="button" class="ib pri" id="mem-add" aria-controls="mem-list" aria-label="Add a member" title="Add a member"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="mhead"><h2 id="ov-people-h">Members</h2><span class="fo-i" role="button" tabindex="0" aria-label="About Members" data-tip="Admin: everything. Collaborator: charts, analysis, notes. Guest: reports only. The people who can use this workspace, their role, and the environments they can open. Admins change roles.">i</span><span class="mcount" id="mem-count"></span><button type="button" class="ib pri" id="mem-add" aria-controls="mem-list" aria-label="Add a member" title="Add a member"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <p class="ovx-d">The people who can use this workplace, and what each of them can do.</p>
     <div class="mnote mleg"><span class="rl r-admin"><b>Admin</b> everything</span><span class="rl r-col"><b>Collaborator</b> charts, analysis, notes</span><span class="rl r-gst"><b>Guest</b> reports only</span></div>
     <div class="card"><ul class="mlist" id="mem-list" aria-label="Members"></ul></div>
@@ -13176,7 +13176,76 @@ html body #sbar#sbar #env-add:hover{background:var(--sx-hover);color:var(--sx-in
 .ovtile-ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:13px;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent)}
 .ovtile-ic svg{width:22px;height:22px}
 .envpage .top .orgback{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font:400 22px/1 Arial,sans-serif;cursor:pointer;padding:0 2px 3px 0}
-@media (max-width:560px){ #overview .ovtiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* one row each, and no wasted room */
+#overview>.top{margin-bottom:0;row-gap:6px}
+#overview #ov-sub,#overview #people .ovx-d,#overview #people .mleg{display:none}
+#overview .ovtiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+#overview button.ovtile{flex-direction:row;gap:9px;min-height:52px;padding:8px}
+#overview .ovtile-ic{width:32px;height:32px;border-radius:10px}
+#overview .ovtile-ic svg{width:18px;height:18px}
+#overview .ovx-h,#overview #people .mhead{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:14px 0 8px}
+#overview .ovx-h>div{flex:1 1 auto;min-width:0}
+#overview .ovx-h h2{display:flex;align-items:center;gap:8px}
+#overview .ovx-h .ib.pri,#overview #people .mhead .ib.pri{flex:none;width:36px;height:36px;margin:0 0 0 auto}
+#overview #people .mhead .mcount{flex:0 1 auto;padding:0;white-space:nowrap}
+#overview #people.ovsec,#overview #ov-envs.ovsec{margin-top:0}
+/* the pages behind the tiles: heading, chip and + on one line */
+section.envpage>.top{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:8px}
+section.envpage>.top h1{margin:0;white-space:nowrap}
+section.envpage>.top .env-badge{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+section.envpage>.top .envact{flex:none;margin:0 0 0 auto;width:36px;height:36px}
+@media (max-width:900px){
+ section.envpage>.top h1{font-size:21px}
+ #folders .fo-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0 0 8px}
+ #folders #fo-new{flex:none;width:36px;height:36px;min-height:0}
+ #folders #fo-move:disabled{display:none}
+ #folders .fo-by{display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 0 auto;white-space:nowrap}
+ #folders .fo-by select{width:auto;max-width:130px}
+ #folders #fo-hint{display:none}
+ #folders .rw-empty,#events .rw-empty{padding:6px 2px}
+ #events .card{padding:12px}
+ #events .card h3{margin:0 0 8px;font-size:16px}
+ #policies .card{padding:10px 12px}
+ #policies #pol-ver,#policies .card>p.muted{display:none}
+ #policies li.pol-hr{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:'n p m' 'd d d';align-items:center;gap:4px 8px;padding:8px 10px}
+ #policies li.pol-hr .rw-n{grid-area:n}
+ #policies li.pol-hr .pill{grid-area:p;justify-self:start;white-space:nowrap}
+ #policies li.pol-hr .rw-m{grid-area:m;justify-self:end;white-space:nowrap}
+ #policies li.pol-hr .muted{grid-area:d;font-size:13px;line-height:1.35}
+}
+@media (min-width:901px){
+ #overview .envgrid{grid-template-columns:repeat(auto-fit,minmax(520px,1fr))}
+ #overview .envc{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 12px 10px 18px}
+ #overview .envc-h{flex:1 1 260px}
+ #overview .envc-act{margin:0}
+ #overview .envc-act .ib{width:38px;height:38px}
+ #overview .envc-read{order:1;flex:1 1 100%}
+ #overview .envc-ask{order:2;flex:1 1 100%}
+ #overview #people .mrow{grid-template-columns:44px minmax(160px,max-content) minmax(0,1fr) 150px auto;grid-template-areas:'av nm ac rl x';padding:8px 12px}
+}
+@media (max-width:900px){
+ #overview button.ovtile{flex-direction:column;justify-content:center;gap:5px;min-height:64px;padding:8px 2px;font-size:12.5px;white-space:nowrap}
+ #overview .envc{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'h act' 'chips chips';gap:8px;padding:10px 10px 10px 14px;align-items:center}
+ #overview .envc-h{grid-area:h;gap:8px}
+ #overview .envc-ic{width:32px;height:32px;border-radius:9px;font-size:15px}
+ #overview .envc-t b{font-size:14.5px;white-space:normal;line-height:1.2}
+ #overview .envc-t span{font-size:12.5px}
+ #overview .envc-cur,#overview .envc-read{display:none}
+ #overview .envc-act{grid-area:act;gap:5px;margin:0}
+ #overview .envc-act .ib{width:34px;height:34px;border-radius:9px}
+ #overview .envc-chips{grid-area:chips;flex-wrap:nowrap;overflow:hidden;gap:5px}
+ #overview .envc-chips .pill{flex:none;height:22px;padding:0 8px;font-size:12.5px}
+ #overview .envc-ask{grid-column:1/-1}
+ #overview #people .mlist{gap:8px}
+ #overview #people .mrow{grid-template-columns:36px 116px minmax(0,1fr) auto;grid-template-areas:'av nm nm x' 'av rl ac ac';gap:4px 8px;padding:8px 10px}
+ #overview #people .mrow .mav{width:36px;height:36px}
+ #overview #people .mrow .mn b{font-size:14.5px}
+ #overview #people .mrow .mn span{font-size:12.5px}
+ #overview #people .mrow select.mr{height:30px;font-size:13px}
+ #overview #people .mrow .ma{flex-wrap:nowrap;overflow:hidden}
+ #overview #people .mrow .ma .pill{min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:20px;display:block}
+ #overview #people .mrow .mx .ib{width:34px;height:34px}
+}
 @media (min-width:901px) and (max-width:1500px){ #overview>.top{padding-right:120px} }
 </style>
 <script id="org-tiles-js">
