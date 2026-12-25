@@ -5359,7 +5359,7 @@ const FOROWS={};
  /* a folder's recordings: the name opens the recording with its sound and text */
  function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
    nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
-   const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"? Its sound and its text are deleted from this device.','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
+   const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"? Its sound and its text are deleted from '+window.HmRecs.where(r)+'.','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
    row.append(nm,mk('span','fo-rm',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '+pad(Math.floor(sec/60))+':'+pad(sec%60)),del); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
@@ -5405,10 +5405,10 @@ const FOROWS={};
     ask(li,'after','Delete the folder "'+f.name+'"? Its events keep their data; only the grouping goes.'+(k?' Its '+(k===1?'recording moves':k+' recordings move')+' to the folder '+HOME+'.':''),'Delete',()=>{ f.rows.forEach(r=>SEL.delete(r)); FOL.splice(FOL.indexOf(f),1); if(k) window.HmRecs.renameFolder(f.name,HOME); render(); say(f.name+' deleted.'); },{focus:del}); });
   const pen=ib('pen','Rename '+f.name); pen.addEventListener('click',()=>rename(li,f));
   li.append(eye,add,del,pen); return li; }
- /* a recording whose folder is gone is kept in "Recordings": nothing is ever out of reach */
+ /* a recording whose folder this device does not have (saved on another one, or gone) gets it made: nothing is ever out of reach, and nothing is moved in the account */
  const folder=name=>({id:++fid,name:name,n:0,tag:'',open:false,rows:[]});
- function home(){ if(!keepKey||!window.HmRecs) return; const known=new Set(FOL.concat(window.ENVFOLDERS?window.ENVFOLDERS():[]).map(x=>x.name)), lost=window.HmRecs.all().filter(r=>!known.has(r.folder)); if(!lost.length) return;
-  if(!known.has(HOME)) FOL.push(folder(HOME)); lost.forEach(r=>{ if(r.folder!==HOME) window.HmRecs.move(r,HOME); }); }
+ function home(){ if(!keepKey||!window.HmRecs) return; const known=new Set(FOL.concat(window.ENVFOLDERS?window.ENVFOLDERS():[]).map(x=>x.name));
+  window.HmRecs.all().forEach(r=>{ if(r.folder&&!known.has(r.folder)){ known.add(r.folder); FOL.push(folder(r.folder)); } }); }
  function render(){ fl.textContent=''; home();
   groups().forEach(g=>{ if(g[0]!==null){ const h=mk('li','rwg'); h.append(mk('b',null,g[0]),mk('span','rw-m',g[1].length+(g[1].length===1?' folder':' folders'))); fl.appendChild(h); }
    g[1].forEach(f=>{ fl.appendChild(folderRow(f)); if(f.open) fl.appendChild(detail(f)); }); });
@@ -11440,13 +11440,16 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 @media(max-width:560px){#vr-win,#vr-page{width:100vw;max-width:none;max-height:100dvh;margin:0;border-radius:0 0 24px 24px}.vr-keep{grid-template-columns:1fr}}
 @media print{#vr-top,#vr-win,#vr-page{display:none!important}}
 </style>
-<script id="hm-recstore">/* Recordings kept in the app: the sound, its name, its folder and its text, in this browser (IndexedDB). One person's recordings are not shown to another
-   account of the same browser. Folders are the ones on the Folders page; a recording points at its folder by name, as that page keeps them. */
+<script id="hm-recstore">/* Recordings kept in the app: the sound, its name, its folder and its text. Signed in, they are kept on Felixa's server (owner-dashboard/recordings.py), so they are
+   there on every device, and one person's are not shown to another account. With no sign-in (a copy with no server) they stay in this browser (IndexedDB). Recordings an earlier
+   version kept in this browser move to the account the next time it is signed in. A folder is known by its name, as the Folders page keeps them. */
 (function(){
   'use strict';
-  var NAME='hermit-recordings', MOST=45000000, KEPT=[], owner=null, db=null;   /* as in Phantom: a larger sound (a long video) keeps its text only */
+  var NAME='hermit-recordings', MOST=45000000, API='/api/gate/recordings', KEPT=[], owner=null, db=null, stamp=0;   /* MOST: as in Phantom, a larger sound (a long video) keeps its text only */
+  var AWAY='Hermit could not reach your account. Check the connection and try again.';
   function ask(req){ return new Promise(function(res,rej){ req.onsuccess=function(){ res(req.result); }; req.onerror=function(){ rej(req.error); }; }); }
   function done(tx){ return new Promise(function(res,rej){ tx.oncomplete=function(){ res(); }; tx.onerror=tx.onabort=function(){ rej(tx.error); }; }); }
+  function note(e){ console.warn('recordings',e); }
   function open(){
     if(db) return Promise.resolve(db);
     if(!window.indexedDB) return Promise.reject(new Error('this browser cannot keep recordings'));
@@ -11462,51 +11465,126 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       return r.json().then(function(j){ return j&&typeof j.space==='string'?j.space+(j.you?'|'+j.you:''):'local'; });
     }).catch(function(){ return null; });
   }
+  function online(){ return !!owner&&owner!=='local'; }
+  function get(id){ return KEPT.filter(function(r){ return r.id===id; })[0]||null; }
   function redraw(){ if(window.FOLH&&window.FOLH.redraw) window.FOLH.redraw(); }
+  /* the list as it now stands; a recording already on screen stays the same object, and the page is drawn again only when something shown has changed */
+  function set(rows){
+    var shown=function(){ return JSON.stringify(KEPT.map(function(r){ return [r.id,r.name,r.folder]; })); }, was=shown();
+    KEPT=rows.map(function(n){ var old=get(n.id); return old?Object.assign(old,n):n; });
+    if(shown()!==was) redraw();
+  }
+
+  /* ---- the account, on the server ---- */
+  function call(path,opts){
+    return fetch(API+path,Object.assign({credentials:'same-origin',cache:'no-store'},opts)).then(function(r){
+      if(r.ok) return r;
+      return r.json().catch(function(){ return {}; }).then(function(j){ var e=new Error(j.message||AWAY); e.code=j.code; throw e; });
+    },function(){ throw new Error(AWAY); });
+  }
+  function post(path,body){ return call(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); }
+  function send(rec,bytes,mime){
+    var body=new Blob([JSON.stringify(Object.assign({},rec,{mime:mime}))+'\n',bytes&&bytes.byteLength<=MOST?bytes:'']);
+    return call('',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:body}).then(function(r){ return r.json(); });
+  }
+  function refresh(){
+    if(!online()) return Promise.resolve();
+    var at=stamp;
+    return call('').then(function(r){ return r.json(); }).then(function(j){
+      return here().catch(function(){ return []; }).then(function(left){ if(at!==stamp) return refresh(); set(j.recordings.concat(left)); });   /* saved or deleted meanwhile: ask again */
+    }).catch(note);
+  }
+
+  /* ---- this browser ---- */
+  function rows(){ return open().then(function(d){ return ask(d.transaction('rec').objectStore('rec').getAll()); }); }
+  function put(r){ return open().then(function(d){ var tx=d.transaction('rec','readwrite'); tx.objectStore('rec').put(r); return done(tx); }); }
+  function bytesHere(id){ return open().then(function(d){ return ask(d.transaction('sound').objectStore('sound').get(id)); }).then(function(x){ return x?x.bytes:null; }); }
+  function forget(id){ return open().then(function(d){ var tx=d.transaction(['rec','sound'],'readwrite'); tx.objectStore('rec').delete(id); tx.objectStore('sound').delete(id); return done(tx); }); }
+  function mine(r){ return r.owner===owner||r.owner==='local'; }          /* the copy without sign-in kept them under 'local'; the first account signed in on this browser takes them over */
+  /* still in this browser although the account is signed in: they could not be moved yet, and are listed under ids the server never gives */
+  function here(){ return rows().then(function(all){ return all.filter(mine).map(function(r){ return Object.assign({},r,{id:-r.id,here:true}); }); }); }
+  /* one at a time, and each leaves this browser only once the server says it has it, sound and all */
+  function moveUp(){
+    return rows().then(function(all){
+      return all.filter(mine).reduce(function(before,r){
+        return before.then(function(){
+          return bytesHere(r.id).then(function(bytes){
+            return send(r,bytes,r.mime).then(function(out){
+              if(bytes&&bytes.byteLength<=MOST&&out.recording.size!==bytes.byteLength) return;
+              return forget(r.id).then(function(){ stamp++; });
+            });
+          }).catch(note);
+        });
+      },Promise.resolve()).then(function(){ if(all.some(mine)) return refresh(); });
+    }).catch(note);
+  }
+
   function load(){
     return who().then(function(o){
       owner=o; if(!o) return;
-      return open().then(function(d){
-        var tx=d.transaction('rec','readwrite'), st=tx.objectStore('rec');
-        /* the copy without sign-in kept them under 'local'; the first account that signs in on this browser takes them over, as with folders */
-        if(o!=='local') st.index('owner').getAll('local').onsuccess=function(e){ e.target.result.forEach(function(r){ r.owner=o; st.put(r); }); };
-        var all=ask(st.getAll());
-        return done(tx).then(function(){ return all; }).then(function(rows){ KEPT=rows.filter(function(r){ return r.owner===o; }); redraw(); });
-      });
-    }).catch(function(e){ console.warn('recordings',e); });
+      if(o!=='local') return refresh().then(function(){ moveUp(); });      /* the move is not waited for: a new recording can be saved meanwhile */
+      return rows().then(function(all){ set(all.filter(function(r){ return r.owner===o; })); });
+    }).catch(note);
   }
   var ready=load();
-  function need(){ return (owner?Promise.resolve():(ready=load())).then(function(){ if(!owner) throw new Error('Hermit could not reach your account. Check the connection and try again.'); return open(); }); }
-  function get(id){ return KEPT.filter(function(r){ return r.id===id; })[0]||null; }
-  function put(r){ return open().then(function(d){ var tx=d.transaction('rec','readwrite'); tx.objectStore('rec').put(r); return done(tx); }); }
+  function need(){ return ready.then(function(){ if(!owner) return (ready=load()); }).then(function(){ if(!owner) throw new Error(AWAY); }); }
+  /* what is saved on one device shows on another without a reload: on coming back to the app, and on opening the folders */
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) refresh(); });
+  var box=document.getElementById('folders');
+  if(box&&window.IntersectionObserver) new IntersectionObserver(function(e){ if(e[e.length-1].isIntersecting) refresh(); }).observe(box);
 
+  function far(r){ return online()&&!r.here; }
   window.HmRecs={
     get:get,
     all:function(){ return KEPT.slice().sort(function(a,b){ return b.id-a.id; }); },
     inFolder:function(name){ return this.all().filter(function(r){ return r.folder===name; }); },
+    /* for the words of a question before deleting */
+    where:function(r){ return r&&far(r)?'your account':'this device'; },
     /* one recording, sound and text together or not at all; the same sound is never kept twice */
     add:function(rec,blob){
-      return Promise.all([need(),blob.arrayBuffer()]).then(function(got){
-        var d=got[0], same=KEPT.filter(function(r){ return r.digest===rec.digest; })[0];
+      return need().then(function(){ return blob.arrayBuffer(); }).then(function(bytes){
+        var mime=blob.type||'audio/webm';
+        if(online()) return send(rec,bytes,mime).then(function(out){
+          var r=get(out.recording.id); stamp++;
+          if(r) Object.assign(r,out.recording); else { r=out.recording; KEPT.push(r); }
+          redraw(); return {rec:r,again:out.again};
+        });
+        var same=KEPT.filter(function(r){ return r.digest===rec.digest; })[0];
         if(same) return {rec:same,again:true};
-        var keep=got[1].byteLength<=MOST, row=Object.assign({},rec,{owner:owner,size:keep?got[1].byteLength:0,mime:blob.type||'audio/webm'});
-        var tx=d.transaction(['rec','sound'],'readwrite'), id=tx.objectStore('rec').add(row);
-        if(keep) id.onsuccess=function(){ tx.objectStore('sound').put({id:id.result,bytes:got[1]}); };
-        return done(tx).then(function(){
-          row.id=id.result; KEPT.push(row);
-          if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
-          redraw(); return {rec:row,again:false};
+        var keep=bytes.byteLength<=MOST, row=Object.assign({},rec,{owner:owner,size:keep?bytes.byteLength:0,mime:mime});
+        return open().then(function(d){
+          var tx=d.transaction(['rec','sound'],'readwrite'), id=tx.objectStore('rec').add(row);
+          if(keep) id.onsuccess=function(){ tx.objectStore('sound').put({id:id.result,bytes:bytes}); };
+          return done(tx).then(function(){
+            row.id=id.result; KEPT.push(row);
+            if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
+            redraw(); return {rec:row,again:false};
+          });
         });
       });
     },
-    sound:function(id){ return open().then(function(d){ return ask(d.transaction('sound').objectStore('sound').get(id)); }).then(function(x){ var r=get(id); return x?new Blob([x.bytes],{type:(r&&r.mime)||'audio/webm'}):null; }); },
-    update:function(id,change){ var r=get(id); if(!r) return Promise.reject(new Error('That recording is gone.')); var next=Object.assign({},r,change); return put(next).then(function(){ Object.assign(r,change); redraw(); }); },
+    sound:function(id){
+      var r=get(id); if(!r) return Promise.resolve(null);
+      var bytes=!far(r)?bytesHere(r.here?-r.id:r.id):!r.size?Promise.resolve(null):call('/'+id+'/sound').then(function(a){ return a.arrayBuffer(); });
+      return bytes.then(function(b){ return b?new Blob([b],{type:r.mime||'audio/webm'}):null; });
+    },
+    update:function(id,change){
+      var r=get(id); if(!r) return Promise.reject(new Error('That recording is gone.'));
+      var kept=far(r)?post('/'+id,change):put(Object.assign({},r,change,{id:r.here?-r.id:r.id,here:undefined}));
+      return kept.then(function(){ stamp++; Object.assign(r,change); redraw(); });
+    },
     /* changed in memory at once, so the Folders page can be drawn straight after; then written */
-    renameFolder:function(from,to){ KEPT.forEach(function(r){ if(r.folder===from){ r.folder=to; put(r).catch(function(e){ console.warn('recordings',e); }); } }); },
-    move:function(r,to){ r.folder=to; put(r).catch(function(e){ console.warn('recordings',e); }); },
-    remove:function(id){ return open().then(function(d){ var tx=d.transaction(['rec','sound'],'readwrite'); tx.objectStore('rec').delete(id); tx.objectStore('sound').delete(id); return done(tx); }).then(function(){ KEPT=KEPT.filter(function(r){ return r.id!==id; }); redraw(); }); },
-    /* Delete workplace: every recording on this device */
-    wipe:function(){ if(db){ db.close(); db=null; } KEPT=[]; if(!window.indexedDB) return Promise.resolve(); return new Promise(function(res){ var q=indexedDB.deleteDatabase(NAME); q.onsuccess=q.onerror=q.onblocked=function(){ res(); }; }); }
+    renameFolder:function(from,to){
+      KEPT.forEach(function(r){ if(r.folder===from){ r.folder=to; (far(r)?post('/'+r.id,{folder:to}):put(Object.assign({},r,{id:r.here?-r.id:r.id,here:undefined}))).then(function(){ stamp++; },note); } });
+    },
+    remove:function(id){
+      var r=get(id); if(!r) return Promise.resolve();
+      var gone=far(r)?post('/'+id+'/delete').catch(function(e){ if(e.code!=='no_recording') throw e; }):forget(r.here?-r.id:r.id);
+      return gone.then(function(){ stamp++; KEPT=KEPT.filter(function(x){ return x.id!==id; }); redraw(); });
+    },
+    /* Delete workplace: what this browser holds. Recordings saved in the account stay there. */
+    wipe:function(){ if(db){ db.close(); db=null; } KEPT=[]; if(!window.indexedDB) return Promise.resolve(); return new Promise(function(res){ var q=indexedDB.deleteDatabase(NAME); q.onsuccess=q.onerror=q.onblocked=function(){ res(); }; }); },
+    account:online
   };
 })();
 </script>
@@ -11908,7 +11986,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       window.HmRecs.update(p.rec.id,{name:name,folder:folder}).then(function(){ if(P!==p) return; pg('h').textContent=name; pg('x').setAttribute('aria-label',folder+' folder'); pg('x').title=folder+' folder'; if(window.FOLH) window.FOLH.open(folder); tell('Saved.'); },function(e){ tell('Could not save: '+((e&&e.message)||e)); });
     });
     on('del',function(p){
-      if(!window.confirm('Delete "'+p.rec.name+'"? Its sound and its text are deleted from this device.')) return;
+      if(!window.confirm('Delete "'+p.rec.name+'"? Its sound and its text are deleted from '+window.HmRecs.where(p.rec)+'.')) return;
       window.HmRecs.remove(p.rec.id).then(function(){ if(P===p) closePage(); },function(e){ tell('Could not delete: '+((e&&e.message)||e)); });
     });
     page.addEventListener('cancel',function(e){ e.preventDefault(); closePage(); });
@@ -12712,7 +12790,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, members, rules and policies, and your uploaded manual pages.');
     var ar=el('div','cb-row'); a.appendChild(ar);
     ar.appendChild(btn('Delete workplace','danger',function(){ if(a.querySelector('.lc-ask')) return; var nm=wsName()||'this workplace', q=el('div','lc-ask'); q.setAttribute('role','alert');
-      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, members, rules and policies, your uploaded manual pages, your recordings and the results on this page. Your licence and your organisation stay as they are.'));
+      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, members, rules and policies, your uploaded manual pages'+(window.HmRecs&&window.HmRecs.account()?' and the results on this page. Your licence, your organisation and the recordings saved in your account stay as they are.':', your recordings and the results on this page. Your licence and your organisation stay as they are.')));
       var inp=field(q,'Type the workplace name to confirm','text',''); inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','off'); inp.setAttribute('spellcheck','false');
       var r2=el('div','cb-row'), go=btn('Delete','danger',function(){ if(go.disabled) return; wipeWorkplace(); }); go.disabled=true;
       inp.addEventListener('input',function(){ go.disabled=(inp.value.trim().toLowerCase()!==nm.toLowerCase()); });

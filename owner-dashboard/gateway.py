@@ -8,7 +8,7 @@ The lock is one access code per organization (made and shown by Felixa Master). 
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
 import base64, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.error, urllib.parse
 
-import auth, config, engine_connector, passkey, store
+import auth, config, engine_connector, passkey, recordings, store
 
 COOKIE = "hg_session"
 MCOOKIE = "hg_member"          # a person who signed in with an account instead of the access code: e-mail, organization, code generation, expiry, signature
@@ -588,6 +588,7 @@ def handle(h):
         if why:
             if p.startswith("/api/"): return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
             return h._send(302, b"", "text/plain", headers=[("Location", "/login.html"), _cookie_header("", 0)])
+    if p == "/api/gate/recordings" or p.startswith("/api/gate/recordings/"): return recordings.handle(h, method, p, org, actor)      # voice recordings saved in the app, kept for every device
     # --- the Members page of the app
     if p == "/api/gate/members" or p.startswith("/api/gate/members/"): return _members(h, method, p, org, actor)
     # --- which products the organization has (the Hermit app draws its Hermit and Phantom tabs from this), a request for one it lacks, and a code that switches it on
