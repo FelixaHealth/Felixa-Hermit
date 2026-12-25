@@ -13479,7 +13479,12 @@ html body #sbar#sbar #env-add:hover{background:var(--sx-hover);color:var(--sx-in
 .ovtile-ic svg{width:22px;height:22px}
 .envpage .top .orgback{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font:400 22px/1 Arial,sans-serif;cursor:pointer;padding:0 2px 3px 0}
 /* one row each, and no wasted room */
-#events #folders .db-h{margin:16px 0 8px;font-size:18px}
+#events #folders .db-h{margin:0;font-size:18px;white-space:nowrap}
+#events #folders .fo-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:14px 0 8px}
+#events #folders #fo-new{order:3;flex:none;width:36px;height:36px;min-height:0}
+#events #folders #fo-move{order:1}
+#events #folders .fo-by{order:2;margin-left:auto}
+#events #folders #fo-hint{display:none}
 #overview>.top{margin-bottom:0;row-gap:6px}
 #overview #ov-sub,#overview #people .ovx-d,#overview #people .mleg{display:none}
 #overview .ovtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
@@ -13503,6 +13508,7 @@ section.envpage>.top .envact{flex:none;margin:0 0 0 auto;width:36px;height:36px}
  #folders #fo-new{flex:none;width:36px;height:36px;min-height:0}
  #folders #fo-move:disabled{display:none}
  #folders .fo-by{display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 0 auto;white-space:nowrap}
+ #folders .fo-by .k{display:none}
  #folders .fo-by select{width:auto;max-width:130px}
  #folders #fo-hint{display:none}
  #folders .rw-empty,#events .rw-empty{padding:6px 2px}
@@ -13559,7 +13565,7 @@ section.envpage>.top .envact{flex:none;margin:0 0 0 auto;width:36px;height:36px}
  /* Database: one page, the calendar first and the folders under it */
  var ev=document.querySelector('section#events.envpage'), fo=document.getElementById('folders');
  if(ev&&fo){ var h=ev.querySelector(':scope>.top>h1'); if(h) h.textContent='Database';
-   var old=fo.querySelector(':scope>.top'); if(old) old.remove(); fo.classList.remove('hide','envpage'); var fh=document.createElement('h2'); fh.className='db-h'; fh.textContent='Folders'; fo.prepend(fh); ev.append(fo); }
+   var old=fo.querySelector(':scope>.top'); if(old) old.remove(); fo.classList.remove('hide','envpage'); var fh=document.createElement('h2'); fh.className='db-h'; fh.textContent='Folders'; var bar=fo.querySelector('.fo-bar'); if(bar) bar.prepend(fh); else fo.prepend(fh); ev.append(fo); }
  ['events','policies'].forEach(function(id){ var top=document.querySelector('section#'+id+'.envpage>.top'); if(!top) return;
    var k=document.createElement('button'); k.type='button'; k.className='orgback'; k.setAttribute('aria-label','Back to the organization'); k.title='Back to the organization'; k.textContent='\u2039';
    k.addEventListener('click',function(){ show('overview'); window.scrollTo(0,0); }); top.prepend(k); });
