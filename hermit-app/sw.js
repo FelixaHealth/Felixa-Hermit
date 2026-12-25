@@ -1,7 +1,7 @@
 /* Felixa Hermit: service worker.
    Keeps a copy of the app on the device so it opens without a network, and lets the browser offer Install.
    Change VERSION when the file list changes; old copies are removed when the new worker takes over. */
-const VERSION = 'hermit-v32';
+const VERSION = 'hermit-v33';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png'];
 
 self.addEventListener('install', (event) => {
