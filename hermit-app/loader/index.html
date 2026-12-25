@@ -414,7 +414,15 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
       else if(r.ok&&j.status==='denied'){ stopPoll(); put({req:null}); choose('The Felixa team did not approve this request.',o); }
       else if(r.status===404){ stopPoll(); put({req:null}); choose('That request is no longer known. You can send a new one.',o); }
       else m(manual?(r.status===0?'Cannot reach Felixa. Check the connection.':'Still waiting for the Felixa team.'):'',false); }); }
-    poll=setInterval(function(){ if(!document.hidden) check(false); },8000); chk.focus(); setTimeout(function(){ check(false); },400); }
+    poll=setInterval(function(){ if(!document.hidden) check(false); },8000); chk.focus(); }
+  /* A request kept on this device: ask for its answer first and open the right window at once, so the waiting window never flashes up before it. */
+  function resumeWait(o){ var q=st().req; loading('Checking your request ...');
+    return api('GET','request/'+encodeURIComponent(q.id)+'?secret='+encodeURIComponent(q.secret||'')).then(function(r){ var j=r.json||{};
+      if(r.ok&&j.status==='approved'&&j.code){ put({req:null}); codeForm({code:String(j.code),msg:'Approved. Your code is filled in. Press Activate to join.'}); say('Your request was approved.'); }
+      else if(r.ok&&j.status==='denied'){ put({req:null}); choose('The Felixa team did not approve this request.',o); }
+      else if(r.status===404){ put({req:null}); choose('That request is no longer known. You can send a new one.',o); }
+      else waitForm(o);
+      return {}; }); }
   function locked(j,note){ var reason=j.reason||'trial_ended', h=title(WHY[reason]||'Hermit is locked'); box.appendChild(el('p','',j.message||'This licence is locked.')); box.appendChild(el('p','small','Nothing was deleted. Hermit opens again as soon as the licence is active.'));
     if(j.pay_note){ var pn=el('div','pay',String(j.pay_note)); pn.tabIndex=0; pn.setAttribute('role','region'); pn.setAttribute('aria-label','How to pay'); box.appendChild(pn); }
     var m=msgEl(), row=el('div','row'), chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); run(true); }); if(note) m(note,true);
@@ -428,7 +436,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
       if(r.status===402){ return {locked:true,json:r.json||{}}; } if(r.status===401) return {gone:true}; if(r.status===404) return {missing:true}; return {offline:true}; }); }
   function run(manual){ var s=st();
     if(!master){ title('Felixa Hermit'); box.appendChild(el('p','','This copy has no master address, so it cannot download Hermit. Ask your administrator for the right link.')); return Promise.resolve({}); }
-    if(!s.token){ if(s.req) waitForm({}); else choose(null,{}); return Promise.resolve({}); }
+    if(!s.token){ if(s.req) return resumeWait({}); choose(null,{}); return Promise.resolve({}); }
     loading('Checking your licence ...');
     return api('GET','status',null,s.token).then(function(r){
       if(r.status===401){ save(null); choose('This device is no longer connected to an organisation. Set up again.',{}); return {}; }

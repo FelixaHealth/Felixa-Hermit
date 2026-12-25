@@ -298,6 +298,21 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForFunction(() => !document.querySelector('dialog#lc-setup')); const s = await stored(p); ok(s.token && s.org_id === o.id); await p.ctx.close();
   });
 
+  await step('ask for access: a request kept on the device opens the right window at once, the waiting window does not flash up first', async () => {
+    const FRAMES = () => { window.__seen = []; (function f() { var d = document.querySelector('dialog#lc-setup[open]'); if (d) { var t = d.textContent.replace(/\s+/g, ' ').slice(0, 160); if (t !== window.__seen[window.__seen.length - 1]) window.__seen.push(t); } requestAnimationFrame(f); })(); };
+    for (const verdict of ['approved', 'denied', 'pending']) {
+      resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await gom(p); await open1(p, 'lc-setup').waitFor({ timeout: 6000 });
+      await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls');
+      await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team');
+      const r = Object.values(M.reqs)[0]; if (verdict === 'approved') { r.status = 'approved'; r.code = newCode(o, 3); } else if (verdict === 'denied') r.status = 'denied';
+      await p.addInitScript(FRAMES); await p.reload(); await p.waitForTimeout(1500);
+      const seen = await p.evaluate(() => window.__seen), last = seen[seen.length - 1] || '';
+      if (verdict === 'pending') ok(/Waiting for the Felixa team/.test(last), 'a pending request does not end on the waiting window: ' + last);
+      else { ok(!seen.some(t => /Waiting for the Felixa team/.test(t)), verdict + ': the waiting window flashed up first: ' + JSON.stringify(seen)); ok(verdict === 'approved' ? /Approved\. Your code is filled in/.test(last) : /did not approve/.test(last), verdict + ': wrong last window: ' + last); }
+      await p.ctx.close();
+    }
+  });
+
   await step('ask for access: a denial is said, the request can be cancelled after a question, an unknown request is dropped', async () => {
     resetMaster(); newOrg('Night Owls'); const p = await open(); await gom(p); await open1(p, 'lc-setup').waitFor({ timeout: 6000 });
     const ask = async () => { await p.getByRole('button', { name: /Ask for access/ }).click(); await p.getByLabel('Your name').fill('Ben'); await p.getByLabel('Your e-mail').fill('ben@example.org'); await p.getByLabel('Organisation').fill('Night Owls'); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByRole('button', { name: 'Yes, send it' }).click(); await p.waitForSelector('text=Waiting for the Felixa team'); };

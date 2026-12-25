@@ -9,7 +9,7 @@
   function stop(){ if(poll){ clearInterval(poll); poll=null; } }
   function getReq(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
   function setReq(v){ try{ if(v) localStorage.setItem(KEY,JSON.stringify(v)); else localStorage.removeItem(KEY); }catch(e){} }
-  function close(){ stop(); if(!box) return; box.remove(); box=null; document.body.style.overflow=''; if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  function close(){ stop(); rn++; if(!box) return; box.remove(); box=null; document.body.style.overflow=''; if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
   function open(){
     if(box) return box;
     lastFocus=document.activeElement; box=el('div','dcm'); box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true');
@@ -101,9 +101,20 @@
       else if(r.ok&&j.status==='denied'){ stop(); setReq(null); download(); }
       else if(r.status===404){ stop(); setReq(null); download(); }
       else m(manual?(r.status===0?'Cannot reach the master. Check the connection.':'Still waiting for the master.'):'',false); }); }
-    chk.focus(); poll=setInterval(function(){ if(!document.hidden) check(false); },8000); setTimeout(function(){ check(false); },400);
+    chk.focus(); poll=setInterval(function(){ if(!document.hidden) check(false); },8000);
   }
-  function start(mode){ if(mode==='guide') done('Set up Decipher on your Mac','Follow these steps. Each one opens the right place for you.'); else if(mode==='setup'){ var r=getReq(); if(r) wait(); else ask(); } else download(); }
+  /* A request kept in this browser: ask for its answer first and open the right window at once, so the waiting window never flashes up before it.
+     A slow answer shows "Checking ..." after a quarter of a second. */
+  var rn=0;
+  function resume(){
+    var r0=getReq(); if(!r0){ ask(); return; }
+    var n=++rn, t=setTimeout(function(){ if(n!==rn) return; var inn=screen('Checking your request').inn; inn.appendChild(el('p','dcm-small','Checking ...')); site(inn); },250);
+    api('GET','request/'+encodeURIComponent(r0.id)+'?secret='+encodeURIComponent(r0.secret||'')).then(function(r){ clearTimeout(t); if(n!==rn) return; var j=r.json||{};
+      if(r.ok&&j.status==='approved'&&j.code){ setReq(null); gotCode(String(j.code)); }
+      else if((r.ok&&j.status==='denied')||r.status===404){ setReq(null); download(); }
+      else wait(); });
+  }
+  function start(mode){ if(mode==='guide') done('Set up Decipher on your Mac','Follow these steps. Each one opens the right place for you.'); else if(mode==='setup'){ resume(); } else download(); }
   document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-deciphier-install],[data-deciphier-setup],[data-deciphier-guide]'); if(!t) return; e.preventDefault(); start(t.hasAttribute('data-deciphier-guide')?'guide':t.hasAttribute('data-deciphier-setup')?'setup':'download'); });
   /* Downloaded within the last day: a banner on the page keeps the steps one click away. */
   (function(){ var t=0; try{ t=+localStorage.getItem('dc-dl')||0; }catch(e){} if(!t||Date.now()-t>864e5) return;
