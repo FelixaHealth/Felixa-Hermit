@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 router = APIRouter()
 PROGRAM = Path(__file__).resolve().parent.parent.parent / "phantom" / "static" / "whisper"
-FILES = {"worker.js": "text/javascript", "speakers.js": "text/javascript", "transformers.js": "text/javascript",
+FILES = {"worker.js": "text/javascript", "speakers.js": "text/javascript", "heard.js": "text/javascript", "transformers.js": "text/javascript",
          "ort-wasm-simd-threaded.mjs": "text/javascript", "ort-wasm-simd-threaded.wasm": "application/wasm"}
 # the speech worker runs WebAssembly: its own rules allow that and nothing from another address
 WORKER_RULES = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
