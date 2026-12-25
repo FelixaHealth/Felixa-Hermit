@@ -67,7 +67,7 @@ const APP = path.join(__dirname, '..'), PORT = 19000 + Math.floor(Math.random() 
   // 6. the Help row is gone
   { const cx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1400, height: 900 } }), pg = await cx.newPage();
     await pg.goto(`http://127.0.0.1:${PORT}/index.html`); await pg.waitForTimeout(1200);
-    ok(await pg.evaluate(() => !document.getElementById('sbf-help') && [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join() === 'Dark mode,Logout'), 'the footer rows are Dark mode and Logout (Settings sits under Live)'); await cx.close(); }
+    ok(await pg.evaluate(() => !document.getElementById('sbf-help') && [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join() === 'Logout' && !!document.getElementById('mbar-look')), 'the only footer row is Logout (Settings sits above it; Dark mode is beside the microphone)'); await cx.close(); }
   ok(errs.length === 0, 'no script errors: ' + errs.join(' | '));
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); await b.close(); srv.kill(); process.exit(bad.length ? 1 : 0);
 })();

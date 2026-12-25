@@ -105,7 +105,9 @@ const side = async p => { if (!(await p.locator('#sx2-set').isVisible())) { awai
 const menuItems = async p => { await side(p); await p.click('#sx2-set'); return p.evaluate(() => [...document.querySelectorAll('.sbm .sbm-i')].map(b => b.textContent.trim())); };
 const clickMenu = async (p, name) => { await side(p); await p.click('#sx2-set'); await p.getByRole('menuitem', { name }).click(); };
 const dtext = (p, id) => p.evaluate(i => { const d = document.getElementById(i); return d ? d.innerText : ''; }, id);
-async function openEngine(p) { await clickMenu(p, 'Engine'); await p.locator('dialog#oe-d[open]').waitFor(); await p.waitForTimeout(700); }
+/* the owner's way to the engine is in Settings, About */
+const openAbout = async p => { await clickMenu(p, 'About'); await p.locator('dialog#about-d[open]').waitFor(); };
+async function openEngine(p) { await openAbout(p); await p.click('#abt-engine'); await p.locator('dialog#oe-d[open]').waitFor(); await p.waitForTimeout(700); }
 async function unlock(p) { const pop = p.waitForEvent('popup'); await p.getByRole('button', { name: 'Unlock as owner' }).click(); const w = await pop; await w.waitForLoadState('load').catch(() => {}); await w.waitForTimeout(900); return w; }
 const storageHas = (p, text) => p.evaluate(t => { const all = []; for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) all.push(s.key(i) + '=' + s.getItem(s.key(i))); return all.join('\n').includes(t); }, text);
 const verifyCalls = () => M.log.filter(r => r.path === '/api/owner/verify').length;
@@ -128,12 +130,12 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
   await step('a licensed customer: no Engine item in Settings, no way to open it, no hint', async () => {
     reset(); const o = newOrg('Night Owls'); const p = await open({ org: o }); await gom(p);
     const items = await menuItems(p); ok(!items.some(t => /engine/i.test(t)), 'Engine item shown: ' + items.join(' | ')); ok(items.includes('Danger zone'), 'no Danger zone: ' + items.join(' | '));
-    await p.keyboard.press('Escape'); await p.evaluate(() => window.HermitOwnerEngine && window.HermitOwnerEngine.open()); await p.waitForTimeout(400);
+    await p.keyboard.press('Escape'); await openAbout(p); eq(await p.locator('#abt-engine').count(), 0, 'About offers a customer the engine'); await p.keyboard.press('Escape'); await p.evaluate(() => window.HermitOwnerEngine && window.HermitOwnerEngine.open()); await p.waitForTimeout(400);
     eq(await p.locator('dialog#oe-d').count(), 0, 'the Engine dialog opened for a customer'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('no Master address: the Engine item is there, locked, with the plain text and no unlock button', async () => {
-    reset(); const p = await open(); await gom(p, false); const items = await menuItems(p); ok(items.includes('Engine'), items.join(' | ')); await p.getByRole('menuitem', { name: 'Engine' }).click(); await p.locator('dialog#oe-d[open]').waitFor(); await p.waitForTimeout(500);
+    reset(); const p = await open(); await gom(p, false); const items = await menuItems(p); ok(!items.includes('Engine') && items.includes('About'), items.join(' | ')); await p.keyboard.press('Escape'); await openEngine(p);
     const t = await dtext(p, 'oe-d'); ok(/Only the Felixa owner can change the engine\./.test(t), t); ok(/Open Hermit with the Felixa address to unlock\./.test(t), t); eq(await p.getByRole('button', { name: 'Unlock as owner' }).count(), 0, 'unlock offered without a Master');
     ok(!/Messages to read|Claude|GPT/.test(t), 'the chooser shows while locked: ' + t); await shot(p, 'engine-locked-no-master'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
