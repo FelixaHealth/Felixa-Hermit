@@ -3918,7 +3918,8 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   var P=w.querySelector('.wl-p'), reduce=false;
   /* the film: it plays its intro once (0 to 5 s), then 5 to 19 s loops without a jump */
   var F=document.getElementById('wl-film');
-  function roll(fromStart){ if(!F||reduce) return; try{ F.muted=true; if(fromStart&&F.readyState) F.currentTime=0; var q=F.play(); if(q&&q.catch) q.catch(function(){}); }catch(e){} }
+  /* Safari never fetches a film marked preload="none", even when told to play: ask for it first, only when the welcome is shown */
+  function roll(fromStart){ if(!F||reduce) return; try{ F.muted=true; if(F.preload!=='auto'){ F.preload='auto'; F.load(); } if(fromStart&&F.readyState) F.currentTime=0; var q=F.play(); if(q&&q.catch) q.catch(function(){}); }catch(e){} }
   if(F){
     var A=5, B=19, wrap=function(){ if(F.currentTime>=B-0.04){ F.currentTime=A; if(F.paused) roll(); } };
     if(F.requestVideoFrameCallback){ var cb=function(){ wrap(); F.requestVideoFrameCallback(cb); }; F.requestVideoFrameCallback(cb); } else { F.addEventListener('timeupdate',wrap); }
