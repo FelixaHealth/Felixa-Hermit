@@ -9166,6 +9166,7 @@ show('radar');
   }
   window.ANSEL=()=>st&&st.src;
   window.ANUSE=id=>{ choose(id); };
+  window.ANHAS=name=>getSrc().some(r=>String(r.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name);
 
   /* ---- 2. Timeframe and volume ---- */
   function volChanged(from){
@@ -11400,6 +11401,35 @@ html.hm #vr-win .vr-act{color:#f1ede2}
 html.hm #vr-win .vr-ib{background:#2a342b;color:#f1ede2}
 html.hm #vr-win .vr-ib.stop{background:#b3392a;color:#fff}html.hm #vr-win .vr-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
 html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
+/* The saved recording looks as Felixa Phantom's recording page does (its static/style.css, .rcd-*). */
+dialog#vr-page{gap:12px;width:100vw;max-width:760px;height:100vh;height:100dvh;max-height:100dvh;margin:auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:0;background:#f7f1e3;color:#16251d;overflow:auto;font-family:"Felixa Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#vr-page>*{flex:none}
+#vr-page button,#vr-page input,#vr-page select{font-family:inherit}
+#vr-page .rcd-back{margin:0}
+#vr-page .rcd-card{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:1px solid #e3d9bd;border-radius:22px;background:linear-gradient(180deg,#fffdf8,#f9f4e6)}
+#vr-page .rcd-card h1,#vr-page .rcd-card h2,#vr-page .rcd-card p{margin:0}#vr-page .rcd-card h1{font-size:clamp(22px,4vw,28px);overflow-wrap:anywhere}#vr-page .rcd-card h2{font-size:18px}
+#vr-page .rcd-meta{font-size:14px}
+#vr-page .rcd-card h1,#vr-page .rcd-card h2{color:inherit;font-family:inherit;font-weight:800;letter-spacing:normal;text-transform:none}
+@media(max-width:760px){dialog#vr-page{margin:0;max-width:100vw}}
+#vr-page .rcd-act{display:flex;flex-wrap:wrap;gap:8px}
+#vr-page .rcd-card .vr-tr{max-height:none;padding:0;border:0;border-radius:0}
+#vr-page .rcd-edit{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+#vr-page .rcd-edit label{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;min-width:0;margin:0;font-size:13px;font-weight:700}
+#vr-page .rcd-edit input,#vr-page .rcd-edit select{box-sizing:border-box;width:100%;min-height:40px;margin:0;padding:4px 10px;border:1px solid #e1d6b8;border-radius:10px;background:#fff;color:#16251d;font-size:16px}
+html.hm dialog#vr-page{background:#161c17;color:#f1ede2}
+html.hm #vr-page .rcd-card{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f}
+html.hm #vr-page .vr-tr li{border-color:#34402f}
+html.hm #vr-page .vr-ts{color:#8d8256}
+html.hm #vr-page .rcd-edit input,html.hm #vr-page .rcd-edit select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}
+#vr-page .rcd-ic{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;min-height:30px;padding:0;border:1px solid #e1d6b8;border-radius:50%;background:#fff;color:inherit;cursor:pointer}
+#vr-page .rcd-ic.gold{border-color:#d9a441;background:radial-gradient(circle at 30% 30%,#ffe89a,#d9a441);color:#3a2a00}
+#vr-page .rcd-ic.red{border-color:#e88a7d;background:#e88a7d;color:#5a150c}
+#vr-page .rcd-ic[hidden]{display:none}
+#vr-page .rcd-edit label:first-child{flex-basis:100%}#vr-page .rcd-edit .rcd-ic{margin-bottom:5px}
+#vr-page .vr-ts,#vr-page span.vr-ts{min-width:0;height:22px;min-height:22px;padding:0;border:0;color:#8a7a4a}
+html.hm #vr-page .rcd-ic{background:#2a342b;border-color:#3b4a38}html.hm #vr-page .rcd-ic.gold{background:radial-gradient(circle at 30% 30%,#ffe89a,#d9a441);border-color:#d9a441}html.hm #vr-page .rcd-ic.red{background:#e88a7d;border-color:#e88a7d}
+#vr-flash{margin:0 0 12px;padding:16px 20px;border:1px solid #d8c278;border-radius:16px;background:#fbf0cf;color:#4a3b06;line-height:1.55}
+html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 .fo-d .fo-rec{display:flex;align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line)}
 .fo-d>.fo-rec:first-child{border-top:0}
 .fo-d .fo-rec .fo-rn{flex:1;min-width:0;min-height:36px;padding:0;border:0;background:transparent;color:inherit;font:700 14.5px var(--font,system-ui);text-align:left;text-decoration:underline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -11504,7 +11534,6 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     pick:svg('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.7.7l3.6 3.6A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>'),play:svg('<path d="M7 5l12 7-12 7z"/>'),
     read:svg('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.7.7l3.6 3.6A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8M16 13H8M16 17H8"/>'),
     save:svg('<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'),
-    open:svg('<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>'),
     go:svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'),cancel:svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     globe:svg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>'),bars:svg('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/>'),
     folder:svg('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>')};
@@ -11589,9 +11618,9 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
   }
   function why(e){
     var n=(e&&e.name)||'';
-    if(n==='NotAllowedError'||n==='SecurityError') return ['The microphone is blocked for this page.','Allow the microphone in your browser (the icon beside the web address, or the phone\u2019s settings for this site), then press Try again.'];
-    if(n==='NotFoundError'||n==='OverconstrainedError') return ['No microphone was found.','Connect one and press Try again, or choose a recording file.'];
-    if(n==='NotReadableError'||n==='AbortError') return ['The microphone is busy.','Close the other app or call that is using it, then press Try again.'];
+    if(n==='NotAllowedError'||n==='SecurityError') return ['The microphone is blocked for this page.','Click the icon beside the web address, set Microphone to Allow, then press Try again. Or choose a recording file.'];
+    if(n==='NotFoundError'||n==='OverconstrainedError') return ['No microphone was found.','Connect a microphone, then press Try again. Or choose a recording file.'];
+    if(n==='NotReadableError'||n==='AbortError') return ['The microphone is busy.','Close the other app that is using it, then press Try again. Or choose a recording file.'];
     return ['The microphone did not start.','Press Try again, or choose a recording file.'];
   }
   function blocked(state,help){ stage('blocked'); el('time').textContent=clock(0); big(state,help); }
@@ -11672,22 +11701,23 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
       el('read').disabled=false; el('play').disabled=false;
     },function(){
       if(S!==t) return;
-      big('This browser cannot read the sound.','Download it to keep it, or record again.');
+      big('This browser cannot read '+(t.chosen?t.name:'the recording')+'.','Convert it to MP3 or WAV, or record again.');
     });
   }
 
   /* ---- turning it into text ---- */
+  function busy(minutes){ bar(); big('Turning it into text\u2026','This happens on this device and can take '+(minutes>15?'as long as the recording or longer. Plug the device in and keep':'a few minutes. Keep')+' this window open.'); }
   function readOwn(t){
     var audio=floats(t,0,t.pcm.length), id=seq++, minutes=Math.round(t.seconds/60);
     return new Promise(function(res,rej){
       if(!worker) worker=new Worker(BASE+'worker.js',{type:'module'});
       worker.onmessage=function(e){
         var m=e.data; if(S!==t) return;
-        if(m.type==='download'){ big('Getting the speech model\u2026',(m.loaded/1048576).toFixed(0)+' of '+(m.total/1048576).toFixed(0)+' MB, once on this device.'); bar(m.loaded,m.total); }
+        if(m.type==='download'){ big('Downloading the speech model once\u2026',(m.loaded/1048576).toFixed(0)+' of '+(m.total/1048576).toFixed(0)+' MB'); bar(m.loaded,m.total); }
         else if(m.id!==id) return;
-        else if(m.type==='ready'){ big('Turning it into text\u2026','On this device. Keep the screen on and Hermit open'+(minutes>15?', and plug the phone in: this can take as long as the recording or longer.':'.')); bar(null,1); }
-        else if(m.type==='progress'&&m.stage==='voices'){ big('Telling the voices apart\u2026',m.done+' of '+m.total+' lines.'); bar(m.done,m.total); }
-        else if(m.type==='progress'){ if(minutes>5){ big('Turning it into text\u2026',Math.min(minutes,Math.round(m.done/60))+' of '+minutes+' minutes done. Keep the screen on and Hermit open.'); bar(m.done,m.total); } }
+        else if(m.type==='ready') busy(minutes);
+        else if(m.type==='progress'&&m.stage==='voices'){ big('Telling the voices apart\u2026',m.done+' of '+m.total+' lines. Keep this window open.'); bar(m.done,m.total); }
+        else if(m.type==='progress'){ if(minutes>5){ big('Turning it into text\u2026',Math.min(minutes,Math.round(m.done/60))+' of '+minutes+' minutes done. Keep this window open.'); bar(m.done,m.total); } else busy(minutes); }
         else if(m.type==='done') res(m);
         else if(m.type==='error') rej(new Error(m.message));
       };
@@ -11700,7 +11730,7 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     t.busy=true; t.ctl={stop:false}; stopPlay(); awake(true);
     ownSpeech().then(function(own){
       if(S!==t) return null;
-      stage('working'); big('Getting the speech model ready\u2026','Keep the screen on and Hermit open.'); bar(null,1);
+      stage('working'); busy(Math.round(t.seconds/60));
       if(own) return readOwn(t).then(function(m){
         t.prints=m.prints;
         return {lines:(m.sentences||[]).map(function(s,i){ return {text:s.text,start:s.start||0,end:s.end||0,print:m.prints?m.prints[i]:null,who:Math.min(PEOPLE,Math.max(1,s.speaker||1))}; }).filter(function(s){ return s.text&&/[\p{L}\p{N}]/u.test(s.text); })};
@@ -11711,13 +11741,13 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     }).then(function(out){
       if(S!==t||!out) return;
       t.busy=false; awake(false);
-      if(out.lines?!out.lines.length:!out.text){ review(t); setTimeout(function(){ if(S===t) say('No speech was heard. Record again, or choose another file.'); },300); return; }
+      if(out.lines?!out.lines.length:!out.text){ stage('review'); big('No speech was heard.','Press Record again.'); return; }
       t.lines=out.lines||null; t.text=out.lines?null:out.text; t.edited=false;
       words(t);
     },function(e){
       if(S!==t) return;
       t.busy=false; awake(false); stage('review');
-      big('It could not be turned into text.',(e&&e.hermit&&e.message)||(e&&e.message)||'Try again, or use another browser.');
+      big('The speech model could not run here.',((e&&e.message)||e)+' Try the Fast model, or another browser.');
     });
   }
 
@@ -11746,7 +11776,7 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     } else { el('h').textContent='The text'; el('hint').textContent='This copy of Hermit cannot tell the voices apart. Write who spoke as "Name: message" lines if you need it.'; el('text').value=t.text; }
     el('name').value=t.name; fillFolders(el('folder'),HOME);
     var can=canRead();
-    el('go').hidden=!can; el('open').disabled=true; el('more').hidden=true;
+    el('go').hidden=!can; el('more').hidden=true;
     say(can?UNSAVED:'Save keeps the recording and its text in the folder above.');
     el('body').scrollTop=0;
   }
@@ -11804,14 +11834,29 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     }).then(function(out){
       t.safe=true; t.kept=out.rec;
       if(S!==t) return true;                         /* the window has moved on to another recording */
-      el('open').disabled=false; el('name').value=out.rec.name; el('name').readOnly=true; fillFolders(el('folder'),out.rec.folder); el('folder').disabled=true; el('text').readOnly=true;
+      el('name').value=out.rec.name; el('name').readOnly=true; fillFolders(el('folder'),out.rec.folder); el('folder').disabled=true; el('text').readOnly=true;
       [].forEach.call(win.querySelectorAll('.vr-who'),function(s){ s.disabled=true; }); el('people').disabled=true;
-      say(out.again?'This recording is already saved.':'Saved "'+out.rec.name+'" in the folder "'+out.rec.folder+'".'+(out.rec.size?'':' Only the text was kept, not the sound: it is too large.'));
-      return true;
+      if(out.again){ say('This recording is already saved.'); return true; }
+      var kept='Saved "'+out.rec.name+'".'+(out.rec.size?'':' Only the text was kept, not the sound (too large).');
+      if(!canRead()){ say(kept); return true; }
+      say('Saving in the app\u2026');
+      return include(t).then(function(){ if(S===t) say(kept+' Press Run Analysis to include it in the results.'); return true; },
+        function(e){ if(S===t) say(kept+' It was not added to the analysis: '+((e&&e.message)||e)); return true; });
     },function(e){
       if(S===t){ el('save').disabled=false; el('more').hidden=false; say('Could not save: '+((e&&e.message)||e)+' You can still download it.'); }
       return false;
     });
+  }
+  /* gives the kept recording to the Source step, once */
+  function include(t){
+    if(!t.adding) t.adding=window.HermitSource.add(sourceFile(t.kept)).catch(function(e){ t.adding=null; throw e; });
+    return t.adding;
+  }
+  function onward(note){ if(window.show) window.show('source'); if(window.ANOPEN) window.ANOPEN(1); if(note) flash(note); }      /* step 2, Timeframe */
+  function flash(note){
+    var flow=d.getElementById('flow'), old=d.getElementById('vr-flash'); if(old) old.remove(); if(!flow) return;
+    var p=d.createElement('p'); p.id='vr-flash'; p.setAttribute('role','status'); p.textContent=note; flow.insertBefore(p,flow.firstChild); window.scrollTo(0,0);
+    setTimeout(function(){ p.remove(); },12000);
   }
   function goOn(){
     var t=S; if(!t||!canRead()||t.going) return;
@@ -11819,23 +11864,9 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     var again=function(){ t.going=false; if(S===t) el('go').disabled=false; };
     save().then(function(ok){
       if(!ok||S!==t){ again(); return; }
-      say('Adding it to Hermit\u2026');
-      return window.HermitSource.add(sourceFile(t.kept)).then(function(){ if(S!==t) return; drop(); shut(win); },function(e){ again(); if(S===t) say((e&&e.message)||'That did not work. Try again.'); });
+      return include(t).then(function(){ if(S!==t) return; var said=el('say').textContent; drop(); shut(win); onward(said); },function(e){ again(); if(S===t) say((e&&e.message)||'That did not work. Try again.'); });
     });
   }
-  function openFolder(){
-    var t=S; if(!t||!t.kept) return;
-    var id=t.kept.id; drop(); shut(win); toFolder(id);
-  }
-  /* the Folders page with this recording's folder open, and the recording's own window over it */
-  function toFolder(id){
-    var r=window.HmRecs.get(id); if(!r) return;
-    if(window.show) window.show('folders');
-    var title=d.getElementById('mtitle'); if(title) title.textContent='Database';
-    if(window.FOLH) window.FOLH.open(r.folder);
-    showPage(id);
-  }
-
   /* ---- the window of one kept recording: listen, read, rename, move, delete ---- */
   function shut(box){ if(box.close){ try{ box.close(); }catch(e){} } box.removeAttribute('open'); box.hidden=true; }
   function reveal(box){ box.hidden=false; if(!box.open){ if(box.showModal) box.showModal(); else box.setAttribute('open',''); } }
@@ -11847,30 +11878,34 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     if(P.url) URL.revokeObjectURL(P.url);
     P=null; shut(page);
   }
+  /* what the Source step holds says whether this recording is in the analysis */
+  function inAnalysis(p){
+    var here=!!(window.ANHAS&&window.ANHAS(safeName(p.rec.name)));
+    pg('run').hidden=!here; pg('go').hidden=here||!canRead(); pg('go').disabled=false;
+    pg('meta').textContent=new Date(p.rec.recorded).toLocaleDateString('en-CA')+' \u00b7 '+clock(p.rec.seconds)+' \u00b7 '+(here?'In the analysis'+(p.rec.lines?' ('+p.rec.lines.length+(p.rec.lines.length===1?' message)':' messages)'):''):'Not in the current analysis');
+  }
   function buildPage(){
     page=d.createElement('dialog'); page.id='vr-page'; page.hidden=true; page.setAttribute('aria-labelledby','vr-pg-h');
-    page.innerHTML='<div class="vr-head"><h2 id="vr-pg-h" data-pg="h"></h2><button type="button" class="vr-x" data-pg="x" aria-label="Close">\u00d7</button></div>'
-      +'<div class="vr-body"><p class="vr-meta" data-pg="meta"></p><audio controls preload="metadata" data-pg="audio"></audio>'
-      +'<div class="vr-more"><button type="button" class="vr-b pri" data-pg="go">Continue to analysis</button><button type="button" class="vr-b" data-pg="copy">Copy text</button><button type="button" class="vr-b" data-pg="dltext">Download text</button><button type="button" class="vr-b" data-pg="dlsound">Download sound</button></div>'
-      +'<p class="vr-path" data-pg="say" role="status" hidden></p>'
-      +'<div class="vr-card"><h3>Transcript</h3><ol class="vr-tr" data-pg="tr"></ol><textarea class="vr-text" data-pg="text" aria-label="The text of the recording" readonly></textarea></div>'
-      +'<div class="vr-card"><h3>Name and folder</h3><div class="vr-keep"><label>Name<input data-pg="name" maxlength="80"></label><label>Folder<select data-pg="folder"></select></label></div>'
-      +'<div class="vr-more"><button type="button" class="vr-b" data-pg="keep">Save changes</button><button type="button" class="vr-b dng" data-pg="del">Delete recording</button></div></div></div>';
+    page.innerHTML='<p class="rcd-back"><button type="button" class="rcd-ic" data-pg="x"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button></p>'
+      +'<section class="rcd-card"><h1 id="vr-pg-h" data-pg="h"></h1><p class="rcd-meta" data-pg="meta"></p><audio controls preload="metadata" data-pg="audio"></audio>'
+      +'<div class="rcd-act"><button type="button" class="rcd-ic gold" data-pg="run" aria-label="Run Analysis" title="Run Analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg></button><button type="button" class="rcd-ic gold" data-pg="go" aria-label="Add to the analysis" title="Add to the analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
+      +'<p class="vr-path" data-pg="say" role="status" hidden></p></section>'
+      +'<section class="rcd-card"><h2>Transcript</h2><ol class="vr-tr" data-pg="tr"></ol><textarea class="vr-text" data-pg="text" aria-label="The text of the recording" readonly></textarea></section>'
+      +'<section class="rcd-card"><h2>Name and folder</h2><div class="rcd-edit"><label>Name<input data-pg="name" maxlength="80"></label><label>Folder<select data-pg="folder"></select></label>'
+      +'<button type="button" class="rcd-ic" data-pg="keep" aria-label="Save changes" title="Save changes"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></svg></button></div><div><button type="button" class="rcd-ic red" data-pg="del" aria-label="Delete recording" title="Delete recording"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button></div></section>';
     d.body.appendChild(page);
     var on=function(name,fn){ pg(name).addEventListener('click',function(){ if(P) fn(P); }); };
     on('x',closePage);
-    on('copy',function(p){ copy(asText(p.rec),tell); });
-    on('dltext',function(p){ download(new Blob([asText(p.rec)],{type:'text/plain'}),safeName(p.rec.name)+'.txt'); });
-    on('dlsound',function(p){ if(p.blob) download(p.blob,safeName(p.rec.name)+'.'+p.rec.ext); });
+    on('run',function(){ closePage(); onward(); });
     on('go',function(p){
       pg('go').disabled=true; tell('Adding it to Hermit\u2026');
-      window.HermitSource.add(sourceFile(p.rec)).then(function(){ if(P===p) closePage(); },function(e){ if(P!==p) return; pg('go').disabled=false; tell((e&&e.message)||'That did not work. Try again.'); });
+      window.HermitSource.add(sourceFile(p.rec)).then(function(){ if(P!==p) return; inAnalysis(p); tell('Added. Press Run Analysis to include it in the results.'); },function(e){ if(P!==p) return; pg('go').disabled=false; tell((e&&e.message)||'That did not work. Try again.'); });
     });
     on('keep',function(p){
       var name=pg('name').value.trim(), folder=pg('folder').value;
       if(!name){ tell('A recording needs a name.'); return; }
       if(window.FOLH) window.FOLH.ensure(folder);
-      window.HmRecs.update(p.rec.id,{name:name,folder:folder}).then(function(){ if(P!==p) return; pg('h').textContent=name; if(window.FOLH) window.FOLH.open(folder); tell('Saved.'); },function(e){ tell('Could not save: '+((e&&e.message)||e)); });
+      window.HmRecs.update(p.rec.id,{name:name,folder:folder}).then(function(){ if(P!==p) return; pg('h').textContent=name; pg('x').setAttribute('aria-label',folder+' folder'); pg('x').title=folder+' folder'; if(window.FOLH) window.FOLH.open(folder); tell('Saved.'); },function(e){ tell('Could not save: '+((e&&e.message)||e)); });
     });
     on('del',function(p){
       if(!window.confirm('Delete "'+p.rec.name+'"? Its sound and its text are deleted from this device.')) return;
@@ -11882,9 +11917,9 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     var r=window.HmRecs.get(id); if(!r) return;
     if(!page) buildPage();
     closePage();
-    var p=P={rec:r,url:'',blob:null};
+    var p=P={rec:r,url:''};
     pg('h').textContent=r.name;
-    pg('meta').textContent=new Date(r.recorded).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' \u00b7 '+clock(r.seconds);
+    pg('x').setAttribute('aria-label',r.folder+' folder'); pg('x').title=r.folder+' folder'; inAnalysis(p);
     var list=pg('tr'); list.textContent=''; list.hidden=!r.lines; pg('text').hidden=!!r.lines; pg('text').value=r.text||'';
     (r.lines||[]).forEach(function(l){
       var li=d.createElement('li'), ts=d.createElement('button'), av=d.createElement('span'), tx=d.createElement('span');
@@ -11894,15 +11929,15 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
       li.appendChild(ts); li.appendChild(av); li.appendChild(tx); list.appendChild(li);
     });
     pg('name').value=r.name; fillFolders(pg('folder'),r.folder);
-    pg('go').hidden=!canRead(); pg('go').disabled=false; pg('audio').hidden=false; pg('dlsound').disabled=true; tell('');
+    pg('audio').hidden=false; tell('');
     reveal(page);
     window.HmRecs.sound(r.id).then(function(blob){
       if(P!==p) return;
       if(!blob){ pg('audio').hidden=true; tell('The sound of this recording was not kept.'); return; }
-      p.blob=blob; p.url=URL.createObjectURL(blob); var a=pg('audio');
+      p.url=URL.createObjectURL(blob); var a=pg('audio');
       /* sound straight from a recorder carries no length: going to the far end once makes the browser find it, so the player shows it and can be moved */
       a.onloadedmetadata=function(){ if(a.duration!==Infinity) return; a.ontimeupdate=function(){ a.ontimeupdate=null; a.currentTime=0; }; a.currentTime=1e7; };
-      a.src=p.url; pg('dlsound').disabled=false;
+      a.src=p.url;
     },function(){ if(P===p) tell('The sound could not be opened.'); });
   }
 
@@ -11912,12 +11947,12 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
     drop(); shut(win);
   }
   function again(){
-    if(unsaved()&&!window.confirm('Start a new recording? The one here is not saved, so it is lost.')) return;
+    if(unsaved()&&!window.confirm('Clear this recording and start a new one? It is not saved, so its sound and text are lost.')) return;
     start();
   }
   function choose(file){
     if(!file) return;
-    if(unsaved()&&!window.confirm('Use this file instead? The recording here is not saved, so it is lost.')) return;
+    if(unsaved()&&!window.confirm('Use this file instead? The recording here is not saved, so its sound and text are lost.')) return;
     drop();
     var t=S=fresh();
     t.chosen=true; t.blob=file; t.endedAt=file.lastModified||Date.now(); t.ext=(/\.([A-Za-z0-9]+)$/.exec(file.name)||[])[1]||'audio'; t.name=file.name.replace(/\.[^.]+$/,'')||'Recording';
@@ -11937,11 +11972,11 @@ html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
       +'<div class="vr-acts">'+act('pause','listen','Pause')+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
-      +act('play','review','Play')+act('read','review','Turn into text','pri')+act('save','words','Save','pri')+act('open','words','Open folder')+act('go','words','Continue','pri')+act('cancel','working','Cancel')+'</div>'
+      +act('play','review','Play')+act('read','review','Turn into text','pri')+act('save','words','Save','pri')+act('go','words','Continue','pri')+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
-    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('save',save); on('open',openFolder); on('go',goOn);
+    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('save',save); on('go',goOn);
     on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
     on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
     on('dltext',function(){ if(S){ var r=asKept(S); download(new Blob([asText(r)],{type:'text/plain'}),safeName(r.name)+'.txt'); } });
