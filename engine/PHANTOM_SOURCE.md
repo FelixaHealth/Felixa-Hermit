@@ -10,7 +10,7 @@
 
 ## What this copy does today
 
-Nothing. The engine image copies only `engine/server` and `hermit-app`, so `engine/phantom/` does not ship, and no Hermit code imports it. Hermit behaves exactly as before.
+It ships: the image copies `engine/phantom/`, and the Record button of the full Hermit app gets its speech program from `engine/phantom/static/whisper`, through `engine/server/ptb_app/voice_assets.py`. A newer copy can therefore change Hermit. That file serves only the names it lists, so a new file in that folder must be added there (a test in `engine/tests/test_upload_messages.py` checks it).
 
 ## How to take a newer Phantom
 

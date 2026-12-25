@@ -78,3 +78,11 @@ def test_the_program_files_are_in_the_sealed_copy():
         assert (V.PROGRAM / name).is_file(), name
     assert "'wasm-unsafe-eval'" in V.program("worker.js").headers["content-security-policy"]
     assert V.program("LICENSE-voices.txt").status_code == 404
+
+
+def test_every_file_the_speech_program_loads_is_served():
+    import re                                     # a newer Phantom copy may add a file: unlisted, the worker cannot start at all
+    for name in V.FILES:
+        if not name.endswith((".js", ".mjs")) or name in ("transformers.js", "ort-wasm-simd-threaded.mjs"): continue
+        for wanted in re.findall(r"""(?:from\s+|import\(\s*|new URL\()\s*['"]\./([^'"]+)['"]""", (V.PROGRAM / name).read_text(encoding="utf-8")):
+            assert wanted in V.FILES, f"{name} loads {wanted}, which voice_assets.FILES does not serve"
