@@ -93,6 +93,8 @@ class T(unittest.TestCase):
 
     def test_signed_out_visitors_see_the_login_page_and_the_install_files_only(self):
         s, _, h = self.call("GET", "/"); self.assertEqual((s, h["location"]), (302, "/login.html"))
+        for asked, to in (("/?start=1", "/login.html?trial=1"), ("/?trial=1", "/login.html?trial=1"), ("/?start=0", "/login.html"), ("/settings?start=1", "/login.html")):
+            s, _, h = self.call("GET", asked); self.assertEqual((s, h["location"]), (302, to), asked)
         s, d, _ = self.call("GET", "/api/options"); self.assertEqual((s, d["code"]), (401, "locked"))
         s, b, _ = self.call("GET", "/login.html"); self.assertEqual(s, 200); self.assertIn("access code", str(b).lower())
         for p in ("/manifest.webmanifest", "/sw.js", "/icons/icon-192.png"): self.assertEqual(self.call("GET", p)[0], 200, p)      # a browser asks for these without the cookie when it installs the app
