@@ -71,27 +71,24 @@
   function getCode(){ try{ return localStorage.getItem('dc-code')||''; }catch(e){ return ''; } }
   function gotCode(c){ try{ localStorage.setItem('dc-code',c); }catch(e){}
     var f=screen('Your code is ready'), inn=f.inn;
-    inn.appendChild(el('p','','The master approved your request. Copy this code. Decipher asks for it the first time you open it.'));
+    inn.appendChild(el('p','','The Felixa team approved your request. Copy this code. Decipher asks for it the first time you open it.'));
     var ci=field(inn,'Your code','text',c,{max:40,cls:'dcm-code'}); ci.readOnly=true;
     var row=el('div','dcm-row'), cp=btn('Copy the code','pri',function(){ ci.select(); try{ navigator.clipboard.writeText(c); }catch(e){} });
     row.appendChild(cp); row.appendChild(btn('Download Decipher','',function(){ fetchDmg(); done('Set up Decipher on your Mac','Felixa-Decipher.dmg goes to your Downloads folder. Follow these steps.',1); })); inn.appendChild(row); site(inn); cp.focus();
   }
   function ask(o){
     o=o||{}; var f=screen('Ask for access'), inn=f.inn;
-    inn.appendChild(el('p','','Tell the master who you are. You get a code once they approve. Your request is for Decipher ($19.99 USD one time, or free with Hermit).'));
     var an=field(inn,'Your name','text',o.name,{max:80,auto:'name'}), ae=field(inn,'Your e-mail','email',o.email,{max:120,auto:'email'}), ao=field(inn,'Organisation','text',o.org,{max:80}), at=field(inn,'Note (optional)','text',o.note2,{max:300});
-    var m=msg(inn), row=el('div','dcm-row'), q=null;
-    var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim()};
+    var m=msg(inn), row=el('div','dcm-row');
+    var go=btn('Send my request','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim()};
       if(!v.name){ m('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m('Write the organisation.',true); ao.focus(); return; }
-      m(''); if(q) q.remove(); q=el('div','dcm-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Send your request for "'+v.org_name+'" to the master?'));
-      var r2=el('div','dcm-row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name,app:'hermit',note:('Decipher request. '+v.note).trim()};
-        api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ setReq({id:r.json.request_id,secret:r.json.poll_secret,email:v.email}); wait(); return; } y.disabled=false; n2.disabled=false; q.remove(); q=null; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The master did not accept these details.':r.status===0?'Cannot reach the master. Check the connection.':'That did not work (error '+r.status+').',true); }); }), n2=btn('No, go back','',function(){ q.remove(); q=null; go.focus(); });
-      r2.appendChild(y); r2.appendChild(n2); q.appendChild(r2); inn.insertBefore(q,row); y.focus(); });
+      go.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name,app:'hermit',note:('Decipher request. '+v.note).trim()};
+      api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ setReq({id:r.json.request_id,secret:r.json.poll_secret,email:v.email}); wait(); return; } go.disabled=false; go.focus(); m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); });
     row.appendChild(go); row.appendChild(btn('Back','',function(){ download(); })); inn.appendChild(row); noMaster(inn); an.focus();
   }
   function wait(){
     var rq=getReq()||{}, f=screen('Your request was sent'), inn=f.inn;
-    inn.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the master to approve it. You can leave this window open or come back later in this browser.'));
+    inn.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the Felixa team to approve it. You can leave this window open or come back later in this browser.'));
     var m=msg(inn), row=el('div','dcm-row'), chk=btn('Check now','pri',function(){ check(true); });
     row.appendChild(chk);
     row.appendChild(btn('Cancel the request','danger',function(){ var q=el('div','dcm-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Cancel your request? You can send a new one later.')); var r2=el('div','dcm-row'), yy=btn('Yes, cancel it','danger',function(){ setReq(null); download(); }), nn=btn('No, keep waiting','',function(){ q.remove(); chk.focus(); }); r2.appendChild(yy); r2.appendChild(nn); q.appendChild(r2); inn.insertBefore(q,row); nn.focus(); }));
@@ -100,7 +97,7 @@
       if(r.ok&&j.status==='approved'&&j.code){ stop(); setReq(null); gotCode(String(j.code)); }
       else if(r.ok&&j.status==='denied'){ stop(); setReq(null); download(); }
       else if(r.status===404){ stop(); setReq(null); download(); }
-      else m(manual?(r.status===0?'Cannot reach the master. Check the connection.':'Still waiting for the master.'):'',false); }); }
+      else m(manual?(r.status===0?'Cannot reach Felixa. Check the connection.':'Still waiting for the Felixa team.'):'',false); }); }
     chk.focus(); poll=setInterval(function(){ if(!document.hidden) check(false); },8000); setTimeout(function(){ check(false); },400);
   }
   function start(mode){ if(mode==='guide') done('Set up Decipher on your Mac','Follow these steps. Each one opens the right place for you.'); else if(mode==='setup'){ var r=getReq(); if(r) wait(); else ask(); } else download(); }
