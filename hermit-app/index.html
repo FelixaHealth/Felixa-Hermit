@@ -2106,6 +2106,7 @@ scoped to #bpt ---- */
 #flow .an-lab{font-size:15px;font-weight:600;color:var(--ink)}
 #flow .an-chip{height:28px;padding:0 10px;border:1px solid var(--line2);background:var(--card);border-radius:8px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;white-space:nowrap}
 #flow .an-chip[aria-checked=true],#flow .an-chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#flow span.an-chip{display:inline-flex;align-items:center;cursor:default}
 #flow .an-chip[aria-checked=true]::before,#flow .an-chip[aria-pressed=true]::before{content:"\2713\00a0"}
 #flow .an-in{height:28px;padding:0 8px;font:inherit;font-size:15px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}
 #flow .an-in[aria-invalid=true]{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
@@ -4164,7 +4165,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <div class="card"><h2>Stage reached, share of checks</h2><svg id="rep3" viewBox="0 0 400 90" width="100%" role="img" aria-label="Share of checks by highest stage"></svg></div>
     <div class="card"><h2>High Risk</h2><div class="chips" id="rep-hr"></div><div class="note" style="margin-top:8px">The count is read from the latest check. Offence records and review decisions are not kept in this app.</div></div>
   </div>
-  <div class="note" style="margin-top:10px">Checks are the analyses made in this visit, plus any earlier report you add. The app keeps no history, so the bars start again when the page is reloaded. Download a report to keep the numbers.</div>
+  <div class="note" style="margin-top:10px">Checks are the analyses made in this visit, plus any earlier report you add. After a reload only the last result in this tab is shown again. Download a report to keep the numbers.</div>
 </section>
 
 <!-- TRACTION -->
@@ -4748,7 +4749,7 @@ const MANS={
 "man-hr":{t:"High Risk",s:[
  ["What it does",["High Risk marks a message that puts a person in danger (a threat, a plan, self-harm intent, grooming); insults and trash talk are Toxic. It marks a message with High Risk wording, such as a threat."]],
  ["How it behaves",["It is never lowered by a level, not even Relaxed.","It never drops by itself.","Held messages sit at the bottom of Traction (TEM), with their number, who wrote them and when. Pick one to read the message and act."]],
- ["Switching it on or off",["On the Run step of an analysis, High Risk has its own switch under Looks for. The summary says when it is off."]]],
+ ["Always on",["Every analysis reads for High Risk, so there is nothing to switch on. The Run step lists it under Looks for."]]],
  go:[["Open High Risk","hr"]]},
 "man-chart":{t:"Stage chart and Traction",s:[
  ["Stage chart",["The chart shows one exchange. The line is the stage of each message, from S0 at the bottom to S4 at the top.","Colour shows intensity: pale is tension, red is breakdown, and black HR is High Risk.","Click a message to see what was happening."]],
@@ -4769,8 +4770,8 @@ const MANS={
  ["Opening it",["Press the Felixa Chat button at the bottom right of any page. Close it with the x at the top of the panel or with Escape."]],
  ["The tick box",["The box at the top says what the chat does with your questions. Until you tick it, the text field and the buttons stay off. Your tick starts the chat."]],
  ["Asking",["Type a question and press Enter. Shift and Enter start a new line. A question can have up to 1,000 characters.","Or press a button under the chat: Explain this pattern, Why was this not lowered? or What should I check first?"]],
- ["What Felixa answers",["Felixa answers three kinds of question. If it cannot match yours, it asks whether you want a pattern, a flag or a level explained."],"chatans"],
- ["In this version",["The answers are prepared inside the app, and nothing you type leaves it. Nothing from the chat is stored."]]],
+ ["What Felixa answers",["Felixa answers from the result on screen: the patterns, the flags, the stages, what was lowered, what to check first, calming moves, the forecast, or one message by its number, for example message 12.","If it cannot match your question, it says what you can ask."],"chatans"],
+ ["In this version",["The answers are made inside the app from your result. No AI writes them, so it cannot answer every question. Nothing you type leaves the app, and your questions are not stored."]]],
  go:[["Open Felixa Chat","chat"],["Open the Pattern Map","patterns"],["Open Flags","flags"]]},
 "man-run":{t:"Running an analysis",plain:1,s:[
  ["The idea",["An analysis reads one chat and shows you how its messages move over time. You make it in five short steps. The last step starts it."]],
@@ -5197,10 +5198,10 @@ function recordRun(){ const r=PTB.res; if(!r||!STM) return; if(RUNS.length&&RUNS
  const hr=tv?tv.items.filter(t=>t.hr).length:null;
  let rec=null; if(live){ try{ rec=nrBuild(r); }catch(e){ console.warn('numbers record',e); } }
  RUNS.push({res:r,live,at:rec?rec.created_at:new Date().toISOString(),rec,fem:Math.max(0,...EXS.map(x=>x.peak)),tem:pk==null?null:Math.min(4,pk),hr,dem:dm,pats:Object.values(pats)}); try{ document.dispatchEvent(new CustomEvent('ptb-runs')); }catch(e){} }
-/* The checks the Reports page draws: the demo snapshot, then the checks added from an earlier report (oldest first), then the analyses made in this visit. A check has a number only when it is a real analysis; none carries a file name. */
+/* The checks the Reports page draws: the checks added from an earlier report (oldest first), then the analyses made in this visit; the demo snapshot only while there is none of these. A check has a number only when it is a real analysis; none carries a file name. */
 function nrChecks(){
  const imp=IMPORTED.slice().sort((a,b)=>a.created_at<b.created_at?-1:a.created_at>b.created_at?1:0).map(r=>({imported:true,live:true,at:r.created_at,rec:r,fem:r.pk,tem:r.tpk,hr:r.hr,dem:r.dem,pats:[]}));
- const all=RUNS.filter(r=>!r.live).concat(imp,RUNS.filter(r=>r.live)); let k=0; all.forEach(r=>{ r.no=r.live?++k:0; }); return all; }
+ const real=imp.concat(RUNS.filter(r=>r.live)), all=real.length?real:RUNS.filter(r=>!r.live); let k=0;          /* the demo is shown only while there is no check of your own */ all.forEach(r=>{ r.no=r.live?++k:0; }); return all; }
 function drawReports(){
   const runs=nrChecks(), n=runs.length, bw=Math.max(8,Math.min(16,Math.floor(340/Math.max(1,n)/2.4))), step=Math.min(45,Math.floor(350/Math.max(1,n)));
   const sb=document.getElementById('rep-badge'); if(sb){ const s=(PTB.res&&PTB.res.summary)||{}; sb.textContent=s.sensitivity&&s.sensitivity.label?'Sensitivity: '+s.sensitivity.label:'Sensitivity: not read'; }
@@ -5353,7 +5354,9 @@ const FOROWS={};
  window.OVH={mk,ib,mini,ask,panel,panelTop,say,pill,rowLine,diff};   /* the Source tab builds its lists with these */
 
  /* ---------------- Folders */
- let fid=0;
+ /* What stays after a reload. The folders stay in this browser (settings and numbers only). The last result stays in this tab only, until the tab is closed or the person signs out. `space` keeps one organisation's things from another's; with no gateway there is one. */
+ window.HKEEP={space:(async()=>{ if(!/^https?:$/.test(location.protocol)) return 'local'; try{ const r=await fetch('/api/gate/session',{credentials:'same-origin',cache:'no-store'}); if(r.status===404) return 'local'; if(!r.ok) return null; const j=await r.json(); return j&&typeof j.space==='string'?j.space:'local'; }catch(e){ return null; } })(),forget:()=>{}};
+ let fid=0, keepKey=null;
  const FOL=FO.map((f,i)=>({id:++fid,name:f[0],n:f[1],tag:f[2],open:false,rows:(FOROWS[i]||[]).map(r=>r.slice())}));
  const fl=$('#fo-list'); let by='none';
  const SEL=new Set();                 /* events ticked in open folders (the row arrays themselves) */
@@ -5408,12 +5411,20 @@ const FOROWS={};
   groups().forEach(g=>{ if(g[0]!==null){ const h=mk('li','rwg'); h.append(mk('b',null,g[0]),mk('span','rw-m',g[1].length+(g[1].length===1?' folder':' folders'))); fl.appendChild(h); }
    g[1].forEach(f=>{ fl.appendChild(folderRow(f)); if(f.open) fl.appendChild(detail(f)); }); });
   if(!FOL.length) fl.appendChild(mk('li','rw-empty','No folders. Use New folder to make one.'));
-  syncSel(); }
+  syncSel(); keepFolders(); }
+ /* every environment's folders are kept together; after a reload they are all in the first environment */
+ function keepFolders(){ if(!keepKey) return; const all=[...new Set(FOL.concat(window.ENVFOLDERS?window.ENVFOLDERS():[]))]; try{ localStorage.setItem(keepKey,JSON.stringify({f:all.map(f=>({name:f.name,tag:f.tag,n:f.n,auto:!!f.auto,rows:f.rows}))})); }catch(e){} }
+ window.HKEEP.space.then(sp=>{ if(!sp) return; const key='hermit.folders.v1.'+sp; let d=null; try{ d=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
+  if(d&&Array.isArray(d.f)){ const old=d.f.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).map(x=>({id:++fid,name:x.name,n:+x.n||0,tag:x.tag||'',auto:!!x.auto,open:false,rows:x.rows.filter(Array.isArray)}));
+   old.forEach(f=>f.rows.forEach(r=>{ if(r[7]&&r[7].Status==='Started') r[7].Status='Not finished: the page was closed'; })); const made=FOL.splice(0,FOL.length); FOL.push(...old,...made); }
+  keepKey=key; render(); });
 
  /* the Analytics window stores every run here: its settings and, later, its results. Never chat text. */
  window.FOLH={names:()=>FOL.map(f=>f.name),
+   lastRun:()=>FOL.reduce((n,f)=>f.rows.reduce((m,r)=>{ const x=/^Run (\d+)\b/.exec(r[0]); return x?Math.max(m,+x[1]):m; },n),0),
+   drop:(name,row)=>{ const f=FOL.find(x=>x.name===name), i=f?f.rows.indexOf(row):-1; if(i<0) return; f.rows.splice(i,1); f.n=Math.max(0,f.n-1); SEL.delete(row); if(f.auto&&!f.rows.length) FOL.splice(FOL.indexOf(f),1); render(); },   /* a run that did not finish leaves nothing behind */
   add:(folder,row,o)=>{ let f=folder&&FOL.find(x=>x.name===folder);
-   if(!f){ let nm=o.name, k=1; while(FOL.some(x=>x.name===nm)) nm=o.name+' ('+(++k)+')'; f={id:++fid,name:nm,n:0,tag:o.tag||'',open:false,rows:[]}; FOL.push(f); }
+   if(!f){ let nm=o.name, k=1; while(FOL.some(x=>x.name===nm)) nm=o.name+' ('+(++k)+')'; f={id:++fid,name:nm,n:0,tag:o.tag||'',auto:true,open:false,rows:[]}; FOL.push(f); }
    f.rows.push(row); f.n++; render(); return f.name; },
   create:name=>{ name=String(name||'').trim().slice(0,60); if(name.length<1) return 'Write a name.'; if(FOL.some(x=>x.name.toLowerCase()===name.toLowerCase())) return 'A folder with this name exists.'; FOL.push({id:++fid,name:name,n:0,tag:'',open:false,rows:[]}); render(); return ''; },
   touch:(name,tag)=>{ const f=FOL.find(x=>x.name===name); if(f&&tag!=null) f.tag=tag; render(); }};
@@ -5720,10 +5731,10 @@ const ENGPICK=engPick(), ENGREPICK=()=>Object.assign(ENGPICK,engPick()), ENGTAG=
 function engTags(i){ return Object.keys(ENGTAG).filter(k=>ENGPICK[k]===i).map(k=>ENGTAG[k]); }
 let usHide=new Set();
 function usDraw(){
- const R=(typeof RUNS!=='undefined'?RUNS:[]), ai=r=>{ const e=r.res&&r.res.summary&&r.res.summary.engine_used; return e&&e.key&&e.key!=='rules'; };
+ const R=(typeof RUNS!=='undefined'?RUNS:[]).filter(r=>r.live), ai=r=>{ const e=r.res&&r.res.summary&&r.res.summary.engine_used; return e&&e.key&&e.key!=='rules'; };
  $('#us-n').textContent=R.length; $('#us-t').textContent='not read'; $('#us-c').textContent=R.length&&!R.some(ai)?'$0 (word rules, no AI)':'not read';
- $('#us-note').textContent=R.length?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'No engine result yet.';
- const rows=R.slice().reverse().map(r=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}; return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(r.title)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
+ $('#us-note').textContent=R.length?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'No analysis of yours yet. The demo chat is not counted.';
+ const rows=R.map((r,i)=>[r,i+1]).reverse().map(([r,no])=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}, file=r.res.meta&&r.res.meta.file, d=new Date(r.at), name='Run '+no+(file?': '+file:'')+(isNaN(d)?'':' ('+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+')'); return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(name)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
  $('#us-tab').innerHTML='<tr class="k"><td>Run</td><td>Messages read</td><td>Engine</td><td>AI calls</td><td>Time</td></tr>'+rows.join('');
  $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:12.5px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
  $$('#us-eng .pr-in').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); if(!(v>=0)){ i.value=ENG[+i.dataset.e][+i.dataset.f]; return; } ENG[+i.dataset.e][+i.dataset.f]=v; ENGREPICK(); usDraw(); });
@@ -6366,15 +6377,20 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
   }
   function fl(o){ open=o; fold.setAttribute('aria-expanded',String(o)); list.classList.toggle('hide',!o); }
   function mark(clear){ list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',!clear&&b.dataset.pk===key)); }
-  function go(k,label){ key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P){ frame.removeAttribute('srcdoc'); frame.dataset.base=P.pages_base; frame.src=P.pages_base+k; } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
+  function missing(){ return !!(P&&!P.demo&&Array.isArray(P.page_keys)&&P.page_keys.indexOf(key)<0); }          /* this run has no such page */
+  let goneBase=null;          /* the pages of a run are held for an hour; after that the server no longer has them */
+  function go(k,label){ key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
     const mt=document.getElementById('mtitle'); if(mt) mt.textContent='Community'+(label?' \u00b7 '+label:'');
     if(window.innerWidth<=900){ const sb=document.getElementById('sbar'); if(sb){ sb.classList.remove('open'); sb.classList.remove('hm-force'); } } }   /* the menu stays open on a computer, so Community pages are one click apart; a phone closes its drawer */
   function panel(){
-    const showFrame=!!P; frame.classList.toggle('ph-off',!showFrame); gate.classList.toggle('ph-off',showFrame);
+    const gone=!!(P&&goneBase===P.pages_base), absent=!!P&&!gone&&missing(), showFrame=!!P&&!gone&&!absent; frame.classList.toggle('ph-off',!showFrame); gate.classList.toggle('ph-off',showFrame);
     fold.classList.toggle('ph-pale',!!PROD&&!PROD.phantom&&!P); list.classList.toggle('ph-dim',!P);
     if(showFrame) return;
     gate.textContent='';
-    if(PROD&&!PROD.phantom){
+    const again=()=>{ const b=el('button',null,'Run an analysis'); b.type='button'; b.onclick=()=>{ const a=document.querySelector('.sb .nv.nvplus'); if(a) a.click(); }; gate.append(b); };
+    if(gone){ gate.append(el('div','ph-title','These Community pages are no longer held'),el('p',null,'The server keeps them for one hour after a run. Your Hermit results on the other pages are not affected. Analyse the chat again to read them.')); again(); }
+    else if(absent){ const name=(MENU.find(m=>m[1]===key)||['This page'])[0]; gate.append(el('div','ph-title',name+' is not there for this run'),el('p',null,key.indexOf('track/')===0?'This view follows how a chat changes over time and needs at least 24 rated messages. Analyse a longer part of the chat.':'Community did not draw this page for this run.')); again(); }
+    else if(PROD&&!PROD.phantom){
       gate.append(el('div','ph-title','Community is not switched on for your organization'),el('p',null,'Community reads the health of your group: the 13 signals, badges, alerts and the Vibe Check. It uses the same chats as Hermit.'));
       const asked=!!(PROD.requested&&PROD.requested.phantom), b=el('button',null,asked?'Access requested':'Request access'); b.type='button'; b.disabled=asked;
       b.onclick=async()=>{ b.disabled=true; b.textContent='Requesting...'; try{ if(PROD.viaLicense){ const q=await window.HermitLicense.products('POST','/request',{product:'phantom'}); if(!q||!q.ok) throw 0; } else { const r=await fetch('/api/gate/products/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product:'phantom'})}); if(!r.ok) throw 0; } PROD.requested=PROD.requested||{}; PROD.requested.phantom=true; b.textContent='Access requested'; }catch(e){ b.disabled=false; b.textContent='Request access'; gate.append(el('p',null,'That did not go through. Try again in a minute.')); } };
@@ -6383,7 +6399,7 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
       gate.append(el('div','ph-title','Community could not read this chat'),el('p',null,String(lastRes.phantom.message||'Something went wrong.')+' Your Hermit results are complete. Run the analysis again to retry.'));
     } else {
       gate.append(el('div','ph-title','No Community results yet'),el('p',null,'Run an analysis. Community reads the same chat as Hermit and shows its results here.'));
-      const b=el('button',null,'Run an analysis'); b.type='button'; b.onclick=()=>{ const a=document.querySelector('.sb .nv.nvplus'); if(a) a.click(); }; gate.append(b);
+      again();
     }
   }
   function update(res){
@@ -6394,7 +6410,7 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
     const was=P&&P.pages_base; P=p; fold.classList.remove('ph-off'); list.classList.remove('ph-off');
     const only=(res&&res.family==='phantom')||(PROD&&PROD.hermit===false);                    /* a client without Hermit sees only Community */
     HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.toggle('ph-off',only); if(c) c.classList.toggle('ph-off',only); });
-    const have=p&&Array.isArray(p.page_keys)?new Set(p.page_keys):null; list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('ph-off',!!have&&!have.has(b.dataset.pk)));
+    const have=p&&Array.isArray(p.page_keys)?new Set(p.page_keys):null; list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('ph-off',!!have&&!have.has(b.dataset.pk)&&b.dataset.pk.indexOf('track/')!==0));          /* the two views over time stay in the menu: a short chat is told why they are empty */
     if(!p){ frame.removeAttribute('src'); frame.removeAttribute('srcdoc'); delete frame.dataset.base; panel(); return; }
     if(!sec.classList.contains('hide')&&was!==p.pages_base) go(key);                          /* a new run while Community is open: show its pages */
     else if(only&&was!==p.pages_base){ key='results'; go('results'); }                         /* a Community-only client lands on its overview */
@@ -6710,9 +6726,59 @@ wpFold(false);          /* the Workplace menu starts folded */
  let pending=null;
  ok.onchange=()=>{ inp.disabled=send.disabled=!ok.checked; chips.forEach(c=>c.disabled=!ok.checked); inp.placeholder=ok.checked?'Ask Felixa a question':'Tick the box above to start'; if(ok.checked&&pending){ const q=pending; pending=null; ask(q); } };
  const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
- const add=(who,t)=>{ const d=document.createElement('div'); d.className='fc-msg'+(who==='me'?' me':''); d.innerHTML=(who==='me'?'':`<span class="fc-ava" aria-hidden="true">${BOTSVG}</span>`)+`<div class="fc-bub"><p>${esc(t)}</p></div>`; log.append(d); log.scrollTop=log.scrollHeight; };
- const ANS=[[/pattern|map/i,'Push and pull is the strongest pattern here: warm messages, then distance, 2 times between messages 64 and 81. It describes the messages only. Other explanations: the person may be busy. Check whether the warm words ever lead to a plan.'],[/lower|level|strict|relax|normal/i,'At Normal, one stage is taken off only when every condition holds: adults only, a play or rivalry frame, everyone playing along, no real-world cue and the policy says Allowed. A note stays on the chart. High Risk is never lowered.'],[/check|first/i,'Start with the High Risk items, then the strongest flags. Read the messages around each one before you decide.']];
- const reply=q=>{ const m=/^Explain the pattern "(.+)"$/.exec(q), ex=m&&window.PATEXPLAIN?window.PATEXPLAIN(m[1]):null, a=ex?[0,ex]:ANS.find(x=>x[0].test(q)); setTimeout(()=>add('bot',a?a[1]:'I can explain a pattern, a flag, or why a stage was or was not lowered. Which one would you like?'),350); };
+ const add=(who,t)=>{ const d=document.createElement('div'); d.className='fc-msg'+(who==='me'?' me':''); d.innerHTML=(who==='me'?'':`<span class="fc-ava" aria-hidden="true">${BOTSVG}</span>`)+`<div class="fc-bub">${String(t).split('\n').map(x=>`<p>${esc(x)}</p>`).join('')}</div>`; log.append(d); log.scrollTop=log.scrollHeight; };
+ /* The answers are made here from the result on screen: no AI, nothing is sent, and every number and name comes from that result. */
+ const WHAT='I answer from the result on screen. Ask me about the patterns, the flags, the stages, what was lowered, what to check first, calming moves, the forecast, or one message (for example "message 12").';
+ const some=(a,n)=>a.slice(0,n).join(', ')+(a.length>n?' and '+(a.length-n)+' more':'');
+ const many=(n,one,more)=>n+' '+(n===1?one:more);
+ const span=p=>{ const s=p.span; return s?(s.from_n===s.to_n?'message '+s.from_n:'messages '+s.from_n+' to '+s.to_n):'the chat'; };
+ const listed=v=>(Array.isArray(v)?v.filter(Boolean):[]).map(t=>String(t).replace(/[.]$/,'')).join('; ');
+ const pats=()=>((PTB.res&&PTB.res.patterns)||[]).slice().sort((a,b)=>(b.strength||0)-(a.strength||0)||((a.span||{}).from_n||0)-((b.span||{}).from_n||0));
+ const flags=()=>((PTB.res&&PTB.res.flags)||[]).slice().sort((a,b)=>((b.risk||{}).value||0)-((a.risk||{}).value||0));
+ const flagLine=f=>((f.behaviour||{}).name||'A flag')+' at message '+f.first_n+((f.risk||{}).level_name?' (strength: '+f.risk.level_name.toLowerCase()+')':'');
+ const tox=()=>{ const t=temCur(); return t?t.items:[]; };
+ const staged=()=>EXS.length>0||!!(PTB.res&&PTB.res.fem&&PTB.res.fem.status==='read');
+ const NOSTAGE='The stages were not read for this result, so I cannot say how high it went. This does not mean the chat is calm.';
+ const peakEx=()=>EXS.slice().sort((a,b)=>b.peak-a.peak||a.start-b.start)[0];
+ function stageLines(){ if(!staged()) return [NOSTAGE]; const x=peakEx(), t=temCur(), hr=tox().filter(i=>i.hr);
+  const o=[x&&x.peak?'The highest escalation stage (FEM) is S'+x.peak+', in messages '+x.start+' to '+x.end+'.':'No exchange went above stage S0 (escalation, FEM).'];
+  if(t) o.push(t.peak&&t.peak.stage?'The highest toxic stage (TEM) is '+temStg(t.peak.stage)+(t.peak.n?', at message '+t.peak.n:'')+'.':'No toxic stage was reached (TEM).');
+  if(t) o.push(hr.length?'High Risk: '+many(hr.length,'message','messages')+' ('+some(hr.map(i=>String(i.g)),8)+').':'No message was marked High Risk. That is not a promise that there is none.');
+  return o; }
+ function patternLines(){ const a=pats(); if(!a.length) return ['No pattern was found in this result. That is not a promise that there is none.'];
+  const p=a[0], o=['The strongest pattern is '+p.name+', in '+span(p)+'.'+(p.definition?' '+String(p.definition).replace(/([^.!?])$/,'$1.'):'')];
+  if(listed(p.alternatives)) o.push('Other explanations: '+listed(p.alternatives)+'.'); if(listed(p.what_to_check)) o.push('What to check: '+listed(p.what_to_check)+'.');
+  if(a.length>1) o.push('Also found: '+some(a.slice(1).map(q=>q.name+' ('+span(q)+')'),4)+'.'); o.push('This describes the messages only, not the person.'); return o; }
+ function flagLines(){ const a=flags(); if(!a.length) return ['No flag was raised in this result. That is not a promise that there is nothing.'];
+  const o=[many(a.length,'flag','flags')+' in this result. The strongest:']; a.slice(0,3).forEach(f=>o.push(flagLine(f)+'.'+(f.question?' '+f.question:''))); return o; }
+ function loweredLines(){ const t=tox(), low=t.filter(i=>!i.hr&&(i.low||!i.counted)), lv=((PTB.res.summary||{}).sensitivity||{}).label;
+  const o=[low.length?many(low.length,'toxic message was','toxic messages were')+' read as banter or not counted (message'+(low.length===1?' ':'s ')+some(low.map(i=>String(i.g)),8)+').':'No toxic message in this result was lowered or left out as banter.'];
+  o.push('A High Risk message is never lowered.'); if(lv) o.push('This result was read at the '+lv+' level.'); return o; }
+ function checkLines(){ const o=[], hr=tox().filter(i=>i.hr), x=staged()?peakEx():null, f=flags()[0], p=pats()[0];
+  if(hr.length) o.push('The High Risk '+(hr.length===1?'message ':'messages ')+some(hr.map(i=>String(i.g)),8)+'.');
+  if(x&&x.peak>=2) o.push('Messages '+x.start+' to '+x.end+', where the chat reached stage S'+x.peak+'.');
+  if(f) o.push('The strongest flag: '+flagLine(f)+'.'); if(p) o.push('The strongest pattern: '+p.name+', in '+span(p)+'.');
+  if(!o.length) return [staged()?'Nothing in this result stands out. Read it through yourself if something worries you.':NOSTAGE];
+  o.unshift('Start here, in this order:'); o.push('Read the messages around each one before you decide.'); return o; }
+ function calmLines(){ if(!staged()) return [NOSTAGE]; const s=(PTB.res.escalation&&PTB.res.escalation.summary)||{};
+  const d=demOn()?EXS.map((x,i)=>({x,d:demRead(i)})).filter(o=>o.d&&o.d.lvl>0):[];
+  const o=d.length?['Calming was read in '+some(d.map(k=>'messages '+k.x.start+' to '+k.x.end+' ('+DEM_LVL[k.d.lvl].slice(3).toLowerCase()+')'),4)+'.']:['No calming move that lowered a stage was read in this result.'];
+  if(s.resolved!=null) o.push(many(s.resolved,'exchange was','exchanges were')+' marked resolved.'); return o; }
+ function forecastLines(){ const L=window.HermitLicense; if(L&&L.feat&&!L.feat('predictive')) return ['The forecast is not part of your plan.'];
+  if(!PRD) return ['There is no forecast for this result: it is too short, or its stages were not read.'];
+  const o=PRD.META.map(m=>m[1]+': '+Math.round(PRD.F[m[0]][PRD.nW].p*100)+'%. '+m[2]); o.push('These are chances from a statistical model, never a promise.'); return o; }
+ function messageLines(n){ if(!(n>=1&&n<=NMSG)) return ['This result has messages 1 to '+NMSG+'.'];
+  const o=[], st=stageAt(n), t=tox().filter(i=>i.g===n), f=flags().filter(k=>(k.evidence||[]).some(e=>+e.n===n)), p=pats().filter(k=>(k.evidence||[]).some(e=>+e.n===n));
+  o.push('Message '+n+(whoAt(n)?', written by '+whoAt(n):'')+':'); o.push(!staged()?'Stages were not read.':st==null?'It is outside every exchange, so it has no escalation stage.':'Escalation stage S'+st+'.');
+  t.forEach(i=>o.push((i.hr?'High Risk: ':'Toxic wording: ')+i.name+'.'));
+  if(f.length) o.push('Flags: '+some(f.map(k=>(k.behaviour||{}).name),4)+'.'); if(p.length) o.push('Part of: '+some(p.map(k=>k.name),4)+'.');
+  if(!t.length&&!f.length&&!p.length) o.push('No flag, pattern or toxic wording is tied to it.'); return o; }
+ function summaryLines(){ const s=PTB.res.summary||{}; return [(s.messages_read!=null?s.messages_read+' of '+(s.messages_total!=null?s.messages_total:'?')+' messages were read. ':'')+many(pats().length,'pattern','patterns')+' and '+many(flags().length,'flag','flags')+' were found.'].concat(stageLines()); }
+ function answer(q){ if(!PTB.res) return ['There is no result yet. Analyse a chat first, then ask me about it.'];
+  const m=/(?:message|msg|#)\s*#?\s*(\d+)/i.exec(q);
+  const o=m?messageLines(+m[1]):/lower|banter|relax|strict|level/i.test(q)?loweredLines():/check|first|start|priority|urgent|do now/i.test(q)?checkLines():/calm|de-?escalat|repair|resolv|apolog|\bdem\b/i.test(q)?calmLines():/forecast|predict|next|future|get worse|likely/i.test(q)?forecastLines():/pattern|\bmap\b/i.test(q)?patternLines():/flag/i.test(q)?flagLines():/stage|risk|toxic|escalat|serious|\bfem\b|\btem\b|bad/i.test(q)?stageLines():/summary|overview|happen|overall|result|about this/i.test(q)?summaryLines():/\bwho\b|person|people/i.test(q)?['Felixa describes messages, not people. The Individual Profiles and Traction pages show which messages each person wrote.']:null;
+  if(!o) return [WHAT]; if((PTB.meta||{}).source==='snapshot') o.unshift('This is about the demo chat, not one of yours.'); return o; }
+ const reply=q=>{ const m=/^Explain the pattern "(.+)"$/.exec(q), ex=m&&window.PATEXPLAIN?window.PATEXPLAIN(m[1]):null; let a; try{ a=ex?[ex]:answer(q); }catch(e){ console.warn('chat',e); a=['I could not read that part of the result. '+WHAT]; } setTimeout(()=>add('bot',a.join('\n')),350); };
  const ask=q=>{ q=q.trim(); if(!q) return; add('me',q); reply(q); };
  document.getElementById('fc-form').onsubmit=e=>{ e.preventDefault(); ask(inp.value); inp.value=''; };
  inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); document.getElementById('fc-form').requestSubmit(); } };
@@ -7180,6 +7246,7 @@ const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click'
 function renderPred(){
  const host=document.getElementById('pr-grid'); if(!host) return; PRD=null;
  if(PTB.meta&&PTB.meta.engine==='claude'&&!(PTB.res&&PTB.res.fem&&PTB.res.fem.status==='read')){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">There is no forecast for this chat. The forecast needs the stage of every message. Contact us if you need help.</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=PTB.res&&PTB.res.summary?PTB.res.summary.messages_read:''; return; }
+ if(PTB.res&&!EXS.length&&!(PTB.res.fem&&PTB.res.fem.status==='read')){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">There is no forecast for this run: the stage of each message was not read, so nothing can be said about what comes next. This does not mean the chat is calm. Analyse the chat again.</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=NMSG; return; }
  const WIN=Math.max(5,Math.ceil(NMSG/60)),HOR=4,MINW=4,DISC=.95,PRI_S=1,PRI_STAY=.9,PRI_CA=.2,PRI_CB=3.8,nW=Math.floor(NMSG/WIN), empOK=!!(STM&&STM.dem&&(STM.dem.rungs_read!==false||EXS.some(x=>x.emp.length)));
  const hp=document.querySelector('#h-pred'), hpp=hp&&hp.closest('.section-title')&&hp.closest('.section-title').querySelector('p'); if(hpp) hpp.textContent='A forecast of the next '+(HOR*WIN)+' messages, redone after every '+WIN+' messages. It is a Bayesian model. Each chance starts from a low prior (a calm chat is expected to stay calm) and is updated only by what this chat shows, stretch by stretch: the stage of each message and the empathy marks of this engine result. A chat with no sign of conflict keeps a low chance. Each one is a chance with a range (the middle 80% of what the evidence allows), never a promise.';
  if(nW<MINW+2){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">Too few messages for a forecast: it needs at least '+((MINW+2)*WIN)+' messages in exchanges and this result has '+NREAD+'.'+(EXS.length?'':' '+noExchangeText())+'</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=NMSG; return; }
@@ -7703,7 +7770,8 @@ show('radar');
       <div class="so-act"><button class="so-btn pri" id="rv-copy">Copy key</button><button class="so-btn" id="rv-done">Done</button></div>`,
       bind:()=>{ $('rv-copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(j.key); $('rv-copy').textContent='Copied'; }catch(e){ $('rv-copy').textContent='Select and copy'; } }; $('rv-done').onclick=closeAll; }});
   }
-  let REAL=false, lastPaste=false;
+  let REAL=false, lastPaste=false, HOSTED=false;
+ const NOTYET=['api','discord','twl','yt','rd','tw'];          /* on Felixa's server copy: live connections and reading a link are not open yet */
   const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const dd=iso=>{ const d=new Date(iso); return d.getUTCDate()+' '+mon[d.getUTCMonth()]; };
   function fromServer(x){
@@ -7718,7 +7786,8 @@ show('radar');
   async function boot(){
     if(location.protocol==='file:') return;   /* opened from disk: no engine */
     try{ const r=await fetch('/api/sources'); if(!r.ok) return; const j=await r.json(); if(!j||!Array.isArray(j.sources)) return;
-      REAL=true; S=j.sources.map(fromServer); list(); }catch(e){}
+      REAL=true; S=j.sources.map(fromServer); list(); }catch(e){ return; }
+   try{ const o=await fetch('/api/options',{cache:'no-store'}); if(o.ok&&(await o.json()).hosted){ HOSTED=true; G.forEach(g=>g[3].forEach(i=>{ if(NOTYET.includes(i[0])) i[2]='soon'; })); list(); } }catch(e){}
   }
   /* built in: no engine here, so Claude reads the chat through the viewer's Claude login (HermitReader). The chat stays in this page; nothing is stored. */
   async function uploadLocal(file,pick,rep,box,quiet){
@@ -8110,7 +8179,10 @@ show('radar');
     const g=GK('discord'), t=G.flatMap(x=>x[3]).find(i=>i[0]==='discord');
     push({inline:!!inl,title:`<span class="so-ic ${g[0]}">${IC.discord}</span>${rep?'Replace ':''}${t[1]}`,html:()=>`<div class="dcf" id="${uid}"><img class="so-vcl" src="icons/vibecheck-logo.webp" alt="Felixa Vibe Check" width="640" height="213">${body()}</div>`,bind:()=>{ root=document.getElementById(uid); if(!root) return; root.onclick=onClick; root.onchange=onChange; }});
   }
-  function form(pick,rep,inl,over){ lastPaste=false; FROM='';
+  function notYet(pick,inl){ const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick), link=['yt','rd','tw'].includes(pick);
+   push({inline:!!inl,title:`<span class="so-ic ${g[0]}">${IC[pick]}</span>${t[1]}`,html:()=>`<div role="status">${link?'Reading a link':'A live connection'} is not available yet in this copy of Hermit. ${link?'Copy the chat, or export it, then upload or paste it under Upload.':'Export the chat and upload it under Upload.'}</div>`,bind:()=>{}}); }
+ function form(pick,rep,inl,over){ lastPaste=false; FROM='';
+   if(HOSTED&&NOTYET.includes(pick)) return notYet(pick,inl);
     if(pick==='dl') return dlWizard(rep);
     if(pick==='discord') return discordFlow(rep,inl);
     const g=GK(pick), t=G.flatMap(x=>x[3]).find(i=>i[0]===pick);
@@ -8118,7 +8190,7 @@ show('radar');
       let h='';
       if(pick==='api') h=`<div style="margin-bottom:10px">Your app sends each message to this address with a key.</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="so-code">https://radar.example/ingest</span><button class="so-btn sm" id="mk-key">Create key</button><span id="key" class="so-code hide">rk_live_7f3a…c91e</span></div><div class="so-hint" style="margin:6px 2px 0">The key is shown once.</div>`;
       
-      if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+((REAL||window.__builtinOk)?fileZone('Choose or drop your chat files',REAL?'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip, or screenshots of a chat: Hermit reads the words in them. Pick several at once. On a phone, choose Files or Photo Library.':'Any file: WhatsApp export, text, CSV, Excel, Word, PDF, zip or screenshots. Hermit turns it into a chat with P1, P2 and timestamps. Pick several at once. On a phone, choose Files or Photo Library.',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
+      if(pick==='text'){ h=`<div class="so-two"><div class="so-pane"><div class="so-pt">Upload</div>`+((REAL||window.__builtinOk)?fileZone('Choose or drop your chat files',REAL?(HOSTED?'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip. Screenshots are not read yet. Pick several at once.':'WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip, or screenshots of a chat: Hermit reads the words in them. Pick several at once. On a phone, choose Files or Photo Library.'):'Any file: WhatsApp export, text, CSV, Excel, Word, PDF, zip or screenshots. Hermit turns it into a chat with P1, P2 and timestamps. Pick several at once. On a phone, choose Files or Photo Library.',pick,rep):drop('Drop chat files here or choose them','WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail, zip')+'<div class="so-act"><button class="so-btn pri" id="nf-go" type="button">Add</button></div>')+`</div><div class="so-pane"><div class="so-pt">Paste</div><div id="tx-body"><textarea id="tx-ta" class="so-ta" rows="4" aria-label="Paste the chat here" placeholder="Paste the chat here"></textarea></div><div class="so-act"><button class="so-btn pri" id="tx-add" type="button" disabled>Add</button></div></div></div>`; }
       if(pick==='voice') h=REAL?fileZone('Drop a voice recording here or choose it','Turned into text by Hermit. The sound is not saved.',pick,rep):(window.HermitVoice&&window.HermitVoice.ok())?fileZone('Drop a voice recording here or choose it','Turned into text in this browser, free. The first time, a speech model of about 46 MB is downloaded from public hosts and kept on this device. The sound is not uploaded and not saved. English comes out best; other languages are rougher.',pick,rep):drop('Drop a voice recording here or choose it','Turned into text by Hermit. The sound is not saved.');
       if(pick==='dl') h=steps(['Open <b>Terminal</b>: press <kbd>&#8984;</kbd> <kbd>Space</kbd>, type <b>Terminal</b>, press <kbd>Return</kbd>.','Press <b>Copy</b> below. Click in Terminal, press <kbd>&#8984;</kbd> <kbd>V</kbd>, then <kbd>Return</kbd>.','Drag <b>chat.db</b> from your Desktop into the box.'])+'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><span class="so-code" id="dl-cmd">cp ~/Library/Messages/chat.db ~/Desktop/</span><button class="so-btn sm" id="dl-copy">Copy</button></div>'+fileZone('Drop chat.db here','Or a Decipher Lab export (JSON or CSV)',pick,rep)+'<details class="so-fix"><summary>Terminal says &ldquo;Operation not permitted&rdquo;?</summary><ol><li>Open <b>System Settings</b> &rsaquo; <b>Privacy &amp; Security</b> &rsaquo; <b>Full Disk Access</b>.</li><li>Turn on <b>Terminal</b>.</li><li>Quit Terminal (<kbd>&#8984;</kbd> <kbd>Q</kbd>) and open it again.</li><li>Paste the line again and press <kbd>Return</kbd>.</li></ol></details>';
       if(pick==='twl') h=`<label class="k" for="tw-ch" style="display:block;font-size:15px;margin:0 0 4px">Channel</label><input class="so-in" id="tw-ch" placeholder="channel name" autocomplete="off" aria-label="Twitch channel"><div class="so-hint" id="lv-miss" style="margin:4px 2px 0">Enter the channel name to connect.</div>`;
@@ -8399,7 +8471,7 @@ show('radar');
   const isLive=r=>LIVEK.includes(r.k);
   const num=v=>typeof v==='number'?v:+String(v).replace(/,/g,'')||0;
   const fmtN=n=>Math.round(n).toLocaleString('en-US');
-  const anList=()=>AN.filter(a=>st.an[a[0]]).map(a=>a[1]);
+  const anList=()=>AN.map(a=>a[1]);
 
   /* DOM builder: strings become text nodes, never markup. */
   function h(tag,a){
@@ -8612,6 +8684,7 @@ show('radar');
     if(window.LOOKX) LOOKX.onsave=L=>{ const e=rec(); if(!e) return; e.color=L.color; e.icon=L.icon; e.logo=L.logo||''; try{ paint(); }catch(err){} };   /* the look picked in the pencil window is kept on that environment, so its card and its menu row follow */
     let ACT='environment';
     const lookOf=e=>{ if(window.LOOKX) LOOKX.set({name:e.name||'New environment',color:e.color||null,icon:e.icon||null,logo:e.logo||''}); };
+    window.ENVFOLDERS=()=>ENVL.list.reduce((a,e,i)=>a.concat(i!==ENVL.cur&&e.data&&e.data.fol||[]),[]);
     const dataSave=()=>{ if(window.ENVDATA) rec().data=ENVDATA.snap(); };
     const dataLoad=e=>{ if(window.ENVDATA) ENVDATA.load(e.data||ENVDATA.blank()); };
     const rec=()=>ENVL.list[ENVL.cur];
@@ -9412,21 +9485,20 @@ show('radar');
     }
     const out=[];
     const g=h('div',{class:'an-grp',role:'group','aria-label':'What it looks for'});
-    AN.forEach(a=>{ const on=!!st.an[a[0]], hr=a[0]==='hr', go=()=>{ st.an[a[0]]=st.an[a[0]]?0:1; paintPanel(); };
-      g.append(hr?h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':on,title:a[2]+(on?'. Click to switch it off.':'. Click to switch it on.'),'data-fk':'an-hr',onclick:go},'High Risk: '+(on?'On':'Off')):h('button',{type:'button',class:'an-chip','aria-pressed':on,title:a[2],'data-fk':'an-'+a[0],onclick:go},a[1])); });
+    AN.forEach(a=>g.append(h('span',{class:'an-chip an-fix',title:a[2]+'. Read in every analysis.','data-fk':'an-'+a[0],text:a[1]})));          /* every analysis reads all of these, so they are a list, not switches */
     if(st.tension==null){ try{ st.tension=localStorage.getItem('hermit.tension')==='1'; }catch(e){ st.tension=false; } }
     g.append(h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':!!st.tension,title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); }},'Tension signals: '+(st.tension?'On':'Off')));
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',(anList().join(', ')||'Nothing selected')+(st.an.hr?'':' \u00b7 High Risk is off')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',anList().join(', ')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
     out.push(folderRow());
     const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
     const m=h('div',{class:'an-miss'});
     if(miss.length){ m.append(h('b',{text:'Before you run:'})); miss.forEach(x=>m.append(h('button',{type:'button',class:'an-link','data-fk':'miss-'+x[0],onclick:()=>{ if(x[0]===4) return; go(x[0],true); }},x[1]))); }
-    else m.append(h('span',{class:'note',text:'Nothing from the chat is kept.'}));
+    else m.append(h('span',{class:'note',text:'The result stays in this tab until you close it or sign out.'}));
     out.push(m);
     return out;
   }
@@ -9439,10 +9511,10 @@ show('radar');
     return (evn?'Event: '+evn.n+' · '+whenText(evn):st.win==='pick'?(st.from||'?')+' to '+(st.to||'?'):st.win==='all'?(r&&isLive(r)?'From now on':'Whole file'):WIN.find(w=>w[0]===st.win)[1])+(r&&r.k==='discord'?' · '+st.ch.join(', '):''); }
   function storeRun(){
     const r=cur(), eg=st.eng!=null?ENG[st.eng]:null, v=vol(), d=new Date(), live=!!(r&&isLive(r));
-    runNo++;
+    runNo=Math.max(runNo,window.FOLH.lastRun())+1;
     const when=d.getDate()+' '+MON[d.getMonth()]+', '+pad2(d.getHours())+':'+pad2(d.getMinutes());
-    const src=r?(r.label||(r.via||window.SRC.name(r.k))+' '+r.id):'Source', lv=st.saved?st.saved.lv:st.lv, frame='';   /* the frame and level are filled in from the engine result when the run finishes */
-    const info={'Run at':when,Type:live?'Live':'Uploaded',Source:src,Period:perText(),Messages:fmtN(v),Sensitivity:lv+(st.saved&&st.saved.reason?' (reason saved)':''),'Looks for':anList().join(', ')+(st.an.hr?'':' · High Risk off'),Status:sched()?'Not scheduled (scheduling is not connected)':'Started'};
+    const src=r?window.SRC.name(r.k):'Source', lv=st.saved?st.saved.lv:st.lv, frame='';   /* the frame and level are filled in from the engine result when the run finishes */
+    const info={'Run at':when,Type:live?'Live':'Uploaded',Source:src,Period:perText(),Messages:fmtN(v),Sensitivity:lv+(st.saved&&st.saved.reason?' (reason saved)':''),'Looks for':anList().join(', '),Status:sched()?'Not scheduled (scheduling is not connected)':'Started'};
     const row=['Run '+runNo+': '+src,todayIso(),'not read','not read',live?'Live':'Uploaded',PLATK[r&&r.k]||'Other',frame,info]; lastRow=row;
     return window.FOLH.add(st.fold||'',row,{name:('Run '+runNo+': '+src+' ('+when+')').slice(0,60),tag:''});
   }
@@ -9460,7 +9532,7 @@ show('radar');
         box.push(h('div',{class:'an-row an-fcf',role:'alert'},h('span',{text:'Create the folder "'+(st.fnm||'').trim()+'"?'}),y,mk('x','No, keep editing','',()=>{ st.fcf=false; paintPanel(); focusFk('foldname'); }))); }
       else box.unshift(h('div',{class:'an-row an-fnew'},nn,mk('check','Create the folder','pri',ask1),mk('x','Cancel','',()=>{ st.fadd=false; st.ferr=''; paintPanel(); })));
       if(st.ferr) box.push(h('div',{class:'an-row'},h('span',{class:'note',role:'alert',style:'color:var(--bad)',text:st.ferr}))); }
-    return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,plus,tip('Every run is stored in a folder with its settings and results. No chat text, quotes or names are kept. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
+    return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,plus,tip('Every finished run is listed in a folder with its settings, its highest stage and its number of High Risk messages. The list stays in this browser. No chat text, quotes, names or file names are kept in it. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
   }
   const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),(()=>{ const b=window.OVH.ib('folder','Open the folder "'+p.fname+'"'); b.setAttribute('data-fk','openfold'); b.onclick=()=>show('folders'); return b; })());
   const runLabel=()=>{ const r=cur(); if(sched()) return 'Schedule the analysis'; return r&&isLive(r)?'Start watching':'Analyse this file'; };
@@ -9491,9 +9563,9 @@ show('radar');
       try{ await fetch('/api/uploads/'+j.upload_id,{method:'DELETE'}); }catch(e){}
       if(st.prog!==p) return;
       setPatternResult(res,res.meta,msgs);
-      const tv=temCur(); row[2]='S'+Math.max(0,...EXS.map(x=>x.peak)); row[3]=tv?String(tv.items.filter(t=>t.hr).length):'not read'; { const sm=res.summary||{}; row[6]=(sm.context&&sm.context.label)||''; window.FOLH.touch(p.fname,[(sm.context&&sm.context.label)||'',(sm.sensitivity&&sm.sensitivity.label)||''].filter(Boolean).join(', ')); }
+      const tv=temCur(); row[2]=EXS.length||(res.fem&&res.fem.status==='read')?'S'+Math.max(0,...EXS.map(x=>x.peak)):'not read'; row[3]=tv?String(tv.items.filter(t=>t.hr).length):'not read'; { const sm=res.summary||{}; row[6]=(sm.context&&sm.context.label)||''; row[7].Status='Done'; window.FOLH.touch(p.fname,[(sm.context&&sm.context.label)||'',(sm.sensitivity&&sm.sensitivity.label)||''].filter(Boolean).join(', ')); }
       p.items.forEach((n,i)=>{ p.w[i]=true; p.ok[i]=true; }); p.done=true; window.ANWATCH(j.job_id,ask,p);
-    }catch(e){ if(st.prog!==p) return; p.err=(e&&e.message)||'The analysis did not work.'; p.done=false; }
+    }catch(e){ window.FOLH.drop(fname,row); if(st.prog!==p) return; p.fname=null; p.err=(e&&e.message)||'The analysis did not work.'; p.done=false; }
     paintPanel(); const b=$('fl-res'); if(b) b.focus();
   }
   /* the period of step 2 limits what is read: only the messages inside it go to the reader */
@@ -9513,14 +9585,14 @@ show('radar');
     const say=t=>{ p.note=t; const e=document.getElementById('fl-rt'); if(e) e.textContent='Running: '+t; };
     try{
       const inP=periodFilter(rr.local.messages);
-      if(inP.err){ p.err=inP.err; p.done=false; paintPanel(); return; }
+      if(inP.err){ window.FOLH.drop(fname,row); p.fname=null; p.err=inP.err; p.done=false; paintPanel(); return; }
       if(inP.note) p.note=inP.note;
       const out=await R.analyse(inP.msgs,{file:rr.label||('Chat '+rr.id),tension:!!st.tension},say,ctl.signal);
       if(st.prog!==p) return;
       setPatternResult(out.result,out.result.meta,out.messages);
-      { const tv=temCur(); row[2]=EXS.length?'S'+Math.max(0,...EXS.map(x=>x.peak)):'not read'; row[3]=tv?String(tv.items.filter(t=>t.hr).length):'not read'; } { const sm=out.result.summary||{}; row[6]=(sm.context&&sm.context.label)||''; window.FOLH.touch(p.fname,[(sm.context&&sm.context.label)||'',(sm.sensitivity&&sm.sensitivity.label)||''].filter(Boolean).join(', ')); }
+      { const tv=temCur(); row[2]=EXS.length?'S'+Math.max(0,...EXS.map(x=>x.peak)):'not read'; row[3]=tv?String(tv.items.filter(t=>t.hr).length):'not read'; } { const sm=out.result.summary||{}; row[6]=(sm.context&&sm.context.label)||''; row[7].Status='Done'; window.FOLH.touch(p.fname,[(sm.context&&sm.context.label)||'',(sm.sensitivity&&sm.sensitivity.label)||''].filter(Boolean).join(', ')); }
       p.items.forEach((n,i)=>{ p.w[i]=true; p.ok[i]=true; }); p.done=true; p.note='Hermit read '+out.messages.length+' messages. The result is in the Results overview, the Pattern Map, the Flags and the Insights.';
-    }catch(e){ if(st.prog!==p) return; p.err=R.why(e); p.done=false; }
+    }catch(e){ window.FOLH.drop(fname,row); if(st.prog!==p) return; p.fname=null; p.err=R.why(e); p.done=false; }
     paintPanel(); const b=$('fl-res'); if(b) b.focus();
   }
   let licRun=false;
@@ -9533,7 +9605,7 @@ show('radar');
   function run1(){
     if(sched()){ st.prog={scheduled:true,ev:evById(st.ev),items:[],w:[],ok:[],done:true,fname:storeRun()}; paintPanel(); focusId('an-sch'); return; }
     const items=anList(), rr=cur();
-    st.prog={items,w:[],ok:[],done:false,live:false,fname:null,err:null,note:'Hermit reads this source with your period, number of messages and level, and shows its result in the Results overview. The what-to-look-for ticks are not applied here: it reads for all of them.'};
+    st.prog={items,w:[],ok:[],done:false,live:false,fname:null,err:null,note:'Hermit reads this source with your period, number of messages and level, and shows its result in the Results overview.'};
     if(rr&&rr.local&&window.__builtinOk&&window.HermitReader){ st.prog.items=['Patterns and flags','The big picture','Stages (FEM, TEM, DEM)']; st.prog.note='Hermit reads this chat and fills the Results overview, the Pattern Map, the Flags, the Insights and the stage charts (FEM, TEM, DEM). Hermit names the signs and fixed rules decide the stages. The chat text is sent to a service provider to be read. High Risk, the quiet track and the Radar are filled by Hermit\'s own rules.'; st.prog.fname=storeRun(); const row=lastRow; paintPanel(); localRun(rr,st.prog.fname,row); return; }
     if(!rr||!rr.real){ st.prog.err=(window.__planMsg&&window.__planMsg())||'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.'; st.prog.help=true; paintPanel(); return; }
     st.prog.fname=storeRun(); const row=lastRow; paintPanel(); realRun(rr,st.prog.fname,row);
@@ -9825,7 +9897,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    if(g) row.removeAttribute('aria-haspopup'); else row.setAttribute('aria-haspopup','dialog'); }
  function draw(g){ const on=!!(g&&g.in); mode=on?'out':'demo'; fields.forEach(x=>{ x.style.display=on?'none':''; }); t.textContent=on?'Signed in':demo.t; m.classList.remove('bad'); m.textContent=on?(g.you?'You are signed in as '+g.you+'.':'You are signed in with the access code.'):demo.m; go.textContent=on?'Sign out':demo.go; go.disabled=false; cancel.textContent=on?'Close':demo.c; }
  function openD(){ if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); } }
- async function end(){ let ok=false; try{ ok=(await fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'})).ok; }catch(x){} if(ok) location.replace('/login.html'); return ok; }
+ async function end(){ let ok=false; try{ ok=(await fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'})).ok; }catch(x){} if(ok){ window.HKEEP.forget(); location.replace('/login.html'); } return ok; }
  row.addEventListener('click',async()=>{
    if(seen&&seen.in&&seen.lic){ window.HermitLicense.signOut(); paint({in:false,lic:true}); return; }                                   /* this device leaves the organisation and asks to set up again */
    if(seen&&seen.in){ row.disabled=true; if(await end()) return; row.disabled=false; draw(seen); m.classList.add('bad'); m.textContent='Could not sign out. Try again.'; openD(); return; }          /* Logout: one press ends the session; only a failure opens the box */
@@ -10066,6 +10138,22 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
  drop.addEventListener('drop',e=>{ const fs=e.dataTransfer&&e.dataTransfer.files?[...e.dataTransfer.files]:[]; if(fs.length) pmGo(fs); });
  snap.addEventListener('click',()=>{ if(SNAP){ setPatternResult(SNAP,{source:'snapshot'},SNAPM); refresh(); } });
  document.addEventListener('ptb-result',refresh); refresh(); probe();
+})();
+</script>
+<script>
+/* The last result stays in this tab through a reload. It holds the words of the chat, so it is kept for this tab only (sessionStorage), packed, and it goes when the tab is closed or the person signs out. */
+(function(){
+ const KEY='hermit.last.v1'; let turn=0, over=false;
+ const pack=async t=>{ if(typeof CompressionStream==='undefined') return 'j'+t; const u=new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return 'z'+btoa(s); };
+ const unpack=async v=>v[0]==='j'?v.slice(1):new Response(new Blob([Uint8Array.from(atob(v.slice(1)),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ window.HKEEP.forget=()=>{ over=true; turn++; try{ sessionStorage.removeItem(KEY); }catch(e){} };
+ async function keep(){ const meta=PTB.meta||{}; if(over||meta.source!=='live'||!PTB.res) return; const mine=++turn, res=PTB.res, msgs=PTB.msgs||[], space=await window.HKEEP.space; if(!space||mine!==turn) return;
+  for(const words of [msgs,[]]){ try{ const v=await pack(JSON.stringify({space,res,meta,msgs:words})); if(mine!==turn) return; sessionStorage.setItem(KEY,v); return; }catch(e){} }          /* too big with the words: the numbers alone */
+  try{ sessionStorage.removeItem(KEY); }catch(e){} }
+ document.addEventListener('ptb-result',keep);
+ (async()=>{ let v=null; try{ v=sessionStorage.getItem(KEY); }catch(e){} if(!v) return; const space=await window.HKEEP.space; if(!space) return;
+  if(document.readyState!=='complete') await new Promise(r=>addEventListener('load',r,{once:true}));
+  try{ const d=JSON.parse(await unpack(v)); if(d.space!==space){ sessionStorage.removeItem(KEY); return; } if(!over&&d.res&&(PTB.meta||{}).source!=='live') setPatternResult(d.res,d.meta,d.msgs); }catch(e){ console.warn('last result',e); } })();
 })();
 </script>
 
@@ -12272,13 +12360,13 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     featList(inn); if(j.message) inn.appendChild(el('p','cb-small',String(j.message)));
     var m=msgBox(inn), rw=el('div','cb-row'), ck=btn('Check now','pri',function(){ ck.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ if(dlgKind!=='settings') return; if(r.offline){ ck.disabled=false; m('Cannot reach the licence server.',true); } else { m(''); } }); },'Ask the Felixa team now');
     rw.appendChild(ck);
-    rw.appendChild(btn('Leave this organisation','danger',function(){ if(inn.querySelector('.lc-ask')) return; var q=el('div','lc-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Leave "'+(j.org_name||s.org_id)+'" on this device? Hermit asks you to set up again. Nothing is deleted from the organisation.')); var r2=el('div','cb-row'), y=btn('Yes, leave','danger',function(){ var wasD=d; forget(); clearTimeout(tmr); if(lockD) closeD(lockD); closeD(wasD); say('You left the organisation on this device.'); openSetup('choose'); },'Leave the organisation'), n=btn('No, stay','',function(){ q.remove(); ck.focus(); }); r2.appendChild(y); r2.appendChild(n); q.appendChild(r2); inn.insertBefore(q,rw); n.focus(); },'Forget this organisation on this device'));
+    rw.appendChild(btn('Leave this organisation','danger',function(){ if(inn.querySelector('.lc-ask')) return; var q=el('div','lc-ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Leave "'+(j.org_name||s.org_id)+'" on this device? Hermit asks you to set up again. Nothing is deleted from the organisation.')); var r2=el('div','cb-row'), y=btn('Yes, leave','danger',function(){ var wasD=d; window.HKEEP.forget(); forget(); clearTimeout(tmr); if(lockD) closeD(lockD); closeD(wasD); say('You left the organisation on this device.'); openSetup('choose'); },'Leave the organisation'), n=btn('No, stay','',function(){ q.remove(); ck.focus(); }); r2.appendChild(y); r2.appendChild(n); q.appendChild(r2); inn.insertBefore(q,rw); n.focus(); },'Forget this organisation on this device'));
     rw.appendChild(btn('Close','',function(){ closeD(d); })); inn.appendChild(rw);
     if(keep){ var bs=d.querySelectorAll('button'); for(var i=0;i<bs.length;i++){ if(bs[i].textContent===keep){ bs[i].focus(); break; } } } }
 
   /* ---- Settings: Danger zone (docs/OWNER_ENGINE_AND_DANGER_API.md). Delete this workplace from this device; ask the Felixa team to remove the organisation (only they can). ---- */
   var WSKEYS=['felixa.look','hermit.policies.v1'];
-  function wipeWorkplace(){ try{ var ks=[], i, k; for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&(WSKEYS.indexOf(k)>=0||k.indexOf('felixa.man.')===0)) ks.push(k); } ks.forEach(function(x){ localStorage.removeItem(x); }); }catch(e){}
+  function wipeWorkplace(){ try{ var ks=[], i, k; for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&(WSKEYS.indexOf(k)>=0||k.indexOf('felixa.man.')===0||k.indexOf('hermit.folders.')===0)) ks.push(k); } ks.forEach(function(x){ localStorage.removeItem(x); }); window.HKEEP.forget(); }catch(e){}
     try{ sessionStorage.setItem('hermit-ws-deleted','1'); }catch(e){} location.reload(); }
   function openDanger(){ if(dlg) closeD(dlg); var d=mk('lc-dz','',true); dlg=d; dlgKind='danger'; drawDanger(); if(!lastFocus) lastFocus=$('sbf-set')||document.activeElement; openD(d,d.querySelector('h2')); if(enabled&&st().token) fetchStatus(); }
   function dzBox(inn,title,text){ var b=el('div','lc-dz'); b.appendChild(el('h3','',title)); if(text) b.appendChild(el('p','cb-small',text)); inn.appendChild(b); return b; }
@@ -12453,7 +12541,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   setTimeout(function(){ try{ if(window.ENVAPI&&ENVAPI.on) ENVAPI.on(wpSoon); }catch(e){} wpSoon(); },6000);
   setInterval(wpTick,10*60*1000);
 
-  window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },members:function(method,path,body){ var s=st(); return s.token?api(method,'members'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); }};
+  window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ window.HKEEP.forget(); forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },members:function(method,path,body){ var s=st(); return s.token?api(method,'members'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); }};
   if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();

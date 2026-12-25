@@ -25,6 +25,10 @@ OPEN_PUBLIC = frozenset({"/manifest.webmanifest", "/sw.js", "/favicon.ico"})    
 HOP = {"connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade", "proxy-authenticate", "proxy-authorization", "content-length", "content-encoding", "set-cookie", "server", "date"}
 ID = r"[A-Za-z0-9_-]{4,64}"
 LOCK = threading.Lock()
+NOT_YET = (("/api/sources/scrape", "Reading a link is not available yet. Copy or export the chat, then upload or paste it."),          # what people meet in the app: say what to do instead
+           ("/api/ocr", "Screenshots are not read yet. Upload the chat as a file, or paste its text."),
+           ("/api/sources", "Live connections are not available yet. Export the chat and upload it."),
+           ("/api/ingest", "Live connections are not available yet. Export the chat and upload it."))
 OWN: dict[str, set] = {}          # organization -> ids (uploads, sources, jobs) it made through this gateway
 JOB_LABEL: dict[str, str] = {}    # job -> the reader's name, for the numbers
 RECORDED: set = set()             # jobs already counted
@@ -572,7 +576,7 @@ def handle(h):
     got = who(h); org, actor = got if got else (None, None)
     if method == "GET" and p == "/api/gate/session":              # is this browser signed in? Asked before the organization's state, so a paused organization or an ended trial is still "signed in" (the Login/Logout row of the app)
         if not org: return _msg(h, 401, "locked", "Enter your access code first.")
-        return h._json(200, {"in": True, "you": actor, "blocked": store.access(org)})
+        return h._json(200, {"in": True, "you": actor, "blocked": store.access(org), "space": hashlib.sha256(("hermit-space:" + str(org)).encode()).hexdigest()[:16]})          # `space`: the app keeps one organization's folders apart from another's in a browser
     public = method in ("GET", "HEAD") and (p in OPEN_PUBLIC or p.startswith("/icons/"))
     if not org and not public:
         if p.startswith("/api/"): return _msg(h, 401, "locked", "Enter your access code first.")
@@ -672,7 +676,7 @@ def handle(h):
             return _proxy(h, method, target, body)
     # --- the app's own files
     if method in ("GET", "HEAD") and not p.startswith("/api/"): return _proxy(h, method, target)
-    return _msg(h, 403, "not_in_pilot", "This part of Hermit is not part of the pilot yet.")
+    return _msg(h, 403, "not_in_pilot", next((why for start, why in NOT_YET if p == start or p.startswith(start + "/")), "This part of Hermit is not part of the pilot yet."))
 
 
 def _analyse(h, org, target):

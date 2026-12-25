@@ -265,3 +265,21 @@ def test_uploaded_sources_are_locked_behind_the_access_code(client, monkeypatch)
     from ptb_app import main
     c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
     assert c.post("/api/sources/upload", files={"file": ("a.txt", WA.encode())}, headers=h).status_code == 401
+
+
+def test_a_source_reading_gets_the_stage_reading_an_uploaded_file_gets(client):
+    """New analysis reads a source: the stage pages, Traction and the forecast are drawn from the escalation track."""
+    s = make(client)
+    push(client, s["key"], {"messages": [msg("p_a", "you never listen", offset=-60), msg("p_b", "whatever, you idiot", offset=-50), msg("p_a", "shut up", offset=-40),
+                                         msg("p_b", "i am done with you", offset=-30), msg("p_c", "please calm down", offset=-20), msg("p_a", "fine, sorry", offset=-10)]})
+    r = client.post(f"/api/sources/{s['id']}/analyse"); assert r.status_code == 200, r.text
+    res = wait_done(client, r.json()["job_id"])["result"]
+    assert res["escalation"] and res["times"] is not None and "talk_flow" in res
+
+
+def test_a_source_reading_takes_only_known_tracks(client):
+    s = make(client)
+    push(client, s["key"], {"messages": [msg("p_a", f"line {i}", offset=-60 + i) for i in range(6)]})
+    assert client.post(f"/api/sources/{s['id']}/analyse", json={"tracks": ["nonsense"]}).status_code == 422
+    r = client.post(f"/api/sources/{s['id']}/analyse", json={"tracks": []}); assert r.status_code == 200, r.text
+    assert "escalation" not in wait_done(client, r.json()["job_id"])["result"]

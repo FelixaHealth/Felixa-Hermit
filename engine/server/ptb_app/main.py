@@ -228,6 +228,13 @@ class SourceAnalyseIn(Strict):
     timeframe: Optional[TimeframeIn] = None                # the choices of the Analytics steps, as for an uploaded file; left out = everything, Balanced
     volume: Optional[VolumeIn] = None
     sensitivity: Optional[Literal["careful", "balanced", "sensitive", "very_sensitive"]] = None
+    tracks: list[str] = Field(default_factory=lambda: ["escalation"], max_length=5)          # as for an uploaded file; left out = escalation, which the stage pages (FEM, TEM, DEM), Traction, the profiles and the forecast are drawn from
+
+    @field_validator("tracks")
+    @classmethod
+    def _tracks(cls, v):
+        if any(t not in tracks.KEYS for t in v) or len(set(v)) != len(v): raise ValueError("tracks")
+        return v
 
 
 def policy_list_of(p: Optional[PoliciesIn]):
@@ -921,7 +928,7 @@ def create_app() -> FastAPI:
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
         req = {"timeframe": timeframe, "volume": volume, "sensitivity": (body.sensitivity if body else None) or "balanced", "engine": eng,
-               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None, "policy_list": plist}
+               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": body.tracks if body else ["escalation"], "tracks_min": None, "policy_list": plist}
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
