@@ -5415,6 +5415,12 @@ const FOROWS={};
  /* every environment's folders are kept together; after a reload they are all in the first environment */
  function keepFolders(){ if(!keepKey) return; const all=[...new Set(FOL.concat(window.ENVFOLDERS?window.ENVFOLDERS():[]))]; try{ localStorage.setItem(keepKey,JSON.stringify({f:all.map(f=>({name:f.name,tag:f.tag,n:f.n,auto:!!f.auto,rows:f.rows}))})); }catch(e){} }
  window.HKEEP.space.then(sp=>{ if(!sp) return; const key='hermit.folders.v1.'+sp; let d=null; try{ d=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
+  /* The copy without sign-in kept its folders under 'local'. The first organization that signs in on this browser takes them over, once: same name, the events are put together. */
+  if(sp!=='local') try{ const was='hermit.folders.v1.local', o=JSON.parse(localStorage.getItem(was)||'null');
+    if(o&&Array.isArray(o.f)){ const all=d&&Array.isArray(d.f)?d.f:[];
+      o.f.forEach(x=>{ if(!x||typeof x.name!=='string'||!Array.isArray(x.rows)) return; const same=all.find(y=>y&&y.name===x.name&&Array.isArray(y.rows));
+        if(!same){ all.push(x); return; } const have=new Set(same.rows.map(r=>JSON.stringify(r))), more=x.rows.filter(r=>!have.has(JSON.stringify(r))); same.rows=same.rows.concat(more); same.n=(+same.n||0)+more.length; });
+      d={f:all}; localStorage.setItem(key,JSON.stringify(d)); localStorage.removeItem(was); } }catch(e){}
   if(d&&Array.isArray(d.f)){ const old=d.f.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).map(x=>({id:++fid,name:x.name,n:+x.n||0,tag:x.tag||'',auto:!!x.auto,open:false,rows:x.rows.filter(Array.isArray)}));
    old.forEach(f=>f.rows.forEach(r=>{ if(r[7]&&r[7].Status==='Started') r[7].Status='Not finished: the page was closed'; })); const made=FOL.splice(0,FOL.length); FOL.push(...old,...made); }
   keepKey=key; render(); });

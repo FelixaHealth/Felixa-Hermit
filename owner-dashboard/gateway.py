@@ -580,7 +580,9 @@ def handle(h):
     public = method in ("GET", "HEAD") and (p in OPEN_PUBLIC or p.startswith("/icons/"))
     if not org and not public:
         if p.startswith("/api/"): return _msg(h, 401, "locked", "Enter your access code first.")
-        return h._send(302, b"", "text/plain", headers=[("Location", "/login.html")])
+        q = urllib.parse.parse_qs(parts.query)               # the website's "Free Trial" button (?start=1 or ?trial=1): the sign-in page opens the trial
+        wants = p in ("/", "/index.html") and "1" in q.get("start", []) + q.get("trial", [])
+        return h._send(302, b"", "text/plain", headers=[("Location", "/login.html?trial=1" if wants else "/login.html")])
     if org:
         why = store.access(org)
         if why:

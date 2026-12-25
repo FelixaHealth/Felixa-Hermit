@@ -151,6 +151,8 @@ class H(SimpleHTTPRequestHandler):
         if p == HA_PREFIX: self.send_response(301); self.send_header("Location", HA_PREFIX + "/" + self.path[len(HA_PREFIX):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
         under = p.startswith(HA_PREFIX + "/")
         trying = HA_PREFIX != "/hermit/app"                  # at a test address the root addresses pass only for a browser that opened it, so the public app is as before for everyone else
+        if not trying and (p == HA_PREFIX + "/app.html" or p == "/hermit/try" or p.startswith("/hermit/try/")):     # links to the older app file and to the test address
+            self.send_response(302); self.send_header("Location", HA_PREFIX + "/"); self.send_header("Cache-Control", "no-store"); self.send_header("Content-Length", "0"); self.end_headers(); return True
         tried = "hg_try=1" in (x.strip() for x in (self.headers.get("Cookie") or "").split(";"))
         if not (under or ((p.startswith("/api/") or p in HA_FILES) and (tried or not trying))): return False
         target = self.path[len(HA_PREFIX):] if under else self.path
