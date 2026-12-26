@@ -518,13 +518,13 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     ensure_license(org_id, c)
     vip.settle(c, org_id, now)
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
-    org = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()
+    org = c.execute("SELECT name, test_readers FROM orgs WHERE id=?", (org_id,)).fetchone()
     state, reason = compute(lic, now)
     _observe(c, lic, org_id, org["name"] if org else org_id, state, reason, now)
     used, limits = _used(c, org_id, now), _limits_of(lic)
     out = {"org_id": org_id, "org_name": org["name"] if org else org_id, "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
            "limits": limits, "used": used, "remaining": {k: (None if limits[k] is None else max(0, limits[k] - used[k])) for k, _ in WINDOWS},
-           "features": features_of(lic), "engine": lic["engine"], "product": product_of(lic), "removal_requested": lic["removal_requested"], "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
+           "features": features_of(lic), "engine": lic["engine"], "testing": bool(org and org["test_readers"]), "product": product_of(lic), "removal_requested": lic["removal_requested"], "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
     v = app_version()
     if v:
         out["app_version"] = v

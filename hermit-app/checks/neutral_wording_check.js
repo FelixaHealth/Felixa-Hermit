@@ -161,15 +161,15 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
   const tabsOf = p => p.evaluate(() => [...document.querySelectorAll('#flow .an-tab')].filter(b => getComputedStyle(b).display !== 'none').map(b => ({ label: b.getAttribute('aria-label'), n: (b.querySelector('.an-n') || {}).textContent, sel: b.getAttribute('aria-selected') === 'true' })));
   const selTab = async p => (await tabsOf(p)).find(t => t.sel);
   for (const key of ['claude_login', 'engine', 'engine_claude']) {
-    await step('wizard, reader ' + key + ': the Engine step says Felixa chooses, the steps are numbered 1 to 5, nothing names a reader or a model, and a run starts', async () => {
+    await step('wizard, reader ' + key + ': there is no Engine step, the steps are numbered 1 to 4, nothing names a reader or a model, and a run starts', async () => {
       site.eng = key === 'engine';
       const p = await open(key); await gom(p); const loaded = await wizardTo(p);
-      let t = await tabsOf(p); eq(t.map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Engine', 'Run'], 'the steps'); eq(t.map(x => x.n), ['1', '2', '3', '4', '5'], 'the numbering');
+      let t = await tabsOf(p); eq(t.map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps'); eq(t.map(x => x.n), ['1', '2', '3', '4'], 'the numbering');
       const src = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Source step', src);
       if (!loaded) {                                      // the stand-in engine of this check is not a real one, so a file cannot be read here: only the neutral text and the tabs are checked
         ok(src.includes('Reading chats is not available in this copy of Hermit.'), 'the Source step does not carry the neutral text: ' + src.slice(0, 300));
         await p.locator('#so-x').click(); await p.waitForTimeout(200);          // the pop-up that carries the text is closed before the other steps are opened
-        for (const name of ['Timeframe and volume', 'Sensitivity', 'Engine', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
+        for (const name of ['Timeframe and volume', 'Sensitivity', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
         eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false; return;
       }
       await p.getByRole('tab', { name: 'Timeframe and volume' }).click(); await p.waitForTimeout(400);
@@ -177,10 +177,8 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
       await p.locator('#fl-nx').click(); await p.waitForTimeout(500); eq((await selTab(p)).label, 'Sensitivity', 'Next from Timeframe');
       clean('wizard Sensitivity step', await p.evaluate(() => document.getElementById('flow').innerText));
       await p.locator('#fl-bk').click(); await p.waitForTimeout(400); eq((await selTab(p)).label, 'Timeframe and volume', 'Back from Sensitivity');
-      await p.getByRole('tab', { name: 'Engine' }).click(); await p.waitForTimeout(400);
-      const eng = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Engine step', eng); ok(/Felixa chooses/.test(eng), 'the Engine step does not say Felixa chooses: ' + eng.slice(0, 300));
       await p.getByRole('tab', { name: 'Run' }).click(); await p.waitForTimeout(500);
-      const run = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Run step', run); ok(/Chosen by Felixa/.test(run), 'the Run summary does not say Felixa chooses the engine: ' + run.slice(0, 300));
+      const run = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Run step', run); ok(!/Engine|Chosen by Felixa/.test(run), 'the Run summary names an engine: ' + run.slice(0, 300));
       await p.locator('#fl-nx').click(); await p.waitForTimeout(key === 'engine' ? 2500 : 5000);
       const after = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard after the run started', after);
       ok(/Running|Done|Did not finish/.test(after) && !/not available in this copy/.test(after), 'the run did not start: ' + after.slice(0, 300));
@@ -189,9 +187,9 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
       eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false;
     });
   }
-  await step('the owner\'s own copy (no licence layer): the wizard shows the Engine step (Felixa chooses; the choice itself is in Settings) and the manual pages are all there', async () => {
+  await step('the owner\'s own copy (no licence layer): the wizard has no Engine step and the manual pages are all there', async () => {
     const p = await open(null, { mock: false }); await gom(p, false); await wizardTo(p);
-    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Engine', 'Run'], 'the steps of an unlicensed copy');
+    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps of an unlicensed copy');
     for (const id of HIDDEN_PAGES) { await p.evaluate(i => show(i), id); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('main > section:not(.hide)').id) !== 'overview', 'the page ' + id + ' is hidden for the owner'); }
     eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
