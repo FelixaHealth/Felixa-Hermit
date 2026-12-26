@@ -336,7 +336,7 @@ function drawAccess() {
   }
   box.append(s3);
   // 4. requests
-  const mine = (REQS || []).filter((r) => r.org_id === o.org_id || (r.org_name === o.org_name && r.status === "pending"));
+  const mine = (REQS || []).filter((r) => r.org_id === o.org_id || r.renew_org === o.org_id || (!r.renew_org && r.org_name === o.org_name && r.status === "pending"));
   const s4 = stepBox(4, "Requests", "Requests that came from this organization.", "a-req");
   if (!mine.length) s4.append(el("p", "muted", "No requests."));
   for (const r of mine) {

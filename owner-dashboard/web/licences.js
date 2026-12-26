@@ -222,6 +222,19 @@ $('setupform').addEventListener('submit', ev => {
     act(async () => { const d = await api('api/license/admin/setup/confirm', { org_id: ref.org_id, setup: s }); say(d.code_sent ? 'Set up. The code was e-mailed to ' + to + '.' : 'Set up. No address on file: give this code to the customer: ' + d.code); });
   }
 });
+// a one-tap request from a reminder e-mail: choose how long and give it; the customer gets the answer by e-mail
+const RENEW = [['days30', '30 days'], ['days60', '60 days'], ['days90', '90 days'], ['months6', '6 months'], ['year', '1 year'], ['trial', 'Trial again']];
+const RENEW_FOR = { month: 'days30', days60: 'days60', days90: 'days90', months6: 'months6', year: 'year' };
+function renewal(row, r) {
+  const o = ORGS.find(x => x.org_id === r.renew_org) || {}, acts = el('div', 'btns'), pick = el('select', 'pick'); pick.setAttribute('aria-label', 'How long');
+  for (const [v, l] of RENEW) pick.add(new Option(l, v));
+  pick.value = RENEW_FOR[o.price_period] || 'days30';
+  const ok = el('button', 'primary', 'Give access'), no = el('button', 'danger', 'Deny'); ok.type = no.type = 'button';
+  ok.addEventListener('click', () => { if (confirm('Give ' + r.org_name + ' access: ' + pick.options[pick.selectedIndex].text + ', added to any time left?\n\nAn e-mail tells ' + r.email + '.'))
+    act(async () => { const d = await api('api/license/admin/requests/decide', { request_id: r.id, decision: 'approve', plan: pick.value }); say('Access given until ' + day(d.until) + '. ' + r.email + ' was e-mailed.'); }); });
+  no.addEventListener('click', () => { if (confirm('Deny the request of ' + r.name + '?\n\nAn e-mail tells them.')) act(() => api('api/license/admin/requests/decide', { request_id: r.id, decision: 'deny' }), 'Denied.'); });
+  acts.append(pick, ok, no); row.append(acts);
+}
 function renderRequests(list) {
   const box = $('reqlist'), old = $('oldlist'); box.textContent = ''; old.textContent = ''; $('reqcount').textContent = list.filter(r => r.status === 'pending').length || '';
   list = list.filter(r => r.status !== 'reviewing');   // held requests live in "Waiting for setup" below, not twice
@@ -233,6 +246,7 @@ function renderRequests(list) {
     profileText(r.profile).forEach(x => t.append(el('div', 'muted', x)));
     if (r.options && r.options.length) t.append(el('div', 'muted', 'Asked for: ' + r.options.map(k => optLabel(k, r.product)).join(', ') + hintText(r)));
     row.append(t);
+    if (r.status === 'pending' && r.renew_org) { renewal(row, r); box.append(row); continue; }
     if (r.status === 'pending' || r.status === 'reviewing') {
       const no = el('button', 'danger', 'Deny'); no.type = 'button';
       if (r.status === 'pending') {
@@ -240,7 +254,7 @@ function renderRequests(list) {
       } else {
         const go = el('button', 'primary', 'Set up'); go.type = 'button'; go.addEventListener('click', () => { const o = ORGS.find(x => x.org_id === r.org_id); if (o) openSetup('org', { ...o, request_email: r.email, request: r }); }); row.append(go);
       }
-      no.addEventListener('click', () => { if (confirm('Deny the request of ' + r.name + '?' + (r.status === 'reviewing' ? '\n\nThe organisation waiting for setup is removed.' : '') + '\n\nNothing is e-mailed.')) act(() => api('api/license/admin/requests/decide', { request_id: r.id, decision: 'deny' }), 'Denied.'); });
+      no.addEventListener('click', () => { if (confirm('Deny the request of ' + r.name + '?' + (r.status === 'reviewing' ? '\n\nThe organisation waiting for setup is removed.' : '') + '\n\nAn e-mail tells them.')) act(() => api('api/license/admin/requests/decide', { request_id: r.id, decision: 'deny' }), 'Denied.'); });
       row.append(no);
     }
     (r.status === 'pending' ? box : old).append(row);
@@ -256,7 +270,7 @@ function renderWaiting(reqs) {
     const acts = el('div', 'btns'); acts.append(b);
     if (req) {
       const no = el('button', 'danger', 'Deny'); no.type = 'button';
-      no.addEventListener('click', () => { if (confirm('Deny the request of ' + req.name + '?\n\nThe organisation waiting for setup is removed.\n\nNothing is e-mailed.')) act(() => api('api/license/admin/requests/decide', { request_id: req.id, decision: 'deny' }), 'Denied.'); });
+      no.addEventListener('click', () => { if (confirm('Deny the request of ' + req.name + '?\n\nThe organisation waiting for setup is removed.\n\nAn e-mail tells them.')) act(() => api('api/license/admin/requests/decide', { request_id: req.id, decision: 'deny' }), 'Denied.'); });
       acts.append(no);
     }
     row.append(t, acts); box.append(row);

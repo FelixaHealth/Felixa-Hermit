@@ -147,7 +147,7 @@
         var s=x.json&&x.json.status;
         if(s==='approved'&&x.json.code){ clearInterval(timer2); approved(x.json.code); }
         else if(s==='denied'){ clearInterval(timer2); try{localStorage.removeItem(KEY);}catch(e){} if(modal) modal.classList.remove('wait'); say('bad','Not approved','The Felixa team did not approve this request. Write to us if you think this is a mistake.'); go2.disabled=false; }
-        else say('','Waiting for the Felixa team','Your request is with us. Keep this page open or come back later in this browser. The answer appears here.');
+        else say('','Waiting for the Felixa team','Your request is with us. We e-mail you the answer.');
       }).catch(function(){ say('bad','Cannot reach the Felixa team','Check your connection. This page tries again.'); });
     }
     once(); timer2=setInterval(once,15000);

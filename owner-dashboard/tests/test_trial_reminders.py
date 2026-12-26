@@ -28,7 +28,7 @@ class TrialReminders(unittest.TestCase):
         mine = [m for m in sent if m["To"] == email]
         self.assertEqual(len(mine), 1)
         self.assertIn("Your trial ends in 2 days", mine[0]["Subject"])
-        self.assertIn("/phantom/#access", mine[0].get_body(("plain",)).get_content())
+        self.assertIn("/renew.html?a=phantom&t=", mine[0].get_body(("plain",)).get_content())
         self.assertEqual([m for m in self.run_with_mail()[1] if m["To"] == email], [])            # a second sweep mails nobody again
         later = L._now() + 4 * DAY
         mine = [m for m in self.run_with_mail(later)[1] if m["To"] == email]
