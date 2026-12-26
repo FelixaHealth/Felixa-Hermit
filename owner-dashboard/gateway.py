@@ -632,12 +632,16 @@ def handle(h):
         if p.startswith("/api/"): return _msg(h, 401, "locked", "Enter your access code first.")
         q = urllib.parse.parse_qs(parts.query)               # the website's "Free Trial" button (?start=1 or ?trial=1): the sign-in page opens the trial
         wants = p in ("/", "/index.html") and "1" in q.get("start", []) + q.get("trial", [])
-        return h._send(302, b"", "text/plain", headers=[("Location", "/login.html?trial=1" if wants else "/login.html")])
+        join = p in ("/", "/index.html") and "1" in q.get("join", [])          # the link in a VIP welcome mail: straight to the code box
+        return h._send(302, b"", "text/plain", headers=[("Location", "/login.html?trial=1" if wants else "/login.html?join=1" if join else "/login.html")])
     if org:
         why = store.access(org)
         if why:
             if p.startswith("/api/"): return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
             return h._send(302, b"", "text/plain", headers=[("Location", "/login.html"), _cookie_header("", 0)])
+    if p == "/api/gate/recordings" and method == "POST" and (_plan(org) or {}).get("features", {}).get("record") is False:
+        h.close_connection = True                                   # the sound is not read: it must not be taken for the next request
+        return _msg(h, 403, "not_in_plan", "Recording is part of Felixa VIP.")
     if p == "/api/gate/recordings" or p.startswith("/api/gate/recordings/"): return recordings.handle(h, method, p, org, actor)      # voice recordings saved in the app, kept for every device
     # --- the Members page of the app
     if p == "/api/gate/members" or p.startswith("/api/gate/members/"): return _members(h, method, p, org, actor)

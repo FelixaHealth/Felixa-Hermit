@@ -247,7 +247,7 @@
     forget(); show('f'); say('Request cancelled.', true);
   };
   $('backw').onclick = function () { show('f'); $('code').focus(); };
-  if (!licence() && location.hash !== '#account') { if (waiting()) askCode(waiting()); else if (request) waitView(); }
+  if (!licence() && location.hash !== '#account') { if (waiting()) askCode(waiting()); else if (request) waitView(); else if (/[?&]join=1(&|$)/.test(location.search)) enterCode('', 'Write the code from the e-mail.'); }
   $('ft').addEventListener('submit', function (e) {
     e.preventDefault();
     var code = $('tcode').value.replace(/\s+/g, ''); if (!code) { say('Write the code.'); return; }
@@ -257,6 +257,7 @@
         if (!a[0].ok || !j.token) { say(s === 404 ? 'That code is not valid, or it is used up. Activation codes have 12 letters and numbers.' : s === 429 ? 'Too many tries. Wait an hour, then try again.' : 'That did not work (error ' + s + ').'); return; }
         token = j.token; try { localStorage.setItem('hermit.license', JSON.stringify({ org_id: j.org_id, token: token, checked: 0 })); } catch (e2) { /* private mode: the password below still signs in */ }
         waiting(null); request = null; labelAsk(); signedInAgain();
+        if (j.first_login) { mail = j.first_login; joining = false; say(''); }      // a new VIP account: a password next, to sign in with later
         if (joining) return enterWithToken();
         show('fl'); $('temail').value = mail; $('tpw').focus();
       });

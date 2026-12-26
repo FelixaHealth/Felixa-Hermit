@@ -25,6 +25,15 @@
  <div id="orgcards" class="acards"></div>
 </section>
 
+<section class="asec" id="a-vip" aria-labelledby="h-vip">
+ <h2 id="h-vip">Personal use <span class="vpill">Felixa VIP</span></h2>
+ <div class="vhead"><b id="vip-state"></b><details class="vinfo"><summary aria-label="About Felixa VIP">i</summary><div>
+  <p>One person, one page: the Radar with the microphone. Paid by card on Stripe. Add somebody by hand for a gift or a payment you got another way.</p>
+  <p id="vip-setup"></p></div></details></div>
+ <form id="vipform" novalidate><input id="vip-email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="off" required><input id="vip-days" type="number" min="1" max="3650" value="31" aria-label="Days" title="Days"><button class="primary" type="submit">Add</button></form>
+ <div id="viplist" class="rows"></div>
+</section>
+
 <details class="card removed" id="removedcard" hidden>
  <summary>Removed organisations <span class="count" id="remcount"></span></summary>
  <p class="muted">Removed by you. They are locked for good and every device says so. The ledger, the audit log and the usage counts are kept.</p>

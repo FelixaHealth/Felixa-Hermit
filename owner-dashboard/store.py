@@ -858,11 +858,12 @@ def licence_trial_over(org_id, c=None):
     try:
         if c is None:
             with db() as cc: return licence_trial_over(org_id, cc)
-        r = c.execute("SELECT trial_ends, paid_until, removed FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+        r = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
     except sqlite3.OperationalError:
         return False                                          # no licence table yet: nothing to follow
     if not r or r["trial_ends"] is None: return False
     now = int(time.time())
+    if "vip_until" in r.keys() and (r["vip_until"] or 0) >= now: return False      # Felixa VIP keeps the door open
     return now > r["trial_ends"] and not (r["paid_until"] is not None and now <= r["paid_until"])
 
 def access(org_id):
