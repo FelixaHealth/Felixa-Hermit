@@ -12161,6 +12161,22 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     win.classList.remove('alert'); void win.offsetWidth; win.classList.add('alert');
     el('state').textContent=(again?'Escalating: ':'')+kind+' \u00b7 '+t.alarms; beep(t);
   }
+  // ---- the live tension line: the last two minutes, under the radar ----
+  function tensionLine(take, ROW, colour) {
+    let box = win.querySelector('.vr-heat');
+    if (!box) { box = d.createElement('div'); box.className = 'vr-heat'; box.setAttribute('role', 'img'); box.appendChild(d.createElement('canvas')); box.appendChild(d.createElement('b')); ROW.after(box); }
+    box.hidden = !take.heatOn; if (box.hidden) return;
+    const now = performance.now(), v = take.tension || 0;
+    if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
+    const word = v >= 5 ? 'Heated' : v >= 2 ? 'Tense' : 'Calm', ink = v >= 5 ? '#c0392b' : v >= 2 ? '#e0701a' : colour;
+    const c = box.firstChild, g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = 68, y = (n) => h - 4 - (n / 10) * (h - 8);
+    g.strokeStyle = 'rgba(128,128,128,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y(2)); g.lineTo(w, y(2)); g.stroke();
+    const past = take.levels.concat(v), dx = w / 120;
+    g.strokeStyle = ink; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
+    past.forEach((n, i) => { const x = w - (past.length - 1 - i) * dx; if (i) g.lineTo(x, y(n)); else g.moveTo(x, y(n)); }); g.stroke();
+    box.lastChild.textContent = word; box.lastChild.style.color = ink; box.setAttribute('aria-label', 'Tension: ' + word);
+  }
+
   function follow(t,sound){
     ownSpeech().then(function(own){
       if(!own||S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
@@ -12168,7 +12184,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
         t.live=new Worker(BASE+'live.js',{type:'module'});
         t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
-        t.heat.onmessage=function(e){ if(S===t&&e.data.kind) alarm(t,e.data.kind); };
+        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -12256,6 +12272,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
           if(!hot) win.classList.remove('alert');
           if(!hot&&el('state').textContent!==said) el('state').textContent=said;
         }
+        tensionLine(take,el('who'),'#f7a21b');
         if(sec>=MAX) stopRecording();
       },200);
       awake(true);
@@ -14968,5 +14985,6 @@ html body #reports #rp-msg:empty{display:none}
   },{passive:true});
 })();
 </script>
+<style>.vr-heat{display:flex;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;gap:8px;padding:0 8px;min-width:0}.vr-heat[hidden]{display:none}.vr-heat canvas{flex:1;min-width:0;width:0;height:34px}.vr-heat b{flex:none;width:52px;text-align:right;font-size:13px}#vr-win:not([data-stage=listen]) .vr-heat{display:none}</style>
 </body>
 </html>
