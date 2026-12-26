@@ -157,6 +157,18 @@ class Vip(Base):
         self.assertEqual(len(self.mail_to(email)), n)
 
     # ---- Master
+    def test_a_full_plan_from_the_owner_ends_the_vip_app(self):
+        email = self.email()
+        self.checkout(email)
+        (lic,) = self.of(email)
+        self.assertEqual(L.plan_of(lic["org_id"])["brand"], "vip")
+        status, out, _ = self.call("POST", "/api/license/admin/set", {"org_id": lic["org_id"], "plan": "days30"}, headers=self.owner())
+        self.assertEqual(status, 200, out)
+        plan = L.plan_of(lic["org_id"])
+        self.assertEqual((plan["brand"], plan["state"], plan["features"]["record"]), ("", "active", True))
+        self.assertTrue(plan["features"]["live"] and plan["features"]["chat"])
+        self.assertNotEqual(plan["limits"]["month"], 20)
+
     def test_the_owner_adds_and_extends_a_person_by_hand(self):
         email = self.email()
         head = self.owner()

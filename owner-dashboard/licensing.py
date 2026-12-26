@@ -1696,6 +1696,8 @@ def _admin_set(h, c, me: str, b: dict) -> None:
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
     if lic["removed"]:
         return h._err(409, "This organisation was removed. Nothing about it can be changed.")
+    if b.get("plan") in PLANS and vip.leave(c, org_id):        # a full plan chosen in Master ends the one-page VIP app
+        lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
     upd: dict = {}
     phantom_to = None                                        # set when the owner assigns or takes away the Phantom engine
     now = _now()
@@ -1871,6 +1873,7 @@ def _parse_setup(lic, sp) -> dict:
 def _apply_setup(c, org_id: str, v: dict, now: int) -> None:
     """Writes the parsed setup and marks the organisation as set up. A trial plan starts the trial now; a billing plan or one time use grants its first period now (paid until, next charge) and has no trial.
     last_state is cleared so the change from 'setup' to 'trial' or 'active' raises no lock or unlock event."""
+    vip.leave(c, org_id)                                        # the setup writes its own functions and caps below
     _apply_openai(c, org_id, v)
     days = PLANS[v.get("plan", "trial")][0]
     trial_ends, paid_until = (now + v["trial_days"] * DAY, None) if days is None else (None, now + days * DAY)

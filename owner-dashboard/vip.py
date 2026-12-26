@@ -106,8 +106,21 @@ def settle(c, org_id: str, now: int | None = None) -> None:
     _become(c, org_id, r["vip_until"])
 
 
+def leave(c, org_id: str) -> bool:
+    """The owner gave a VIP person a full Hermit plan: an ordinary organisation again, all functions and the usual caps. A VIP month still running stays as the add-on."""
+    if not is_vip(c, org_id):
+        return False
+    import licensing as L
+    w, m, y = config.DEFAULT_LIMITS
+    c.execute("UPDATE licenses SET features=?, limit_week=?, limit_month=?, limit_year=? WHERE org_id=?", (json.dumps(L.default_features(c, "hermit")), w, m, y, org_id))
+    c.execute("UPDATE orgs SET plan='Trial' WHERE id=?", (org_id,))
+    return True
+
+
 def _find(c, email: str):
     """The Hermit licence this address already has, a VIP one first."""
+    if not email:
+        return None
     return c.execute("SELECT l.*, o.plan AS org_plan, o.name AS org_name FROM licenses l JOIN orgs o ON o.id=l.org_id "
                      "WHERE lower(l.contact_email)=? AND l.product='hermit' AND l.removed IS NULL ORDER BY o.plan='VIP' DESC, l.created LIMIT 1", (email,)).fetchone()
 

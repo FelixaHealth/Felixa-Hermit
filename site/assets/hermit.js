@@ -237,3 +237,13 @@
   document.addEventListener('pointerout',function(e){ var c=e.target.closest&&e.target.closest('.v3'); if(c&&!c.contains(e.relatedTarget)){ c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); } });
   var cr=document.querySelector('.crab'); if(cr){ document.addEventListener('pointermove',function(e){ var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5; cr.style.setProperty('--ry',(x*16).toFixed(1)+'deg'); cr.style.setProperty('--rx',(-y*12).toFixed(1)+'deg'); },{passive:true}); }
 })();
+
+/* Felixa VIP is shown only when it can be bought (GET /api/license/vip on the master); its button goes on to Stripe's page. */
+(function(){
+  var box=document.querySelector('[data-vip]'), meta=document.querySelector('meta[name="hermit-master"]'), M=(meta&&meta.content||'').replace(/\/+$/,'');
+  if(!box||!M) return;
+  fetch(M+'/api/license/vip').then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    if(!j||!j.on_sale) return;
+    box.querySelector('[data-vip-price]').textContent=j.price; box.querySelector('a').href=M+'/api/stripe/vip'; box.hidden=false;
+  },function(){});
+})();
