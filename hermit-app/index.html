@@ -9116,7 +9116,7 @@ show('radar');
     return sel;
   }
   /* the robot button steps up only while Back and Next sit at the bottom of the screen */
-  const lowFoot=()=>{ const r=foot&&foot.getBoundingClientRect(); document.body.classList.toggle('an-lowfoot',!!(r&&r.height&&r.bottom>innerHeight-90)); };
+  const lowFoot=()=>{ const r=foot&&foot.getBoundingClientRect(), on=!!(r&&r.height&&r.bottom>innerHeight-66&&r.top<innerHeight-14); document.body.classList.toggle('an-lowfoot',on); if(on) document.body.style.setProperty('--an-bot',Math.round(innerHeight-r.top+6)+'px'); };
   addEventListener('scroll',()=>requestAnimationFrame(lowFoot),{passive:true}); addEventListener('resize',()=>requestAnimationFrame(lowFoot));
   /* while a number is typed, the phone keyboard's arrows must not jump into a dropdown or a date */
   const guard=on=>{ if(panel) panel.querySelectorAll('select,input[type=date]').forEach(x=>{ x.inert=on; }); };
@@ -9525,7 +9525,7 @@ show('radar');
     g.append(h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':!!st.tension,title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); }},'Tension signals: '+(st.tension?'On':'Off')));
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
-    const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
+    const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
     const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',anList().join(', ')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=x[0]==='Tension signals'?'an-dup':null; return acc.concat([h('dt',{class:c,text:x[0]}),h('dd',{class:c,text:x[1]})]); },[])));
@@ -13603,7 +13603,7 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-foot button.wz-go:not(:disabled){animation:an-ready 1.2s ease-in-out infinite}
   body:has(#flow:not(.hide)) .fc-launch{width:40px;height:40px;padding:4px;right:10px}
   body:has(#flow:not(.hide)) .fc-launch .bi{width:28px;height:28px}
-  body.an-lowfoot:has(#flow:not(.hide)) .fc-launch{bottom:calc(80px + env(safe-area-inset-bottom))}
+  body.an-lowfoot:has(#flow:not(.hide)) .fc-launch{bottom:var(--an-bot)}
 }
 #flow .an-drop,#flow .an-phone,#flow .an-stepline{display:none}
 /* phones: the same window as Phantom, in Hermit's black and gold */
@@ -13627,10 +13627,10 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-foot button.wz-go{min-width:112px!important}
   #flow .an-head p.an-stepline{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;color:#6d5712}
   #flow .an-tabs{margin:0;padding:4px 8px 8px;background:#f7ecc9;border:1px solid #e2c877;border-top:0;border-radius:0 0 14px 14px}
-  :root:not([data-theme=dark]) #flow [class*="an-c-"]{--t-ring:#e2c877;--t-bg:#fffdf6;--t-tx:#4a3a10}
-  :root:not([data-theme=dark]) #flow .an-tab .an-n{background:none;color:inherit;border:1px solid currentColor}
-  :root[data-theme=dark] #flow .an-head,:root[data-theme=dark] #flow .an-tabs{background:#1f1a10;border-color:#5c4a1c}
-  :root[data-theme=dark] #flow .an-head h2,:root[data-theme=dark] #flow .an-head p.an-stepline{color:#f1e3c0}
+  :root:not(.hm):not([data-theme=dark]) #flow [class*="an-c-"]{--t-ring:#e2c877;--t-bg:#fffdf6;--t-tx:#4a3a10}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-tab .an-n{background:none;color:inherit;border:1px solid currentColor}
+  :root:is(.hm,[data-theme=dark]) #flow .an-head,:root:is(.hm,[data-theme=dark]) #flow .an-tabs{background:#1f1a10;border-color:#5c4a1c}
+  :root:is(.hm,[data-theme=dark]) #flow .an-head h2,:root:is(.hm,[data-theme=dark]) #flow .an-head p.an-stepline{color:#f1e3c0}
   #flow .an-phone{display:inline-flex;vertical-align:middle;margin-left:6px}
   #flow .an-sc .an-why,#flow .an-sc .an-hr{display:none}
   #flow .an-sr2 .an-why{height:auto}
@@ -13657,6 +13657,54 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-fixed{padding:8px 10px}
   #flow .an-fixed p.note{display:none}
   #flow .an-eth,#flow .an-xnote{display:none}
+  /* added chats: one row each, above the ways to add */
+  #flow #source[data-kind=up]:not([hidden]){display:flex;flex-direction:column}
+  #flow #source[data-kind=up] #so-lists{order:-1;margin:0!important;padding:0!important;border:0!important}
+  #flow #source[data-kind=up] #so-lists .so-sec{margin:0 0 6px}
+  #flow #source[data-kind=up] #so-lists .so-sec h2,#flow #source[data-kind=up] #so-lists .so-sec:not(:has(.so-rw)){display:none}
+  #flow #source[data-kind=up] #so-lists .so-rw{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 6px;margin:0}
+  #flow #source[data-kind=up] #so-lists .so-r{display:flex;flex:1;align-items:center;gap:8px;min-width:0;padding:4px 0;border:0;background:none;box-shadow:none}
+  #flow #source[data-kind=up] #so-lists .so-r .so-ic{flex:none}
+  #flow #source[data-kind=up] #so-lists .so-rt{display:flex;flex:1;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
+  #flow #source[data-kind=up] #so-lists .so-rt b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+  #flow #source[data-kind=up] #so-lists .so-rt span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  #flow #source[data-kind=up] #so-lists .so-st{flex:none}
+  #flow #source[data-kind=up] #so-lists>.so-sec:first-child{display:none!important}
+  #flow #source[data-kind=up] #so-lists .so-rows{margin:0;padding:0;border:0;background:none}
+  #flow #source[data-kind=up] #so-lists .so-rt{flex-direction:row!important}
+  #flow #source[data-kind=up] #so-lists .so-rt>*{white-space:nowrap!important;margin:0}
+  #flow #source[data-kind=up] #so-lists .so-rt b{flex:0 1 auto!important;max-width:62%}
+  #flow #source[data-kind=up] #so-lists .so-rt span{display:block!important;flex:1 1 0!important}
+  /* one event, one row: its details open with the eye */
+  #flow .an-evs ul.rows li.rw{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-height:38px;padding:2px 4px}
+  #flow .an-evs li.rw .rw-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+  #flow .an-evs li.rw .rw-m{flex:0 1000 auto;min-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+  #flow .an-evs li.rw .an-src,#flow .an-evs li.rw .cs{display:none}
+  #flow .an-evs li.rw .ib{flex:none;width:30px;height:30px;min-height:30px;margin:0}
+  /* an empty channel list takes no room */
+  #flow .an-dyn .an-r2:has(>.an-grp:empty){display:none}
+  /* a new event: the name on one line, day, time and length on the next */
+  #flow .an-evf .an-fr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+  #flow .an-evf .an-fr input.an-in:not([type=date]):not([type=time]){flex:1 1 100%;width:100%}
+  #flow .an-evf .an-fr input[type=date],#flow .an-evf .an-fr input[type=time],#flow .an-evf .an-fr select.an-in{flex:1 1 0;width:0;min-width:86px}
+  #flow .an-evf .an-fr select.an-in{min-width:104px}
+  #flow .an-evf .an-b,#flow .an-evf .an-chip{min-height:32px;height:32px}
+  /* the level editor: the whole table on screen, nothing on top of anything */
+  #flow .an-sl{overflow:visible}
+  #flow .an-mx{width:100%;min-width:0;table-layout:fixed;border-spacing:2px}
+  #flow .an-mx th{padding:0 1px;font-size:10.5px;line-height:1.15;overflow-wrap:anywhere}
+  #flow .an-mx th:first-child{width:28%}
+  #flow .an-mx td{padding:0}
+  #flow .an-mx .an-cell{width:100%;min-width:0;padding:0;font-size:10.5px;height:28px;min-height:0}
+  #flow .an-sr2 .an-row{height:auto!important;min-height:0;flex-wrap:wrap;gap:6px;margin:4px 0}
+  #flow .an-sr2 select.an-in{flex:1 1 0;width:0;min-width:0}
+  #flow .an-sr2 .an-link[style*="hidden"]{display:none}
+  #flow .an-sr2 .an-confirm{display:flex;flex-wrap:wrap;gap:6px;height:auto}
+  #flow .an-sr2 .an-hr{margin:0}
+  /* the paste, file and connect windows: the same gold head and green button */
+  :root:not(.hm):not([data-theme=dark]) #so-ov .so-mh{background:#f7ecc9;border:1px solid #e2c877;border-radius:12px;padding:6px 6px 6px 12px}
+  :root:not(.hm):not([data-theme=dark]) #so-ov .so-btn.pri:not(:disabled){background:#0f4a2e;color:#fff}
+  #flow .an-foot>button.so-btn:only-child{flex:1}
   #flow .an-eng .an-prov{font-size:11.5px}
   #flow .an-eng .c-k{display:none!important}
   #flow .an-eng[aria-checked=true]{flex-wrap:wrap}
@@ -13665,7 +13713,15 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-miss{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
   #flow .an-miss .an-link{min-height:30px;height:30px}
   #flow .an-foot{background:#f7ecc9!important;border:1px solid #e2c877!important;border-radius:12px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
-  :root[data-theme=dark] #flow .an-foot{background:#1f1a10!important;border-color:#5c4a1c!important}
+  :root:is(.hm,[data-theme=dark]) #flow .an-foot{background:#1f1a10!important;border-color:#5c4a1c!important}
+  /* Hermit's dark look: velvet black with gold edges */
+  :root.hm #flow .an-head,:root.hm #flow .an-tabs{background:#17130c!important;border-color:#7a5f1e!important}
+  :root.hm #flow .an-head h2,:root.hm #flow .an-head p.an-stepline{color:#f1d27a!important}
+  :root.hm #flow .an-tabs .an-tab{background:#100e0a!important;color:#f1e3c0!important;border-color:#7a5f1e!important}
+  :root.hm #flow .an-tabs .an-tab[aria-selected=true]{background:#f1d27a!important;color:#17130c!important;border-color:#f1d27a!important}
+  :root.hm #flow .an-tabs .an-tab .an-n{background:none!important;color:inherit!important;border:1px solid currentColor}
+  :root.hm #flow .an-foot{background:#17130c!important;border-color:#7a5f1e!important}
+  :root.hm #so-ov .so-mh{background:#17130c;border-color:#7a5f1e}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
