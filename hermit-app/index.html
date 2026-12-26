@@ -9346,7 +9346,7 @@ show('radar');
     if(idx===4&&st.prog){ foot.append(h('button',{type:'button',class:'so-btn an-b',onclick:()=>reset()},'Start another analysis')); return; }
     foot.append(h('button',{type:'button',class:'fl-back an-b',id:'fl-bk',disabled:idx===0,onclick:()=>go(idx-1,true)},'Back'));
     if(idx<4){ foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:()=>go(idx+1,true)},'Next')); if(ready()) foot.append(h('button',{type:'button',class:'an-link',id:'fl-skip','data-fk':'skip',title:'Everything is set. Go straight to Run.',onclick:()=>go(4,true)},'Skip to Run')); }
-    else foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:run},runLabel()));
+    else foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:run,'aria-label':runLabel(),title:runLabel()},goMark(),'Go'));
     foot.append(h('span',{class:'note an-hint',role:'status',text:ok?'':hint}));
   }
 
@@ -9691,6 +9691,22 @@ show('radar');
   }
 
   /* ---- 5. Run ---- */
+  const MTR={fem:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',tem:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/>',dem:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',pred:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',hr:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v5M12 16v.01"/>'};
+  /* a metric that is not ticked hides its own pages; Hermit reads the chat the same way either way */
+  const MPG={fem:['fem','traction','patterns','man-fem','escmodel'],tem:['tem','temtrac','man-tem'],dem:['dem','demtrac','man-dem'],pred:[],hr:['hr','man-hr']};
+  const mtrHidden=()=>{ try{ return (localStorage.getItem('hermit.hidden')||'').split(',').filter(k=>MPG[k]); }catch(e){ return []; } };
+  function mtrApply(){ let css=document.getElementById('mtr-css'); if(!css){ css=document.createElement('style'); css.id='mtr-css'; document.head.appendChild(css); }
+    const sel=[]; mtrHidden().forEach(k=>{ MPG[k].forEach(id=>sel.push('#sbar .nv[data-s="'+id+'"]')); if(k==='pred') sel.push('.res-block:has(#h-pred)'); });
+    css.textContent=sel.length?sel.join(',')+'{display:none!important}':''; }
+  mtrApply();
+  function mtrToggle(k){ const off=mtrHidden(), i=off.indexOf(k); if(i<0) off.push(k); else off.splice(i,1); try{ localStorage.setItem('hermit.hidden',off.join(',')); }catch(e){} mtrApply(); paintPanel(); focusFk('mtr-'+k); }
+  function metricList(){ const off=mtrHidden(); return h('ul',{class:'an-mtr'},AN.map(a=>{ const on=off.indexOf(a[0])<0, i=h('i',{'aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+MTR[a[0]]+'</svg>'; return h('li',{},h('button',{type:'button',class:'an-tsw',role:'checkbox','aria-checked':on,title:'Untick to hide its pages. Hermit reads the chat the same way.','data-fk':'mtr-'+a[0],onclick:()=>mtrToggle(a[0])},h('b',{class:'an-tk'+(on?' on':''),'aria-hidden':'true'},on?'\u2713':''),i,h('span',{text:a[1]}))); }),tensionItem()); }
+  function tensionItem(){
+    if(st.tension==null){ try{ st.tension=localStorage.getItem('hermit.tension')==='1'; }catch(e){ st.tension=false; } }
+    const i=h('i',{'aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l3-7 4 14 3-9 2 2h3"/></svg>';
+    const b=h('button',{type:'button',class:'an-tsw',role:'checkbox','aria-checked':!!st.tension,'aria-label':'Tension signals',title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); focusFk('an-tension'); }},h('b',{class:'an-tk'+(st.tension?' on':''),'aria-hidden':'true'},st.tension?'\u2713':''),i,h('span',{text:'Tension signals'}));
+    return h('li',{},b);
+  }
   function panelRun(){
     const r=cur(), eg=st.eng!=null?ENG[st.eng]:null, v=vol();
     if(st.prog&&st.prog.scheduled){ const e=st.prog.ev;
@@ -9702,16 +9718,11 @@ show('radar');
       return out;
     }
     const out=[];
-    const g=h('div',{class:'an-grp',role:'group','aria-label':'What it looks for'});
-    AN.forEach(a=>g.append(h('span',{class:'an-chip an-fix',title:a[2]+'. Read in every analysis.','data-fk':'an-'+a[0],text:a[1]})));          /* every analysis reads all of these, so they are a list, not switches */
-    if(st.tension==null){ try{ st.tension=localStorage.getItem('hermit.tension')==='1'; }catch(e){ st.tension=false; } }
-    g.append(h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':!!st.tension,title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); }},'Tension signals: '+(st.tension?'On':'Off')));
-    out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',anList().join(', ')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Metrics',metricList()]];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
-    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=x[0]==='Tension signals'?'an-dup':null; return acc.concat([h('dt',{class:c,text:x[0]}),h('dd',{class:c,text:x[1]})]); },[])));
+    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=null; return acc.concat([h('dt',{class:c,text:x[0]}),typeof x[1]==='string'?h('dd',{class:c,text:x[1]}):h('dd',{class:c},x[1])]); },[])));
     out.push(folderRow());
     const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
     const m=h('div',{class:'an-miss'});
@@ -9753,6 +9764,7 @@ show('radar');
     return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,plus,tip('Every finished run is listed in a folder with its settings, its highest stage and its number of High Risk messages. The list stays in this browser. No chat text, quotes, names or file names are kept in it. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
   }
   const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),(()=>{ const b=window.OVH.ib('folder','Open the folder "'+p.fname+'"'); b.setAttribute('data-fk','openfold'); b.onclick=()=>show('folders'); return b; })());
+  function goMark(){ const i=h('i',{class:'an-goi','aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>'; return i; }
   const runLabel=()=>{ const r=cur(); if(sched()) return 'Schedule the analysis'; return r&&isLive(r)?'Start watching':'Analyse this file'; };
   const sched=()=>{ const e=st.win==='event'?evById(st.ev):null; return !!(e&&e.live); };
   /* the period, number of messages and level of the steps, as the engine takes them; what was left at its default is not sent */
@@ -12501,7 +12513,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       var kept='Saved "'+out.rec.name+'".'+(out.rec.size?'':' Only the text was kept, not the sound (too large).');
       if(!canRead()){ say(kept); return true; }
       say('Saving in the app\u2026');
-      return include(t).then(function(){ if(S===t) say(kept+' Press Run Analysis to include it in the results.'); return true; },
+      return include(t).then(function(){ if(S===t) say(kept+' Press Go to include it in the results.'); return true; },
         function(e){ if(S===t) say(kept+' It was not added to the analysis: '+((e&&e.message)||e)); return true; });
     },function(e){
       if(S===t){ el('save').disabled=false; el('more').hidden=false; say('Could not save: '+((e&&e.message)||e)+' You can still download it.'); }
@@ -12566,7 +12578,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     });
     on('go',function(p){
       pg('go').disabled=true; tell('Adding it to Hermit\u2026');
-      window.HermitSource.add(sourceFile(p.rec)).then(function(){ if(P!==p) return; inAnalysis(p); tell('Added. Press Run Analysis to include it in the results.'); },function(e){ if(P!==p) return; pg('go').disabled=false; tell((e&&e.message)||'That did not work. Try again.'); });
+      window.HermitSource.add(sourceFile(p.rec)).then(function(){ if(P!==p) return; inAnalysis(p); tell('Added. Press Go to include it in the results.'); },function(e){ if(P!==p) return; pg('go').disabled=false; tell((e&&e.message)||'That did not work. Try again.'); });
     });
     on('keep',function(p){
       var name=pg('name').value.trim(), folder=pg('folder').value;
@@ -14491,6 +14503,21 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #flow .an-dyn .an-beside-row .note{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:700px){#flow .an-dyn .an-eng.an-rd .c-n b{font-size:13px}#flow .an-dyn .an-eng.an-rd .an-prov{font-size:11.5px}#flow .an-dyn .an-pick{min-height:38px}#flow .an-dyn .an-beside-row .an-chip,#flow .an-dyn .an-beside-row .note{font-size:13px}}
 @media(max-width:700px){#flow .an-dyn .an-eng.an-rd[aria-checked=true]{flex-wrap:nowrap!important}#flow .an-dyn .an-eng.an-rd[aria-checked=true] .c-k{display:none!important}#flow .an-dyn .an-eng.an-fixed .c-p{display:block!important}}
+/* Run step: one setting, one row; the same layout as Phantom */
+#flow .an-dyn dl.an-sum{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 10px;margin:0;padding:2px 12px}
+#flow .an-dyn dl.an-sum dt,#flow .an-dyn dl.an-sum dd{margin:0;padding:8px 0;border-top:1px solid #eee4c8;font-size:14px;line-height:1.3}
+#flow .an-dyn dl.an-sum dt:first-of-type,#flow .an-dyn dl.an-sum dd:first-of-type{border-top:0}
+:root:is(.hm,[data-theme=dark]) #flow .an-dyn dl.an-sum :is(dt,dd){border-color:#3d321a}
+#flow .an-dyn>.an-row:has(>.an-grp),#flow .an-dyn>.an-fwrap{padding:5px 10px!important;margin:0}
+#flow .an-dyn>.an-miss{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:5px 10px}
+#flow .an-dyn>.an-miss>*{font-size:13px;white-space:normal!important;overflow:visible!important;min-width:0;line-height:1.35}#flow .an-dyn>.an-miss .an-link{height:26px;min-height:26px}
+#flow .an-sum .an-mtr{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#flow .an-sum .an-mtr li{display:flex;align-items:center;gap:8px;margin:0;line-height:1.3}
+#flow .an-sum .an-mtr i{display:flex;flex:none;width:16px;height:16px;color:#c87a00}#flow .an-sum .an-mtr svg{width:16px;height:16px}
+#flow .an-dyn .an-sum button.an-tsw{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:0;height:28px!important;min-height:28px!important;border:0;background:none;box-shadow:none;color:inherit;font:inherit;font-weight:inherit;text-align:left;cursor:pointer}
+#flow .an-sum .an-tk{display:grid;place-items:center;flex:none;width:18px;height:18px;box-sizing:border-box;border:1.5px solid #c87a00;border-radius:4px;font-size:12px;font-weight:700;line-height:1;color:#1d1203;background:transparent}
+#flow .an-sum .an-tk.on{background:#f7a21b}
+#flow .an-go .an-goi,#flow #fl-nx .an-goi{display:inline-flex;vertical-align:-2px;margin-right:6px}
 /* dropdowns as one row of buttons on phones (nothing floats over the page) */
 .pick{display:none}
 @media(max-width:720px){
