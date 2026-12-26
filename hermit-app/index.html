@@ -5686,6 +5686,22 @@ const FOROWS={};
  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(true); });
  window.addEventListener('hermit-license-change',()=>{ if(!LIVE) load(true); }); setTimeout(()=>{ if(!LIVE) load(true); },3000);   /* an installed copy: the licence of the device is known a moment after the page */
 })();
+/* The phone's top bar: a picker for the organization and its environments; a page that has its own heading is not named twice. */
+(function(){
+ const bar=$('#mbar'), title=$('#mtitle'); if(!bar||!title) return; const mk=window.OVH.mk;
+ const pick=mk('label'); pick.id='mpick';
+ pick.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18M8 7h4M8 11h4M8 15h4"/></svg><span aria-hidden="true">&#9662;</span>';
+ const sel=mk('select'); sel.setAttribute('aria-label','Organization or environment'); pick.append(sel); $('#menubtn').after(pick);
+ function fill(){ sel.textContent=''; const add=(v,t)=>{ const o=mk('option',null,t); o.value=v; sel.append(o); }; add('',$('#ov-h1').textContent);
+  if(window.ENVAPI) ENVAPI.info().forEach(e=>{ add(e.uid,e.name); if(e.current&&!$('#environment').classList.contains('hide')) sel.value=e.uid; }); }
+ sel.addEventListener('change',()=>{ const v=sel.value; if(!v) show('overview'); else { const e=ENVAPI.info().find(x=>String(x.uid)===v); if(e) ENVAPI.open(e.uid); } });
+ function quiet(){ const sec=[...document.querySelectorAll('main section[id]')].find(x=>!x.classList.contains('hide')&&x.offsetParent);
+  bar.classList.toggle('quiet',!!sec&&(sec.id==='overview'||sec.id==='environment'||[...sec.querySelectorAll('h1,h2')].some(h=>h.offsetParent&&h.textContent.trim().toLowerCase()===title.textContent.trim().toLowerCase()))); }
+ const later=()=>setTimeout(()=>{ fill(); quiet(); },0);
+ { const _s=show; show=function(){ const r=_s.apply(this,arguments); later(); return r; }; }
+ new MutationObserver(later).observe(title,{childList:true,characterData:true,subtree:true});
+ setTimeout(()=>{ if(window.ENVAPI) ENVAPI.on(fill); later(); },0);
+})();
 /* The organization's card: avatar, name, messages and folders, with Database and Policies as two round buttons. */
 (function(){
  const ov=$('#overview'), nav=ov&&ov.querySelector('.ovtiles'); if(!nav) return; const mk=window.OVH.mk;
@@ -10790,6 +10806,19 @@ html body #orgcard .ovtile .ovtile-ic svg{width:19px;height:19px}
 html body #overview .envc-ic{width:44px!important;height:44px!important;border-radius:13px!important;background:var(--ec,#b4530f)!important;color:#fff!important;display:grid!important;place-items:center}
 .ovx-h h2 .h-ic{width:24px;height:24px;margin-right:8px;vertical-align:-4px}
 @media(max-width:900px){ html body:has(#overview:not(.hide)) #mtitle{visibility:hidden} }
+</style>
+<style>/* phone top bar: menu, the picker of organization and environments, then dark mode and microphone on the right */
+#mpick{display:none}
+@media(max-width:900px){
+ html body #mbar{gap:8px}
+ html body #mbar #menubtn{width:40px;height:40px;min-height:40px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+ #mpick{display:flex;align-items:center;gap:8px;position:relative;flex:none;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+ #mpick svg{width:20px;height:20px}
+ #mpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+ #mpick:focus-within{outline:2px solid #8a5a08;outline-offset:2px}
+ html body #mbar #mtitle{flex:1;min-width:0}
+ html body #mbar.quiet #mtitle{visibility:hidden}
+}
 </style>
 <style>/* member invitation */
 .minv{border:0;background:none;padding:2px 0 0;margin:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink,#1f1e1d);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:28px}
