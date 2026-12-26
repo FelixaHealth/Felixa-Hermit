@@ -1,0 +1,244 @@
+"""The Felixa agreement: the text is shown word for word, nothing is asked until all three documents exist, and nobody gets further than the accept screen before accepting."""
+import html, json, os, re, shutil, sys, tempfile, threading, unittest, http.client
+from unittest import mock
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+TMP = tempfile.mkdtemp(prefix="terms-")
+os.environ.setdefault("HERMIT_DATA", os.path.join(TMP, "data"))
+import terms
+
+SOURCE = os.path.join(ROOT, "legal", "terms-1.0.md")
+
+
+def with_policies():
+    d = tempfile.mkdtemp(prefix="legal-")
+    shutil.copy(SOURCE, d)
+    for name in ("privacy-policy-1.0.md", "acceptable-use-1.0.md"):
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f: f.write("A policy for tests\n")
+    return d
+
+
+class TheText(unittest.TestCase):
+    def setUp(self): self.old = os.environ.pop("HERMIT_LEGAL_DIR", None)
+
+    def tearDown(self):
+        os.environ.pop("HERMIT_LEGAL_DIR", None)
+        if self.old: os.environ["HERMIT_LEGAL_DIR"] = self.old
+
+    def test_every_word_of_the_agreement_is_on_the_page(self):
+        with open(SOURCE, encoding="utf-8") as f: text = f.read()
+        page = terms.to_html(text)
+        shown = html.unescape(re.sub(r"<[^>]+>", " ", page)).split()
+        written = re.sub(r"\[([^\]]+)\]\(https://[^)]+\)", r"\1", text)
+        written = " ".join(re.sub(r"^\* ", "", l.strip()) for l in written.splitlines()).split()
+        self.assertEqual(shown, written)
+
+    def test_the_three_boxes_are_the_documents_own_words(self):
+        intro, ticks, notes = terms.boxes()
+        with open(SOURCE, encoding="utf-8") as f: text = f.read()
+        self.assertEqual(len(ticks), 3)
+        for t in ticks: self.assertIn("☐ " + t, text)
+        self.assertIn(intro, text); self.assertEqual(len(notes), 3)
+
+    def test_nothing_is_asked_until_all_three_documents_exist(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "legal", "privacy-policy-1.0.md")) and os.path.exists(os.path.join(ROOT, "legal", "acceptable-use-1.0.md")))
+        self.assertFalse(terms.active())
+        os.environ["HERMIT_LEGAL_DIR"] = with_policies()
+        self.assertTrue(terms.active())
+
+
+class H:                                                              # as much of a request as the records need
+    def __init__(self, cookie=""): self.headers = {"Cookie": cookie}
+
+
+ALL = {"terms": True, "privacy": True, "acceptable_use": True}
+
+
+class TheRecord(unittest.TestCase):
+    def setUp(self):
+        import config
+        self.config, self.db = config, config.DB_PATH
+        config.DB_PATH = os.path.join(tempfile.mkdtemp(prefix="termsdb-"), "t.db")
+        self.legal = os.environ["HERMIT_LEGAL_DIR"] = with_policies()
+        self.sent = []; self.send = terms.send_copy; terms.send_copy = lambda to, app="hermit": self.sent.append(to)
+
+    def tearDown(self):
+        terms.send_copy = self.send; self.config.DB_PATH = self.db; os.environ.pop("HERMIT_LEGAL_DIR", None)
+
+    def test_all_three_boxes_are_needed(self):
+        for miss in ALL:
+            status, out, _ = terms.accept(H(), {"boxes": {**ALL, miss: False}}, "a@example.test")
+            self.assertEqual(status, 400, miss)
+        self.assertEqual(terms.history("user:a@example.test"), [])
+
+    def test_the_six_things_section_27_names_are_kept(self):
+        status, _, heads = terms.accept(H(), {"boxes": ALL}, "a@example.test", "org1")
+        self.assertEqual((status, heads, self.sent), (200, [], ["a@example.test"]))
+        rows = terms.history("user:a@example.test")
+        self.assertEqual([(r["doc"], r["version"], r["action"]) for r in rows], [("felixa-terms", "1.0", "agreed"), ("felixa-privacy-policy", "1.0", "acknowledged"), ("felixa-acceptable-use", "1.0", "agreed")])
+        for r in rows: self.assertTrue(r["account"] and len(r["sha256"]) == 64 and r["at"] > 0)
+        self.assertFalse(terms.needed(H(), "a@example.test"))
+
+    def test_records_cannot_be_changed_or_removed(self):
+        import sqlite3, store
+        terms.accept(H(), {"boxes": ALL}, "a@example.test")
+        for sql in ("UPDATE terms_acceptances SET action='x'", "DELETE FROM terms_acceptances"):
+            with self.assertRaises(sqlite3.DatabaseError):
+                with store.db() as c: c.execute(sql)
+
+    def test_a_new_version_asks_again_and_the_old_one_stays_readable(self):
+        terms.accept(H(), {"boxes": ALL}, "a@example.test")
+        with open(os.path.join(self.legal, "terms-1.1.md"), "w", encoding="utf-8") as f:
+            with open(SOURCE, encoding="utf-8") as g: f.write(g.read() + "\nMore.\n")
+        self.assertTrue(terms.needed(H(), "a@example.test"))
+        self.assertEqual(terms.page("/legal/terms/1.0")[0], 200)
+        self.assertIn(b"More.", terms.page("/legal/terms")[1])
+
+    def test_a_browser_without_an_account_gives_an_address_and_is_remembered(self):
+        self.assertEqual(terms.accept(H(), {"boxes": ALL}, None)[0], 400)
+        status, _, heads = terms.accept(H(), {"boxes": ALL, "email": "b@example.test"}, None)
+        self.assertEqual((status, self.sent), (200, ["b@example.test"]))
+        cookie = heads[0][1].split(";")[0]
+        self.assertFalse(terms.needed(H(cookie), None))
+        self.assertTrue(terms.needed(H(cookie[:-1] + ("0" if cookie[-1] != "0" else "1")), None))      # a changed cookie counts for nothing
+        self.assertTrue(terms.needed(H(), None))
+
+
+
+
+
+class TheDoor(unittest.TestCase):
+    """The running server: Hermit's own address and Master."""
+    HOST = "app.test"
+
+    @classmethod
+    def setUpClass(cls):
+        import auth, config, gateway, server, store
+        from http.server import ThreadingHTTPServer
+        cls.config, cls.db, cls.store, cls.auth, cls.gateway = config, config.DB_PATH, store, auth, gateway
+        config.DB_PATH = os.path.join(tempfile.mkdtemp(prefix="termsdoor-"), "t.db")
+        cls.env = {k: os.environ.get(k) for k in ("HERMIT_APP_HOST", "HERMIT_LEGAL_DIR")}
+        os.environ["HERMIT_APP_HOST"] = cls.HOST
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), server.H); threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown(); cls.srv.server_close(); cls.config.DB_PATH = cls.db
+        for k, v in cls.env.items():
+            if v is None: os.environ.pop(k, None)
+            else: os.environ[k] = v
+
+    def setUp(self):
+        import licensing
+        os.environ["HERMIT_LEGAL_DIR"] = with_policies()
+        self.sent = []; self.send = terms.send_copy; terms.send_copy = lambda to, app="hermit": self.sent.append(to)
+        self.auth._fails.clear(); self.gateway._FAILS.clear(); licensing._HITS.clear()
+        self.org = self.store.create_org("Terms Co " + os.urandom(3).hex(), "US", "Team", "Active")
+        self.code = self.store.app_code(self.org)
+
+    def tearDown(self): terms.send_copy = self.send
+
+    def call(self, method, path, body=None, cookie="", host=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.srv.server_address[1], timeout=10)
+        h = {"Host": host or self.HOST}
+        if cookie: h["Cookie"] = cookie
+        if body is not None: h["Content-Type"] = "application/json"
+        c.request(method, path, json.dumps(body) if body is not None else None, h)
+        r = c.getresponse(); data = r.read()
+        heads = r.getheaders(); c.close()
+        try: data = json.loads(data)
+        except ValueError: pass
+        return r.status, data, {k.lower(): v for k, v in heads}, "; ".join(v.split(";")[0] for k, v in heads if k.lower() == "set-cookie" and v.split("=")[1][:1] not in ("", ";"))
+
+    def signin(self):
+        status, _, _, cookie = self.call("POST", "/api/gate/login", {"code": self.code})
+        self.assertEqual(status, 200)
+        return cookie
+
+    def test_hermit_holds_a_person_at_the_accept_screen_until_they_accept(self):
+        cookie = self.signin()
+        for path in ("/", "/index.html"):
+            status, _, head, _ = self.call("GET", path, cookie=cookie)
+            self.assertEqual((status, head["location"]), (302, "terms-accept.html"), path)
+        for method, path in (("GET", "/api/gate/plan"), ("GET", "/api/gate/recordings"), ("POST", "/api/upload")):
+            status, data, _, _ = self.call(method, path, {} if method == "POST" else None, cookie=cookie)
+            self.assertEqual((status, data["code"]), (403, "terms_required"), path)
+        for path in ("/terms-accept.html", "/terms-accept.js", "/legal.css", "/legal/terms"):
+            self.assertEqual(self.call("GET", path, cookie=cookie)[0], 200, path)
+        status, data, _, _ = self.call("GET", "/api/terms", cookie=cookie)
+        self.assertEqual((status, data["needed"], data["email"], len(data["boxes"]), data["logout"]), (200, True, "", 3, "api/gate/logout"))
+        status, _, _, more = self.call("POST", "/api/terms", {"boxes": ALL, "email": "c@example.test"}, cookie=cookie)
+        self.assertEqual((status, self.sent), (200, ["c@example.test"]))
+        cookie = cookie + "; " + more
+        self.assertEqual(self.call("GET", "/api/gate/plan", cookie=cookie)[0], 200)
+        self.assertEqual(self.call("GET", "/api/terms", cookie=cookie)[1], {"needed": False})
+
+    def test_hermit_is_as_before_while_a_policy_is_missing(self):
+        os.environ.pop("HERMIT_LEGAL_DIR")
+        cookie = self.signin()
+        self.assertEqual(self.call("GET", "/api/gate/plan", cookie=cookie)[0], 200)
+        self.assertEqual(self.call("GET", "/api/terms", cookie=cookie)[1], {"needed": False})
+        self.assertEqual(self.call("GET", "/legal/terms")[0], 200)                    # the agreement itself is readable
+        self.assertEqual(self.call("GET", "/legal/privacy-policy")[0], 404)
+
+    def test_master_holds_an_account_until_it_accepts(self):
+        email = "m" + os.urandom(3).hex() + "@example.test"
+        self.store.put_owner(email, self.auth.hash_password("correct horse battery"), self.auth.new_totp_secret())
+        t = self.auth.new_token(); self.store.add_session(self.auth.token_hash(t), email, 1); cookie = "hermit_session=" + t
+        host = "master.test"
+        status, _, head, _ = self.call("GET", "/", cookie=cookie, host=host)
+        self.assertEqual((status, head["location"]), (302, "terms-accept.html"))
+        self.assertEqual(self.call("GET", "/teach.html", cookie=cookie, host=host)[2]["location"], "terms-accept.html?next=teach.html")
+        self.assertEqual(self.call("GET", "/api/me", cookie=cookie, host=host)[0], 403)
+        self.assertEqual(self.call("POST", "/api/orgs", {"name": "x"}, cookie=cookie, host=host)[0], 403)
+        self.assertEqual(self.call("GET", "/api/terms", cookie=cookie, host=host)[1]["email"], email)
+        self.assertEqual(self.call("POST", "/api/terms", {"boxes": ALL}, cookie=cookie, host=host)[0], 200)
+        self.assertEqual(self.sent, [email])
+        self.assertEqual(self.call("GET", "/api/me", cookie=cookie, host=host)[0], 200)
+        self.assertEqual(self.call("GET", "/", cookie=cookie, host=host)[0], 200)
+
+    def test_a_licensed_device_is_asked_through_its_own_licence(self):
+        import licensing
+        token = "t" * 40
+        with licensing._db(immediate=True) as c:
+            org = licensing._new_org(c, "Device Co " + os.urandom(3).hex(), "US", "Main", "d@example.test", "Dee", product="phantom")
+            c.execute("INSERT INTO lic_installs(token_hash, org_id, label, created, last_seen) VALUES(?,?,?,?,?)", (licensing._thash(token), org, "phone", licensing._now(), licensing._now()))
+        head = {"Host": "master.test", "Authorization": "Bearer " + token}
+
+        def ask(method, path, body=None):
+            c = http.client.HTTPConnection("127.0.0.1", self.srv.server_address[1], timeout=10)
+            c.request(method, path, json.dumps(body) if body is not None else None, {**head, **({"Content-Type": "application/json"} if body is not None else {})})
+            r = c.getresponse(); data = json.loads(r.read()); c.close()
+            return r.status, data
+        with mock.patch.object(self.config, "LICENSE", True):
+            self.assertIs(ask("GET", "/api/license/status")[1]["terms"], True)
+            status, data = ask("GET", "/api/license/terms")
+            self.assertEqual((status, data["needed"], data["email"]), (200, True, ""))
+            self.assertTrue(all(b["url"].startswith(self.config.PUBLIC_URL + "/legal/") for b in data["boxes"]))
+            self.assertEqual(ask("POST", "/api/license/terms", {"boxes": ALL})[0], 400)          # no address yet
+            self.assertEqual(ask("POST", "/api/license/terms", {"boxes": ALL, "email": "dee@example.test"})[0], 200)
+            self.assertIs(ask("GET", "/api/license/status")[1]["terms"], False)
+            self.assertEqual(self.sent, ["dee@example.test"])
+
+    def test_nobody_signed_in_is_asked_to_accept(self):
+        for host in (self.HOST, "master.test"):
+            self.assertEqual(self.call("GET", "/api/terms", host=host)[0], 401, host)
+            self.assertEqual(self.call("GET", "/legal/terms", host=host)[0], 200, host)
+
+    def test_the_website_has_short_addresses_for_the_documents(self):
+        import importlib.util, pathlib
+        from http.server import ThreadingHTTPServer
+        spec = importlib.util.spec_from_file_location("site_serve_terms", pathlib.Path(ROOT).parent / "site" / "web" / "serve.py")
+        serve = importlib.util.module_from_spec(spec); spec.loader.exec_module(serve)
+        site = ThreadingHTTPServer(("127.0.0.1", 0), serve.H); threading.Thread(target=site.serve_forever, daemon=True).start()
+        self.addCleanup(site.server_close); self.addCleanup(site.shutdown)
+        for p in (mock.patch.object(serve, "UPSTREAM", f"http://127.0.0.1:{self.srv.server_address[1]}"), mock.patch.object(serve, "SECRET", "test-only-secret-1234"),
+                  mock.patch.object(serve.H, "log_message", lambda *a: None)):
+            p.start(); self.addCleanup(p.stop)
+        for path, status in (("/terms", 200), ("/terms/1.0", 200), ("/terms/9.9", 404), ("/privacy-policy", 200), ("/acceptable-use", 200), ("/legal/terms", 200), ("/legal.css", 200)):
+            c = http.client.HTTPConnection("127.0.0.1", site.server_address[1], timeout=10); c.request("GET", path); r = c.getresponse(); body = r.read(); c.close()
+            self.assertEqual(r.status, status, path)
+            if path == "/terms": self.assertIn(b"Felixa Software Licence and Terms of Service", body)
+
+
+if __name__ == "__main__": unittest.main()

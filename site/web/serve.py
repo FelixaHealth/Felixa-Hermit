@@ -55,7 +55,7 @@ def phantom_cookie(v, prefix=PH_PREFIX):
 # the Hermit app with its engine, from its own address. Off until HERMIT_APP_UPSTREAM is set; HERMIT_APP_PATH is where it shows.
 HA_UP = os.environ.get("HERMIT_APP_UPSTREAM", "").strip().rstrip("/")
 HA_PREFIX = "/" + (os.environ.get("HERMIT_APP_PATH", "").strip().strip("/") or "hermit/app")
-HA_FILES = {"/login.html", "/gate-login.js", "/gate-login.css", "/join.html", "/gate-join.js", "/felixa-infinity.js", "/felixa-infinity-poster.webp", "/hermit-logo.png", "/__open"}      # the sign-in pages ask for these at the root, as they do for /api/
+HA_FILES = {"/terms-accept.html", "/terms-accept.js", "/legal.css", "/login.html", "/gate-login.js", "/gate-login.css", "/join.html", "/gate-join.js", "/felixa-infinity.js", "/felixa-infinity-poster.webp", "/hermit-logo.png", "/__open"}      # the sign-in pages ask for these at the root, as they do for /api/
 HA_MAX_BODY = 100 * 1024 * 1024
 # Felixa VIP: the same app and server behind its own address, with its own name and icon, so it installs as its own app. The app shows its one VIP page there.
 VIP_PREFIX = "/vip"
@@ -68,7 +68,7 @@ VIP_HEAD = ((rb"<title>[^<]*</title>", b"<title>Felixa VIP</title>"),
 
 def vip_rewrite(data, path):
     """The pages' name and icons, for the VIP address. Only the head is touched."""
-    if path not in ("/", "/index.html", "/login.html", "/join.html"): return data
+    if path not in ("/", "/index.html", "/login.html", "/join.html", "/terms-accept.html"): return data
     head, sep, rest = data.partition(b"</head>")
     for pat, new in VIP_HEAD: head = re.sub(pat, new, head, count=1)
     if path in ("/login.html", "/join.html"):                      # its script sends the visitor on: it has to be the copy that knows this address
@@ -84,7 +84,7 @@ def hermit_rewrite(data, path, prefix):
     return t.encode("utf-8")
 
 def _no_hermit_cookies(v):
-    return "; ".join(p for p in (x.strip() for x in v.split(";")) if p and not p.startswith(("hg_session=", "hg_member=", "hg_out=", "hg_try=")))
+    return "; ".join(p for p in (x.strip() for x in v.split(";")) if p and not p.startswith(("hg_session=", "hg_member=", "hg_out=", "hg_try=", "hg_terms=")))
 
 def _ask(conn, method, url, body, headers):
     """Sends the request on and returns the app's answer. An app may answer before it has read a large body (not signed in, say) and close: that answer is the one to pass on, not "not reachable"."""
@@ -125,6 +125,12 @@ class H(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data))); self.end_headers()
         if self.command != "HEAD": self.wfile.write(data)
         return True
+    def _terms(self):
+        """The agreement and the policies have short public addresses here; their text comes from Felixa Master, the one place it is kept."""
+        p = self.path.split("?")[0].rstrip("/")
+        m = re.fullmatch(r"/(terms|privacy-policy|acceptable-use)(/\d+\.\d+)?", p)
+        if m: self.path = PREFIX + "/legal/" + m.group(1) + (m.group(2) or "")
+        elif p == "/legal.css" or p.startswith("/legal/"): self.path = PREFIX + p
     def _phantom(self):
         """True when the request is for the Phantom app and was answered here (PHANTOM_UPSTREAM set). Otherwise the site's own launcher page answers."""
         p = self.path.split("?")[0]
@@ -216,6 +222,7 @@ class H(SimpleHTTPRequestHandler):
     def _plain(self, code, b):
         self.send_response(code); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_HEAD(self):
+        self._terms()
         if not (self._master() or self._phantom() or self._hermit()): super().do_HEAD()
     def do_POST(self):
         if not (self._master() or self._phantom() or self._hermit()): self._plain(405, b"Not allowed")
@@ -223,6 +230,7 @@ class H(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".mp4": "video/mp4", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", "": "application/octet-stream"}
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def do_GET(self):
+        self._terms()
         if self._master() or self._phantom() or self._hermit(): return
         if self.path.split("?")[0] == "/healthz":
             self.send_response(200); self.send_header("Content-Type", "text/plain"); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"ok"); return

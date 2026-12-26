@@ -35,3 +35,4 @@ video.logo.sil{width:220px;max-width:70vw;height:auto;aspect-ratio:1/1;object-fi
 .vipdoor #trial,.vipdoor #ask{display:none!important}
 .vipmark{width:max-content;margin:0 auto 10px;padding:5px 16px;border-radius:999px;background:linear-gradient(135deg,#ffe0a3,#f5a11f 50%,#d9720c);color:#2b1400;font-weight:800}
 #f:not([hidden])~#getvip,#fa:not([hidden])~#getvip{display:block}           /* only where somebody is signing in */
+.tl{margin:14px 0 0;font-size:13px}.tl a{color:#ffd75e;text-underline-offset:3px}

@@ -13,6 +13,7 @@ import mailout as mailer
 import mail_html
 import mailer as customer
 import vip
+import terms
 
 log = logging.getLogger("hermit")
 DAY = 86400
@@ -658,6 +659,30 @@ def device_of(h):
     return r["org_id"], r["member"], st["state"]
 
 
+def _terms_who(r) -> tuple:
+    """(e-mail or None, account identifier) of a licensed device, for the record of who accepted the agreement: the person it belongs to, else the device itself."""
+    return (r["member"], "user:" + r["member"].lower()) if r["member"] else (None, "device:" + r["token_hash"][:32])
+
+
+def _terms(h, method: str) -> None:
+    """The accept screen of an app that signs in with a licence (Phantom): what to show, and "Accept and Continue"."""
+    with _db(immediate=True) as c:
+        r = _install(h, c)
+    if not r:
+        return _fail(h, 401, "Not allowed")
+    email, account = _terms_who(r)
+    product = (_query(h).get("product") or "phantom")
+    if method == "GET":
+        out = terms.state(h, email, product, "", account)
+        for box in out.get("boxes", []):
+            box["url"] = config.PUBLIC_URL + "/" + box["url"]                    # the app is at another address than the documents
+        return _reply(h, 200, out)
+    if _too_many(h, "terms", 30):
+        return _fail(h, 429, "Too many tries. Try again later.")
+    status, out, _ = terms.accept(h, _body(h), email, r["org_id"], product, account)
+    return _reply(h, status, out)
+
+
 def _slug(name: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:30] or "org"
     return s
@@ -769,7 +794,10 @@ def get(h, p: str) -> None:
                 return _fail(h, 401, "Not allowed")
             c.execute("UPDATE lic_installs SET last_seen=? WHERE token_hash=?", (_now(), r["token_hash"]))
             st = status_of(c, r["org_id"])
+        st["terms"] = terms.needed(h, *_terms_who(r))              # true: the app shows the accept screen before it opens
         return _reply(h, 200, st)
+    if p == "/api/license/terms":
+        return _terms(h, "GET")
     if p == "/api/license/app":
         return serve_app(h)
     if p == "/api/license/options":
@@ -844,6 +872,8 @@ def post(h, p: str) -> None:
     if not C._origin_ok(h):
         return _fail(h, 403, "This address is not allowed")
     try:
+        if p == "/api/license/terms":
+            return _terms(h, "POST")
         if p == "/api/license/signup":
             return signup(h)
         if p == "/api/license/activate":
