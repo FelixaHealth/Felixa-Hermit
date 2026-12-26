@@ -45,9 +45,15 @@ def app_link() -> str:
     return config.APP_LINK or "https://www.felixahealth.com/hermit/app/"
 
 
+def vip_link() -> str:
+    """Felixa VIP's own address, beside the Hermit app's: the website's second door to the same server (site/web/serve.py)."""
+    u = app_link()
+    return u[:u.index("/hermit/app")] + "/vip/" if "/hermit/app" in u else u
+
+
 def buy(h) -> None:
     """GET /api/stripe/vip: the website's button. On to Stripe's page, or to the app when VIP is not on sale."""
-    return h._send(302, b"", "text/plain", headers=[("Location", checkout_url() or app_link())])
+    return h._send(302, b"", "text/plain", headers=[("Location", checkout_url() or vip_link())])
 
 
 def public() -> dict:
@@ -165,7 +171,7 @@ def mail(email: str, got: dict) -> None:
     else:
         head, line = "Welcome to Felixa VIP", "Open the app, choose \u201cI have a code\u201d, enter the code below and choose a password."
         rows, button = [("Your code", got["code"]), ("Analyses a month", str(MONTH_LIMIT))], "Open Felixa VIP"
-    link = app_link() if got["addon"] else app_link().rstrip("/") + "/?join=1"
+    link = app_link() if got["addon"] else vip_link().rstrip("/") + "/?join=1"      # a Hermit customer stays where they are
     L._mail(email, head, mail_html.text(head, line, rows, button, link), "vip_welcome", mail_html.to_customer(head, line, rows, button, link))
 
 

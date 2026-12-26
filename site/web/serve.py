@@ -57,6 +57,23 @@ HA_UP = os.environ.get("HERMIT_APP_UPSTREAM", "").strip().rstrip("/")
 HA_PREFIX = "/" + (os.environ.get("HERMIT_APP_PATH", "").strip().strip("/") or "hermit/app")
 HA_FILES = {"/login.html", "/gate-login.js", "/gate-login.css", "/join.html", "/gate-join.js", "/felixa-infinity.js", "/felixa-infinity-poster.webp", "/hermit-logo.png", "/__open"}      # the sign-in pages ask for these at the root, as they do for /api/
 HA_MAX_BODY = 100 * 1024 * 1024
+# Felixa VIP: the same app and server behind its own address, with its own name and icon, so it installs as its own app. The app shows its one VIP page there.
+VIP_PREFIX = "/vip"
+VIP_STATIC = {VIP_PREFIX + "/manifest.webmanifest": "/assets/vip.webmanifest"}
+VIP_HEAD = ((rb"<title>[^<]*</title>", b"<title>Felixa VIP</title>"),
+            (rb'(<meta name="apple-mobile-web-app-title" content=")[^"]*', rb"\1Felixa VIP"),
+            (rb'(<meta name="theme-color" content=")[^"]*', rb"\1#170C04"),
+            (rb'(<link rel="apple-touch-icon" href=")[^"]*', rb"\1/assets/vip-180.png"),
+            (rb'(<link rel="icon" type="image/png" href=")[^"]*', rb"\1/assets/vip-favicon.png"))
+
+def vip_rewrite(data, path):
+    """The pages' name and icons, for the VIP address. Only the head is touched."""
+    if path not in ("/", "/index.html", "/login.html", "/join.html"): return data
+    head, sep, rest = data.partition(b"</head>")
+    for pat, new in VIP_HEAD: head = re.sub(pat, new, head, count=1)
+    if path in ("/login.html", "/join.html"):                      # its script sends the visitor on: it has to be the copy that knows this address
+        for name in (b"/gate-login.js", b"/gate-join.js"): rest = rest.replace(b'src="' + name, b'src="' + VIP_PREFIX.encode() + name)
+    return head + sep + rest
 HA_MOVES = (('"/manifest.webmanifest', '"%s/manifest.webmanifest'), ('"/icons/', '"%s/icons/'), ("register('/sw.js')", "register('%s/sw.js')"), ("location.replace('/')", "location.replace('%s/')"))
 
 def hermit_rewrite(data, path, prefix):
@@ -154,14 +171,17 @@ class H(SimpleHTTPRequestHandler):
         """True when the request is for the Hermit app with its engine and was answered here (HERMIT_APP_UPSTREAM set). Otherwise the site's own copy answers."""
         p = self.path.split("?")[0]
         if not HA_UP or len(SECRET) < 16: return False
-        if p == HA_PREFIX: self.send_response(301); self.send_header("Location", HA_PREFIX + "/" + self.path[len(HA_PREFIX):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
-        under = p.startswith(HA_PREFIX + "/")
+        vip = p == VIP_PREFIX or p.startswith(VIP_PREFIX + "/")
+        prefix = VIP_PREFIX if vip else HA_PREFIX
+        if p in VIP_STATIC: self.path = VIP_STATIC[p]; return False
+        if p == prefix: self.send_response(301); self.send_header("Location", prefix + "/" + self.path[len(prefix):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
+        under = p.startswith(prefix + "/")
         trying = HA_PREFIX != "/hermit/app"                  # at a test address the root addresses pass only for a browser that opened it, so the public app is as before for everyone else
         if not trying and (p == HA_PREFIX + "/app.html" or p == "/hermit/try" or p.startswith("/hermit/try/")):     # links to the older app file and to the test address
             self.send_response(302); self.send_header("Location", HA_PREFIX + "/"); self.send_header("Cache-Control", "no-store"); self.send_header("Content-Length", "0"); self.end_headers(); return True
         tried = "hg_try=1" in (x.strip() for x in (self.headers.get("Cookie") or "").split(";"))
         if not (under or ((p.startswith("/api/") or p in HA_FILES) and (tried or not trying))): return False
-        target = self.path[len(HA_PREFIX):] if under else self.path
+        target = self.path[len(prefix):] if under else self.path
         n = int(self.headers.get("Content-Length") or 0)
         if n > HA_MAX_BODY: self._plain(413, b"Too large"); return True
         body = self.rfile.read(n) if n else None
@@ -177,7 +197,8 @@ class H(SimpleHTTPRequestHandler):
         except (OSError, http.client.HTTPException):
             self._plain(502, b"Hermit is not reachable right now."); return True
         finally: conn.close()
-        data = hermit_rewrite(data, target.split("?")[0], HA_PREFIX)
+        data = hermit_rewrite(data, target.split("?")[0], prefix)
+        if vip and (r.getheader("Content-Type") or "").startswith("text/html"): data = vip_rewrite(data, target.split("?")[0])
         self._raw = True
         self.send_response(r.status)
         for k, v in r.getheaders():
@@ -186,8 +207,9 @@ class H(SimpleHTTPRequestHandler):
             if lk == "location":
                 if v.startswith(origin): v = v[len(origin):] or "/"
                 if v == "/": v = HA_PREFIX + "/"
+                if vip and v.startswith("/") and not v.startswith("//"): v = VIP_PREFIX + ("/" if v == HA_PREFIX + "/" else v)      # the sign-in page and the app stay inside the VIP address
             self.send_header(k, v)
-        if under and trying and not tried: self.send_header("Set-Cookie", "hg_try=1; Path=/; Secure; HttpOnly; SameSite=Lax")
+        if under and not vip and trying and not tried: self.send_header("Set-Cookie", "hg_try=1; Path=/; Secure; HttpOnly; SameSite=Lax")
         self.send_header("Content-Length", str(len(data))); self.end_headers()
         if self.command != "HEAD": self.wfile.write(data)
         return True

@@ -282,6 +282,15 @@
 
   // Install: the app can be put on the home screen before anyone has a code. Opened later, it asks for the code (or an account) first.
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (/^\/vip\//.test(location.pathname)) {                                                  // Felixa VIP's own address: its name, e-mail first, and the way to buy it (no Hermit trial)
+    document.documentElement.classList.add('vipdoor');
+    var mark = document.createElement('p'); mark.className = 'vipmark'; mark.textContent = 'Felixa VIP'; $('lead').parentNode.insertBefore(mark, $('lead'));
+    if (!location.hash && !/[?&]join=1(&|$)/.test(location.search) && !$('f').hidden && !licence()) show('fa');
+    fetch('/master/api/license/vip').then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v || !v.on_sale || $('getvip')) return;
+      var a = document.createElement('a'); a.id = 'getvip'; a.href = '/master/api/stripe/vip'; a.textContent = 'Get VIP \u00b7 ' + v.price + ' a month'; $('msg').parentNode.insertBefore(a, $('msg'));
+    }, function () {});
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
   if (!standalone) {
     var later = null;
