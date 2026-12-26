@@ -27,6 +27,7 @@ from . import hermit_reader, safety_ai
 from . import predict_ai
 from . import offence_policy, policy_match                 # community policies: the list in the request, the `policy` block of the result
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
+from . import linkfetch                                   # POST /api/sources/link: the messages of a public page
 from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
 
 log = logging.getLogger("ptb")
@@ -213,6 +214,10 @@ class PolicyItemIn(Strict):
     id: str = Field(max_length=64)
     categories: list[str] = Field(max_length=16)
     enabled: bool = True
+
+
+class LinkIn(Strict):
+    url: str = Field(min_length=8, max_length=2000)
 
 
 class PoliciesIn(Strict):
@@ -902,6 +907,21 @@ def create_app() -> FastAPI:
             try: return await run_in_threadpool(make_upload_source, name, raw, label)
             except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
             except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+
+    link_slots = threading.Semaphore(4)          # pages being fetched at once: a slow site must not take every worker
+
+    @app.post("/api/sources/link")
+    def link_source(body: LinkIn):
+        """The messages of a public web page into a source (linkfetch.py): only pages that say who wrote each message; names are replaced as for a file, and nothing is kept on disk."""
+        if not link_slots.acquire(blocking=False): return err(429, "slow_down", "Other links are being read. Try again in a moment.")
+        try: host, msgs = linkfetch.read_link(body.url)
+        except linkfetch.LinkError as e: return err(422, "unreadable_link", str(e))
+        except Exception as e:
+            log.error("reading a link failed: %s", type(e).__name__)
+            return err(422, "unreadable_link", "That page could not be read.")
+        finally: link_slots.release()
+        res = ingest.add_upload(host[:60], "text", "link", msgs)
+        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
 
     _live_last: dict[str, float] = {}
 

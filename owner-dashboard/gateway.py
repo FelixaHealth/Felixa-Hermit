@@ -3,7 +3,7 @@ before it reaches the engine, so Felixa Master stays in charge: Pause, an ended 
 only the parts of the engine the pilot needs are reachable, and every finished read is counted for its organization. Standard library only; it runs inside the dashboard process (no new service, no new cost).
 
 What a visitor can do:  open the app, upload a chat, read it, see the result, delete the upload, and read an uploaded source with the word rules.
-What a visitor cannot do: scrape sites, store keys, push live messages, ask the engine's other routes, or see another organization's uploads, sources or jobs.
+A visitor can have one public page a minute-limited number of times read from a link (/api/sources/link). What a visitor cannot do: scrape sites, store keys, push live messages, ask the engine's other routes, or see another organization's uploads, sources or jobs.
 The lock is one access code per organization (made and shown by Felixa Master). It is a pilot lock: anyone who knows the code is let in.
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
 import base64, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.error, urllib.parse
@@ -222,6 +222,20 @@ def _plan(org):
     if not config.LICENSE: return None
     import licensing
     return licensing.plan_of(org)
+
+
+LINKS_A_MINUTE = 10
+LINK_TIMES: dict[str, list] = {}     # organization -> when it asked for a link in the last minute
+
+
+def _link_turn(org):
+    """True when this organization may have another page fetched now."""
+    now = time.time()
+    with LOCK:
+        recent = [t for t in LINK_TIMES.get(org, []) if now - t < 60]
+        ok = len(recent) < LINKS_A_MINUTE
+        LINK_TIMES[org] = recent + [now] if ok else recent
+    return ok
 
 
 def _not_in_plan(org, feature):
@@ -639,6 +653,14 @@ def handle(h):
         try: body = _body(h)
         except ValueError: return _msg(h, 413, "too_large", "That file is too large.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
+    if method == "POST" and p == "/api/sources/link":           # the engine fetches one public page (linkfetch.py refuses private addresses) into a source of this organization
+        why = _reads_blocked(org)
+        if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+        if _not_in_plan(org, "upload"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
+        if not _link_turn(org): return _msg(h, 429, "slow_down", "That is many links at once. Try again in a minute.")
+        try: body = _body(h)
+        except ValueError: return _msg(h, 413, "too_large", "That is too large.")
+        return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
     if method == "POST" and p == "/api/analyse": return _analyse(h, org, target)
     m = re.fullmatch(rf"/api/jobs/({ID})/alongside", p)                                # what only Ollama marked (a testing organization's run)
     if m and method == "GET":
@@ -663,7 +685,7 @@ def handle(h):
             return d
         return _proxy(h, "GET", target, None, mine)
     m = re.fullmatch(rf"/api/sources/({ID})(/segments|/speakers|/analyse)?", p)
-    if m and m.group(1) not in ("upload", "scrape", "keys"):
+    if m and m.group(1) not in ("upload", "scrape", "keys", "link"):
         sub = m.group(2) or ""
         if (method, sub) in (("DELETE", ""), ("GET", "/segments"), ("PUT", "/speakers"), ("POST", "/analyse")):
             if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such source.")

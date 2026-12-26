@@ -8353,8 +8353,22 @@ show('radar');
   function record(name){ FROM=name||''; closeAll(); if(window.HermitRec) window.HermitRec.open(FROM); }
   /* the Record window hands its transcript over here, as a file added on the Source step */
   window.HermitSource={ can:()=>REAL||!!window.__builtinOk, add:async file=>{ const before=S.length, r=await uploadFile(file,'text',null,null,true); if(r!==true) throw new Error(r||'That did not work.'); const e=S[S.length-1]; if(S.length>before&&window.ANUSE&&(e.st==='Ready'||e.st==='Live')) window.ANUSE(e.id); window.show('source'); if(e.st==='Add who spoke') speakers(e); return e; } };
-  /* a link is kept in the list and marked as not read: no copy of Hermit reads the page behind it, so no numbers are shown for it */
+  /* with an engine the page behind the link is read (only a page that says who wrote what); without one the link is kept and marked as not read */
+  function readLinkBox(name){
+    push({title:'Add link · '+name,html:()=>'<div class="so-hint">A public forum topic, thread or chat page that shows who wrote each message.</div><input class="so-in" id="v9-url" type="url" placeholder="https://…" aria-label="Public link"><div class="so-hint" id="v9-miss" role="status"></div><div class="so-act"><button class="so-btn pri" id="v9-save" type="button" data-keep-text>Read link</button></div>',
+      bind:()=>{ const u=$('v9-url'), b=$('v9-save'), msg=$('v9-miss');
+        const say=(t,bad)=>{ msg.style.color=bad?'var(--bad)':''; msg.textContent=t; };
+        const save=async()=>{ if(b.disabled) return; let url=null; try{ url=new URL(u.value.trim()); }catch(e){}
+          if(!url||!/^https?:$/.test(url.protocol)){ say('Enter a full link that starts with https://',true); u.focus(); return; }
+          b.disabled=true; say('Reading the page…');
+          try{ const r=await fetch('/api/sources/link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url.href})}); let j=null; try{ j=await r.json(); }catch(e){}
+            if(!r.ok||!j||!j.id){ say((j&&j.message)||'That did not work. Try again.',true); b.disabled=false; return; }
+            const e=fromServer(j); S.push(e); flt='All'; list(); closeAll(); if(window.ANUSE&&e.st==='Ready') window.ANUSE(e.id);
+          }catch(e){ say('Felixa Hermit could not be reached.',true); b.disabled=false; } };
+        b.onclick=save; u.onkeydown=e=>{ if(e.key==='Enter') save(); }; u.focus(); }});
+  }
   function linkBox(name){
+    if(REAL){ readLinkBox(name); return; }
     const store=name==='App Store reviews';
     push({title:'Add link · '+name,html:()=>`<div class="so-hint">Only the link is saved. Hermit cannot read the messages behind a link yet: copy them and use Paste, or upload a file. ${store?'Choose the country of the reviews.':'Use a public page or thread.'}</div><input class="so-in" id="v9-url" type="url" placeholder="https://…" aria-label="Public link">${store?'<input class="so-in" id="v9-country" aria-label="Country" value="Canada" style="margin-top:8px">':''}<div class="so-hint" id="v9-miss" role="status"></div><div class="so-act"><button class="so-btn pri" id="v9-save" type="button" data-keep-text>Add link</button></div>`,
       bind:()=>{ const u=$('v9-url'), save=()=>{ let url=null; try{ url=new URL(u.value.trim()); }catch(e){}
