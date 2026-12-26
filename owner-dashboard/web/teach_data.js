@@ -184,7 +184,7 @@ function filesHTML(d) {
 function planHTML() {
   return `<section class="dcard" aria-labelledby="d-src"><h2 id="d-src">${UI.icon("target")} Where chats come from</h2>
     <p class="lead">Three kinds of chats feed the queue. This is the plan from your 30 November 2026 notes, not a count.</p>
-    <ul class="srcs"><li><b>Public corpora.</b> Reddit, Dota and AI dialogue chat. Training only, never testing.</li><li><b>Made-up chats.</b> Written to show clear patterns. A frozen test set and some training.</li><li><b>Your own chats.</b> Real chats you choose, masked and kept on your Mac. Training and the check.</li></ul>
+    <ul class="srcs"><li><b>Public corpora.</b> Reddit, Dota and AI dialogue chat. Training only, never testing.</li><li><b>Made-up chats.</b> Written to show clear patterns. A frozen test set and some training.</li><li><b>Your own chats.</b> Real chats you choose, masked. Training and the check.</li></ul>
     <p class="note">Real chats are masked as P1, P2 and so on, and are stored only with the consent flag. The original file is not kept.</p></section>`;
 }
 function dataHTML() {

@@ -4121,7 +4121,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     </div>
   </section>
   <section id="policies" class="ovsec ovf" data-oc="ru" aria-labelledby="ov-policies-h">
-    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your environment treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it and nothing is stored.">i</span></button></h2>
+    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your environment treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it.">i</span></button></h2>
     <button type="button" class="ib pri ovf-act" id="pol-add" aria-controls="pol-list" aria-label="Add a policy" title="Add a policy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="ovf-b" id="ov-policies-b" hidden>
       <div class="card">
@@ -4218,7 +4218,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <style>@media(max-width:700px){#pm-teach #pt-go{min-height:44px;padding:0 18px}#pm-teach input[type=checkbox]{width:20px;height:20px;margin-right:6px;vertical-align:middle}}</style>
     <b>Add to Teach queue</b> <span class="small muted">(owner only)</span>
     <p class="small" style="margin:6px 0">Send this analysed chat to the Teach module, where you can evaluate and rate it. Only your own chats.</p>
-    <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored, and the reading runs on this computer.</label>
+    <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored.</label>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-claude"> Also let Hermit check the masked text once more (the text is sent to a service provider). Off by default.</label>
     <div id="pt-app-w" hidden><label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-app"> Read this chat here (it is sent to a service provider). Hermit reads the masked windows in this window, and the dashboard stores that reading, so Hermit can learn where readings differ. Off by default.</label></div>
     <button type="button" class="obtn" id="pt-go" data-keep-text disabled>Add to Teach queue</button>
@@ -4638,7 +4638,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 <section id="deciphier" class="hide">
   <div class="top"><h1>Decipher</h1><span class="badge">Appendix</span></div>
   <div class="card dec-card">
-    <details class="dec-r"><summary>What it does</summary><div><p>Decipher is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p><p>It only copies <code>chat.db</code> to the Desktop and asks Felixa whether your licence is valid. It sends none of your messages anywhere, and Hermit keeps nothing from a chat.</p><div class="man-fig" id="dec-f1"></div></div></details>
+    <details class="dec-r"><summary>What it does</summary><div><p>Decipher is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p><p>It only copies <code>chat.db</code> to the Desktop. It sends none of your messages anywhere.</p><div class="man-fig" id="dec-f1"></div></div></details>
     <details class="dec-r"><summary>Runs on</summary><div><p>Your Mac. It makes no outside calls.</p></div></details>
     <details class="dec-r"><summary>What you need</summary><div><p>A Mac. Terminal needs Full Disk Access. You turn it on once in System Settings, right after you install (steps below). If macOS says no, Decipher opens the setting: turn on Terminal, quit Terminal with Command and Q, then open Decipher again.</p></div></details>
     <details class="dec-r"><summary>Where to get it</summary><div><p>On the Source step, press the upload button next to <b>iMessage and SMS</b>. The wizard saves <code>Decipher.zip</code> where downloads are allowed. Anywhere else, copy and paste this one line into Terminal instead: <code>cp ~/Library/Messages/chat.db ~/Desktop/</code></p></div></details>
@@ -4655,7 +4655,6 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
     <p class="small muted" style="margin:10px 0 0">If macOS blocks Decipher itself, stay in <b>Privacy &amp; Security</b>, scroll to <b>Security</b> and press <b>Open Anyway</b> next to Decipher. Then open it again.</p>
     <p style="margin:12px 0 0"><button type="button" class="btn" id="dec-fda" hidden>Open Full Disk Access</button><span class="small muted" id="dec-fda-n" hidden> Opens the right page on your Mac. If nothing opens, follow steps 1 and 2.</span></p></div></details>
     <details class="dec-r"><summary>If macOS says no</summary><div><div class="man-fig" id="dec-f2"></div></div></details>
-    <details class="dec-r"><summary>Where your chat goes</summary><div><div class="man-fig" id="dec-f3"></div></div></details>
     <details class="dec-r"><summary>Privacy</summary><div><p>The copy holds all your Messages, not one chat, and stays on the Desktop until you delete it. Delete <code>chat.db</code> after you load your chat.</p></div></details>
     <div class="dec-act"><button type="button" class="btn" id="dec-go">Open Sources</button></div>
   </div>
@@ -4767,7 +4766,7 @@ const MANS={
  ["3. Sensitivity",["Sensitivity sets how early Felixa raises a flag. The recommended level fits the age group and the place. Relaxed asks you to write a reason, and it saves with the run."],"runsens"],
  ["4. Engine",["The engine reads the messages. Three kinds exist, and the balanced one is picked for you. The other two are one click away."],"runeng"],
  ["5. Run",["The summary lists your choices: type, source, period, messages, sensitivity, engine and what Felixa looks for. If something is missing, the list says what. Then press Run."]],
- ["Where it is stored",["Every run goes into a folder together with its settings. Each run gets a new folder by default, or you pick one of your own. The folder holds the settings and results. It holds no chat text, quotes or names."],"runstore"]],
+ ["Where it is stored",["Every run goes into a folder together with its settings. Each run gets a new folder by default, or you pick one of your own. The folder holds the settings and results."],"runstore"]],
  go:[["Start a new analysis","flow"]]}
 };
 
@@ -4795,10 +4794,9 @@ const MANFIG={
   b+=mfT(680,62,'Turn on|Terminal',{sz:11.5,fw:600})+mfArr(664,91,632,91);
   return mfSvg(720,176,b,'The Full Disk Access page in System Settings. Terminal is listed with its switch turned on. Another app below it stays off.'); },
  decperm:()=>mfSteps([['1','macOS','says no'],['2','Decipher','opens the|setting'],['3','Turn on','Terminal'],['4','Quit','Terminal|Command + Q'],['5','Open','Decipher|again']],'If macOS says no: Decipher opens the setting, you turn on Terminal, quit Terminal with Command and Q, then open Decipher again.',null),
- decpriv:()=>{ let b=mfBox(0,4,330,92,{})+mfT(165,24,'Your Mac',{sz:13,fw:600})+mfBox(16,36,130,48,{f:'var(--card)'})+mfT(81,56,'Messages',{sz:12})+mfT(81,71,'all chats',{sz:10.5,c:MF.ink2})+mfArr(150,60,184,60)+mfBox(188,36,126,48,{f:'var(--card)'})+mfT(251,56,'Desktop copy',{sz:12})+mfT(251,71,'chat.db',{sz:10.5,c:MF.ink2})+mfBox(420,4,300,92,{d:1})+mfT(570,40,'Outside your Mac',{sz:13,fw:600})+mfT(570,60,'nothing is sent',{sz:11.5,c:MF.ink2})+mfT(570,76,'Hermit keeps nothing',{sz:11.5,c:MF.ink2})+'<path d="M334 50H414" stroke="'+MF.ink2+'" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M366 40l16 20M382 40l-16 20" stroke="'+MF.ink+'" stroke-width="2" stroke-linecap="round"/>'; return mfSvg(720,102,b,'Your Messages and the Desktop copy stay on your Mac. Nothing is sent outside it, and Hermit keeps nothing from a chat.'); },
  chatans:()=>{ const r=[['About a pattern','what it means and what to check'],['About a level','why a stage was or was not lowered'],['Where to start','High Risk first, then the strongest flags']]; let b=''; r.forEach((q,i)=>{ const y=4+i*52; b+=mfBox(0,y,250,42)+mfT(125,y+26,q[0],{sz:13,fw:600})+mfArr(256,y+21,324,y+21)+mfBox(330,y,390,42,{f:'var(--card)'})+mfT(525,y+26,q[1],{sz:12.5}); }); return mfSvg(720,162,b,'Three kinds of question and what Felixa answers: a pattern, what it means; a level, why a stage was or was not lowered; where to start, High Risk first and then the strongest flags.'); }
 };
-[['dec-f1','decflow'],['dec-f4','decset'],['dec-f5','decscr'],['dec-f2','decperm'],['dec-f3','decpriv']].forEach(x=>{ const e=document.getElementById(x[0]); if(e) e.innerHTML=MANFIG[x[1]](); });
+[['dec-f1','decflow'],['dec-f4','decset'],['dec-f5','decscr'],['dec-f2','decperm']].forEach(x=>{ const e=document.getElementById(x[0]); if(e) e.innerHTML=MANFIG[x[1]](); });
 function drawManual(id){
   const m=MANS[id]; if(!m) return; const h=document.getElementById('man-h'), b=document.getElementById('man-b');
   h.textContent=(m.plain?'':'Manual: ')+m.t; b.textContent='';
@@ -5356,7 +5354,7 @@ const FOROWS={};
  /* a folder's recordings: the name opens the recording with its sound and text */
  function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
    nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
-   const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"? Its sound and its text are deleted from '+window.HmRecs.where(r)+'.','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
+   const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"?','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
    row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60))); row.append(art('db-tile',MIC),nm,when,del); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
@@ -5561,7 +5559,7 @@ const FOROWS={};
  function paintSum(st){ if(!sum) return; st=st||stateNow(); sum.textContent='';
   if(st.s!=='ok'){ sum.append(mk('b',null,st.s==='stale'&&served()?'This analysis was matched with an earlier list: ':'Policies in the last analysis: '),document.createTextNode(notRead(st))); return; }
   const b=st.b, fo=(PTB.meta&&PTB.meta.file)||(PTB.res.meta&&PTB.res.meta.file)||'the chat';
-  sum.append(mk('b',null,'Matched with list version '+b.version+' ('+fo+'): '),document.createTextNode(plain(b.findings)+' in all: '+b.matched+' match a policy, '+b.unmatched+' match none. '+b.describing+' marks only describe how people talk and are never a breach. These are candidates. Nobody has confirmed them and nothing is stored.')); }
+  sum.append(mk('b',null,'Matched with list version '+b.version+' ('+fo+'): '),document.createTextNode(plain(b.findings)+' in all: '+b.matched+' match a policy, '+b.unmatched+' match none. '+b.describing+' marks only describe how people talk and are never a breach. These are candidates. Nobody has confirmed them.')); }
  function summaryLine(){ const st=stateNow(); if(st.s!=='ok') return 'Policies: '+notRead(st); const b=st.b, by=b.policies.filter(p=>p.enabled).map(p=>p.id+' '+p.count).join(', ');
   return 'Policies (list '+b.version+'): '+b.matched+' of '+plain(b.findings)+' match a policy ('+by+'). '+b.unmatched+' match none.'; }
  const flagBadge=(bid,ns)=>{ const st=stateNow(); if(st.s!=='ok') return ''; const ids=[]; st.b.policies.forEach(p=>{ if(p.findings.some(f=>f.marks.includes(bid)&&ns.includes(f.n))) ids.push(p.id); });
@@ -8041,7 +8039,7 @@ show('radar');
   }
   function chatPick(list){
     const sp=c=>{ const a=dd(new Date(c.from).toISOString()), b=dd(new Date(c.to).toISOString()); return a===b?a:a+' – '+b; };
-    push({title:'Choose one chat',html:()=>`<div class="so-hint" style="margin:0 2px 10px">Only the chat you choose is read. Names and numbers are not shown or kept.</div><div class="so-opts" style="grid-template-columns:1fr">${list.slice(0,60).map((c,k)=>`<button class="so-opt" data-i="${k}"><span style="flex:1;min-width:0"><b>Chat ${k+1}</b><span class="d">${c.count.toLocaleString('en-US')} messages &middot; ${sp(c)}</span></span></button>`).join('')}</div><div id="cd-msg"></div>`,
+    push({title:'Choose one chat',html:()=>`<div class="so-opts" style="grid-template-columns:1fr">${list.slice(0,60).map((c,k)=>`<button class="so-opt" data-i="${k}"><span style="flex:1;min-width:0"><b>Chat ${k+1}</b><span class="d">${c.count.toLocaleString('en-US')} messages &middot; ${sp(c)}</span></span></button>`).join('')}</div><div id="cd-msg"></div>`,
     bind:()=>{ document.querySelectorAll('#so-mb .so-opt').forEach(b=>b.onclick=async()=>{ const box=$('cd-msg'); box.className='so-drop'; box.style.marginTop='12px';
         const ex=ChatDB.exportChat(list[+b.dataset.i]); await deliver(new File([JSON.stringify(ex)],'messages-export.json',{type:'application/json'}),box); }); }});
   }
@@ -8359,7 +8357,7 @@ show('radar');
     if(!m.ok||!m.json||!m.json.services) return openKeysLocal();
     push({title:'Keys',html:()=>{
       const row=(k,label)=>{ const st=m.json.services[k]||'none', t=KSTATE[st]; return `<div class="so-pan" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${label}</b><span class="so-st ${t[1]}"><i></i>${t[0]}</span></div><div class="so-hint" style="margin:6px 0 0">${t[2]||'Needs a key from Felixa. Ask once, and everyone in your organisation can use it.'}</div>${st==='none'||st==='denied'?`<div class="so-act" style="margin:8px 0 0"><button class="so-btn pri sm" data-ask="${k}">Ask Felixa for the key</button></div>`:''}</div>`; };
-      return row('youtube','YouTube')+row('reddit','Reddit')+`<div class="so-pan"><div style="display:flex;justify-content:space-between;align-items:center"><b>Twitch</b><span class="so-st ok"><i></i>No key needed</span></div></div><div class="so-hint" id="k-msg" style="margin:10px 2px 0">Keys are kept by Felixa for your organisation. They are never shown here.</div>`;},
+      return row('youtube','YouTube')+row('reddit','Reddit')+`<div class="so-pan"><div style="display:flex;justify-content:space-between;align-items:center"><b>Twitch</b><span class="so-st ok"><i></i>No key needed</span></div></div><div class="so-hint" id="k-msg" style="margin:10px 2px 0">Keys are kept by Felixa for your organisation.</div>`;},
     bind:()=>{ document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const r=await MK.call('POST','/request',{source:b.dataset.ask}); const msg=$('k-msg'); if(r.ok){ stack.pop(); openKeys(); } else { msg.style.color='var(--bad)'; msg.textContent=(r.json&&(r.json.error||r.json.message))||'That did not work. Try again.'; b.disabled=false; } }); }});
   }
   async function openKeysLocal(){
@@ -8389,7 +8387,7 @@ show('radar');
     discord:['VibeCheck Bot V2','Add the bot to a server you manage. Hermit then reads the messages of the channels you choose. You confirm before anything is saved or removed.',['Press <b>Add VibeCheck Bot V2 to your server</b>. Discord opens in a new tab.','Choose the server there, press <b>Continue</b>, come back and press <b>I added it</b>.','Choose the channels and confirm. Messages start to arrive.']],
     text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows under Database.']],
     voice:['Voice','Turns a recording into text with Hermit.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
-    dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
+    dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key. Felixa keeps it for your organisation.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key. Felixa keeps it for your organisation.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows under Database.']],
@@ -12649,7 +12647,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       window.HmRecs.update(p.rec.id,{name:name,folder:folder}).then(function(){ if(P!==p) return; pg('h').textContent=name; pg('x').setAttribute('aria-label',folder+' folder'); pg('x').title=folder+' folder'; if(window.FOLH) window.FOLH.open(folder); tell('Saved.'); },function(e){ tell('Could not save: '+((e&&e.message)||e)); });
     });
     on('del',function(p){
-      if(!window.confirm('Delete "'+p.rec.name+'"? Its sound and its text are deleted from '+window.HmRecs.where(p.rec)+'.')) return;
+      if(!window.confirm('Delete "'+p.rec.name+'"?')) return;
       window.HmRecs.remove(p.rec.id).then(function(){ if(P===p) closePage(); },function(e){ tell('Could not delete: '+((e&&e.message)||e)); });
     });
     page.addEventListener('cancel',function(e){ e.preventDefault(); closePage(); });
@@ -13223,7 +13221,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     lab.hidden=(m==='queued'||m==='dup'); go.hidden=(m==='queued'||m==='dup'||m==='error'); rt.hidden=(m!=='error'||C.kind==='revoked'||C.kind==='big');
     go.disabled=m==='sending'||!ok.checked; rt.disabled=m==='sending'; ok.disabled=m==='sending'; box.setAttribute('aria-busy',m==='sending'?'true':'false');
     msg.className='small cs-msg'+(m==='error'?' bad':'');
-    msg.textContent=m==='sending'?'Sending ...':m==='queued'?'Thank you. Your chat is queued'+(typeof C.n==='number'?' (number '+C.n+' in line)':'')+'. Reading it takes a while, so you do not need to wait or keep this page open. It is private: it is only used as the agreement says.':m==='dup'?'You already shared this chat. Nothing was added twice.':m==='error'?errText(C.kind):'';
+    msg.textContent=m==='sending'?'Sending ...':m==='queued'?'Thank you. Your chat is queued'+(typeof C.n==='number'?' (number '+C.n+' in line)':'')+'. Reading it takes a while, so you do not need to wait or keep this page open.':m==='dup'?'You already shared this chat. Nothing was added twice.':m==='error'?errText(C.kind):'';
   }
   function errText(k){ return k==='revoked'?'Your sharing was switched off on the server, so this chat was not sent. You can say yes again in Settings, under Sharing for training.':k==='limit'?'You have reached the daily limit for shared chats. Nothing was sent. Please try again tomorrow.':k==='big'?'This chat is too big to share in one go. Nothing was sent.':k==='net'?'Could not reach the Hermit server. Nothing was sent and nothing was kept. Check your connection and try again.':'The server could not take this chat. Nothing was sent and nothing was kept. Try again in a moment.'; }
   function fail(kind){ C.mode='error'; C.kind=kind; cardSync(); }
@@ -13269,7 +13267,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       if(res.left){ go.disabled=false; keepB.disabled=false; msg.className='cb-msg bad'; msg.textContent='Could not reach the Hermit server, so nothing more was deleted. Try again in a moment.'; sync(); return; }
       sync(); drawSettings('Done. Sharing is off.'+((res.inbox||res.items)?' Deleted '+res.inbox+' chat'+(res.inbox===1?'':'s')+' still waiting and '+res.items+' already queued.':'')+' Anything that was already used to train Hermit cannot be taken back.'); say('Sharing is off and your shared chats were deleted.'); var x=setD&&setD.querySelector('h2'); if(x) x.focus(); }); });
     var rowb=el('div','cb-row'); rowb.append(keepB,go);
-    inn.append(h,el('p',null,'This turns sharing off and deletes the chats you shared that Hermit has not used yet, and the answers given to them. Anything that was already used to train Hermit cannot be taken back.'),msg,rowb); d.appendChild(inn); setTimeout(function(){ keepB.focus(); },30);
+    inn.append(h,el('p',null,'This turns sharing off and deletes the chats you shared that Hermit has not used yet. Anything that was already used to train Hermit cannot be taken back.'),msg,rowb); d.appendChild(inn); setTimeout(function(){ keepB.focus(); },30);
   }
   /* revoke this browser's token and any older one; a token the server no longer knows (401) counts as done */
   function revokeAll(){ var s=st(), all=tokens(s), res={inbox:0,items:0,left:0}, left=[];
@@ -13520,7 +13518,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     if(lockD){ try{ lockD.close(); }catch(e){} lockD.remove(); lockD=null; }
     var d=mk('lc-lock','lc-lock',false), f=frame(d,HEAD[reason]||HEAD.locked); lockD=d; d.setAttribute('data-r',reason); d.setAttribute('data-m',String((j&&j.message)||'')+'|'+String((j&&j.pay_note)||''));
     f.inn.appendChild(el('p','',(j&&j.message)||why(reason)));
-    f.inn.appendChild(el('p','cb-small',reason==='removed'?'Contact the Felixa team if you think this is a mistake. You can join another organisation with a code.':'Nothing was deleted. Your data stays safe, and Hermit opens again as soon as the licence is active.'));
+    f.inn.appendChild(el('p','cb-small',reason==='removed'?'Contact the Felixa team if you think this is a mistake. You can join another organisation with a code.':'Nothing was deleted. Hermit opens again as soon as the licence is active.'));
     if(j&&j.pay_note){ var pn=el('div','lc-pay',String(j.pay_note)); pn.setAttribute('tabindex','0'); pn.setAttribute('role','region'); pn.setAttribute('aria-label','How to pay'); f.inn.appendChild(pn); }
     var m=msgBox(f.inn), row=el('div','cb-row');
     var chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&r.status.state!=='locked') return; m(r.offline?'Cannot reach the licence server. Check the connection.':'Still locked. The Felixa team has not recorded a change yet.',true); }); },'Ask the Felixa team again');
@@ -13556,10 +13554,10 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function drawDanger(){ var d=dlg; if(!d||dlgKind!=='danger') return; var keep=document.activeElement&&d.contains(document.activeElement)&&document.activeElement.tagName==='BUTTON'?document.activeElement.textContent:''; d.textContent='';
     var s=st(), j=s.status||{}, f=frame(d,'Danger zone'), inn=f.inn, m=null;
     inn.appendChild(el('p','cb-small','These actions cannot be undone from here.'));
-    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, members, rules and policies, and your uploaded manual pages.');
+    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, rules and policies, and your uploaded manual pages.');
     var ar=el('div','cb-row'); a.appendChild(ar);
     ar.appendChild(btn('Delete workplace','danger',function(){ if(a.querySelector('.lc-ask')) return; var nm=wsName()||'this workplace', q=el('div','lc-ask'); q.setAttribute('role','alert');
-      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, members, rules and policies, your uploaded manual pages'+(window.HmRecs&&window.HmRecs.account()?' and the results on this page. Your licence, your organisation and the recordings saved in your account stay as they are.':', your recordings and the results on this page. Your licence and your organisation stay as they are.')));
+      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, rules and policies, your uploaded manual pages'+(window.HmRecs&&window.HmRecs.account()?' and the results on this page. Your licence, your organisation and the recordings saved in your account stay as they are.':', your recordings and the results on this page. Your licence and your organisation stay as they are.')));
       var inp=field(q,'Type the workplace name to confirm','text',''); inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','off'); inp.setAttribute('spellcheck','false');
       var r2=el('div','cb-row'), go=btn('Delete','danger',function(){ if(go.disabled) return; wipeWorkplace(); }); go.disabled=true;
       inp.addEventListener('input',function(){ go.disabled=(inp.value.trim().toLowerCase()!==nm.toLowerCase()); });

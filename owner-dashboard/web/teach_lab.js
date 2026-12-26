@@ -24,7 +24,7 @@ function labNumbers(st, dash, prog, list) {
 function loopStatus(n) {
   const gate = n.lastModel ? n.lastModel.gate : null, passed = gate === true || (gate && gate.passed === true), failed = gate === false || (gate && gate.passed === false);
   return [
-    { name: "Collect", text: "Public corpora and your own chats, masked and kept on the Mac.", live: n.queue ? `${n.queue} chats in the queue` : "The queue is empty", tone: n.queue ? "good" : "warn", pill: n.queue ? "Working" : "Waiting" },
+    { name: "Collect", text: "Public corpora and your own chats, masked.", live: n.queue ? `${n.queue} chats in the queue` : "The queue is empty", tone: n.queue ? "good" : "warn", pill: n.queue ? "Working" : "Waiting" },
     { name: "Label", text: "Models label first. People label next. Several raters per chat.", live: n.answers ? `${n.answers} answers from ${n.raters} ${n.raters === 1 ? "rater" : "raters"}` : "No answers yet", tone: n.answers ? "acc" : "warn", pill: n.answers ? "In progress" : "Waiting for raters" },
     { name: "Train", text: "A local model on the Mac. The Mac writes the results after each run.", live: n.models ? `${n.models} ${n.models === 1 ? "model result" : "model results"} recorded` : "Not measured yet", tone: n.models ? "good" : "info", pill: n.models ? "Working" : "Not measured yet" },
     { name: "Test", text: "Held-out chats the model never trains on.", live: n.heldOut ? `${n.heldOut} chats held out` : "No held-out chats yet", tone: n.heldOut ? "good" : "warn", pill: n.heldOut ? "Working" : "Waiting" },

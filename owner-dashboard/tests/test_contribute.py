@@ -148,7 +148,7 @@ class Base(unittest.TestCase):
 class Terms(Base):
     def test_terms_have_a_version_and_a_hash_and_no_draft_comment(self):
         s, d, r = self.call("GET", "/api/contribute/terms"); self.assertEqual(s, 200)
-        self.assertEqual(d["version"], "2026-12-02-1")
+        self.assertEqual(d["version"], "2026-12-26-1")
         self.assertEqual(d["hash"], hashlib.sha256((d["version"] + "\n" + d["text"]).encode()).hexdigest())
         self.assertNotIn("DRAFT", d["text"]); self.assertNotIn("<!--", d["text"]); self.assertNotIn("version:", d["text"])
         raw = open(C.TERMS_PATH, encoding="utf-8").read()
@@ -188,14 +188,14 @@ class Register(Base):
         with C._db() as c:
             row = dict(c.execute("SELECT * FROM contrib_installs").fetchone()); log = [dict(r) for r in c.execute("SELECT * FROM contrib_consents")]
         self.assertEqual(row["token_hash"], hashlib.sha256(d["token"].encode()).hexdigest()); self.assertNotIn(d["token"], json.dumps(row))
-        self.assertEqual([(x["install_id"], x["action"], x["version"]) for x in log], [(d["install_id"], "give", "2026-12-02-1")])
+        self.assertEqual([(x["install_id"], x["action"], x["version"]) for x in log], [(d["install_id"], "give", "2026-12-26-1")])
         self.assertEqual(log[0]["hash"], C.terms()["hash"])
 
     def test_the_master_is_told_by_mail_with_no_personal_data(self):
         d = self.register(); box = mailout.list_outbox()
         self.assertEqual(len(box), 1); m = box[0]
         self.assertEqual((m["to"], m["kind"], m["status"]), ("master@example.com", "contribute.register", "outbox"))
-        self.assertIn(d["install_id"], m["body"]); self.assertIn("2026-12-02-1", m["body"]); self.assertNotIn(d["token"], m["body"]); self.assertNotIn("127.0.0.1", m["body"])
+        self.assertIn(d["install_id"], m["body"]); self.assertIn("2026-12-26-1", m["body"]); self.assertNotIn(d["token"], m["body"]); self.assertNotIn("127.0.0.1", m["body"])
 
     def test_consent_must_be_exactly_true(self):
         t = C.terms()
@@ -237,14 +237,14 @@ class Status(Base):
         self.assertEqual(self.call("GET", "/api/contribute/status", headers={"Authorization": "Bearer " + "x" * 43})[0], 401)
         self.assertEqual(self.call("GET", "/api/contribute/status", headers={"Authorization": reg["token"]})[0], 401)           # not a Bearer header
         s, d, _ = self.call("GET", "/api/contribute/status", headers=self.bearer(reg)); self.assertEqual(s, 200)
-        self.assertEqual(d, {"install_id": reg["install_id"], "consented": True, "revoked": False, "shared_chats": 0, "shared_windows": 0, "terms_version": "2026-12-02-1", "needs_reconsent": False})
+        self.assertEqual(d, {"install_id": reg["install_id"], "consented": True, "revoked": False, "shared_chats": 0, "shared_windows": 0, "terms_version": "2026-12-26-1", "needs_reconsent": False})
         s, c, _ = self.share(reg); self.assertEqual(s, 202); self.wait_state()
         d = self.call("GET", "/api/contribute/status", headers=self.bearer(reg))[1]
         self.assertEqual(d["shared_chats"], 1); self.assertGreaterEqual(d["shared_windows"], 1)
 
     def test_a_new_terms_version_asks_again(self):
         reg = self.register(); old = C.TERMS_PATH
-        p = os.path.join(tempfile.mkdtemp(), "t.md"); open(p, "w").write(open(old).read().replace("2026-12-02-1", "2027-01-05-1")); C.TERMS_PATH = p
+        p = os.path.join(tempfile.mkdtemp(), "t.md"); open(p, "w").write(open(old).read().replace("2026-12-26-1", "2027-01-05-1")); C.TERMS_PATH = p
         try: self.assertTrue(self.call("GET", "/api/contribute/status", headers=self.bearer(reg))[1]["needs_reconsent"])
         finally: C.TERMS_PATH = old
 
@@ -740,7 +740,7 @@ class OwnerRoutes(Base):
     def test_the_owner_sees_the_installs_and_the_outbox_and_can_clear_it(self):
         reg = self.register(); self.share(reg); self.wait_state(); o = self.owner()
         d = self.call("GET", "/api/teach/contributors", headers=o)[1]; self.assertEqual(d["outbox"], 1); (i,) = d["installs"]
-        self.assertEqual({k: i[k] for k in ("install_id", "terms_version", "chats", "revoked_at")}, {"install_id": reg["install_id"], "terms_version": "2026-12-02-1", "chats": 1, "revoked_at": None})
+        self.assertEqual({k: i[k] for k in ("install_id", "terms_version", "chats", "revoked_at")}, {"install_id": reg["install_id"], "terms_version": "2026-12-26-1", "chats": 1, "revoked_at": None})
         self.assertGreaterEqual(i["windows"], 1); self.assertIsInstance(i["consented_at"], int); self.assertNotIn("token", json.dumps(d)); self.assertNotIn("Zelda", json.dumps(d))
         box = self.call("GET", "/api/teach/outbox", headers=o)[1]["messages"]; self.assertEqual((len(box), box[0]["kind"]), (1, "contribute.register")); self.assertIn("body", box[0])
         self.assertEqual(self.call("POST", "/api/teach/outbox/clear", {}, headers=o)[1], {"cleared": 1}); self.assertEqual(self.call("GET", "/api/teach/outbox", headers=o)[1]["messages"], [])

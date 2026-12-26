@@ -255,7 +255,7 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
 
   await step('a removed organisation: the locked screen with the Master\'s message, no "I have paid, check again"', async () => {
     reset(); const o = newOrg('Night Owls'); o.state = 'locked'; o.reason = 'removed'; o.message = 'This organisation was removed.'; const p = await open({ org: o }); await gom(p); await p.waitForTimeout(600);
-    const t = await p.evaluate(() => { const d = document.getElementById('lc-lock'); return d ? d.innerText : ''; }); ok(/This organisation was removed/.test(t), t); ok(!/I have paid/.test(t), 'pay button shown: ' + t); ok(/Use a different code/.test(t), t); ok(!/Nothing was deleted\. Your data stays safe/.test(t), 'the paid-up text is shown'); await shot(p, 'removed-locked'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    const t = await p.evaluate(() => { const d = document.getElementById('lc-lock'); return d ? d.innerText : ''; }); ok(/This organisation was removed/.test(t), t); ok(!/I have paid/.test(t), 'pay button shown: ' + t); ok(/Use a different code/.test(t), t); ok(!/Nothing was deleted\./.test(t), 'the paid-up text is shown'); await shot(p, 'removed-locked'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   /* ===== phone width and wording ===== */
