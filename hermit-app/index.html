@@ -9500,56 +9500,42 @@ show('radar');
 
   /* ---- 4. Sensitivity ---- */
   function panelSens(){
-    const R=rec(), a=AGE.find(x=>x[0]===st.age), e=ENV.find(x=>x[0]===st.env);
+    const R=rec(), a=AGE.find(x=>x[0]===st.age), e=ENV.find(x=>x[0]===st.env), recLv=LVN[R.lvl];
     const changed=st.age!==START.age||st.env!==START.env;
-    if(!st.sensOpen&&st.saved&&st.saved.lv===LVN[R.lvl]&&!st.confirm){
-      const c=h('div',{class:'an-sc'});
-      c.append(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Audience'}),h('span',{text:a[1]+' · '+e[1]}),tip('Age group and type of environment come from Setup, Environment. They decide the recommended level.')));
-      c.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why}),h('span',{class:'an-phone'},tip(R.why+' High Risk is never lowered by a level.'))));
-      c.append(h('div',{class:'an-row'},h('span',{class:'an-msg ok',role:'status',text:'✓ Using '+st.saved.lv+'. Nothing to save.'}),h('button',{type:'button',class:'so-btn an-b','data-fk':'sens-open',onclick:()=>{ st.sensOpen=true; paintPanel(); focusFk('lv-'+st.lv); }},'Change level')));
-      c.append(h('p',{class:'note an-hr',text:'High Risk is never lowered by a level.'}));
-      return [c];
-    }
-    const grid=h('div',{class:'an-sg'});
-    /* left: the matrix, always in view */
-    const left=h('div',{class:'an-sl'});
-    const tb=h('table',{class:'an-mx'}), hd=h('tr',null,h('th',{scope:'col',text:'Environment'}));
-    AGE.forEach(x=>hd.append(h('th',{scope:'col',text:x[1]})));
-    tb.append(h('caption',{class:'an-sr',text:'Recommended level for each age group and environment. Pick a cell to try it.'}),h('thead',null,hd));
-    const body=h('tbody');
-    ENV.forEach(x=>{ const tr=h('tr',null,h('th',{scope:'row',text:x[1]}));
-      AGE.forEach(y=>{ const lv=LVN[recommend(y[0],x[0]).lvl], me=st.age===y[0]&&st.env===x[0];
-        tr.append(h('td',null,h('button',{type:'button',class:'an-cell '+LVC[lv]+(me?' on':''),'aria-pressed':me,'aria-label':x[1]+', '+y[1]+': '+lv,'data-fk':'cell-'+x[0]+'-'+y[0],onclick:()=>{ st.age=y[0]; st.env=x[0]; paintPanel(); }},lv)));
-      }); body.append(tr); });
-    tb.append(body); left.append(tb);
-    /* right: choose the audience, read the advice, pick and save the level */
-    const right=h('div',{class:'an-sr2'});
+    /* Strict and Normal are saved by the tap that picks them; Relaxed asks for a written reason and a Save */
+    const pick=(lv,manual)=>{ st.lv=lv; st.lvManual=manual; st.confirm=false; st.saved=lv!=='Relaxed'?{lv,reason:''}:null; paintPanel(); };
+    const card=h('div',{class:'an-sec an-sens'},h('span',{class:'an-lab',text:'Audience'}));
     const as=h('select',{class:'an-in','aria-label':'Age group','data-fk':'age'},AGE.map(x=>h('option',{value:x[0],text:x[1],selected:st.age===x[0]}))); as.addEventListener('change',()=>{ st.age=as.value; paintPanel(); });
     const es=h('select',{class:'an-in','aria-label':'Type of environment','data-fk':'env'},ENV.map(x=>h('option',{value:x[0],text:x[1],selected:st.env===x[0]}))); es.addEventListener('change',()=>{ st.env=es.value; paintPanel(); });
-    right.append(h('div',{class:'an-row'},as,es,h('button',{type:'button',class:'an-link','data-fk':'reset',style:changed?null:'visibility:hidden',tabindex:changed?null:'-1',onclick:()=>{ st.age=START.age; st.env=START.env; paintPanel(); focusFk('age'); }},'Reset'),tip('Try other audiences to see how the advice changes. The level you save is the one under Level.')));
-    right.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why})));
-    const sc=h('div',{class:'an-grp',role:'radiogroup','aria-label':'Sensitivity level'});
-    Object.keys(SENS).forEach(k=>sc.append(h('button',{type:'button',class:'an-lv '+LVC[k]+(st.lv===k?' on':''),role:'radio','aria-checked':st.lv===k,title:SENS[k],'data-fk':'lv-'+k,onclick:()=>{ st.lv=k; st.lvManual=true; st.saved=null; st.confirm=false; paintPanel(); }},k+(LVN[R.lvl]===k?' ★':''))));
-    right.append(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Level'}),sc,h('span',{class:'note',text:SENS[st.lv]+(LVN.indexOf(st.lv)<R.lvl?' Less strict than recommended.':'')})));
-    const rs=st.lv==='Relaxed';
-    const ta=h('input',{type:'text',class:'an-in an-reason',id:'an-reason','aria-label':'Reason for Relaxed (required)',placeholder:'Reason for Relaxed (required)',autocomplete:'off',style:rs?null:'visibility:hidden','aria-hidden':rs?null:'true',tabindex:rs?null:'-1',value:st.reason});
-    right.append(h('div',{class:'an-row'},ta));
-    const saveRow=h('div',{class:'an-row an-saverow'});
-    const needReason=()=>st.lv==='Relaxed'&&!st.reason.trim();
-    if(st.confirm){
-      const c=h('span',{class:'an-confirm',role:'group','aria-labelledby':'an-cq',tabindex:'-1',id:'an-cbox'},h('b',{id:'an-cq',text:'Save '+st.lv+' as the level for this analysis?'}),
-        h('button',{type:'button',class:'so-btn pri an-b','data-fk':'yes',onclick:()=>{ st.saved={lv:st.lv,reason:st.lv==='Relaxed'?st.reason.trim():''}; st.lvManual=true; st.confirm=false; paintPanel(); focusFk('save'); }},'Yes, save'),
-        h('button',{type:'button',class:'so-btn an-b','data-fk':'no',onclick:()=>{ st.confirm=false; paintPanel(); focusFk('save'); }},'Not yet'));
-      saveRow.append(c);
-    } else {
-      const sb=h('button',{type:'button',class:'so-btn an-b'+(st.saved?'':' pri'),'data-fk':'save',disabled:needReason(),onclick:()=>{ st.confirm=true; paintPanel(); focusId('an-cbox'); }},st.saved?'Save again':'Save level');
-      saveRow.append(sb,h('span',{class:'an-msg'+(st.saved?' ok':''),role:'status',id:'an-savemsg',text:st.saved?'✓ '+(st.saved.lv==='Relaxed'?'Relaxed, reason saved.':st.saved.lv+' saved.'):(needReason()?'Write a reason to save Relaxed.':'')}));
-      ta.addEventListener('input',()=>{ st.reason=ta.value; st.saved=null; sb.disabled=needReason(); sb.className='so-btn an-b pri'; sb.textContent='Save level'; const m=$('an-savemsg'); if(m){ m.className='an-msg'; m.textContent=needReason()?'Write a reason to save Relaxed.':''; } updateTabs(); paintFoot(); });
+    card.append(h('div',{class:'an-row an-audsel'},as,es));
+    card.append(h('div',{class:'an-row an-recrow'},
+      h('span',{class:'an-rec',role:'status'},'Recommended: ',h('b',{text:recLv})),
+      changed?h('button',{type:'button',class:'an-link','data-fk':'reset',onclick:()=>{ st.age=START.age; st.env=START.env; paintPanel(); focusFk('age'); }},'Reset'):null,
+      st.lv!==recLv?h('button',{type:'button',class:'an-link','data-fk':'userec',onclick:()=>{ st.age=START.age; st.env=START.env; pick(LVN[rec().lvl],false); focusFk('lv-'+st.lv); }},'Use it'):null,
+      h('button',{type:'button',class:'an-link','data-fk':'sens-open','aria-expanded':!!st.sensOpen,onclick:()=>{ st.sensOpen=!st.sensOpen; paintPanel(); focusFk('sens-open'); }},st.sensOpen?'Hide table':'Table')));
+    if(st.sensOpen){
+      const tb=h('table',{class:'an-mx'}), hd=h('tr',null,h('th',{scope:'col',text:'Environment'}));
+      AGE.forEach(x=>hd.append(h('th',{scope:'col',text:x[1]})));
+      tb.append(h('caption',{class:'an-sr',text:'Recommended level for each age group and environment. Pick a cell to try it.'}),h('thead',null,hd));
+      const body=h('tbody');
+      ENV.forEach(x=>{ const tr=h('tr',null,h('th',{scope:'row',text:x[1]}));
+        AGE.forEach(y=>{ const lv=LVN[recommend(y[0],x[0]).lvl], me=st.age===y[0]&&st.env===x[0];
+          tr.append(h('td',null,h('button',{type:'button',class:'an-cell '+LVC[lv]+(me?' on':''),'aria-pressed':me,'aria-label':x[1]+', '+y[1]+': '+lv,'data-fk':'cell-'+x[0]+'-'+y[0],onclick:()=>{ st.age=y[0]; st.env=x[0]; paintPanel(); }},lv)));
+        }); body.append(tr); });
+      tb.append(body); card.append(tb);
     }
-    right.append(saveRow);
-    right.append(h('div',{class:'an-row'},h('p',{class:'note an-hr',text:'High Risk is never lowered by a level.'}),h('button',{type:'button',class:'an-link','data-fk':'userec',onclick:()=>{ st.age=START.age; st.env=START.env; const R2=rec(); st.lvManual=false; st.lv=LVN[R2.lvl]; st.saved=R2.lvl===0?null:{lv:st.lv,reason:''}; st.confirm=false; st.sensOpen=false; paintPanel(); }},'Use the recommended level')));
-    grid.append(left,right);
-    return [grid];
+    card.append(h('p',{class:'note an-why',text:a[3]+' '+e[3]}));
+    const sc=h('div',{class:'an-lvs',role:'radiogroup','aria-label':'Sensitivity level'});
+    Object.keys(SENS).forEach(k=>sc.append(h('button',{type:'button',class:'an-lv'+(st.lv===k?' on':''),role:'radio','aria-checked':st.lv===k,'data-fk':'lv-'+k,onclick:()=>{ pick(k,true); focusFk('lv-'+k); }},h('b',{text:k}),h('small',{text:SENS[k]}))));
+    card.append(sc);
+    if(st.lv==='Relaxed'){
+      const ta=h('input',{type:'text',class:'an-in an-reason',id:'an-reason','data-fk':'reason','aria-label':'Reason for Relaxed (required)',placeholder:'Reason for Relaxed (required)',autocomplete:'off',value:st.reason});
+      const sb=h('button',{type:'button',class:'so-btn an-b'+(st.saved?'':' pri'),'data-fk':'save',disabled:!st.reason.trim(),onclick:()=>{ st.saved={lv:'Relaxed',reason:st.reason.trim()}; st.lvManual=true; paintPanel(); focusFk('save'); }},st.saved?'✓ Saved':'Save');
+      ta.addEventListener('input',()=>{ st.reason=ta.value; st.saved=null; sb.disabled=!st.reason.trim(); sb.className='so-btn an-b pri'; sb.textContent='Save'; updateTabs(); paintFoot(); });
+      card.append(h('div',{class:'an-row an-why-row'},ta,sb));
+    }
+    card.append(h('p',{class:'note an-hr',text:(st.saved?'Using '+st.saved.lv+'. ':'')+(st.saved&&st.saved.lv==='Relaxed'?'':'Relaxed asks for a reason and a Save. ')+'High Risk is never lowered.'}));
+    return [card];
   }
 
   /* ---- 5. Run ---- */
@@ -13776,6 +13762,22 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   :root.hm #flow .an-foot{background:#17130c!important;border-color:#7a5f1e!important}
   :root.hm #so-ov .so-mh{background:#17130c;border-color:#7a5f1e}
 }
+/* Sensitivity: the shared screen of both apps (audience, recommendation, three levels in one row) */
+#flow .an-sens{display:flex!important;flex-direction:column;align-items:stretch!important;gap:6px}
+#flow .an-sens>.an-lab{align-self:flex-start}
+#flow .an-sens>*{width:100%;margin:0}
+#flow .an-sens .an-row{flex-wrap:nowrap;gap:6px;min-height:0;align-items:center}
+#flow .an-sens .an-audsel select{flex:1;min-width:0;width:0;height:40px;font-size:16px}
+#flow .an-sens .an-recrow .an-rec{flex:1;min-width:0;font-size:15px}
+#flow .an-sens .an-why,#flow .an-sens .an-hr{display:block!important;font-size:13px;line-height:1.35}
+#flow .an-sens .an-lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#flow .an-sens .an-lv{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;height:auto;min-height:58px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);padding:4px}
+#flow .an-sens .an-lv b{font-size:15px}#flow .an-sens .an-lv small{font-size:11px;line-height:1.2;font-weight:500;opacity:.85}
+#flow .an-sens .an-lv.on{outline:0;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:root:not(.hm):not([data-theme=dark]) #flow .an-sens .an-lv{background:#fffdf8;border-color:#d9cdb4}
+:root:not(.hm):not([data-theme=dark]) #flow .an-sens .an-lv.on{background:#17130f;border-color:#17130f;color:#f1d27a}
+:root:is(.hm,[data-theme=dark]) #flow .an-sens .an-lv.on{background:#d4af4f;border-color:#d4af4f;color:#17130f}
+#flow .an-sens .an-reason{flex:1;min-width:0;width:0;height:36px;font-size:16px}
 /* phones: Phantom's measures to the pixel, in Hermit's velvet black and gold */
 @media(max-width:700px){
   :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)){background:#f5efe0!important;background-image:none!important}
