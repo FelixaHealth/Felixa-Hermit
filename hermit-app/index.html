@@ -8847,7 +8847,7 @@ show('radar');
       const cnt=all.length; clearInterval(W.poll); W.poll=setInterval(()=>{ if(!W.open||WK[W.step][2]!=='connect'||!document.getElementById('se2-cx-'+PLATS[0][0])){ clearInterval(W.poll); return; } const now=((window.SRC&&SRC.all)?SRC.all():[]).map(x=>x.id+x.st+(x.label||'')).join('|'); if(now!==W.seen&&W.seen!==undefined){ const open=PLATS.some(p=>{ const hh=document.getElementById('se2-cx-'+p[0]); return hh&&hh.dataset.on&&hh.innerHTML; }); W.seen=now; if(!open) paint(); } W.seen=now; },1200); W.seen=all.map(x=>x.id+x.st+(x.label||'')).join('|'); }
     function stepPane(main){ const t=W.tmp, k=WK[W.step][2], cls=WK[W.step][0];
       main.append(h('span',{class:'wtag',text:k==='research'?'Research':k==='name'?'Environment':k==='connect'?'Connect':k==='policies'?'The rules':(typeof GN!=='undefined'&&GN[cls])||''}));
-      if(k==='name'){ const i=h('input',{class:'se2-in',id:'se2-wn',value:t.name,placeholder:'Name of a game, channel or community, not a person','aria-label':'Environment name',style:'width:100%'}); i.addEventListener('input',()=>{ t.name=i.value; }); main.append(h('div',{class:'k',text:'Name'}),i,h('div',{class:'note',text:'The place this setup is for. Each environment has its own setup, profile and research.'}));
+      if(k==='name'){ const i=h('input',{class:'se2-in',id:'se2-wn',value:t.name,placeholder:'Name of a game, channel or community, not a person','aria-label':'Environment name',style:'width:100%'}); i.addEventListener('input',()=>{ t.name=i.value; }); main.append(i);
         if(rec().pending){ const pr=h('div',{class:'hb-pre',role:'group','aria-label':'Start from a kind of place'},h('span',{class:'k',text:'Start from'}));
           PRESETS.forEach(p=>pr.append(h('button',{type:'button',class:'se2-c','aria-pressed':String(t.preset===p.id),onclick:()=>{ const el=document.getElementById('se2-wn'); if(el) t.name=el.value; t.preset=p.id; t.types=p.types.slice(); t.ans['The Frame']=[]; t.level=null; t.rules=p.rules?p.rules.map((r,n)=>({id:'p'+n,rule:r[0],stance:r[1],src:'Culture'})):defRules(); t.rulesOk=false; paint(); }},p.label)));
           main.append(pr,h('div',{class:'note',text:'Picks the frame and the culture rules to start from. Change anything afterwards.'})); }
@@ -8875,7 +8875,8 @@ show('radar');
         else c.parentElement.querySelectorAll(c.tagName.toLowerCase()).forEach(x=>x.classList.toggle('on',x===c));
         W.main=main; capture(); if(k==='Age group'||k==='The Frame') W.tmp.level=null; if(k==='The Frame') syncCards(); showOther(main,okey,k); syncNext(); }); }
     const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Does it have written rules?','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['How sensitive should Hermit be?','Hermit suggests a level from the age and the frame. You can change it.'],['Let AI learn about this place','Give Hermit something to read, then press Research with AI. Hermit writes draft rows and you keep the ones you want.'],['Check and save','Check the summary, then press Save.']];
-    function stepHead(){ const t=STEPT[W.step]||['','']; return h('div',{class:'hb-step'+(W.step===0?' hb-name':'')},h('span',{class:'n',text:'Step '+(W.step+1)+' of '+WK.length}),h('b',{text:t[0]}),h('span',{class:'d',text:t[1]})); }
+    function stepHead(){ const t=STEPT[W.step]||['',''], open=VV.info===W.step, d=W.step===0?t[1]+' Each environment has its own setup, profile and research.':t[1];
+      return h('div',{class:'hb-step'},h('div',{class:'hb-t'},h('b',{text:t[0]}),h('button',{type:'button',class:'hb-i',text:'i','aria-label':'About this step','aria-expanded':String(open),onclick:()=>{ capture(); VV.info=open?null:W.step; paint(); }}),h('span',{class:'n','aria-label':'Step '+(W.step+1)+' of '+WK.length,text:(W.step+1)+'/'+WK.length})),open?h('span',{class:'d',text:d}):null); }
     function wizard(){
       const wrap=h('div',{class:'wiz se2-w se2-bands'}); const main=h('div',{class:'wmain '+WK[W.step][0],role:'group','aria-label':WK[W.step][1]}); W.main=main;
       main.append(stepHead()); stepPane(main);
@@ -8886,7 +8887,10 @@ show('radar');
       else main.append(h('div',{class:'wfoot'},fb('back','Back','',()=>{ capture(); W.step--; W.err=''; paint(); },{disabled:(W.step===0||busy)?true:false}),
         last?fb('check','Confirm and save','pri',()=>{ capture(); commit(); }):fb('next','Next','pri',()=>{ capture(); if(W.step===0&&(W.tmp.name||'').trim().length<2){ W.err='Name the environment first.'; paint(); return; } if(otherMissing()){ W.err='Say what "Other" is first.'; paint(); return; } W.step++; W.err=''; paint(); },{id:'se2-next'}),
         last?null:fb('save','Save','',()=>{ capture(); commit(); }),fb('x','Cancel','',()=>{ capture(); if(wdirty()){ W.cf='cancel'; paint(); } else cancelWiz(); }),note));
-      wrap.append(bandsEl(true),main); setTimeout(syncNext,0); return wrap; }
+      wrap.append(stepsEl(),main); setTimeout(syncNext,0); return wrap; }
+    function stepsEl(){ const T=W.tmp, KI=['tag','link','users','layers','doc','globe','sliders','flask','check'], L=['Name','Connect','Age group','Frame','Policies','Languages','Level','Research','Review'];
+      const V=[T.name||'Not named',connList(T).length?connList(T).length+' connected':'None',nm(X.AGE,T.age),(T.types||[]).map(x=>nm(X.ENV,x)).join(', ')||'Not set',(T.policy&&T.policy.mode)||'No written policy',((T.ans&&T.ans.Languages)||['English']).join(', '),lvOf(T),ENVP.sources.length?'Read '+ENVP.collected:'Not read yet','Check and save'];
+      return h('div',{class:'hsteps',role:'group','aria-label':'Steps'},L.map((l,i)=>h('button',{type:'button',class:'hst'+(W.step===i?' on':''),'aria-current':W.step===i?'step':null,title:l+': '+V[i],'aria-label':l+': '+V[i],onclick:()=>{ capture(); W.step=i; W.err=''; paint(); }},ico(KI[i],18)))); }
     function bandsEl(edit){
       const T=edit?W.tmp:rec(), name=edit?(T.name||''):ENVP.name, fr=(T.types||[]).map(x=>nm(X.ENV,x)).join(', ')||'Not set', ag=nm(X.AGE,T.age), lv=lvOf(T), cn=connList(T).length, researched=ENVP.sources.length>0;
       const V={0:name||'Not named',1:cn?cn+' connected':'None',2:ag,3:fr,4:(T.policy&&T.policy.mode)||'No written policy',5:((T.ans&&T.ans.Languages)||['English']).join(', '),6:lv,7:researched?'Read '+ENVP.collected:'Not read yet',8:'Check and save'};
@@ -10598,13 +10602,21 @@ html.hm #flow #source .so-inl .so-drop b{color:var(--gold)}
 html.hm #flow #source .so-inl .so-drop span{color:var(--ink2)}
 @media(max-width:700px){html body #flow #source .so-rt{flex-wrap:wrap;row-gap:0}html body #flow #source .so-rt b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body #flow #source .so-rt span{white-space:normal;flex:1 1 100%}}
 </style>
-<style>/* Name the place: the one place to rename an environment, so it is big */
-.hb-step.hb-name{gap:6px;margin:4px 0 12px}
-.hb-step.hb-name .n{font-size:15px;font-weight:600}
-.hb-step.hb-name b{font-size:30px;line-height:1.15;font-weight:750}
-.hb-step.hb-name .d{font-size:18.5px;line-height:1.4}
-#se2-wn{font-size:25.5px;font-weight:650;min-height:58px;padding:10px 16px;border-radius:12px;border:2px solid var(--ink,#1f1e1d)}
-@media(max-width:700px){.hb-step.hb-name b{font-size:26px}#se2-wn{font-size:23.5px}}
+<style>/* setup: one row of steps, one row of title, Back on the left and Next on the right */
+.hsteps{display:flex;gap:4px;margin:0 0 6px}
+.hsteps .hst{flex:1;min-width:0;max-width:52px;height:36px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer}
+.hsteps .hst.on{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
+.hsteps .hst:focus-visible,.hb-i:focus-visible{outline:2px solid #f7a21b;outline-offset:2px}
+.wmain .hb-step{margin:0 0 6px;gap:4px}
+.hb-step .hb-t{display:flex;align-items:center;gap:8px}
+.hb-step .hb-t b{font-size:18.5px}
+.hb-step .hb-t .n{margin-left:auto;font-size:13px;letter-spacing:0;color:var(--ink2)}
+.hb-i{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid #c98a1b;background:transparent;color:inherit;font:italic 600 14px/1 Georgia,serif;cursor:pointer;padding:0}
+.hb-i[aria-expanded=true]{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
+.wiz .wfoot:not(.wcf)>.se2-sq.pri{order:9;margin-left:auto}
+.wiz .wfoot:not(.wcf)>.note:empty{display:none}
+#se2-wn{font-size:19px;min-height:44px;padding:8px 12px;border:1px solid var(--line2)}
+#se2-wn:focus{border-color:#f7a21b;outline:2px solid #f7a21b;outline-offset:0}
 </style>
 <style>/* member invitation */
 .minv{border:0;background:none;padding:2px 0 0;margin:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink,#1f1e1d);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:28px}
