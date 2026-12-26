@@ -4234,7 +4234,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <div class="top" style="margin-bottom:10px"><h1>Results</h1></div>
   <div id="resbox">
     <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
-    <div class="rtab-panels"><div id="pn-overview"><p class="small muted res-src" id="ov-src" role="status"></p><p class="small muted res-src" id="ov-demo">The small radar, the stage chart below and the forecast are drawn from the same engine result. The forecast is a model; its inputs (the stage of each message and the empathy marks) come from that result.</p><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip" id="ov-strip"><div class="stat"><div class="k">Messages read</div><div class="v " id="ov-read">not read</div><div class="sub" id="ov-read-s"></div></div><div class="stat"><div class="k">People</div><div class="v sm" id="ov-ppl">not read</div><div class="sub" id="ov-ppl-s"></div></div><div class="stat"><div class="k">Engine</div><div class="v sm" id="ov-eng">Hermit</div><div class="sub" id="ov-eng-s"></div></div><div class="stat"><div class="k">Context</div><div class="v sm" id="ov-ctx">not read</div><div class="sub" id="ov-ctx-s"></div></div><div class="stat"><div class="k">Sensitivity</div><div class="v sm" id="ov-sens">not read</div><div class="sub" id="ov-sens-s"></div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
+    <div class="rtab-panels"><div id="pn-overview"><p class="small muted res-src" id="ov-src" role="status"></p><p class="small muted res-src" id="ov-demo">The small radar, the stage chart below and the forecast are drawn from the same engine result. The forecast is a model; its inputs (the stage of each message and the empathy marks) come from that result.</p><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip" id="ov-strip"><div class="stat"><div class="k">Messages read</div><div class="v " id="ov-read">not read</div><div class="sub" id="ov-read-s"></div></div><div class="stat"><div class="k">People</div><div class="v sm" id="ov-ppl">not read</div><div class="sub" id="ov-ppl-s"></div></div><div class="stat"><div class="k">Context</div><div class="v sm" id="ov-ctx">not read</div><div class="sub" id="ov-ctx-s"></div></div><div class="stat"><div class="k">Sensitivity</div><div class="v sm" id="ov-sens">not read</div><div class="sub" id="ov-sens-s"></div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
 <div><section class="res-block" aria-labelledby="h-pred"><div class="section-title"><h2 id="h-pred">Predictive analytics</h2><p>A forecast of the next 20 messages, redone after every 5 messages. Each one is a chance with a range, never a promise.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Predictive analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="pr-scrub no-print"><label for="pr-k">Forecast after message <b id="pr-n">180</b></label><input type="range" id="pr-k" min="20" max="180" step="5" value="180" aria-label="Show the forecast after this message"></div><div class="pr-grid" id="pr-grid"></div><p class="small muted pr-foot">It only knows what the chat shows, and it is read in 5-message stretches. Less likely never means safe: High Risk matches stay as they are, whatever the forecast says. Treat a forecast as a prompt to read the messages.</p></section></div></div><div id="pn-flags" class="hide">
   <p class="small muted res-src" id="fl-src" role="status"></p>
   <p class="small muted res-src" id="fl-pol" role="status"></p>
@@ -4774,7 +4774,7 @@ const mfArr=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+MF.
 const mfSvg=(w,h,body,label)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+mfx(label)+'"><defs><marker id="mfa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="'+MF.ink2+'"/></marker></defs>'+body+'</svg>';
 const mfSteps=(steps,label,hi)=>{ const n=steps.length, g=18, w=Math.floor((720-g*(n-1))/n), H=92; let b=''; steps.forEach((st,i)=>{ const x=i*(w+g), on=hi===i; b+=mfBox(x,4,w,H-8,{f:on?MF.hi:MF.fill,s:on?MF.hi:MF.line}); b+='<circle cx="'+(x+w/2)+'" cy="24" r="10" fill="'+(on?MF.hiInk:MF.ink)+'"/>'+mfT(x+w/2,28,st[0],{sz:11,fw:600,c:on?MF.hi:'var(--card)'}); b+=mfT(x+w/2,52,st[1],{sz:12,fw:600,c:on?MF.hiInk:MF.ink}); if(st[2]) b+=mfT(x+w/2,52+15*(String(st[1]).split('|').length),st[2],{sz:10.5,c:on?MF.hiInk:MF.ink2}); if(i<n-1) b+=mfArr(x+w+2,48,x+w+g-2,48); }); return mfSvg(720,H,b,label); };
 const MANFIG={
- runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Sensitivity','how early|to flag'],['4','Engine','reads the|messages'],['5','Run','start']],'The five steps of an analysis: source, timeframe and volume, sensitivity, engine, run.',4),
+ runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Sensitivity','how early|to flag'],['4','Run','start']],'The four steps of an analysis: source, timeframe and volume, sensitivity, run.',3),
  runeng:()=>{ const c=[['Light','one click away'],['Balanced','picked for you'],['Best','one click away']]; let b=''; c.forEach((e,i)=>{ const x=i*246, on=i===1; b+=mfBox(x,4,228,72,{f:on?MF.hi:MF.fill,s:on?MF.hi:MF.line}); b+=mfT(x+114,36,e[0],{sz:13,fw:600,c:on?MF.hiInk:MF.ink}); b+=mfT(x+114,56,e[1],{sz:11,c:on?MF.hiInk:MF.ink2}); }); return mfSvg(720,80,b,'Three engines: light, balanced (picked for you) and best.'); },
  runsens:()=>{ let b='<path d="M30 52H690" stroke="'+MF.line+'" stroke-width="3" stroke-linecap="round"/>'; [['Strict',60,'Flags earlier|More alerts'],['Normal',360,'Balanced'],['Relaxed',660,'Flags later|Fewer alerts|Needs a reason']].forEach((p,i)=>{ b+='<circle cx="'+p[1]+'" cy="52" r="9" fill="'+(i===1?MF.ink:'var(--card)')+'" stroke="'+MF.ink+'" stroke-width="2"/>'+mfT(p[1],28,p[0],{sz:13,fw:600})+mfT(p[1],82,p[2],{sz:11,c:MF.ink2}); }); return mfSvg(720,126,b,'A scale from Strict, which flags earlier with more alerts, through Normal, which is balanced, to Relaxed, which flags later with fewer alerts and needs a reason.'); },
  runstore:()=>{ let b=mfBox(0,14,150,76,{})+mfT(75,48,'Your run',{sz:13,fw:600})+mfT(75,66,'settings + results',{sz:11,c:MF.ink2})+mfArr(158,52,238,52)+'<path d="M250 30h40l8 10h92a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H258a8 8 0 0 1-8-8z" fill="'+MF.fill+'" stroke="'+MF.ink+'" stroke-width="1.5"/>'+mfT(350,70,'A folder',{sz:13,fw:600})+mfBox(480,14,240,76,{d:1})+mfT(600,42,'Left out',{sz:12,fw:600})+mfT(600,62,'chat text, quotes, names',{sz:11.5,c:MF.ink2})+mfArr(412,52,474,52).replace('marker-end="url(#mfa)"','stroke-dasharray="4 3" marker-end="url(#mfa)"'); return mfSvg(720,104,b,'A run goes into a folder with its settings and results. Chat text, quotes and names are left out.'); },
@@ -5800,8 +5800,8 @@ function engTags(i){ return Object.keys(ENGTAG).filter(k=>ENGPICK[k]===i).map(k=
 let usHide=new Set();
 function usDraw(){
  const R=(typeof RUNS!=='undefined'?RUNS:[]).filter(r=>r.live), ai=r=>{ const e=r.res&&r.res.summary&&r.res.summary.engine_used; return e&&e.key&&e.key!=='rules'; };
- $('#us-n').textContent=R.length; $('#us-t').textContent='not read'; $('#us-c').textContent=R.length&&!R.some(ai)?'$0 (word rules, no AI)':'not read';
- $('#us-note').textContent=R.length?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'No analysis of yours yet. The demo chat is not counted.';
+ $('#us-n').textContent=R.length; $('#us-t').textContent='not read'; $('#us-c').textContent=R.length&&!R.some(ai)?(window.__canPick?'$0 (word rules, no AI)':'$0'):'not read';
+ $('#us-note').textContent=R.length?(window.__canPick?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'Read from each run. The app keeps no usage history between visits.'):'No analysis of yours yet. The demo chat is not counted.';
  const rows=R.map((r,i)=>[r,i+1]).reverse().map(([r,no])=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}, file=r.res.meta&&r.res.meta.file, d=new Date(r.at), name='Run '+no+(file?': '+file:'')+(isNaN(d)?'':' ('+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+')'); return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(name)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
  $('#us-tab').innerHTML='<tr class="k"><td>Run</td><td>Messages read</td><td>Engine</td><td>AI calls</td><td>Time</td></tr>'+rows.join('');
  $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:12.5px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
@@ -9271,7 +9271,7 @@ show('radar');
   function updateTabs(){
     let shown=0;
     [].slice.call(tablist.children).forEach((b,i)=>{
-      const gone=false; b.style.display=''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
+      const gone=i===3; b.style.display=gone?'none':''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
       const sel=i===idx, dn=DONE[i](), at=attn(i);
       b.setAttribute('aria-selected',sel); b.tabIndex=sel?0:-1; b.classList.toggle('done',dn&&!at); b.classList.toggle('attn',at);
       if(sel) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
@@ -9320,6 +9320,7 @@ show('radar');
   document.addEventListener('focusout',e=>{ if(e.target.id==='an-vol') guard(false); });
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
+    if(i===3) i=idx===4?2:4;
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
@@ -9329,9 +9330,9 @@ show('radar');
     st.live=null; syncLv(); attachSrc();
     panel.className='an-panel an-c-'+TABS[idx][1]; panel.setAttribute('aria-labelledby','an-t'+idx);
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
-    if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,panelEngine,panelRun][idx]());
+    if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,null,panelRun][idx]());
     paintFoot(); updateTabs();
-    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl){ sl.textContent=''; sl.append(h('span',{class:'an-app',text:'Hermit · '}),(idx+1)+'/5 · ',h('b',{text:['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx]})); }
+    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl){ sl.textContent=''; sl.append(h('span',{class:'an-app',text:'Hermit · '}),(idx===4?4:idx+1)+'/4 · ',h('b',{text:['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx]})); }
     envPick();
     if(idx===0){ renderLive(); }
     requestAnimationFrame(lowFoot);
@@ -9571,11 +9572,11 @@ show('radar');
   const PICKS=[['cheap','Least expensive','ollama','Free: it runs on your own computer'],['bal','Most balanced','claude_cli:haiku','The quicker Claude model'],['best','Best','claude_cli:sonnet','The most careful reading']];
   let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, codex_cli, ollama, rules, may_pick, explicit, hosted, choices}; false when there is no engine. `choices` are the paid engines this organization may pick (Felixa's server only) */
   function loadReaders(){
-    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false,explicit:j.may_pick===true,hosted:!!j.hosted,choices:Array.isArray(j.choices)?j.choices:[]}):false; window.__canPick=!!EOPT&&(EOPT.explicit||EOPT.choices.length>0); }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
+    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false,explicit:j.may_pick===true,hosted:!!j.hosted,choices:Array.isArray(j.choices)?j.choices:[]}):false; window.__canPick=!!EOPT&&(EOPT.explicit||(!RH()&&EOPT.may_pick)); window.__engKnown=!!EOPT; document.documentElement.classList.toggle('eng-on',window.__canPick); }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
     return eoptAsk;
   }
-  /* the Engine step: for the owner's own copy and a testing organization as before, and for a licensed organization that has paid engines to choose from (the server says so, never the page) */
-  const ENGON=()=>!!EOPT&&(EOPT.explicit||EOPT.choices.length>0||(!RH()&&EOPT.may_pick));
+  /* the engine is for research only: its list is in Settings for the testing organization, and no screen names it to anyone else (owner rule, 2026-12-26) */
+  const ENGON=()=>!!window.__canPick;
   const paidOnly=()=>!!EOPT&&EOPT.choices.length>0&&!EOPT.explicit&&(RH()||!EOPT.may_pick);   /* a customer: the included engine and the paid ones, nothing else */
   const engPrice=n=>'$'+(n<1?n.toFixed(2):String(+n.toFixed(2)));
   function readerList(){
@@ -9598,35 +9599,22 @@ show('radar');
     return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'||r.key==='codex_cli'?{consent_cloud:true}:{})},besideOn()?{alongside:'ollama'}:{});
   }
   window.ANENG=()=>loadReaders().then(engBody);
-  function panelEngine(){
-    if(!ENGON()) return [h('div',{class:'an-eng an-rd an-fixed',role:'status','aria-checked':'true',title:'Felixa picks it during a trial and on plans without a choice. Paid plans can choose.'},h('span',{class:'c-r fl-mark','aria-hidden':'true'}),h('span',{class:'c-n'},h('b',{text:'Felixa chooses'})),h('span',{class:'c-p',text:'Included'}))];
-    const r=reader(), pick=id=>{ st.rd=id; keep(RDK,id); paintPanel(); };
-    const picks=h('div',{class:'an-picks',role:'group','aria-label':'Quick picks'});
-    const all=readerList(), only=paidOnly();
-    if(!only) PICKS.forEach(([k,lab,id,tip])=>{ const x=all.find(a=>a.id===id); if(EOPT.hosted&&id==='ollama') tip='Free: it runs on Felixa\u2019s computer'; picks.append(h('button',{type:'button',class:'an-pick',title:tip,disabled:!can(x),'aria-pressed':r.id===x.id,'data-fk':'pick-'+k,onclick:()=>{ pick(id); focusFk('pick-'+k); }},h('span',{class:'pk-l',text:lab}),h('b',{text:x.name}),h('span',{class:'pk-c',text:can(x)?x.cost:'Not connected'}))); });
-    const head=h('div',{class:'an-eth an-rd','aria-hidden':'true'},h('span',{class:'c-r'}),h('span',{class:'c-n',text:'Engine'}),h('span',{class:'c-p',text:'Cost'}),h('span',{class:'c-k',text:'Where the chat goes'}));
-    const grp=h('div',{role:'radiogroup','aria-label':'Engine'});
-    const off=all.filter(x=>!can(x)&&r.id!==x.id).length;
-    all.forEach(x=>(can(x)||r.id===x.id||st.allEng)&&grp.append(h('button',{type:'button',class:'an-eng an-rd',role:'radio',disabled:!can(x),'aria-checked':r.id===x.id,'data-fk':'rd-'+x.id,onclick:()=>{ pick(x.id); focusFk('rd-'+x.id); }},
-      h('span',{class:'c-r fl-mark','aria-hidden':'true'}),
-      h('span',{class:'c-n'},h('b',{text:x.name}),h('span',{class:'an-prov',text:x.by}),...PICKS.filter(p=>p[2]===x.id).map(p=>h('span',{class:'an-best',text:p[1]}))),
-      h('span',{class:'c-p',text:can(x)?x.cost:'Not connected'}),h('span',{class:'c-k',text:x.goes}))));
-    const offrow=off?h('button',{type:'button',class:'an-offrow','aria-expanded':!!st.allEng,'data-fk':'offrow',onclick:()=>{ st.allEng=!st.allEng; paintPanel(); focusFk('offrow'); }},'Not connected \u00b7 '+off+(st.allEng?'  \u25b4':'  \u25be')):null;
-    const on=besideOn();
-    const sw=h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':on,disabled:!besideCan(),'data-fk':'beside',onclick:()=>{ st.beside=!on; keep(BSK,on?'0':'1'); paintPanel(); focusFk('beside'); }},'Ollama reads alongside: '+(on?'On':'Off'));
-    const why=r.key!=='claude_cli'?'It reads alongside only when the Claude login is the engine.':!EOPT.ollama?'Ollama is not running, so it cannot read alongside.':'Claude decides the result. What only Ollama finds is listed separately.';
-    const out=only?[head,grp]:[picks,head,grp];
-    if(offrow) out.push(offrow);
-    if(!only) out.push(h('div',{class:'an-row an-beside-row'},sw,besideCan()?null:h('span',{class:'note',text:!EOPT.ollama&&r.key==='claude_cli'?'Ollama is not running.':'Needs the Claude login.'})));
-    if(!only&&!can(all[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
-    if(all.some(x=>x.paid)) out.push(h('p',{class:'note',text:'A paid engine is added to your bill by what it reads. The two prices are for a million tokens (pieces of words) sent and answered. Your chat is sent to that provider, with names and contact details hidden.'}));
-    if(!only) out.push(h('p',{class:'note an-xnote',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
-    group(grp,'.an-eng',true);
-    return out;
+  function openEngine(){
+    if(!ENGON()||!st) return;
+    let d=document.getElementById('eng-set'); if(!d){ d=h('dialog',{class:'abt',id:'eng-set','aria-label':'Engine'}); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); document.body.append(d); }
+    const paint=()=>{ const r=reader(), on=besideOn();
+      const row=(fk,checked,off,name,cost,tap,role)=>h('button',{type:'button',class:'eng-row',role:role||'radio','aria-checked':String(checked),disabled:off,'data-fk':fk,onclick:()=>{ tap(); paint(); const f=d.querySelector('[data-fk="'+fk+'"]'); if(f) f.focus(); }},h('b',{text:name}),h('span',{text:cost}));
+      d.textContent='';
+      d.append(h('div',{class:'abt-h'},h('div',{},h('b',{text:'Engine'})),h('button',{type:'button',class:'so-lk','aria-label':'Close',onclick:()=>d.close()},'\u2715')),
+        h('div',{role:'radiogroup','aria-label':'Engine'},readerList().map(x=>row('rd-'+x.id,r.id===x.id,!can(x),x.name,can(x)?x.cost:'Not connected',()=>{ st.rd=x.id; keep(RDK,x.id); }))),
+        besideCan()?row('beside',on,false,'Ollama reads alongside',on?'On':'Off',()=>{ st.beside=!on; keep(BSK,on?'0':'1'); },'switch'):'');
+    };
+    paint(); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }
   }
+  window.ANENGSET=openEngine;
   /* what only Ollama marked, under a finished run and on the Results page */
   function besideNode(d){
-    if(!d||d.state==='off') return null;
+    if(!ENGON()||!d||d.state==='off') return null;
     const box=h('div',{class:'an-beside',role:'status'});
     const say=t=>box.append(h('p',{class:'note',text:t}));
     if(d.state==='reading') say('Ollama is still reading the same messages. What only Ollama finds will appear here.');
@@ -9719,11 +9707,11 @@ show('radar');
     const out=[];
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
-    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Metrics',metricList()]];
+    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=null; return acc.concat([h('dt',{class:c,text:x[0]}),typeof x[1]==='string'?h('dd',{class:c,text:x[1]}):h('dd',{class:c},x[1])]); },[])));
     out.push(folderRow());
-    const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
+    const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!anList().length) miss.push([4,'Choose what to look for']);
     const m=h('div',{class:'an-miss'});
     if(miss.length){ m.append(h('b',{text:'Before you run:'})); miss.forEach(x=>m.append(h('button',{type:'button',class:'an-link','data-fk':'miss-'+x[0],onclick:()=>{ if(x[0]===4) return; go(x[0],true); }},x[1]))); }
     else m.append(h('span',{class:'note',text:'The result stays in this tab until you close it or sign out.'}));
@@ -9999,6 +9987,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   set.addEventListener('click',e=>{ e.stopPropagation(); if(menu){ close(); return; }
     menu=document.createElement('div'); menu.className='sbm'; menu.setAttribute('role','menu'); menu.setAttribute('aria-label','Settings');
     const canInst=inst&&!inst.classList.contains('hide');
+    if(window.__canPick&&window.ANENGSET) menu.append(item('Engine',I('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),()=>window.ANENGSET()));
     menu.append(item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
       item('Decipher',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ goTo('deciphier'); }),
       item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
@@ -10330,7 +10319,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
  function describe(){ const m=PTB.meta||{}, r=PTB.res, n=r&&r.patterns?r.patterns.length:0, np=PRE_DATA.patterns.length, nt=TOX_DATA.patterns.length, cnt=`${n} pattern${n===1?'':'s'} in this result (${np} pre-toxic, ${nt} toxic).`;
   if(m.source==='live'&&m.engine==='claude') return `Live result for ${m.file}: ${m.messages} messages read by Hermit. ${PTB.res&&PTB.res.patterns?PTB.res.patterns.length:0} pattern${PTB.res&&PTB.res.patterns&&PTB.res.patterns.length===1?'':'s'} in this result (${PRE_DATA.patterns.length} pre-toxic, ${TOX_DATA.patterns.length} toxic). This is an estimate, so it can differ from a full run. ${PTB.res&&PTB.res.fem&&PTB.res.fem.status==='read'?'The stage charts (FEM, TEM, DEM) were read in this app: Hermit named the signs and fixed rules decided the stages.':'The stage charts are filled by the engine.'}`;
   if(m.source==='live') return `Live result for ${m.file}: ${m.messages} messages, ${ptbEngineName(PTB.res&&PTB.res.summary)} (${m.sensitivity}). ${cnt} The Flags, Insights, the Results strip, the stage charts (FEM, TEM, DEM, Hermit), Traction, the overview chart, the forecast and the radar are all drawn from this result.`;
-  const mm=(SNAP&&SNAP.meta)||{}; const rulesOnly=!mm.engine||/rules/i.test(String(mm.engine)); const how=rulesOnly?"the engine's word rules":'the Hermit engine with its AI reader ('+mm.engine+')'; const note=rulesOnly?' Word rules alone find about a quarter of the flags a careful reader expects, so an empty list does not mean the chat is calm.':''; return `Showing the demo snapshot: ${how} on ${mm.file||'the sample chat'} (${mm.messages||'?'} messages, ${mm.sensitivity||''}${mm.built_at?', run '+date(mm.built_at):''}).${note} ${cnt} `+((engine===false||!served)&&!window.__builtinOk?'Live analysis needs the Hermit engine: open this app through the engine and choose a chat file.':'Choose a chat file to analyse your own.'); }
+  const mm=(SNAP&&SNAP.meta)||{}; const rulesOnly=!mm.engine||/rules/i.test(String(mm.engine)); const how=!window.__canPick?'Hermit':rulesOnly?"the engine's word rules":'the Hermit engine with its AI reader ('+mm.engine+')'; const note=rulesOnly?' Word rules alone find about a quarter of the flags a careful reader expects, so an empty list does not mean the chat is calm.':''; return `Showing the demo snapshot: ${how} on ${mm.file||'the sample chat'} (${mm.messages||'?'} messages, ${mm.sensitivity||''}${mm.built_at?', run '+date(mm.built_at):''}).${note} ${cnt} `+((engine===false||!served)&&!window.__builtinOk?'Live analysis needs the Hermit engine: open this app through the engine and choose a chat file.':'Choose a chat file to analyse your own.'); }
  const refresh=()=>{ say(describe()); snap.hidden=!(PTB.meta&&PTB.meta.source==='live'); };
  async function probe(){ if(!served){ engine=false; refresh(); return false; } try{ const r=await fetch('/api/options',{cache:'no-store'}); const j=r.ok?await r.json():null; engine=!!(j&&j.patterns); }catch(e){ engine=false; } refresh(); return engine; }
  const fail=async r=>{ let m=''; try{ m=(await r.json()).message; }catch(e){} throw new Error(m||('The engine answered '+r.status+'.')); };
@@ -13513,7 +13502,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function claudeBlocked(){ return readerKey()==='engine'; }
   function engineHelpWrap(){}      /* the help dialog is one neutral text for every reader; nothing to adapt */
   window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
-  window.__readerHidden=function(){ return !!(enabled&&st().token&&!window.__canPick); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
+  window.__readerHidden=function(){ return !window.__canPick&&!!(window.__engKnown||(enabled&&st().token)); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
   var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',reports:'results',deciphier:'decipher','man-chat':'chat'};
   var FCSS={upload:['#vr-top','#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
@@ -15249,5 +15238,14 @@ html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,
 </style>
 <style>#vr-win .vr-big .vr-level,#vr-win .vr-big .vr-calm b{color:#fff!important}#vr-win .vr-big .vr-level[data-at=Building]{color:#2a2100!important}</style>
 <style>#vr-win .vr-big .vr-level[data-at=Wait]{background:#6b6b60;font-size:14px}</style>
+<style>/* Settings > Engine (research only): one engine, one row */
+#eng-set{width:min(92vw,360px);box-sizing:border-box;padding:12px}#eng-set .abt-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:0}
+#eng-set .so-lk{width:30px;height:30px;padding:0;border:0;background:none;color:inherit;font-size:16px;cursor:pointer;text-decoration:none}
+#eng-set .eng-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:38px;margin:0 0 4px;padding:4px 12px;border:1px solid rgba(160,130,40,.45);border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
+#eng-set .eng-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#eng-set .eng-row[aria-checked=true]{background:#f7a21b;border-color:#f7a21b;color:#1d1203}
+#eng-set .eng-row:disabled{opacity:.5;cursor:default}
+</style>
+<style>html:not(.eng-on) #usage .grid.g2,html:not(.eng-on) #us-tab tr>:nth-child(3){display:none!important}</style>
 </body>
 </html>
