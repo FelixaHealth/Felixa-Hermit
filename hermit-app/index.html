@@ -9702,13 +9702,13 @@ show('radar');
     AN.forEach(a=>g.append(h('span',{class:'an-chip an-fix',title:a[2]+'. Read in every analysis.','data-fk':'an-'+a[0],text:a[1]})));          /* every analysis reads all of these, so they are a list, not switches */
     if(st.tension==null){ try{ st.tension=localStorage.getItem('hermit.tension')==='1'; }catch(e){ st.tension=false; } }
     g.append(h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':!!st.tension,title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); }},'Tension signals: '+(st.tension?'On':'Off')));
-    out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
+    const tn=h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g);
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
-    const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',anList().join(', ')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
+    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',AN.map(a=>(a[1].match(/\(([A-Z]+)\)/)||[])[1]||a[1].replace(' analytics','')).join(', ')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=x[0]==='Tension signals'?'an-dup':null; return acc.concat([h('dt',{class:c,text:x[0]}),h('dd',{class:c,text:x[1]})]); },[])));
-    out.push(folderRow());
+    out.push(tn,folderRow());
     const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
     const m=h('div',{class:'an-miss'});
     if(miss.length){ m.append(h('b',{text:'Before you run:'})); miss.forEach(x=>m.append(h('button',{type:'button',class:'an-link','data-fk':'miss-'+x[0],onclick:()=>{ if(x[0]===4) return; go(x[0],true); }},x[1]))); }
@@ -14438,6 +14438,14 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #flow .an-dyn .an-beside-row .note{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:700px){#flow .an-dyn .an-eng.an-rd .c-n b{font-size:13px}#flow .an-dyn .an-eng.an-rd .an-prov{font-size:11.5px}#flow .an-dyn .an-pick{min-height:38px}#flow .an-dyn .an-beside-row .an-chip,#flow .an-dyn .an-beside-row .note{font-size:13px}}
 @media(max-width:700px){#flow .an-dyn .an-eng.an-rd[aria-checked=true]{flex-wrap:nowrap!important}#flow .an-dyn .an-eng.an-rd[aria-checked=true] .c-k{display:none!important}#flow .an-dyn .an-eng.an-fixed .c-p{display:block!important}}
+/* Run step: one setting, one row; the same layout as Phantom */
+#flow .an-dyn dl.an-sum{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 10px;margin:0;padding:2px 12px}
+#flow .an-dyn dl.an-sum dt,#flow .an-dyn dl.an-sum dd{margin:0;padding:8px 0;border-top:1px solid #eee4c8;font-size:14px;line-height:1.3}
+#flow .an-dyn dl.an-sum dt:first-of-type,#flow .an-dyn dl.an-sum dd:first-of-type{border-top:0}
+:root:is(.hm,[data-theme=dark]) #flow .an-dyn dl.an-sum :is(dt,dd){border-color:#3d321a}
+#flow .an-dyn>.an-row:has(>.an-grp),#flow .an-dyn>.an-fwrap{padding:5px 10px!important;margin:0}
+#flow .an-dyn>.an-miss{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:5px 10px}
+#flow .an-dyn>.an-miss>*{font-size:13px;white-space:normal!important;overflow:visible!important;min-width:0;line-height:1.35}#flow .an-dyn>.an-miss .an-link{height:26px;min-height:26px}
 /* dropdowns as one row of buttons on phones (nothing floats over the page) */
 .pick{display:none}
 @media(max-width:720px){
