@@ -4118,7 +4118,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     </div>
   </section>
   <section id="policies" class="ovsec ovf" data-oc="ru" aria-labelledby="ov-policies-h">
-    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your community treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it and nothing is stored.">i</span></button></h2>
+    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your environment treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it and nothing is stored.">i</span></button></h2>
     <button type="button" class="ib pri ovf-act" id="pol-add" aria-controls="pol-list" aria-label="Add a policy" title="Add a policy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="ovf-b" id="ov-policies-b" hidden>
       <div class="card">
@@ -8786,6 +8786,7 @@ show('radar');
       open:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); rec().open=true; show('environment'); paint(); },
       pick:uid=>{ const i=envIdx(uid); if(i<0||W.open) return false; if(i!==ENVL.cur){ VV.del=false; eswitch(i); paint(); } return true; },
       edit:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur){ VV.del=false; eswitch(i); } show('environment'); openWiz(0); },
+      use:uid=>{ const i=envIdx(uid); if(i<0||W.open) return false; if(i!==ENVL.cur){ eswitch(i); paint(); } return true; },
       add:()=>{ VV.del=false; wpFold(true); show('environment'); startNew(); },
       remove:uid=>{ const i=envIdx(uid); if(i<0) return 'gone'; if(W.open) return 'busy'; const wasLast=ENVL.list.filter(e=>!e.pending).length<2; if(i!==ENVL.cur) eswitch(i); removeEnv(); return wasLast?'reset':'ok'; }};
     (function(){ const L=window.LOOKX&&LOOKX.get(); if(L){ if(L.name&&L.name!=='Environment'){ ENVP.name=L.name; ENVL.list[0].name=L.name; } else LOOKX.set({name:ENVP.name}); ENVL.list[0].color=L.color; ENVL.list[0].icon=L.icon; ENVL.list[0].logo=L.logo||''; } })();
@@ -8850,7 +8851,7 @@ show('radar');
     function relPane(main){ const t=W.tmp, p=t.policy; p.rel=p.rel||{}; const box=h('div',{class:'se2-box se2-rel'}); box.append(h('div',{class:'se2-s',text:'Relationship context'}),h('div',{class:'note',text:'Write what helps Hermit read these messages in context. Only the parts you fill in are used. Research with AI (the last step) summarises it.'}));
       RELF.forEach(f=>{ const id='se2-rel-'+f[0], ta=h('textarea',{class:'se2-ta se2-rta',id,rows:'3','aria-label':f[1],placeholder:f[2]}); ta.value=p.rel[f[0]]||''; ta.addEventListener('input',()=>{ p.rel[f[0]]=ta.value; });
         box.append(h('label',{class:'se2-rl2',for:id},h('span',{class:'se2-k',text:f[1]}),ta)); }); main.append(box); }
-    function policyPane(main){ const t=W.tmp, p=t.policy; const box=h('div',{class:'se2-box'}); box.append(h('div',{class:'note',text:'This is a written checklist for people. Felixa matches what it finds against the policies on the Policies page: the kinds of behaviour your community treats as a breach.'}));
+    function policyPane(main){ const t=W.tmp, p=t.policy; const box=h('div',{class:'se2-box'}); box.append(h('div',{class:'note',text:'This is a written checklist for people. Felixa matches what it finds against the policies on the Policies page: the kinds of behaviour your environment treats as a breach.'}));
       const cr=h('div',{class:'chips',role:'radiogroup','aria-label':'Written policy'}); ['Upload a file','Paste text','No written policy','Other'].forEach(m=>cr.append(h('span',{class:'chip'+(p.mode===m?' on':''),role:'radio','aria-checked':p.mode===m,tabindex:'0',onclick:()=>{ p.mode=m; paint(); }},m))); box.append(cr);
       if(p.mode==='Upload a file'){ const dz=h('div',{class:'pdz',tabindex:'0',role:'group','aria-label':'Upload the policy file'}); const fi=h('input',{type:'file',id:'se2-pf',accept:'.txt,.md,.markdown,.csv,.json,.html,.htm,text/plain','aria-label':'Policy file',style:'display:none'});
         const load=async f=>{ if(!f) return; const okExt=/\.(txt|md|markdown|csv|json|html?)$/i.test(f.name)||/^text\//.test(f.type); if(!okExt){ p.msg='That format cannot be read here. Copy the text from the file and paste it.'; paint(); return; } let tx=await f.text(); if(/\.html?$/i.test(f.name)){ try{ const d=new DOMParser().parseFromString(tx,'text/html'); tx=(d.body&&d.body.textContent)||tx; }catch(e){} } tx=tx.replace(/\r/g,'').trim(); if(!tx){ p.msg='The file is empty.'; paint(); return; } p.text=tx.slice(0,14000); p.file=f.name; p.mode='Paste text'; p.msg='Loaded '+f.name+', '+tx.length.toLocaleString('en-US')+' characters.'; paint(); };
@@ -9249,6 +9250,20 @@ show('radar');
     panel=h('div',{class:'an-panel',role:'tabpanel',id:'an-p',tabindex:'-1'},h('div',{class:'an-body'},kindBox,dyn,SRCEL),foot);
     box.append(h('div',{class:'an-head'},h('span',{class:'an-ic','aria-hidden':'true'}),h('div',{},h('h2',{text:'Analytics'}),h('p',{text:'Set up a new analysis.'}),h('p',{class:'an-stepline'}))),tablist,panel);
   }
+  /* which environment this analysis is for, in the title row (same place as in Phantom) */
+  function envPick(){
+    const hd=panel.parentNode.querySelector('.an-head'); if(!hd||!window.ENVAPI) return;
+    let box=hd.querySelector('.an-env');
+    if(!box){
+      box=h('label',{class:'an-env'}); box.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></svg>';
+      const sel=h('select',{'aria-label':'Environment'});
+      sel.addEventListener('change',()=>{ if(ENVAPI.use(sel.value)) go(idx); else sel.value=ENVAPI.cur(); });
+      box.append(sel); hd.append(box); if(ENVAPI.on) ENVAPI.on(()=>envPick());
+    }
+    const sel=box.querySelector('select'), list=ENVAPI.list(), sig=JSON.stringify(list.map(e=>[e.uid,e.name]));
+    if(sel.dataset.sig!==sig){ sel.dataset.sig=sig; sel.replaceChildren(...list.map(e=>h('option',{value:e.uid,text:e.name}))); }
+    sel.value=ENVAPI.cur(); if(sel.selectedIndex<0) sel.selectedIndex=0;
+  }
   function updateTabs(){
     let shown=0;
     [].slice.call(tablist.children).forEach((b,i)=>{
@@ -9312,7 +9327,8 @@ show('radar');
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
     if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,panelEngine,panelRun][idx]());
     paintFoot(); updateTabs();
-    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl) sl.textContent='Hermit · '+(idx+1)+'/5 · '+['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx];
+    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl){ sl.textContent=''; sl.append(h('span',{class:'an-app',text:'Hermit · '}),(idx+1)+'/5 · ',h('b',{text:['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx]})); }
+    envPick();
     if(idx===0){ renderLive(); }
     requestAnimationFrame(lowFoot);
     if(fk){ const f=panel.querySelector('[data-fk="'+fk+'"]'); if(f){ f.focus(); if(f.tagName==='INPUT'&&f.value) try{ f.setSelectionRange(f.value.length,f.value.length); }catch(e){} } }
@@ -11827,6 +11843,12 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 @keyframes vr-alarm{to{transform:scale(1.05)}}
 #vr-win .vr-act.beeping{background:#f3ead2;color:#16251d}
 @media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen].alert .vr-who-now{animation:none}}
+/* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
+#vr-win .vr-flt{display:none!important}
+/* the window's buttons are icons; the name stays for a screen reader and on hover */
+#vr-win .vr-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#vr-win .vr-act{justify-content:center;width:46px;height:36px;padding:0}
+#vr-win .vr-ib,#vr-win .vr-ib svg{width:18px;height:18px}
 
 html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
 /* The saved recording looks as Felixa Phantom's recording page does (its static/style.css, .rcd-*). */
@@ -12050,8 +12072,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     go:svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'),cancel:svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     globe:svg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>'),bars:svg('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/>'),
     folder:svg('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>')};
+  var SHOWN={"Pause": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v14M16 5v14\"/></svg>", "Resume": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4l13 8-13 8z\"/></svg>", "Play": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4l13 8-13 8z\"/></svg>", "Stop": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg>", "Beep on": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>", "Beep off": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.7 3A6 6 0 0 1 18 8c0 2.6.4 4.5 1 6M17 17H3s3-2 3-9c0-.7.1-1.4.3-2M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18\"/></svg>"};      /* the icon that goes with a button's name, where the name changes */
   function act(key,on,label,tone){ return '<button type="button" class="vr-act" data-vr="'+key+'" data-on="'+on+'" aria-label="'+label+'" title="'+label+'"><span class="vr-ib'+(tone?' '+tone:'')+'">'+IC[key]+'</span><span class="vr-cap">'+label+'</span></button>'; }
-  function label(name,text){ var b=el(name); b.querySelector('.vr-cap').textContent=text; b.setAttribute('aria-label',text); b.title=text; }
+  function label(name,text){ var b=el(name); if(SHOWN[text]) b.querySelector('.vr-ib').innerHTML=SHOWN[text]; b.querySelector('.vr-cap').textContent=text; b.setAttribute('aria-label',text); b.title=text; }
   function canRead(){ return !!(window.HermitSource&&window.HermitSource.can()); }
 
   /* does this copy serve its own speech files? Only the full app does; asked once */
@@ -12087,6 +12110,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function stopPlay(){
     if(sounding){ sounding.onended=null; try{ sounding.stop(); }catch(e){} sounding=null; }
     if(!win) return;
+    if(name==='review') el('send').hidden=!canRead();      /* sending needs the signed-in app */
     label('play','Play'); el('play').classList.remove('on');
     [].forEach.call(win.querySelectorAll('.vr-ts.on'),function(b){ b.classList.remove('on'); });
   }
@@ -12357,6 +12381,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     el('go').hidden=!can; el('more').hidden=true;
     say(can?UNSAVED:'Save keeps the recording and its text in the folder above.');
     el('body').scrollTop=0;
+    if(t.send){ t.send=false; if(can) el('go').click(); }      /* "Send to analytics" pressed before there was text */
   }
   function regroup(){
     var t=S; if(!t||!t.lines||t.safe) return;
@@ -12551,12 +12576,13 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
       +'<div class="vr-acts">'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
-      +act('play','review','Play')+act('read','review','Turn into text','pri')+act('save','words','Save','pri')+act('go','words','Continue','pri')+act('cancel','working','Cancel')+'</div>'
+      +act('play','review','Play')+act('read','review','Turn into text','pri')+'<button type="button" class="vr-act" data-vr="send" data-on="review" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('save','words','Save','pri')+'<button type="button" class="vr-act" data-vr="go" data-on="words" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
     beepShow(); on('beep',function(){ beeping=!beeping; try{ localStorage.setItem('rec.beep',beeping?'1':'0'); }catch(e){} beepShow(); if(S) beep(S); });
-    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('save',save); on('go',goOn);
+    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',function(){ if(S) S.send=false; read(); }); on('send',function(){ if(!S) return; S.send=true; read(); }); on('save',save); on('go',goOn);
+    label('pause','Pause'); label('play','Play'); el('stop').querySelector('.vr-ib').innerHTML=SHOWN.Stop;
     on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
     on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
     on('dltext',function(){ if(S){ var r=asKept(S); download(new Blob([asText(r)],{type:'text/plain'}),safeName(r.name)+'.txt'); } });
@@ -14318,6 +14344,51 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
+/* the title row carries the environment, as in Phantom */
+#flow .an-head{flex-wrap:nowrap}
+#flow .an-head>.an-env{display:flex!important;flex:0 1 auto;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;max-width:300px;height:36px;margin:0 0 0 auto;padding:0 6px 0 12px;border:1px solid #d7ccb4;border-radius:999px;background:#fffdf6;color:#2b2406}
+#flow .an-head>.an-env svg{width:18px;height:18px;flex:none}
+@media(min-width:901px){body:has(#flow:not(.hide)) .app{grid-template-columns:256px minmax(0,1fr)!important}body:has(#flow:not(.hide)) #sbar{width:256px!important}}
+@media(max-width:700px){#flow .an-head p.an-stepline{white-space:nowrap}#flow .an-head>div{flex:1 0 auto!important}#flow .an-head>.an-env{flex:1 1 0!important;min-width:0}body:has(#flow:not(.hide)) #mtitle{visibility:hidden}#flow .an-head>.an-env{max-width:150px!important}#flow .an-head>.an-env svg{display:none}}
+#flow .an-head>.an-env select{flex:1 1 auto;width:auto;min-width:0;height:34px;min-height:34px;margin:0;padding:0 4px 0 0;border:0;background-color:transparent;color:inherit;font:700 14px/1 "Felixa Inter",system-ui,sans-serif;text-overflow:ellipsis;cursor:pointer}
+:root:is(.hm,[data-theme=dark]) #flow .an-head>.an-env{background:#100e0a;border-color:#7a5f1e;color:#f1e3c0}
+@media(max-width:700px){#flow .an-head>.an-env{max-width:132px;padding:0 2px 0 8px;gap:5px}#flow .an-head>.an-env select{font-size:13px}#flow .an-head .an-app{display:none}#flow .an-head>div{flex:1 1 auto;min-width:0}}
+/* phones: the line under the title repeats the open tab, so the environment gets that room */
+@media(max-width:700px){#flow .an-head p.an-stepline{display:none!important}#flow .an-head>div{flex:0 0 auto!important}#flow .an-head>.an-env{flex:1 1 0!important;max-width:none!important}}
+/* computer screens: Phantom's measures, in Hermit's colours */
+@media(min-width:701px){
+  body:has(#flow:not(.hide)) main{padding:86px 32px 96px!important}
+  #flow .an-card{max-width:1000px;margin-left:0;margin-right:auto;width:100%}
+  #flow .an-head{display:flex!important;gap:10px;margin:0;padding:8px 12px 6px;background:#f7ecc9;border:1px solid #e3c983;border-bottom:0;border-radius:14px 14px 0 0;color:#2b2406}
+  #flow .an-head .an-ic{width:32px;height:32px;border-radius:9px;border:1px solid #d3b35a;background-color:#fffdf6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b2406' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M5 20V11M12 20V4M19 20v-6'/%3E%3C/svg%3E");background-size:18px}
+  #flow .an-head div{display:block}
+  #flow .an-head h2{font-size:0}
+  #flow .an-head h2::after{content:"New analysis";font-size:15px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#2b2406}
+  #flow .an-head p{display:none}
+  #flow .an-head p.an-stepline{display:block;margin:2px 0 0;font-size:11.5px;font-weight:500;line-height:1.3;text-transform:uppercase;color:#6b5a1e}
+  #flow .an-head p.an-stepline b{font-weight:700;color:#2b2406}
+  #flow .an-tabs{margin:0 0 10px;padding:4px 8px 8px;gap:5px;background:#f7ecc9;border:1px solid #e3c983;border-top:0;border-radius:0 0 14px 14px}
+  #flow .an-tabs .an-tab{height:34px;border:1px solid #d8c280;border-radius:9px;background:#fffdf6;color:#40372a;font-size:13px;font-weight:600;justify-content:flex-start;padding:0 8px;gap:6px}
+  #flow .an-tabs .an-tab[aria-selected=true]{background:#f7a21b;border-color:#c87a00;color:#1d1203;font-weight:700;box-shadow:none}
+  #flow .an-tabs .an-tab .an-n{width:18px;height:18px;min-width:18px;border:1px solid currentColor;border-radius:50%;background:none;color:inherit;font-size:12px;line-height:16px;text-align:center;padding:0}
+  #flow .an-panel{margin-top:0}
+  #flow .an-body{border-color:#e3c983;padding:10px}
+  #flow #source #so-v9 .v9-big{height:36px;min-height:36px;font-size:13.5px;border-radius:9px}
+  #flow #source #so-v9 .v9-big svg{width:18px;height:18px}
+  #flow #source #so-v9 .v9-dz button{min-height:32px;height:32px;font-size:13.5px}
+  #flow .an-foot{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;gap:10px;height:auto;margin:10px 0 0;padding:8px 12px;background:#f7ecc9;border-top:1px solid #e3c983}
+  #flow .an-foot button{height:50px;min-height:50px;border-radius:9px;font-size:16px;font-weight:600}
+  #flow .an-foot button.fl-back{order:0;min-width:96px;border:1px solid #d3b35a;background:#fffdf6;color:#24301f}
+  #flow .an-foot .an-hint{order:1;flex:1;text-align:center;color:#2b2406}
+  #flow .an-foot button.wz-go{order:3;margin-left:auto;min-width:170px}
+  #flow .an-foot button.wz-go:not(:disabled){animation:an-ready 1.2s ease-in-out infinite}
+  #flow .an-foot .an-hint{display:none}
+  body:has(#flow:not(.hide)) .fc-launch{width:30px;height:30px;padding:2px;gap:0;font-size:0;right:8px;bottom:76px;justify-content:center}
+  body:has(#flow:not(.hide)) .fc-launch .bi{width:22px;height:22px}
+  :root:is(.hm,[data-theme=dark]) #flow .an-head,:root:is(.hm,[data-theme=dark]) #flow .an-tabs,:root:is(.hm,[data-theme=dark]) #flow .an-foot{background:#17130c!important;border-color:#7a5f1e!important}
+  :root:is(.hm,[data-theme=dark]) #flow .an-head h2::after,:root:is(.hm,[data-theme=dark]) #flow .an-head p.an-stepline,:root:is(.hm,[data-theme=dark]) #flow .an-head p.an-stepline b{color:#f1d27a}
+  :root:is(.hm,[data-theme=dark]) #flow .an-tabs .an-tab:not([aria-selected=true]),:root:is(.hm,[data-theme=dark]) #flow .an-foot button.fl-back{background:#100e0a;color:#f1e3c0;border-color:#7a5f1e}
+}
 /* dropdowns as one row of buttons on phones (nothing floats over the page) */
 .pick{display:none}
 @media(max-width:720px){
@@ -14727,7 +14798,7 @@ section#events.envpage>.top .env-badge{display:block;line-height:1.7}
     const on = row.querySelector('[aria-pressed=true]');
     if (on && row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
   };
-  const scan = () => document.querySelectorAll('#flow select').forEach(paint);
+  const scan = () => document.querySelectorAll('#flow select').forEach(s => { if (!s.closest('.an-head, .v9-bar')) paint(s); });
   let waiting = false;
   const later = () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; scan(); }, 0); } };
   document.addEventListener('change', later, true);
