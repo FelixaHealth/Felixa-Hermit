@@ -14736,5 +14736,99 @@ section#events.envpage>.top .env-badge{display:block;line-height:1.7}
   scan();
 })();
 </script>
+<style id="own-results">/* analysis, results and report screens: rows instead of boxes, explanations behind the "i", the same thing said once */
+.hx-i{flex:none;width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:1px solid #d8b64a;background:transparent;color:var(--ink);font:italic 700 15px/1 Georgia,serif;cursor:pointer}
+html body .hx-i[aria-expanded=true]{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
+/* explanations: shown only when the page's "i" is pressed */
+html body #results:not(.hx-on) :is(.res-src,.section-title>p:not(.pm-sr),.pr-foot,#hx-note,.summary-strip .stat:not(:has(#ov-ppl))>.sub),
+html body :is(#temtrac,#demtrac,#traction):not(.hx-on) :is(.top>.badge,.res-src,p.small.muted,.esc-sums>.esc-sum>.hm-sub,.esc-sums~p.hm-sub,.trpat>p.hm-sub),
+html body :is(#fem,#tem,#hermit,#dem):not(.hx-on) :is(.top>.badge,.top>.st-badges,.grid>.card:has(>h2+div.muted:not([id])),#tem-types>p.hm-sub:first-of-type:not(:only-of-type)),
+html body #reports:not(.hx-on) :is(.card>.note,:scope>.note,#rp-msg.hx-static),
+html body #profiles:not(.hx-on)>p.muted,
+html body #pmap:not(.hx-on) .pm-note{display:none!important}
+html body #flow .an-head h2~p:not(.an-stepline){display:none}
+html body #source #so-v9 :is(.v9-group,.v9-more)::before{content:none}
+/* the page name once: the heading on the page, not again in the phone's top bar */
+@media(max-width:900px){html body:has(:is(#results,#fem,#tem,#hermit,#dem,#temtrac,#demtrac,#traction,#reports,#profiles,#pmap,#radar):not(.hide)) #mtitle{visibility:hidden}}
+@media(min-width:901px){html body main :is(#results,#fem,#tem,#hermit,#dem,#temtrac,#demtrac,#traction,#reports,#profiles,#radar)>.top{padding-right:112px}}
+html body :is(#results,#fem,#tem,#hermit,#dem,#temtrac,#demtrac,#traction,#reports,#profiles,#radar)>.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+html body :is(#fem,#tem,#hermit,#dem) .st-badges{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none}
+html body :is(#fem,#tem,#hermit,#dem,#radar) .top .badge{white-space:nowrap;font-size:12.5px;padding:2px 8px;margin:0}
+html body :is(#fem,#tem,#hermit,#dem) .sflt :is(.k,label.k.exs-opt){font-size:12.5px!important}
+html body #fem .grid>.card:has(>#ppl){display:flex;align-items:center;gap:10px;padding:8px 12px}
+html body #fem .grid>.card:has(>#ppl)>h2{margin:0;font-size:15px}
+/* numbers: one row each, a thin line between */
+html body :is(#temtrac,#demtrac,#traction) .esc-sums{display:block;margin:0 0 8px}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;padding:6px 2px!important;margin:0;min-height:0;height:auto}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>p{margin:0}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-l{font-size:13.5px}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-sub{flex:1 1 100%}
+/* the exchanges: one row each, inside the page */
+html body .trpat .trpl{display:block}
+html body .trpat .trpl>button.trpc{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:0 8px;align-items:center;width:100%;box-sizing:border-box;min-height:40px;margin:0;padding:6px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;text-align:left}
+html body .trpat .trpl>button.trpc>span:first-child{grid-column:1;grid-row:1}
+html body .trpat .trpl>button.trpc>b{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere}
+html body .trpat .trpl>button.trpc>.hm-sub{grid-column:3;grid-row:1;font-size:12.5px!important;text-align:right;margin:0}
+@media(max-width:700px){html body .trpat .trpl>button.trpc>.hm-sub{grid-column:2 / -1;grid-row:2;text-align:left}}
+/* the Review numbers */
+html body #resbox .summary-strip .stat .k{font-size:12.5px}
+html body #resbox .summary-strip .stat{border:0;border-radius:0;background:none;box-shadow:none}
+@media(max-width:700px){
+ html body #resbox #ov-strip.summary-strip{display:block}
+ html body #resbox #ov-strip .stat{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px;width:auto;min-height:0;padding:5px 2px;border-bottom:1px solid var(--line)}
+ html body #resbox #ov-strip .stat>*{margin:0}
+ html body #resbox #ov-strip .stat .v{font-size:15px;text-align:right}
+ html body #resbox #ov-strip .stat .sub{flex:1 1 100%;text-align:right;font-size:12.5px}
+}
+html body #resbox #ov-chart-body .btn{min-height:32px;height:32px;padding:0 10px;font-size:13px;white-space:nowrap}
+@media(max-width:700px){html body #ov-chart-body b:has(+#ovtxt){display:none}html body #ov-chart-body #ovtxt{flex:1 1 100%}html body #ov-chart-body span:has(+#ovin){display:none}html body #ov-chart-body :is(#ovin,#ovout,#ovall){flex:1 1 0;min-width:0;margin:0}}
+/* forecasts: one row each; a tap opens the details */
+html body #resbox #pr-grid.pr-grid{display:block}
+html body #resbox #pr-grid .pr-card{display:grid;grid-template-columns:minmax(0,1fr) 56px 96px 12px;align-items:center;gap:0 8px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+html body #resbox #pr-grid .pr-card::after{content:'\203A';grid-column:4;grid-row:1;font-size:20px}
+html body #resbox #pr-grid .pr-top{grid-column:1;grid-row:1;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
+html body #resbox #pr-grid .pr-tone{font-size:12.5px}
+html body #resbox #pr-grid .pr-pc{grid-column:2;grid-row:1;text-align:right}
+html body #resbox #pr-grid .pr-card .pr-svg{grid-column:3;grid-row:1;width:96px!important;height:38px!important;min-width:0!important}
+html body #resbox #pr-grid .pr-card :is(.pr-rng,.pr-txt,.pr-test){grid-column:1 / -1;margin:2px 0;display:none}
+html body #resbox #pr-grid .pr-open{display:none}
+html body #results.hx-on #resbox #pr-grid .pr-card :is(.pr-rng,.pr-txt,.pr-test){display:block}
+html body dialog.prd .prd-tabs button[aria-selected=true]{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
+/* Insights: levels in one row, advice in plain rows, one row for each behaviour (tap to read) */
+html body #resbox #pn-insights .st-general>li{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background-color:transparent!important;padding-top:8px!important;padding-bottom:8px!important;margin:0;min-height:0}
+html body #resbox #pn-insights .st-general{gap:0}
+html body #resbox #pn-insights .st-cards{display:block}
+html body #resbox #pn-insights .st-card{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;padding:0 2px;margin:0;min-height:0}
+html body #resbox #pn-insights .st-card::before{content:none}
+html body #resbox #pn-insights .st-card>h4{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;margin:0;cursor:pointer;flex-direction:row!important;flex-wrap:nowrap!important;text-align:left}
+html body #resbox #pn-insights .st-card>h4::after{content:'\203A';font-size:20px;font-weight:400}
+html body #resbox #pn-insights .st-card.open>h4::after{transform:rotate(90deg)}
+html body #resbox #pn-insights .st-card:not(.open)>:not(h4){display:none}
+html body #resbox #pn-insights .st-card.open{padding-bottom:8px}
+html body #resbox #pn-insights .st-block .st-found{display:none}
+html body #resbox #pn-insights .in-lv-n{font-size:12.5px}
+html body #resbox #pn-insights #in-levels-card :is(ul,ol){display:block;padding:0}
+html body #resbox #pn-insights #in-levels-card li.in-lv{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:6px;margin:0 0 4px;min-height:36px;box-shadow:none}
+html body #resbox #pn-insights #in-levels-card li.in-lv>*{margin:0;font-size:13.5px}
+html body #resbox #pn-insights #in-levels-card li.in-lv>.in-lv-name{flex:1 1 auto;display:flex;gap:6px;flex-direction:row}
+html body #resbox #pn-insights #in-levels-card li.in-lv :is(.in-lv-n,.in-lv-t,b,span){font-size:13.5px}
+/* reports: small flat buttons */
+html body #reports .rp-btns .btn{min-height:34px;height:34px;font-size:13.5px}
+html body #reports .rp-btns .btn.ico{width:34px;min-width:34px}
+html body #reports #rp-msg:empty{display:none}
+</style>
+<script>/* the "i" of a result page shows its explanations; a behaviour row in Insights opens on a tap */
+(function(){
+ ['results','fem','tem','hermit','dem','temtrac','demtrac','traction','reports','profiles','pmap'].forEach(function(id){
+  var s=document.getElementById(id); if(!s) return; var top=s.querySelector(':scope>.top'), h=top&&top.querySelector('h1'); if(!h) return;
+  var b=document.createElement('button'); b.type='button'; b.className='hx-i'; b.textContent='i'; b.title='About this page'; b.setAttribute('aria-label','About this page'); b.setAttribute('aria-expanded','false');
+  b.addEventListener('click',function(){ b.setAttribute('aria-expanded',String(s.classList.toggle('hx-on'))); }); h.after(b); });
+ var m=document.getElementById('rp-msg'); if(m){ var first=m.textContent, mark=function(){ m.classList.toggle('hx-static',m.textContent===first); }; mark(); new MutationObserver(mark).observe(m,{childList:true,characterData:true,subtree:true}); }
+ var cards=document.querySelectorAll('#pn-insights .st-card>h4');
+ cards.forEach(function(h){ h.tabIndex=0; h.setAttribute('role','button'); h.setAttribute('aria-expanded','false'); });
+ var flip=function(e){ var h=e.target.closest&&e.target.closest('#pn-insights .st-card>h4'); if(!h) return; if(e.type==='keydown'){ if(e.key!=='Enter'&&e.key!==' ') return; e.preventDefault(); } h.setAttribute('aria-expanded',String(h.parentNode.classList.toggle('open'))); };
+ document.addEventListener('click',flip); document.addEventListener('keydown',flip);
+})();
+</script>
 </body>
 </html>
