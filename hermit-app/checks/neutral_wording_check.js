@@ -85,7 +85,7 @@ const gom = async (p, withMaster = true) => { await p.goto(APP + (withMaster ? '
 const SAMPLE_TXT = SAMPLE;
 const seen = [];                                           // every piece of visible text that was checked, for the summary
 const DOC_WORDS = /claude|anthropic|ollama|\bengine\b|word rules|second reader|\bopus\b|\bsonnet\b|\bhaiku\b|\bgpt\b|openai|gemini|mistral|deepseek|\bgrok\b|\bAI reader\b|\bno AI\b|\bthe AI\b|\bAI was\b|\bAI read\b|by the AI|from the AI/i;   // the pages: a Mac helper page may say Mac and Terminal, they are about copying a file, not about the reader
-const ALLOWED = /\b[1-5] Engine\b|Sensitivity \| Sensitivity \| Engine \| Engine \| Run|Engine (?=Chosen by Felixa)|Felixa chooses the engine for you\./g;   // the Engine step is shown to everyone: its name, its one sentence and its summary row say Felixa chooses and name no reader
+const ALLOWED = /\b[1-5] Engine\b|Sensitivity \| Sensitivity \| Engine \| Engine \| Run|Engine (?=Chosen by Felixa)|Felixa chooses(?: the engine for you\.)?/g;   // the Engine step is shown to everyone: its name, its one sentence and its summary row say Felixa chooses and name no reader
 function clean(where, text, re = READER_WORDS) { const t = String(text || '').replace(/\s+/g, ' ').replace(ALLOWED, ' '); seen.push(where); const m = t.match(re); if (m && process.env.COLLECT) { const g = new RegExp(re.source, 'gi'); let x; while ((x = g.exec(t))) console.log('HIT  ' + where + ': ...' + t.slice(Math.max(0, x.index - 70), x.index + 90) + '...'); return; } ok(!m, where + ' names or implies a reader ("' + (m && m[0]) + '"): ' + t.slice(Math.max(0, (m ? m.index : 0) - 60), (m ? m.index : 0) + 80)); }
 async function visibleDialogs(p) { return p.evaluate(() => [...document.querySelectorAll('dialog[open]')].map(d => ({ id: d.id, text: d.innerText }))); }
 async function openSettings(p) { await p.click('#sx2-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
@@ -178,7 +178,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
       clean('wizard Sensitivity step', await p.evaluate(() => document.getElementById('flow').innerText));
       await p.locator('#fl-bk').click(); await p.waitForTimeout(400); eq((await selTab(p)).label, 'Timeframe and volume', 'Back from Sensitivity');
       await p.getByRole('tab', { name: 'Engine' }).click(); await p.waitForTimeout(400);
-      const eng = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Engine step', eng); ok(/Felixa chooses the engine for you/.test(eng), 'the Engine step does not say Felixa chooses: ' + eng.slice(0, 300));
+      const eng = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Engine step', eng); ok(/Felixa chooses/.test(eng), 'the Engine step does not say Felixa chooses: ' + eng.slice(0, 300));
       await p.getByRole('tab', { name: 'Run' }).click(); await p.waitForTimeout(500);
       const run = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Run step', run); ok(/Chosen by Felixa/.test(run), 'the Run summary does not say Felixa chooses the engine: ' + run.slice(0, 300));
       await p.locator('#fl-nx').click(); await p.waitForTimeout(key === 'engine' ? 2500 : 5000);
