@@ -9501,18 +9501,14 @@ show('radar');
   /* ---- 4. Sensitivity ---- */
   function panelSens(){
     const R=rec(), a=AGE.find(x=>x[0]===st.age), e=ENV.find(x=>x[0]===st.env), recLv=LVN[R.lvl];
-    const changed=st.age!==START.age||st.env!==START.env;
-    /* Strict and Normal are saved by the tap that picks them; Relaxed asks for a written reason and a Save */
-    const pick=(lv,manual)=>{ st.lv=lv; st.lvManual=manual; st.confirm=false; st.saved=lv!=='Relaxed'?{lv,reason:''}:null; paintPanel(); };
+    /* Strict and Normal are saved by the tap that picks them; Relaxed asks for a written reason and a Save. Picking the recommended level keeps following the audience. */
+    const pick=lv=>{ st.lv=lv; st.lvManual=lv!==recLv; st.confirm=false; st.saved=lv!=='Relaxed'?{lv,reason:''}:null; paintPanel(); };
     const card=h('div',{class:'an-sec an-sens'},h('span',{class:'an-lab',text:'Audience'}));
     const as=h('select',{class:'an-in','aria-label':'Age group','data-fk':'age'},AGE.map(x=>h('option',{value:x[0],text:x[1],selected:st.age===x[0]}))); as.addEventListener('change',()=>{ st.age=as.value; paintPanel(); });
     const es=h('select',{class:'an-in','aria-label':'Type of environment','data-fk':'env'},ENV.map(x=>h('option',{value:x[0],text:x[1],selected:st.env===x[0]}))); es.addEventListener('change',()=>{ st.env=es.value; paintPanel(); });
-    card.append(h('div',{class:'an-row an-audsel'},as,es));
-    card.append(h('div',{class:'an-row an-recrow'},
-      h('span',{class:'an-rec',role:'status'},'Recommended: ',h('b',{text:recLv})),
-      changed?h('button',{type:'button',class:'an-link','data-fk':'reset',onclick:()=>{ st.age=START.age; st.env=START.env; paintPanel(); focusFk('age'); }},'Reset'):null,
-      st.lv!==recLv?h('button',{type:'button',class:'an-link','data-fk':'userec',onclick:()=>{ st.age=START.age; st.env=START.env; pick(LVN[rec().lvl],false); focusFk('lv-'+st.lv); }},'Use it'):null,
-      h('button',{type:'button',class:'an-link','data-fk':'sens-open','aria-expanded':!!st.sensOpen,onclick:()=>{ st.sensOpen=!st.sensOpen; paintPanel(); focusFk('sens-open'); }},st.sensOpen?'Hide table':'Table')));
+    card.append(h('div',{class:'an-row an-audsel'},as,es,
+      h('button',{type:'button',class:'so-btn an-b an-tbl','data-fk':'sens-open','aria-expanded':!!st.sensOpen,'aria-label':'Table of recommended levels',title:'Table of recommended levels',onclick:()=>{ st.sensOpen=!st.sensOpen; paintPanel(); focusFk('sens-open'); }},'▦'),
+      tip(a[3]+' '+e[3]+' Recommended: '+recLv+'. High Risk is never lowered by a level.')));
     if(st.sensOpen){
       const tb=h('table',{class:'an-mx'}), hd=h('tr',null,h('th',{scope:'col',text:'Environment'}));
       AGE.forEach(x=>hd.append(h('th',{scope:'col',text:x[1]})));
@@ -9524,9 +9520,8 @@ show('radar');
         }); body.append(tr); });
       tb.append(body); card.append(tb);
     }
-    card.append(h('p',{class:'note an-why',text:a[3]+' '+e[3]}));
     const sc=h('div',{class:'an-lvs',role:'radiogroup','aria-label':'Sensitivity level'});
-    Object.keys(SENS).forEach(k=>sc.append(h('button',{type:'button',class:'an-lv'+(st.lv===k?' on':''),role:'radio','aria-checked':st.lv===k,'data-fk':'lv-'+k,onclick:()=>{ pick(k,true); focusFk('lv-'+k); }},h('b',{text:k}),h('small',{text:SENS[k]}))));
+    Object.keys(SENS).forEach(k=>sc.append(h('button',{type:'button',class:'an-lv'+(st.lv===k?' on':''),role:'radio','aria-checked':st.lv===k,'aria-label':k+(recLv===k?', recommended':''),title:SENS[k]+(recLv===k?' Recommended.':''),'data-fk':'lv-'+k,onclick:()=>{ pick(k); focusFk('lv-'+k); }},k+(recLv===k?' ★':''))));
     card.append(sc);
     if(st.lv==='Relaxed'){
       const ta=h('input',{type:'text',class:'an-in an-reason',id:'an-reason','data-fk':'reason','aria-label':'Reason for Relaxed (required)',placeholder:'Reason for Relaxed (required)',autocomplete:'off',value:st.reason});
@@ -9534,7 +9529,6 @@ show('radar');
       ta.addEventListener('input',()=>{ st.reason=ta.value; st.saved=null; sb.disabled=!st.reason.trim(); sb.className='so-btn an-b pri'; sb.textContent='Save'; updateTabs(); paintFoot(); });
       card.append(h('div',{class:'an-row an-why-row'},ta,sb));
     }
-    card.append(h('p',{class:'note an-hr',text:(st.saved?'Using '+st.saved.lv+'. ':'')+(st.saved&&st.saved.lv==='Relaxed'?'':'Relaxed asks for a reason and a Save. ')+'High Risk is never lowered.'}));
     return [card];
   }
 
@@ -13769,15 +13763,11 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #flow .an-sens p{height:auto!important}
 #flow .an-sens .an-row{flex-wrap:nowrap;gap:6px;min-height:0;align-items:center}
 #flow .an-sens .an-audsel select{flex:1;min-width:0;width:0;height:40px;font-size:16px}
-#flow .an-sens .an-recrow .an-rec{flex:1;min-width:0;font-size:15px}
-#flow .an-sens .an-why,#flow .an-sens .an-hr{display:block!important;font-size:13px;line-height:1.35}
 #flow .an-sens .an-lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-#flow .an-sens .an-lv{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;height:auto;min-height:58px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);padding:4px}
-#flow .an-sens .an-lv b{font-size:15px}#flow .an-sens .an-lv small{font-size:11px;line-height:1.2;font-weight:500;opacity:.85}
-#flow .an-sens .an-lv.on{outline:0;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#flow .an-sens .an-tbl{flex:none;width:40px;height:40px;padding:0;font-size:18px}
+#flow .an-sens .an-audsel select:first-child{flex:.75}#flow .an-sens .an-audsel select:nth-child(2){flex:1.25}#flow .an-sens .an-audsel select{padding:0 4px!important;font-size:15px!important}#flow .an-sens :focus-visible{outline:2px solid #c87a00!important}
+#flow .an-sens .an-lv{height:40px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font-weight:600;padding:0 4px;white-space:nowrap}
 :root:not(.hm):not([data-theme=dark]) #flow .an-sens .an-lv{background:#fffdf8;border-color:#d9cdb4}
-:root:not(.hm):not([data-theme=dark]) #flow .an-sens .an-lv.on{background:#17130f;border-color:#17130f;color:#f1d27a}
-:root:is(.hm,[data-theme=dark]) #flow .an-sens .an-lv.on{background:#d4af4f;border-color:#d4af4f;color:#17130f}
 #flow .an-sens .an-reason{flex:1;min-width:0;width:0;height:36px;font-size:16px}
 /* phones: Phantom's measures to the pixel, in Hermit's velvet black and gold */
 @media(max-width:700px){
@@ -13804,7 +13794,7 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-dyn{gap:8px!important;display:flex;flex-direction:column}
   #flow .an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp)){border:1px solid #e6dcc0;border-radius:12px;background:#fffdf8;padding:7px 10px 10px;margin:0}
   :root:is(.hm,[data-theme=dark]) #flow :is(.an-body,.an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp))){background:#15120c;border-color:#5c4a1c!important}
-  #flow .an-dyn .an-sec>.an-lab,#flow .an-dyn .an-evs .an-evhead>b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:13px!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:16px;margin:0 0 3px!important;padding:0 3px}
+  #flow .an-dyn .an-sec>.an-lab,#flow .an-dyn .an-evs .an-evhead>b{font-family:inherit!important;font-size:13px!important;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:16px;margin:0 0 3px!important;padding:0 3px}
   :root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-sec>.an-lab,:root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-evs .an-evhead>b{color:#7a5608!important}
   #flow .an-dyn :is(.an-secp,.an-secv){gap:6px!important}
   #flow .an-dyn select.an-drop{height:40px!important;min-height:40px!important;border-radius:9px!important;font-size:16px;font-weight:600;padding:0 14px}
@@ -13855,6 +13845,10 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
+/* the owner's colour for every button that was black: bright gold-orange with dark lettering, in both themes */
+html body :is(.btn.pri,a.btn.pri,.ib.pri,.so-btn.pri:not(:disabled),#flow .an-foot button.wz-go,#flow #source #so-v9 .v9-big,#flow #source #so-v9 .v9-dz button,#flow #source #so-v9 .v9-req,#fc-send,#flow .an-tabs .an-tab[aria-selected=true],#flow .an-sens .an-lv.on){background:#f7a21b!important;background-image:none!important;border-color:#c87a00!important;color:#1d1203!important}
+html body :is(#flow .an-tabs .an-tab[aria-selected=true],#flow .an-foot button.wz-go,#flow .an-sens .an-lv.on,.so-btn.pri,.v9-req) *{color:inherit!important}
+:root:not(.hm):not([data-theme=dark]) :is(#flow,#source) .an-link{color:#8a5a00}
 </style>
 <script id="sb-layout-js">
 (function(){
