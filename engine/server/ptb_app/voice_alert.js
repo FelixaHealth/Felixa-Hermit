@@ -63,7 +63,7 @@ function flush(rate) {
   if (top > 0.005 && top < 0.6) for (let i = 0; i < audio.length; i++) audio[i] *= 0.8 / top;
   waiting++;
   const raised = loud; loud = false;
-  chain = chain.then(() => words(audio, raised)).catch(() => {}).then(() => { waiting--; });
+  chain = chain.then(() => words(audio, raised)).catch((e) => postMessage({ error: String((e && e.message) || e).slice(0, 80) })).then(() => { waiting--; });
 }
 
 // much louder than this conversation has been: more than twice the middle level of the speech so far, for most of a second

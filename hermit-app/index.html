@@ -12230,11 +12230,12 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
+  function heard(text,tag){ var p=win.querySelector('.vr-heard'); if(!p) return; p.textContent=''; if(tag){ var b=d.createElement('b'); b.textContent=tag; p.appendChild(b); } p.appendChild(d.createTextNode(text)); }
   function tensionLine(take, ROW) {
     let box = win.querySelector('.vr-heat');
     if (!box) {
       box = d.createElement('div'); box.className = 'vr-heat';
-      box.innerHTML = '<b class="vr-level" role="status"><\u002fb><div class="vr-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
+      box.innerHTML = '<b class="vr-level" role="status"><\u002fb><div class="vr-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas><p class="vr-heard" role="status"><\u002fp>';
       ROW.after(box);
     }
     box.hidden = false;
@@ -12269,7 +12270,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
         t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
         t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
-        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); if(e.data.line){ var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',e.data.line,e.data); } };
+        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); if(e.data.error) heard(e.data.error,'Error'); if(e.data.line){ heard(e.data.line,(function(x){ return (x.kinds||[]).concat(x.calm?['Calm move']:[],x.early&&!(x.kinds||[]).length?['Tension']:[],x.loud?['Raised voice']:[],x.fast?['Fast talk']:[]).join(', '); })(e.data)); var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',e.data.line,e.data); } };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -12300,6 +12301,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(want) window.LiveRadar.open(); else window.LiveRadar.hide();
   }
   function drop(){
+    if(win) heard('','');
     stopPlay(); awake(false); mini(false); if(win) window.LiveRadar.close();
     var old=S; S=null;                               /* first, so a recording or a reading that ends now is ignored */
     if(!old) return;
@@ -15346,7 +15348,10 @@ html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,
 <style>#vr-win .vr-radarkey{display:inline-flex;align-items:center;justify-content:center;width:46px;height:36px;padding:0;border:1px solid #d8b64a;border-radius:999px;background:#fff;color:#16251d;cursor:pointer}#vr-win .vr-radarkey[hidden]{display:none}#vr-win .vr-radarkey[aria-pressed=true]{background:#f7a21b;border-color:#f7a21b;color:#241a08}
 /* with the Radar open the recording window is a strip at the foot: time, the level or the palm, and the buttons */
 #vr-win[data-mini][data-stage=listen]{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;margin:0;height:auto;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px -12px rgba(0,0,0,.55);z-index:1000}
-#vr-win[data-mini][data-stage=listen] .vr-who-now,#vr-win[data-mini][data-stage=listen] .vr-state,#vr-win[data-mini][data-stage=listen] .vr-heat canvas{display:none}
+#vr-win[data-mini][data-stage=listen] .vr-who-now,#vr-win[data-mini][data-stage=listen] .vr-state{display:none}
+#vr-win[data-mini][data-stage=listen] .vr-heat canvas{flex:none;height:48px;min-height:48px}
+#vr-win .vr-heard{flex:none;align-self:stretch;margin:0;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:21px}
+#vr-win .vr-heard b{margin-right:8px;padding:1px 8px;border-radius:999px;background:#f7a21b;color:#241a08;font-size:13px}
 #vr-win[data-mini][data-stage=listen] .vr-heat{flex:none;min-height:0;border:0;padding:0}
 #vr-win[data-mini][data-stage=listen] .vr-big{flex:none;padding:4px}
 body.live-radar #radar{padding-bottom:150px}</style>
@@ -15363,6 +15368,7 @@ window.LiveRadar=(function(){
     else if(heard.calm){ quiet=0; if(stage>1) stage=1; mark(n,'G'); }
     else if(heard.early||heard.loud||heard.fast||kinds.length){ quiet=0; if(stage<1){ stage=1; mark(n,'T'); } }
     else if(++quiet>=5){ stage=0; attacker=''; }
+    var k=msgs.length; if(k>3&&msgs[k-2].who===who&&msgs[k-3].who===who&&msgs[k-4].who!==who) mark(n,'Q');      /* third message in a row with no answer */
     stages.push(stage); draw();
   }
   function model(){
