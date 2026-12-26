@@ -9118,6 +9118,29 @@ show('radar');
   /* the robot button steps up only while Back and Next sit at the bottom of the screen */
   const lowFoot=()=>{ const r=foot&&foot.getBoundingClientRect(), on=!!(r&&r.height&&r.bottom>innerHeight-66&&r.top<innerHeight-14); document.body.classList.toggle('an-lowfoot',on); if(on) document.body.style.setProperty('--an-bot',Math.round(innerHeight-r.top+6)+'px'); };
   addEventListener('scroll',()=>requestAnimationFrame(lowFoot),{passive:true}); addEventListener('resize',()=>requestAnimationFrame(lowFoot));
+  /* phones draw step 2 as Phantom does: a dropdown with the dates under it, a dropdown with a number box under it. The choices and what is sent are the same. */
+  const PHONE=matchMedia('(max-width:700px)');
+  PHONE.addEventListener('change',()=>{ if(idx===1&&panel&&st) paintPanel(); });
+  function phoneDates(){
+    const day=(id,label,key)=>{ const i=h('input',Object.assign({type:'date',class:'an-in',id:id,'data-fk':key,value:st.win==='pick'?st[key]:''},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ const v=clampDay(e.target.value); if(st.win!=='pick'){ st.from=''; st.to=''; st.win='pick'; } st[key]=v; st.pop=false; autoVol(); paintPanel(); }})); return [h('label',{class:'an-pl',for:id},label),i]; };
+    return h('div',{class:'an-dates'},day('fl-from','From','from'),day('fl-to','To','to'));
+  }
+  function phoneVolume(vin,pre){
+    const c=cap(), up=!!(cur()&&!isLive(cur())&&c<MAX_VOL), chips=[].slice.call(pre.querySelectorAll('button')).slice(0,PRESETS.length);
+    const e0=est(), allText=!cur()?null:isLive(cur())&&st.win==='all'?'All new messages':st.win==='all'&&up?'All messages ('+fmtN(c)+')':'All in this period'+(e0?' (about '+fmtN(e0)+')':'');
+    const fixed=chips.map((b,i)=>[PRESETS[i],b]).filter(x=>x[0]<c);
+    const now=!st.volTouched&&cur()?'all':fixed.some(x=>x[0]===st.vol)?String(st.vol):vol()?'own':'';
+    const sel=h('select',{class:'an-in an-drop','aria-label':'Volume','data-fk':'drop-volume'},
+      allText?h('option',{value:'all',text:allText,selected:now==='all'}):null,
+      now===''?h('option',{value:'',text:'Quick pick',selected:true}):null,
+      now==='own'?h('option',{value:'own',text:fmtN(vol())+' messages',selected:true}):null,
+      fixed.map(x=>h('option',{value:String(x[0]),text:x[1].textContent+' messages',selected:now===String(x[0])})));
+    sel.addEventListener('change',()=>{ if(sel.value==='all'){ st.volTouched=false; autoVol(); } else { const f=fixed.find(x=>String(x[0])===sel.value); if(f) f[1].click(); } paintPanel(); });
+    vin.placeholder=up?'1 to '+fmtN(c):'e.g. 250';
+    if(now!=='own') vin.value='';
+    vin.addEventListener('input',()=>{ let o=sel.querySelector('option[value=own]'); if(!o){ o=h('option',{value:'own'}); sel.prepend(o); } o.textContent=vol()?fmtN(vol())+' messages':'Quick pick'; sel.value='own'; });
+    return sel;
+  }
   /* while a number is typed, the phone keyboard's arrows must not jump into a dropdown or a date */
   const guard=on=>{ if(panel) panel.querySelectorAll('select,input[type=date]').forEach(x=>{ x.inert=on; }); };
   document.addEventListener('focusin',e=>{ if(e.target.id==='an-vol') guard(true); });
@@ -9197,30 +9220,30 @@ show('radar');
     return inp;
   }
   function panelTime(){
-    const r=cur(), out=[], up=!!(r&&!isLive(r)), whole=up&&!st.more&&st.win==='all';
+    const r=cur(), out=[], up=!!(r&&!isLive(r)), phone=PHONE.matches, whole=up&&!st.more&&st.win==='all'&&!phone;
     /* row 1: period, volume and presets together */
     const row=h('div',{class:'an-row an-sec an-secp'}), vrow=h('div',{class:'an-row an-sec an-secv'});
     const pw=h('div',{class:'an-pw'});
     const pg=h('div',{class:'an-grp',role:'radiogroup','aria-label':'Period'});
     WIN.forEach(x=>{ const lab=x[0]==='all'&&r&&isLive(r)?'From now on':x[0]==='all'&&up?'Whole file':x[1];
       pg.append(h('button',{type:'button',class:'an-chip',role:'radio','aria-checked':st.win===x[0],'data-fk':'win-'+x[0],title:x[0]==='pick'&&st.from&&st.to?dayLab(st.from)+' to '+dayLab(st.to):null,onclick:()=>{ st.win=x[0]; st.pop=x[0]==='pick'; autoVol(); paintPanel(); }},lab)); });
-    pw.append(pg,dropOf(pg,'Period'));
-    if(st.win==='pick'&&st.pop){
+    pw.append(pg);
+    if(phone){ const ev=st.win==='event'?evById(st.ev):null; pw.append(dropOf(pg,'Timeframe',ev?'Event: '+ev.n:null),phoneDates()); }
+    else if(st.win==='pick'&&st.pop){
       pw.append(h('div',{class:'an-pop',role:'group','aria-label':'Pick dates'},
         h('label',{class:'an-pl',for:'fl-from'},'From'),h('input',Object.assign({type:'date',class:'an-in',id:'fl-from','data-fk':'from',value:st.from},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ st.from=clampDay(e.target.value); e.target.value=st.from; autoVol(); paintPanel(); }})),
         h('label',{class:'an-pl',for:'fl-to'},'To'),h('input',Object.assign({type:'date',class:'an-in',id:'fl-to','data-fk':'to',value:st.to},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ st.to=clampDay(e.target.value); e.target.value=st.to; autoVol(); paintPanel(); }})),
         h('button',{type:'button',class:'an-chip','data-fk':'popdone',onclick:()=>{ st.pop=false; paintPanel(); focusFk('win-pick'); }},'Done')));
     }
     if(whole) row.append(h('span',{class:'an-lab',text:'Period'}),h('span',{class:'note',text:'The whole file'+(r.span?' ('+r.span+').':'.')}),h('button',{type:'button',class:'an-link','data-fk':'more',onclick:()=>{ st.more=true; paintPanel(); focusFk('win-all'); }},'Read only part of it'));
-    else row.append(h('span',{class:'an-lab',text:'Period'}),pw);
+    else row.append(h('span',{class:'an-lab',text:phone?'Timeframe':'Period'}),pw);
     const vin=volInput('an-vol');
     const pre=h('div',{class:'an-grp'});
     PRESETS.forEach(n=>pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-'+n,onclick:()=>{ st.vol=n; st.volTouched=true; vin.value=String(vol()); vin.dispatchEvent(new Event('change')); volChanged(vin); }},fmtN(n))));
     const e0=est();
     pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-est',title:e0?'Estimate for this period: '+fmtN(e0)+' messages':'Pick a source and a period to get an estimate.',onclick:()=>{ st.volTouched=false; autoVol(); vin.value=st.vol?String(vol()):''; vin.dispatchEvent(new Event('change')); volChanged(vin); }},e0?'Use the estimate ('+fmtN(e0)+')':'Use the estimate'));
-    const quick=dropOf(pre,'Quick amounts','Quick pick');
-    vin.addEventListener('input',()=>{ quick.value=''; });
-    vrow.append(h('label',{class:'an-lab',for:'an-vol'},'Messages to read'),vin,pre,quick);
+    vrow.append(h('label',{class:'an-lab',for:'an-vol'},phone?'Volume':'Messages to read'),vin,pre);
+    if(phone) vrow.append(phoneVolume(vin,pre),h('span',{class:'an-or',text:'Or type a number'}));
     out.push(row,vrow);
     if(r&&r.k==='discord'){
       const c=h('div',{class:'an-row an-r2'},h('span',{class:'an-lab',text:'Channels'}));
@@ -13652,8 +13675,14 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-dyn .an-secp .an-pw{width:100%;height:auto;min-height:0}
   #flow .an-dyn .an-secv{display:flex;flex-wrap:wrap;align-items:center}
   #flow .an-dyn .an-secv .an-lab{flex:1 1 100%}
-  #flow .an-dyn .an-secv .an-vol-in{flex:1 1 0;width:0;min-width:0}
-  #flow .an-dyn .an-secv select.an-drop{flex:1 1 0;width:0;min-width:0}
+  #flow .an-dyn .an-secv select.an-drop{order:1;flex:1 1 100%;min-width:0}
+  #flow .an-dyn .an-secv .an-or{order:2;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5b10}
+  #flow .an-dyn .an-secv .an-vol-in{order:3;flex:0 0 130px;width:130px;min-width:0}
+  #flow .an-dyn .an-secp .an-dates{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px}
+  #flow .an-dyn .an-dates .an-pl{flex:none;margin:0;font-size:12.5px;font-weight:700}
+  #flow .an-dyn .an-dates .an-in{flex:1 1 0;width:0;min-width:0;height:36px;min-height:36px;margin:0;font-size:13px}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-sec .an-lab{color:#7a5b10!important}
+  :root.hm #flow .an-dyn .an-sec .an-lab,:root.hm #flow .an-dyn .an-secv .an-or{color:#f1d27a!important}
   #flow .an-fixed{padding:8px 10px}
   #flow .an-fixed p.note{display:none}
   #flow .an-eth,#flow .an-xnote{display:none}

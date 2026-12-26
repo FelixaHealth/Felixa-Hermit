@@ -22,4 +22,5 @@ Apply these to every screen you add or change, in Hermit and in Phantom:
 - **Calm.** Small flat buttons, no decoration that distracts. Next sits on the right, Back on the left, and Next blinks when the step is ready.
 - No explanatory text in the app where a label is enough.
 - Keep every option and function, and never change what the analysis receives for a design change.
+- Work one page, one step at a time. Each time, tell the owner about any function that is missing and must be added (including what one app has and the other lacks). Do not add it without asking.
 - Check it at phone size (390px wide) before showing it, and publish only when the owner asks.
