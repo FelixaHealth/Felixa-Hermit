@@ -9556,21 +9556,25 @@ show('radar');
   }
   window.ANENG=()=>loadReaders().then(engBody);
   function panelEngine(){
-    if(!ENGON()) return [h('div',{class:'an-fixed',role:'status'},h('b',{text:'Felixa chooses the engine for you.'}),h('p',{class:'note',text:'Felixa picks it during a trial and on plans without a choice. Paid plans can choose.'}))];
+    if(!ENGON()) return [h('div',{class:'an-eng an-rd an-fixed',role:'status','aria-checked':'true',title:'Felixa picks it during a trial and on plans without a choice. Paid plans can choose.'},h('span',{class:'c-r fl-mark','aria-hidden':'true'}),h('span',{class:'c-n'},h('b',{text:'Felixa chooses'})),h('span',{class:'c-p',text:'Included'}))];
     const r=reader(), pick=id=>{ st.rd=id; keep(RDK,id); paintPanel(); };
     const picks=h('div',{class:'an-picks',role:'group','aria-label':'Quick picks'});
     const all=readerList(), only=paidOnly();
     if(!only) PICKS.forEach(([k,lab,id,tip])=>{ const x=all.find(a=>a.id===id); if(EOPT.hosted&&id==='ollama') tip='Free: it runs on Felixa\u2019s computer'; picks.append(h('button',{type:'button',class:'an-pick',title:tip,disabled:!can(x),'aria-pressed':r.id===x.id,'data-fk':'pick-'+k,onclick:()=>{ pick(id); focusFk('pick-'+k); }},h('span',{class:'pk-l',text:lab}),h('b',{text:x.name}),h('span',{class:'pk-c',text:can(x)?x.cost:'Not connected'}))); });
     const head=h('div',{class:'an-eth an-rd','aria-hidden':'true'},h('span',{class:'c-r'}),h('span',{class:'c-n',text:'Engine'}),h('span',{class:'c-p',text:'Cost'}),h('span',{class:'c-k',text:'Where the chat goes'}));
     const grp=h('div',{role:'radiogroup','aria-label':'Engine'});
-    all.forEach(x=>grp.append(h('button',{type:'button',class:'an-eng an-rd',role:'radio',disabled:!can(x),'aria-checked':r.id===x.id,'data-fk':'rd-'+x.id,onclick:()=>{ pick(x.id); focusFk('rd-'+x.id); }},
+    const off=all.filter(x=>!can(x)&&r.id!==x.id).length;
+    all.forEach(x=>(can(x)||r.id===x.id||st.allEng)&&grp.append(h('button',{type:'button',class:'an-eng an-rd',role:'radio',disabled:!can(x),'aria-checked':r.id===x.id,'data-fk':'rd-'+x.id,onclick:()=>{ pick(x.id); focusFk('rd-'+x.id); }},
       h('span',{class:'c-r fl-mark','aria-hidden':'true'}),
       h('span',{class:'c-n'},h('b',{text:x.name}),h('span',{class:'an-prov',text:x.by}),...PICKS.filter(p=>p[2]===x.id).map(p=>h('span',{class:'an-best',text:p[1]}))),
       h('span',{class:'c-p',text:can(x)?x.cost:'Not connected'}),h('span',{class:'c-k',text:x.goes}))));
+    const offrow=off?h('button',{type:'button',class:'an-offrow','aria-expanded':!!st.allEng,'data-fk':'offrow',onclick:()=>{ st.allEng=!st.allEng; paintPanel(); focusFk('offrow'); }},'Not connected \u00b7 '+off+(st.allEng?'  \u25b4':'  \u25be')):null;
     const on=besideOn();
     const sw=h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':on,disabled:!besideCan(),'data-fk':'beside',onclick:()=>{ st.beside=!on; keep(BSK,on?'0':'1'); paintPanel(); focusFk('beside'); }},'Ollama reads alongside: '+(on?'On':'Off'));
     const why=r.key!=='claude_cli'?'It reads alongside only when the Claude login is the engine.':!EOPT.ollama?'Ollama is not running, so it cannot read alongside.':'Claude decides the result. What only Ollama finds is listed separately.';
-    const out=only?[head,grp]:[picks,head,grp,h('div',{class:'an-row'},sw,h('span',{class:'note',text:why}))];
+    const out=only?[head,grp]:[picks,head,grp];
+    if(offrow) out.push(offrow);
+    if(!only) out.push(h('div',{class:'an-row an-beside-row'},sw,besideCan()?null:h('span',{class:'note',text:!EOPT.ollama&&r.key==='claude_cli'?'Ollama is not running.':'Needs the Claude login.'})));
     if(!only&&!can(all[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
     if(all.some(x=>x.paid)) out.push(h('p',{class:'note',text:'A paid engine is added to your bill by what it reads. The two prices are for a million tokens (pieces of words) sent and answered. Your chat is sent to that provider, with names and contact details hidden.'}));
     if(!only) out.push(h('p',{class:'note an-xnote',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
@@ -14283,6 +14287,18 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   :root:is(.hm,[data-theme=dark]) #flow .an-head h2::after,:root:is(.hm,[data-theme=dark]) #flow .an-head p.an-stepline,:root:is(.hm,[data-theme=dark]) #flow .an-head p.an-stepline b{color:#f1d27a}
   :root:is(.hm,[data-theme=dark]) #flow .an-tabs .an-tab:not([aria-selected=true]),:root:is(.hm,[data-theme=dark]) #flow .an-foot button.fl-back{background:#100e0a;color:#f1e3c0;border-color:#7a5f1e}
 }
+/* Engine step: one engine, one row; the same layout as Phantom */
+#flow .an-offrow{display:block;width:100%;min-height:34px;margin:2px 0 0;border:1px dashed var(--line);border-radius:9px;background:transparent;color:var(--ink2);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#flow .an-dyn .an-eng.an-rd{margin:0 0 5px;border-radius:9px;min-height:38px!important}
+#flow .an-dyn .an-eng.an-rd[aria-checked=true]{border-color:#c87a00;box-shadow:inset 0 0 0 1px #c87a00;background:rgba(247,162,27,.14)}
+#flow .an-dyn .an-eng.an-rd[aria-checked=true] .fl-mark{background:#f7a21b;border-color:#c87a00;color:#1d1203}
+#flow .an-dyn .an-eng.an-fixed{cursor:default;flex-wrap:nowrap}
+#flow .an-dyn .an-pick[aria-pressed=true]{background:#f7a21b;border-color:#c87a00;box-shadow:none;color:#1d1203}
+#flow .an-dyn .an-pick[aria-pressed=true] *{color:#1d1203}
+#flow .an-dyn .an-beside-row{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:2px 0 0}
+#flow .an-dyn .an-beside-row .note{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:700px){#flow .an-dyn .an-eng.an-rd .c-n b{font-size:13px}#flow .an-dyn .an-eng.an-rd .an-prov{font-size:11.5px}#flow .an-dyn .an-pick{min-height:38px}#flow .an-dyn .an-beside-row .an-chip,#flow .an-dyn .an-beside-row .note{font-size:13px}}
+@media(max-width:700px){#flow .an-dyn .an-eng.an-rd[aria-checked=true]{flex-wrap:nowrap!important}#flow .an-dyn .an-eng.an-rd[aria-checked=true] .c-k{display:none!important}#flow .an-dyn .an-eng.an-fixed .c-p{display:block!important}}
 /* dropdowns as one row of buttons on phones (nothing floats over the page) */
 .pick{display:none}
 @media(max-width:720px){
