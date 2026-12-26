@@ -7646,6 +7646,7 @@ window.drawOvChart=drawOvChart;
  }
  $('ws-rename').addEventListener('click',e=>editor('ws',e.currentTarget));
  window.ENVEDITLOOK=a=>editor('env',a);
+ $('mbar').addEventListener('click',e=>{ const t=e.target.closest('#mtitle'); if(t&&!$('overview').classList.contains('hide')) editor('ws',t); });
 ['env-look','env-look2'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('click',e=>{ e.stopPropagation(); editor('env',e.currentTarget); }); });
  document.addEventListener('pointerdown',e=>{ if(pop&&!pop.el.contains(e.target)&&e.target!==pop.trigger&&!pop.trigger.contains(e.target)) close(false); },true);
  paint(); sync();
@@ -8913,8 +8914,8 @@ show('radar');
       return t; }
     function envRowEl(e,i){ const cur=ENVL.cur===i, open=cur&&!VV.shut, cn=connList(e), name=(cur?ENVP.name:e.name)||'Untitled', live=envLive(cn);
       const n=(k,v,l)=>h('span',{class:'ev-n',title:v+' '+l},ico(k,20),h('b',{text:v}),h('i',{text:l}));
-      const row=h('div',{class:'ev-row'+(open?' on':'')},envTile(e,cur),h('button',{type:'button',class:'ev-main','aria-expanded':String(open),onclick:()=>{ VV.del=false; if(cur) VV.shut=!VV.shut; else { VV.shut=false; eswitch(i); } paint(); }},
-        h('b',{class:'ev-name',text:name}),h('span',{class:'ev-pill'+(live?' live':'')},ico(live?'link':'up',16),live?'Live':'Upload'),n('users',envSum(cn,'ppl'),'Members'),n('chat',envSum(cn,'msgs'),'Messages'),h('span',{class:'ev-go','aria-hidden':'true',text:'›'})));
+      const row=h('div',{class:'ev-row'+(open?' on':'')},envTile(e,cur),h('button',{type:'button',class:'ev-main','aria-expanded':String(open),onclick:ev=>{ if(open&&ev.target.closest('.ev-name')&&window.ENVEDITLOOK){ ENVEDITLOOK(ev.target.closest('.ev-name')); return; } VV.del=false; if(cur) VV.shut=!VV.shut; else { VV.shut=false; eswitch(i); } paint(); }},
+        h('b',{class:'ev-name'+(open?' edit':''),title:open?'Change the name, icon and colour':name,text:name}),cn.length?n('users',envSum(cn,'ppl'),'Members'):null,cn.length?n('chat',envSum(cn,'msgs'),'Messages'):null,h('span',{class:'ev-go','aria-hidden':'true',text:'›'})));
       return row; }
     /* what Phantom's card has too: who looks after the place, and what the person wants to find out. Neither goes to the analysis. */
     const GOALS=['Is my community healthy?','Why are people leaving?','Why did my revenue go down?','How do people communicate?','Are people engaged?'];
@@ -8938,16 +8939,16 @@ show('radar');
     function envCard(){ const e=rec(), name=ENVP.name||'This environment', fr=(e.types||[]).map(x=>nm(X.ENV,x)).join(', ')||'Not set', ag=nm(X.AGE,e.age), cn=connList(e), researched=ENVP.sources.length>0, lv=lvOf(e);
       const line=(k,l,v,step)=>h('button',{type:'button',class:'ev-line',title:l+': '+v,'aria-label':l+': '+v,onclick:()=>openWiz(step)},ico(k,18),h('b',{text:l}),h('span',{text:v}));
       const rb=(k,l,fn,id)=>h('button',{type:'button',class:'ev-rb',id:id||null,title:l,'aria-label':l,onclick:fn},ico(k,18));
-      const left=h('section',{class:'ev-card ev-org'},h('h2',{text:name}),h('p',{class:'ev-sub',text:fr+' · '+ag}),
+      const left=h('section',{class:'ev-card ev-org'},
         line('link','Connect',cn.length?cn.length+' connected':'None',1),line('users','Age group',ag,2),line('layers','Frame',fr,3),line('doc','Policies',(e.policy&&e.policy.mode)||'No written policy',4),line('globe','Languages',((e.ans&&e.ans.Languages)||['English']).join(', '),5),
         ownerLine(e),
         h('div',{class:'ev-acts'},rb('pen','Edit this environment',()=>{ VV.del=false; openWiz(1); }),rb('folder','Open folder',()=>{ VV.del=false; show('folders'); paint(); },'ev-folder'),rb('minus','Remove this environment',()=>{ VV.del=!VV.del; paint(); })));
       if(VV.del) left.append(h('div',{class:'envdel',role:'alert'},h('span',{text:'Remove "'+name+'"? Its setup, profile and research notes go with it.'}),ibtn('check','Yes, remove it',removeEnv,'pri'),ibtn('x','No, keep it',()=>{ VV.del=false; paint(); })));
-      const tile=(k,title,sub,chip,warn,step)=>h('button',{type:'button',class:'ev-card ev-side',title:title+': '+sub,onclick:()=>openWiz(step)},ico(k,26),h('span',{class:'ev-t'},h('b',{text:title}),h('small',{text:sub})),h('span',{class:'ev-chip'+(warn?' warn':''),text:chip}));
+      const tile=(k,title,sub,chip,warn,step)=>h('button',{type:'button',class:'ev-card ev-side',title:sub?title+': '+sub:title,onclick:()=>openWiz(step)},ico(k,26),h('span',{class:'ev-t'},h('b',{text:title}),sub?h('small',{text:sub}):null),h('span',{class:'ev-chip'+(warn?' warn':''),text:chip}));
       return h('div',{class:'ev-panel'},left,h('div',{class:'ev-right'},
         goalsCard(e),
-        tile('flask','Environment',researched?'Read '+ENVP.collected:'Nothing read yet',researched?'Read':'Not read',!researched,WK.length-2),
-        tile('sliders','Sensitivity',ag+' · '+fr,lv,false,6))); }
+        tile('flask','Environment',researched?'Read '+ENVP.collected:'',researched?'Read':'Not read',!researched,WK.length-2),
+        tile('sliders','Sensitivity','',lv,false,6))); }
     /* ---- AI summary at the top of the Profile: written from the rows, editable with the pencil ---- */
     const SUM={edit:false,draft:null,busy:false,msg:'',confirm:''};
     const SUMK=[['content','Content'],['social','Social'],['risk','Risk']];
@@ -10682,6 +10683,18 @@ html body .wiz.se2-w .wmain .se2-rl>.se2-t{min-width:70px;font-size:12px}
 html body .wiz.se2-w .wmain:not(.hb-open) .se2-p2 .se2-r>.se2-c~.note,html body .wiz.se2-w .wmain:not(.hb-open) .se2-p2>.se2-r:last-child>.note:only-child{display:none}
 /* a chosen button is golden orange, never black */
 html:not(.hm) body .seg>button.on,html:not(.hm) body .seg>button[aria-pressed=true],html:not(.hm) body .seg>button[aria-selected=true],html:not(.hm) body .seg>button[aria-checked=true]{background:#f7a21b!important;color:#1f1a10!important}
+</style>
+<style>/* one name on a page, changed where it shows; no empty rows */
+.ev-card.ev-org>.ev-line:first-child{border-top:0}
+.ev-row .ev-name.edit{text-decoration:underline dotted;text-underline-offset:4px;cursor:text}
+@media(max-width:900px){
+ body:has(#environment:not(.hide)) #mtitle{visibility:hidden}
+ body:has(#overview:not(.hide)) #mtitle{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+ body:has(#overview:not(.hide)) #overview>.top>:is(h1,#ws-rename,#ws-hic){display:none}
+ body:has(#overview:not(.hide)) #overview>.top{margin:0 0 6px;gap:6px}
+ html body #overview>.top .vsw.wptabs{flex:1;display:flex;margin:0}
+ html body #overview>.top .vsw.wptabs>button{flex:1}
+}
 </style>
 <style>/* member invitation */
 .minv{border:0;background:none;padding:2px 0 0;margin:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink,#1f1e1d);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:28px}
