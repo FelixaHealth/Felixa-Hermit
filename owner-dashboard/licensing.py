@@ -1324,7 +1324,7 @@ def notify_me(h) -> None:
         else:
             c.execute("INSERT INTO lic_newsletter(email, ts, topic, token) VALUES(?,?,?,?)", (email, now, topic, token))
         confirm = f"{config.PUBLIC_URL}/api/license/newsletter/confirm?t={token}"
-        intro = "Please confirm that you want the Felixa Hermit newsletter. We write when a new white paper, research note or guide is published, and not otherwise. If this was not you, ignore this mail and nothing happens."
+        intro = "Please confirm that you want the Felixa Hermit newsletter. We write when a new white paper, research note or guide is published. If this was not you, ignore this mail."
         _mail(email, "Confirm your Felixa Hermit newsletter", mail_html.text("Confirm your subscription", intro, [], "Confirm my subscription", confirm), "newsletter_confirm",
               mail_html.render("hermit", "Confirm your subscription", intro, [], "Confirm my subscription", confirm))
     return _reply(h, 200, {"ok": True})
@@ -1351,7 +1351,7 @@ def newsletter_confirm(h) -> None:
             _notify_form("notify", "Newsletter: a new subscriber", "hermit", "New newsletter subscriber", "Someone confirmed their address for the newsletter. They are on the list now.",
                          [("E-mail", email)] + ([("Asked about", topic)] if topic else []), "Open Master", f"{config.PUBLIC_URL}/licences.html", "Joined")
             unsub = f"{config.PUBLIC_URL}/api/license/newsletter/unsubscribe?t={t}"
-            intro = "You are on the Felixa Hermit newsletter. We write when a new white paper, research note or guide is published, and not otherwise."
+            intro = "You are on the Felixa Hermit newsletter. We write when a new white paper, research note or guide is published."
             small = ("Changed your mind?", "Unsubscribe", unsub)
             _mail(email, "You are on the Felixa Hermit newsletter", mail_html.text("Welcome to the newsletter", intro, [], "Read the Library", LIBRARY_URL, small), "newsletter_welcome",
                   mail_html.render("hermit", "Welcome to the newsletter", intro, [], "Read the Library", LIBRARY_URL, small=small))

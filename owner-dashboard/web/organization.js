@@ -192,7 +192,7 @@ function drawKeys() {
   box.append(el("h2", "", "Keys"));
   const k = KEYS && (KEYS.orgs || []).find((x) => x.org_id === o.org_id);
   if (!k) { box.append(el("p", "muted", "No key information for this organization.")); return; }
-  box.append(el("p", "muted", "Keys for the sources this organization uses. They are stored encrypted and never shown."));
+  box.append(el("p", "muted", "Keys for the sources this organization uses. They are stored encrypted."));
   const labelOf = (s) => ((KEYS.sources || []).find((y) => y.source === s) || {}).label || s, fmtOf = (s) => ((KEYS.sources || []).find((y) => y.source === s) || {}).format || "key";
   for (const s of k.sources) {
     const row = el("div", "krow"), lab = labelOf(s.source);
@@ -363,7 +363,7 @@ function drawWorkplace() {
   const box = $("f-workplace"); box.textContent = ""; const o = ORG, w = WORKPLACE || { fields: [], workplaces: [] };
   box.append(el("h2", "", "Workplace"));
   const prod = (CAT && CAT.productName) || o.product;
-  box.append(el("p", "muted", "Who and where " + o.org_name + " is, for " + prod + ". The app sends this when its workplace is set up or changes; you can also write or correct it here. Master keeps labels and numbers only, never the text of a chat."));
+  box.append(el("p", "muted", "Who and where " + o.org_name + " is, for " + prod + ". The app sends this when its workplace is set up or changes; you can also write or correct it here."));
   const entries = [...(w.workplaces || []).map((x) => ({ ...x, fresh: false })), ...WP_NEW.map((id) => ({ id, workplace: {}, source: null, updated: null, fresh: true }))];
   if (!entries.length) box.append(el("p", "small muted", "Nothing saved yet."));
   for (const e of entries) box.append(wpCard(e, w.fields || [], entries.length));
