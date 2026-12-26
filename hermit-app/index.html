@@ -5686,6 +5686,29 @@ const FOROWS={};
  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(true); });
  window.addEventListener('hermit-license-change',()=>{ if(!LIVE) load(true); }); setTimeout(()=>{ if(!LIVE) load(true); },3000);   /* an installed copy: the licence of the device is known a moment after the page */
 })();
+/* The organization's card: avatar, name, messages and folders, with Database and Policies as two round buttons. */
+(function(){
+ const ov=$('#overview'), nav=ov&&ov.querySelector('.ovtiles'); if(!nav) return; const mk=window.OVH.mk;
+ const line=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+ const BUILD=line('<path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18M8 7h4M8 11h4M8 15h4"/>');
+ const card=mk('div'); card.id='orgcard';
+ const av=mk('button','oc-av'); av.type='button'; const t=mk('div','oc-t'), name=mk('b'), nums=mk('div','oc-n'), msgs=mk('span'), fol=mk('span');
+ const ic1=mk('span'); ic1.innerHTML=line('<path d="M21 11.5a8.4 8.4 0 0 1-12 7.6L3 21l1.9-5.7A8.4 8.4 0 1 1 21 11.5z"/>');
+ const ic2=mk('span'); ic2.innerHTML=line('<path d="M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>');
+ nums.append(ic1.firstChild,msgs,mk('i'),ic2.firstChild,fol); t.append(name,nums); card.append(av,t);
+ nav.querySelectorAll('.ovtile').forEach(b=>{ const l=b.dataset.go==='events'?'Database':'Policies'; b.title=l; b.setAttribute('aria-label',l); card.append(b); });
+ nav.replaceWith(card);
+ const rename=()=>$('#ws-rename').click(); av.addEventListener('click',rename); name.addEventListener('click',rename);
+ av.title=name.title='Change the name and icon of the organization'; av.setAttribute('aria-label',av.title);
+ function paint(){ name.textContent=$('#ov-h1').textContent; const b=$('#ws-hic'); if(b&&!b.hidden&&b.innerHTML){ av.innerHTML=b.innerHTML; av.style.background=b.style.background||''; } else av.innerHTML=BUILD;
+  msgs.textContent=(window.ENVAPI?ENVAPI.info().reduce((a,e)=>a+(e.msgs||0),0):0).toLocaleString('en-US');
+  const fl=document.getElementById('fo-list'); fol.textContent=fl?fl.querySelectorAll(':scope>li.rw').length:0; }
+ new MutationObserver(paint).observe($('#ov-h1'),{childList:true,characterData:true,subtree:true});
+ new MutationObserver(paint).observe($('#ws-hic'),{childList:true,attributes:true});
+ setTimeout(()=>{ const fl=document.getElementById('fo-list'); if(fl) new MutationObserver(paint).observe(fl,{childList:true}); if(window.ENVAPI) ENVAPI.on(paint); paint(); },0);
+ const ico=(id,d)=>{ const h=$(id); if(h){ const w=mk('span'); w.innerHTML=line(d).replace('<svg','<svg class="h-ic"'); h.prepend(w.firstChild); } };
+ ico('#ov-envs-h','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18.5 14.5a6.5 6.5 0 0 1 3 5.5"/>');
+})();
 /* Environments of the workplace: one card each, with Open, Edit and Remove, and + Add environment. The data and the actions come from ENVAPI (the environment script). */
 (function(){
  const O=window.OVH, mk=O.mk, say=O.say, list=$('#env-cards'); if(!list) return;
@@ -5694,7 +5717,7 @@ const FOROWS={};
  document.addEventListener('mem-count',paintSub);
  function render(){ if(!window.ENVAPI) return; list.textContent=''; const rd=$('#ov-wsread'), read=rd?[...rd.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(' · '):''; const PAL=['#dc9a4a','#eac595','#7fd1a6','#dfa995','#FFC83A'];
   ENVAPI.info().forEach((e,n)=>{ const li=mk('li','envc'+(e.current?' cur':'')); li.style.setProperty('--ec',e.color||PAL[n%PAL.length]);
-   const ic=mk('button','envc-ic'); ic.type='button'; ic.dataset.uid=e.uid; ic.title='Change the name, icon and colour of '+e.name; ic.setAttribute('aria-label',ic.title); ic.addEventListener('click',ev=>{ ev.stopPropagation(); if(!ENVAPI.pick(e.uid)){ say('Finish or cancel the setup first.'); return; } render(); const b=[...document.querySelectorAll('button.envc-ic')].find(x=>x.dataset.uid===e.uid); if(b&&window.ENVEDITLOOK) ENVEDITLOOK(b); }); if(e.logo&&window.ENVLOGO){ ic.innerHTML=ENVLOGO(e.logo,40); ic.style.padding='0'; ic.style.overflow='hidden'; } else if(e.icon&&window.ENVICON){ ic.innerHTML=ENVICON(e.icon,20); } else ic.textContent=(e.name||'?').trim().charAt(0).toUpperCase();
+   const ic=mk('button','envc-ic'); ic.type='button'; ic.dataset.uid=e.uid; ic.title='Change the name, icon and colour of '+e.name; ic.setAttribute('aria-label',ic.title); ic.addEventListener('click',ev=>{ ev.stopPropagation(); if(!ENVAPI.pick(e.uid)){ say('Finish or cancel the setup first.'); return; } render(); const b=[...document.querySelectorAll('button.envc-ic')].find(x=>x.dataset.uid===e.uid); if(b&&window.ENVEDITLOOK) ENVEDITLOOK(b); }); if(e.logo&&window.ENVLOGO){ ic.innerHTML=ENVLOGO(e.logo,40); ic.style.padding='0'; ic.style.overflow='hidden'; } else if(e.icon&&window.ENVICON){ ic.innerHTML=ENVICON(e.icon,20); } else ic.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12 7.6L3 21l1.9-5.7A8.4 8.4 0 1 1 21 11.5z"/></svg>';
    const t=mk('div','envc-t'); const info=[String(e.age).replace(/^Adults\s+/,''),e.level].concat(e.frames).concat(e.sources?[e.sources+' connected']:[]).join(' · '); t.append(mk('b',null,e.name),mk('span',null,info)); t.title=[e.name,e.age].concat(e.frames,['Level '+e.level,e.researched?'Researched '+e.researched:'Not researched yet']).join(' · '); li.addEventListener('click',ev=>{ if(!ev.target.closest('button,.envc-ask')) ENVAPI.open(e.uid); });
    const head=mk('div','envc-h'); head.append(ic,t); if(e.current) head.append(mk('span','envc-cur','Open now')); li.append(head);
    const chips=mk('div','envc-chips'); [e.age].concat(e.frames,['Level '+e.level]).forEach(x=>chips.append(mk('span','pill',x))); if(e.sources) chips.append(mk('span','pill',e.sources+' connected')); li.append(chips);
@@ -8740,7 +8763,7 @@ show('radar');
     ENVL.cur=0; ENVL.list.push(Object.assign({name:ENVP.name,collected:ENVP.collected,sections:ENVP.sections,sources:ENVP.sources,age:X.get().age,pending:false,data:null,color:null,icon:null,open:false,uid:'e1'},newSetup()));
     ENVL.n=1; ENVL.sig='';
     function envInfo(e){ const cur=e===rec(), tp=strictType(e.age,e.types||['other']), col=cur?ENVP.collected:e.collected;
-      return {uid:e.uid,name:((cur?ENVP.name:e.name)||'Untitled'),age:nm(X.AGE,e.age),frames:(e.types||[]).map(x=>nm(X.ENV,x)),level:e.level||X.LVN[X.recommend(e.age,tp).lvl],researched:(col&&col!=='Not researched yet')?col:'',color:e.color||null,icon:e.icon||null,logo:e.logo||'',current:cur,sources:connList(e).length}; }
+      return {uid:e.uid,msgs:connList(e).reduce((a,x)=>a+(parseInt(String(x.msgs||'').replace(/\D/g,''),10)||0),0),name:((cur?ENVP.name:e.name)||'Untitled'),age:nm(X.AGE,e.age),frames:(e.types||[]).map(x=>nm(X.ENV,x)),level:e.level||X.LVN[X.recommend(e.age,tp).lvl],researched:(col&&col!=='Not researched yet')?col:'',color:e.color||null,icon:e.icon||null,logo:e.logo||'',current:cur,sources:connList(e).length}; }
     function envIdx(uid){ return ENVL.list.findIndex(e=>e.uid===uid&&!e.pending); }
     window.ENVAPI={subs:[],list:()=>ENVL.list.filter(e=>!e.pending).map(e=>{ const i=envInfo(e); return {uid:e.uid,name:i.name,sig:[i.age,i.frames.join(),i.level,i.researched,i.color,i.icon,(i.logo?i.logo.length:0),i.sources].join('~')}; }),cur:()=>rec().uid,on:f=>{ ENVAPI.subs.push(f); },
       info:()=>ENVL.list.filter(e=>!e.pending).map(envInfo),
@@ -10745,6 +10768,28 @@ html body #policies li.pol-hr{align-items:center;min-height:0;height:auto}
  html body #policies #pol-list li.rw:not(.pol-hr)>.rw-m{flex:1 1 auto}
 }
 html body #policies li.pol-hr .pill{background:#8e1f12!important;color:#fff!important;border-color:#8e1f12!important}
+</style>
+<style>/* Organization: the tabs, then the organization's card, then the environments, each with its avatar */
+html body #overview>.top{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+html body #overview>.top>:is(h1,#ws-rename,#ws-hic,.sp){display:none!important}
+html body #overview>.top .vsw.wptabs{order:-1;flex:1 1 100%;display:flex;margin:0}
+html body #overview>.top .vsw.wptabs>button{flex:1}
+@media(min-width:901px){ html body #overview>.top{padding-right:128px} }
+#orgcard{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 18px -14px rgba(60,42,8,.5)}
+#orgcard .oc-av{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:13px;background:#242118;color:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+#orgcard .oc-av img{width:100%;height:100%;object-fit:cover}
+#orgcard .oc-t{flex:1;min-width:0;display:grid;gap:2px}
+#orgcard .oc-t b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#orgcard .oc-n{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700}
+#orgcard .oc-n svg{width:19px;height:19px;color:#b7831f}
+#orgcard .oc-n i{width:2px;height:17px;background:#d9a441}
+html body #orgcard .ovtile{flex:none;width:40px!important;height:40px!important;min-height:0!important;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #d8b64a;box-shadow:none}
+html body #orgcard .ovtile>span:not(.ovtile-ic){display:none}
+html body #orgcard .ovtile .ovtile-ic{width:auto;height:auto;background:none;color:#8a5a08}
+html body #orgcard .ovtile .ovtile-ic svg{width:19px;height:19px}
+html body #overview .envc-ic{width:44px!important;height:44px!important;border-radius:13px!important;background:var(--ec,#b4530f)!important;color:#fff!important;display:grid!important;place-items:center}
+.ovx-h h2 .h-ic{width:24px;height:24px;margin-right:8px;vertical-align:-4px}
+@media(max-width:900px){ html body:has(#overview:not(.hide)) #mtitle{visibility:hidden} }
 </style>
 <style>/* member invitation */
 .minv{border:0;background:none;padding:2px 0 0;margin:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink,#1f1e1d);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:28px}
