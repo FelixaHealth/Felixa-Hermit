@@ -83,7 +83,7 @@ function renderRemoved() {
 // one card per organization: who, where it stands, how long, and a way in to manage its access
 function renderOrgs() {
   const box = $('orgcards'); box.textContent = ''; renderRemoved();
-  const list = ORGS.filter(x => !x.removed);
+  const list = ORGS.filter(x => !x.removed && x.plan !== 'VIP');      // Felixa VIP people are listed under Personal use
   if (!list.length) box.append(el('p', 'muted', 'No organizations yet.'));
   for (const o of list) {
     const a = el('a', 'acard'), l = left(o); a.href = orgLink(o.org_id);
@@ -299,7 +299,30 @@ async function loadAll() {
   ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF;
   DLIM = o.default_limits || [null, null, null]; DTRIAL = o.trial_days || 14; drawDefaults();
   REQS = r.requests; renderOrgs(); renderRequests(r.requests); renderWaiting(r.requests); renderEvents(e);
+  renderVip(await api('api/license/admin/vip'));
 }
+// ---- Personal use: Felixa VIP
+function renderVip(v) {
+  $('vip-state').textContent = v.on_sale ? 'On sale \u00b7 ' + v.price + ' a month' : 'Not on sale yet';
+  $('vip-setup').textContent = v.on_sale ? 'Stripe reports each payment to ' + v.webhook + '.' :
+    'To sell it: in Stripe make a monthly ' + v.price + ' Payment Link and a webhook to ' + v.webhook + ' (checkout.session.completed, invoice.paid, customer.subscription.deleted). Then set HERMIT_VIP_PAY_URL' +
+    (v.has_link ? ' (done)' : '') + ' and HERMIT_STRIPE_WEBHOOK_SECRET' + (v.has_secret ? ' (done)' : '') + ' on Felixa Master in Railway.';
+  const box = $('viplist'); box.textContent = '';
+  if (!v.people.length) box.append(el('p', 'muted', 'Nobody yet.'));
+  for (const p of v.people) {
+    const row = el('div', 'vrow'), who = el('a', 'vwho', p.email || p.name), more = el('button', '', '+31'); who.href = orgLink(p.org_id); more.type = 'button'; more.title = 'Add 31 days';
+    more.addEventListener('click', () => act(() => api('api/license/admin/vip', { email: p.email, days: 31 }), '31 days added.'));
+    row.append(who);
+    if (p.addon) row.append(el('span', 'apill', 'Add-on'));
+    row.append(el('span', 'apill ' + (p.on ? 'active' : 'locked'), p.on ? 'to ' + new Date(p.until * 1000).toLocaleDateString('en-CA', { day: 'numeric', month: 'short' }) : 'Ended'), el('span', 'muted', p.used + '/' + v.month_limit), more);
+    box.append(row);
+  }
+}
+$('vipform').addEventListener('submit', e => {
+  e.preventDefault(); const email = $('vip-email').value.trim(), days = num($('vip-days').value);
+  if (!email) { say('Write the e-mail address.', true); return; }
+  act(async () => { await api('api/license/admin/vip', { email, days }); $('vip-email').value = ''; }, 'Added. A new person gets their code by e-mail.');
+});
 function openFromLink() {
   // A button in a notice e-mail opens this page at ?org=ID (the organisation's detail) or ?req=ID (the access request).
   const q = new URLSearchParams(location.search), org = q.get('org'), req = q.get('req'), setup = q.get('setup');
