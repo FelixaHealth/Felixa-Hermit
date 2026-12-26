@@ -47,6 +47,8 @@ def request(org_id: str, who: str, product: str) -> dict:
         name = org["name"]
     store.audit(who, "product.request", org_id, product)
     label = LABEL[product]
+    import licensing                                                                                              # here, not above: licensing imports this module
+    licensing.note("wish", org_id, f"{name} asks for access to {label}.", product)
     body = f"{who} in {name} asked for access to {label}.\n\nOpen Master, the organization's Engine folder, to switch {label} on for them."
     html = mail_html.render("hermit", f"{label} access request", f"{who} in {name} asked for access to {label}. Switch it on in the organization's Engine folder in Master.",
                             [("Who asked", who), ("Organisation", name), ("Product", label)], "Open Master", config.PUBLIC_URL)
