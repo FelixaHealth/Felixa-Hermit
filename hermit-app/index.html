@@ -12358,6 +12358,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       var an=null, seen=[];
       try{ take.ctx=early||new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; var sound=take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take,sound); }catch(e){ an=null; }
       stage('listen'); el('dot').classList.add('on'); el('time').textContent=clock(0); label('pause','Pause'); el('pause').classList.remove('on');
+      mini(true);                                     /* one tap on the microphone: Hermit's Radar is up and listening; the Radar key shows the recording window instead */
       take.tick=setInterval(function(){
         if(S!==take) return;
         var sec=elapsed(take); el('time').textContent=clock(sec); bar(sec,MAX);
@@ -15360,7 +15361,7 @@ window.LiveRadar=(function(){
     msgs.push({n:n,who:who,text:text,at:new Date().toISOString()});
     if(attack){ quiet=0; if(stage>=2&&who!==attacker){ stage=3; mark(n,'E'); } else { if(stage<2) stage=2; mark(n,'I'); } attacker=who; }
     else if(heard.calm){ quiet=0; if(stage>1) stage=1; mark(n,'G'); }
-    else if(heard.early||kinds.length){ quiet=0; if(stage<1){ stage=1; mark(n,'T'); } }
+    else if(heard.early||heard.loud||heard.fast||kinds.length){ quiet=0; if(stage<1){ stage=1; mark(n,'T'); } }
     else if(++quiet>=5){ stage=0; attacker=''; }
     stages.push(stage); draw();
   }
