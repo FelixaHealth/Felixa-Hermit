@@ -7804,7 +7804,8 @@ show('radar');
     const row=r=>{ const ok=r.st==='Ready'||r.st==='Live', name=esc(nm(r)), msgs=r.link?'Link only':/^[\d,]+$/.test(String(r.msgs))?r.msgs+'<i class="db-w">'+(String(r.msgs)==='1'?' message':' messages')+'</i>':esc(r.msgs);
       return `<li class="rw db-f" data-day="${day(r.at)}"><span class="db-tile" aria-hidden="true">${IC[r.k]||IC.up}</span><button type="button" class="db-fn" data-id="${r.id}" aria-label="Open ${name}" title="${name}"><b>${name}</b><span class="rw-m">${msgs}</span></button><button type="button" class="ib db-fn db-eye" data-id="${r.id}" aria-label="View ${name}" title="View">${EYE}</button>${r.link?'':`<button type="button" class="ib db-go" data-use="${r.id}" aria-label="Analyze ${name}" title="${ok?'Analyze':'Finish it first: open it'}"${ok?'':' disabled'}>${BARS}</button>`}<button type="button" class="ib dng so-del" data-del="${r.id}" aria-label="Remove ${name}" title="Remove">\u2212</button></li>`; };
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
-    $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div>';
+    $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div><div class="so-sec" id="an-recsec" hidden><h2>Recordings</h2><ul class="rows" id="an-recs" aria-label="Recordings"></ul></div>';
+    if(window.LIVEREC) window.LIVEREC();
     const box=document.getElementById('db-files');
     if(box){ const files=S.filter(r=>!['api','discord','twl'].includes(r.k));
       const art='<span class="fo-ic" aria-hidden="true"><svg viewBox="0 0 100 80"><defs><linearGradient id="dbg-files" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d57a"/><stop offset="1" stop-color="#dc9114"/></linearGradient></defs><path d="M6 14a6 6 0 0 1 6-6h22l8 8h40a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#b8750a"/><path d="M2 30a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6l-6 40a6 6 0 0 1-6 5H12a6 6 0 0 1-6-5z" fill="url(#dbg-files)" stroke="#b8750a" stroke-width="1.5"/></svg><i>'+IC.up+'</i></span>';
@@ -11843,6 +11844,8 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 @keyframes vr-alarm{to{transform:scale(1.05)}}
 #vr-win .vr-act.beeping{background:#f3ead2;color:#16251d}
 @media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen].alert .vr-who-now{animation:none}}
+/* recordings under Live: one line each */
+#an-recs .rw{flex-wrap:nowrap}#an-recs .rw-n{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#an-recs .rw-m,#an-recs .ib{flex:none}
 /* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
 #vr-win .vr-flt{display:none!important}
 /* the window's buttons are icons; the name stays for a screen reader and on hover */
@@ -11917,7 +11920,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   }
   function online(){ return !!owner&&owner!=='local'; }
   function get(id){ return KEPT.filter(function(r){ return r.id===id; })[0]||null; }
-  function redraw(){ if(window.FOLH&&window.FOLH.redraw) window.FOLH.redraw(); }
+  function redraw(){ if(window.FOLH&&window.FOLH.redraw) window.FOLH.redraw(); if(window.LIVEREC) window.LIVEREC(); }
   /* the list as it now stands; a recording already on screen stays the same object, and the page is drawn again only when something shown has changed */
   function set(rows){
     var shown=function(){ return JSON.stringify(KEPT.map(function(r){ return [r.id,r.name,r.folder]; })); }, was=shown();
@@ -12492,8 +12495,8 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     page=d.createElement('dialog'); page.id='vr-page'; page.hidden=true; page.setAttribute('aria-labelledby','vr-pg-h');
     page.innerHTML='<p class="rcd-back"><button type="button" class="rcd-ic" data-pg="x"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button></p>'
       +'<section class="rcd-card"><h1 id="vr-pg-h" data-pg="h"></h1><p class="rcd-meta" data-pg="meta"></p><audio controls preload="metadata" data-pg="audio"></audio>'
-      +'<div class="rcd-act"><button type="button" class="rcd-ic gold" data-pg="run" aria-label="Run Analysis" title="Run Analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg></button><button type="button" class="rcd-ic gold" data-pg="go" aria-label="Add to the analysis" title="Add to the analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
-      +'<p class="vr-path" data-pg="say" role="status" hidden></p></section>'
+      +'<div class="rcd-act"><button type="button" class="rcd-ic gold" data-pg="run" aria-label="Run Analysis" title="Run Analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg></button><button type="button" class="rcd-ic gold" data-pg="go" aria-label="Add to the analysis" title="Add to the analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="rcd-ic" data-pg="report" aria-label="Report" title="Report"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg></button></div>'
+      +'<p class="vr-path" data-pg="say" role="status" hidden></p><div data-pg="rep" hidden></div></section>'
       +'<section class="rcd-card"><h2>Transcript</h2><ol class="vr-tr" data-pg="tr"></ol><textarea class="vr-text" data-pg="text" aria-label="The text of the recording" readonly></textarea></section>'
       +'<section class="rcd-card"><h2>Name and folder</h2><div class="rcd-edit"><label>Name<input data-pg="name" maxlength="80"></label><label>Folder<select data-pg="folder"></select></label>'
       +'<button type="button" class="rcd-ic" data-pg="keep" aria-label="Save changes" title="Save changes"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></svg></button></div><div><button type="button" class="rcd-ic red" data-pg="del" aria-label="Delete recording" title="Delete recording"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button></div></section>';
@@ -12501,6 +12504,12 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     var on=function(name,fn){ pg(name).addEventListener('click',function(){ if(P) fn(P); }); };
     on('x',closePage);
     on('run',function(){ closePage(); onward(); });
+    on('report',function(p){
+      pg('report').disabled=true;
+      import(new URL(BASE+'report.js',d.baseURI).href).then(function(m){
+        return m.show(pg('rep'),{name:p.rec.name,date:new Date(p.rec.recorded).toLocaleDateString('en-CA'),seconds:p.rec.seconds,lines:p.rec.lines||[],sound:function(){ return window.HmRecs.sound(p.rec.id); }},'#f7a21b');
+      }).then(function(){ pg('report').disabled=false; },function(){ pg('report').disabled=false; if(P===p) tell('The report could not be made.'); });
+    });
     on('go',function(p){
       pg('go').disabled=true; tell('Adding it to Hermit\u2026');
       window.HermitSource.add(sourceFile(p.rec)).then(function(){ if(P!==p) return; inAnalysis(p); tell('Added. Press Run Analysis to include it in the results.'); },function(e){ if(P!==p) return; pg('go').disabled=false; tell((e&&e.message)||'That did not work. Try again.'); });
@@ -12522,6 +12531,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(!page) buildPage();
     closePage();
     var p=P={rec:r,url:''};
+    pg('rep').textContent=''; pg('rep').hidden=true; pg('report').disabled=false; pg('report').hidden=!(r.lines&&r.lines.length);
     pg('h').textContent=r.name;
     pg('x').setAttribute('aria-label',r.folder+' folder'); pg('x').title=r.folder+' folder'; inAnalysis(p);
     var list=pg('tr'); list.textContent=''; list.hidden=!r.lines; pg('text').hidden=!!r.lines; pg('text').value=r.text||'';
@@ -12633,6 +12643,29 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(d.visibilityState==='hidden'){ if(recording(S)&&S.mr.state==='recording') S.missed=true; }
     else if(recording(S)||S.busy) awake(true);
   });
+  /* Live also lists the recordings kept in this environment: one row each, to open or to send on to the analysis */
+  function sendKept(id,b){
+    var r=window.HmRecs.get(id); if(!r) return;
+    if(window.ANHAS&&window.ANHAS(safeName(r.name))){ onward(); return; }
+    b.disabled=true;
+    window.HermitSource.add(sourceFile(r)).then(function(){ onward(); },function(e){ b.disabled=false; window.alert((e&&e.message)||'That did not work. Try again.'); });
+  }
+  window.LIVEREC=function(){
+    var ul=d.getElementById('an-recs'); if(!ul||!window.HmRecs) return;
+    var rows=window.HmRecs.all().filter(function(r){ return window.HmRecs.mine(r); });
+    d.getElementById('an-recsec').hidden=!rows.length; ul.textContent='';
+    rows.forEach(function(r){
+      var li=d.createElement('li'); li.className='rw';
+      var n=d.createElement('span'); n.className='rw-n'; n.textContent=r.name; n.title=r.name;
+      var m=d.createElement('span'); m.className='rw-m'; m.textContent=clock(r.seconds);
+      var btn=function(label,path,fn){ var b=d.createElement('button'); b.type='button'; b.className='ib'; b.setAttribute('aria-label',label+' '+r.name); b.title=label; b.innerHTML=svg(path); b.addEventListener('click',function(){ fn(b); }); return b; };
+      li.appendChild(n); li.appendChild(m);
+      li.appendChild(btn('View','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',function(){ showPage(r.id); }));
+      if(canRead()) li.appendChild(btn('Send to analytics','<path d="M5 20v-6M12 20V9M19 20V4"/>',function(b){ sendKept(r.id,b); }));
+      ul.appendChild(li);
+    });
+  };
+  window.LIVEREC();
   window.HermitRec={open:open,show:showPage};
 })();
 </script>

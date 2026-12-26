@@ -15,7 +15,7 @@ router = APIRouter()
 PROGRAM = Path(__file__).resolve().parent.parent.parent / "phantom" / "static" / "whisper"
 # Hermit's own, beside the sealed files and served as one of them: it says who is speaking while the recording runs (the same file as static/whisper/live.js in Phantom)
 LIVE = Path(__file__).resolve().parent / "voice_live.js"
-OWN = {"live.js": LIVE, "alert.js": Path(__file__).resolve().parent / "voice_alert.js"}      # alert.js: heated moments while recording
+OWN = {"live.js": LIVE, "alert.js": Path(__file__).resolve().parent / "voice_alert.js", "report.js": Path(__file__).resolve().parent / "voice_report.js"}      # alert.js: heated moments while recording
 FILES = {"worker.js": "text/javascript", "speakers.js": "text/javascript", "heard.js": "text/javascript", "transformers.js": "text/javascript",
          "ort-wasm-simd-threaded.mjs": "text/javascript", "ort-wasm-simd-threaded.wasm": "application/wasm"}
 # the speech worker runs WebAssembly: its own rules allow that and nothing from another address
