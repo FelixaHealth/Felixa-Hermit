@@ -9116,7 +9116,7 @@ show('radar');
     return sel;
   }
   /* the robot button steps up only while Back and Next sit at the bottom of the screen */
-  const lowFoot=()=>{ const r=foot&&foot.getBoundingClientRect(), on=!!(r&&r.height&&r.bottom>innerHeight-66&&r.top<innerHeight-14); document.body.classList.toggle('an-lowfoot',on); if(on) document.body.style.setProperty('--an-bot',Math.round(innerHeight-r.top+6)+'px'); };
+  const lowFoot=()=>{ const r=foot&&foot.getBoundingClientRect(), on=!!(r&&r.height&&r.bottom>innerHeight-118&&r.top<innerHeight-82); document.body.classList.toggle('an-lowfoot',on); if(on) document.body.style.setProperty('--an-bot',Math.round(innerHeight-r.top+6)+'px'); };
   addEventListener('scroll',()=>requestAnimationFrame(lowFoot),{passive:true}); addEventListener('resize',()=>requestAnimationFrame(lowFoot));
   /* phones draw step 2 as Phantom does: a dropdown with the dates under it, a dropdown with a number box under it. The choices and what is sent are the same. */
   const PHONE=matchMedia('(max-width:700px)');
@@ -13751,6 +13751,65 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   :root.hm #flow .an-tabs .an-tab .an-n{background:none!important;color:inherit!important;border:1px solid currentColor}
   :root.hm #flow .an-foot{background:#17130c!important;border-color:#7a5f1e!important}
   :root.hm #so-ov .so-mh{background:#17130c;border-color:#7a5f1e}
+}
+/* phones: Phantom's measures to the pixel, in Hermit's velvet black and gold */
+@media(max-width:700px){
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)){background:#f5efe0!important;background-image:none!important}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) :is(main,#flow,.mbar){background:transparent!important}
+  body:has(#flow:not(.hide)) main{padding-left:14px!important;padding-right:14px!important}
+  body:has(#flow:not(.hide)) #menubtn{width:40px;height:40px;min-height:40px;border-radius:14px;border:1px solid #d7ccb4}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #menubtn{background:#fffdf8;color:#17130f}
+  #flow .an-head{padding:8px 12px 5px!important;border-bottom:0!important}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-head .an-ic{width:32px;height:32px;border-radius:9px;background-color:#fffdf6;border:1px solid #d8c280;background-size:18px;background-position:center;background-repeat:no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317130f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 20h16M7 17v-6M12 17V6M17 17v-9'/%3E%3C/svg%3E")}
+  #flow .an-head h2::after{font-size:16px;font-weight:800}
+  #flow .an-tabs{padding:4px 8px 8px!important;gap:4px}
+  #flow .an-tabs .an-tab{height:34px!important;min-height:34px!important;max-height:34px;border-radius:9px!important;font-size:12.5px!important;font-weight:600}
+  #flow .an-tabs .an-tab:not([aria-selected=true]){flex:0 0 32px!important}
+  #flow .an-tabs .an-tab[aria-selected=true]{font-size:13px!important;font-weight:700;justify-content:flex-start;padding:0 6px!important;gap:6px}
+  #flow .an-tabs .an-tab .an-n{width:18px;height:18px;min-width:18px;border-radius:50%;font-size:12px;line-height:16px;text-align:center;padding:0}
+  #flow .an-tabs .an-tab .an-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-tabs .an-tab:not([aria-selected=true]){background:#fffdf6!important;border:1px solid #d8c280!important;color:#40372a!important}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-tabs .an-tab[aria-selected=true]{background:#17130f!important;border-color:#17130f!important;color:#f1d27a!important}
+  #flow .an-panel{margin-top:10px!important;gap:11px!important}
+  /* the step's content: separate cards, no frame around the frames */
+  #flow .an-body{border:1px solid #e6dcc0!important;border-radius:12px;background:#fffdf8;padding:6px 10px}
+  #flow .an-body:has(>.an-dyn:not([hidden])){border:0!important;background:transparent!important;padding:0!important}
+  #flow .an-dyn{gap:8px!important;display:flex;flex-direction:column}
+  #flow .an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp)){border:1px solid #e6dcc0;border-radius:12px;background:#fffdf8;padding:7px 10px 10px;margin:0}
+  :root:is(.hm,[data-theme=dark]) #flow :is(.an-body,.an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp))){background:#15120c;border-color:#5c4a1c!important}
+  #flow .an-dyn .an-sec>.an-lab,#flow .an-dyn .an-evs .an-evhead>b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:13px!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:16px;margin:0 0 3px!important;padding:0 3px}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-sec>.an-lab,:root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-evs .an-evhead>b{color:#7a5608!important}
+  #flow .an-dyn :is(.an-secp,.an-secv){gap:6px!important}
+  #flow .an-dyn select.an-drop{height:40px!important;min-height:40px!important;border-radius:9px!important;font-size:16px;font-weight:600;padding:0 14px}
+  #flow .an-dyn .an-secp .an-dates{margin-top:0!important}
+  #flow .an-dyn .an-dates .an-pl{font-size:12px;font-weight:600}
+  #flow .an-dyn .an-dates .an-in{height:36px!important;min-height:36px!important;border-radius:9px!important;font-size:13px;font-weight:600;padding:0 4px}
+  #flow .an-dyn .an-secv .an-or{font-size:13px!important;letter-spacing:.06em;padding:0 3px;line-height:21px}
+  #flow .an-dyn .an-secv .an-vol-in{flex:0 0 110px!important;width:110px!important;height:36px!important;min-height:36px!important;border-radius:9px!important;font-size:16px;font-weight:700}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-dyn :is(select.an-drop,.an-dates .an-in,.an-vol-in){background-color:#fffefb;border:1px solid #d9cdb4!important;color:#17130f;box-shadow:none}
+  /* Back and Next, as large as Phantom's; no link and no sentence between them */
+  #flow .an-foot{padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important;border-radius:14px!important;height:auto}
+  #flow .an-foot button.an-b,#flow .an-foot button.fl-back{height:50px!important;border-radius:9px!important;font-size:16px!important;font-weight:700}
+  #flow .an-foot button.fl-back{width:96px;min-width:96px!important}
+  #flow .an-foot button.wz-go{min-width:170px!important}
+  #flow .an-foot #fl-skip{display:none}
+  #flow .an-foot .an-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-foot button.fl-back{background:#fffdf6!important;border:1px solid #d3b35a!important;color:#24201a}
+  /* every green on this page is velvet black and gold */
+  #flow .an-foot button.wz-go,#flow #source #so-v9 .v9-big,#flow #source #so-v9 .v9-dz button,#flow #source #so-v9 .v9-req{background:#17130f!important;color:#f1d27a!important;border:1px solid #7a5f1e!important}
+  #flow #source #so-v9 .v9-big svg{color:#f1d27a}
+  #so-ov .so-btn.pri:not(:disabled){background:#17130f!important;color:#f1d27a!important}
+  body:has(#flow:not(.hide)) .fc-launch{width:32px!important;height:32px!important;padding:2px!important;min-height:0}
+  body:has(#flow:not(.hide)) .fc-launch .bi{width:26px;height:26px}
+  body:has(#flow:not(.hide)) .fc-launch .bi svg{width:17px;height:17px}
+  body:has(#flow:not(.hide)):not(.an-lowfoot) .fc-launch{bottom:calc(84px + env(safe-area-inset-bottom));right:14px}
+  body:has(#flow:not(.hide)) .fc-launch,body:has(#flow:not(.hide)) .fc-launch .bi{background:linear-gradient(180deg,#f6d77a,#c8961f)!important;border-color:#9a7008!important;color:#2a1d03!important}
+  /* the top bar, as Phantom's: no white strip, round buttons at its height */
+  body:has(#flow:not(.hide)) main{padding-top:18px!important}
+  body:has(#flow:not(.hide)) #mbar{height:62px;margin-bottom:0!important;padding:11px 10px!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #mbar{background:#f5efe0!important}
+  body:has(#flow:not(.hide)) #mbar>:is(#mbar-look,#vr-top){width:44px;height:44px;min-height:44px;border-radius:50%;box-shadow:none}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #mbar>:is(#mbar-look,#vr-top){background:#fffdf8;border:1px solid #d7ccb4;color:#17130f}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
