@@ -11516,6 +11516,8 @@ dialog#vr-win{border-color:#e3d9bd;background:linear-gradient(180deg,#fffdf6,#f7
 #vr-win .vr-body{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 #vr-win .vr-big{min-height:min(250px,36dvh);padding:22px 16px;background:#fff;border-color:#e8dfc4}
 #vr-win .vr-mic{background:#f3ead2;color:#8a5a00}#vr-win[data-stage=listen] .vr-mic{background:#b3392a;color:#fff}
+#vr-win .vr-big{min-height:0;padding:16px 14px;gap:8px}#vr-win .vr-mic{width:56px;height:56px}#vr-win .vr-mic svg{width:26px;height:26px}#vr-win .vr-big progress{width:min(220px,100%);height:3px;margin:0;border:0;accent-color:#f7a21b}
+.vr-who-now{display:flex;align-items:center;gap:8px;min-height:22px;font-size:14px;font-weight:700}.vr-who-now[hidden],#vr-win:not([data-stage=listen]) .vr-who-now{display:none}.vr-who-now i{width:14px;height:14px;border-radius:50%;animation:vr-new .4s ease-out}.vr-who-now i.now{box-shadow:0 0 0 3px #fff,0 0 0 5px currentColor;transform:scale(1.15)}#vr-win .vr-who-now span{color:inherit}@keyframes vr-new{from{transform:scale(2.2);opacity:0}}@media(prefers-reduced-motion:reduce){.vr-who-now i{animation:none}}
 #vr-win.voice[data-stage=listen] .vr-mic{background:#f7a21b;color:#2b1a12;box-shadow:0 0 0 6px rgba(247,162,27,.3)}
 #vr-win .vr-help{max-width:40ch;line-height:1.6;color:#6b6046}#vr-win .vr-time{line-height:1.6}
 #vr-win .vr-words{gap:4px}
@@ -11819,8 +11821,32 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   }
 
   /* ---- listening ---- */
+  /* a dot per speaker while listening, where this copy has its own speech files (the voice model listens a few seconds at a time) */
+  function dots(count,who){
+    var row=el('who'); row.hidden=!count;
+    if(!count){ row.textContent=''; return; }
+    var name=row.querySelector('span'); if(!name){ name=d.createElement('span'); row.appendChild(name); }
+    var all=row.querySelectorAll('i');
+    for(var n=all.length;n<count;n++){ var i=d.createElement('i'); i.style.background=i.style.color=COLORS[n]; row.insertBefore(i,name); }
+    [].forEach.call(row.querySelectorAll('i'),function(x,n){ x.classList.toggle('now',n===who); });
+    name.textContent='Speaker '+(who+1);
+  }
+  function follow(t,sound){
+    ownSpeech().then(function(own){
+      if(!own||S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
+      try{
+        t.live=new Worker(BASE+'live.js',{type:'module'});
+        t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
+        t.tap=t.ctx.createScriptProcessor(4096,1,1);
+        t.tap.onaudioprocess=function(e){ if(t.since&&t.live) t.live.postMessage({pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate}); };
+        sound.connect(t.tap); t.tap.connect(t.ctx.destination);
+      }catch(e){}                                   /* no dots on this device; the recording goes on */
+    });
+  }
   function release(t){
     if(!t) return;
+    if(t.tap){ t.tap.onaudioprocess=null; t.tap.disconnect(); t.tap=null; }
+    if(t.live){ t.live.terminate(); t.live=null; }
     clearInterval(t.tick);
     if(t.stream) t.stream.getTracks().forEach(function(x){ x.onended=null; x.stop(); });
     if(t.ctx){ try{ t.ctx.close(); }catch(e){} }
@@ -11866,7 +11892,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function start(){
     drop();
     var take=S=fresh();
-    stage('wait'); el('time').textContent=clock(0); big('Waiting for the microphone\u2026','Allow microphone access to begin recording.');
+    stage('wait'); dots(0); el('time').textContent=clock(0); big('Waiting for the microphone\u2026','Allow microphone access to begin recording.');
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ blocked('This browser cannot record.','Choose a recording file instead.'); el('retry').hidden=true; return; }
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
       if(S!==take){ stream.getTracks().forEach(function(x){ x.stop(); }); return; }       /* closed while the browser was still asking */
@@ -11881,7 +11907,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       stream.getTracks().forEach(function(x){ x.onended=function(){ take.missed=true; stopRecording(); }; });     /* a call or another app took the microphone: what was heard is kept */
       take.since=performance.now(); take.began=Date.now();
       var an=null, seen=[];
-      try{ take.ctx=new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; take.ctx.createMediaStreamSource(stream).connect(an); }catch(e){ an=null; }
+      try{ take.ctx=new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; var sound=take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take,sound); }catch(e){ an=null; }
       stage('listen'); el('dot').classList.add('on'); el('time').textContent=clock(0); label('pause','Pause'); el('pause').classList.remove('on');
       take.tick=setInterval(function(){
         if(S!==take) return;
@@ -11894,7 +11920,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
         if(sec>=MAX) stopRecording();
       },200);
       awake(true);
-      big('\u25cf Listening','Up to 60 minutes. Keep this window open. Press Stop and review when you are done.');
+      big('\u25cf Listening','Up to 60 minutes. Keep this window open.');
     },function(e){ if(S===take) blocked.apply(null,why(e)); });
   }
   function pause(){
@@ -12208,7 +12234,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     win.innerHTML='<div class="vr-head"><h2 id="vr-h">Record a conversation</h2><span class="vr-dot" data-vr="dot" aria-hidden="true"></span><b class="vr-time" data-vr="time" role="timer" aria-label="Recording time">00:00</b>'
       +'<canvas class="vr-wave" data-vr="wave" width="240" height="28" aria-hidden="true"></canvas><button type="button" class="vr-x" data-vr="x" aria-label="Close">\u00d7</button></div>'
       +'<div class="vr-body" data-vr="body">'
-      +'<div class="vr-big" data-on="wait listen review working blocked"><span class="vr-mic">'+MIC+'</span><p class="vr-state" data-vr="state" role="status"></p><p class="vr-help" data-vr="help"></p><progress class="vr-bar" data-vr="bar" aria-label="Progress" hidden></progress></div>'
+      +'<div class="vr-big" data-on="wait listen review working blocked"><span class="vr-mic">'+MIC+'</span><p class="vr-state" data-vr="state" role="status"></p><div class="vr-who-now" data-vr="who" role="status" hidden></div><p class="vr-help" data-vr="help"></p><progress class="vr-bar" data-vr="bar" aria-label="Progress" hidden></progress></div>'
       +'<div class="vr-words" data-on="words"><div class="vr-top"><h3 data-vr="h"></h3><label class="vr-people" data-vr="peoplewrap">People<select data-vr="people"><option value="0">Work it out</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>'
       +'<p class="vr-hint" data-vr="hint"></p><ol class="vr-tr" data-vr="tr"></ol><textarea class="vr-text" data-vr="text" aria-label="The text of the recording"></textarea></div>'
       +'<div data-on="review"><div class="vr-flt" data-vr="own"><label class="vr-dd" title="Language spoken">'+IC.globe+'<select data-vr="lang" aria-label="Language spoken">'+LANGS.map(function(l){ return '<option value="'+l+'">'+l.charAt(0).toUpperCase()+l.slice(1)+'</option>'; }).join('')+'</select></label>'
