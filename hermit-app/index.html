@@ -12373,8 +12373,8 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     page=d.createElement('dialog'); page.id='vr-page'; page.hidden=true; page.setAttribute('aria-labelledby','vr-pg-h');
     page.innerHTML='<p class="rcd-back"><button type="button" class="rcd-ic" data-pg="x"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button></p>'
       +'<section class="rcd-card"><h1 id="vr-pg-h" data-pg="h"></h1><p class="rcd-meta" data-pg="meta"></p><audio controls preload="metadata" data-pg="audio"></audio>'
-      +'<div class="rcd-act"><button type="button" class="rcd-ic gold" data-pg="run" aria-label="Run Analysis" title="Run Analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg></button><button type="button" class="rcd-ic gold" data-pg="go" aria-label="Add to the analysis" title="Add to the analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>'
-      +'<p class="vr-path" data-pg="say" role="status" hidden></p></section>'
+      +'<div class="rcd-act"><button type="button" class="rcd-ic gold" data-pg="run" aria-label="Run Analysis" title="Run Analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg></button><button type="button" class="rcd-ic gold" data-pg="go" aria-label="Add to the analysis" title="Add to the analysis"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="rcd-ic" data-pg="report" aria-label="Report" title="Report"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg></button></div>'
+      +'<p class="vr-path" data-pg="say" role="status" hidden></p><div data-pg="rep" hidden></div></section>'
       +'<section class="rcd-card"><h2>Transcript</h2><ol class="vr-tr" data-pg="tr"></ol><textarea class="vr-text" data-pg="text" aria-label="The text of the recording" readonly></textarea></section>'
       +'<section class="rcd-card"><h2>Name and folder</h2><div class="rcd-edit"><label>Name<input data-pg="name" maxlength="80"></label><label>Folder<select data-pg="folder"></select></label>'
       +'<button type="button" class="rcd-ic" data-pg="keep" aria-label="Save changes" title="Save changes"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></svg></button></div><div><button type="button" class="rcd-ic red" data-pg="del" aria-label="Delete recording" title="Delete recording"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button></div></section>';
@@ -12382,6 +12382,12 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     var on=function(name,fn){ pg(name).addEventListener('click',function(){ if(P) fn(P); }); };
     on('x',closePage);
     on('run',function(){ closePage(); onward(); });
+    on('report',function(p){
+      pg('report').disabled=true;
+      import(new URL(BASE+'report.js',d.baseURI).href).then(function(m){
+        return m.show(pg('rep'),{name:p.rec.name,date:new Date(p.rec.recorded).toLocaleDateString('en-CA'),seconds:p.rec.seconds,lines:p.rec.lines||[],sound:function(){ return window.HmRecs.sound(p.rec.id); }},'#f7a21b');
+      }).then(function(){ pg('report').disabled=false; },function(){ pg('report').disabled=false; if(P===p) tell('The report could not be made.'); });
+    });
     on('go',function(p){
       pg('go').disabled=true; tell('Adding it to Hermit\u2026');
       window.HermitSource.add(sourceFile(p.rec)).then(function(){ if(P!==p) return; inAnalysis(p); tell('Added. Press Run Analysis to include it in the results.'); },function(e){ if(P!==p) return; pg('go').disabled=false; tell((e&&e.message)||'That did not work. Try again.'); });
@@ -12403,6 +12409,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(!page) buildPage();
     closePage();
     var p=P={rec:r,url:''};
+    pg('rep').textContent=''; pg('rep').hidden=true; pg('report').disabled=false; pg('report').hidden=!(r.lines&&r.lines.length);
     pg('h').textContent=r.name;
     pg('x').setAttribute('aria-label',r.folder+' folder'); pg('x').title=r.folder+' folder'; inAnalysis(p);
     var list=pg('tr'); list.textContent=''; list.hidden=!r.lines; pg('text').hidden=!!r.lines; pg('text').value=r.text||'';
