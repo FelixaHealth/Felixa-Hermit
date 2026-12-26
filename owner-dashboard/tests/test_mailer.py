@@ -75,7 +75,7 @@ class T(unittest.TestCase):
             config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Felixa Health <master@felixa.example>"
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "sent")
             self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Felixa Health <master@felixa.example>", ["rater@example.com"], "Body."))
-            self.assertNotIn("html", calls[1][2])
+            self.assertIn("mail-globe.gif", calls[1][2]["html"])                   # a plain mail goes out with the Felixa look too
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>"), "sent")
             self.assertEqual((calls[2][2]["text"], calls[2][2]["html"]), ("Body.", "<p>Hi</p>"))
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>", sender="Felixa Health <phantom@felixa.example>"), "sent")
@@ -94,7 +94,7 @@ class T(unittest.TestCase):
         mailer.reminder("a@example.com", "Html Co", "Invite a moderator", 2, 7)
         for m, want in zip(self.sent, ("/accept.html?token=t", "/reset.html?token=r", "Invite a moderator")):
             h = m.get_body(("html",)).get_content()
-            self.assertIn(want, h); self.assertIn("Felixa Health Inc.", h); self.assertIn("www.felixahealth.com", h); self.assertIn("felixa-infinity.gif", h); self.assertIn(want, m.get_body(("plain",)).get_content())
+            self.assertIn(want, h); self.assertIn("Felixa Health Inc.", h); self.assertIn("www.felixahealth.com", h); self.assertIn("mail-globe.gif", h); self.assertIn(want, m.get_body(("plain",)).get_content())
         self.assertIn("Html &lt;Co&gt;", self.sent[0].get_body(("html",)).get_content()); self.assertIn("Viewer", self.sent[0].get_body(("html",)).get_content())
 
     def test_header_injection_is_not_possible(self):

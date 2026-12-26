@@ -4169,8 +4169,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <!-- SOURCE -->
 <!-- CONNECT: live chats -->
 <section id="connect" class="hide" aria-label="Connect a live chat">
-  <div class="top"><h1>Connect</h1></div>
-  <p class="muted" style="margin:0 0 10px">Connect a chat that is happening now: your app through the API, or a Twitch channel. Connected chats show in Radar.</p>
+  <div class="top"><h1>Connect</h1><span class="fo-i" role="button" tabindex="0" aria-label="About Connect" data-tip="Connect a chat that is happening now: your app through the API, or a Twitch channel. Connected chats show in Radar.">i</span></div>
   <div class="card" id="cn-host" style="padding:10px"></div>
 </section>
 <!-- ANALYTICS WORKFLOW -->
@@ -8139,8 +8138,8 @@ show('radar');
     const key=k=>`<span class="wz-key">${k}</span>`;
     const go=(id,label)=>`<div class="so-act" style="justify-content:flex-start"><button class="so-btn pri wz-go" id="${id}">${label}</button></div>`;
     const screens={
-      S:()=>`<div class="wz-t">Get your chat into Felixa Hermit</div><div class="wz-p dim" style="margin-top:-8px">Pick one. Both take about a minute.</div><button class="wz-card" id="wz-a"${decOK()?'':' aria-disabled="true" style="opacity:.6"'}><b>Get Decipher</b><span>${decOK()?'One small download. Next time it is one double-click.':'A separate app: $19.99 USD one time, or free with Hermit. The by-hand way below is open now.'}</span><em>${decOK()?'Easiest':'$19.99'}</em></button><button class="wz-card" id="wz-b"><b>Do it by hand</b><span>Three short steps. Nothing to download.</span></button>`,
-      A1:()=>big('Get Decipher',`<div class="wz-p">Press the button. The Decipher page opens in a new tab. Press <b>Install</b> there and follow its steps.</div><div class="wz-p dim">Decipher is its own Mac app: $19.99 USD one time, or free with Hermit. It does not download from Hermit.</div>${go('wz-dl','Get Decipher ($19.99 USD)')}<div class="wz-p" id="wz-after" style="display:none">&#10003; Saved to your Downloads.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I have it &rarr;</button></div>`),
+      S:()=>`<div class="wz-t">Get your chat into Felixa Hermit</div><div class="wz-p dim" style="margin-top:-8px">Pick one. Both take about a minute.</div><button class="wz-card" id="wz-a"${decOK()?'':' aria-disabled="true" style="opacity:.6"'}><b>Get Decipher</b><span>${decOK()?'One small download. Next time it is one double-click.':'A separate app: CA$27.99 one time, or free with Hermit. The by-hand way below is open now.'}</span><em>${decOK()?'Easiest':'CA$27.99'}</em></button><button class="wz-card" id="wz-b"><b>Do it by hand</b><span>Three short steps. Nothing to download.</span></button>`,
+      A1:()=>big('Get Decipher',`<div class="wz-p">Press the button. The Decipher page opens in a new tab. Press <b>Install</b> there and follow its steps.</div><div class="wz-p dim">Decipher is its own Mac app: CA$27.99 one time by e-Transfer to play@felixagaming.com, or free with Hermit. It does not download from Hermit.</div>${go('wz-dl','Get Decipher (CA$27.99)')}<div class="wz-p" id="wz-after" style="display:none">&#10003; Saved to your Downloads.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I have it &rarr;</button></div>`),
       A2:()=>big('Use Decipher',`<ol class="wz-fix"><li>Install <b>Felixa Decipher</b> from the DMG and open it. The page walks you through it.</li><li>In Decipher press <b>Connect Messages</b>, choose a chat and press <b>Download JSON</b>.</li></ol><div class="wz-p dim">Decipher saves a file. You drop that file into Hermit next.</div>${go('wz-next','I saved the file &rarr;')}`),
       1:()=>big('Open Terminal',`<div class="wz-row">${key('&#8984;')}<b>+</b>${key('Space')}</div><div class="wz-p">Press both keys. Type <b>Terminal</b>. Press <b>Return</b>.</div><div class="wz-p dim">A white or black box with text opens. That is Terminal.</div>${go('wz-next','I opened Terminal &rarr;')}`),
       2:()=>big('Copy the magic line',`<div class="so-code wz-code" id="dl-cmd">${CMD}</div>${go('wz-copy','Copy it')}<div class="wz-p" id="wz-after" style="display:none">Now click inside Terminal. Press ${key('&#8984;')} <b>+</b> ${key('V')}. Then press <b>Return</b>.</div><div class="so-act" id="wz-nx" style="display:none;justify-content:flex-start"><button class="so-btn pri wz-go" id="wz-next">I pressed Return &rarr;</button></div><div class="wz-link"><a href="#" id="wz-fix">Terminal says &ldquo;Operation not permitted&rdquo;</a></div>`),
@@ -12203,7 +12202,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       box.innerHTML = '<b class="vr-level" role="status"><\u002fb><div class="vr-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
       ROW.after(box);
     }
-    box.hidden = !take.heatOn; if (box.hidden) { delete win.dataset.level; return; }
+    box.hidden = false;
+    const wait = take.ctx && take.ctx.state !== 'running' ? 'Tap to start listening' : take.heatFailed ? 'Live marks unavailable on this device' : take.heatOn ? '' : 'Loading the listener\u2026';
+    if (wait) { const l = box.querySelector('.vr-level'); l.hidden = false; l.textContent = wait; l.dataset.at = 'Wait'; box.querySelector('.vr-calm').hidden = true; delete win.dataset.level; return; }
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
     // heated opens half a minute of paced breathing, so it outlasts the pause that follows the shouting
@@ -12226,21 +12227,24 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 
   function follow(t,sound){
     ownSpeech().then(function(own){
-      if(!own||S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
+      if(!own){ t.heatFailed=true; return; }
+      if(S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
       try{
         t.live=new Worker(BASE+'live.js',{type:'module'});
         t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
-        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); };
+        t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
+        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
           t.live.postMessage(msg); t.heat.postMessage(msg);
         };
         sound.connect(t.tap); t.tap.connect(t.ctx.destination);
-      }catch(e){}                                   /* no dots on this device; the recording goes on */
+      }catch(e){ t.heatFailed=true; }                /* no dots on this device; the recording goes on */
     });
   }
+  d.addEventListener('click',function(){ if(S&&S.ctx&&S.ctx.state!=='running'&&S.ctx.resume) S.ctx.resume(); });
   function release(t){
     if(!t) return;
     if(t.tap){ t.tap.onaudioprocess=null; t.tap.disconnect(); t.tap=null; }
@@ -12294,8 +12298,10 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     var take=S=fresh();
     stage('wait'); dots(0); el('time').textContent=clock(0); big('Waiting for the microphone\u2026','Allow microphone access to begin recording.');
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ blocked('This browser cannot record.','Choose a recording file instead.'); el('retry').hidden=true; return; }
+    /* the audio listener is started here, inside the tap: a phone may leave one that starts later asleep, and then nothing is heard live */
+    var early=null; try{ early=new AC(); if(early.resume) early.resume(); }catch(e){ early=null; }
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-      if(S!==take){ stream.getTracks().forEach(function(x){ x.stop(); }); return; }       /* closed while the browser was still asking */
+      if(S!==take){ stream.getTracks().forEach(function(x){ x.stop(); }); if(early) early.close(); return; }       /* closed while the browser was still asking */
       take.stream=stream;
       try{
         take.mr=new MediaRecorder(stream,{audioBitsPerSecond:32000});
@@ -12307,7 +12313,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       stream.getTracks().forEach(function(x){ x.onended=function(){ take.missed=true; stopRecording(); }; });     /* a call or another app took the microphone: what was heard is kept */
       take.since=performance.now(); take.began=Date.now();
       var an=null, seen=[];
-      try{ take.ctx=new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; var sound=take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take,sound); }catch(e){ an=null; }
+      try{ take.ctx=early||new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; var sound=take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take,sound); }catch(e){ an=null; }
       stage('listen'); el('dot').classList.add('on'); el('time').textContent=clock(0); label('pause','Pause'); el('pause').classList.remove('on');
       take.tick=setInterval(function(){
         if(S!==take) return;
@@ -12324,7 +12330,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       },200);
       awake(true);
       big('\u25cf Listening','Up to 60 minutes. Keep this window open.');
-    },function(e){ if(S===take) blocked.apply(null,why(e)); });
+    },function(e){ if(early) early.close(); if(S===take) blocked.apply(null,why(e)); });
   }
   function pause(){
     var t=S; if(!t||!t.mr) return;
@@ -15191,6 +15197,30 @@ html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,
   },{passive:true});
 })();
 </script>
+<style>/* phones: a set of choices stays on one row, a button's label on one line, a source on one row */
+@media(max-width:700px){
+ html body #results .tx-m,html body section .tx-m,html body #radar #rdtabs,html body section .layb{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0}
+ html body section .tx-m>*,html body #radar #rdtabs>*,html body section .layb>*{flex:0 0 auto!important;white-space:nowrap}
+ html body #radar #rdtabs>*{padding-left:9px!important;padding-right:9px!important;min-width:0!important}
+ html body #connect .so-opts .so-opt{flex-wrap:nowrap!important;grid-template:none!important;}
+ html body #connect #cn-host .so-hint{display:none}
+ html body #connect .so-opts .so-opt{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;min-height:0!important;height:auto!important;padding:8px 10px!important;text-align:left}
+ html body #connect .so-opt>*{margin:0!important;position:static!important;white-space:nowrap}
+ html body #connect .so-opt .d{display:none!important}
+ html body #connect .so-opt .so-ic{flex:none;width:36px!important;height:36px!important}
+ html body #connect .so-opt img{width:36px!important;height:36px!important;object-fit:cover;border-radius:10px}
+ html body #connect .so-opt>span:has(>b){overflow:hidden;text-overflow:ellipsis}
+ html body #connect .so-opts .so-opt img{max-width:36px!important;flex:none!important}
+ html body #connect .so-opts .so-opt>:is(span:has(>b),b,strong,.so-n){flex:1 1 0!important;min-width:0;width:auto!important}
+ html body .scale .sc2>*{display:inline!important;margin:0 2px 0 0}
+ html body .scale{display:grid!important;grid-template-columns:1fr auto 1fr!important;gap:4px!important}
+ html body .scale .sc2{display:block!important;min-width:0!important;height:auto!important;white-space:nowrap;padding-left:6px!important;padding-right:6px!important;font-size:12.5px!important;flex:1 1 auto}
+ html body #connect .so-opts .so-opt>.so-tag{flex:none!important;padding:0!important;background:none!important}
+ html body #connect .so-opts .so-opt .cs.cs-disconnected{font-size:0!important;gap:0;padding:4px 6px!important}
+ html body #connect .so-opts .so-opt .cs.cs-disconnected>*{font-size:13px}
+ html body #connect .so-opts .so-opt>.so-i{flex:0 0 28px!important;width:28px!important;height:28px!important}
+}
+</style>
 <style>/* the recording window fills the screen while recording and reading the words; the radar takes the room that is left */
 #vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
 #vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .vr-bar{padding-top:max(4px,env(safe-area-inset-top))}
@@ -15220,5 +15250,6 @@ html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,
 #vr-win[data-level=building][data-stage=listen] .vr-state{color:#8a6a00}
 </style>
 <style>#vr-win .vr-big .vr-level,#vr-win .vr-big .vr-calm b{color:#fff!important}#vr-win .vr-big .vr-level[data-at=Building]{color:#2a2100!important}</style>
+<style>#vr-win .vr-big .vr-level[data-at=Wait]{background:#6b6b60;font-size:14px}</style>
 </body>
 </html>

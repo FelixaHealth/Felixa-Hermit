@@ -51,7 +51,10 @@ class Mails(Base):
         first = self.mails(email)[-1]
         self.assertIn("Your trial has ended", first["Subject"])
         self.assertIn("phantom@felixa.example", first["From"])
-        self.assertIn("Request full access", first.get_body(("html",)).get_content())
+        html = first.get_body(("html",)).get_content()
+        self.assertIn("Request full access", html)
+        self.assertEqual(re.findall(r'<img src="[^"]*/([^"/]+)"', html), ["mail-globe.gif"])      # one picture: the globe on top, none at the bottom, no app logo
+        self.assertEqual(self.call("GET", "/mail-globe.gif")[0], 200)
         for page in ("/renew.html", "/renew.js", "/renew.css"):
             self.assertEqual(self.call("GET", page)[0], 200, page)
         status, out = self.tap(self.token(first))
@@ -138,3 +141,56 @@ class Mails(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EveryMail(Base):
+    """No mail leaves without the Felixa look: the globe on top, also one written as plain text and one sent a second time."""
+
+    def setUp(self):
+        super().setUp()
+        import mailout, resend_api
+        self.mailout, self.sent, self.down = mailout, [], False
+
+        def send(key, sender, to, subject, text, html=None):
+            if self.down:
+                raise OSError("down")
+            self.sent.append({"to": to, "subject": subject, "text": text, "html": html, "from": sender})
+
+        for p in (mock.patch.object(config, "SMTP_HOST", "smtp.resend.com"), mock.patch.object(config, "SMTP_PASS", "test-key"), mock.patch.object(resend_api, "send", side_effect=send)):
+            p.start(); self.addCleanup(p.stop)
+
+    def pictures(self, html):
+        return re.findall(r'<img src="[^"]*/([^"/]+)"', html)
+
+    def test_a_plain_mail_gets_the_globe_in_the_colour_of_its_app(self):
+        to = f"{uuid.uuid4().hex[:8]}@example.org"
+        self.assertEqual(self.mailout.send(to, "Phantom note", "Hello <Sam>,\n\nOpen https://example.org/a?b=1.", "note"), "sent")
+        html = self.sent[-1]["html"]
+        self.assertEqual(self.pictures(html), ["mail-globe.gif"])
+        for want in ("Felixa Phantom", "#15803D", "Hello &lt;Sam&gt;,<br><br>Open ", '<a href="https://example.org/a?b=1"', "Felixa Health Inc."):
+            self.assertIn(want, html)
+        self.assertNotIn("Or open", html)                                   # no empty button under a mail that has none
+        self.assertEqual(self.sent[-1]["text"], "Hello <Sam>,\n\nOpen https://example.org/a?b=1.")
+
+    def test_a_mail_sent_again_looks_the_same(self):
+        to = f"{uuid.uuid4().hex[:8]}@example.org"
+        self.down = True
+        self.assertEqual(self.mailout.send(to, "A note", "Words.", "note", html="<p>as designed</p>"), "failed")
+        self.down = False
+        self.assertEqual(self.mailout.retry_failed(to), 1)
+        self.assertEqual(self.sent[-1]["html"], "<p>as designed</p>")
+
+    def test_the_new_code_and_the_rater_invite_have_a_button(self):
+        import contribute as C
+        email = f"{uuid.uuid4().hex[:8]}@example.org"
+        with L._db(immediate=True) as c:
+            L._new_org(c, "Clinic " + uuid.uuid4().hex[:6], "EU", "Main", email, "Ana", product="phantom")
+            c.execute("UPDATE licenses SET setup='ready' WHERE lower(contact_email)=?", (email,))
+        with mock.patch.object(L, "SYNC_MAIL", True):
+            self.call("POST", "/api/license/reissue", {"email": email, "product": "phantom"}, headers={"Origin": ORIGIN})
+        C.send_invite(email, "R-7", "/invite.html?t=x")
+        code, invite = [m for m in self.sent if m["to"] == email]
+        for mail, words in ((code, ("Your new code", "Your code", "Open Felixa Phantom")), (invite, ("Your rater ID", "R-7", "Choose your password", "/invite.html?t=x"))):
+            self.assertEqual(self.pictures(mail["html"]), ["mail-globe.gif"])
+            for want in words:
+                self.assertIn(want, mail["html"])

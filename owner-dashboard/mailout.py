@@ -4,7 +4,7 @@ Standard library only. Passwords and message bodies are never logged."""
 from __future__ import annotations
 import email.utils, json, logging, os, secrets, smtplib, ssl, threading, time
 from email.message import EmailMessage
-import config, resend_api
+import config, resend_api, mail_html
 
 log = logging.getLogger("hermit")
 OUTBOX = os.path.join(config.DATA, "outbox")
@@ -18,7 +18,7 @@ def _clean(s: str, limit: int = 300) -> str:
     return "".join(ch if ch.isprintable() else " " for ch in str(s)).strip()[:limit]
 
 
-def _to_outbox(to: str, subject: str, body: str, kind: str, status: str) -> None:
+def _to_outbox(to: str, subject: str, body: str, kind: str, status: str, html: str | None = None, sender: str | None = None) -> None:
     os.makedirs(OUTBOX, mode=0o700, exist_ok=True)
     try:
         os.chmod(OUTBOX, 0o700)
@@ -29,7 +29,7 @@ def _to_outbox(to: str, subject: str, body: str, kind: str, status: str) -> None
         name = f"{_SEQ[0]:016d}-{secrets.token_hex(4)}.json"
     fd = os.open(os.path.join(OUTBOX, name), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump({"to": to, "subject": subject, "body": body, "created": int(time.time()), "kind": kind, "status": status}, f, ensure_ascii=False)
+        json.dump({"to": to, "subject": subject, "body": body, "created": int(time.time()), "kind": kind, "status": status, "html": html, "sender": sender}, f, ensure_ascii=False)
 
 
 def _smtp_send(to: str, subject: str, body: str, html: str | None = None, sender: str | None = None) -> None:
@@ -39,8 +39,10 @@ def _smtp_send(to: str, subject: str, body: str, html: str | None = None, sender
     m["Date"] = email.utils.formatdate(localtime=False)
     m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(sender)[1].rsplit("@", 1)[-1] or "localhost"))     # "Name <a@b>" gives b
     m.set_content(body)
-    if html:
-        m.add_alternative(html, subtype="html")
+    if not html:                                               # every mail has the Felixa look, also one written as plain text only
+        phantom = "phantom" in subject.lower() or bool(config.PHANTOM_MAIL_FROM and config.PHANTOM_MAIL_FROM in sender)
+        html = mail_html.from_text(subject, body, "phantom" if phantom else "hermit")
+    m.add_alternative(html, subtype="html")
     if resend_api.applies(config.SMTP_HOST):
         resend_api.send(config.SMTP_PASS, sender, to, subject, body, html); return
     tls = config.SMTP_TLS
@@ -76,7 +78,7 @@ def send(to: str, subject: str, body: str, kind: str = "notice", html: str | Non
             return "sent"
         except Exception as e:                                    # the error class only: the text of an SMTP error can echo the address or the login
             log.warning("mail kind=%s failed: %s", kind, type(e).__name__)
-            _to_outbox(to, subject, body, kind, "failed")
+            _to_outbox(to, subject, body, kind, "failed", html, _clean(sender) if sender else None)      # kept whole, so a second try looks the same
             return "failed"
     except Exception as e:
         log.warning("mail kind=%s could not be kept: %s", kind, type(e).__name__)
@@ -84,7 +86,7 @@ def send(to: str, subject: str, body: str, kind: str = "notice", html: str | Non
 
 
 def retry_failed(to: str, days: int = 3) -> int:
-    """Sends again, as plain text, the mails to this address that did not go through in the last days. Returns how many went."""
+    """Sends again, as they were, the mails to this address that did not go through in the last days. Returns how many went."""
     if not config.SMTP_HOST:
         return 0
     n = 0
@@ -92,7 +94,9 @@ def retry_failed(to: str, days: int = 3) -> int:
         if m["status"] != "failed" or m["to"] != _clean(to) or time.time() - (m["created"] or 0) > days * 86400:
             continue
         try:
-            _smtp_send(m["to"], m["subject"], m["body"])
+            with open(os.path.join(OUTBOX, m["id"] + ".json"), encoding="utf-8") as f:
+                kept = json.load(f)
+            _smtp_send(m["to"], m["subject"], m["body"], kept.get("html"), kept.get("sender"))
             os.remove(os.path.join(OUTBOX, m["id"] + ".json")); n += 1
         except Exception as e:
             log.warning("mail retry failed: %s", type(e).__name__)

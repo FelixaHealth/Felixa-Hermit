@@ -809,4 +809,8 @@ def send_invite(email: str, rater_id: str, link: str) -> str:
             "It takes a few minutes per chat and you can stop any time.\n\n"
             "Please keep every chat you see confidential. Do not copy, share or discuss them. You will be asked to agree to this in writing the first time you sign in.\n\n"
             f"Questions: write to {config.MASTER_EMAIL}.\n")
-    return mailout.send(email, "Your invitation to rate chats for Felixa Hermit", body, "invite")
+    html = mail_html.to_customer("Rate chats for Felixa Hermit",
+                                 "You have been invited to help rate chats. Choose your own password and set up your authenticator; the link works for 72 hours. You read short chats with the speakers shown as P1, P2 and so on, "
+                                 f"and mark where the mood turns tense. Please keep every chat confidential. Questions: write to {config.MASTER_EMAIL}.",
+                                 [("Your rater ID", rater_id)], "Choose your password", url)
+    return mailout.send(email, "Your invitation to rate chats for Felixa Hermit", body, "invite", html=html)
