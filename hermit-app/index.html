@@ -2455,6 +2455,8 @@ button.se2-pill:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 /* run */
 #flow .an-sum{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;margin:6px 0;font-size:15px}
 #flow .an-sum dt{color:var(--ink2)}#flow .an-sum dd{margin:0;font-weight:550;min-width:0;overflow-wrap:anywhere}
+#flow .an-sum dt.an-need,#flow .an-sum dd.an-need{color:var(--bad)}
+#flow .an-sum button.an-fix{min-height:0!important;height:auto!important;margin:0!important;background:none!important;box-shadow:none!important;line-height:inherit;border:0!important;padding:0!important;font:inherit;font-weight:700;color:var(--bad);text-decoration:underline;cursor:pointer;text-align:left}
 #flow .an-miss{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:30px}
 #flow .an-done{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 #flow .an-done:focus{outline:none}
@@ -9730,13 +9732,13 @@ show('radar');
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
     const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Metrics',metricList()]];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
-    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=null; return acc.concat([h('dt',{class:c,text:x[0]}),typeof x[1]==='string'?h('dd',{class:c,text:x[1]}):h('dd',{class:c},x[1])]); },[])));
+    /* what is not set up yet is red on its own row; one tap goes there */
+    const need={Source:!d0()&&0,Timeframe:!!r&&!winOk()&&1,Volume:!(r&&v>0)&&1,Sensitivity:!st.saved&&2,Engine:ENGON()&&!can(reader())&&3,Metrics:!anList().length&&4};
+    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const to=need[x[0]], miss=typeof to==='number', c=miss?'an-need':null;
+      const val=miss&&to<4?h('button',{type:'button',class:'an-fix','data-fk':'miss-'+to,title:'Not set up yet. Tap to set it.',onclick:()=>go(to,true)},x[1]):x[1];
+      return acc.concat([h('dt',{class:c,text:x[0]}),typeof val==='string'?h('dd',{class:c,text:val}):h('dd',{class:c},val)]); },[])));
     out.push(folderRow());
-    const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
-    const m=h('div',{class:'an-miss'});
-    if(miss.length){ m.append(h('b',{text:'Before you run:'})); miss.forEach(x=>m.append(h('button',{type:'button',class:'an-link','data-fk':'miss-'+x[0],onclick:()=>{ if(x[0]===4) return; go(x[0],true); }},x[1]))); }
-    else m.append(h('span',{class:'note',text:'The result stays in this tab until you close it or sign out.'}));
-    out.push(m);
+    if(ready()) out.push(h('div',{class:'an-miss'},h('span',{class:'note',text:'The result stays in this tab until you close it or sign out.'})));
     return out;
   }
 
