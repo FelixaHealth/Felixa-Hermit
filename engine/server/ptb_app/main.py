@@ -912,7 +912,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/sources/link")
     def link_source(body: LinkIn):
-        """The messages of a public web page into a source (linkfetch.py): only pages that say who wrote each message; names are replaced as for a file, and nothing is kept on disk."""
+        """The messages of a public web page into a source (linkfetch.py): only pages that say who wrote each message; names are replaced as for a file, and the text is kept the same way (ingest.py)."""
         if not link_slots.acquire(blocking=False): return err(429, "slow_down", "Other links are being read. Try again in a moment.")
         try: host, msgs = linkfetch.read_link(body.url)
         except linkfetch.LinkError as e: return err(422, "unreadable_link", str(e))
