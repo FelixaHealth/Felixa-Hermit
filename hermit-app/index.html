@@ -9688,12 +9688,20 @@ show('radar');
 
   /* ---- 5. Run ---- */
   const MTR={fem:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',tem:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/>',dem:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',pred:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',hr:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v5M12 16v.01"/>'};
-  function metricList(){ return h('ul',{class:'an-mtr'},AN.map(a=>{ const i=h('i',{'aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+MTR[a[0]]+'</svg>'; return h('li',{},i,h('span',{text:a[1]})); }),tensionItem()); }
+  /* a metric that is not ticked hides its own pages; Hermit reads the chat the same way either way */
+  const MPG={fem:['fem','traction','patterns','man-fem','escmodel'],tem:['tem','temtrac','man-tem'],dem:['dem','demtrac','man-dem'],pred:[],hr:['hr','man-hr']};
+  const mtrHidden=()=>{ try{ return (localStorage.getItem('hermit.hidden')||'').split(',').filter(k=>MPG[k]); }catch(e){ return []; } };
+  function mtrApply(){ let css=document.getElementById('mtr-css'); if(!css){ css=document.createElement('style'); css.id='mtr-css'; document.head.appendChild(css); }
+    const sel=[]; mtrHidden().forEach(k=>{ MPG[k].forEach(id=>sel.push('#sbar .nv[data-s="'+id+'"]')); if(k==='pred') sel.push('.res-block:has(#h-pred)'); });
+    css.textContent=sel.length?sel.join(',')+'{display:none!important}':''; }
+  mtrApply();
+  function mtrToggle(k){ const off=mtrHidden(), i=off.indexOf(k); if(i<0) off.push(k); else off.splice(i,1); try{ localStorage.setItem('hermit.hidden',off.join(',')); }catch(e){} mtrApply(); paintPanel(); focusFk('mtr-'+k); }
+  function metricList(){ const off=mtrHidden(); return h('ul',{class:'an-mtr'},AN.map(a=>{ const on=off.indexOf(a[0])<0, i=h('i',{'aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+MTR[a[0]]+'</svg>'; return h('li',{},h('button',{type:'button',class:'an-tsw',role:'checkbox','aria-checked':on,title:'Untick to hide its pages. Hermit reads the chat the same way.','data-fk':'mtr-'+a[0],onclick:()=>mtrToggle(a[0])},h('b',{class:'an-tk'+(on?' on':''),'aria-hidden':'true'},on?'\u2713':''),i,h('span',{text:a[1]}))); }),tensionItem()); }
   function tensionItem(){
     if(st.tension==null){ try{ st.tension=localStorage.getItem('hermit.tension')==='1'; }catch(e){ st.tension=false; } }
     const i=h('i',{'aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l3-7 4 14 3-9 2 2h3"/></svg>';
-    const b=h('button',{type:'button',class:'an-tsw',role:'switch','aria-checked':!!st.tension,'aria-label':'Tension signals',title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); focusFk('an-tension'); }},st.tension?'On':'Off');
-    return h('li',{},i,h('span',{text:'Tension signals'}),b);
+    const b=h('button',{type:'button',class:'an-tsw',role:'checkbox','aria-checked':!!st.tension,'aria-label':'Tension signals',title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); focusFk('an-tension'); }},h('b',{class:'an-tk'+(st.tension?' on':''),'aria-hidden':'true'},st.tension?'\u2713':''),i,h('span',{text:'Tension signals'}));
+    return h('li',{},b);
   }
   function panelRun(){
     const r=cur(), eg=st.eng!=null?ENG[st.eng]:null, v=vol();
@@ -14456,8 +14464,9 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 #flow .an-sum .an-mtr{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #flow .an-sum .an-mtr li{display:flex;align-items:center;gap:8px;margin:0;line-height:1.3}
 #flow .an-sum .an-mtr i{display:flex;flex:none;width:16px;height:16px;color:#c87a00}#flow .an-sum .an-mtr svg{width:16px;height:16px}
-#flow .an-dyn .an-sum button.an-tsw{margin-left:auto;min-width:44px;height:26px!important;min-height:26px!important;padding:0 10px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:inherit;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-#flow .an-dyn .an-sum button.an-tsw[aria-checked=true]{background:#f7a21b;border-color:#c87a00;color:#1d1203}
+#flow .an-dyn .an-sum button.an-tsw{display:flex;align-items:center;gap:8px;width:100%;margin:0;padding:0;height:28px!important;min-height:28px!important;border:0;background:none;box-shadow:none;color:inherit;font:inherit;font-weight:inherit;text-align:left;cursor:pointer}
+#flow .an-sum .an-tk{display:grid;place-items:center;flex:none;width:18px;height:18px;box-sizing:border-box;border:1.5px solid #c87a00;border-radius:4px;font-size:12px;font-weight:700;line-height:1;color:#1d1203;background:transparent}
+#flow .an-sum .an-tk.on{background:#f7a21b}
 #flow .an-go .an-goi,#flow #fl-nx .an-goi{display:inline-flex;vertical-align:-2px;margin-right:6px}
 /* dropdowns as one row of buttons on phones (nothing floats over the page) */
 .pick{display:none}
