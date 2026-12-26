@@ -8841,7 +8841,7 @@ show('radar');
     function connectPane(main){ const t=W.tmp; const all=(window.SRC&&SRC.all)?SRC.all():[]; const tag=k=>{ const g=window.SRC&&SRC.G&&SRC.G.flatMap(x=>x[3]).find(i=>i[0]===k); return g&&g[3]==='key'?'Needs a key':g&&g[3]==='bot'?'Add the bot':'Ready'; };
       const grid=h('div',{class:'se2-plats',role:'group','aria-label':'Connect a place'}); main.append(grid);
       PLATS.forEach(([k,label])=>{ const mine=all.filter(x=>x.k===k&&(x.label||x.k)); const hostId='se2-cx-'+k;
-        const bt=h('button',{type:'button',class:'se2-pl','aria-expanded':'false','aria-label':'Connect '+label+' ('+tag(k)+')',onclick:()=>{ const hh=document.getElementById(hostId); if(!hh) return; if(hh.dataset.on){ hh.innerHTML=''; hh.dataset.on=''; bt.setAttribute('aria-expanded','false'); return; } bt.setAttribute('aria-expanded','true'); hh.dataset.on='1'; try{ SRC.inline(k,hh); }catch(e){ hh.textContent='This connection form is not available here.'; } }},h('b',{text:label}),h('small',{class:tag(k)==='Ready'?'ok':'',text:tag(k)})); grid.append(bt);
+        const bt=h('button',{type:'button',class:'se2-pl','aria-expanded':'false','aria-label':'Connect '+label+' ('+tag(k)+')',onclick:()=>{ const hh=document.getElementById(hostId); if(!hh) return; if(hh.dataset.on){ hh.innerHTML=''; hh.dataset.on=''; bt.setAttribute('aria-expanded','false'); return; } bt.setAttribute('aria-expanded','true'); hh.dataset.on='1'; try{ SRC.inline(k,hh); }catch(e){ hh.textContent='This connection form is not available here.'; } }},h('i',{class:tag(k)==='Ready'?'ok':'','aria-hidden':'true'}),h('b',{text:({twl:'Twitch',tw:'VODs',api:'API'})[k]||label})); bt.title=label+': '+tag(k); grid.append(bt);
         mine.forEach(x=>{ const on=t.conns.includes(x.id); main.append(h('div',{class:'se2-cn'},h('span',{class:'se2-t',text:(x.label||label)+' · '+(x.st||'Ready')}),h('button',{type:'button',class:'se2-c',role:'checkbox','aria-checked':on,onclick:()=>{ t.conns=on?t.conns.filter(i=>i!==x.id):t.conns.concat([x.id]); paint(); }},on?'Used here':'Use here'))); });
         main.append(h('div',{id:hostId,class:'se2-inl'})); });
       const cnt=all.length; clearInterval(W.poll); W.poll=setInterval(()=>{ if(!W.open||WK[W.step][2]!=='connect'||!document.getElementById('se2-cx-'+PLATS[0][0])){ clearInterval(W.poll); return; } const now=((window.SRC&&SRC.all)?SRC.all():[]).map(x=>x.id+x.st+(x.label||'')).join('|'); if(now!==W.seen&&W.seen!==undefined){ const open=PLATS.some(p=>{ const hh=document.getElementById('se2-cx-'+p[0]); return hh&&hh.dataset.on&&hh.innerHTML; }); W.seen=now; if(!open) paint(); } W.seen=now; },1200); W.seen=all.map(x=>x.id+x.st+(x.label||'')).join('|'); }
@@ -10610,18 +10610,21 @@ html.hm #flow #source .so-inl .so-drop span{color:var(--ink2)}
 .wmain .hb-step{margin:0 0 6px;gap:4px}
 .hb-step .hb-t{display:flex;align-items:center;gap:8px}
 .hb-step .hb-t b{font-size:18.5px}
-.hb-step .hb-t .n{margin-left:auto;font-size:13px;letter-spacing:0;color:var(--ink2)}
+.hb-step .hb-t .n{font-size:13px;letter-spacing:0;color:var(--ink2)}
 .hb-i{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid #c98a1b;background:transparent;color:inherit;font:italic 600 14px/1 Georgia,serif;cursor:pointer;padding:0}
 .hb-i[aria-expanded=true]{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
-.wiz .wfoot:not(.wcf)>.se2-sq.pri{order:9;margin-left:auto}
+.wiz .wfoot:not(.wcf)>.se2-sq.pri{order:9}
+html body .wiz.se2-w .wfoot:not(.wcf){display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px}
+html body .wiz.se2-w .wfoot:not(.wcf)>.se2-sq{flex:1;width:auto;min-width:0;height:36px;min-height:36px;padding:0;box-shadow:none}
+.wiz .wfoot>.note:not(:empty){order:10;flex:1 1 100%}
 .wiz .wfoot:not(.wcf)>.note:empty{display:none}
-.se2-plats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.se2-pl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:4px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit;cursor:pointer}
-.se2-pl b{font-size:13.5px;font-weight:600;line-height:1.2;text-align:center}
-.se2-pl small{font-size:11.5px;color:var(--ink2);line-height:1.2}.se2-pl small.ok{color:var(--good)}
-.se2-pl[aria-expanded=true]{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}.se2-pl[aria-expanded=true] small{color:#1f1a10}
+.se2-plats{display:flex;gap:4px}
+.se2-pl{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;height:36px;padding:0 2px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.se2-pl b{font-size:11.5px;font-weight:600;white-space:nowrap}
+.se2-pl i{width:5px;height:5px;flex:none;border-radius:50%;border:1px solid var(--ink2)}.se2-pl i.ok{background:var(--good);border-color:var(--good)}
+.se2-pl[aria-expanded=true]{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
+@media(max-width:380px){.se2-plats{gap:2px}.se2-pl{gap:2px;padding:0}.se2-pl b{font-size:10.5px}}
 .se2-inl:empty{display:none}
-.se2-plats{grid-auto-rows:1fr}
 .se2-inl .so-btn,.se2-inl .btn,.se2-inl a{max-width:100%;box-sizing:border-box;white-space:normal}
 #se2-wn{font-size:19px;min-height:44px;padding:8px 12px;border:1px solid var(--line2)}
 #se2-wn:focus{border-color:#f7a21b;outline:2px solid #f7a21b;outline-offset:0}
