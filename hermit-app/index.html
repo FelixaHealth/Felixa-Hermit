@@ -11710,6 +11710,17 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 #vr-win.voice[data-stage=listen] .vr-who-now{box-shadow:0 0 0 3px rgba(247,162,27,.45)}
 @keyframes vr-sweep{to{transform:rotate(360deg)}}@keyframes vr-flash{from{transform:scale(1);box-shadow:0 0 0 2px currentColor}to{transform:scale(1.5);box-shadow:0 0 14px 6px currentColor}}
 @media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen] .vr-who-now::before,#vr-win.voice .vr-who-now i.now{animation:none}}
+/* a thin top and a big radar; a heated moment turns the radar red and names it; the beep is a switch */
+#vr-win .vr-head{padding:2px 8px;gap:8px}#vr-win .vr-time{font-size:13px}#vr-win .vr-wave{height:16px}#vr-win .vr-x{width:24px;height:24px;min-width:0;min-height:0}
+#vr-win[data-stage=listen] .vr-big{flex-direction:column;gap:4px;padding:6px}
+#vr-win[data-stage=listen] .vr-who-now{width:min(232px,62vw);height:min(232px,62vw)}
+#vr-win[data-stage=listen] .vr-state{font-size:13px;min-height:18px}
+#vr-win[data-stage=listen].alert .vr-who-now{background-color:#3a0d0a;box-shadow:0 0 0 4px #e5392b,0 0 22px 6px rgba(229,57,43,.6);animation:vr-alarm .5s ease-in-out 8 alternate}
+#vr-win[data-stage=listen].alert .vr-who-now::before{background:conic-gradient(from 0deg,#e5392bcc,transparent 90deg)}
+#vr-win[data-stage=listen].alert .vr-state{color:#c02418;font-weight:800}
+@keyframes vr-alarm{to{transform:scale(1.05)}}
+#vr-win .vr-act.beeping{background:#f3ead2;color:#16251d}
+@media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen].alert .vr-who-now{animation:none}}
 
 html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
 /* The saved recording looks as Felixa Phantom's recording page does (its static/style.css, .rcd-*). */
@@ -11997,14 +12008,35 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     [].forEach.call(row.querySelectorAll('i'),function(x,n){ x.classList.toggle('now',n===who); });
     name.textContent='Speaker '+(who+1);
   }
+  /* heated moments: the radar turns red and names it; a beep when the switch is on */
+  var beeping=false; try{ beeping=localStorage.getItem('rec.beep')==='1'; }catch(e){}
+  function beepShow(){ var b=el('beep'); b.classList.toggle('beeping',beeping); b.setAttribute('aria-pressed',String(beeping)); label('beep',beeping?'Beep on':'Beep off'); }
+  function beep(t){
+    if(!beeping||!t.ctx) return;
+    var at=t.ctx.currentTime, o=t.ctx.createOscillator(), v=t.ctx.createGain();
+    o.frequency.value=880; v.gain.setValueAtTime(.25,at); v.gain.exponentialRampToValueAtTime(.001,at+.25);
+    o.connect(v); v.connect(t.ctx.destination); o.start(at); o.stop(at+.25);
+    t.deaf=performance.now()+400;                  /* the app does not listen to its own beep */
+  }
+  function alarm(t,kind){
+    var now=performance.now(), again=t.alarmed&&now-t.alarmed<60000;
+    t.alarmed=now; t.alarms=(t.alarms||0)+1; t.alarmUntil=now+4000;
+    win.classList.remove('alert'); void win.offsetWidth; win.classList.add('alert');
+    el('state').textContent=(again?'Escalating: ':'')+kind+' \u00b7 '+t.alarms; beep(t);
+  }
   function follow(t,sound){
     ownSpeech().then(function(own){
       if(!own||S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
       try{
         t.live=new Worker(BASE+'live.js',{type:'module'});
         t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
+        t.heat=new Worker(BASE+'alert.js',{type:'module'});
+        t.heat.onmessage=function(e){ if(S===t&&e.data.kind) alarm(t,e.data.kind); };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
-        t.tap.onaudioprocess=function(e){ if(t.since&&t.live) t.live.postMessage({pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate}); };
+        t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
+          var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
+          t.live.postMessage(msg); t.heat.postMessage(msg);
+        };
         sound.connect(t.tap); t.tap.connect(t.ctx.destination);
       }catch(e){}                                   /* no dots on this device; the recording goes on */
     });
@@ -12013,6 +12045,8 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(!t) return;
     if(t.tap){ t.tap.onaudioprocess=null; t.tap.disconnect(); t.tap=null; }
     if(t.live){ t.live.terminate(); t.live=null; }
+    if(t.heat){ t.heat.terminate(); t.heat=null; }
+    if(win) win.classList.remove('alert');
     clearInterval(t.tick);
     if(t.stream) t.stream.getTracks().forEach(function(x){ x.onended=null; x.stop(); });
     if(t.ctx){ try{ t.ctx.close(); }catch(e){} }
@@ -12081,7 +12115,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
         if(an&&take.since&&take.ctx.state==='running'){
           var voice=hears(take,an), said=voice?'\u25cf Voice detected':'Listening, no voice';
           wave(an,seen,voice); win.classList.toggle('voice',voice);
-          if(el('state').textContent!==said) el('state').textContent=said;
+          var hot=performance.now()<(take.alarmUntil||0);
+          if(!hot) win.classList.remove('alert');
+          if(!hot&&el('state').textContent!==said) el('state').textContent=said;
         }
         if(sec>=MAX) stopRecording();
       },200);
@@ -12408,11 +12444,12 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       +'<div class="vr-keep" data-on="words"><label>Name<input data-vr="name" maxlength="80" autocomplete="off"></label><label><span data-vr="envname">Folder</span><select data-vr="folder"></select></label></div>'
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
-      +'<div class="vr-acts">'+act('pause','listen','Pause')+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
+      +'<div class="vr-acts">'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
       +act('play','review','Play')+act('read','review','Turn into text','pri')+act('save','words','Save','pri')+act('go','words','Continue','pri')+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
+    beepShow(); on('beep',function(){ beeping=!beeping; try{ localStorage.setItem('rec.beep',beeping?'1':'0'); }catch(e){} beepShow(); if(S) beep(S); });
     on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('save',save); on('go',goOn);
     on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
     on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
