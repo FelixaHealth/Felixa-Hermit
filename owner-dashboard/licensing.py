@@ -25,7 +25,10 @@ SYNC_MAIL = False              # tests set True: notices are sent before the ans
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}")
 PERIODS = ("month", "year", "once")
 KINDS = ("charge", "fee", "payment")
-EVENT_KINDS = ("signup", "request", "notify", "activate", "locked", "unlocked", "payment", "set", "setup", "removal")
+EVENT_KINDS = ("signup", "request", "notify", "activate", "locked", "unlocked", "payment", "set", "setup", "removal", "wish", "declined", "denied")
+ASK_KINDS = ("signup", "request", "locked", "removal", "wish", "declined", "denied")   # what a customer did or what happened to them: the Activity list on Master's first page
+ASKED_ACTIONS = ("lic.wish", "lic.declined", "lic.request", "lic.renew_request", "lic.signup", "key.request", "product.request")   # audit lines that the same list shows in plain words
+WISH_PER_HOUR, WISH_MAX = 10, 120
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
                   "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
                   "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training",
@@ -119,6 +122,8 @@ def _db(immediate: bool = False):
                         c.execute("ALTER TABLE licenses ADD COLUMN engine_models TEXT")                             # the extra engines (models of the price list) the owner assigned; NULL: none
                     if "product" not in have:
                         c.execute("ALTER TABLE licenses ADD COLUMN product TEXT NOT NULL DEFAULT 'hermit'")          # every old organisation is a Hermit one
+                    if "product" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_events)").fetchall()}:
+                        c.execute("ALTER TABLE lic_events ADD COLUMN product TEXT")                                # which app an event is about, for the Activity list of one app
                     for col, ddl in (("removal_requested", "INTEGER"), ("removal_note", "TEXT NOT NULL DEFAULT ''"), ("removed", "INTEGER")):
                         if col not in have:
                             c.execute(f"ALTER TABLE licenses ADD COLUMN {col} {ddl}")                                 # a database made before the removal request: nothing asked, nothing removed
@@ -412,9 +417,9 @@ def _notify_form(kind: str, subject: str, app: str, heading: str, intro: str, fi
     _notify(subject, mail_html.text(heading, intro, fields, button, url), "license_" + kind, mail_html.render(app, heading, intro, fields, button, url))
 
 
-def _event(c, kind: str, org_id, text: str, notify: str | None = None) -> None:
+def _event(c, kind: str, org_id, text: str, notify: str | None = None, product: str | None = None) -> None:
     """A row in the dashboard list of events; with notify, also a mail to the master (outbox mode when no SMTP)."""
-    c.execute("INSERT INTO lic_events(ts, kind, org_id, text) VALUES(?,?,?,?)", (_now(), kind, org_id, text[:300]))
+    c.execute("INSERT INTO lic_events(ts, kind, org_id, text, product) VALUES(?,?,?,?,?)", (_now(), kind, org_id, text[:300], product))
     if notify:
         _notify(notify, text + "\n\n" + time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "license_" + kind)
 
@@ -500,7 +505,7 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
     org = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()
     state, reason = compute(lic, now)
-    _observe(c, lic, org_id, org["name"] if org else org_id, state, reason)
+    _observe(c, lic, org_id, org["name"] if org else org_id, state, reason, now)
     used, limits = _used(c, org_id, now), _limits_of(lic)
     out = {"org_id": org_id, "org_name": org["name"] if org else org_id, "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
            "limits": limits, "used": used, "remaining": {k: (None if limits[k] is None else max(0, limits[k] - used[k])) for k, _ in WINDOWS},
@@ -511,15 +516,19 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     return out
 
 
-def _observe(c, lic, org_id: str, org_name: str, state: str, reason) -> None:
+def _observe(c, lic, org_id: str, org_name: str, state: str, reason, now: int | None = None) -> None:
     prev = lic["last_state"]
     if prev == state:
         return
     c.execute("UPDATE licenses SET last_state=? WHERE org_id=?", (state, org_id))
-    if prev is None or state == "setup":
-        return                                                  # the first time we look, or waiting for setup: nothing changed yet
+    if state == "setup":
+        return                                                  # waiting for setup: nothing changed yet
+    if prev is None:                                            # the first time we look: nothing changed yet, except a trial or period that ran out unseen
+        end = lic["paid_until"] if reason == "payment_overdue" else lic["trial_ends"] if reason == "trial_ended" else None
+        if not end or (_now() if now is None else now) - end > REMIND_AFTER_DAYS * DAY:
+            return
     if state == "locked":
-        _event(c, "locked", org_id, f"{org_name} is locked ({reason}).")
+        _event(c, "locked", org_id, f"{org_name} is locked ({reason}).", product=product_of(lic))
         app = mail_html.app_of(product_of(lic))
         short = mail_html.APPS[app][0].split()[-1]
         _notify_form("locked", f"{short} licence locked: {org_name}", app, "Licence locked",
@@ -834,6 +843,8 @@ def post(h, p: str) -> None:
             return request_access(h)
         if p == "/api/license/renew":
             return renew(h)
+        if p == "/api/license/wish":
+            return wish_request(h)
         if p == "/api/license/notify":
             return notify_me(h)
         if p == "/api/license/keys/request":
@@ -897,7 +908,7 @@ def signup(h) -> None:
         prof = _profile(b)
         if prof:
             c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES(?,?)", (f"profile:{org_id}", json.dumps(prof)))
-        _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.")
+        _event(c, "signup", org_id, f"New workspace set up in the app: {org_name} ({region}), contact {contact} <{email}>.", product=product)
         app = mail_html.app_of(product)
         name = mail_html.APPS[app][0]
         _notify_form("signup", f"New {name.split()[-1]} workspace: {org_name}", app, f"New {name.split()[-1]} workspace",
@@ -954,7 +965,7 @@ def removal_request(h) -> None:
         name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
         c.execute("UPDATE licenses SET removal_requested=?, removal_note=? WHERE org_id=?", (now, note, org_id))
         store_audit(c, "app", "lic.removal_request", org_id, None)
-        _event(c, "removal", org_id, f"{name} asks to be removed." + (f" Note: {note}" if note else ""), f"Removal requested: {name}")
+        _event(c, "removal", org_id, f"{name} asks to be removed." + (f" Note: {note}" if note else ""), f"Removal requested: {name}", product=product_of(lic))
     return _reply(h, 200, {"requested": now})
 
 
@@ -1254,7 +1265,7 @@ def request_access(h) -> None:
         c.execute("UPDATE lic_requests SET app=? WHERE id=?", (product, rid))
         store_audit(c, name, "lic.request", None, rid)
         asked = _asked_for(c, opts, product)
-        _event(c, "request", None, f"{name} <{email}> asks for access to {pname(product)} for {org_name}. Request {rid}." + (f" Asked for: {asked}." if asked else "") + (f" Note: {note}" if note else ""))
+        _event(c, "request", None, f"{name} <{email}> asks for access to {pname(product)} for {org_name}. Request {rid}." + (f" Asked for: {asked}." if asked else "") + (f" Note: {note}" if note else ""), product=product)
         app = mail_html.app_of(product)
         short = mail_html.APPS[app][0].split()[-1]
         _notify_form("request", f"{short} access request: {org_name}", app, f"New {short} access request",
@@ -1909,6 +1920,7 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
         if r["org_id"]:                                      # it was waiting for setup: the organisation made for it has no device, no code and no use yet, so it goes with it
             c.execute("DELETE FROM orgs WHERE id=? AND id IN (SELECT org_id FROM licenses WHERE setup='pending')", (r["org_id"],))
         c.execute("UPDATE lic_requests SET status='denied', decided_ts=?, org_id=NULL WHERE id=?", (now, rid))
+        _event(c, "denied", None, f"{r['org_name']}: you denied the request. Request {rid}.", product=product_of(r["product"]))
         store_audit(c, me, "lic.request_deny", None, rid)
         _customer(customer.request_denied, r["email"], r["org_name"], product_of(r["product"]))
         return h._json(200, {"request_id": rid, "status": "denied"})
@@ -2066,6 +2078,12 @@ def renew(h) -> None:
         until = _until(lic, now)
         if until and until - now > REMIND_PAID_DAYS * DAY:
             return _reply(h, 200, {**out, "current": True, "until": until})
+        said_no = "declined:" + org_id
+        end = lic["paid_until"] if lic["paid_until"] is not None else lic["trial_ends"]
+        if b.get("no") is True:
+            _decline(c, lic, org_id, name, said_no, end, now)
+            return _reply(h, 200, {**out, "declined": True})
+        c.execute("DELETE FROM lic_settings WHERE key=?", (said_no,))              # asking after a "no" takes the "no" back
         if c.execute("SELECT 1 FROM lic_requests WHERE renew_org=? AND status='pending'", (org_id,)).fetchone():
             return _reply(h, 200, {**out, "already": True})
         paid = lic["paid_until"] is not None
@@ -2076,14 +2094,138 @@ def renew(h) -> None:
                   (rid, now, who, lic["contact_email"], name, f"Asked for {what} from the e-mail", _thash(secrets.token_urlsafe(16)), product, org_id))
         c.execute("UPDATE lic_requests SET app=? WHERE id=?", (product, rid))
         store_audit(c, who, "lic.renew_request", org_id, rid)
-        _event(c, "request", org_id, f"{name} asks for {what} of {pname(product)}. Request {rid}.")
-        end = lic["paid_until"] if paid else lic["trial_ends"]
+        _event(c, "request", org_id, f"{name} asks for {what} of {pname(product)}. Request {rid}.", product=product)
         _notify_form("renew", f"{short} {what} request: {name}", app, f"{short} {what} request",
                      f"{name} asks for {what}. Open it in Master and choose how long.",
                      [("Organisation name", name), ("Name", who), ("E-mail", lic["contact_email"])] + ([("Ended" if end < now else "Ends", _date(end))] if end else []) + [("Request ID", rid)],
                      "Review in Master", f"{config.PUBLIC_URL}/licences.html?req={rid}")
         _customer(customer.request_received, lic["contact_email"], name, product)
     return _reply(h, 201, out)
+
+
+def _decline(c, lic, org_id: str, name: str, key: str, end, now: int) -> None:
+    """The organisation said no in a reminder mail: no more reminders for this period, a request that waits is taken back, and the master is told once."""
+    row = c.execute("SELECT value FROM lic_settings WHERE key=?", (key,)).fetchone()
+    if row and row["value"] == str(end):
+        return
+    c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES(?,?)", (key, str(end)))
+    c.execute("UPDATE lic_requests SET status='denied', decided_ts=? WHERE renew_org=? AND status='pending'", (now, org_id))
+    product = product_of(lic)
+    app = mail_html.app_of(product)
+    short = mail_html.APPS[app][0].split()[-1]
+    what = "renewal" if lic["paid_until"] is not None else "full access"
+    who = lic["contact_name"] or name
+    store_audit(c, who, "lic.declined", org_id, None)
+    _event(c, "declined", org_id, f"{name} said no to {what} of {pname(product)}.", product=product)
+    _notify_form("declined", f"{short} {what} declined: {name}", app, f"{short} {what} declined",
+                 f"{name} said no to {what}. We stop reminding them.",
+                 [("Organisation name", name), ("Name", who), ("E-mail", lic["contact_email"])],
+                 "Open in Master", f"{config.PUBLIC_URL}/licences.html?org={org_id}")
+
+
+def wish(c, org_id: str, who: str, product: str, text: str) -> None:
+    """A source, feature, key or connection someone asks for in an app: one row in the Activity list and one mail to the master.
+    The same words from the same organisation within a day are counted once."""
+    name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
+    line = f"{name} asks for: {text}"[:300]
+    if c.execute("SELECT 1 FROM lic_events WHERE kind='wish' AND org_id=? AND text=? AND ts>?", (org_id, line, _now() - DAY)).fetchone():
+        return
+    app = mail_html.app_of(product)
+    short = mail_html.APPS[app][0].split()[-1]
+    store_audit(c, who, "lic.wish", org_id, text[:100])
+    _event(c, "wish", org_id, line, product=product)
+    _notify_form("wish", f"{short} request: {text[:60]} ({name})", app, f"{short}: something new is asked for",
+                 f"{name} asks for a source, feature or connection that is not there yet.",
+                 [("Asked for", text), ("Organisation name", name), ("Who", who)],
+                 "Open in Master", f"{config.PUBLIC_URL}/licences.html?org={org_id}")
+
+
+def wish_text(v) -> str | None:
+    """One line of what is asked for, or None when there is nothing usable."""
+    t = " ".join("".join(ch if ch.isprintable() else " " for ch in v).split()) if isinstance(v, str) else ""
+    return t if 0 < len(t) <= WISH_MAX else None
+
+
+def wish_request(h) -> None:
+    """POST /api/license/wish: an app with a licence token asks for something it does not have."""
+    if _too_many(h, "wish", WISH_PER_HOUR):
+        return _fail(h, 429, "Too many tries. Try again later.")
+    b = _body(h)
+    text = wish_text(b.get("text"))
+    if not text:
+        return _fail(h, 400, "Say what you need, in one short line")
+    with _db(immediate=True) as c:
+        r = _install(h, c)
+        if not r:
+            return _fail(h, 401, "Not allowed")
+        lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()
+        product = b.get("product") if b.get("product") in config.PRODUCTS else product_of(lic) if lic else "hermit"
+        wish(c, r["org_id"], r["label"] or "a device", product, text)
+    return _reply(h, 201, {"ok": True})
+
+
+def note(kind: str, org_id: str, text: str, product: str) -> None:
+    """For the other parts of the server (keys, products): one row in the Activity list. They send their own mail."""
+    with _db() as c:
+        _event(c, kind, org_id, text, product=product)
+
+
+def activity_rows(app: str | None = None, limit: int = 40) -> list[dict]:
+    """What customers did or what happened to them, for the Activity list on Master's first page: newest first, each with the page where the master acts on it."""
+    out = []
+    with _db() as c:
+        rows = c.execute("SELECT e.ts, e.kind, e.org_id, e.text, e.product, o.name AS org, l.product AS lic_product FROM lic_events e LEFT JOIN orgs o ON o.id=e.org_id "
+                         "LEFT JOIN licenses l ON l.org_id=e.org_id WHERE e.kind IN (" + ",".join("?" * len(ASK_KINDS)) + ") ORDER BY e.id DESC LIMIT 400", ASK_KINDS).fetchall()
+        for r in rows:
+            found = re.search(r"Request (REQ-[A-Z0-9]+)", r["text"])
+            req = c.execute("SELECT org_name, product, status FROM lic_requests WHERE id=?", (found[1],)).fetchone() if found else None
+            product = product_of(r["product"] or (req["product"] if req else None) or r["lic_product"])
+            if app and product != app:
+                continue
+            kind, text = r["kind"], r["text"]
+            org = r["org"] or (req["org_name"] if req else "") or ""
+            url = f"licences.html?org={r['org_id']}" if r["org_id"] else "licences.html"
+            icon = "ask"
+            if kind == "locked":
+                if "(trial_ended)" in text:
+                    what, icon = "Trial ended", "ended"
+                elif "(payment_overdue)" in text:
+                    what, icon = "Paid period ended", "ended"
+                else:
+                    continue                                    # paused or removed: the master did that
+            elif kind == "request":
+                what = "Asks to renew" if "asks for renewal" in text else "Asks for full access" if "asks for full access" in text else "Asks for access"
+                if req and req["status"] == "pending":
+                    url = f"licences.html?req={found[1]}"
+            elif kind == "declined":
+                what, icon = ("Said no to renewal" if "said no to renewal" in text else "Said no to full access"), "no"
+            elif kind == "denied":
+                what, icon = "You denied the request", "no"
+            elif kind == "signup":
+                what = "Started a trial"
+            elif kind == "removal":
+                if "removed by the owner" in text:
+                    continue
+                what = "Asks to be removed"
+            else:                                               # wish: the words are kept after the organisation's name
+                what = text[len(org) + 1:] if org and text.startswith(org + " ") else text
+                what = what[:1].upper() + what[1:]
+                if " a " in what[:12] and what.endswith("key."):
+                    url = "keys.html"
+                what = what.rstrip(".")
+            out.append({"ts": r["ts"], "kind": "ask", "icon": icon, "organization": org, "text": f"{what} · {pshort(product)}", "url": url})
+            if len(out) >= limit:
+                break
+    return out
+
+
+def watch_states(now: int | None = None) -> None:
+    """Looks at every licence, so a trial or a paid period that ran out is noted and mailed to the master even when nobody opens the app or Master."""
+    now = int(now if now is not None else time.time())
+    with _db(immediate=True) as c:
+        for lic in c.execute("SELECT l.*, o.name AS org_name FROM licenses l JOIN orgs o ON o.id=l.org_id WHERE l.removed IS NULL AND l.setup != 'pending'").fetchall():
+            state, reason = compute(lic, now)
+            _observe(c, lic, lic["org_id"], lic["org_name"], state, reason, now)
 
 
 def _grant(c, org_id: str, lic, plan: str, now: int) -> int:
@@ -2104,6 +2246,7 @@ def _decide_renewal(h, c, me: str, b: dict, r, dec: str, now: int) -> None:
     if dec == "deny":
         c.execute("UPDATE lic_requests SET status='denied', decided_ts=? WHERE id=?", (now, rid))
         store_audit(c, me, "lic.request_deny", org_id, rid)
+        _event(c, "denied", org_id, f"{r['org_name']}: you denied the request. Request {rid}.", product=product)
         _customer(customer.request_denied, r["email"], r["org_name"], product)
         return h._json(200, {"request_id": rid, "status": "denied"})
     plan = b.get("plan")
@@ -2171,22 +2314,27 @@ def send_trial_reminders(now: int | None = None) -> int:
                     kind = "again"
             if not kind or done(kind) or c.execute("SELECT 1 FROM lic_requests WHERE renew_org=? AND status='pending'", (r["org_id"],)).fetchone():
                 continue
+            if c.execute("SELECT 1 FROM lic_settings WHERE key=? AND value=?", ("declined:" + r["org_id"], str(end))).fetchone():
+                continue
             product = r["product"] or "hermit"
-            if customer.trial_reminder(r["contact_email"], r["name"], product, left, renew_link(c, r["org_id"], product, now), paid=paid):
+            url = renew_link(c, r["org_id"], product, now)
+            if customer.trial_reminder(r["contact_email"], r["name"], product, left, url, paid=paid, no_url=url + "&no=1"):
                 c.execute("INSERT INTO lic_settings(key, value) VALUES(?,?)", (key(kind), str(now)))
                 sent += 1
     return sent
 
 
-def start_trial_reminders(every: int = 6 * 3600) -> threading.Thread:
+def start_trial_reminders(every: int = 3600) -> threading.Thread:
+    """Once an hour: note what ran out (and mail the master), send the customer reminders that are due, and send again the master's mails that did not go through."""
     def loop():
         while True:
-            try:
-                n = send_trial_reminders()
-                if n:
-                    log.info("trial reminders sent: %s", n)
-            except Exception:
-                log.exception("trial reminders failed")
+            for name, job in (("licence watch", watch_states), ("trial reminders", send_trial_reminders), ("owner mail retry", lambda: mailer.retry_failed(config.MASTER_EMAIL))):
+                try:
+                    n = job()
+                    if n:
+                        log.info("%s: %s", name, n)
+                except Exception:
+                    log.exception("%s failed", name)
             time.sleep(every)
     t = threading.Thread(target=loop, daemon=True, name="trial-reminders")
     t.start()
