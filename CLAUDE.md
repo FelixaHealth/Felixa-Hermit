@@ -21,6 +21,7 @@ Apply these to every screen you add or change, in Hermit and in Phantom:
 - **One click.** Each choice is one tap. A step that deletes something asks once, inside the same row.
 - **Calm.** Small flat buttons, no decoration that distracts. Next sits on the right, Back on the left, and Next blinks when the step is ready.
 - **One colour and one font per app.** Use the app's own palette and its own font on every control, including links and headings. In Hermit a main or chosen button is bright gold-orange (`#f7a21b`, dark lettering), never black. A design picture or mock never overrides these rules.
+- **No pink, no blue** (nor purple), anywhere except third-party logos. A design change is made in both apps, Hermit and Phantom.
 - No explanatory text in the app where a label is enough.
 - Keep every option and function, and never change what the analysis receives for a design change.
 - Work one page, one step at a time. Each time, tell the owner about any function that is missing and must be added (including what one app has and the other lacks). Do not add it without asking.
