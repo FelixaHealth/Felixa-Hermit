@@ -7765,7 +7765,8 @@ show('radar');
     const row=r=>{ const ok=r.st==='Ready'||r.st==='Live', name=esc(nm(r)), msgs=r.link?'Link only':/^[\d,]+$/.test(String(r.msgs))?r.msgs+'<i class="db-w">'+(String(r.msgs)==='1'?' message':' messages')+'</i>':esc(r.msgs);
       return `<li class="rw db-f" data-day="${day(r.at)}"><span class="db-tile" aria-hidden="true">${IC[r.k]||IC.up}</span><button type="button" class="db-fn" data-id="${r.id}" aria-label="Open ${name}" title="${name}"><b>${name}</b><span class="rw-m">${msgs}</span></button><button type="button" class="ib db-fn db-eye" data-id="${r.id}" aria-label="View ${name}" title="View">${EYE}</button>${r.link?'':`<button type="button" class="ib db-go" data-use="${r.id}" aria-label="Analyze ${name}" title="${ok?'Analyze':'Finish it first: open it'}"${ok?'':' disabled'}>${BARS}</button>`}<button type="button" class="ib dng so-del" data-del="${r.id}" aria-label="Remove ${name}" title="Remove">\u2212</button></li>`; };
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
-    $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div>';
+    $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div><div class="so-sec" id="an-recsec" hidden><h2>Recordings</h2><ul class="rows" id="an-recs" aria-label="Recordings"></ul></div>';
+    if(window.LIVEREC) window.LIVEREC();
     const box=document.getElementById('db-files');
     if(box){ const files=S.filter(r=>!['api','discord','twl'].includes(r.k));
       const art='<span class="fo-ic" aria-hidden="true"><svg viewBox="0 0 100 80"><defs><linearGradient id="dbg-files" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d57a"/><stop offset="1" stop-color="#dc9114"/></linearGradient></defs><path d="M6 14a6 6 0 0 1 6-6h22l8 8h40a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#b8750a"/><path d="M2 30a6 6 0 0 1 6-6h84a6 6 0 0 1 6 6l-6 40a6 6 0 0 1-6 5H12a6 6 0 0 1-6-5z" fill="url(#dbg-files)" stroke="#b8750a" stroke-width="1.5"/></svg><i>'+IC.up+'</i></span>';
@@ -11721,6 +11722,8 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 @keyframes vr-alarm{to{transform:scale(1.05)}}
 #vr-win .vr-act.beeping{background:#f3ead2;color:#16251d}
 @media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen].alert .vr-who-now{animation:none}}
+/* recordings under Live: one line each */
+#an-recs .rw{flex-wrap:nowrap}#an-recs .rw-n{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#an-recs .rw-m,#an-recs .ib{flex:none}
 /* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
 #vr-win .vr-flt{display:none!important}
 /* the window's buttons are icons; the name stays for a screen reader and on hover */
@@ -11795,7 +11798,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   }
   function online(){ return !!owner&&owner!=='local'; }
   function get(id){ return KEPT.filter(function(r){ return r.id===id; })[0]||null; }
-  function redraw(){ if(window.FOLH&&window.FOLH.redraw) window.FOLH.redraw(); }
+  function redraw(){ if(window.FOLH&&window.FOLH.redraw) window.FOLH.redraw(); if(window.LIVEREC) window.LIVEREC(); }
   /* the list as it now stands; a recording already on screen stays the same object, and the page is drawn again only when something shown has changed */
   function set(rows){
     var shown=function(){ return JSON.stringify(KEPT.map(function(r){ return [r.id,r.name,r.folder]; })); }, was=shown();
@@ -12511,6 +12514,29 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(d.visibilityState==='hidden'){ if(recording(S)&&S.mr.state==='recording') S.missed=true; }
     else if(recording(S)||S.busy) awake(true);
   });
+  /* Live also lists the recordings kept in this environment: one row each, to open or to send on to the analysis */
+  function sendKept(id,b){
+    var r=window.HmRecs.get(id); if(!r) return;
+    if(window.ANHAS&&window.ANHAS(safeName(r.name))){ onward(); return; }
+    b.disabled=true;
+    window.HermitSource.add(sourceFile(r)).then(function(){ onward(); },function(e){ b.disabled=false; window.alert((e&&e.message)||'That did not work. Try again.'); });
+  }
+  window.LIVEREC=function(){
+    var ul=d.getElementById('an-recs'); if(!ul||!window.HmRecs) return;
+    var rows=window.HmRecs.all().filter(function(r){ return window.HmRecs.mine(r); });
+    d.getElementById('an-recsec').hidden=!rows.length; ul.textContent='';
+    rows.forEach(function(r){
+      var li=d.createElement('li'); li.className='rw';
+      var n=d.createElement('span'); n.className='rw-n'; n.textContent=r.name; n.title=r.name;
+      var m=d.createElement('span'); m.className='rw-m'; m.textContent=clock(r.seconds);
+      var btn=function(label,path,fn){ var b=d.createElement('button'); b.type='button'; b.className='ib'; b.setAttribute('aria-label',label+' '+r.name); b.title=label; b.innerHTML=svg(path); b.addEventListener('click',function(){ fn(b); }); return b; };
+      li.appendChild(n); li.appendChild(m);
+      li.appendChild(btn('View','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',function(){ showPage(r.id); }));
+      if(canRead()) li.appendChild(btn('Send to analytics','<path d="M5 20v-6M12 20V9M19 20V4"/>',function(b){ sendKept(r.id,b); }));
+      ul.appendChild(li);
+    });
+  };
+  window.LIVEREC();
   window.HermitRec={open:open,show:showPage};
 })();
 </script>
