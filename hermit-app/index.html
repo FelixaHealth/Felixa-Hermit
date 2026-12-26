@@ -58,7 +58,6 @@ button{font:inherit;color:inherit}
 .envnav{display:flex;flex-direction:column;gap:2px}
 .wprow{position:relative;display:block}.wprow .grpbtn{width:100%;padding-right:40px}.wprow .grpbtn .chev{display:none}.wprow .wpadd{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;font-size:19.5px;line-height:1;background:transparent;color:inherit;border:0;padding:0;cursor:pointer;border-radius:6px}.wprow .wpadd:hover,.wprow .wpadd:focus-visible{background:rgba(255,255,255,.28)}.wprow .wpadd{color:var(--wpfg,#fff)}.envnav:empty{display:none}
 .nv.envi{min-width:0;font-size:15px}.nv.envi .en{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-.nv.envi .chev{font-size:10px;transition:transform .15s;color:var(--ink3)}.nv.envi[aria-expanded=true] .chev{transform:rotate(90deg)}
 .nv.envi.cur .en{font-weight:600}
 .mem-sec{margin-top:6px}
 .mhead{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 4px 0 12px;border:1px solid var(--line);border-left:3px solid var(--age-r,#85B7EB);border-radius:8px;background:var(--card)}
@@ -80,7 +79,6 @@ button{font:inherit;color:inherit}
 .mred input.t{height:28px;min-width:160px}
 @media(max-width:700px){.mrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'n x' 'r r' 'a a'}.mrow .mn{grid-area:n}.mrow select.mr{grid-area:r}.mrow .ma{grid-area:a}.mrow .mx{grid-area:x}}
 
-.envsub{display:flex;flex-direction:column;gap:2px;padding-left:16px}.nv.envs{font-size:14.5px}
 .envpage .envact{margin-left:auto}
 
 .envnav{padding-left:14px;display:flex;flex-direction:column;gap:3px;margin-top:3px}.envnav:empty{display:none}
@@ -3349,7 +3347,7 @@ same look as on the Flags tab */
 /* chevrons are drawn, not typed: right when closed, down when open */
 .sb .chev{font-size:0!important;width:16px;height:16px;flex:none;display:inline-block;margin-left:auto;color:inherit;transition:transform .18s}
 .sb .chev::before{content:"";display:block;width:100%;height:100%;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
-.sb .nvfold .chev,.sb .nv.envi .chev{width:14px;height:14px;opacity:.75}
+.sb .nvfold .chev{width:14px;height:14px;opacity:.75}
 .sb #rp-items>.nvfold{font-size:14.5px;letter-spacing:-.005em;white-space:nowrap}
 /* tree lines under each group */
 #hm-fold,#hm-items{display:none!important}   /* its two items now live in Escalation; the header and its script hooks stay, unseen */
@@ -3462,14 +3460,12 @@ table.fam .fam-how::before{content:attr(data-l) ": ";font-size:12px;font-weight:
 
 .sb #wp-items>.nvsub.envtree,.sb #wp-items .envnav{display:contents}
 .sb #wp-items .envnav>.nv.envi{position:relative;margin-bottom:1px;min-height:30px;padding:4px 6px;font-size:15px;gap:7px;width:100%}
-.sb #wp-items .envnav>.nv.envi .chev{order:3;margin-left:auto}
 .sb #wp-items .envnav>.nv.envi>.dot{margin:0 4.5px}
 .sb #wp-items .envnav>.nv.envi>.nvic{width:17px;height:17px}
 .sb #wp-items .envnav>.nv.envi::before{content:"";position:absolute;left:-11px;top:0;width:9px;height:50%;border-left:1.5px solid var(--tl);border-bottom:1.5px solid var(--tl);border-bottom-left-radius:7px;opacity:.75;pointer-events:none}
 .sb #wp-items .envnav>.nv.envi::after{content:"";position:absolute;left:-11px;top:50%;bottom:-1px;border-left:1.5px solid var(--tl);opacity:.75;pointer-events:none}
 .sb #wp-items .envnav>.nv.envi:first-of-type::before{top:-4px;height:calc(50% + 4px)}
 .sb #wp-items .envnav>.nv.envi:last-of-type::after{display:none}
-.sb #wp-items .envnav>.envsub{margin:0 0 2px 6px;padding-left:12px;border-left:1px dashed rgba(255,255,255,.2)}
 
 
 /* ===== Footer v2: small icons, quiet and even ===== */
@@ -8753,7 +8749,6 @@ show('radar');
       remove:uid=>{ const i=envIdx(uid); if(i<0) return 'gone'; if(W.open) return 'busy'; const wasLast=ENVL.list.filter(e=>!e.pending).length<2; if(i!==ENVL.cur) eswitch(i); removeEnv(); return wasLast?'reset':'ok'; }};
     (function(){ const L=window.LOOKX&&LOOKX.get(); if(L){ if(L.name&&L.name!=='Environment'){ ENVP.name=L.name; ENVL.list[0].name=L.name; } else LOOKX.set({name:ENVP.name}); ENVL.list[0].color=L.color; ENVL.list[0].icon=L.icon; ENVL.list[0].logo=L.logo||''; } })();
     if(window.LOOKX) LOOKX.onsave=L=>{ const e=rec(); if(!e) return; e.color=L.color; e.icon=L.icon; e.logo=L.logo||''; try{ paint(); }catch(err){} };   /* the look picked in the pencil window is kept on that environment, so its card and its menu row follow */
-    let ACT='environment';
     const lookOf=e=>{ if(window.LOOKX) LOOKX.set({name:e.name||'New environment',color:e.color||null,icon:e.icon||null,logo:e.logo||''}); };
     window.ENVFOLDERS=()=>ENVL.list.reduce((a,e,i)=>a.concat(i!==ENVL.cur&&e.data&&e.data.fol||[]),[]);
     const dataSave=()=>{ if(window.ENVDATA) rec().data=ENVDATA.snap(); };
@@ -9105,17 +9100,13 @@ show('radar');
         if(!busy&&!RS.srcs.length&&RS.phase==='idle'){ const first=w.querySelector(':scope>.se2-add'); if(first) first.before(h('div',{class:'rs-need',role:'note',text:'Hermit has nothing to read yet. Paste the text of this place below (its website, store page, reviews, comments or rules), then press Research with AI.'})); }
         w.prepend(h('div',{class:'rs-intro'},h('b',{text:'How it works'}),h('ol',null,h('li',{text:'Name the place.'}),h('li',{text:'Give Hermit something to read: paste text about it, or let AI search the web when that is switched on.'}),h('li',{text:'Press Research with AI. Hermit writes draft rows and you keep the ones you want.'})))); }
       return w; }
-    const PAGES=[['environment','Profile'],['events','Events'],['folders','Folders'],['policies','Policies']];
-    function goPage(i,id){ if(W.open&&(i!==ENVL.cur||id!=='environment')){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); show(id); paint(); }
-    function envRow(i,nm2,btn){ return btn; }
     function navList(){ const box=document.getElementById('env-nav'); if(!box) return; box.textContent='';
       { const sig=ENVAPI.list().map(e=>e.uid+':'+e.name+':'+e.sig).join('|'); if(sig!==ENVL.sig){ ENVL.sig=sig; ENVAPI.subs.forEach(f=>{ try{ f(); }catch(err){} }); } }
       document.querySelectorAll('.env-badge').forEach(b=>{ b.textContent=ENVP.name||'New environment'; });
       ENVL.list.forEach((e,i)=>{ if(e.pending) return; const cur=i===ENVL.cur, nm2=(cur?ENVP.name:e.name)||'Untitled';
         const ic=h('span',{class:'dot'}); if(e.logo&&window.ENVLOGO){ ic.className='nvic'; ic.innerHTML=ENVLOGO(e.logo,14); } else if(e.icon&&window.ENVICON){ ic.className='nvic'; ic.innerHTML=ENVICON(e.icon,14); ic.style.color=e.color||'var(--ink2)'; }
-        box.append(envRow(i,nm2,h('button',{type:'button',class:'nv envi'+(cur?' cur':''),title:nm2,'aria-expanded':!!e.open,onclick:()=>{ if(W.open&&!cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(!cur){ eswitch(i); e.open=true; show('environment'); } else if(ACT==='environment'&&!W.open){ e.open=!e.open; } else { e.open=true; show('environment'); } paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),ic,h('span',{class:'en',text:nm2}))));
-        if(e.open){ const sub=h('div',{class:'envsub'}); PAGES.forEach(([id,l])=>sub.append(h('button',{type:'button',class:'nv envs'+(cur&&ACT===id?' on':''),onclick:()=>goPage(i,id)},h('i',{class:'dot'}),l))); box.append(sub); } }); }
-    (function(){ const _s=show; show=function(){ const r=_s.apply(this,arguments); ACT=arguments[0]; navList(); return r; }; })();
+        box.append(h('button',{type:'button',class:'nv envi'+(cur?' cur':''),title:nm2,onclick:()=>{ if(W.open&&!cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(!cur) eswitch(i); show('environment'); paint(); }},ic,h('span',{class:'en',text:nm2}))); }); }
+    (function(){ const _s=show; show=function(){ const r=_s.apply(this,arguments); navList(); return r; }; })();
     (function(){ const main=document.querySelector('main'), anchor=document.getElementById('setup');
       [['events','Events'],['folders','Folders'],['policies','Policies']].forEach(([id,title])=>{ const old=document.getElementById(id); if(!old||!old.parentElement||old.parentElement.id!=='overview') return;
         const body=old.querySelector(':scope>.ovf-b'), act=old.querySelector(':scope>.ovf-act'), sec=document.createElement('section'); sec.className='hide envpage';
@@ -9831,7 +9822,7 @@ show('radar');
   function pageNow(){ var x=document.querySelector('main > section:not(.hide)'); return x?x.id:''; }
   var before='';
   sb.addEventListener('click',function(){ before=pageNow(); },true);
-  sb.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.nv[data-s],.nv.envs,.nvplus'); var was=before, grp=e.target&&e.target.closest&&e.target.closest('.grpbtn,.nvfold,.envi');
+  sb.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.nv[data-s],.nv.envi,.nvplus'); var was=before, grp=e.target&&e.target.closest&&e.target.closest('.grpbtn,.nvfold');
     setTimeout(function(){ if(b||(!grp&&pageNow()!==was)){ if(!wide()) closeDrawer(); } },0); });
   if(scrim){ ['click','touchend'].forEach(function(t){ scrim.addEventListener(t,function(e){ e.preventDefault(); closeDrawer(); }); }); }
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && sb.classList.contains('open')) closeDrawer(); });
