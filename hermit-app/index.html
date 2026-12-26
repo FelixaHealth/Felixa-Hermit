@@ -2483,6 +2483,9 @@ button.se2-pill:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 #flow #source .so-sec h2{font-size:15px;margin:0 0 4px}
 #flow #source .so-sec h2 small{font-size:14px;font-weight:500;margin-left:6px;color:var(--ink2)}
 #flow #source .so-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:3px 8px}
+#flow #source .so-del{flex:none;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font:700 16px/1 inherit;cursor:pointer}
+@media(max-width:700px){#flow #source #so-lists .so-st.rdy{display:none}#flow #source #so-lists .so-del{height:30px;min-height:30px}}
+#flow #source .so-del.ask{border-color:var(--bad);color:var(--bad);font-size:12.5px}
 #flow #source .so-rw{display:flex;align-items:center;gap:6px;min-width:0}
 #flow #source .so-rw .so-r{flex:1;min-width:0;padding:2px 8px;min-height:32px;gap:8px;border-radius:8px}
 #flow #source .so-rt{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:nowrap}
@@ -7731,13 +7734,16 @@ show('radar');
   function list(){
     const useBtn=r=>{ const ok=r.st==='Ready'||r.st==='Live', on=window.ANSEL&&window.ANSEL()===r.id; return `<button type="button" class="an-use an-radio" role="radio" aria-checked="${!!on}" aria-label="Use ${nm(r)} for the analysis${ok?'':r.link?' (only a link, not read)':' (finish it first)'}" title="${ok?'Use for the analysis':r.link?'Only a link: it cannot be analysed':'Finish it first'}" data-use="${r.id}"${ok?'':' disabled'}></button>`; };
     const row=r=>{ const g=GK(r.k); const msgs=/^[\d,]+$/.test(String(r.msgs))?r.msgs+' messages':r.msgs;
-      return `<div class="so-rw">${useBtn(r)}<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${nm(r)}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${nm(r)}</b><span>${r.link?'Only the link is saved. It has not been read.':msgs+' &middot; '+r.ppl+' people &middot; '+r.span+(r.note?' &middot; '+r.note:'')}</span></div><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></div></div>`; };
+      return `<div class="so-rw">${useBtn(r)}<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${nm(r)}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${nm(r)}</b><span>${r.link?'Only the link is saved. It has not been read.':msgs+' &middot; '+r.ppl+' people &middot; '+r.span+(r.note?' &middot; '+r.note:'')}</span></div><span class="so-st ${stCls(r)}${r.st==='Ready'?' rdy':''}"><i></i>${r.st}</span></div><button type="button" class="so-del" data-del="${r.id}" aria-label="Remove ${nm(r)}" title="Remove">&minus;</button></div>`; };
     const sec=(t,L,none)=>`<div class="so-sec"><h2>${t}${L.length?` <small>${L.length}</small>`:''}</h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:`<div class="so-empty">${none}</div>`}</div>`;
     const folders=L=>`<div class="so-sec"><h2>Folders <small>${L.length?L.length+' added':'nothing added yet'}</small></h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:''}</div>`;
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
     $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div>'+folders(S.filter(r=>!['api','discord','twl'].includes(r.k)));
     $('so-lists').querySelectorAll('.so-r').forEach(c=>{c.onclick=()=>detail(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(+c.dataset.id);}};});
     $('so-lists').querySelectorAll('.an-use').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(window.ANUSE) window.ANUSE(+b.dataset.use); });
+    $('so-lists').querySelectorAll('.so-del').forEach(b=>{ let t=0; const calm=()=>{ clearTimeout(t); b.classList.remove('ask'); b.textContent='\u2212'; };
+      b.onblur=calm; b.onclick=async e=>{ e.stopPropagation(); if(!b.classList.contains('ask')){ b.classList.add('ask'); b.textContent='Remove?'; b.focus(); t=setTimeout(calm,4000); return; }
+        clearTimeout(t); const r=S.find(x=>x.id===+b.dataset.del); if(!r) return; if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(err){} } S=S.filter(x=>x!==r); if(window.ANDROP) window.ANDROP(r.id); list(); }; });
     refreshCards();
   }
   const sel=(id,l,o)=>`<label class="k">${l}<br><select class="so-sel" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
@@ -9204,6 +9210,7 @@ show('radar');
       cnt.textContent=parts.length?parts.join(', '):'none connected'; }
   }
   window.ANSEL=()=>st&&st.src;
+  window.ANDROP=id=>{ if(st.src===id){ st.src=null; resetWin(); autoPick(); } updateTabs(); paintPanel(); };     /* a chat removed from its row is no longer chosen */
   window.ANUSE=id=>{ choose(id); };
   window.ANHAS=name=>getSrc().some(r=>String(r.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name);
 
@@ -9629,10 +9636,11 @@ show('radar');
   /* the period of step 2 limits what is read: only the messages inside it go to the reader */
   function periodFilter(all){
     const t=m=>{ if(!m||!m.at) return NaN; return new Date(String(m.at).replace(' ','T')).getTime(); };
-    if(st.win==='all'||st.win==='event') return {msgs:all};
+    if(st.win==='all'||(st.win==='event'&&!evById(st.ev))) return {msgs:all};
     const stamps=all.map(t).filter(x=>!isNaN(x)); if(!stamps.length) return {msgs:all,note:'This file has no timestamps, so the period could not be applied. Every message was read.'};
     const last=Math.max.apply(null,stamps); let lo=-Infinity, hi=Infinity, name=WIN.find(w=>w[0]===st.win)[1].toLowerCase();
     if(st.win==='7d'){ lo=last-7*864e5; name='the last 7 days of the chat'; } else if(st.win==='24h'){ lo=last-864e5; name='the last 24 hours of the chat'; }
+    else if(st.win==='event'){ const e=evById(st.ev); lo=new Date(e.day+'T'+e.time).getTime(); hi=lo+e.dur*36e5; name='the event '+(e.name||''); }
     else if(st.win==='pick'){ if(st.from) lo=new Date(st.from+'T00:00:00').getTime(); if(st.to) hi=new Date(st.to+'T23:59:59').getTime(); name=(st.from||'the start')+' to '+(st.to||'the end'); }
     const msgs=all.filter(m=>{ const x=t(m); return !isNaN(x)&&x>=lo&&x<=hi; });
     if(!msgs.length) return {err:'No message falls in the period ('+name+'). Pick another period in step 2.'};
@@ -9644,6 +9652,7 @@ show('radar');
     try{
       const inP=periodFilter(rr.local.messages);
       if(inP.err){ window.FOLH.drop(fname,row); p.fname=null; p.err=inP.err; p.done=false; paintPanel(); return; }
+      if(st.volTouched&&vol()&&inP.msgs.length>vol()){ inP.msgs=inP.msgs.slice(-vol()); inP.note='Only the latest '+inP.msgs.length+' messages were read.'; }
       if(inP.note) p.note=inP.note;
       const out=await R.analyse(inP.msgs,{file:rr.label||('Chat '+rr.id),tension:!!st.tension},say,ctl.signal);
       if(st.prog!==p) return;
