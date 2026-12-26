@@ -217,7 +217,10 @@ class H(BaseHTTPRequestHandler):
                     ap = (q.get("app") or [""])[0]
                     if ap == "community": ap = "phantom"
                     if ap and ap not in store.APPS: return self._err(400, "Unknown app")
-                    return self._json(200, store.activity(days, ap or None))
+                    a = store.activity(days, ap or None, hide=licensing.ASKED_ACTIONS if config.LICENSE else ())
+                    if config.LICENSE:                                        # what customers did: trials that ended, requests, a "no"
+                        a["feed"] = sorted(a["feed"] + licensing.activity_rows(ap or None), key=lambda x: -x["ts"])
+                    return self._json(200, a)
                 if p == "/api/fleet": return self._json(200, store.fleet_summary())
                 if p == "/api/ollama":
                     import engine_connector; return self._json(200, engine_connector.ollama_status())

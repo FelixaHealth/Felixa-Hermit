@@ -671,6 +671,16 @@ def handle(h):
                 return h._json(200, {"key": k}) if k else _msg(h, 404, "no_key", "No key yet.")
         except ValueError as e: return _msg(h, 400, "bad", str(e))
         return _msg(h, 404, "not_found", "Not found.")
+    # --- a source, feature or connection that is not there yet: it goes to Master
+    if method == "POST" and p == "/api/gate/wish":
+        import licensing
+        b = _body(h); b = json.loads(b or b"{}") if isinstance(b, (bytes, bytearray)) else (b or {})
+        text = licensing.wish_text(b.get("text")) if isinstance(b, dict) else None
+        if not text: return _msg(h, 400, "bad", "Say what you need, in one short line.")
+        if licensing._too_many(h, "wish", licensing.WISH_PER_HOUR): return _msg(h, 429, "too_many", "Too many tries. Try again later.")
+        with licensing._db(immediate=True) as c:
+            licensing.wish(c, org, str(actor or org), "hermit", text)
+        return h._json(201, {"ok": True})
     if method == "GET" and p == "/api/gate/plan": return h._json(200, {"plan": _plan(org)})      # the app hides what the plan leaves out; the server refuses it anyway
     # --- the parts of the engine the pilot needs
     if method == "GET" and p == "/api/options":

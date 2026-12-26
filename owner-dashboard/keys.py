@@ -80,6 +80,8 @@ def request(org_id: str, who: str, source: str, note: str = "") -> dict:
         c.execute("INSERT INTO key_requests(id,ts,org_id,source,who,note) VALUES(?,?,?,?,?,?)", (rid, _now(), org_id, source, who, note))
         org = _org_name(c, org_id)
     store.audit(who, "key.request", org_id, source)
+    import licensing                                                               # here, not above: licensing imports this module
+    licensing.note("wish", org_id, f"{org} asks for a {LABEL[source]} key.", "hermit")
     _mail(config.MASTER_EMAIL, f"Key request: {LABEL[source]} for {org}",
           f"{who} in {org} wants to use {LABEL[source]} and needs a key.\n\nOpen Master, Keys, approve the request and add the key. "
           f"From then on everyone in {org} can use {LABEL[source]}.\n" + (f"\nNote: {note}\n" if note else "") + f"\nRequest {rid}.", "key_request",

@@ -7,7 +7,7 @@
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
   const when = ts => new Date(ts * 1000).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short'});
-  const ICON = {install: 'M12 4v10M8 10l4 4 4-4M5 19h14', download: 'M12 3v12M7 11l5 5 5-5M4 20h16', run: 'M8 5l11 7-11 7z', login: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 15-5 16 0', change: 'M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19z', open: 'M5 12h14M13 6l6 6-6 6'};
+  const ICON = {install: 'M12 4v10M8 10l4 4 4-4M5 19h14', download: 'M12 3v12M7 11l5 5 5-5M4 20h16', run: 'M8 5l11 7-11 7z', login: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 15-5 16 0', change: 'M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19z', open: 'M5 12h14M13 6l6 6-6 6', ask: 'M4 5h16v11H9l-5 4zM12 8v4M10 10h4', ended: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', no: 'M6 6l12 12M18 6L6 18'};
   const icon = k => h('span', {class: 'ic'}, h('svg', {viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'}, h('path', {d: ICON[k] || ICON.change})));
   const post = async (path, body) => {
     const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'same-origin'});
@@ -38,7 +38,7 @@
       const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
         ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
       box.append(...items.map(([l, x, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, x), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
-      feedBox.append(...(a.feed.length ? a.feed.slice(0, 20).map(e => h('li', {}, h('span', {class: 't'}, ago(e.ts)), icon(e.kind), h('span', {class: 'e'}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text))) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
+      feedBox.append(...(a.feed.length ? a.feed.slice(0, 20).map(row) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
     } catch (e) { if (e.message !== 'signed out') fail(box, 'Could not load this app. Reload the page.'); }
   }
   function panel(p) {                                                       // the Overview card: Activity, Versions and readers, Sign-ins and changes
@@ -102,9 +102,13 @@
       ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
     clear($('kpis')).append(...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
   }
+  const row = e => {
+    const body = [h('span', {class: 't'}, ago(e.ts)), icon(e.icon || e.kind), h('span', {class: 'e', title: (e.organization ? e.organization + ' · ' : '') + e.text}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text)];
+    return e.url ? h('li', {class: 'ask'}, h('a', {href: e.url}, ...body)) : h('li', {}, ...body);
+  };
   function feed() {
     const rows = ACT.feed.filter(e => filt === 'all' || e.kind === filt);
-    clear($('feed')).append(...(rows.length ? rows.map(e => h('li', {}, h('span', {class: 't'}, ago(e.ts)), icon(e.kind), h('span', {class: 'e'}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text))) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
+    clear($('feed')).append(...(rows.length ? rows.map(row) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
   }
   const SPARK = () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 6; i++) { const l = document.createElementNS(n, 'path'); l.setAttribute('d', 'M12 3v18'); l.setAttribute('stroke', 'currentColor'); l.setAttribute('stroke-width', '2.6'); l.setAttribute('stroke-linecap', 'round'); l.setAttribute('transform', 'rotate(' + i * 30 + ' 12 12)'); v.append(l); } return v; };

@@ -78,20 +78,21 @@ def activation_code(to, org_name, app, code):
 
 SITE_APP = {"hermit": "https://www.felixahealth.com/hermit/app/", "phantom": "https://www.felixahealth.com/phantom/app/"}
 
-def _note(to, org_name, app, subject, head, line, button, url, fields=()):
+def _note(to, org_name, app, subject, head, line, button, url, fields=(), small=None):
     """One short mail about access, in the app's look and from the app's address."""
     org = _clean(org_name)
     rows = [("Organisation", org)] + list(fields)
-    return _mail(to, subject, mail_html.text(head, line, rows, button, url), mail_html.to_customer(head, line, rows, button, url, app=app), app=app)
+    return _mail(to, subject, mail_html.text(head, line, rows, button, url, small=small), mail_html.to_customer(head, line, rows, button, url, app=app, small=small), app=app)
 
-def trial_reminder(to, org_name, app, days_left, url, paid=False):
+def trial_reminder(to, org_name, app, days_left, url, paid=False, no_url=None):
     """A trial or a paid period is about to end or has ended: one mail with one button. days_left <= 0 means it has ended."""
     name = mail_html.APPS[mail_html.app_of(app)][0]
     ended = days_left <= 0
     what = "access" if paid else "trial"
     head = f"Your {what} has ended" if ended else (f"Your {what} ends tomorrow" if days_left == 1 else f"Your {what} ends in {days_left} days")
     line = ("Nothing was deleted. " if ended else "") + ("One tap asks for renewal." if paid else "One tap asks for full access.") + " Nothing is charged."
-    return _note(to, org_name, app, f"{head}: {_clean(org_name)} on {name}", head, line, "Request renewal" if paid else "Request full access", url)
+    return _note(to, org_name, app, f"{head}: {_clean(org_name)} on {name}", head, line, "Request renewal" if paid else "Request full access", url,
+                 small=("Not now?", "No thanks", no_url) if no_url else None)
 
 def request_received(to, org_name, app):
     name = mail_html.APPS[mail_html.app_of(app)][0]

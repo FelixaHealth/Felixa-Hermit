@@ -83,6 +83,23 @@ def send(to: str, subject: str, body: str, kind: str = "notice", html: str | Non
         return "failed"
 
 
+def retry_failed(to: str, days: int = 3) -> int:
+    """Sends again, as plain text, the mails to this address that did not go through in the last days. Returns how many went."""
+    if not config.SMTP_HOST:
+        return 0
+    n = 0
+    for m in list_outbox()[::-1]:
+        if m["status"] != "failed" or m["to"] != _clean(to) or time.time() - (m["created"] or 0) > days * 86400:
+            continue
+        try:
+            _smtp_send(m["to"], m["subject"], m["body"])
+            os.remove(os.path.join(OUTBOX, m["id"] + ".json")); n += 1
+        except Exception as e:
+            log.warning("mail retry failed: %s", type(e).__name__)
+            break
+    return n
+
+
 def list_outbox() -> list[dict]:
     """Messages waiting in the outbox, newest first: {id, to, subject, body, created, kind, status}. Owner use only (invite mails hold a sign-in link)."""
     out = []
