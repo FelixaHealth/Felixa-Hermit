@@ -11721,6 +11721,8 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 @keyframes vr-alarm{to{transform:scale(1.05)}}
 #vr-win .vr-act.beeping{background:#f3ead2;color:#16251d}
 @media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen].alert .vr-who-now{animation:none}}
+/* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
+#vr-win .vr-flt{display:none!important}
 /* the window's buttons are icons; the name stays for a screen reader and on hover */
 #vr-win .vr-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #vr-win .vr-act{justify-content:center;width:46px;height:36px;padding:0}
