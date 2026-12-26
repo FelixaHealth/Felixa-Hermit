@@ -15267,12 +15267,21 @@ html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;bord
 html body .envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li{position:relative;touch-action:pan-y}
 html body .hm-sw{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;z-index:6;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 14px 0 12px!important;border:0!important;border-radius:999px!important;background:#b3392a!important;color:#fff!important;font:700 13px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 10px -5px rgba(120,30,20,.7)}
 html body .hm-swiped{padding-right:108px!important}
+/* the red "<" handle: shows on phones that a row can be removed */
+.hm-cue{display:none}
+@media screen and (pointer:coarse){
+html body .hm-has:not(.hm-swiped){padding-right:20px!important}
+html body .hm-has>.hm-cue{display:flex!important;align-items:center;justify-content:flex-end;position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%);z-index:5;width:26px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
+html body .hm-cue svg{width:13px!important;height:28px!important;padding:0 1px;box-sizing:border-box;border-radius:8px 0 0 8px;background:#f6e0da;color:#b3392a}
+html body .hm-swiped>.hm-cue{display:none!important}
+}
 .hm-swiped :is(.envc-h,.envc-t,.envc-t span,.db-fn b,.fo-rn,.fo-en){min-width:0;overflow:hidden;text-overflow:ellipsis}
 .hm-sw svg{width:15px!important;height:15px!important;flex:none}
 html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,.ev-n,.ev-go,.mx,.pill,.fo-hr,.fo-rm){visibility:hidden!important}
 #an-recs .sw-rm{display:none}
 @media screen and (pointer:coarse){html body :is(.envc-act .ib.dng,.db-f .so-del,.fo-rec .ib.dng,.fo-ev .ib.dng,.mrow .mx .ib.dng){display:none!important}}</style>
-<script>/* A swipe to the left on a row shows its red pill; a tap on the pill removes it, through the row's own remove button. The swipe alone removes nothing. */
+<script>/* Each row that can be removed has a small red "<" handle: a tap on it, or a swipe to the left anywhere on the row, shows the red pill.
+A tap on the pill removes it, through the row's own remove button. The handle and the swipe alone remove nothing. */
 (function(){
   var x=0,y=0,row=null,ROWS='.envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li';
   var TRASH='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
@@ -15293,17 +15302,35 @@ html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,
     var a=action(li); if(!a) return; away(li);
     var p=document.createElement('button'); p.type='button'; p.className='hm-sw'; p.innerHTML=TRASH; p.appendChild(document.createTextNode(a[0]));
     p.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); away(li); a[1](); });
-    li.appendChild(p); li.classList.add('hm-swiped'); p.t=setTimeout(function(){ away(li); },5000);
+    li.appendChild(p); li.classList.add('hm-swiped'); p.t=setTimeout(function(){ away(li); },8000);
   }
+  /* a thumb moves in an arc: the swipe counts as soon as it goes clearly more sideways than up or down */
+  function move(t){
+    if(!row||!t) return; var dx=t.clientX-x, dy=t.clientY-y;
+    if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.2) return;
+    var li=row; row=null; if(dx<0) show(li); else away(li);
+  }
+  function only(li){ document.querySelectorAll('.hm-swiped').forEach(function(n){ if(n!==li) away(n); }); }
   document.addEventListener('touchstart',function(e){
     var t=e.touches[0]; row=e.touches.length===1&&e.target.closest?e.target.closest(ROWS):null;
-    document.querySelectorAll('.hm-swiped').forEach(function(n){ if(n!==row) away(n); });
+    only(row);
     if(row){ x=t.clientX; y=t.clientY; }
   },{passive:true});
-  document.addEventListener('touchend',function(e){
-    var t=e.changedTouches[0], li=row; row=null; if(!li||!t||Math.abs(t.clientY-y)>35) return;
-    if(t.clientX-x>40) away(li); else if(t.clientX-x<-60) show(li);
-  },{passive:true});
+  document.addEventListener('touchmove',function(e){ move(e.touches[0]); },{passive:true});
+  document.addEventListener('touchend',function(e){ move(e.changedTouches[0]); row=null; },{passive:true});
+  var ARROW='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+  function cue(li){
+    if(li.querySelector(':scope > .hm-cue')){ if(!li.classList.contains('hm-has')) li.classList.add('hm-has'); return; }
+    if(!action(li)) return;
+    var c=document.createElement('button'); c.type='button'; c.className='hm-cue'; c.setAttribute('aria-label','Show the remove button'); c.innerHTML=ARROW;
+    c.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); only(li); show(li); });
+    li.appendChild(c); li.classList.add('hm-has');
+  }
+  /* rows are redrawn by the app, so the handles are put back once per frame after any change */
+  var due=false;
+  function cues(){ due=false; document.querySelectorAll(ROWS).forEach(cue); }
+  new MutationObserver(function(){ if(!due){ due=true; requestAnimationFrame(cues); } }).observe(document.body,{childList:true,subtree:true});
+  cues();
 })();
 </script>
 <style>/* phones: a set of choices stays on one row, a button's label on one line, a source on one row */
