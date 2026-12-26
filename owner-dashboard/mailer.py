@@ -35,7 +35,7 @@ def _mail(to, subject, body, html=None, app=None):
     if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", to or ""): return False
     sender = (config.PHANTOM_MAIL_FROM if app and mail_html.app_of(app) == "phantom" else "") or _cfg()["from"]      # Phantom's customers hear from Phantom's address
     m = EmailMessage(); m["From"] = config.branded(sender); m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
-    if html: m.add_alternative(html, subtype="html")
+    m.add_alternative(html or mail_html.from_text(subject, body, app or "hermit"), subtype="html")
     m["Date"] = email.utils.formatdate(localtime=False)
     m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(sender)[1].rsplit("@", 1)[-1] or "localhost"))
     try: _send(m); return True
