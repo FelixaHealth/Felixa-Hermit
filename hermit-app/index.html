@@ -12201,7 +12201,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       box.innerHTML = '<b class="vr-level" role="status"><\u002fb><div class="vr-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
       ROW.after(box);
     }
-    box.hidden = !take.heatOn; if (box.hidden) { delete win.dataset.level; return; }
+    box.hidden = false;
+    const wait = take.ctx && take.ctx.state !== 'running' ? 'Tap to start listening' : take.heatFailed ? 'Live marks unavailable on this device' : take.heatOn ? '' : 'Loading the listener\u2026';
+    if (wait) { const l = box.querySelector('.vr-level'); l.hidden = false; l.textContent = wait; l.dataset.at = 'Wait'; box.querySelector('.vr-calm').hidden = true; delete win.dataset.level; return; }
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
     // heated opens half a minute of paced breathing, so it outlasts the pause that follows the shouting
@@ -12224,21 +12226,24 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 
   function follow(t,sound){
     ownSpeech().then(function(own){
-      if(!own||S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
+      if(!own){ t.heatFailed=true; return; }
+      if(S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
       try{
         t.live=new Worker(BASE+'live.js',{type:'module'});
         t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
-        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); };
+        t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
+        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
           t.live.postMessage(msg); t.heat.postMessage(msg);
         };
         sound.connect(t.tap); t.tap.connect(t.ctx.destination);
-      }catch(e){}                                   /* no dots on this device; the recording goes on */
+      }catch(e){ t.heatFailed=true; }                /* no dots on this device; the recording goes on */
     });
   }
+  d.addEventListener('click',function(){ if(S&&S.ctx&&S.ctx.state!=='running'&&S.ctx.resume) S.ctx.resume(); });
   function release(t){
     if(!t) return;
     if(t.tap){ t.tap.onaudioprocess=null; t.tap.disconnect(); t.tap=null; }
@@ -12292,8 +12297,10 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     var take=S=fresh();
     stage('wait'); dots(0); el('time').textContent=clock(0); big('Waiting for the microphone\u2026','Allow microphone access to begin recording.');
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ blocked('This browser cannot record.','Choose a recording file instead.'); el('retry').hidden=true; return; }
+    /* the audio listener is started here, inside the tap: a phone may leave one that starts later asleep, and then nothing is heard live */
+    var early=null; try{ early=new AC(); if(early.resume) early.resume(); }catch(e){ early=null; }
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-      if(S!==take){ stream.getTracks().forEach(function(x){ x.stop(); }); return; }       /* closed while the browser was still asking */
+      if(S!==take){ stream.getTracks().forEach(function(x){ x.stop(); }); if(early) early.close(); return; }       /* closed while the browser was still asking */
       take.stream=stream;
       try{
         take.mr=new MediaRecorder(stream,{audioBitsPerSecond:32000});
@@ -12305,7 +12312,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       stream.getTracks().forEach(function(x){ x.onended=function(){ take.missed=true; stopRecording(); }; });     /* a call or another app took the microphone: what was heard is kept */
       take.since=performance.now(); take.began=Date.now();
       var an=null, seen=[];
-      try{ take.ctx=new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; var sound=take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take,sound); }catch(e){ an=null; }
+      try{ take.ctx=early||new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; var sound=take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take,sound); }catch(e){ an=null; }
       stage('listen'); el('dot').classList.add('on'); el('time').textContent=clock(0); label('pause','Pause'); el('pause').classList.remove('on');
       take.tick=setInterval(function(){
         if(S!==take) return;
@@ -12322,7 +12329,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       },200);
       awake(true);
       big('\u25cf Listening','Up to 60 minutes. Keep this window open.');
-    },function(e){ if(S===take) blocked.apply(null,why(e)); });
+    },function(e){ if(early) early.close(); if(S===take) blocked.apply(null,why(e)); });
   }
   function pause(){
     var t=S; if(!t||!t.mr) return;
@@ -15188,5 +15195,6 @@ html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;bord
 #vr-win[data-level=building][data-stage=listen] .vr-state{color:#8a6a00}
 </style>
 <style>#vr-win .vr-big .vr-level,#vr-win .vr-big .vr-calm b{color:#fff!important}#vr-win .vr-big .vr-level[data-at=Building]{color:#2a2100!important}</style>
+<style>#vr-win .vr-big .vr-level[data-at=Wait]{background:#6b6b60;font-size:14px}</style>
 </body>
 </html>
