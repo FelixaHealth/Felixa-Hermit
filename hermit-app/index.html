@@ -9093,7 +9093,7 @@ show('radar');
     foot=h('div',{class:'an-foot'});
     kindBox=h('div',{class:'an-kindbox'});
     panel=h('div',{class:'an-panel',role:'tabpanel',id:'an-p',tabindex:'-1'},h('div',{class:'an-body'},kindBox,dyn,SRCEL),foot);
-    box.append(h('div',{class:'an-head'},h('span',{class:'an-ic','aria-hidden':'true'}),h('div',{},h('h2',{text:'Analytics'}),h('p',{text:'Set up a new analysis.'}))),tablist,panel);
+    box.append(h('div',{class:'an-head'},h('span',{class:'an-ic','aria-hidden':'true'}),h('div',{},h('h2',{text:'Analytics'}),h('p',{text:'Set up a new analysis.'}),h('p',{class:'an-stepline'}))),tablist,panel);
   }
   function updateTabs(){
     let shown=0;
@@ -9108,6 +9108,20 @@ show('radar');
       else s.append(h('span',{class:'an-sr',text:'Not done yet'}));
     });
   }
+  /* phones: a set of buttons shown as one dropdown. Choosing presses the very same button, so the run receives the same choice. */
+  function dropOf(grp,label,none){
+    const bs=[].slice.call(grp.querySelectorAll('button')), on=bs.findIndex(b=>b.getAttribute('aria-checked')==='true');
+    const sel=h('select',{class:'an-in an-drop','aria-label':label,'data-fk':'drop-'+label},none?h('option',{value:'',text:none}):null,bs.map((b,i)=>h('option',{value:String(i),text:b.textContent.replace(/^\u2713\s*/,''),selected:i===on})));
+    sel.addEventListener('change',()=>{ const b=bs[+sel.value]; if(sel.value!==''&&b) b.click(); });
+    return sel;
+  }
+  /* the robot button steps up only while Back and Next sit at the bottom of the screen */
+  const lowFoot=()=>{ const r=foot&&foot.getBoundingClientRect(); document.body.classList.toggle('an-lowfoot',!!(r&&r.height&&r.bottom>innerHeight-90)); };
+  addEventListener('scroll',()=>requestAnimationFrame(lowFoot),{passive:true}); addEventListener('resize',()=>requestAnimationFrame(lowFoot));
+  /* while a number is typed, the phone keyboard's arrows must not jump into a dropdown or a date */
+  const guard=on=>{ if(panel) panel.querySelectorAll('select,input[type=date]').forEach(x=>{ x.inert=on; }); };
+  document.addEventListener('focusin',e=>{ if(e.target.id==='an-vol') guard(true); });
+  document.addEventListener('focusout',e=>{ if(e.target.id==='an-vol') guard(false); });
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
     idx=i; paintPanel(); if(focusPanel) panel.focus();
@@ -9121,7 +9135,9 @@ show('radar');
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
     if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,panelEngine,panelRun][idx]());
     paintFoot(); updateTabs();
+    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl) sl.textContent='Hermit · '+(idx+1)+'/5 · '+['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx];
     if(idx===0){ renderLive(); }
+    requestAnimationFrame(lowFoot);
     if(fk){ const f=panel.querySelector('[data-fk="'+fk+'"]'); if(f){ f.focus(); if(f.tagName==='INPUT'&&f.value) try{ f.setSelectionRange(f.value.length,f.value.length); }catch(e){} } }
   }
   /* footer: Back, Next (or Run) and, when Next waits, what is missing. It keeps its size on every tab. */
@@ -9188,7 +9204,7 @@ show('radar');
     const pg=h('div',{class:'an-grp',role:'radiogroup','aria-label':'Period'});
     WIN.forEach(x=>{ const lab=x[0]==='all'&&r&&isLive(r)?'From now on':x[0]==='all'&&up?'Whole file':x[1];
       pg.append(h('button',{type:'button',class:'an-chip',role:'radio','aria-checked':st.win===x[0],'data-fk':'win-'+x[0],title:x[0]==='pick'&&st.from&&st.to?dayLab(st.from)+' to '+dayLab(st.to):null,onclick:()=>{ st.win=x[0]; st.pop=x[0]==='pick'; autoVol(); paintPanel(); }},lab)); });
-    pw.append(pg);
+    pw.append(pg,dropOf(pg,'Period'));
     if(st.win==='pick'&&st.pop){
       pw.append(h('div',{class:'an-pop',role:'group','aria-label':'Pick dates'},
         h('label',{class:'an-pl',for:'fl-from'},'From'),h('input',Object.assign({type:'date',class:'an-in',id:'fl-from','data-fk':'from',value:st.from},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ st.from=clampDay(e.target.value); e.target.value=st.from; autoVol(); paintPanel(); }})),
@@ -9202,7 +9218,9 @@ show('radar');
     PRESETS.forEach(n=>pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-'+n,onclick:()=>{ st.vol=n; st.volTouched=true; vin.value=String(vol()); vin.dispatchEvent(new Event('change')); volChanged(vin); }},fmtN(n))));
     const e0=est();
     pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-est',title:e0?'Estimate for this period: '+fmtN(e0)+' messages':'Pick a source and a period to get an estimate.',onclick:()=>{ st.volTouched=false; autoVol(); vin.value=st.vol?String(vol()):''; vin.dispatchEvent(new Event('change')); volChanged(vin); }},e0?'Use the estimate ('+fmtN(e0)+')':'Use the estimate'));
-    vrow.append(h('label',{class:'an-lab',for:'an-vol'},'Messages to read'),vin,pre);
+    const quick=dropOf(pre,'Quick amounts','Quick pick');
+    vin.addEventListener('input',()=>{ quick.value=''; });
+    vrow.append(h('label',{class:'an-lab',for:'an-vol'},'Messages to read'),vin,pre,quick);
     out.push(row,vrow);
     if(r&&r.k==='discord'){
       const c=h('div',{class:'an-row an-r2'},h('span',{class:'an-lab',text:'Channels'}));
@@ -9400,7 +9418,7 @@ show('radar');
     const out=only?[head,grp]:[picks,head,grp,h('div',{class:'an-row'},sw,h('span',{class:'note',text:why}))];
     if(!only&&!can(all[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
     if(all.some(x=>x.paid)) out.push(h('p',{class:'note',text:'A paid engine is added to your bill by what it reads. The two prices are for a million tokens (pieces of words) sent and answered. Your chat is sent to that provider, with names and contact details hidden.'}));
-    if(!only) out.push(h('p',{class:'note',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
+    if(!only) out.push(h('p',{class:'note an-xnote',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
     group(grp,'.an-eng',true);
     return out;
   }
@@ -9442,7 +9460,7 @@ show('radar');
     if(!st.sensOpen&&st.saved&&st.saved.lv===LVN[R.lvl]&&!st.confirm){
       const c=h('div',{class:'an-sc'});
       c.append(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Audience'}),h('span',{text:a[1]+' · '+e[1]}),tip('Age group and type of environment come from Setup, Environment. They decide the recommended level.')));
-      c.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why})));
+      c.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why}),h('span',{class:'an-phone'},tip(R.why+' High Risk is never lowered by a level.'))));
       c.append(h('div',{class:'an-row'},h('span',{class:'an-msg ok',role:'status',text:'✓ Using '+st.saved.lv+'. Nothing to save.'}),h('button',{type:'button',class:'so-btn an-b','data-fk':'sens-open',onclick:()=>{ st.sensOpen=true; paintPanel(); focusFk('lv-'+st.lv); }},'Change level')));
       c.append(h('p',{class:'note an-hr',text:'High Risk is never lowered by a level.'}));
       return [c];
@@ -9510,7 +9528,7 @@ show('radar');
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
     const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',anList().join(', ')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
-    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
+    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=x[0]==='Tension signals'?'an-dup':null; return acc.concat([h('dt',{class:c,text:x[0]}),h('dd',{class:c,text:x[1]})]); },[])));
     out.push(folderRow());
     const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
     const m=h('div',{class:'an-miss'});
@@ -13583,7 +13601,71 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-foot #fl-skip{order:2;height:auto;white-space:nowrap}
   #flow .an-foot button.wz-go{order:3;margin-left:auto;min-width:140px}
   #flow .an-foot button.wz-go:not(:disabled){animation:an-ready 1.2s ease-in-out infinite}
-  body:has(#flow:not(.hide)) .fc-launch{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body:has(#flow:not(.hide)) .fc-launch{width:40px;height:40px;padding:4px;right:10px}
+  body:has(#flow:not(.hide)) .fc-launch .bi{width:28px;height:28px}
+  body.an-lowfoot:has(#flow:not(.hide)) .fc-launch{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+#flow .an-drop,#flow .an-phone,#flow .an-stepline{display:none}
+/* phones: the same window as Phantom, in Hermit's black and gold */
+@media(max-width:700px){
+  #flow .an-head{display:flex!important;margin:0;padding:8px 10px 4px;gap:10px;background:#f7ecc9;border:1px solid #e2c877;border-bottom:0;border-radius:14px 14px 0 0}
+  #flow .an-head h2{font-size:16px;text-transform:uppercase;letter-spacing:.03em;color:#201804}
+  #flow .an-head div{display:block}
+  #flow .an-head p{display:none}
+  #flow .an-head h2{font-size:0!important}
+  #flow .an-head h2::after{content:"New analysis";font-size:16px}
+  #flow .an-tabs .an-tt.an-hs .an-full{display:none!important}
+  #flow .an-tabs .an-tt.an-hs .an-short{display:inline!important}
+  #flow .an-evs .rw-empty{flex-direction:row!important;padding:4px 8px!important}
+  #flow .an-evs .rw-empty::before{margin:0!important;width:18px!important;height:18px!important;font-size:18px!important}
+  #flow .an-evs .rw-empty svg{width:18px;height:18px;margin:0}
+  #flow .an-dyn .an-fold{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0}
+  #flow .an-dyn .an-fold .an-lab{white-space:nowrap;margin:0}
+  #flow .an-dyn .an-fold>.an-lab{flex:0 0 auto!important;width:auto!important;min-width:0!important}
+  #flow .an-dyn .an-fold>select.an-in{flex:1 1 0!important;width:0!important;min-width:140px!important;max-width:none!important}
+  #flow .an-foot button.fl-back{min-width:68px!important}
+  #flow .an-foot button.wz-go{min-width:112px!important}
+  #flow .an-head p.an-stepline{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;color:#6d5712}
+  #flow .an-tabs{margin:0;padding:4px 8px 8px;background:#f7ecc9;border:1px solid #e2c877;border-top:0;border-radius:0 0 14px 14px}
+  :root:not([data-theme=dark]) #flow [class*="an-c-"]{--t-ring:#e2c877;--t-bg:#fffdf6;--t-tx:#4a3a10}
+  :root:not([data-theme=dark]) #flow .an-tab .an-n{background:none;color:inherit;border:1px solid currentColor}
+  :root[data-theme=dark] #flow .an-head,:root[data-theme=dark] #flow .an-tabs{background:#1f1a10;border-color:#5c4a1c}
+  :root[data-theme=dark] #flow .an-head h2,:root[data-theme=dark] #flow .an-head p.an-stepline{color:#f1e3c0}
+  #flow .an-phone{display:inline-flex;vertical-align:middle;margin-left:6px}
+  #flow .an-sc .an-why,#flow .an-sc .an-hr{display:none}
+  #flow .an-sr2 .an-why{height:auto}
+  #flow .an-sr2 .an-row:has(>.an-reason[aria-hidden=true]){display:none}
+  #flow .an-dyn .an-pop{position:static!important;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;border:0;box-shadow:none;background:none}
+  #flow .an-dyn .an-pop .an-in{flex:1 1 110px;min-width:0;width:0}
+  #flow .an-dyn .an-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 4px}
+  #flow .an-dyn .an-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;margin:0;padding:3px 2px;min-height:40px;font-size:11.5px;text-align:center;line-height:1.25}
+  #flow .an-dyn .an-pick .pk-c{display:none}
+  #flow .an-eng{flex-wrap:nowrap;gap:8px;min-height:36px!important}
+  #flow .an-eng .c-n{display:flex!important;align-items:center;gap:6px;flex:1 1 0!important;min-width:0}
+  #flow .an-eng .c-n b{white-space:nowrap}
+  #flow .an-eng .an-prov{display:inline!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #flow .an-eng .an-best{margin:0 0 0 auto!important;white-space:nowrap;font-size:10.5px}
+  #flow .an-eng .c-p{flex:0 0 auto!important;width:auto!important;margin:0;font-size:11.5px;white-space:nowrap}
+  #flow .an-rec{margin:0}
+  #flow .an-dyn .an-secp .an-grp[role=radiogroup],#flow .an-dyn .an-secv .an-grp{display:none}
+  #flow .an-dyn select.an-drop{display:block;width:100%;min-height:36px;height:36px;margin:0;font-size:16px}
+  #flow .an-dyn .an-secp .an-pw{width:100%;height:auto;min-height:0}
+  #flow .an-dyn .an-secv{display:flex;flex-wrap:wrap;align-items:center}
+  #flow .an-dyn .an-secv .an-lab{flex:1 1 100%}
+  #flow .an-dyn .an-secv .an-vol-in{flex:1 1 0;width:0;min-width:0}
+  #flow .an-dyn .an-secv select.an-drop{flex:1 1 0;width:0;min-width:0}
+  #flow .an-fixed{padding:8px 10px}
+  #flow .an-fixed p.note{display:none}
+  #flow .an-eth,#flow .an-xnote{display:none}
+  #flow .an-eng .an-prov{font-size:11.5px}
+  #flow .an-eng .c-k{display:none!important}
+  #flow .an-eng[aria-checked=true]{flex-wrap:wrap}
+  #flow .an-eng[aria-checked=true] .c-k{display:block!important;flex:1 1 100%!important;width:auto!important;margin:0;font-size:11.5px}
+  #flow .an-dyn .an-grp[aria-label="What it looks for"] .an-fix,#flow .an-dyn .an-row:has(>.an-grp[aria-label="What it looks for"])>.an-lab,#flow .an-sum .an-dup{display:none}
+  #flow .an-miss{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+  #flow .an-miss .an-link{min-height:30px;height:30px}
+  #flow .an-foot{background:#f7ecc9!important;border:1px solid #e2c877!important;border-radius:12px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
+  :root[data-theme=dark] #flow .an-foot{background:#1f1a10!important;border-color:#5c4a1c!important}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
