@@ -11737,6 +11737,12 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 @keyframes vr-alarm{to{transform:scale(1.05)}}
 #vr-win .vr-act.beeping{background:#f3ead2;color:#16251d}
 @media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen].alert .vr-who-now{animation:none}}
+/* no language or quality pickers in the recording window: it follows the saved choice (English and the device default until one is saved) */
+#vr-win .vr-flt{display:none!important}
+/* the window's buttons are icons; the name stays for a screen reader and on hover */
+#vr-win .vr-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#vr-win .vr-act{justify-content:center;width:46px;height:36px;padding:0}
+#vr-win .vr-ib,#vr-win .vr-ib svg{width:18px;height:18px}
 
 html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
 /* The saved recording looks as Felixa Phantom's recording page does (its static/style.css, .rcd-*). */
@@ -11960,8 +11966,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     go:svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'),cancel:svg('<path d="M6 6l12 12M18 6L6 18"/>'),
     globe:svg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>'),bars:svg('<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/>'),
     folder:svg('<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>')};
+  var SHOWN={"Pause": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 5v14M16 5v14\"/></svg>", "Resume": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4l13 8-13 8z\"/></svg>", "Play": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 4l13 8-13 8z\"/></svg>", "Stop": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\" fill=\"currentColor\"/></svg>", "Beep on": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0\"/></svg>", "Beep off": "<svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8.7 3A6 6 0 0 1 18 8c0 2.6.4 4.5 1 6M17 17H3s3-2 3-9c0-.7.1-1.4.3-2M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18\"/></svg>"};      /* the icon that goes with a button's name, where the name changes */
   function act(key,on,label,tone){ return '<button type="button" class="vr-act" data-vr="'+key+'" data-on="'+on+'" aria-label="'+label+'" title="'+label+'"><span class="vr-ib'+(tone?' '+tone:'')+'">'+IC[key]+'</span><span class="vr-cap">'+label+'</span></button>'; }
-  function label(name,text){ var b=el(name); b.querySelector('.vr-cap').textContent=text; b.setAttribute('aria-label',text); b.title=text; }
+  function label(name,text){ var b=el(name); if(SHOWN[text]) b.querySelector('.vr-ib').innerHTML=SHOWN[text]; b.querySelector('.vr-cap').textContent=text; b.setAttribute('aria-label',text); b.title=text; }
   function canRead(){ return !!(window.HermitSource&&window.HermitSource.can()); }
 
   /* does this copy serve its own speech files? Only the full app does; asked once */
@@ -11997,6 +12004,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function stopPlay(){
     if(sounding){ sounding.onended=null; try{ sounding.stop(); }catch(e){} sounding=null; }
     if(!win) return;
+    if(name==='review') el('send').hidden=!canRead();      /* sending needs the signed-in app */
     label('play','Play'); el('play').classList.remove('on');
     [].forEach.call(win.querySelectorAll('.vr-ts.on'),function(b){ b.classList.remove('on'); });
   }
@@ -12267,6 +12275,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     el('go').hidden=!can; el('more').hidden=true;
     say(can?UNSAVED:'Save keeps the recording and its text in the folder above.');
     el('body').scrollTop=0;
+    if(t.send){ t.send=false; if(can) el('go').click(); }      /* "Send to analytics" pressed before there was text */
   }
   function regroup(){
     var t=S; if(!t||!t.lines||t.safe) return;
@@ -12461,12 +12470,13 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
       +'<div class="vr-acts">'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
-      +act('play','review','Play')+act('read','review','Turn into text','pri')+act('save','words','Save','pri')+act('go','words','Continue','pri')+act('cancel','working','Cancel')+'</div>'
+      +act('play','review','Play')+act('read','review','Turn into text','pri')+'<button type="button" class="vr-act" data-vr="send" data-on="review" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('save','words','Save','pri')+'<button type="button" class="vr-act" data-vr="go" data-on="words" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
     beepShow(); on('beep',function(){ beeping=!beeping; try{ localStorage.setItem('rec.beep',beeping?'1':'0'); }catch(e){} beepShow(); if(S) beep(S); });
-    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',read); on('save',save); on('go',goOn);
+    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',function(){ if(S) S.send=false; read(); }); on('send',function(){ if(!S) return; S.send=true; read(); }); on('save',save); on('go',goOn);
+    label('pause','Pause'); label('play','Play'); el('stop').querySelector('.vr-ib').innerHTML=SHOWN.Stop;
     on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
     on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
     on('dltext',function(){ if(S){ var r=asKept(S); download(new Blob([asText(r)],{type:'text/plain'}),safeName(r.name)+'.txt'); } });
