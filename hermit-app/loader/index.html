@@ -331,7 +331,7 @@ body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:
   function signed(j){ unlocked(); put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); offerPasskey(); }
   function offerPasskey(){
     pkCan().then(function(can){ if(!can||pkId()){ run(); return; }
-      var h=title('Lock this device?'); box.appendChild(el('p','','Open Hermit here with your fingerprint, face or PIN next time. The passkey stays on this device.')); var m=msgEl(), row=el('div','row');
+      var h=title('Lock this device?'); box.appendChild(el('p','','Open Hermit here with your fingerprint, face or PIN next time.')); var m=msgEl(), row=el('div','row');
       var yes=btn('Use a passkey','pri',function(){ yes.disabled=true; no.disabled=true; m('Use your fingerprint, face or PIN.'); pkMake().then(function(){ run(); }).catch(function(){ yes.disabled=false; no.disabled=false; m('The passkey did not work. Try again, or choose Not now.',true); }); }), no=btn('Not now','',function(){ run(); });
       row.appendChild(yes); row.appendChild(no); box.appendChild(row); h.focus(); }); }
   function tz(){ try{ return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')?'US':'EU'; }catch(e){ return 'EU'; } }
