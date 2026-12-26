@@ -8453,14 +8453,23 @@ show('radar');
     push({title:'Add source · '+name,html:()=>'<div class="so-hint">Choose how to add your material.</div><div class="so-act" style="flex-wrap:wrap"><button class="so-btn pri" id="ot-up" type="button">Upload file</button><button class="so-btn" id="ot-pa" type="button">Paste text</button><button class="so-btn" id="ot-ln" type="button" data-keep-text>Add link</button></div>',
       bind:()=>{ $('ot-up').onclick=()=>{ closeAll(); openText(name,'file'); }; $('ot-pa').onclick=()=>{ closeAll(); openText(name,'paste'); }; $('ot-ln').onclick=()=>{ closeAll(); linkBox(name); }; }});
   }
-  /* a request is kept on this device; Hermit has no place to send it to yet, and says so */
+  /* a request goes to the Felixa team; where there is nobody to send it to (no licence, or no connection) it is kept on this device and can be copied */
+  async function sendRequest(text){
+    try{ const L=window.HermitLicense; if(L&&L.wish&&L.signedIn()){ const r=await L.wish(text); return !!(r&&r.ok); }
+      const r=await fetch('/api/gate/wish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text}),credentials:'same-origin'}); const j=await r.json(); return r.ok&&!!(j&&j.ok); }catch(e){ return false; }
+  }
   function requestBox(){
-    push({title:'Request a source',html:()=>'<label class="so-hint" for="v9-rq">Source name</label><input class="so-in" id="v9-rq" maxlength="60"><div class="so-hint" id="v9-rqm" role="status"></div><div class="so-act"><button class="so-btn pri" id="v9-rqs" type="button">Save request</button></div>',
-      bind:()=>{ const i=$('v9-rq'); i.value=$('v9-ask').value.trim(); i.focus();
-        $('v9-rqs').onclick=()=>{ const n=v9clean(i.value); if(!n){ i.focus(); return; }
+    push({title:'Request a source or feature',html:()=>'<div style="display:flex;gap:8px;align-items:center"><input class="so-in" id="v9-rq" maxlength="60" aria-label="Source, feature, API or key" placeholder="Source, feature, API or key" style="flex:1;width:0;margin:0"><button class="so-btn pri" id="v9-rqs" type="button" style="flex:none">Send</button></div><div class="so-hint" id="v9-rqm" role="status"></div>',
+      bind:()=>{ const i=$('v9-rq'), b=$('v9-rqs'), m=$('v9-rqm'); let saved=''; i.value=$('v9-ask').value.trim(); i.focus();
+        i.oninput=()=>{ saved=''; b.textContent='Send'; b.disabled=false; m.textContent=''; };
+        i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); b.click(); } };
+        b.onclick=async()=>{
+          if(saved){ navigator.clipboard.writeText('Source request for Felixa Hermit: '+saved).then(()=>{ b.textContent='Copied'; },()=>{ m.textContent='Select the name and copy it.'; i.select(); }); return; }
+          const n=v9clean(i.value); if(!n){ i.focus(); return; }
+          b.disabled=true; m.textContent='Sending...';
+          if(await sendRequest(n)){ b.textContent='Sent \u2713'; m.textContent='The Felixa team has it.'; $('v9-ask').value=''; $('v9-request').textContent='Sent \u2713'; return; }
           try{ const L=JSON.parse(localStorage.getItem('hermit.source-requests')||'[]'); L.push({name:n,at:new Date().toISOString()}); localStorage.setItem('hermit.source-requests',JSON.stringify(L.slice(-20))); }catch(e){}
-          $('v9-rqm').textContent='Saved on this device. Hermit does not send it yet, so copy it and send it to Felixa.'; $('v9-ask').value=''; $('v9-request').textContent='Saved ✓';
-          const b=$('v9-rqs'); b.textContent='Copy request'; b.onclick=()=>{ navigator.clipboard.writeText('Source request for Felixa Hermit: '+n).then(()=>{ b.textContent='Copied'; },()=>{ b.textContent='Select and copy the name'; i.select(); }); }; }; }});
+          saved=n; b.disabled=false; b.textContent='Copy request'; m.textContent='Not sent. Copy it and send it to Felixa.'; }; }});
   }
   /* live chats are connected on the Connect page */
   function goLive(k){ closeAll(); if(typeof show==='function') show('connect'); if(k) form(k,null); }
@@ -12162,7 +12171,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   var beeping=false; try{ beeping=localStorage.getItem('rec.beep')==='1'; }catch(e){}
   function beepShow(){ var b=el('beep'); b.classList.toggle('beeping',beeping); b.setAttribute('aria-pressed',String(beeping)); label('beep',beeping?'Beep on':'Beep off'); }
   function beep(t){
-    if(!beeping||!t.ctx) return;
+    if(!beeping||!t.ctx||t.tension>=5||performance.now()<(t.calmUntil||0)) return;
     var at=t.ctx.currentTime, o=t.ctx.createOscillator(), v=t.ctx.createGain();
     o.frequency.value=880; v.gain.setValueAtTime(.25,at); v.gain.exponentialRampToValueAtTime(.001,at+.25);
     o.connect(v); v.connect(t.ctx.destination); o.start(at); o.stop(at+.25);
@@ -12174,6 +12183,45 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     win.classList.remove('alert'); void win.offsetWidth; win.classList.add('alert');
     el('state').textContent=(again?'Escalating: ':'')+kind+' \u00b7 '+t.alarms; beep(t);
   }
+  // ---- the live tension line under the radar. Green: calm. Yellow: tension building (T, T', a first attack). Red: heated, and time to slow down ----
+  const BANDS = [[5, 'Heated', '#c0392b'], [0.8, 'Building', '#e2ac00'], [0, 'Calm', '#2f8f57']], band = (n) => BANDS.find((b) => n >= b[0]);
+  // a soft low tone at each turn of the breath: rising to breathe in (4 seconds), falling to breathe out (6 seconds)
+  function breath(take, from, to) {
+    if (!beeping || !take.ctx) return;
+    const at = take.ctx.currentTime, osc = take.ctx.createOscillator(), vol = take.ctx.createGain();
+    osc.frequency.setValueAtTime(from, at); osc.frequency.linearRampToValueAtTime(to, at + 0.8);
+    vol.gain.setValueAtTime(0.001, at); vol.gain.linearRampToValueAtTime(0.14, at + 0.3); vol.gain.exponentialRampToValueAtTime(0.001, at + 0.9);
+    osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
+    take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
+  }
+  function tensionLine(take, ROW) {
+    let box = win.querySelector('.vr-heat');
+    if (!box) {
+      box = d.createElement('div'); box.className = 'vr-heat';
+      box.innerHTML = '<b class="vr-level" role="status"><\u002fb><div class="vr-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
+      ROW.after(box);
+    }
+    box.hidden = !take.heatOn; if (box.hidden) { delete win.dataset.level; return; }
+    const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
+    if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
+    // heated opens half a minute of paced breathing, so it outlasts the pause that follows the shouting
+    if (take.since && v >= 5) { if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; } take.calmUntil = now + 30000; }
+    const slow = !!take.since && now < (take.calmUntil || 0), label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
+    label.hidden = slow; palm.hidden = !slow; label.textContent = word; label.dataset.at = word;
+    if (slow) {
+      const inward = (now - take.calmFrom) % 10000 < 4000;
+      if (take.half !== inward) { take.half = inward; palm.querySelector('b').textContent = inward ? 'Slow down \u00b7 breathe in' : 'Slow down \u00b7 breathe out'; breath(take, inward ? 262 : 392, inward ? 392 : 262); }
+    }
+    win.dataset.level = slow ? 'heated' : word.toLowerCase();
+    const c = box.querySelector('canvas'), g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = c.clientHeight * 2 || 80, y = (n) => h - 4 - (n / 10) * (h - 8);
+    g.lineWidth = 2;
+    [[0.8, 'rgba(226,172,0,.45)'], [5, 'rgba(192,57,43,.4)']].forEach(([n, col]) => { g.strokeStyle = col; g.beginPath(); g.moveTo(0, y(n)); g.lineTo(w, y(n)); g.stroke(); });
+    const past = take.levels.concat(v), dx = w / 120;
+    g.lineWidth = 6; g.lineCap = 'round';
+    past.forEach((n, i) => { if (!i) return; const x = w - (past.length - 1 - i) * dx; g.strokeStyle = band(n)[2]; g.beginPath(); g.moveTo(x - dx, y(past[i - 1])); g.lineTo(x, y(n)); g.stroke(); });
+    box.dataset.ink = ink;
+  }
+
   function follow(t,sound){
     ownSpeech().then(function(own){
       if(!own||S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
@@ -12181,7 +12229,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
         t.live=new Worker(BASE+'live.js',{type:'module'});
         t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
-        t.heat.onmessage=function(e){ if(S===t&&e.data.kind) alarm(t,e.data.kind); };
+        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -12269,6 +12317,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
           if(!hot) win.classList.remove('alert');
           if(!hot&&el('state').textContent!==said) el('state').textContent=said;
         }
+        tensionLine(take,el('who'));
         if(sec>=MAX) stopRecording();
       },200);
       awake(true);
@@ -13591,7 +13640,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   setTimeout(function(){ try{ if(window.ENVAPI&&ENVAPI.on) ENVAPI.on(wpSoon); }catch(e){} wpSoon(); },6000);
   setInterval(wpTick,10*60*1000);
 
-  window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ window.HKEEP.forget(); forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },members:function(method,path,body){ var s=st(); return s.token?api(method,'members'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); }};
+  window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ window.HKEEP.forget(); forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },members:function(method,path,body){ var s=st(); return s.token?api(method,'members'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },wish:function(text){ var s=st(); return s.token?api('POST','wish',{text:text,product:'hermit'},s.token):Promise.resolve({status:401,ok:false,json:null}); }};
   if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
@@ -15110,5 +15159,34 @@ html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;bord
   },{passive:true});
 })();
 </script>
+<style>/* the recording window fills the screen while recording and reading the words; the radar takes the room that is left */
+#vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+#vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .vr-bar{padding-top:max(4px,env(safe-area-inset-top))}
+#vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .vr-body{flex:1;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#vr-win[data-stage=wait] .vr-big,#vr-win[data-stage=listen] .vr-big,#vr-win[data-stage=working] .vr-big,#vr-win[data-stage=blocked] .vr-big{flex:1;justify-content:center;align-content:center}
+#vr-win[data-stage=listen] .vr-who-now{width:min(92vw,calc(100vh - 220px));height:min(92vw,calc(100vh - 220px));width:min(92vw,calc(100dvh - 220px));height:min(92vw,calc(100dvh - 220px))}
+#vr-win[data-stage=words] .vr-words{flex:1}#vr-win[data-stage=words] .vr-tr{flex:1;max-height:none}
+#vr-win .vr-acts{margin-top:auto}
+</style>
+<style>#vr-win[data-stage=listen] .vr-big{flex-wrap:nowrap;justify-content:flex-start}
+</style>
+<style>#vr-win .vr-heat{display:flex;flex-direction:column;align-items:center;gap:8px;align-self:stretch;width:100%;box-sizing:border-box;min-width:0;padding:8px 8px 0;border-top:1px solid rgba(128,128,128,.25)}
+#vr-win .vr-heat[hidden],#vr-win:not([data-stage=listen]) .vr-heat{display:none}
+#vr-win[data-stage=listen] .vr-heat{flex:1 1 0;min-height:104px}
+#vr-win .vr-heat canvas{flex:1 1 0;width:100%;height:0;min-height:36px}
+#vr-win .vr-level{flex:none;padding:4px 18px;border-radius:999px;font-size:15px;line-height:1.4;color:#fff;background:#2f8f57}
+#vr-win .vr-level[data-at=Building]{background:#ffd21f;color:#2a2100}#vr-win .vr-level[data-at=Heated]{background:#c0392b}
+#vr-win .vr-calm{flex:none;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 12px;border-radius:999px;background:#c0392b;color:#fff;font-size:15px;animation:vr-blink .8s ease-in-out 4,vr-breathe 10s ease-in-out infinite}
+#vr-win .vr-calm[hidden],#vr-win .vr-level[hidden]{display:none}
+#vr-win .vr-calm svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes vr-blink{50%{opacity:.25}}
+@keyframes vr-breathe{0%,100%{transform:scale(.94)}40%{transform:scale(1.07)}}
+#vr-win[data-stage=listen] .vr-who-now{margin:12px 0 20px;width:min(88vw,calc(100dvh - 330px));height:min(88vw,calc(100dvh - 330px))}
+#vr-win[data-stage=listen] .vr-state{position:relative;z-index:1}
+#vr-win[data-level=building][data-stage=listen] .vr-who-now{box-shadow:0 0 0 4px #ffd21f,0 0 18px 4px rgba(255,210,31,.55);background-color:#2b2503}
+#vr-win[data-level=building][data-stage=listen] .vr-who-now::before{background:conic-gradient(from 0deg,#ffd21fcc,transparent 90deg)}
+#vr-win[data-level=building][data-stage=listen] .vr-state{color:#8a6a00}
+</style>
+<style>#vr-win .vr-big .vr-level,#vr-win .vr-big .vr-calm b{color:#fff!important}#vr-win .vr-big .vr-level[data-at=Building]{color:#2a2100!important}</style>
 </body>
 </html>
