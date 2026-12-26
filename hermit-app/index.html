@@ -5760,6 +5760,11 @@ const FOROWS={};
   i.addEventListener('click',tog);
   i.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') tog(e); });
   i.addEventListener('keyup',e=>{ if(e.key===' '){ e.preventDefault(); e.stopPropagation(); } }); });
+ /* every other "i" outside the Overview opens the same note on a tap, Enter or Space, also the ones drawn later */
+ const other=e=>{ const i=e.target.closest&&e.target.closest('.fo-i[data-tip]'); return i&&!i.closest('#overview')?i:null; };
+ const flip=(e,i)=>{ e.preventDefault(); if(pinned===i){ hide(); } else { show(i); pinned=i; } };
+ document.addEventListener('click',e=>{ const i=other(e); if(i) flip(e,i); });
+ document.addEventListener('keydown',e=>{ const i=other(e); if(i&&(e.key==='Enter'||e.key===' ')) flip(e,i); });
  document.addEventListener('click',e=>{ if(box&&!(e.target.closest&&e.target.closest('.fo-i'))) hide(); });
  document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); });
 })();
@@ -9366,7 +9371,7 @@ show('radar');
   function renderLive(){
     const ul=$('an-live'); if(!ul||!OV) return; ul.textContent='';
     const L=getSrc().filter(r=>LIVEK.includes(r.k)), cnt=$('an-livecnt');
-    if(!L.length) ul.append(h('li',{class:'rw-empty',text:'Nothing connected yet. Open Live above.'}));
+    if(!L.length) ul.append(h('li',{class:'rw-empty',text:'Nothing connected yet.'}));
     L.forEach(r=>{
       const s=connOf(r), ok=usable(r)&&s==='connected', lab=r.label||(KINDN[r.k]+' '+r.id);
       const li=h('li',{class:'rw',role:'presentation'});
@@ -15442,5 +15447,13 @@ window.LiveRadar=(function(){
 </style>
 <style>#vr-win .vr-calm[data-k=yellow]{background:#ffd21f;color:#2a2100;animation:none}#vr-win .vr-calm[data-k=yellow] b{color:#2a2100!important}#vr-win .vr-calm[data-k=red]{background:#c0392b;color:#fff;animation:vr-blink .8s ease-in-out infinite}
 #vr-win .vr-heard b+b{margin-left:-4px}</style>
+<style>/* one look on every screen: the cream of the analysis, dark icons in the top bar, gold where Hermit had green */
+html:not(.hm) body,html:not(.hm) main{background:#f5efe0!important}
+html:not(.hm) #mbar{background:#f5efe0!important;border-color:transparent!important;box-shadow:none!important}
+html:not(.hm) body #mbar :is(.menubtn,#mbar-look,#vr-top,button[class*=menu]){color:#17130f!important;background:#fffdf8!important;border-color:#d7ccb4!important;box-shadow:none!important}
+html:not(.hm) body #vr-win .vr-head{background:#f7ebca;color:#2a2100}
+html:not(.hm) body #vr-win .vr-head :is(b,span,button,svg){color:#2a2100}
+html:not(.hm) body #vr-win :is(.vr-ts.on,.vr-ib.pri,.vr-b.pri){background:#f7a21b!important;border-color:#f7a21b!important;color:#2a1c00!important}
+</style>
 </body>
 </html>
