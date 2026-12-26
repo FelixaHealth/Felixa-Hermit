@@ -11698,6 +11698,19 @@ html.hm #vr-win .vr-ib.stop{background:#b3392a;color:#fff}html.hm #vr-win .vr-ib
 #vr-win .vr-ib,#vr-win .vr-ib.stop,#vr-win .vr-ib.pri,#vr-win .vr-act.on .vr-ib{width:16px;height:16px;border:0;background:none;color:inherit}#vr-win .vr-ib svg{width:16px;height:16px}
 #vr-win .vr-act:has(.vr-ib.stop){background:#b3392a;border-color:#b3392a;color:#fff}#vr-win .vr-act:has(.vr-ib.pri){background:#f7a21b;border-color:#f7a21b;color:#2b1a12}#vr-win .vr-act.on{background:#f3ead2}
 html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:#2a342b;color:#f1ede2}
+/* while listening the status card is a radar: each voice is a point in its own colour, and it flashes while that person talks */
+#vr-win[data-stage=listen] .vr-mic{display:none}
+#vr-win[data-stage=listen] .vr-who-now{display:block;position:relative;order:-1;flex:none;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,transparent 0 21%,#f7a21b55 22% 23%,transparent 24% 45%,#f7a21b55 46% 47%,transparent 48% 69%,#f7a21b88 70% 72%,#1a1206 73%),#1a1206;overflow:hidden}
+#vr-win[data-stage=listen] .vr-who-now::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#f7a21b99,transparent 70deg);animation:vr-sweep 3s linear infinite}
+#vr-win .vr-who-now i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;box-sizing:border-box}
+#vr-win .vr-who-now i.now{box-shadow:0 0 0 3px currentColor;transform:none}
+#vr-win.voice .vr-who-now i.now{animation:vr-flash .7s ease-in-out infinite alternate}
+#vr-win .vr-who-now i:nth-of-type(1){left:50%;top:22%}#vr-win .vr-who-now i:nth-of-type(2){left:77%;top:40%}#vr-win .vr-who-now i:nth-of-type(3){left:70%;top:72%}#vr-win .vr-who-now i:nth-of-type(4){left:30%;top:72%}#vr-win .vr-who-now i:nth-of-type(5){left:23%;top:40%}#vr-win .vr-who-now i:nth-of-type(6){left:50%;top:50%}
+#vr-win .vr-who-now span{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:11px;color:#fff}
+#vr-win.voice[data-stage=listen] .vr-who-now{box-shadow:0 0 0 3px rgba(247,162,27,.45)}
+@keyframes vr-sweep{to{transform:rotate(360deg)}}@keyframes vr-flash{from{transform:scale(1);box-shadow:0 0 0 2px currentColor}to{transform:scale(1.5);box-shadow:0 0 14px 6px currentColor}}
+@media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen] .vr-who-now::before,#vr-win.voice .vr-who-now i.now{animation:none}}
+
 html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
 /* The saved recording looks as Felixa Phantom's recording page does (its static/style.css, .rcd-*). */
 dialog#vr-page{gap:12px;width:100vw;max-width:760px;height:100vh;height:100dvh;max-height:100dvh;margin:auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:0;background:#f7f1e3;color:#16251d;overflow:auto;font-family:"Felixa Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -11976,7 +11989,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   /* ---- listening ---- */
   /* a dot per speaker while listening, where this copy has its own speech files (the voice model listens a few seconds at a time) */
   function dots(count,who){
-    var row=el('who'); row.hidden=!count;
+    var row=el('who'); row.hidden=false;
     if(!count){ row.textContent=''; return; }
     var name=row.querySelector('span'); if(!name){ name=d.createElement('span'); row.appendChild(name); }
     var all=row.querySelectorAll('i');
