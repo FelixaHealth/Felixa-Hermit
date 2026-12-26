@@ -12376,23 +12376,46 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 #pm-drop .pm-i,.pm-i{display:inline-grid;place-items:center;width:32px;height:32px;margin-left:8px;border-radius:50%;border:1.5px solid var(--ink2);background:transparent;color:var(--ink);font:italic 700 16px/1 Georgia,serif;cursor:pointer}
 .pm-i[aria-expanded=true]{background:var(--ink);color:var(--card)}
 .pm-srcbox{margin:8px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);color:var(--ink);font-size:15px;line-height:1.55}
-/* Organization, environment view: one row for each block, one press to a step, no repeated summaries */
-.se2-b{padding-left:0;border-left:0}
-.hbands.hb-view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.hbands.hb-view .hb{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px 8px;min-width:0}
+/* Organization, environment view: plain rows with one hairline between them (no boxes), in Hermit's cream, gold and black */
+.hbands .hb.hb-setup,.hbands .hb.hb-env,.hbands .hb.hb-sens{--hbr:#e2c877;--hbg:transparent;--hbt:#7a5f1e}
+:root.hm .hbands .hb.hb-setup,:root.hm .hbands .hb.hb-env,:root.hm .hbands .hb.hb-sens{--hbr:#7a5f1e;--hbt:#f1d27a}
+.se2-b{padding-left:0;border-left:0;gap:0;margin-top:0}
+.card:has(.hbands.hb-view){padding:8px 12px!important}
+.envbar{padding-bottom:6px}
+.envbar .se2-k{width:96px;min-width:96px;color:#7a5f1e;font-weight:600}
+.envbar .envact2{gap:4px}
+.envbar .envb,.envbar .se2-c,.hbands.hb-view .hb-chip{min-height:38px;height:38px;border:1px solid #e2c877;border-radius:10px;background:#fffdf6;color:#17130f;box-shadow:none}
+.envbar .envb{width:38px}
+.envbar .se2-c[aria-checked=true]{background:#17130f;border-color:#17130f;color:#f1d27a;font-weight:600}
+.hbands.hb-view{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);column-gap:0;row-gap:0;margin:0}
+.hbands.hb-view .hb.hb-env{padding-right:24px}
+.hbands.hb-view .hb{display:flex;align-items:flex-start;gap:8px;padding:6px 0;min-width:0;border:0;border-top:1px solid rgba(160,132,60,.28);border-radius:0}
 .hbands.hb-view .hb-setup{grid-column:1/-1}
-.hbands.hb-view .hb-h{width:auto;flex:none;min-height:42px;padding:0 6px;margin:0}
-.hbands.hb-view .hb-chips{display:contents}
-.hbands.hb-view .hb-chip{flex-direction:row;align-items:center;gap:6px;flex:1 1 auto;justify-content:center;min-height:42px;padding:4px 8px}
-.hbands.hb-view .hb-chip .k{display:inline-flex;flex:none;font-size:inherit;opacity:.8}.hbands.hb-view .hb-chip .k svg{width:17px;height:17px}
-.se2-empty{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;text-align:left;padding:8px 10px;margin-top:0}
-.se2-empty .ei{width:36px;height:36px;flex:none}
-.se2-empty b{font-size:16px}
-.se2-empty .se2-why{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--ink2);font:italic 700 16px Georgia,serif;cursor:pointer}
-.se2-empty .why,.se2-empty .note{order:2;width:100%;max-width:none;font-size:14.5px}
-.se2-empty .ea{margin:0 0 0 auto;gap:8px}
-.se2-empty .ib.big{width:44px;height:44px}
-@media(max-width:700px){.envbar .se2-k{display:none}.envbar .se2-r{flex-wrap:nowrap;overflow-x:auto;gap:5px}.envbar .envact2{flex:none;gap:4px}.envbar .envb{width:38px;height:42px}.envbar .se2-c{display:block;flex:1 1 84px;min-width:84px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;line-height:40px;font-size:14px}.hbands.hb-view{grid-template-columns:minmax(0,1fr)}.hbands.hb-view .hb-chip .v{font-size:14px}.hbands.hb-view .hb-chip{gap:4px;padding:4px 6px}.hbands.hb-view .hb-setup{gap:4px;padding:6px}.hbands.hb-view .hb-setup .hb-h{padding:0 2px;min-width:0}.hbands.hb-view .hb-setup .hb-h b{font-size:15px}.hbands.hb-view .hb-setup .hb-chip .v{font-size:13.5px}.hbands.hb-view .hb-chip .k svg{width:16px;height:16px}.se2-empty{gap:6px}.se2-empty .ei{display:none}.se2-empty b{font-size:15px}.se2-empty .ea{gap:6px}.se2-empty .ib.big{width:42px;height:42px}.hbands.hb-view .hb-env .hb-h,.hbands.hb-view .hb-sens .hb-h{min-width:104px}}
+.hbands.hb-view .hb-h{width:96px;flex:none;min-height:38px;padding:0;margin:0}
+.hbands.hb-view .hb-h b{font-size:15px}
+.hbands.hb-view .hb-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;min-width:0}
+.hbands.hb-view .hb-chip{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;padding:0 10px}
+.hbands.hb-view .hb-chip .k{display:inline-flex;flex:none;color:#7a5f1e;opacity:1}
+.hbands.hb-view .hb-chip .k svg{width:17px;height:17px}
+.hbands.hb-view .hb-chip .v{font-size:14px}
+.se2-empty{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;text-align:left;padding:6px 0 0;margin-top:0;border:0;border-top:1px solid rgba(160,132,60,.28);border-radius:0;background:transparent}
+.se2-empty .ei{display:none}
+.se2-empty b{font-size:15px}
+.se2-empty .se2-why{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid #e2c877;background:transparent;color:#7a5f1e;font:italic 700 15px Georgia,serif;cursor:pointer}
+.se2-empty .why,.se2-empty .note{order:2;width:100%;max-width:none;font-size:13.5px;margin:0}
+.se2-empty .ea{margin:0 0 0 4px;gap:6px}
+.se2-empty .ea .ib.big{width:38px;height:38px;border-radius:10px;border:1px solid #e2c877;background:#fffdf6;color:#17130f;box-shadow:none}
+.se2-empty .ea .ib.big.pri{background:#17130f;border-color:#7a5f1e;color:#f1d27a}
+:root.hm .hbands .hb .hb-chip.on{background:#f1d27a;border-color:#f1d27a;color:#17130c}
+.hbands .hb .hb-chip.on{color:#17130c}.hbands .hb .hb-chip.on .v,.hbands .hb .hb-chip.on .k{color:inherit}
+:root.hm .envbar .se2-k{color:#f1d27a}
+:root.hm .envbar .envb,:root.hm .envbar .se2-c,:root.hm .hbands.hb-view .hb-chip,:root.hm .se2-empty .ea .ib.big{background:#100e0a;border-color:#7a5f1e;color:#f1e3c0}
+:root.hm .envbar .se2-c[aria-checked=true],:root.hm .se2-empty .ea .ib.big.pri{background:#f1d27a;border-color:#f1d27a;color:#17130c}
+:root.hm .hbands.hb-view .hb-chip .k,:root.hm .se2-empty .se2-why{color:#f1d27a}
+.hbands.hb-view .hb-chip.todo .v{color:#8a5a00}:root.hm .hbands.hb-view .hb-chip.todo .v{color:#ffb52e}
+@media(max-width:700px){.envbar .se2-k{display:none}.envbar .se2-r{flex-wrap:nowrap;overflow-x:auto;gap:4px}.envbar .envact2{flex:none}.envbar .se2-c{display:block;flex:1 1 84px;min-width:84px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;line-height:36px;font-size:14px}
+.card:has(.hbands.hb-view){padding:8px!important}.hbands.hb-view{grid-template-columns:minmax(0,1fr)}.hbands.hb-view .hb.hb-env{padding-right:0}.hbands.hb-view .hb-h b{font-size:14px}.hbands.hb-view .hb-env .hb-h,.hbands.hb-view .hb-sens .hb-h{width:92px}.hbands.hb-view .hb-chip{gap:4px;padding:0 6px}.hbands.hb-view .hb-chip .v{font-size:13.5px}.hbands.hb-view .hb-chip .k svg{width:15px;height:15px}
+.hbands.hb-view .hb-setup{flex-wrap:wrap;gap:4px}.hbands.hb-view .hb-setup .hb-h{width:auto;margin-right:2px}.hbands.hb-view .hb-setup .hb-chips{display:contents}.hbands.hb-view .hb-setup .hb-chip:nth-child(3),.hbands.hb-view .hb-setup .hb-chip:nth-child(4){order:1}}
 </style>
 <script>(function(){ var i=document.getElementById('pm-i'), t=document.getElementById('pm-src'); if(!i||!t) return; i.addEventListener('click',function(){ var open=t.hidden; t.hidden=!open; i.setAttribute('aria-expanded',String(open)); }); })();</script>
 <style>/* Sharing chats to improve Hermit (docs/CONTRIBUTE_API.md). Only used when a Hermit master address is set. */
