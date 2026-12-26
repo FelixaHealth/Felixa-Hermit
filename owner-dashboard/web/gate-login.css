@@ -31,3 +31,7 @@ form>button.lnk{margin:6px auto 0}
 
 /* Felixa Infinity: the animated logo */
 video.logo.sil{width:220px;max-width:70vw;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
+#getvip{display:none;margin-top:14px;padding:12px;border:1px solid #c66b04;border-radius:14px;color:#ffd58a;font-weight:700;text-align:center;text-decoration:none}
+.vipdoor #trial,.vipdoor #ask{display:none!important}
+.vipmark{width:max-content;margin:0 auto 10px;padding:5px 16px;border-radius:999px;background:linear-gradient(135deg,#ffe0a3,#f5a11f 50%,#d9720c);color:#2b1400;font-weight:800}
+#f:not([hidden])~#getvip,#fa:not([hidden])~#getvip{display:block}           /* only where somebody is signing in */

@@ -69,7 +69,7 @@ class Vip(Base):
         self.assertGreater(lic["vip_until"], self.t + 30 * DAY)
         (mail,) = self.mail_to(email)
         self.assertIn("Welcome to Felixa VIP", mail["subject"])
-        self.assertIn("/?join=1", mail["body"])
+        self.assertIn("/vip/?join=1", mail["body"])          # new members go to VIP's own address
         status, out, _ = self.call("POST", "/api/license/activate", {"code": self.code_in(mail)}, headers={"Origin": "http://127.0.0.1:8797"})
         self.assertEqual((status, out["state"], out["first_login"]), (200, "active", email), out)
         plan = L.plan_of(lic["org_id"])

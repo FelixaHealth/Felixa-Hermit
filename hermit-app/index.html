@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Felixa VIP has its own address: /vip/ */ window.HDOOR=/^\/vip\//.test(location.pathname)?'/vip':''; if(window.HDOOR) document.documentElement.classList.add('vip');</script>
 <meta name="hermit-master" content="">
 <meta name="theme-color" content="#0B0A0E">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
@@ -3911,7 +3912,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <script>/* Welcome screen: shown once per visit. It has its own script, so it can never lock anyone out of the app. */
 (function(){
   var w=document.getElementById('welcome'), go=document.getElementById('wl-start'), img=document.getElementById('wl-logo'); if(!w||!go) return;
-  var seen=false; try{ seen=sessionStorage.getItem('hermit-welcomed')==='1'; }catch(e){}
+  var seen=!!window.HDOOR; try{ seen=seen||sessionStorage.getItem('hermit-welcomed')==='1'; }catch(e){}
   if(!seen){ w.hidden=false; document.documentElement.classList.add('wl-on'); }
   var P=w.querySelector('.wl-p'), reduce=false;
   /* the film: it plays its intro once (0 to 5 s), then 5 to 19 s loops without a jump */
@@ -10132,7 +10133,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    if(g) row.removeAttribute('aria-haspopup'); else row.setAttribute('aria-haspopup','dialog'); }
  function draw(g){ const on=!!(g&&g.in); mode=on?'out':'demo'; fields.forEach(x=>{ x.style.display=on?'none':''; }); t.textContent=on?'Signed in':demo.t; m.classList.remove('bad'); m.textContent=on?(g.you?'You are signed in as '+g.you+'.':'You are signed in with the access code.'):demo.m; go.textContent=on?'Sign out':demo.go; go.disabled=false; cancel.textContent=on?'Close':demo.c; }
  function openD(){ if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); } }
- async function end(){ let ok=false; try{ ok=(await fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'})).ok; }catch(x){} if(ok){ window.HKEEP.forget(); location.replace('/login.html'); } return ok; }
+ async function end(){ let ok=false; try{ ok=(await fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'})).ok; }catch(x){} if(ok){ window.HKEEP.forget(); location.replace((window.HDOOR||'')+'/login.html'); } return ok; }
  row.addEventListener('click',async()=>{
    if(seen&&seen.in&&seen.lic){ window.HermitLicense.signOut(); paint({in:false,lic:true}); return; }                                   /* this device leaves the organisation and asks to set up again */
    if(seen&&seen.in){ row.disabled=true; if(await end()) return; row.disabled=false; draw(seen); m.classList.add('bad'); m.textContent='Could not sign out. Try again.'; openD(); return; }          /* Logout: one press ends the session; only a failure opens the box */
@@ -10140,7 +10141,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    if(g&&g.in) return;                                                   /* signed in after all: the row now says Logout */
    if(g&&g.lic){ window.HermitLicense.setup(); return; }                  /* licence on, this device not set up: the set-up screen */
    if(g){ let kind=''; try{ kind=localStorage.getItem('hermit-login-kind')||''; }catch(e){}
-     location.href='/login.html'+(kind==='account'?'#account':''); return; }   /* the session has ended: the real sign-in page (which also takes a passkey), on the form the person used last: the access code, or e-mail and password */
+     location.href=(window.HDOOR||'')+'/login.html'+(kind==='account'?'#account':''); return; }   /* the session has ended: the real sign-in page (which also takes a passkey), on the form the person used last: the access code, or e-mail and password */
    draw(null); openD(); setTimeout(()=>$('lg-e').focus(),30); });
  cancel.addEventListener('click',()=>d.close());
  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
@@ -13595,7 +13596,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function gated(){ return enabled||!!srv; }
   function featOn(k){ if(srv) return !(srv.features&&srv.features[k]===false); if(!enabled) return true; var s=st(); if(!s.token) return true; var f=s.status&&s.status.features; return !(f&&typeof f==='object'&&f[k]===false); }
   function featAll(){ var o={}; FKEYS.forEach(function(k){ o[k]=featOn(k); }); return o; }
-  function oneRadar(){ return !!(srv&&srv.brand==='vip'); }      /* Felixa VIP is one page: the Radar, with the microphone */
+  function oneRadar(){ return !!(window.HDOOR||srv&&srv.brand==='vip'); }      /* Felixa VIP is one page: the Radar, with the microphone */
   function pageOn(id){ if(oneRadar()) return id==='radar'; var k=FPAGE[id]; return !k||featOn(k); }
   /* what a licensed customer does not get to read about how a chat is read (docs/REQUEST_OPTIONS_API.md, reader hidden): the manual pages that explain the reading are hidden, a call to show() one of them goes to the start page; the words left on the pages that stay are rewritten */
   var RPAGES={'man-run':1,'man-fem':1,'man-tem':1,'man-map':1};
@@ -13693,7 +13694,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },6000):0;
     return fetch('/api/gate/plan',{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ clearTimeout(t); return (j&&j.plan&&typeof j.plan==='object')?j.plan:null; },function(){ clearTimeout(t); return null; }); }
   /* Felixa VIP: its own colours, and for a plan without the microphone, where to buy it (GET /api/gate/plan says both) */
-  function vipLook(){ var on=!!(srv&&srv.brand==='vip'); document.documentElement.classList.toggle('vip',on); if(!on) return;
+  function vipLook(){ var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
     document.title='Felixa VIP'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#170C04'; }
   window.HermitVip={offer:function(){ return srv&&srv.features&&srv.features.record===false?(srv.vip||{}):null; },
     refresh:function(){ return serverPlan().then(function(p){ if(p){ srv=p; featApply(); vipLook(); } }); }};
