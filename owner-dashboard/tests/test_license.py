@@ -705,12 +705,12 @@ class Notices(Base):
             mailer.send = real
         (to, subj, body, html), (_, subj2, body2, html2) = [m for m in sent if m[0] == "master@example.com"]
         self.assertEqual(subj, "New Hermit workspace: Html <Co>")
-        for v in ("Html &lt;Co&gt;", "Ada Test", "EU", "North Ward", d["org_id"], "hermit-logo.png", f"/licences.html?org={d['org_id']}", "Open in Master"): self.assertIn(v, html)
+        for v in ("Html &lt;Co&gt;", "Ada Test", "EU", "North Ward", d["org_id"], "mail-globe.gif", f"/licences.html?org={d['org_id']}", "Open in Master"): self.assertIn(v, html)
         self.assertNotIn("Html <Co>", html)
         for v in ("Html <Co>", "North Ward", f"/licences.html?org={d['org_id']}"): self.assertIn(v, body)
         self.assertEqual(subj2, "Phantom access request: Zed Co")
         rid = next(e["text"] for e in self.events() if e["kind"] == "request").split("Request ")[1][:10]
-        for v in ("Zed &amp; Co", "zed@example.com", "50 staff", rid, "phantom-logo.png", f"/licences.html?req={rid}", "Review in Master"): self.assertIn(v, html2)
+        for v in ("Zed &amp; Co", "zed@example.com", "50 staff", rid, "mail-globe.gif", f"/licences.html?req={rid}", "Review in Master"): self.assertIn(v, html2)
 
     def test_the_code_mail_and_the_lock_notice_are_branded_too(self):
         sent, real = [], mailer.send
@@ -741,9 +741,9 @@ class Notices(Base):
             mailer.send = real; config.PHANTOM_MAIL_FROM, config.PHANTOM_URL = keep
         code = next(m for m in sent if m[0] == "pip@example.com")
         self.assertEqual((code[1], code[3]), ("Your Felixa Phantom access is approved", "Felixa Phantom <phantom@felixa.example>"))
-        for v in ("phantom-logo.png", "#15803D", "https://phantom.example", "Open Felixa Phantom", d["code"]): self.assertIn(v, code[2])
+        for v in ("mail-globe.gif", "#15803D", "https://phantom.example", "Open Felixa Phantom", d["code"]): self.assertIn(v, code[2])
         self.assertNotIn("#B7791F", code[2])
-        lock = next(m for m in sent if m[1] == "Phantom licence locked: Frog Co"); self.assertIn("phantom-logo.png", lock[2]); self.assertIsNone(lock[3])
+        lock = next(m for m in sent if m[1] == "Phantom licence locked: Frog Co"); self.assertIn("mail-globe.gif", lock[2]); self.assertIsNone(lock[3])
         lock = next(m for m in sent if m[1] == "Hermit licence locked: Shell Co"); self.assertIn("#B7791F", lock[2]); self.assertNotIn("#15803D", lock[2])
 
     def test_no_text_of_a_chat_can_be_sent(self):
