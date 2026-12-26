@@ -5698,7 +5698,7 @@ const FOROWS={};
  document.addEventListener('mem-count',paintSub);
  function render(){ if(!window.ENVAPI) return; list.textContent=''; const rd=$('#ov-wsread'), read=rd?[...rd.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(' · '):''; const PAL=['#dc9a4a','#8db8f2','#7fd1a6','#e58fb0','#FFC83A'];
   ENVAPI.info().forEach((e,n)=>{ const li=mk('li','envc'+(e.current?' cur':'')); li.style.setProperty('--ec',e.color||PAL[n%PAL.length]);
-   const ic=mk('span','envc-ic'); ic.setAttribute('aria-hidden','true'); if(e.logo&&window.ENVLOGO){ ic.innerHTML=ENVLOGO(e.logo,40); ic.style.padding='0'; ic.style.overflow='hidden'; } else if(e.icon&&window.ENVICON){ ic.innerHTML=ENVICON(e.icon,20); } else ic.textContent=(e.name||'?').trim().charAt(0).toUpperCase();
+   const ic=mk('button','envc-ic'); ic.type='button'; ic.dataset.uid=e.uid; ic.title='Change the name, icon and colour of '+e.name; ic.setAttribute('aria-label',ic.title); ic.addEventListener('click',ev=>{ ev.stopPropagation(); if(!ENVAPI.pick(e.uid)){ say('Finish or cancel the setup first.'); return; } render(); const b=[...document.querySelectorAll('button.envc-ic')].find(x=>x.dataset.uid===e.uid); if(b&&window.ENVEDITLOOK) ENVEDITLOOK(b); }); if(e.logo&&window.ENVLOGO){ ic.innerHTML=ENVLOGO(e.logo,40); ic.style.padding='0'; ic.style.overflow='hidden'; } else if(e.icon&&window.ENVICON){ ic.innerHTML=ENVICON(e.icon,20); } else ic.textContent=(e.name||'?').trim().charAt(0).toUpperCase();
    const t=mk('div','envc-t'); const info=[String(e.age).replace(/^Adults\s+/,''),e.level].concat(e.frames).concat(e.sources?[e.sources+' connected']:[]).join(' · '); t.append(mk('b',null,e.name),mk('span',null,info)); t.title=[e.name,e.age].concat(e.frames,['Level '+e.level,e.researched?'Researched '+e.researched:'Not researched yet']).join(' · '); li.addEventListener('click',ev=>{ if(!ev.target.closest('button,.envc-ask')) ENVAPI.open(e.uid); });
    const head=mk('div','envc-h'); head.append(ic,t); if(e.current) head.append(mk('span','envc-cur','Open now')); li.append(head);
    const chips=mk('div','envc-chips'); [e.age].concat(e.frames,['Level '+e.level]).forEach(x=>chips.append(mk('span','pill',x))); if(e.sources) chips.append(mk('span','pill',e.sources+' connected')); li.append(chips);
@@ -8748,11 +8748,12 @@ show('radar');
     window.ENVAPI={subs:[],list:()=>ENVL.list.filter(e=>!e.pending).map(e=>{ const i=envInfo(e); return {uid:e.uid,name:i.name,sig:[i.age,i.frames.join(),i.level,i.researched,i.color,i.icon,(i.logo?i.logo.length:0),i.sources].join('~')}; }),cur:()=>rec().uid,on:f=>{ ENVAPI.subs.push(f); },
       info:()=>ENVL.list.filter(e=>!e.pending).map(envInfo),
       open:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur) eswitch(i); rec().open=true; show('environment'); paint(); },
+      pick:uid=>{ const i=envIdx(uid); if(i<0||W.open) return false; if(i!==ENVL.cur){ VV.del=false; eswitch(i); paint(); } return true; },
       edit:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur){ VV.del=false; eswitch(i); } show('environment'); openWiz(0); },
       add:()=>{ VV.del=false; wpFold(true); show('environment'); startNew(); },
       remove:uid=>{ const i=envIdx(uid); if(i<0) return 'gone'; if(W.open) return 'busy'; const wasLast=ENVL.list.filter(e=>!e.pending).length<2; if(i!==ENVL.cur) eswitch(i); removeEnv(); return wasLast?'reset':'ok'; }};
     (function(){ const L=window.LOOKX&&LOOKX.get(); if(L){ if(L.name&&L.name!=='Environment'){ ENVP.name=L.name; ENVL.list[0].name=L.name; } else LOOKX.set({name:ENVP.name}); ENVL.list[0].color=L.color; ENVL.list[0].icon=L.icon; ENVL.list[0].logo=L.logo||''; } })();
-    if(window.LOOKX) LOOKX.onsave=L=>{ const e=rec(); if(!e) return; e.color=L.color; e.icon=L.icon; e.logo=L.logo||''; try{ paint(); }catch(err){} };   /* the look picked in the pencil window is kept on that environment, so its card and its menu row follow */
+    if(window.LOOKX) LOOKX.onsave=L=>{ const e=rec(); if(!e) return; if(L.name){ e.name=L.name; ENVP.name=L.name; } e.color=L.color; e.icon=L.icon; e.logo=L.logo||''; try{ paint(); }catch(err){} };   /* the look picked in the pencil window is kept on that environment, so its card and its menu row follow */
     let ACT='environment';
     const lookOf=e=>{ if(window.LOOKX) LOOKX.set({name:e.name||'New environment',color:e.color||null,icon:e.icon||null,logo:e.logo||''}); };
     window.ENVFOLDERS=()=>ENVL.list.reduce((a,e,i)=>a.concat(i!==ENVL.cur&&e.data&&e.data.fol||[]),[]);
@@ -9126,7 +9127,7 @@ show('radar');
         const top=document.createElement('div'); top.className='top'; const hh=document.createElement('h1'); hh.textContent=title; const bd=document.createElement('span'); bd.className='badge env-badge'; top.append(hh,bd);
         if(act){ act.classList.remove('ovf-act'); act.classList.add('envact'); top.append(act); }
         if(body){ body.hidden=false; body.classList.remove('ovf-b'); } old.remove(); sec.id=id; sec.append(top); if(body) sec.append(body); main.insertBefore(sec,anchor); }); })();
-    function paint(){ host.textContent=''; host.append(W.open?wizard():view()); document.getElementById('environment').classList.toggle('ev-on',!W.open); navList(); keepSoon(); }
+    function paint(){ host.textContent=''; host.append(W.open?wizard():view()); document.getElementById('environment').classList.toggle('ev-on',!W.open); document.getElementById('environment').classList.toggle('ev-known',!rec().pending); navList(); keepSoon(); }
     /* ---- what stays after a reload: the environments, kept in this browser like the folders, one list for each organisation ---- */
     let envKey=null, keepT=0;
     const ENVK=['uid','name','collected','sections','sources','color','icon','logo','open','summary','owner','goals','goalText',...SETUPK];
@@ -12475,7 +12476,8 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 .pm-i[aria-expanded=true]{background:var(--ink);color:var(--card)}
 .pm-srcbox{margin:8px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);color:var(--ink);font-size:15px;line-height:1.55}
 /* Organization, environment view: cards laid out like Phantom's Communities, in Hermit's golden orange */
-#environment.ev-on>.top{display:none}
+#environment.ev-on>.top,#environment.ev-known>.top{display:none}
+#overview button.envc-ic{border:0;padding:0;font:inherit;font-weight:700;cursor:pointer}
 #environment.ev-on>.card{background:transparent;border:0;box-shadow:none;padding:0!important}
 #se2-host{--ev-o:#dc9114;--ev-od:#9a6209;--ev-line:#eadfc3;--ev-bg:#fffdf8;--ev-tx:#1b1206;--ev-mu:#6a5b4b;--ev-on:#fdecc4}
 :root.hm #se2-host{--ev-od:#f6c453;--ev-line:#4a3a18;--ev-bg:#17130c;--ev-tx:#f6eedb;--ev-mu:#c4b5a3;--ev-on:#3a2a08}
