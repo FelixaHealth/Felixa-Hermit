@@ -51,7 +51,10 @@ class Mails(Base):
         first = self.mails(email)[-1]
         self.assertIn("Your trial has ended", first["Subject"])
         self.assertIn("phantom@felixa.example", first["From"])
-        self.assertIn("Request full access", first.get_body(("html",)).get_content())
+        html = first.get_body(("html",)).get_content()
+        self.assertIn("Request full access", html)
+        self.assertEqual(re.findall(r'<img src="[^"]*/([^"/]+)"', html), ["mail-globe.gif"])      # one picture: the globe on top, none at the bottom, no app logo
+        self.assertEqual(self.call("GET", "/mail-globe.gif")[0], 200)
         for page in ("/renew.html", "/renew.js", "/renew.css"):
             self.assertEqual(self.call("GET", page)[0], 200, page)
         status, out = self.tap(self.token(first))
