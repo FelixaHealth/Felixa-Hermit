@@ -1065,7 +1065,7 @@ def deciphier_access(h) -> None:
 
 
 def deciphier_status(h) -> None:
-    """What the Decipher script asks before it runs: {allowed, state: owner | purchased | included | unpaid}. Decipher costs a one-time $19.99 (one recorded purchase,
+    """What the Decipher script asks before it runs: {allowed, state: owner | purchased | included | unpaid}. Decipher costs a one-time CA$27.99 by e-Transfer (one recorded purchase,
     Master > organisation > purchase, never expires) and is free while the organisation's Hermit licence is paid (state active). A Hermit trial does not include it."""
     a = h.headers.get("Authorization") or ""
     if not a.startswith("Bearer ") or not 20 <= len(a) <= 200:
