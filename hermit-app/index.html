@@ -9583,7 +9583,7 @@ show('radar');
   const PICKS=[['cheap','Least expensive','ollama','Free: it runs on your own computer'],['bal','Most balanced','claude_cli:haiku','The quicker Claude model'],['best','Best','claude_cli:sonnet','The most careful reading']];
   let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, codex_cli, ollama, rules, may_pick, explicit, hosted, choices}; false when there is no engine. `choices` are the paid engines this organization may pick (Felixa's server only) */
   function loadReaders(){
-    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false,explicit:j.may_pick===true,hosted:!!j.hosted,choices:Array.isArray(j.choices)?j.choices:[]}):false; window.__canPick=!!EOPT&&(EOPT.explicit||(!RH()&&EOPT.may_pick)); window.__engKnown=!!EOPT; document.documentElement.classList.toggle('eng-on',window.__canPick); }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
+    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>{ if(r.status===401||r.status===403) eoptAsk=null; return r.ok?r.json():null; }).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false,explicit:j.may_pick===true,hosted:!!j.hosted,choices:Array.isArray(j.choices)?j.choices:[]}):false; window.__canPick=!!EOPT&&(EOPT.explicit||(!RH()&&EOPT.may_pick)); window.__engKnown=!!EOPT; document.documentElement.classList.toggle('eng-on',window.__canPick); }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
     return eoptAsk;
   }
   /* the engine is for research only: its list is in Settings for the testing organization, and no screen names it to anyone else (owner rule, 2026-12-26) */
@@ -9623,6 +9623,7 @@ show('radar');
     paint(); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }
   }
   window.ANENGSET=openEngine;
+  window.ANENGLOAD=loadReaders;
   /* what only Ollama marked, under a finished run and on the Results page */
   function besideNode(d){
     if(!ENGON()||!d||d.state==='off') return null;
@@ -9998,7 +9999,8 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   set.addEventListener('click',e=>{ e.stopPropagation(); if(menu){ close(); return; }
     menu=document.createElement('div'); menu.className='sbm'; menu.setAttribute('role','menu'); menu.setAttribute('aria-label','Settings');
     const canInst=inst&&!inst.classList.contains('hide');
-    if(window.__canPick&&window.ANENGSET) menu.append(item('Engine',I('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),()=>window.ANENGSET()));
+    const eng=()=>item('Engine',I('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),()=>window.ANENGSET()), m=menu;
+    if(window.__canPick&&window.ANENGSET) menu.append(eng()); else if(window.ANENGLOAD) window.ANENGLOAD().then(()=>{ if(menu===m&&window.__canPick) m.prepend(eng()); });
     menu.append(item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
       item('Decipher',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ goTo('deciphier'); }),
       item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
