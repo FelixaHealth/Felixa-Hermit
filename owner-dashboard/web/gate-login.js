@@ -35,6 +35,9 @@
     } else { $('bylic').hidden = false; $('bylic').onclick = function () { run($('bylic'), byLicence); }; }
   }
 
+  // the cursor waits in the code box only where there is a mouse: on a phone a focused box opens the keyboard over the buttons under it
+  if (!$('f').hidden && window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('code').focus();
+
   $('toAccount').onclick = function () { show('fa'); $('email').focus(); };
   $('toCode').onclick = function () { show('f'); $('code').focus(); };
   $('forgot').onclick = function () { show('fo'); $('femail').value = $('email').value; $('femail').focus(); };
