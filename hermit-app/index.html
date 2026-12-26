@@ -2741,13 +2741,11 @@ div[style*='70px 64px 1fr auto']>span:nth-child(3){white-space:nowrap;overflow:h
 #flow .an-kc[aria-checked=true] .an-kt b::after{content:"\00a0\2713"}
 #flow .an-kn{margin:0 0 6px;font-size:14px}
 #flow .an-kindbox[hidden]{display:none}
-#connect #source[data-kind=live] #so-tabs,#connect #source[data-kind=live] #so-info{display:none}#connect #source[data-kind=live] #so-lists>.so-sec:last-child{display:none}#connect .an-radio{display:none}
+#connect #source[data-kind=live] #so-tabs,#connect #source[data-kind=live] #so-info{display:none}#connect .an-radio{display:none}
 @media(max-width:700px){#connect #source .so-home .so-opt{flex-wrap:wrap}#connect #source .so-home .so-opt>span:nth-child(2){flex:1 1 calc(100% - 90px)!important;min-width:0}#connect #source .so-home .so-tag{margin:0 0 0 auto}#connect #source .so-home .so-opt{padding:14px}}
-#flow #source[data-kind=none] .so-home,#flow #source[data-kind=none] #so-lists{display:none}
+#flow #source[data-kind=none] .so-home,#flow #source[data-kind=none] #so-lists,#flow #source[data-kind=up] #so-lists{display:none}
 #flow #source[data-kind=live] #so-tabs,#flow #source[data-kind=live] #so-info{display:none}
-#flow #source[data-kind=live] #so-lists>.so-sec:last-child{display:none}
 #flow #source[data-kind=up] .so-tab[data-t=live]{display:none}
-#flow #source[data-kind=up] #so-lists>.so-sec:first-child{display:none}
 #flow .an-pre{margin:0 0 6px}
 .grpbtn.on{box-shadow:inset 0 0 0 2px rgba(255,255,255,.92)}
 .grpbtn .wpn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4111,6 +4109,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
       <div class="card"><h3>November 2026</h3>
         <div class="cal" id="cal"></div>
         <ul class="rows" id="ev-list" aria-label="Events" style="margin-top:10px"></ul></div>
+      <div id="db-files" class="db-files"></div>
     </div>
   </section>
   <section id="folders" class="ovsec ovf has-edit" data-oc="fr" aria-labelledby="ov-folders-h">
@@ -7734,18 +7733,21 @@ show('radar');
 
   /* below the three choices: the environments that are connected, and the files that were read */
   function list(){
-    const useBtn=r=>{ const ok=r.st==='Ready'||r.st==='Live', on=window.ANSEL&&window.ANSEL()===r.id; return `<button type="button" class="an-use an-radio" role="radio" aria-checked="${!!on}" aria-label="Use ${nm(r)} for the analysis${ok?'':r.link?' (only a link, not read)':' (finish it first)'}" title="${ok?'Use for the analysis':r.link?'Only a link: it cannot be analysed':'Finish it first'}" data-use="${r.id}"${ok?'':' disabled'}></button>`; };
-    const row=r=>{ const g=GK(r.k); const msgs=/^[\d,]+$/.test(String(r.msgs))?r.msgs+' messages':r.msgs;
-      return `<div class="so-rw">${useBtn(r)}<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${nm(r)}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${nm(r)}</b><span>${r.link?'Only the link is saved. It has not been read.':(/ messages$/.test(msgs)?msgs.replace(/ messages$/,'<i class="so-x"> messages</i>'):msgs)+'<i class="so-x"> &middot; '+r.ppl+' people &middot; '+r.span+(r.note?' &middot; '+r.note:'')+'</i>'}</span></div><span class="so-st ${stCls(r)}${r.st==='Ready'?' rdy':''}"><i></i>${r.st}</span></div><button type="button" class="so-del" data-del="${r.id}" aria-label="Remove ${nm(r)}" title="Remove">&minus;</button></div>`; };
-    const sec=(t,L,none)=>`<div class="so-sec"><h2>${t}${L.length?` <small>${L.length}</small>`:''}</h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:`<div class="so-empty">${none}</div>`}</div>`;
-    const folders=L=>`<div class="so-sec"><h2>Folders <small>${L.length?L.length+' added':'nothing added yet'}</small></h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:''}</div>`;
+    /* The files that were added are kept on the Database page. The Source step of a new analysis is only for adding. */
+    const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+    const BARS='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>';
+    const row=r=>{ const ok=r.st==='Ready'||r.st==='Live', name=esc(nm(r)), msgs=r.link?'Link only':/^[\d,]+$/.test(String(r.msgs))?r.msgs+'<i class="db-w">'+(String(r.msgs)==='1'?' message':' messages')+'</i>':esc(r.msgs);
+      return `<li class="rw db-f"><button type="button" class="db-fn" data-id="${r.id}" aria-label="Open ${name}" title="${name}"><span class="db-fi" aria-hidden="true">${IC[r.k]||IC.up}</span><b>${name}</b></button><span class="rw-m">${msgs}</span>${r.link?'':`<button type="button" class="ib db-go" data-use="${r.id}" aria-label="Analyze ${name}" title="${ok?'Analyze':'Finish it first: open it'}"${ok?'':' disabled'}>${BARS}</button>`}<button type="button" class="ib dng so-del" data-del="${r.id}" aria-label="Remove ${name}" title="Remove">\u2212</button></li>`; };
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
-    $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div>'+folders(S.filter(r=>!['api','discord','twl'].includes(r.k)));
-    $('so-lists').querySelectorAll('.so-r').forEach(c=>{c.onclick=()=>detail(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(+c.dataset.id);}};});
-    $('so-lists').querySelectorAll('.an-use').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(window.ANUSE) window.ANUSE(+b.dataset.use); });
-    $('so-lists').querySelectorAll('.so-del').forEach(b=>{ let t=0; const calm=()=>{ clearTimeout(t); b.classList.remove('ask'); b.textContent='\u2212'; };
-      b.onblur=calm; b.onclick=async e=>{ e.stopPropagation(); if(!b.classList.contains('ask')){ b.classList.add('ask'); b.textContent='Remove?'; b.focus(); t=setTimeout(calm,4000); return; }
-        clearTimeout(t); const r=S.find(x=>x.id===+b.dataset.del); if(!r) return; if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(err){} } S=S.filter(x=>x!==r); if(window.ANDROP) window.ANDROP(r.id); list(); }; });
+    $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div>';
+    const box=document.getElementById('db-files');
+    if(box){ const files=S.filter(r=>!['api','discord','twl'].includes(r.k));
+      box.innerHTML=files.length?`<h2 class="db-h">Files <small>${files.length}</small></h2><ul class="rows" aria-label="Files">${files.map(row).join('')}</ul>`:'';
+      box.querySelectorAll('.db-fn').forEach(c=>{ c.onclick=()=>{ window.show('source'); detail(+c.dataset.id); }; });
+      box.querySelectorAll('.db-go').forEach(c=>{ c.onclick=()=>{ window.show('source'); if(window.ANUSE) window.ANUSE(+c.dataset.use); if(window.ANOPEN) window.ANOPEN(1); window.scrollTo(0,0); }; });
+      box.querySelectorAll('.so-del').forEach(b=>{ let t=0; const calm=()=>{ clearTimeout(t); b.classList.remove('ask'); b.textContent='\u2212'; };
+        b.onblur=calm; b.onclick=async e=>{ e.stopPropagation(); if(!b.classList.contains('ask')){ b.classList.add('ask'); b.textContent='Remove?'; b.focus(); t=setTimeout(calm,4000); return; }
+        clearTimeout(t); const r=S.find(x=>x.id===+b.dataset.del); if(!r) return; if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(err){} } S=S.filter(x=>x!==r); if(window.ANDROP) window.ANDROP(r.id); list(); }; }); }
     refreshCards();
   }
   const sel=(id,l,o)=>`<label class="k">${l}<br><select class="so-sel" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
@@ -8318,12 +8320,12 @@ show('radar');
     api:['API','Your own app sends each message to Felixa Hermit as it is written.',['Click the card, then <b>Connect</b>.','Copy the key. It is shown once.','Put the address and the key in your app.']],
     
     discord:['VibeCheck Bot V2','Add the bot to a server you manage. Hermit then reads the messages of the channels you choose. You confirm before anything is saved or removed.',['Press <b>Add VibeCheck Bot V2 to your server</b>. Discord opens in a new tab.','Choose the server there, press <b>Continue</b>, come back and press <b>I added it</b>.','Choose the channels and confirm. Messages start to arrive.']],
-    text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows in Files.']],
+    text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows under Database.']],
     voice:['Voice','Turns a recording into text with Hermit.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
     dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key. Felixa keeps it for your organisation.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key. Felixa keeps it for your organisation.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
-    tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows in Files.']],
+    tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows under Database.']],
     twl:['Twitch live','Reads the public chat of a Twitch channel while it is live. No key needed.',['Click the card and type the channel name.','Press <b>Connect</b>.','Done. It shows in Connected environments.']]
   };
   function info(k){ const t=INFO[k]; push({title:`<span class="so-i so-i-lg" style="pointer-events:none">i</span>${t[0]}`,html:()=>`<div class="wz-p" style="margin-top:0">${t[1]}</div><div class="wz-h" style="margin-top:14px">Easy steps</div>${steps(t[2])}${t[3]?`<div class="wz-p dim">${t[3]}</div>`:''}<div class="so-act"><button class="so-btn pri" id="in-ok">Got it</button></div>`,bind:()=>{ $('in-ok').onclick=pop; }}); }
@@ -9102,7 +9104,7 @@ show('radar');
     document.addEventListener('dragleave',e=>{ if(!e.relatedTarget) clr(); }); document.addEventListener('drop',clr); })();
   function paintKind(){
     kindBox.textContent='';
-    kindBox.append(h('p',{class:'note an-kn',text:'Pick the file to read, or add one. Add more files one at a time. One file per analysis. Live chats are connected under Live, Connect.'}));
+    kindBox.append(h('p',{class:'note an-kn',text:'Add your chat. Older files are under Database. Live chats are connected under Live, Connect.'}));
   }
   /* the source list is one element: the analysis window and the Connect page take turns holding it */
   function attachSrc(){ const body=kindBox.parentNode; if(SRCEL.parentNode!==body) body.append(SRCEL); if(SRCEL.dataset.kind!=='up') window.SRC.home('up'); }
@@ -9207,7 +9209,7 @@ show('radar');
   function paintFoot(){
     foot.textContent='';
     const ok=[d0(),winOk()&&vol()>0,d3(),d2()&&vol()>0,ready()][idx];
-    const hint=[ !st.kind?'Choose Live or Uploaded.':st.kind==='live'?'Pick a connected chat, or connect one.':'Add or pick a file.', !winOk()?'Fix the period first.':'Enter how many messages to read.', 'Save the level to continue.',vol()>0?'Pick one engine.':'Enter how many messages to read.','Finish the steps marked to do.' ][idx];
+    const hint=[ !st.kind?'Choose Live or Uploaded.':st.kind==='live'?'Pick a connected chat, or connect one.':'Add a file.', !winOk()?'Fix the period first.':'Enter how many messages to read.', 'Save the level to continue.',vol()>0?'Pick one engine.':'Enter how many messages to read.','Finish the steps marked to do.' ][idx];
     if(idx===4&&st.prog){ foot.append(h('button',{type:'button',class:'so-btn an-b',onclick:()=>reset()},'Start another analysis')); return; }
     foot.append(h('button',{type:'button',class:'fl-back an-b',id:'fl-bk',disabled:idx===0,onclick:()=>go(idx-1,true)},'Back'));
     if(idx<4){ foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:()=>go(idx+1,true)},'Next')); if(ready()) foot.append(h('button',{type:'button',class:'an-link',id:'fl-skip','data-fk':'skip',title:'Everything is set. Go straight to Run.',onclick:()=>go(4,true)},'Skip to Run')); }
@@ -9519,56 +9521,36 @@ show('radar');
 
   /* ---- 4. Sensitivity ---- */
   function panelSens(){
-    const R=rec(), a=AGE.find(x=>x[0]===st.age), e=ENV.find(x=>x[0]===st.env);
-    const changed=st.age!==START.age||st.env!==START.env;
-    if(!st.sensOpen&&st.saved&&st.saved.lv===LVN[R.lvl]&&!st.confirm){
-      const c=h('div',{class:'an-sc'});
-      c.append(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Audience'}),h('span',{text:a[1]+' · '+e[1]}),tip('Age group and type of environment come from Setup, Environment. They decide the recommended level.')));
-      c.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why}),h('span',{class:'an-phone'},tip(R.why+' High Risk is never lowered by a level.'))));
-      c.append(h('div',{class:'an-row'},h('span',{class:'an-msg ok',role:'status',text:'✓ Using '+st.saved.lv+'. Nothing to save.'}),h('button',{type:'button',class:'so-btn an-b','data-fk':'sens-open',onclick:()=>{ st.sensOpen=true; paintPanel(); focusFk('lv-'+st.lv); }},'Change level')));
-      c.append(h('p',{class:'note an-hr',text:'High Risk is never lowered by a level.'}));
-      return [c];
-    }
-    const grid=h('div',{class:'an-sg'});
-    /* left: the matrix, always in view */
-    const left=h('div',{class:'an-sl'});
-    const tb=h('table',{class:'an-mx'}), hd=h('tr',null,h('th',{scope:'col',text:'Environment'}));
-    AGE.forEach(x=>hd.append(h('th',{scope:'col',text:x[1]})));
-    tb.append(h('caption',{class:'an-sr',text:'Recommended level for each age group and environment. Pick a cell to try it.'}),h('thead',null,hd));
-    const body=h('tbody');
-    ENV.forEach(x=>{ const tr=h('tr',null,h('th',{scope:'row',text:x[1]}));
-      AGE.forEach(y=>{ const lv=LVN[recommend(y[0],x[0]).lvl], me=st.age===y[0]&&st.env===x[0];
-        tr.append(h('td',null,h('button',{type:'button',class:'an-cell '+LVC[lv]+(me?' on':''),'aria-pressed':me,'aria-label':x[1]+', '+y[1]+': '+lv,'data-fk':'cell-'+x[0]+'-'+y[0],onclick:()=>{ st.age=y[0]; st.env=x[0]; paintPanel(); }},lv)));
-      }); body.append(tr); });
-    tb.append(body); left.append(tb);
-    /* right: choose the audience, read the advice, pick and save the level */
-    const right=h('div',{class:'an-sr2'});
+    const R=rec(), a=AGE.find(x=>x[0]===st.age), e=ENV.find(x=>x[0]===st.env), recLv=LVN[R.lvl];
+    /* Strict and Normal are saved by the tap that picks them; Relaxed asks for a written reason and a Save. Picking the recommended level keeps following the audience. */
+    const pick=lv=>{ st.lv=lv; st.lvManual=lv!==recLv; st.confirm=false; st.saved=lv!=='Relaxed'?{lv,reason:''}:null; paintPanel(); };
+    const card=h('div',{class:'an-sec an-sens'},h('span',{class:'an-lab',text:'Audience'}));
     const as=h('select',{class:'an-in','aria-label':'Age group','data-fk':'age'},AGE.map(x=>h('option',{value:x[0],text:x[1],selected:st.age===x[0]}))); as.addEventListener('change',()=>{ st.age=as.value; paintPanel(); });
     const es=h('select',{class:'an-in','aria-label':'Type of environment','data-fk':'env'},ENV.map(x=>h('option',{value:x[0],text:x[1],selected:st.env===x[0]}))); es.addEventListener('change',()=>{ st.env=es.value; paintPanel(); });
-    right.append(h('div',{class:'an-row'},as,es,h('button',{type:'button',class:'an-link','data-fk':'reset',style:changed?null:'visibility:hidden',tabindex:changed?null:'-1',onclick:()=>{ st.age=START.age; st.env=START.env; paintPanel(); focusFk('age'); }},'Reset'),tip('Try other audiences to see how the advice changes. The level you save is the one under Level.')));
-    right.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why})));
-    const sc=h('div',{class:'an-grp',role:'radiogroup','aria-label':'Sensitivity level'});
-    Object.keys(SENS).forEach(k=>sc.append(h('button',{type:'button',class:'an-lv '+LVC[k]+(st.lv===k?' on':''),role:'radio','aria-checked':st.lv===k,title:SENS[k],'data-fk':'lv-'+k,onclick:()=>{ st.lv=k; st.lvManual=true; st.saved=null; st.confirm=false; paintPanel(); }},k+(LVN[R.lvl]===k?' ★':''))));
-    right.append(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Level'}),sc,h('span',{class:'note',text:SENS[st.lv]+(LVN.indexOf(st.lv)<R.lvl?' Less strict than recommended.':'')})));
-    const rs=st.lv==='Relaxed';
-    const ta=h('input',{type:'text',class:'an-in an-reason',id:'an-reason','aria-label':'Reason for Relaxed (required)',placeholder:'Reason for Relaxed (required)',autocomplete:'off',style:rs?null:'visibility:hidden','aria-hidden':rs?null:'true',tabindex:rs?null:'-1',value:st.reason});
-    right.append(h('div',{class:'an-row'},ta));
-    const saveRow=h('div',{class:'an-row an-saverow'});
-    const needReason=()=>st.lv==='Relaxed'&&!st.reason.trim();
-    if(st.confirm){
-      const c=h('span',{class:'an-confirm',role:'group','aria-labelledby':'an-cq',tabindex:'-1',id:'an-cbox'},h('b',{id:'an-cq',text:'Save '+st.lv+' as the level for this analysis?'}),
-        h('button',{type:'button',class:'so-btn pri an-b','data-fk':'yes',onclick:()=>{ st.saved={lv:st.lv,reason:st.lv==='Relaxed'?st.reason.trim():''}; st.lvManual=true; st.confirm=false; paintPanel(); focusFk('save'); }},'Yes, save'),
-        h('button',{type:'button',class:'so-btn an-b','data-fk':'no',onclick:()=>{ st.confirm=false; paintPanel(); focusFk('save'); }},'Not yet'));
-      saveRow.append(c);
-    } else {
-      const sb=h('button',{type:'button',class:'so-btn an-b'+(st.saved?'':' pri'),'data-fk':'save',disabled:needReason(),onclick:()=>{ st.confirm=true; paintPanel(); focusId('an-cbox'); }},st.saved?'Save again':'Save level');
-      saveRow.append(sb,h('span',{class:'an-msg'+(st.saved?' ok':''),role:'status',id:'an-savemsg',text:st.saved?'✓ '+(st.saved.lv==='Relaxed'?'Relaxed, reason saved.':st.saved.lv+' saved.'):(needReason()?'Write a reason to save Relaxed.':'')}));
-      ta.addEventListener('input',()=>{ st.reason=ta.value; st.saved=null; sb.disabled=needReason(); sb.className='so-btn an-b pri'; sb.textContent='Save level'; const m=$('an-savemsg'); if(m){ m.className='an-msg'; m.textContent=needReason()?'Write a reason to save Relaxed.':''; } updateTabs(); paintFoot(); });
+    card.append(h('div',{class:'an-row an-audsel'},as,es,
+      h('button',{type:'button',class:'so-btn an-b an-tbl','data-fk':'sens-open','aria-expanded':!!st.sensOpen,'aria-label':'Table of recommended levels',title:'Table of recommended levels',onclick:()=>{ st.sensOpen=!st.sensOpen; paintPanel(); focusFk('sens-open'); }},'▦'),
+      tip(a[3]+' '+e[3]+' Recommended: '+recLv+'. High Risk is never lowered by a level.')));
+    if(st.sensOpen){
+      const tb=h('table',{class:'an-mx'}), hd=h('tr',null,h('th',{scope:'col',text:'Environment'}));
+      AGE.forEach(x=>hd.append(h('th',{scope:'col',text:x[1]})));
+      tb.append(h('caption',{class:'an-sr',text:'Recommended level for each age group and environment. Pick a cell to try it.'}),h('thead',null,hd));
+      const body=h('tbody');
+      ENV.forEach(x=>{ const tr=h('tr',null,h('th',{scope:'row',text:x[1]}));
+        AGE.forEach(y=>{ const lv=LVN[recommend(y[0],x[0]).lvl], me=st.age===y[0]&&st.env===x[0];
+          tr.append(h('td',null,h('button',{type:'button',class:'an-cell '+LVC[lv]+(me?' on':''),'aria-pressed':me,'aria-label':x[1]+', '+y[1]+': '+lv,'data-fk':'cell-'+x[0]+'-'+y[0],onclick:()=>{ st.age=y[0]; st.env=x[0]; paintPanel(); }},lv)));
+        }); body.append(tr); });
+      tb.append(body); card.append(tb);
     }
-    right.append(saveRow);
-    right.append(h('div',{class:'an-row'},h('p',{class:'note an-hr',text:'High Risk is never lowered by a level.'}),h('button',{type:'button',class:'an-link','data-fk':'userec',onclick:()=>{ st.age=START.age; st.env=START.env; const R2=rec(); st.lvManual=false; st.lv=LVN[R2.lvl]; st.saved=R2.lvl===0?null:{lv:st.lv,reason:''}; st.confirm=false; st.sensOpen=false; paintPanel(); }},'Use the recommended level')));
-    grid.append(left,right);
-    return [grid];
+    const sc=h('div',{class:'an-lvs',role:'radiogroup','aria-label':'Sensitivity level'});
+    Object.keys(SENS).forEach(k=>sc.append(h('button',{type:'button',class:'an-lv'+(st.lv===k?' on':''),role:'radio','aria-checked':st.lv===k,'aria-label':k+(recLv===k?', recommended':''),title:SENS[k]+(recLv===k?' Recommended.':''),'data-fk':'lv-'+k,onclick:()=>{ pick(k); focusFk('lv-'+k); }},k+(recLv===k?' ★':''))));
+    card.append(sc);
+    if(st.lv==='Relaxed'){
+      const ta=h('input',{type:'text',class:'an-in an-reason',id:'an-reason','data-fk':'reason','aria-label':'Reason for Relaxed (required)',placeholder:'Reason for Relaxed (required)',autocomplete:'off',value:st.reason});
+      const sb=h('button',{type:'button',class:'so-btn an-b'+(st.saved?'':' pri'),'data-fk':'save',disabled:!st.reason.trim(),onclick:()=>{ st.saved={lv:'Relaxed',reason:st.reason.trim()}; st.lvManual=true; paintPanel(); focusFk('save'); }},st.saved?'✓ Saved':'Save');
+      ta.addEventListener('input',()=>{ st.reason=ta.value; st.saved=null; sb.disabled=!st.reason.trim(); sb.className='so-btn an-b pri'; sb.textContent='Save'; updateTabs(); paintFoot(); });
+      card.append(h('div',{class:'an-row an-why-row'},ta,sb));
+    }
+    return [card];
   }
 
   /* ---- 5. Run ---- */
@@ -13656,18 +13638,10 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 }
 @media(max-width:700px){#flow .an-body{padding:8px}}
 @media(max-width:700px){
-  #flow #source[data-kind=up] #so-lists .so-sec h2{gap:8px;font-size:15px;white-space:nowrap}
-  #flow #source[data-kind=up] #so-lists .so-sec h2::before{zoom:.7}
-  #flow #source[data-kind=up] #so-lists .so-sec h2 small{font-size:13px;white-space:nowrap}
   #flow .an-foot .an-hint{font-size:12.5px;line-height:1.3;margin:0}
 }
 /* step 1 is as tall as its list, and the page scrolls, as in Phantom */
 @media(min-width:760px){#flow .an-panel:has(#so-v9:not([hidden])){height:auto}}
-/* what was added: the Folders line under the platforms */
-#flow #source[data-kind=up] #so-lists .so-sec{margin-top:10px}
-#flow #source[data-kind=up] #so-lists .so-sec h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:18px;text-transform:none;letter-spacing:0}
-#flow #source[data-kind=up] #so-lists .so-sec h2::before{content:"";width:42px;height:42px;flex:none;background-position:-39px -1231px}
-#flow #source[data-kind=up] #so-lists .so-sec h2 small{font-size:15px;font-weight:400;color:var(--ink2)}
 /* the recorder and the pop-ups of this step */
 #so-mb[data-only=paste] .so-two,#so-mb[data-only=file] .so-two{grid-template-columns:minmax(0,1fr)}
 #so-mb[data-only=paste] .so-two>.so-pane:first-child,#so-mb[data-only=file] .so-two>.so-pane:last-child{display:none}
@@ -13774,24 +13748,7 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-fixed{padding:8px 10px}
   #flow .an-fixed p.note{display:none}
   #flow .an-eth,#flow .an-xnote{display:none}
-  /* added chats: one row each, above the ways to add */
   #flow #source[data-kind=up]:not([hidden]){display:flex;flex-direction:column}
-  #flow #source[data-kind=up] #so-lists{order:-1;margin:0!important;padding:0!important;border:0!important}
-  #flow #source[data-kind=up] #so-lists .so-sec{margin:0 0 6px}
-  #flow #source[data-kind=up] #so-lists .so-sec h2,#flow #source[data-kind=up] #so-lists .so-sec:not(:has(.so-rw)){display:none}
-  #flow #source[data-kind=up] #so-lists .so-rw{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 6px;margin:0}
-  #flow #source[data-kind=up] #so-lists .so-r{display:flex;flex:1;align-items:center;gap:8px;min-width:0;padding:4px 0;border:0;background:none;box-shadow:none}
-  #flow #source[data-kind=up] #so-lists .so-r .so-ic{flex:none}
-  #flow #source[data-kind=up] #so-lists .so-rt{display:flex;flex:1;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
-  #flow #source[data-kind=up] #so-lists .so-rt b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
-  #flow #source[data-kind=up] #so-lists .so-rt span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
-  #flow #source[data-kind=up] #so-lists .so-st{flex:none}
-  #flow #source[data-kind=up] #so-lists>.so-sec:first-child{display:none!important}
-  #flow #source[data-kind=up] #so-lists .so-rows{margin:0;padding:0;border:0;background:none}
-  #flow #source[data-kind=up] #so-lists .so-rt{flex-direction:row!important}
-  #flow #source[data-kind=up] #so-lists .so-rt>*{white-space:nowrap!important;margin:0}
-  #flow #source[data-kind=up] #so-lists .so-rt b{flex:0 1 auto!important;max-width:62%}
-  #flow #source[data-kind=up] #so-lists .so-rt span{display:block!important;flex:1 1 0!important}
   /* one event, one row: its details open with the eye */
   #flow .an-evs ul.rows li.rw{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-height:38px;padding:2px 4px}
   #flow .an-evs li.rw .rw-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
@@ -13840,6 +13797,20 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   :root.hm #flow .an-foot{background:#17130c!important;border-color:#7a5f1e!important}
   :root.hm #so-ov .so-mh{background:#17130c;border-color:#7a5f1e}
 }
+/* Sensitivity: the shared screen of both apps (audience, recommendation, three levels in one row) */
+#flow .an-sens{display:flex!important;flex-direction:column;align-items:stretch!important;gap:6px}
+#flow .an-sens>.an-lab{align-self:flex-start}
+#flow .an-sens>*{width:100%;margin:0;min-height:0!important}
+#flow .an-sens p{height:auto!important}
+#flow .an-sens .an-row{flex-wrap:nowrap;gap:6px;min-height:0;align-items:center}
+#flow .an-sens .an-audsel select{flex:1;min-width:0;width:0;height:40px;font-size:16px}
+#flow .an-sens .an-lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#flow .an-sens .an-tbl{flex:none;width:40px;height:40px;padding:0;font-size:18px}
+#flow .an-sens .an-lv.on{outline:0}
+#flow .an-sens .an-audsel select:first-child{flex:.75}#flow .an-sens .an-audsel select:nth-child(2){flex:1.25}#flow .an-sens .an-audsel select{padding:0 4px!important;font-size:15px!important}#flow .an-sens :focus-visible{outline:2px solid #c87a00!important}
+#flow .an-sens .an-lv{height:40px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font-weight:600;padding:0 4px;white-space:nowrap}
+:root:not(.hm):not([data-theme=dark]) #flow .an-sens .an-lv{background:#fffdf8;border-color:#d9cdb4}
+#flow .an-sens .an-reason{flex:1;min-width:0;width:0;height:36px;font-size:16px}
 /* phones: Phantom's measures to the pixel, in Hermit's velvet black and gold */
 @media(max-width:700px){
   :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)){background:#f5efe0!important;background-image:none!important}
@@ -13865,7 +13836,7 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   #flow .an-dyn{gap:8px!important;display:flex;flex-direction:column}
   #flow .an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp)){border:1px solid #e6dcc0;border-radius:12px;background:#fffdf8;padding:7px 10px 10px;margin:0}
   :root:is(.hm,[data-theme=dark]) #flow :is(.an-body,.an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp))){background:#15120c;border-color:#5c4a1c!important}
-  #flow .an-dyn .an-sec>.an-lab,#flow .an-dyn .an-evs .an-evhead>b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:13px!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:16px;margin:0 0 3px!important;padding:0 3px}
+  #flow .an-dyn .an-sec>.an-lab,#flow .an-dyn .an-evs .an-evhead>b{font-family:inherit!important;font-size:13px!important;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:16px;margin:0 0 3px!important;padding:0 3px}
   :root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-sec>.an-lab,:root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-evs .an-evhead>b{color:#7a5608!important}
   #flow .an-dyn :is(.an-secp,.an-secv){gap:6px!important}
   #flow .an-dyn select.an-drop{height:40px!important;min-height:40px!important;border-radius:9px!important;font-size:16px;font-weight:600;padding:0 14px}
@@ -13890,21 +13861,6 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   body:has(#flow:not(.hide)) .fc-launch{width:32px!important;height:32px!important;padding:2px!important;min-height:0}
   body:has(#flow:not(.hide)) .fc-launch .bi{width:26px;height:26px}
   body:has(#flow:not(.hide)) .fc-launch .bi svg{width:17px;height:17px}
-  /* the chosen chat, in Phantom's framed box */
-  #flow #source[data-kind=up] #so-lists .so-rows{display:block;border:1px solid #e6dcc0;border-radius:9px;padding:0 8px 4px;margin:8px 0 2px;position:relative;max-height:176px;overflow-y:auto;background:transparent}
-  #flow #source[data-kind=up] #so-lists .so-rows::before{content:"Analyze this";display:block;font-size:12px;font-weight:700;line-height:15px;padding:4px 4px 0}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-rw{height:34px;min-height:34px!important;padding:0!important;border:0!important;gap:6px}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-rw .so-r{flex:1 1 0!important;display:flex;padding:0!important;min-height:30px;background:transparent;border:0;box-shadow:none}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-r .so-ic{display:none}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-r .so-x,#flow #source #so-lists .so-st.rdy{display:none}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-rt{display:flex;flex:1 1 auto!important;align-items:center;gap:8px;width:100%;min-width:0}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-rw .an-radio{width:20px!important;min-width:20px!important;margin:0}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-rt b{flex:1 1 auto!important;text-align:left;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #flow #source[data-kind=up] #so-lists .so-rows .so-rt>span{flex:0 0 auto!important;font-size:16px;margin:0 6px 0 auto!important;max-width:none}
-  #flow #source #so-lists .so-del{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid #d8b64a;background:#fffefb;color:#8a2b1e;font-size:18px;font-weight:600}
-  #flow #source #so-lists .so-del.ask{width:auto;padding:0 10px;border-radius:15px;border-color:#8a2b1e;font-size:12.5px}
-  :root:is(.hm,[data-theme=dark]) #flow #source #so-lists .so-del{background:#15120c;color:#ff9d8a}
-  :root:is(.hm,[data-theme=dark]) #flow #source[data-kind=up] #so-lists .so-rows{border-color:#5c4a1c}
   body:has(#flow:not(.hide)):not(.an-lowfoot) .fc-launch{bottom:calc(84px + env(safe-area-inset-bottom));right:14px}
   body:has(#flow:not(.hide)) .fc-launch,body:has(#flow:not(.hide)) .fc-launch .bi{background:linear-gradient(180deg,#f6d77a,#c8961f)!important;border-color:#9a7008!important;color:#2a1d03!important}
   /* the top bar, as Phantom's: no white strip, round buttons at its height */
@@ -13916,6 +13872,19 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
+/* Back and Next: one slim row with no frame around it and no gap; Next takes the rest of the row, on the right */
+@media(max-width:700px){
+  html body #flow .an-foot{background:var(--bg,#f4efe1)!important;border:0!important;border-radius:0!important;gap:6px!important;padding:5px 0 calc(5px + env(safe-area-inset-bottom))!important;height:auto!important}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #flow .an-foot{background:#f5efe0!important}
+  html body #flow .an-foot button.an-b,html body #flow .an-foot button.fl-back,html body #flow .an-foot button.wz-go,html body #flow .an-foot button{height:38px!important;min-height:38px!important;font-size:15px!important;margin:0!important}
+  html body #flow .an-foot button.fl-back{flex:none;width:72px!important;min-width:72px!important;padding:0!important}
+  html body #flow .an-foot button.wz-go{flex:1 1 0!important;min-width:0!important;white-space:nowrap}
+}
+/* the owner's colour for every button that was black: bright gold-orange with dark lettering, in both themes */
+html body :is(.btn.pri,a.btn.pri,.ib.pri,.so-btn.pri:not(:disabled),#flow .an-foot button.wz-go,#flow #source #so-v9 .v9-big,#flow #source #so-v9 .v9-dz button,#flow #source #so-v9 .v9-req,#fc-send,#flow .an-tabs .an-tab[aria-selected=true],#flow .an-sens .an-lv.on){background:#f7a21b!important;background-image:none!important;border-color:#c87a00!important;color:#1d1203!important}
+html body :is(#flow .an-tabs .an-tab[aria-selected=true],#flow .an-foot button.wz-go,#flow .an-sens .an-lv.on,.so-btn.pri,.v9-req) *{color:inherit!important}
+html body #flow #source #so-v9 .v9-big :is(svg,svg *,i){color:#1d1203!important;stroke:#1d1203!important;opacity:1!important}
+:root:not(.hm):not([data-theme=dark]) :is(#flow,#source) .an-link{color:#8a5a00}
 </style>
 <script id="sb-layout-js">
 (function(){
@@ -13966,7 +13935,18 @@ html body #sbar#sbar #env-add:hover{background:var(--sx-hover);color:var(--sx-in
 .ovtile-ic svg{width:22px;height:22px}
 .envpage .top .orgback{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font:400 22px/1 Arial,sans-serif;cursor:pointer;padding:0 2px 3px 0}
 /* one row each, and no wasted room */
-#events #folders .db-h{margin:0;font-size:18px;white-space:nowrap}
+#events #folders .db-h,#events #db-files .db-h{margin:0;font-size:18px;white-space:nowrap}
+#events #db-files:not(:empty){margin-top:14px}
+#events #db-files .db-h{margin-bottom:8px}#events #db-files .db-h small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:4px}
+#events #db-files .db-f{flex-wrap:nowrap;gap:8px}
+#events #db-files .db-fn{display:flex;flex:1 1 auto;align-items:center;gap:8px;min-width:0;min-height:34px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#events #db-files .db-fi{display:flex;flex:none;color:var(--ink2)}#events #db-files .db-fi svg{width:17px;height:17px}
+#events #db-files .db-fn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#events #db-files .rw-m{flex:none}#events #db-files .db-w{font-style:normal}
+@media(max-width:560px){#events #db-files .db-w{display:none}#events #db-files .db-f{gap:6px;min-height:44px;padding:4px 6px 4px 10px}#events #db-files .ib{width:34px;height:34px;min-height:0}#events #db-files .so-del.ask{width:auto}}
+#events #db-files .db-go svg{width:17px;height:17px}#events #db-files .db-go:disabled{opacity:.35;cursor:not-allowed}
+#events #db-files .so-del{font-size:18px;font-weight:600}
+#events #db-files .so-del.ask{width:auto;padding:0 10px;font-size:12.5px;color:var(--bad);border-color:var(--bad)}
 #events #folders .fo-bar{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:14px 0 8px}
 #events #folders #fo-new{order:3;flex:none;width:36px;height:36px;min-height:0}
 #events #folders #fo-move{order:1}
