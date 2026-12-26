@@ -9760,7 +9760,7 @@ show('radar');
         box.push(h('div',{class:'an-row an-fcf',role:'alert'},h('span',{text:'Create the folder "'+(st.fnm||'').trim()+'"?'}),y,mk('x','No, keep editing','',()=>{ st.fcf=false; paintPanel(); focusFk('foldname'); }))); }
       else box.unshift(h('div',{class:'an-row an-fnew'},nn,mk('check','Create the folder','pri',ask1),mk('x','Cancel','',()=>{ st.fadd=false; st.ferr=''; paintPanel(); })));
       if(st.ferr) box.push(h('div',{class:'an-row'},h('span',{class:'note',role:'alert',style:'color:var(--bad)',text:st.ferr}))); }
-    return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,plus,tip('Every finished run is listed in a folder with its settings, its highest stage and its number of High Risk messages. The list stays in this browser. No chat text, quotes, names or file names are kept in it. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
+    return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Folder'}),fs,plus,tip('Every finished run is listed in a folder with its settings, its highest stage and its number of High Risk messages. The list stays in this browser. No chat text, quotes, names or file names are kept in it. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
   }
   const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),(()=>{ const b=window.OVH.ib('folder','Open the folder "'+p.fname+'"'); b.setAttribute('data-fk','openfold'); b.onclick=()=>show('folders'); return b; })());
   function goMark(){ const i=h('i',{class:'an-goi','aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>'; return i; }
@@ -15390,5 +15390,26 @@ window.LiveRadar=(function(){
   return {add:add,open:open,hide:hide,close:close,reset:reset,count:function(){ return msgs.length; }};
 })();
 </script>
+<style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
+@media(max-width:700px){
+ html body #flow .an-foot{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px}
+ html body #flow .an-foot #fl-bk.an-b,html body #flow .an-foot #fl-nx.an-b{flex:0 0 auto!important;width:auto!important;min-width:104px!important;max-width:none;margin:0!important;grid-column:auto}
+ html body #flow .an-foot #fl-nx.an-b{order:3;margin-left:auto!important}
+ html body #flow .an-foot .an-hint:empty{display:none}
+ html body #flow .an-foot .an-hint{order:2;flex:1 1 0!important;width:auto!important;min-width:0;margin:0!important;text-align:right}
+ html body #so-v9 .v9-acts{display:grid!important;grid-template-columns:repeat(5,30px);gap:4px}
+ html body #so-v9 .v9-acts>[data-v=u]{grid-column:1;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=p]{grid-column:2;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=a]{grid-column:3;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=l]{grid-column:4;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=c]{grid-column:5;grid-row:1}
+ html body #so-v9 :has(>#v9-choose){justify-content:center!important;gap:8px}
+ html body #so-v9 :has(>#v9-choose)>button{flex:0 0 auto!important;width:auto!important;min-width:0;padding-left:16px;padding-right:16px}
+ html body #flow #so-v9 .v9-more .v9-line:is(.v9-live,.v9-linkb){justify-content:center}
+ html body #flow #so-v9 .v9-more .v9-line:is(.v9-live,.v9-linkb)>button{flex:0 0 auto!important;width:auto!important;min-width:128px;justify-content:center;padding:0 18px!important}
+ html body #flow .an-fold .pick{flex:1 1 0;min-width:0}
+ html body #flow .an-fold .pick button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13px}
+}
+</style>
 </body>
 </html>
