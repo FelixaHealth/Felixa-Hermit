@@ -305,7 +305,7 @@ class Workplace(Base):
         self.assertEqual(self.admin_get("nope")[0], 404); self.assertEqual(self.admin_set("nope", {})[0], 404)
 
     def test_the_folder_has_a_workplace_form_per_workplace_and_can_add_one(self):
-        js = read("organization.js"); self.assertIn("drawWorkplace", js); self.assertIn("api/license/admin/workplace", js); self.assertIn("never the text of a chat", js)
+        js = read("organization.js"); self.assertIn("drawWorkplace", js); self.assertIn("api/license/admin/workplace", js); self.assertNotIn("never the text of a chat", js)
         self.assertIn("+ Add a workplace", js); self.assertIn("workplace_id", js)
 
     def set_id(self, org, wid, wp, tok=None):

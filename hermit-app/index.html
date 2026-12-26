@@ -4121,7 +4121,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     </div>
   </section>
   <section id="policies" class="ovsec ovf" data-oc="ru" aria-labelledby="ov-policies-h">
-    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your environment treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it and nothing is stored.">i</span></button></h2>
+    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your environment treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it.">i</span></button></h2>
     <button type="button" class="ib pri ovf-act" id="pol-add" aria-controls="pol-list" aria-label="Add a policy" title="Add a policy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="ovf-b" id="ov-policies-b" hidden>
       <div class="card">
@@ -4218,7 +4218,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <style>@media(max-width:700px){#pm-teach #pt-go{min-height:44px;padding:0 18px}#pm-teach input[type=checkbox]{width:20px;height:20px;margin-right:6px;vertical-align:middle}}</style>
     <b>Add to Teach queue</b> <span class="small muted">(owner only)</span>
     <p class="small" style="margin:6px 0">Send this analysed chat to the Teach module, where you can evaluate and rate it. Only your own chats.</p>
-    <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored, and the reading runs on this computer.</label>
+    <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-ok"> This is my own chat. I understand: people are masked (P1, P2; names written inside messages stay), only the masked windows that enter the queue are stored, the original file is not stored.</label>
     <label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-claude"> Also let Hermit check the masked text once more (the text is sent to a service provider). Off by default.</label>
     <div id="pt-app-w" hidden><label class="small" style="display:block;margin:6px 0"><input type="checkbox" id="pt-app"> Read this chat here (it is sent to a service provider). Hermit reads the masked windows in this window, and the dashboard stores that reading, so Hermit can learn where readings differ. Off by default.</label></div>
     <button type="button" class="obtn" id="pt-go" data-keep-text disabled>Add to Teach queue</button>
@@ -4237,7 +4237,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <div class="top" style="margin-bottom:10px"><h1>Results</h1></div>
   <div id="resbox">
     <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
-    <div class="rtab-panels"><div id="pn-overview"><p class="small muted res-src" id="ov-src" role="status"></p><p class="small muted res-src" id="ov-demo">The small radar, the stage chart below and the forecast are drawn from the same engine result. The forecast is a model; its inputs (the stage of each message and the empathy marks) come from that result.</p><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip" id="ov-strip"><div class="stat"><div class="k">Messages read</div><div class="v " id="ov-read">not read</div><div class="sub" id="ov-read-s"></div></div><div class="stat"><div class="k">People</div><div class="v sm" id="ov-ppl">not read</div><div class="sub" id="ov-ppl-s"></div></div><div class="stat"><div class="k">Engine</div><div class="v sm" id="ov-eng">Hermit</div><div class="sub" id="ov-eng-s"></div></div><div class="stat"><div class="k">Context</div><div class="v sm" id="ov-ctx">not read</div><div class="sub" id="ov-ctx-s"></div></div><div class="stat"><div class="k">Sensitivity</div><div class="v sm" id="ov-sens">not read</div><div class="sub" id="ov-sens-s"></div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
+    <div class="rtab-panels"><div id="pn-overview"><p class="small muted res-src" id="ov-src" role="status"></p><p class="small muted res-src" id="ov-demo">The small radar, the stage chart below and the forecast are drawn from the same engine result. The forecast is a model; its inputs (the stage of each message and the empathy marks) come from that result.</p><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip" id="ov-strip"><div class="stat"><div class="k">Messages read</div><div class="v " id="ov-read">not read</div><div class="sub" id="ov-read-s"></div></div><div class="stat"><div class="k">People</div><div class="v sm" id="ov-ppl">not read</div><div class="sub" id="ov-ppl-s"></div></div><div class="stat"><div class="k">Context</div><div class="v sm" id="ov-ctx">not read</div><div class="sub" id="ov-ctx-s"></div></div><div class="stat"><div class="k">Sensitivity</div><div class="v sm" id="ov-sens">not read</div><div class="sub" id="ov-sens-s"></div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
 <div><section class="res-block" aria-labelledby="h-pred"><div class="section-title"><h2 id="h-pred">Predictive analytics</h2><p>A forecast of the next 20 messages, redone after every 5 messages. Each one is a chance with a range, never a promise.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Predictive analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="pr-scrub no-print"><label for="pr-k">Forecast after message <b id="pr-n">180</b></label><input type="range" id="pr-k" min="20" max="180" step="5" value="180" aria-label="Show the forecast after this message"></div><div class="pr-grid" id="pr-grid"></div><p class="small muted pr-foot">It only knows what the chat shows, and it is read in 5-message stretches. Less likely never means safe: High Risk matches stay as they are, whatever the forecast says. Treat a forecast as a prompt to read the messages.</p></section></div></div><div id="pn-flags" class="hide">
   <p class="small muted res-src" id="fl-src" role="status"></p>
   <p class="small muted res-src" id="fl-pol" role="status"></p>
@@ -4639,7 +4639,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 <section id="deciphier" class="hide">
   <div class="top"><h1>Decipher</h1><span class="badge">Appendix</span></div>
   <div class="card dec-card">
-    <details class="dec-r"><summary>What it does</summary><div><p>Decipher is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p><p>It only copies <code>chat.db</code> to the Desktop and asks Felixa whether your licence is valid. It sends none of your messages anywhere, and Hermit keeps nothing from a chat.</p><div class="man-fig" id="dec-f1"></div></div></details>
+    <details class="dec-r"><summary>What it does</summary><div><p>Decipher is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p><p>It only copies <code>chat.db</code> to the Desktop. It sends none of your messages anywhere.</p><div class="man-fig" id="dec-f1"></div></div></details>
     <details class="dec-r"><summary>Runs on</summary><div><p>Your Mac. It makes no outside calls.</p></div></details>
     <details class="dec-r"><summary>What you need</summary><div><p>A Mac. Terminal needs Full Disk Access. You turn it on once in System Settings, right after you install (steps below). If macOS says no, Decipher opens the setting: turn on Terminal, quit Terminal with Command and Q, then open Decipher again.</p></div></details>
     <details class="dec-r"><summary>Where to get it</summary><div><p>On the Source step, press the upload button next to <b>iMessage and SMS</b>. The wizard saves <code>Decipher.zip</code> where downloads are allowed. Anywhere else, copy and paste this one line into Terminal instead: <code>cp ~/Library/Messages/chat.db ~/Desktop/</code></p></div></details>
@@ -4656,7 +4656,6 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
     <p class="small muted" style="margin:10px 0 0">If macOS blocks Decipher itself, stay in <b>Privacy &amp; Security</b>, scroll to <b>Security</b> and press <b>Open Anyway</b> next to Decipher. Then open it again.</p>
     <p style="margin:12px 0 0"><button type="button" class="btn" id="dec-fda" hidden>Open Full Disk Access</button><span class="small muted" id="dec-fda-n" hidden> Opens the right page on your Mac. If nothing opens, follow steps 1 and 2.</span></p></div></details>
     <details class="dec-r"><summary>If macOS says no</summary><div><div class="man-fig" id="dec-f2"></div></div></details>
-    <details class="dec-r"><summary>Where your chat goes</summary><div><div class="man-fig" id="dec-f3"></div></div></details>
     <details class="dec-r"><summary>Privacy</summary><div><p>The copy holds all your Messages, not one chat, and stays on the Desktop until you delete it. Delete <code>chat.db</code> after you load your chat.</p></div></details>
     <div class="dec-act"><button type="button" class="btn" id="dec-go">Open Sources</button></div>
   </div>
@@ -4768,7 +4767,7 @@ const MANS={
  ["3. Sensitivity",["Sensitivity sets how early Felixa raises a flag. The recommended level fits the age group and the place. Relaxed asks you to write a reason, and it saves with the run."],"runsens"],
  ["4. Engine",["The engine reads the messages. Three kinds exist, and the balanced one is picked for you. The other two are one click away."],"runeng"],
  ["5. Run",["The summary lists your choices: type, source, period, messages, sensitivity, engine and what Felixa looks for. If something is missing, the list says what. Then press Run."]],
- ["Where it is stored",["Every run goes into a folder together with its settings. Each run gets a new folder by default, or you pick one of your own. The folder holds the settings and results. It holds no chat text, quotes or names."],"runstore"]],
+ ["Where it is stored",["Every run goes into a folder together with its settings. Each run gets a new folder by default, or you pick one of your own. The folder holds the settings and results."],"runstore"]],
  go:[["Start a new analysis","flow"]]}
 };
 
@@ -4780,7 +4779,7 @@ const mfArr=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+MF.
 const mfSvg=(w,h,body,label)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+mfx(label)+'"><defs><marker id="mfa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="'+MF.ink2+'"/></marker></defs>'+body+'</svg>';
 const mfSteps=(steps,label,hi)=>{ const n=steps.length, g=18, w=Math.floor((720-g*(n-1))/n), H=92; let b=''; steps.forEach((st,i)=>{ const x=i*(w+g), on=hi===i; b+=mfBox(x,4,w,H-8,{f:on?MF.hi:MF.fill,s:on?MF.hi:MF.line}); b+='<circle cx="'+(x+w/2)+'" cy="24" r="10" fill="'+(on?MF.hiInk:MF.ink)+'"/>'+mfT(x+w/2,28,st[0],{sz:11,fw:600,c:on?MF.hi:'var(--card)'}); b+=mfT(x+w/2,52,st[1],{sz:12,fw:600,c:on?MF.hiInk:MF.ink}); if(st[2]) b+=mfT(x+w/2,52+15*(String(st[1]).split('|').length),st[2],{sz:10.5,c:on?MF.hiInk:MF.ink2}); if(i<n-1) b+=mfArr(x+w+2,48,x+w+g-2,48); }); return mfSvg(720,H,b,label); };
 const MANFIG={
- runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Sensitivity','how early|to flag'],['4','Engine','reads the|messages'],['5','Run','start']],'The five steps of an analysis: source, timeframe and volume, sensitivity, engine, run.',4),
+ runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Sensitivity','how early|to flag'],['4','Run','start']],'The four steps of an analysis: source, timeframe and volume, sensitivity, run.',3),
  runeng:()=>{ const c=[['Light','one click away'],['Balanced','picked for you'],['Best','one click away']]; let b=''; c.forEach((e,i)=>{ const x=i*246, on=i===1; b+=mfBox(x,4,228,72,{f:on?MF.hi:MF.fill,s:on?MF.hi:MF.line}); b+=mfT(x+114,36,e[0],{sz:13,fw:600,c:on?MF.hiInk:MF.ink}); b+=mfT(x+114,56,e[1],{sz:11,c:on?MF.hiInk:MF.ink2}); }); return mfSvg(720,80,b,'Three engines: light, balanced (picked for you) and best.'); },
  runsens:()=>{ let b='<path d="M30 52H690" stroke="'+MF.line+'" stroke-width="3" stroke-linecap="round"/>'; [['Strict',60,'Flags earlier|More alerts'],['Normal',360,'Balanced'],['Relaxed',660,'Flags later|Fewer alerts|Needs a reason']].forEach((p,i)=>{ b+='<circle cx="'+p[1]+'" cy="52" r="9" fill="'+(i===1?MF.ink:'var(--card)')+'" stroke="'+MF.ink+'" stroke-width="2"/>'+mfT(p[1],28,p[0],{sz:13,fw:600})+mfT(p[1],82,p[2],{sz:11,c:MF.ink2}); }); return mfSvg(720,126,b,'A scale from Strict, which flags earlier with more alerts, through Normal, which is balanced, to Relaxed, which flags later with fewer alerts and needs a reason.'); },
  runstore:()=>{ let b=mfBox(0,14,150,76,{})+mfT(75,48,'Your run',{sz:13,fw:600})+mfT(75,66,'settings + results',{sz:11,c:MF.ink2})+mfArr(158,52,238,52)+'<path d="M250 30h40l8 10h92a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H258a8 8 0 0 1-8-8z" fill="'+MF.fill+'" stroke="'+MF.ink+'" stroke-width="1.5"/>'+mfT(350,70,'A folder',{sz:13,fw:600})+mfBox(480,14,240,76,{d:1})+mfT(600,42,'Left out',{sz:12,fw:600})+mfT(600,62,'chat text, quotes, names',{sz:11.5,c:MF.ink2})+mfArr(412,52,474,52).replace('marker-end="url(#mfa)"','stroke-dasharray="4 3" marker-end="url(#mfa)"'); return mfSvg(720,104,b,'A run goes into a folder with its settings and results. Chat text, quotes and names are left out.'); },
@@ -4796,10 +4795,9 @@ const MANFIG={
   b+=mfT(680,62,'Turn on|Terminal',{sz:11.5,fw:600})+mfArr(664,91,632,91);
   return mfSvg(720,176,b,'The Full Disk Access page in System Settings. Terminal is listed with its switch turned on. Another app below it stays off.'); },
  decperm:()=>mfSteps([['1','macOS','says no'],['2','Decipher','opens the|setting'],['3','Turn on','Terminal'],['4','Quit','Terminal|Command + Q'],['5','Open','Decipher|again']],'If macOS says no: Decipher opens the setting, you turn on Terminal, quit Terminal with Command and Q, then open Decipher again.',null),
- decpriv:()=>{ let b=mfBox(0,4,330,92,{})+mfT(165,24,'Your Mac',{sz:13,fw:600})+mfBox(16,36,130,48,{f:'var(--card)'})+mfT(81,56,'Messages',{sz:12})+mfT(81,71,'all chats',{sz:10.5,c:MF.ink2})+mfArr(150,60,184,60)+mfBox(188,36,126,48,{f:'var(--card)'})+mfT(251,56,'Desktop copy',{sz:12})+mfT(251,71,'chat.db',{sz:10.5,c:MF.ink2})+mfBox(420,4,300,92,{d:1})+mfT(570,40,'Outside your Mac',{sz:13,fw:600})+mfT(570,60,'nothing is sent',{sz:11.5,c:MF.ink2})+mfT(570,76,'Hermit keeps nothing',{sz:11.5,c:MF.ink2})+'<path d="M334 50H414" stroke="'+MF.ink2+'" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M366 40l16 20M382 40l-16 20" stroke="'+MF.ink+'" stroke-width="2" stroke-linecap="round"/>'; return mfSvg(720,102,b,'Your Messages and the Desktop copy stay on your Mac. Nothing is sent outside it, and Hermit keeps nothing from a chat.'); },
  chatans:()=>{ const r=[['About a pattern','what it means and what to check'],['About a level','why a stage was or was not lowered'],['Where to start','High Risk first, then the strongest flags']]; let b=''; r.forEach((q,i)=>{ const y=4+i*52; b+=mfBox(0,y,250,42)+mfT(125,y+26,q[0],{sz:13,fw:600})+mfArr(256,y+21,324,y+21)+mfBox(330,y,390,42,{f:'var(--card)'})+mfT(525,y+26,q[1],{sz:12.5}); }); return mfSvg(720,162,b,'Three kinds of question and what Felixa answers: a pattern, what it means; a level, why a stage was or was not lowered; where to start, High Risk first and then the strongest flags.'); }
 };
-[['dec-f1','decflow'],['dec-f4','decset'],['dec-f5','decscr'],['dec-f2','decperm'],['dec-f3','decpriv']].forEach(x=>{ const e=document.getElementById(x[0]); if(e) e.innerHTML=MANFIG[x[1]](); });
+[['dec-f1','decflow'],['dec-f4','decset'],['dec-f5','decscr'],['dec-f2','decperm']].forEach(x=>{ const e=document.getElementById(x[0]); if(e) e.innerHTML=MANFIG[x[1]](); });
 function drawManual(id){
   const m=MANS[id]; if(!m) return; const h=document.getElementById('man-h'), b=document.getElementById('man-b');
   h.textContent=(m.plain?'':'Manual: ')+m.t; b.textContent='';
@@ -5357,7 +5355,7 @@ const FOROWS={};
  /* a folder's recordings: the name opens the recording with its sound and text */
  function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
    nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
-   const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"? Its sound and its text are deleted from '+window.HmRecs.where(r)+'.','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
+   const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"?','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
    row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60))); row.append(art('db-tile',MIC),nm,when,del); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
@@ -5562,7 +5560,7 @@ const FOROWS={};
  function paintSum(st){ if(!sum) return; st=st||stateNow(); sum.textContent='';
   if(st.s!=='ok'){ sum.append(mk('b',null,st.s==='stale'&&served()?'This analysis was matched with an earlier list: ':'Policies in the last analysis: '),document.createTextNode(notRead(st))); return; }
   const b=st.b, fo=(PTB.meta&&PTB.meta.file)||(PTB.res.meta&&PTB.res.meta.file)||'the chat';
-  sum.append(mk('b',null,'Matched with list version '+b.version+' ('+fo+'): '),document.createTextNode(plain(b.findings)+' in all: '+b.matched+' match a policy, '+b.unmatched+' match none. '+b.describing+' marks only describe how people talk and are never a breach. These are candidates. Nobody has confirmed them and nothing is stored.')); }
+  sum.append(mk('b',null,'Matched with list version '+b.version+' ('+fo+'): '),document.createTextNode(plain(b.findings)+' in all: '+b.matched+' match a policy, '+b.unmatched+' match none. '+b.describing+' marks only describe how people talk and are never a breach. These are candidates. Nobody has confirmed them.')); }
  function summaryLine(){ const st=stateNow(); if(st.s!=='ok') return 'Policies: '+notRead(st); const b=st.b, by=b.policies.filter(p=>p.enabled).map(p=>p.id+' '+p.count).join(', ');
   return 'Policies (list '+b.version+'): '+b.matched+' of '+plain(b.findings)+' match a policy ('+by+'). '+b.unmatched+' match none.'; }
  const flagBadge=(bid,ns)=>{ const st=stateNow(); if(st.s!=='ok') return ''; const ids=[]; st.b.policies.forEach(p=>{ if(p.findings.some(f=>f.marks.includes(bid)&&ns.includes(f.n))) ids.push(p.id); });
@@ -5806,8 +5804,8 @@ function engTags(i){ return Object.keys(ENGTAG).filter(k=>ENGPICK[k]===i).map(k=
 let usHide=new Set();
 function usDraw(){
  const R=(typeof RUNS!=='undefined'?RUNS:[]).filter(r=>r.live), ai=r=>{ const e=r.res&&r.res.summary&&r.res.summary.engine_used; return e&&e.key&&e.key!=='rules'; };
- $('#us-n').textContent=R.length; $('#us-t').textContent='not read'; $('#us-c').textContent=R.length&&!R.some(ai)?'$0 (word rules, no AI)':'not read';
- $('#us-note').textContent=R.length?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'No analysis of yours yet. The demo chat is not counted.';
+ $('#us-n').textContent=R.length; $('#us-t').textContent='not read'; $('#us-c').textContent=R.length&&!R.some(ai)?(window.__canPick?'$0 (word rules, no AI)':'$0'):'not read';
+ $('#us-note').textContent=R.length?(window.__canPick?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'Read from each run. The app keeps no usage history between visits.'):'No analysis of yours yet. The demo chat is not counted.';
  const rows=R.map((r,i)=>[r,i+1]).reverse().map(([r,no])=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}, file=r.res.meta&&r.res.meta.file, d=new Date(r.at), name='Run '+no+(file?': '+file:'')+(isNaN(d)?'':' ('+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+')'); return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(name)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
  $('#us-tab').innerHTML='<tr class="k"><td>Run</td><td>Messages read</td><td>Engine</td><td>AI calls</td><td>Time</td></tr>'+rows.join('');
  $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:12.5px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
@@ -8042,7 +8040,7 @@ show('radar');
   }
   function chatPick(list){
     const sp=c=>{ const a=dd(new Date(c.from).toISOString()), b=dd(new Date(c.to).toISOString()); return a===b?a:a+' – '+b; };
-    push({title:'Choose one chat',html:()=>`<div class="so-hint" style="margin:0 2px 10px">Only the chat you choose is read. Names and numbers are not shown or kept.</div><div class="so-opts" style="grid-template-columns:1fr">${list.slice(0,60).map((c,k)=>`<button class="so-opt" data-i="${k}"><span style="flex:1;min-width:0"><b>Chat ${k+1}</b><span class="d">${c.count.toLocaleString('en-US')} messages &middot; ${sp(c)}</span></span></button>`).join('')}</div><div id="cd-msg"></div>`,
+    push({title:'Choose one chat',html:()=>`<div class="so-opts" style="grid-template-columns:1fr">${list.slice(0,60).map((c,k)=>`<button class="so-opt" data-i="${k}"><span style="flex:1;min-width:0"><b>Chat ${k+1}</b><span class="d">${c.count.toLocaleString('en-US')} messages &middot; ${sp(c)}</span></span></button>`).join('')}</div><div id="cd-msg"></div>`,
     bind:()=>{ document.querySelectorAll('#so-mb .so-opt').forEach(b=>b.onclick=async()=>{ const box=$('cd-msg'); box.className='so-drop'; box.style.marginTop='12px';
         const ex=ChatDB.exportChat(list[+b.dataset.i]); await deliver(new File([JSON.stringify(ex)],'messages-export.json',{type:'application/json'}),box); }); }});
   }
@@ -8360,7 +8358,7 @@ show('radar');
     if(!m.ok||!m.json||!m.json.services) return openKeysLocal();
     push({title:'Keys',html:()=>{
       const row=(k,label)=>{ const st=m.json.services[k]||'none', t=KSTATE[st]; return `<div class="so-pan" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>${label}</b><span class="so-st ${t[1]}"><i></i>${t[0]}</span></div><div class="so-hint" style="margin:6px 0 0">${t[2]||'Needs a key from Felixa. Ask once, and everyone in your organisation can use it.'}</div>${st==='none'||st==='denied'?`<div class="so-act" style="margin:8px 0 0"><button class="so-btn pri sm" data-ask="${k}">Ask Felixa for the key</button></div>`:''}</div>`; };
-      return row('youtube','YouTube')+row('reddit','Reddit')+`<div class="so-pan"><div style="display:flex;justify-content:space-between;align-items:center"><b>Twitch</b><span class="so-st ok"><i></i>No key needed</span></div></div><div class="so-hint" id="k-msg" style="margin:10px 2px 0">Keys are kept by Felixa for your organisation. They are never shown here.</div>`;},
+      return row('youtube','YouTube')+row('reddit','Reddit')+`<div class="so-pan"><div style="display:flex;justify-content:space-between;align-items:center"><b>Twitch</b><span class="so-st ok"><i></i>No key needed</span></div></div><div class="so-hint" id="k-msg" style="margin:10px 2px 0">Keys are kept by Felixa for your organisation.</div>`;},
     bind:()=>{ document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const r=await MK.call('POST','/request',{source:b.dataset.ask}); const msg=$('k-msg'); if(r.ok){ stack.pop(); openKeys(); } else { msg.style.color='var(--bad)'; msg.textContent=(r.json&&(r.json.error||r.json.message))||'That did not work. Try again.'; b.disabled=false; } }); }});
   }
   async function openKeysLocal(){
@@ -8390,7 +8388,7 @@ show('radar');
     discord:['VibeCheck Bot V2','Add the bot to a server you manage. Hermit then reads the messages of the channels you choose. You confirm before anything is saved or removed.',['Press <b>Add VibeCheck Bot V2 to your server</b>. Discord opens in a new tab.','Choose the server there, press <b>Continue</b>, come back and press <b>I added it</b>.','Choose the channels and confirm. Messages start to arrive.']],
     text:['Text','Reads a chat file you already have: WhatsApp, Telegram, Discord, Slack, Teams, SMS, CSV, JSON, PDF, Word, mail or zip.',['Export the chat from its app.','Click the card and drop the file.','Done. It shows under Database.']],
     voice:['Voice','Turns a recording into text with Hermit.',['Click the card and drop the recording.','Wait while it is turned into text.','Mark who spoke.']],
-    dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop, and Felixa Hermit reads only the one chat you pick. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
+    dl:['Decipher Lab','Reads one Apple Messages chat from your Mac. A copy of the Messages file goes to your Desktop. People become P1, P2, P3.',['<b>Open Terminal</b>: press <b>&#8984; + Space</b>, type <b>Terminal</b>, press <b>Return</b>.','Press <b>Copy it</b>, click in Terminal, press <b>&#8984; + V</b>, then <b>Return</b>.','Drag <b>chat.db</b> from your Desktop into the box. Pick the chat.'],'Want one double-click next time? Press <b>Get Decipher</b> at the bottom of the card. If Terminal says &ldquo;Operation not permitted&rdquo;: System Settings &rsaquo; Privacy &amp; Security &rsaquo; Full Disk Access &rsaquo; turn on Terminal, quit and reopen it, then try again.'],
     yt:['YouTube','Reads the public comments of one YouTube video. Needs a YouTube key. Felixa keeps it for your organisation.',['Click the card and paste the video link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     rd:['Reddit','Reads the public comments of one Reddit thread. Needs a Reddit key. Felixa keeps it for your organisation.',['Click the card and paste the thread link.','Press <b>Start</b>.','If it asks for a key, press <b>Keys</b> and ask Felixa once. When it is approved, everyone in your organisation can use it.']],
     tw:['Twitch','Reads the public chat of a past Twitch broadcast. No key needed.',['Click the card and paste the video link.','Press <b>Start</b>.','Done. It shows under Database.']],
@@ -9277,7 +9275,7 @@ show('radar');
   function updateTabs(){
     let shown=0;
     [].slice.call(tablist.children).forEach((b,i)=>{
-      const gone=false; b.style.display=''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
+      const gone=i===3; b.style.display=gone?'none':''; if(gone) b.setAttribute('aria-hidden','true'); else { b.removeAttribute('aria-hidden'); shown++; const nn=b.querySelector('.an-n'); if(nn) nn.textContent=String(shown); }
       const sel=i===idx, dn=DONE[i](), at=attn(i);
       b.setAttribute('aria-selected',sel); b.tabIndex=sel?0:-1; b.classList.toggle('done',dn&&!at); b.classList.toggle('attn',at);
       if(sel) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
@@ -9326,6 +9324,7 @@ show('radar');
   document.addEventListener('focusout',e=>{ if(e.target.id==='an-vol') guard(false); });
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
+    if(i===3) i=idx===4?2:4;
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
@@ -9341,9 +9340,9 @@ show('radar');
     st.live=null; syncLv(); attachSrc();
     panel.className='an-panel an-c-'+TABS[idx][1]; panel.setAttribute('aria-labelledby','an-t'+idx);
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
-    if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,panelEngine,panelRun][idx]());
+    if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,null,panelRun][idx]());
     paintFoot(); updateTabs();
-    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl){ sl.textContent=''; sl.append(h('span',{class:'an-app',text:'Hermit · '}),(idx+1)+'/5 · ',h('b',{text:['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx]})); }
+    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl){ sl.textContent=''; sl.append(h('span',{class:'an-app',text:'Hermit · '}),(idx===4?4:idx+1)+'/4 · ',h('b',{text:['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx]})); }
     envPick();
     if(idx===0){ renderLive(); }
     requestAnimationFrame(lowFoot);
@@ -9583,11 +9582,11 @@ show('radar');
   const PICKS=[['cheap','Least expensive','ollama','Free: it runs on your own computer'],['bal','Most balanced','claude_cli:haiku','The quicker Claude model'],['best','Best','claude_cli:sonnet','The most careful reading']];
   let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, codex_cli, ollama, rules, may_pick, explicit, hosted, choices}; false when there is no engine. `choices` are the paid engines this organization may pick (Felixa's server only) */
   function loadReaders(){
-    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false,explicit:j.may_pick===true,hosted:!!j.hosted,choices:Array.isArray(j.choices)?j.choices:[]}):false; window.__canPick=!!EOPT&&(EOPT.explicit||EOPT.choices.length>0); }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
+    if(!eoptAsk) eoptAsk=fetch('/api/options',{cache:'no-store'}).then(r=>{ if(r.status===401||r.status===403) eoptAsk=null; return r.ok?r.json():null; }).then(j=>{ EOPT=j&&Array.isArray(j.engines)?j.engines.reduce((a,e)=>{ a[e.key]=!!e.available; return a; },{may_pick:j.may_pick!==false,explicit:j.may_pick===true,hosted:!!j.hosted,choices:Array.isArray(j.choices)?j.choices:[]}):false; window.__canPick=!!EOPT&&(EOPT.explicit||(!RH()&&EOPT.may_pick)); window.__engKnown=!!EOPT; document.documentElement.classList.toggle('eng-on',window.__canPick); }).catch(()=>{ EOPT=false; }).then(()=>{ if(tablist&&st){ updateTabs(); if(idx>0) paintPanel(); else paintFoot(); } });
     return eoptAsk;
   }
-  /* the Engine step: for the owner's own copy and a testing organization as before, and for a licensed organization that has paid engines to choose from (the server says so, never the page) */
-  const ENGON=()=>!!EOPT&&(EOPT.explicit||EOPT.choices.length>0||(!RH()&&EOPT.may_pick));
+  /* the engine is for research only: its list is in Settings for the testing organization, and no screen names it to anyone else (owner rule, 2026-12-26) */
+  const ENGON=()=>!!window.__canPick;
   const paidOnly=()=>!!EOPT&&EOPT.choices.length>0&&!EOPT.explicit&&(RH()||!EOPT.may_pick);   /* a customer: the included engine and the paid ones, nothing else */
   const engPrice=n=>'$'+(n<1?n.toFixed(2):String(+n.toFixed(2)));
   function readerList(){
@@ -9610,35 +9609,23 @@ show('radar');
     return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'||r.key==='codex_cli'?{consent_cloud:true}:{})},besideOn()?{alongside:'ollama'}:{});
   }
   window.ANENG=()=>loadReaders().then(engBody);
-  function panelEngine(){
-    if(!ENGON()) return [h('div',{class:'an-eng an-rd an-fixed',role:'status','aria-checked':'true',title:'Felixa picks it during a trial and on plans without a choice. Paid plans can choose.'},h('span',{class:'c-r fl-mark','aria-hidden':'true'}),h('span',{class:'c-n'},h('b',{text:'Felixa chooses'})),h('span',{class:'c-p',text:'Included'}))];
-    const r=reader(), pick=id=>{ st.rd=id; keep(RDK,id); paintPanel(); };
-    const picks=h('div',{class:'an-picks',role:'group','aria-label':'Quick picks'});
-    const all=readerList(), only=paidOnly();
-    if(!only) PICKS.forEach(([k,lab,id,tip])=>{ const x=all.find(a=>a.id===id); if(EOPT.hosted&&id==='ollama') tip='Free: it runs on Felixa\u2019s computer'; picks.append(h('button',{type:'button',class:'an-pick',title:tip,disabled:!can(x),'aria-pressed':r.id===x.id,'data-fk':'pick-'+k,onclick:()=>{ pick(id); focusFk('pick-'+k); }},h('span',{class:'pk-l',text:lab}),h('b',{text:x.name}),h('span',{class:'pk-c',text:can(x)?x.cost:'Not connected'}))); });
-    const head=h('div',{class:'an-eth an-rd','aria-hidden':'true'},h('span',{class:'c-r'}),h('span',{class:'c-n',text:'Engine'}),h('span',{class:'c-p',text:'Cost'}),h('span',{class:'c-k',text:'Where the chat goes'}));
-    const grp=h('div',{role:'radiogroup','aria-label':'Engine'});
-    const off=all.filter(x=>!can(x)&&r.id!==x.id).length;
-    all.forEach(x=>(can(x)||r.id===x.id||st.allEng)&&grp.append(h('button',{type:'button',class:'an-eng an-rd',role:'radio',disabled:!can(x),'aria-checked':r.id===x.id,'data-fk':'rd-'+x.id,onclick:()=>{ pick(x.id); focusFk('rd-'+x.id); }},
-      h('span',{class:'c-r fl-mark','aria-hidden':'true'}),
-      h('span',{class:'c-n'},h('b',{text:x.name}),h('span',{class:'an-prov',text:x.by}),...PICKS.filter(p=>p[2]===x.id).map(p=>h('span',{class:'an-best',text:p[1]}))),
-      h('span',{class:'c-p',text:can(x)?x.cost:'Not connected'}),h('span',{class:'c-k',text:x.goes}))));
-    const offrow=off?h('button',{type:'button',class:'an-offrow','aria-expanded':!!st.allEng,'data-fk':'offrow',onclick:()=>{ st.allEng=!st.allEng; paintPanel(); focusFk('offrow'); }},'Not connected \u00b7 '+off+(st.allEng?'  \u25b4':'  \u25be')):null;
-    const on=besideOn();
-    const sw=h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':on,disabled:!besideCan(),'data-fk':'beside',onclick:()=>{ st.beside=!on; keep(BSK,on?'0':'1'); paintPanel(); focusFk('beside'); }},'Ollama reads alongside: '+(on?'On':'Off'));
-    const why=r.key!=='claude_cli'?'It reads alongside only when the Claude login is the engine.':!EOPT.ollama?'Ollama is not running, so it cannot read alongside.':'Claude decides the result. What only Ollama finds is listed separately.';
-    const out=only?[head,grp]:[picks,head,grp];
-    if(offrow) out.push(offrow);
-    if(!only) out.push(h('div',{class:'an-row an-beside-row'},sw,besideCan()?null:h('span',{class:'note',text:!EOPT.ollama&&r.key==='claude_cli'?'Ollama is not running.':'Needs the Claude login.'})));
-    if(!only&&!can(all[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
-    if(all.some(x=>x.paid)) out.push(h('p',{class:'note',text:'A paid engine is added to your bill by what it reads. The two prices are for a million tokens (pieces of words) sent and answered. Your chat is sent to that provider, with names and contact details hidden.'}));
-    if(!only) out.push(h('p',{class:'note an-xnote',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
-    group(grp,'.an-eng',true);
-    return out;
+  function openEngine(){
+    if(!ENGON()||!st) return;
+    let d=document.getElementById('eng-set'); if(!d){ d=h('dialog',{class:'abt',id:'eng-set','aria-label':'Engine'}); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); document.body.append(d); }
+    const paint=()=>{ const r=reader(), on=besideOn();
+      const row=(fk,checked,off,name,cost,tap,role)=>h('button',{type:'button',class:'eng-row',role:role||'radio','aria-checked':String(checked),disabled:off,'data-fk':fk,onclick:()=>{ tap(); paint(); const f=d.querySelector('[data-fk="'+fk+'"]'); if(f) f.focus(); }},h('b',{text:name}),h('span',{text:cost}));
+      d.textContent='';
+      d.append(h('div',{class:'abt-h'},h('div',{},h('b',{text:'Engine'})),h('button',{type:'button',class:'so-lk','aria-label':'Close',onclick:()=>d.close()},'\u2715')),
+        h('div',{role:'radiogroup','aria-label':'Engine'},readerList().map(x=>row('rd-'+x.id,r.id===x.id,!can(x),x.name,can(x)?x.cost:'Not connected',()=>{ st.rd=x.id; keep(RDK,x.id); }))),
+        besideCan()?row('beside',on,false,'Ollama reads alongside',on?'On':'Off',()=>{ st.beside=!on; keep(BSK,on?'0':'1'); },'switch'):'');
+    };
+    paint(); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }
   }
+  window.ANENGSET=openEngine;
+  window.ANENGLOAD=loadReaders;
   /* what only Ollama marked, under a finished run and on the Results page */
   function besideNode(d){
-    if(!d||d.state==='off') return null;
+    if(!ENGON()||!d||d.state==='off') return null;
     const box=h('div',{class:'an-beside',role:'status'});
     const say=t=>box.append(h('p',{class:'note',text:t}));
     if(d.state==='reading') say('Ollama is still reading the same messages. What only Ollama finds will appear here.');
@@ -9731,7 +9718,7 @@ show('radar');
     const out=[];
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
-    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Metrics',metricList()]];
+    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],['Metrics',metricList()]];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     /* what is not set up yet is red on its own row; one tap goes there */
     const need={Source:!d0()&&0,Timeframe:!!r&&!winOk()&&1,Volume:!(r&&v>0)&&1,Sensitivity:!st.saved&&2,Engine:ENGON()&&!can(reader())&&3,Metrics:!anList().length&&4};
@@ -9772,7 +9759,7 @@ show('radar');
         box.push(h('div',{class:'an-row an-fcf',role:'alert'},h('span',{text:'Create the folder "'+(st.fnm||'').trim()+'"?'}),y,mk('x','No, keep editing','',()=>{ st.fcf=false; paintPanel(); focusFk('foldname'); }))); }
       else box.unshift(h('div',{class:'an-row an-fnew'},nn,mk('check','Create the folder','pri',ask1),mk('x','Cancel','',()=>{ st.fadd=false; st.ferr=''; paintPanel(); })));
       if(st.ferr) box.push(h('div',{class:'an-row'},h('span',{class:'note',role:'alert',style:'color:var(--bad)',text:st.ferr}))); }
-    return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Store in folder'}),fs,plus,tip('Every finished run is listed in a folder with its settings, its highest stage and its number of High Risk messages. The list stays in this browser. No chat text, quotes, names or file names are kept in it. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
+    return h('div',{class:'an-fwrap'},h('div',{class:'an-row an-fold'},h('span',{class:'an-lab',text:'Folder'}),fs,plus,tip('Every finished run is listed in a folder with its settings, its highest stage and its number of High Risk messages. The list stays in this browser. No chat text, quotes, names or file names are kept in it. Pick one of your folders, or let Felixa make a new one for this run.')),...box);
   }
   const folderNote=p=>h('div',{class:'an-row'},h('span',{class:'an-ok',role:'status',text:'✓ Stored in folder "'+p.fname+'".'}),(()=>{ const b=window.OVH.ib('folder','Open the folder "'+p.fname+'"'); b.setAttribute('data-fk','openfold'); b.onclick=()=>show('folders'); return b; })());
   function goMark(){ const i=h('i',{class:'an-goi','aria-hidden':'true'}); i.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M7 5l12 7-12 7z"/></svg>'; return i; }
@@ -10011,6 +9998,8 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   set.addEventListener('click',e=>{ e.stopPropagation(); if(menu){ close(); return; }
     menu=document.createElement('div'); menu.className='sbm'; menu.setAttribute('role','menu'); menu.setAttribute('aria-label','Settings');
     const canInst=inst&&!inst.classList.contains('hide');
+    const eng=()=>item('Engine',I('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),()=>window.ANENGSET()), m=menu;
+    if(window.__canPick&&window.ANENGSET) menu.append(eng()); else if(window.ANENGLOAD) window.ANENGLOAD().then(()=>{ if(menu===m&&window.__canPick) m.prepend(eng()); });
     menu.append(item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
       item('Decipher',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ goTo('deciphier'); }),
       item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
@@ -10342,7 +10331,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
  function describe(){ const m=PTB.meta||{}, r=PTB.res, n=r&&r.patterns?r.patterns.length:0, np=PRE_DATA.patterns.length, nt=TOX_DATA.patterns.length, cnt=`${n} pattern${n===1?'':'s'} in this result (${np} pre-toxic, ${nt} toxic).`;
   if(m.source==='live'&&m.engine==='claude') return `Live result for ${m.file}: ${m.messages} messages read by Hermit. ${PTB.res&&PTB.res.patterns?PTB.res.patterns.length:0} pattern${PTB.res&&PTB.res.patterns&&PTB.res.patterns.length===1?'':'s'} in this result (${PRE_DATA.patterns.length} pre-toxic, ${TOX_DATA.patterns.length} toxic). This is an estimate, so it can differ from a full run. ${PTB.res&&PTB.res.fem&&PTB.res.fem.status==='read'?'The stage charts (FEM, TEM, DEM) were read in this app: Hermit named the signs and fixed rules decided the stages.':'The stage charts are filled by the engine.'}`;
   if(m.source==='live') return `Live result for ${m.file}: ${m.messages} messages, ${ptbEngineName(PTB.res&&PTB.res.summary)} (${m.sensitivity}). ${cnt} The Flags, Insights, the Results strip, the stage charts (FEM, TEM, DEM, Hermit), Traction, the overview chart, the forecast and the radar are all drawn from this result.`;
-  const mm=(SNAP&&SNAP.meta)||{}; const rulesOnly=!mm.engine||/rules/i.test(String(mm.engine)); const how=rulesOnly?"the engine's word rules":'the Hermit engine with its AI reader ('+mm.engine+')'; const note=rulesOnly?' Word rules alone find about a quarter of the flags a careful reader expects, so an empty list does not mean the chat is calm.':''; return `Showing the demo snapshot: ${how} on ${mm.file||'the sample chat'} (${mm.messages||'?'} messages, ${mm.sensitivity||''}${mm.built_at?', run '+date(mm.built_at):''}).${note} ${cnt} `+((engine===false||!served)&&!window.__builtinOk?'Live analysis needs the Hermit engine: open this app through the engine and choose a chat file.':'Choose a chat file to analyse your own.'); }
+  const mm=(SNAP&&SNAP.meta)||{}; const rulesOnly=!mm.engine||/rules/i.test(String(mm.engine)); const how=!window.__canPick?'Hermit':rulesOnly?"the engine's word rules":'the Hermit engine with its AI reader ('+mm.engine+')'; const note=rulesOnly?' Word rules alone find about a quarter of the flags a careful reader expects, so an empty list does not mean the chat is calm.':''; return `Showing the demo snapshot: ${how} on ${mm.file||'the sample chat'} (${mm.messages||'?'} messages, ${mm.sensitivity||''}${mm.built_at?', run '+date(mm.built_at):''}).${note} ${cnt} `+((engine===false||!served)&&!window.__builtinOk?'Live analysis needs the Hermit engine: open this app through the engine and choose a chat file.':'Choose a chat file to analyse your own.'); }
  const refresh=()=>{ say(describe()); snap.hidden=!(PTB.meta&&PTB.meta.source==='live'); };
  async function probe(){ if(!served){ engine=false; refresh(); return false; } try{ const r=await fetch('/api/options',{cache:'no-store'}); const j=r.ok?await r.json():null; engine=!!(j&&j.patterns); }catch(e){ engine=false; } refresh(); return engine; }
  const fail=async r=>{ let m=''; try{ m=(await r.json()).message; }catch(e){} throw new Error(m||('The engine answered '+r.status+'.')); };
@@ -12243,11 +12232,32 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
+  function heard(text,tags){ var p=win.querySelector('.vr-heard'); if(!p) return; p.textContent=''; [].concat(tags||[]).forEach(function(v){ if(!v) return; var b=d.createElement('b'); b.textContent=v; p.appendChild(b); }); p.appendChild(d.createTextNode(text)); }
+  /* the moment: 1 tension (T), 2 incident (I), 3 escalation (E: hostility answered or repeated), 0 calm; calming words, or a voice slowing or dropping, step it down */
+  function moment(t,x){
+    var k=x.kinds||[], hit=k.some(function(v){ return v==='Insult'||v==='Threat'||v==='Hostile words'; }), was=t.stage||0, now=performance.now(), next=was;
+    if(hit){ next=was>=2?3:2; }
+    else if(x.calm){ next=was>1?1:0; t.eased=now; }
+    else if(was&&(x.quieter||x.slower)&&!k.length&&!x.early){ next=was-1; t.eased=now; }
+    else if(x.early||x.loud||x.fast||x.over||k.length){ next=Math.max(1,was); }
+    else if(was&&(t.still=(t.still||0)+1)>=4){ next=0; t.eased=now; }
+    if(hit||x.early||x.loud||x.fast||x.over||k.length){ t.still=0; t.hitAt=now; }
+    if(next>was) t.eased=0;
+    t.stage=next; t.tension=[0.4,2,3.5,8][next]; x.stage=next; x.hit=hit; x.eased=next<was;
+  }
+  function marks(x){
+    var out=[];
+    (x.kinds||[]).forEach(function(v){ var t=v==='Insult'||v==='Threat'?v:'Heated language'; if(out.indexOf(t)<0) out.push(t); });
+    if(x.early&&!out.length) out.push('Tension');
+    if(x.calm) out.push('Calm move');
+    if(x.loud) out.push('Louder'); if(x.quieter) out.push('Quieter'); if(x.fast) out.push('Faster'); if(x.slower) out.push('Slower');
+    return out;
+  }
   function tensionLine(take, ROW) {
     let box = win.querySelector('.vr-heat');
     if (!box) {
       box = d.createElement('div'); box.className = 'vr-heat';
-      box.innerHTML = '<b class="vr-level" role="status"><\u002fb><div class="vr-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas>';
+      box.innerHTML = '<b class="vr-level" role="status"><\u002fb><div class="vr-calm" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /><\u002fsvg><b><\u002fb><\u002fdiv><canvas aria-hidden="true"><\u002fcanvas><p class="vr-heard" role="status"><\u002fp>';
       ROW.after(box);
     }
     box.hidden = false;
@@ -12255,15 +12265,18 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if (wait) { const l = box.querySelector('.vr-level'); l.hidden = false; l.textContent = wait; l.dataset.at = 'Wait'; box.querySelector('.vr-calm').hidden = true; delete win.dataset.level; return; }
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
-    // heated opens half a minute of paced breathing, so it outlasts the pause that follows the shouting
-    if (take.since && v >= 5) { if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; } take.calmUntil = now + 30000; }
-    const slow = !!take.since && now < (take.calmUntil || 0), label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
-    label.hidden = slow; palm.hidden = !slow; label.textContent = word; label.dataset.at = word;
-    if (slow) {
+    /* a stage nobody feeds cools by itself: escalation after half a minute, the rest a little later */
+    if (take.stage && now - (take.hitAt || 0) > (take.stage === 3 ? 30000 : 25000)) { take.stage = take.stage === 3 ? 1 : 0; take.tension = [0.4, 2][take.stage]; take.eased = now; take.hitAt = now; }
+    const st = take.since ? take.stage || 0 : 0, easing = !!take.eased && now - take.eased < 8000 && st < 3, label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
+    label.hidden = st > 0 && !easing; palm.hidden = !label.hidden; label.textContent = easing ? 'De-escalation' : word; label.dataset.at = easing ? 'Calm' : word;
+    palm.dataset.k = st === 3 ? 'red' : 'yellow';
+    if (st === 3) {                                   // escalation only: paced breathing
+      if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; }
+      take.calmUntil = now + 2000;
       const inward = (now - take.calmFrom) % 10000 < 4000;
-      if (take.half !== inward) { take.half = inward; palm.querySelector('b').textContent = inward ? 'Slow down \u00b7 breathe in' : 'Slow down \u00b7 breathe out'; breath(take, inward ? 262 : 392, inward ? 392 : 262); }
-    }
-    win.dataset.level = slow ? 'heated' : word.toLowerCase();
+      if (take.half !== inward) { take.half = inward; palm.querySelector('b').textContent = inward ? 'Escalation \u00b7 breathe in' : 'Escalation \u00b7 breathe out'; breath(take, inward ? 262 : 392, inward ? 392 : 262); }
+    } else { take.calmUntil = 0; take.half = null; if (st) palm.querySelector('b').textContent = st === 2 ? 'Incident' : 'Tension'; }
+    win.dataset.level = label.hidden ? (st === 3 ? 'heated' : 'building') : 'calm';
     const c = box.querySelector('canvas'), g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = c.clientHeight * 2 || 80, y = (n) => h - 4 - (n / 10) * (h - 8);
     g.lineWidth = 2;
     [[0.8, 'rgba(226,172,0,.45)'], [5, 'rgba(192,57,43,.4)']].forEach(([n, col]) => { g.strokeStyle = col; g.beginPath(); g.moveTo(0, y(n)); g.lineTo(w, y(n)); g.stroke(); });
@@ -12279,10 +12292,11 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       if(S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
       try{
         t.live=new Worker(BASE+'live.js',{type:'module'});
-        t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
+        t.live.onmessage=function(e){ if(S!==t) return; if(e.data.overlap){ t.overAt=performance.now(); if(!t.stage){ t.stage=1; t.tension=2; } t.hitAt=t.overAt; t.tags=(t.tags||[]).filter(function(v){ return v!=='Speaking at once'; }).concat('Speaking at once'); heard(t.line||'',t.tags); return; } dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
         t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
-        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); if(e.data.line){ var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',e.data.line,e.data); } };
+        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(e.data.kind) alarm(t,e.data.kind); if(e.data.error) heard(e.data.error,'Error');
+          if(e.data.line){ var x=e.data; x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x).concat(x.over?['Speaking at once']:[]); heard(t.line,t.tags); var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',x.line,x); } };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -12313,6 +12327,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(want) window.LiveRadar.open(); else window.LiveRadar.hide();
   }
   function drop(){
+    if(win) heard('','');
     stopPlay(); awake(false); mini(false); if(win) window.LiveRadar.close();
     var old=S; S=null;                               /* first, so a recording or a reading that ends now is ignored */
     if(!old) return;
@@ -12371,6 +12386,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       var an=null, seen=[];
       try{ take.ctx=early||new AC(); if(take.ctx.resume) take.ctx.resume(); an=take.ctx.createAnalyser(); an.fftSize=2048; var sound=take.ctx.createMediaStreamSource(stream); sound.connect(an); follow(take,sound); }catch(e){ an=null; }
       stage('listen'); el('dot').classList.add('on'); el('time').textContent=clock(0); label('pause','Pause'); el('pause').classList.remove('on');
+      mini(true);                                     /* one tap on the microphone: Hermit's Radar is up and listening; the Radar key shows the recording window instead */
       take.tick=setInterval(function(){
         if(S!==take) return;
         var sec=elapsed(take); el('time').textContent=clock(sec); bar(sec,MAX);
@@ -12659,7 +12675,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       window.HmRecs.update(p.rec.id,{name:name,folder:folder}).then(function(){ if(P!==p) return; pg('h').textContent=name; pg('x').setAttribute('aria-label',folder+' folder'); pg('x').title=folder+' folder'; if(window.FOLH) window.FOLH.open(folder); tell('Saved.'); },function(e){ tell('Could not save: '+((e&&e.message)||e)); });
     });
     on('del',function(p){
-      if(!window.confirm('Delete "'+p.rec.name+'"? Its sound and its text are deleted from '+window.HmRecs.where(p.rec)+'.')) return;
+      if(!window.confirm('Delete "'+p.rec.name+'"?')) return;
       window.HmRecs.remove(p.rec.id).then(function(){ if(P===p) closePage(); },function(e){ tell('Could not delete: '+((e&&e.message)||e)); });
     });
     page.addEventListener('cancel',function(e){ e.preventDefault(); closePage(); });
@@ -13233,7 +13249,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     lab.hidden=(m==='queued'||m==='dup'); go.hidden=(m==='queued'||m==='dup'||m==='error'); rt.hidden=(m!=='error'||C.kind==='revoked'||C.kind==='big');
     go.disabled=m==='sending'||!ok.checked; rt.disabled=m==='sending'; ok.disabled=m==='sending'; box.setAttribute('aria-busy',m==='sending'?'true':'false');
     msg.className='small cs-msg'+(m==='error'?' bad':'');
-    msg.textContent=m==='sending'?'Sending ...':m==='queued'?'Thank you. Your chat is queued'+(typeof C.n==='number'?' (number '+C.n+' in line)':'')+'. Reading it takes a while, so you do not need to wait or keep this page open. It is private: it is only used as the agreement says.':m==='dup'?'You already shared this chat. Nothing was added twice.':m==='error'?errText(C.kind):'';
+    msg.textContent=m==='sending'?'Sending ...':m==='queued'?'Thank you. Your chat is queued'+(typeof C.n==='number'?' (number '+C.n+' in line)':'')+'. Reading it takes a while, so you do not need to wait or keep this page open.':m==='dup'?'You already shared this chat. Nothing was added twice.':m==='error'?errText(C.kind):'';
   }
   function errText(k){ return k==='revoked'?'Your sharing was switched off on the server, so this chat was not sent. You can say yes again in Settings, under Sharing for training.':k==='limit'?'You have reached the daily limit for shared chats. Nothing was sent. Please try again tomorrow.':k==='big'?'This chat is too big to share in one go. Nothing was sent.':k==='net'?'Could not reach the Hermit server. Nothing was sent and nothing was kept. Check your connection and try again.':'The server could not take this chat. Nothing was sent and nothing was kept. Try again in a moment.'; }
   function fail(kind){ C.mode='error'; C.kind=kind; cardSync(); }
@@ -13279,7 +13295,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       if(res.left){ go.disabled=false; keepB.disabled=false; msg.className='cb-msg bad'; msg.textContent='Could not reach the Hermit server, so nothing more was deleted. Try again in a moment.'; sync(); return; }
       sync(); drawSettings('Done. Sharing is off.'+((res.inbox||res.items)?' Deleted '+res.inbox+' chat'+(res.inbox===1?'':'s')+' still waiting and '+res.items+' already queued.':'')+' Anything that was already used to train Hermit cannot be taken back.'); say('Sharing is off and your shared chats were deleted.'); var x=setD&&setD.querySelector('h2'); if(x) x.focus(); }); });
     var rowb=el('div','cb-row'); rowb.append(keepB,go);
-    inn.append(h,el('p',null,'This turns sharing off and deletes the chats you shared that Hermit has not used yet, and the answers given to them. Anything that was already used to train Hermit cannot be taken back.'),msg,rowb); d.appendChild(inn); setTimeout(function(){ keepB.focus(); },30);
+    inn.append(h,el('p',null,'This turns sharing off and deletes the chats you shared that Hermit has not used yet. Anything that was already used to train Hermit cannot be taken back.'),msg,rowb); d.appendChild(inn); setTimeout(function(){ keepB.focus(); },30);
   }
   /* revoke this browser's token and any older one; a token the server no longer knows (401) counts as done */
   function revokeAll(){ var s=st(), all=tokens(s), res={inbox:0,items:0,left:0}, left=[];
@@ -13530,7 +13546,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     if(lockD){ try{ lockD.close(); }catch(e){} lockD.remove(); lockD=null; }
     var d=mk('lc-lock','lc-lock',false), f=frame(d,HEAD[reason]||HEAD.locked); lockD=d; d.setAttribute('data-r',reason); d.setAttribute('data-m',String((j&&j.message)||'')+'|'+String((j&&j.pay_note)||''));
     f.inn.appendChild(el('p','',(j&&j.message)||why(reason)));
-    f.inn.appendChild(el('p','cb-small',reason==='removed'?'Contact the Felixa team if you think this is a mistake. You can join another organisation with a code.':'Nothing was deleted. Your data stays safe, and Hermit opens again as soon as the licence is active.'));
+    f.inn.appendChild(el('p','cb-small',reason==='removed'?'Contact the Felixa team if you think this is a mistake. You can join another organisation with a code.':'Nothing was deleted. Hermit opens again as soon as the licence is active.'));
     if(j&&j.pay_note){ var pn=el('div','lc-pay',String(j.pay_note)); pn.setAttribute('tabindex','0'); pn.setAttribute('role','region'); pn.setAttribute('aria-label','How to pay'); f.inn.appendChild(pn); }
     var m=msgBox(f.inn), row=el('div','cb-row');
     var chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); fetchStatus().then(function(r){ chk.disabled=false; if(r.ok&&r.status.state!=='locked') return; m(r.offline?'Cannot reach the licence server. Check the connection.':'Still locked. The Felixa team has not recorded a change yet.',true); }); },'Ask the Felixa team again');
@@ -13566,10 +13582,10 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function drawDanger(){ var d=dlg; if(!d||dlgKind!=='danger') return; var keep=document.activeElement&&d.contains(document.activeElement)&&document.activeElement.tagName==='BUTTON'?document.activeElement.textContent:''; d.textContent='';
     var s=st(), j=s.status||{}, f=frame(d,'Danger zone'), inn=f.inn, m=null;
     inn.appendChild(el('p','cb-small','These actions cannot be undone from here.'));
-    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, members, rules and policies, and your uploaded manual pages.');
+    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, rules and policies, and your uploaded manual pages.');
     var ar=el('div','cb-row'); a.appendChild(ar);
     ar.appendChild(btn('Delete workplace','danger',function(){ if(a.querySelector('.lc-ask')) return; var nm=wsName()||'this workplace', q=el('div','lc-ask'); q.setAttribute('role','alert');
-      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, members, rules and policies, your uploaded manual pages'+(window.HmRecs&&window.HmRecs.account()?' and the results on this page. Your licence, your organisation and the recordings saved in your account stay as they are.':', your recordings and the results on this page. Your licence and your organisation stay as they are.')));
+      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, rules and policies, your uploaded manual pages'+(window.HmRecs&&window.HmRecs.account()?' and the results on this page. Your licence, your organisation and the recordings saved in your account stay as they are.':', your recordings and the results on this page. Your licence and your organisation stay as they are.')));
       var inp=field(q,'Type the workplace name to confirm','text',''); inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','off'); inp.setAttribute('spellcheck','false');
       var r2=el('div','cb-row'), go=btn('Delete','danger',function(){ if(go.disabled) return; wipeWorkplace(); }); go.disabled=true;
       inp.addEventListener('input',function(){ go.disabled=(inp.value.trim().toLowerCase()!==nm.toLowerCase()); });
@@ -13601,7 +13617,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function claudeBlocked(){ return readerKey()==='engine'; }
   function engineHelpWrap(){}      /* the help dialog is one neutral text for every reader; nothing to adapt */
   window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
-  window.__readerHidden=function(){ return !!(enabled&&st().token&&!window.__canPick); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
+  window.__readerHidden=function(){ return !window.__canPick&&!!(window.__engKnown||(enabled&&st().token)); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
   var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',reports:'results',deciphier:'decipher','man-chat':'chat'};
   var FCSS={upload:['#vr-top','#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
@@ -15349,26 +15365,38 @@ html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,
 </style>
 <style>#vr-win .vr-big .vr-level,#vr-win .vr-big .vr-calm b{color:#fff!important}#vr-win .vr-big .vr-level[data-at=Building]{color:#2a2100!important}</style>
 <style>#vr-win .vr-big .vr-level[data-at=Wait]{background:#6b6b60;font-size:14px}</style>
+<style>/* Settings > Engine (research only): one engine, one row */
+#eng-set{width:min(92vw,360px);box-sizing:border-box;padding:12px}#eng-set .abt-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:0}
+#eng-set .so-lk{width:30px;height:30px;padding:0;border:0;background:none;color:inherit;font-size:16px;cursor:pointer;text-decoration:none}
+#eng-set .eng-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:38px;margin:0 0 4px;padding:4px 12px;border:1px solid rgba(160,130,40,.45);border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
+#eng-set .eng-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#eng-set .eng-row[aria-checked=true]{background:#f7a21b;border-color:#f7a21b;color:#1d1203}
+#eng-set .eng-row:disabled{opacity:.5;cursor:default}
+</style>
+<style>html:not(.eng-on) #usage .grid.g2,html:not(.eng-on) #us-tab tr>:nth-child(3){display:none!important}</style>
 <style>#vr-win .vr-radarkey{display:inline-flex;align-items:center;justify-content:center;width:46px;height:36px;padding:0;border:1px solid #d8b64a;border-radius:999px;background:#fff;color:#16251d;cursor:pointer}#vr-win .vr-radarkey[hidden]{display:none}#vr-win .vr-radarkey[aria-pressed=true]{background:#f7a21b;border-color:#f7a21b;color:#241a08}
 /* with the Radar open the recording window is a strip at the foot: time, the level or the palm, and the buttons */
 #vr-win[data-mini][data-stage=listen]{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;margin:0;height:auto;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px -12px rgba(0,0,0,.55);z-index:1000}
-#vr-win[data-mini][data-stage=listen] .vr-who-now,#vr-win[data-mini][data-stage=listen] .vr-state,#vr-win[data-mini][data-stage=listen] .vr-heat canvas{display:none}
+#vr-win[data-mini][data-stage=listen] .vr-who-now,#vr-win[data-mini][data-stage=listen] .vr-state{display:none}
+#vr-win[data-mini][data-stage=listen] .vr-heat canvas{flex:none;height:48px;min-height:48px}
+#vr-win .vr-heard{flex:none;align-self:stretch;margin:0;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:21px}
+#vr-win .vr-heard b{margin-right:8px;padding:1px 8px;border-radius:999px;background:#f7a21b;color:#241a08;font-size:13px}
 #vr-win[data-mini][data-stage=listen] .vr-heat{flex:none;min-height:0;border:0;padding:0}
 #vr-win[data-mini][data-stage=listen] .vr-big{flex:none;padding:4px}
 body.live-radar #radar{padding-bottom:150px}</style>
 <script id="hm-liverad">/* The microphone on Hermit's Radar. Each sentence heard becomes a message with a mark by the escalation model (T, I, E, or calm), made on this device
    from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
 window.LiveRadar=(function(){
-  var msgs=[],marks=[],stages=[],stage=0,attacker='',quiet=0,shown=false,drawn=false;
-  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; attacker=''; quiet=0; }
+  var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false;
+  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; }
   function mark(n,m){ marks.push({exchange_id:'mic',n:n,mark:m}); }
   function add(who,text,heard){
-    var n=msgs.length+1, kinds=heard.kinds||[], attack=kinds.some(function(k){ return k==='Threat'||k==='Insult'||k==='Hostile words'; });
-    msgs.push({n:n,who:who,text:text,at:new Date().toISOString()});
-    if(attack){ quiet=0; if(stage>=2&&who!==attacker){ stage=3; mark(n,'E'); } else { if(stage<2) stage=2; mark(n,'I'); } attacker=who; }
-    else if(heard.calm){ quiet=0; if(stage>1) stage=1; mark(n,'G'); }
-    else if(heard.early||kinds.length){ quiet=0; if(stage<1){ stage=1; mark(n,'T'); } }
-    else if(++quiet>=5){ stage=0; attacker=''; }
+    var n=msgs.length+1, was=stage;
+    stage=heard.stage||0; msgs.push({n:n,who:who,text:text,at:new Date().toISOString()});
+    if(heard.eased||heard.calm) mark(n,'G');
+    else if(heard.hit) mark(n,stage===3?'E':'I');
+    else if(stage===1&&!was) mark(n,'T');
+    var k=msgs.length; if(k>3&&msgs[k-2].who===who&&msgs[k-3].who===who&&msgs[k-4].who!==who) mark(n,'Q');      /* third message in a row with no answer */
     stages.push(stage); draw();
   }
   function model(){
@@ -15394,5 +15422,28 @@ window.LiveRadar=(function(){
   return {add:add,open:open,hide:hide,close:close,reset:reset,count:function(){ return msgs.length; }};
 })();
 </script>
+<style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
+@media(max-width:700px){
+ html body #flow .an-foot{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px}
+ html body #flow .an-foot #fl-bk.an-b,html body #flow .an-foot #fl-nx.an-b{flex:0 0 auto!important;width:auto!important;min-width:104px!important;max-width:none;margin:0!important;grid-column:auto}
+ html body #flow .an-foot #fl-nx.an-b{order:3;margin-left:auto!important}
+ html body #flow .an-foot .an-hint:empty{display:none}
+ html body #flow .an-foot .an-hint{order:2;flex:1 1 0!important;width:auto!important;min-width:0;margin:0!important;text-align:right}
+ html body #so-v9 .v9-acts{display:grid!important;grid-template-columns:repeat(5,30px);gap:4px}
+ html body #so-v9 .v9-acts>[data-v=u]{grid-column:1;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=p]{grid-column:2;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=a]{grid-column:3;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=l]{grid-column:4;grid-row:1}
+ html body #so-v9 .v9-acts>[data-v=c]{grid-column:5;grid-row:1}
+ html body #so-v9 :has(>#v9-choose){justify-content:center!important;gap:8px}
+ html body #so-v9 :has(>#v9-choose)>button{flex:0 0 auto!important;width:auto!important;min-width:0;padding-left:16px;padding-right:16px}
+ html body #flow #so-v9 .v9-more .v9-line:is(.v9-live,.v9-linkb){justify-content:center}
+ html body #flow #so-v9 .v9-more .v9-line:is(.v9-live,.v9-linkb)>button{flex:0 0 auto!important;width:auto!important;min-width:128px;justify-content:center;padding:0 18px!important}
+ html body #flow .an-fold .pick{flex:1 1 0;min-width:0}
+ html body #flow .an-fold .pick button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13px}
+}
+</style>
+<style>#vr-win .vr-calm[data-k=yellow]{background:#ffd21f;color:#2a2100;animation:none}#vr-win .vr-calm[data-k=yellow] b{color:#2a2100!important}#vr-win .vr-calm[data-k=red]{background:#c0392b;color:#fff;animation:vr-blink .8s ease-in-out infinite}
+#vr-win .vr-heard b+b{margin-left:-4px}</style>
 </body>
 </html>

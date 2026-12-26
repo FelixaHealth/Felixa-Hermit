@@ -16,6 +16,10 @@ class Removal(Base):
         d = self.signup(); return d, d["org_id"], self.status(d["token"])["org_name"]
 
     # ---- the request
+    def test_the_status_says_whether_the_organisation_is_the_research_one(self):
+        d, org, name = self.made(); self.assertIs(self.status(d["token"])["testing"], False)      # no app of a customer lists the engines
+        store.set_test_readers(org, True); self.assertIs(self.status(d["token"])["testing"], True)
+
     def test_status_says_nothing_asked_until_it_is_asked(self):
         d, org, name = self.made(); self.assertIsNone(self.status(d["token"])["removal_requested"])
 

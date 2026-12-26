@@ -22,7 +22,7 @@ phantom:[
 {t:'Open Phantom',b:'<p>Phantom installs like an app. It opens in its own window and starts from the Dock or Start menu.</p><p><a class="btn pri" href="'+PH+'" target="_blank" rel="noopener">Open Phantom</a></p><p class="gd-s">It opens in a new tab. Come back here for the next step.</p>'},
 {t:'Install it from your browser',b:'<ol><li><b>Chrome or Edge on Mac or PC:</b> click the install icon at the right end of the address bar, then choose <b>Install</b>.</li><li><b>Safari on Mac:</b> choose <b>File</b>, then <b>Add to Dock</b>, then <b>Add</b>.</li><li><b>iPhone or iPad:</b> tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'},
 {t:'Sign in with your access code',b:'<ol><li>Open <b>Phantom</b> from your Dock, Launchpad or Start menu.</li><li>Enter the access code the Felixa team sent you.</li></ol>'},
-{t:'Set up your workplace',b:'<ol><li>Choose the kind of place: online community, team or chat. Add its name and where people talk.</li><li>Press <b>New</b> and add your conversations: a chat export, comments, a transcript or pasted text.</li><li>Turn on <b>Incognito</b> if you want names taken out before anything reads the messages.</li></ol>'},
+{t:'Set up your workplace',b:'<ol><li>Choose the kind of place: online community, team or chat. Add its name and where people talk.</li><li>Press <b>New</b> and add your conversations: a chat export, comments, a transcript or pasted text.</li></ol>'},
 {t:'Read the report',b:'<ol><li>Choose your engine and press run.</li><li>Open the report: 13 communication signals, measures over time, alerts and badges for what your community does well.</li></ol><p class="gd-s">Keep the same sensitivity between checks if you want them to compare.</p>'}
 ]};
 function mount(el){

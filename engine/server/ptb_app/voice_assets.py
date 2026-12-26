@@ -29,13 +29,14 @@ _SPEECH_FILES = ("config.json", "generation_config.json", "preprocessor_config.j
                  "onnx/encoder_model_quantized.onnx", "onnx/decoder_model_merged_quantized.onnx")
 _VOICE = "onnx-community/wespeaker-voxceleb-resnet34-LM"
 _VOICE_FILES = ("config.json", "preprocessor_config.json", "onnx/model_quantized.onnx")
+_OVERLAP = "onnx-community/pyannote-segmentation-3.0"       # hears two people talking at once (MIT, 1.5 MB); voice_live.js
 
 
 def _any(words) -> str:
     return "(?:" + "|".join(re.escape(w) for w in words) + ")"
 
 
-WANTED = re.compile(_any(_SPEECH) + "/resolve/main/" + _any(_SPEECH_FILES) + "|" + re.escape(_VOICE) + "/resolve/main/" + _any(_VOICE_FILES))
+WANTED = re.compile(_any(_SPEECH) + "/resolve/main/" + _any(_SPEECH_FILES) + "|" + _any((_VOICE, _OVERLAP)) + "/resolve/main/" + _any(_VOICE_FILES))
 
 
 def folder() -> Path:
