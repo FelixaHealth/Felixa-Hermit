@@ -15146,16 +15146,46 @@ html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;bord
  document.addEventListener('click',flip); document.addEventListener('keydown',flip);
 })();
 </script>
-<style>.db-f,.fo-rec,#an-recs li{touch-action:pan-y}#an-recs .sw-rm{flex:none;height:32px;padding:0 12px;border:0;border-radius:999px;background:#b3392a;color:#fff;font:inherit;font-size:13px;font-weight:700}</style>
-<script>/* A swipe to the left on a file or recording presses its own remove button, which then asks once in the row. Nothing is removed by the swipe alone. */
+<style>/* swipe a row left to remove it: one row, a small red pill at its end */
+html body .envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li{position:relative;touch-action:pan-y}
+html body .hm-sw{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;z-index:6;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 14px 0 12px!important;border:0!important;border-radius:999px!important;background:#b3392a!important;color:#fff!important;font:700 13px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 10px -5px rgba(120,30,20,.7)}
+html body .hm-swiped{padding-right:108px!important}
+.hm-swiped :is(.envc-h,.envc-t,.envc-t span,.db-fn b,.fo-rn,.fo-en){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hm-sw svg{width:15px!important;height:15px!important;flex:none}
+html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,.ev-n,.ev-go,.mx,.pill,.fo-hr,.fo-rm){visibility:hidden!important}
+#an-recs .sw-rm{display:none}
+@media screen and (pointer:coarse){html body :is(.envc-act .ib.dng,.db-f .so-del,.fo-rec .ib.dng,.fo-ev .ib.dng,.mrow .mx .ib.dng){display:none!important}}</style>
+<script>/* A swipe to the left on a row shows its red pill; a tap on the pill removes it, through the row's own remove button. The swipe alone removes nothing. */
 (function(){
-  var x=0,y=0,row=null;
-  document.addEventListener('touchstart',function(e){ var t=e.touches[0]; row=e.touches.length===1&&e.target.closest?e.target.closest('.db-f,.fo-rec,#an-recs li'):null; if(row){ x=t.clientX; y=t.clientY; } },{passive:true});
+  var x=0,y=0,row=null,ROWS='.envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li';
+  var TRASH='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+  function yes(){ var y=document.querySelector('.rwp .pri'); if(y) y.click(); }
+  /* what removing this row means: the same button the row already has, confirmed once */
+  function action(li){
+    if(li.matches('.ev-row')) return ['Delete',function(){
+      if(!li.classList.contains('on')) li.querySelector('.ev-main').click();
+      var m=document.querySelector('[aria-label="Remove this environment"]'); if(m) m.click();
+      var y=document.querySelector('[aria-label="Yes, remove it"]'); if(y) y.click(); }];
+    if(li.matches('#an-recs li')){ var k=li.querySelector('.sw-rm'); return k&&['Remove',function(){ k.click(); }]; }
+    if(li.matches('.db-f')){ var f=li.querySelector('.so-del'); return f&&['Remove',function(){ f.click(); if(f.classList.contains('ask')) f.click(); }]; }
+    if(li.matches('.envc')){ var m=li.querySelector('.envc-act .ib.dng'); return m&&['Delete',function(){ m.click(); var y=document.querySelector('.envc-ask .ib.pri'); if(y) y.click(); }]; }
+    var d=li.querySelector('.ib.dng'); return d&&['Remove',function(){ d.click(); yes(); }];
+  }
+  function away(li){ var p=li.querySelector(':scope > .hm-sw'); if(p){ clearTimeout(p.t); p.remove(); } li.classList.remove('hm-swiped'); }
+  function show(li){
+    var a=action(li); if(!a) return; away(li);
+    var p=document.createElement('button'); p.type='button'; p.className='hm-sw'; p.innerHTML=TRASH; p.appendChild(document.createTextNode(a[0]));
+    p.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); away(li); a[1](); });
+    li.appendChild(p); li.classList.add('hm-swiped'); p.t=setTimeout(function(){ away(li); },5000);
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.touches[0]; row=e.touches.length===1&&e.target.closest?e.target.closest(ROWS):null;
+    document.querySelectorAll('.hm-swiped').forEach(function(n){ if(n!==row) away(n); });
+    if(row){ x=t.clientX; y=t.clientY; }
+  },{passive:true});
   document.addEventListener('touchend',function(e){
-    var t=e.changedTouches[0], li=row; row=null; if(!li||!t||t.clientX-x>-60||Math.abs(t.clientY-y)>35) return;
-    var own=li.querySelector('.sw-rm');
-    if(own){ own.hidden=false; clearTimeout(own.t); own.t=setTimeout(function(){ own.hidden=true; },5000); return; }
-    var b=li.querySelector('.so-del,[aria-label^="Delete "]'); if(b&&!b.classList.contains('ask')) b.click();
+    var t=e.changedTouches[0], li=row; row=null; if(!li||!t||Math.abs(t.clientY-y)>35) return;
+    if(t.clientX-x>40) away(li); else if(t.clientX-x<-60) show(li);
   },{passive:true});
 })();
 </script>
