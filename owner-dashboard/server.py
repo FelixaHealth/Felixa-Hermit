@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
 import hashlib, hmac
 import auth, config, gateway, passkey, store, teach_routes
-import contribute, keys, licensing, owner_unlock
+import contribute, keys, licensing, owner_unlock, vip
 
 WEB = os.path.join(config.ROOT, "web")
 PUBLIC = {"orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js"}
@@ -166,6 +166,8 @@ class H(BaseHTTPRequestHandler):
             return contribute.get(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
         if p == "/api/owner/verify":                                    # the Hermit app asks whether an owner token is good (token in the header, no cookie; CORS for the app addresses)
             return owner_unlock.verify(self)
+        if p == "/api/stripe/vip":                                      # the website's "Get Felixa VIP" button: on to Stripe's page
+            return vip.buy(self) if config.LICENSE else self._err(404, "Not found")
         if p == "/api/owner/unlock":                                    # the owner's unlock page asks which app addresses it may answer (owner session)
             return owner_unlock.unlock_info(self)
         if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):   # the Hermit app's licence routes (token in the header, no cookie); 404 unless HERMIT_LICENSE=1
@@ -301,6 +303,8 @@ class H(BaseHTTPRequestHandler):
                 return contribute.post(self, p) if config.CONTRIBUTE else self._err(404, "Not found")
             if p.startswith("/api/license/") and not p.startswith("/api/license/admin/"):   # from the Hermit app, another origin on purpose: CORS and the token decide
                 return licensing.post(self, p) if config.LICENSE else self._err(404, "Not found")
+            if p == "/api/stripe/webhook":                              # Stripe's own server: its signature decides (vip.py)
+                return vip.webhook(self) if config.LICENSE else self._err(404, "Not found")
             if not self._same_origin(): return self._err(403, "Not allowed")
             if p == "/api/owner/unlock": return owner_unlock.unlock(self)
             if p.startswith("/api/license/admin/"):

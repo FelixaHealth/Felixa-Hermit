@@ -1448,3 +1448,10 @@ body.phantom .price.best::before{top:12px;left:auto;right:16px}
 .pcards{grid-template-columns:1fr auto 1fr auto 1fr;max-width:980px;margin-left:auto;margin-right:auto}
 @media(max-width:900px){.pcards{grid-template-columns:repeat(3,1fr);max-width:none}}
 @media(max-width:560px){.pcards{grid-template-columns:1fr}}
+/* Felixa VIP: velvet gold and orange */
+.vipband{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:860px;margin:18px auto 0;padding:20px 24px;border:1px solid rgba(255,196,107,.55);border-radius:22px;color:#FFF3DF;background:radial-gradient(120% 160% at 0% 0%,rgba(255,170,52,.5),rgba(255,170,52,0) 60%),radial-gradient(90% 140% at 100% 100%,rgba(214,104,12,.45),rgba(214,104,12,0) 70%),#2A1606}
+.vipband[hidden]{display:none}
+.vipband h3{margin:0 0 4px;color:#FFD58A;font-size:24px}.vipband h3 span{font-size:14px;font-weight:600;color:#E9D3AC}
+.vipband p{margin:0;color:#F4E3C4}.vipbuy{display:flex;align-items:center;gap:14px;white-space:nowrap}.vipbuy>b{font-size:18px;color:#FFF3DF}
+.vipbuy .btn{color:#2B1400;border-color:#C66B04;background:linear-gradient(135deg,#FFE0A3,#F5A11F 50%,#D9720C)}
+@media(max-width:700px){.vipband{flex-direction:column;align-items:stretch;text-align:center;padding:18px 14px;gap:12px}.vipbuy{justify-content:space-between}}

@@ -12,6 +12,7 @@ import contribute as C
 import mailout as mailer
 import mail_html
 import mailer as customer
+import vip
 
 log = logging.getLogger("hermit")
 DAY = 86400
@@ -93,6 +94,8 @@ CREATE TABLE IF NOT EXISTS lic_requests(id TEXT PRIMARY KEY, ts INTEGER NOT NULL
     secret_hash TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','denied')), decided_ts INTEGER, org_id TEXT, code TEXT, product TEXT NOT NULL DEFAULT 'hermit',
     options TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE IF NOT EXISTS lic_events(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, kind TEXT NOT NULL, org_id TEXT, text TEXT NOT NULL, read INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS vip_events(id TEXT PRIMARY KEY, ts INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS vip_subs(sub TEXT PRIMARY KEY, org_id TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS lic_newsletter(email TEXT PRIMARY KEY, ts INTEGER NOT NULL, topic TEXT NOT NULL DEFAULT '', token TEXT NOT NULL, unsub_ts INTEGER, confirmed_ts INTEGER);
 CREATE TABLE IF NOT EXISTS lic_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
@@ -114,6 +117,8 @@ def _db(immediate: bool = False):
                         if "app" not in {r["name"] for r in c.execute(f"PRAGMA table_info({tbl})").fetchall()}:
                             c.execute(f"ALTER TABLE {tbl} ADD COLUMN app TEXT NOT NULL DEFAULT 'hermit'")
                     have = {r["name"] for r in c.execute("PRAGMA table_info(licenses)").fetchall()}
+                    if "vip_until" not in have:
+                        c.execute("ALTER TABLE licenses ADD COLUMN vip_until INTEGER")                              # Felixa VIP, paid up to this moment (vip.py); NULL: never
                     if "engine" not in have:
                         c.execute("ALTER TABLE licenses ADD COLUMN engine TEXT NOT NULL DEFAULT 'claude_login'")      # a database made before the setup gate: every old organisation keeps the Claude login reader
                     if "setup" not in have:
@@ -459,6 +464,8 @@ def compute(lic, now: int | None = None) -> tuple[str, str | None]:
         return "locked", "suspended"
     if lic["paid_until"] is not None and now <= lic["paid_until"]:
         return "active", None
+    if (lic["vip_until"] or 0) >= now and not (lic["trial_ends"] is not None and now <= lic["trial_ends"]):
+        return "active", None                                    # Felixa VIP outlives the trial it was added to (vip.settle then narrows the plan)
     if lic["trial_ends"] is not None and now <= lic["trial_ends"]:
         return "trial", None
     return "locked", ("payment_overdue" if lic["paid_until"] is not None else "trial_ended")
@@ -509,6 +516,7 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     """The status fields of route 4 for one organisation. Also notes a change of state (locked / unlocked) once, as an event and a notice."""
     now = _now() if now is None else now
     ensure_license(org_id, c)
+    vip.settle(c, org_id, now)
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
     org = c.execute("SELECT name, test_readers FROM orgs WHERE id=?", (org_id,)).fetchone()
     state, reason = compute(lic, now)
@@ -746,6 +754,8 @@ def get(h, p: str) -> None:
     if p == "/api/license/config":
         return _reply(h, 200, {"enabled": True, "self_signup": self_signup(), "trial_days": config.TRIAL_DAYS,
                                "terms_note": "Trial and paid use are set by Felixa."})
+    if p == "/api/license/vip":                                  # the website shows Felixa VIP only when it can be bought
+        return _reply(h, 200, {k: v for k, v in vip.public().items() if k != "pay_url"})
     if p == "/api/license/newsletter/confirm":
         return newsletter_confirm(h)
     if p == "/api/license/newsletter/unsubscribe":
@@ -1007,6 +1017,8 @@ def activate(h) -> None:
         st = status_of(c, r["org_id"])
         store_audit(c, "app", "lic.activate_owner" if owner_org else "lic.activate", r["org_id"], None)
         _event(c, "activate", r["org_id"], f"A device was added to {st['org_name']} with " + ("the owner code." if owner_org else "a code."), None)
+        if vip.is_vip(c, r["org_id"]) and not c.execute("SELECT 1 FROM lic_installs WHERE org_id=? AND member IS NOT NULL", (r["org_id"],)).fetchone():
+            st["first_login"] = c.execute("SELECT contact_email FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()[0]      # no login yet: the sign-in page asks for a password
     return _reply(h, 200, {"token": token, **st})
 
 
@@ -1082,7 +1094,7 @@ def deciphier_status(h) -> None:
         if c.execute("SELECT 1 FROM purchases WHERE org_id=? AND kind='deciphier'", (r["org_id"],)).fetchone():
             return _reply(h, 200, {"allowed": True, "state": "purchased"})
         lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()
-        if lic and compute(lic, now)[0] == "active":
+        if lic and compute(lic, now)[0] == "active" and (lic["paid_until"] or 0) >= now and not vip.is_vip(c, r["org_id"]):      # Decipher comes with paid Hermit, not with Felixa VIP
             return _reply(h, 200, {"allowed": True, "state": "included"})
     return _reply(h, 200, {"allowed": False, "state": "unpaid"})
 
@@ -1194,22 +1206,25 @@ def _planned(c, org_id: str):
 def plan_of(org_id: str) -> dict | None:
     """What the plan allows. Reads only: status_of also notes changes of state and moves the organisation's status, which a page load must not do."""
     with _db() as c:
+        now = _now()
+        vip.settle(c, org_id, now)
         lic = _planned(c, org_id)
         if not lic:
             return None
-        now = _now()
         state, reason = compute(lic, now)
-        return {"state": state, "features": features_of(lic), "limits": _limits_of(lic), "used": _used(c, org_id, now),
+        extra = vip.plan_extra(c, lic, org_id, state, now)
+        return {"state": state, "features": {**features_of(lic), "record": extra.pop("record")}, **extra, "limits": _limits_of(lic), "used": _used(c, org_id, now),
                 "message": _message(state, reason, lic, now) if state in ("trial", "active") else ""}
 
 
 def take_use(org_id: str, ref: str) -> tuple[str, int] | None:
     """Counts one analysis against the plan's limits. (window, limit) when that window is full, and then nothing is counted."""
     with _db(immediate=True) as c:
+        now = _now()
+        vip.settle(c, org_id, now)
         lic = _planned(c, org_id)
         if not lic:
             return None
-        now = _now()
         used, limits = _used(c, org_id, now), _limits_of(lic)
         for k, _ in WINDOWS:
             if limits[k] is not None and used[k] + 1 > limits[k]:
@@ -1484,7 +1499,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     _observe(c, lic, org_id, o["name"], state, reason)
     bal = c.execute("SELECT COALESCE(SUM(CASE kind WHEN 'payment' THEN -amount_cents ELSE amount_cents END),0) FROM lic_ledger WHERE org_id=?", (org_id,)).fetchone()[0]
     inst = c.execute("SELECT COUNT(*), MAX(last_seen) FROM lic_installs WHERE org_id=? AND revoked_at IS NULL", (org_id,)).fetchone()
-    return {"org_id": org_id, "org_name": o["name"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
+    return {"org_id": org_id, "org_name": o["name"], "plan": o["plan"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
             "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
@@ -1496,6 +1511,8 @@ def admin_get(h, p: str) -> None:
     if not who:
         return
     q = _query(h)
+    if p == "/api/license/admin/vip":
+        return h._json(200, vip.listing())
     with _db(immediate=True) as c:
         if p == "/api/license/admin/overview":
             orgs = [_org_row(c, r["id"]) for r in c.execute("SELECT id FROM orgs ORDER BY name").fetchall()]
@@ -1568,6 +1585,9 @@ def admin_post(h, p: str) -> None:
     me = who[0]
     try:
         b = h._body(limit=MAX_BODY)
+        if p == "/api/license/admin/vip":                        # its own transaction, and the mail goes out after it
+            status, out = vip.add_by_hand(me, b)
+            return h._json(status, out)
         with _db(immediate=True) as c:
             if p == "/api/license/admin/set":
                 return _admin_set(h, c, me, b)
@@ -1676,6 +1696,8 @@ def _admin_set(h, c, me: str, b: dict) -> None:
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
     if lic["removed"]:
         return h._err(409, "This organisation was removed. Nothing about it can be changed.")
+    if b.get("plan") in PLANS and vip.leave(c, org_id):        # a full plan chosen in Master ends the one-page VIP app
+        lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
     upd: dict = {}
     phantom_to = None                                        # set when the owner assigns or takes away the Phantom engine
     now = _now()
@@ -1851,6 +1873,7 @@ def _parse_setup(lic, sp) -> dict:
 def _apply_setup(c, org_id: str, v: dict, now: int) -> None:
     """Writes the parsed setup and marks the organisation as set up. A trial plan starts the trial now; a billing plan or one time use grants its first period now (paid until, next charge) and has no trial.
     last_state is cleared so the change from 'setup' to 'trial' or 'active' raises no lock or unlock event."""
+    vip.leave(c, org_id)                                        # the setup writes its own functions and caps below
     _apply_openai(c, org_id, v)
     days = PLANS[v.get("plan", "trial")][0]
     trial_ends, paid_until = (now + v["trial_days"] * DAY, None) if days is None else (None, now + days * DAY)
@@ -2233,6 +2256,8 @@ def watch_states(now: int | None = None) -> None:
     now = int(now if now is not None else time.time())
     with _db(immediate=True) as c:
         for lic in c.execute("SELECT l.*, o.name AS org_name FROM licenses l JOIN orgs o ON o.id=l.org_id WHERE l.removed IS NULL AND l.setup != 'pending'").fetchall():
+            vip.settle(c, lic["org_id"], now)
+            lic = c.execute("SELECT l.*, o.name AS org_name FROM licenses l JOIN orgs o ON o.id=l.org_id WHERE l.org_id=?", (lic["org_id"],)).fetchone()
             state, reason = compute(lic, now)
             _observe(c, lic, lic["org_id"], lic["org_name"], state, reason, now)
 
@@ -2305,7 +2330,7 @@ def send_trial_reminders(now: int | None = None) -> int:
     sent = 0
     with _db(immediate=True) as c:
         rows = c.execute("SELECT l.org_id, l.trial_ends, l.paid_until, l.contact_email, l.product, o.name FROM licenses l JOIN orgs o ON o.id=l.org_id "
-                         "WHERE (l.trial_ends IS NOT NULL OR l.paid_until IS NOT NULL) AND l.suspended=0 AND l.removed IS NULL AND l.removal_requested IS NULL AND l.setup != 'pending' AND l.contact_email != ''").fetchall()
+                         "WHERE (l.trial_ends IS NOT NULL OR l.paid_until IS NOT NULL) AND l.suspended=0 AND l.removed IS NULL AND l.removal_requested IS NULL AND l.setup != 'pending' AND o.plan != 'VIP' AND COALESCE(l.vip_until,0) < strftime('%s','now') AND l.contact_email != ''").fetchall()
         for r in rows:
             paid = r["paid_until"] is not None and (r["trial_ends"] is None or r["paid_until"] >= r["trial_ends"])
             end = r["paid_until"] if paid else r["trial_ends"]

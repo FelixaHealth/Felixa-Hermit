@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Felixa VIP has its own address: /vip/ */ window.HDOOR=/^\/vip\//.test(location.pathname)?'/vip':''; if(window.HDOOR) document.documentElement.classList.add('vip');</script>
 <meta name="hermit-master" content="">
 <meta name="theme-color" content="#0B0A0E">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
@@ -2454,6 +2455,8 @@ button.se2-pill:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 /* run */
 #flow .an-sum{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;margin:6px 0;font-size:15px}
 #flow .an-sum dt{color:var(--ink2)}#flow .an-sum dd{margin:0;font-weight:550;min-width:0;overflow-wrap:anywhere}
+#flow .an-sum dt.an-need,#flow .an-sum dd.an-need{color:var(--bad)}
+#flow .an-sum button.an-fix{min-height:0!important;height:auto!important;margin:0!important;background:none!important;box-shadow:none!important;line-height:inherit;border:0!important;padding:0!important;font:inherit;font-weight:700;color:var(--bad);text-decoration:underline;cursor:pointer;text-align:left}
 #flow .an-miss{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:30px}
 #flow .an-done{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 #flow .an-done:focus{outline:none}
@@ -3911,7 +3914,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <script>/* Welcome screen: shown once per visit. It has its own script, so it can never lock anyone out of the app. */
 (function(){
   var w=document.getElementById('welcome'), go=document.getElementById('wl-start'), img=document.getElementById('wl-logo'); if(!w||!go) return;
-  var seen=false; try{ seen=sessionStorage.getItem('hermit-welcomed')==='1'; }catch(e){}
+  var seen=!!window.HDOOR; try{ seen=seen||sessionStorage.getItem('hermit-welcomed')==='1'; }catch(e){}
   if(!seen){ w.hidden=false; document.documentElement.classList.add('wl-on'); }
   var P=w.querySelector('.wl-p'), reduce=false;
   /* the film: it plays its intro once (0 to 5 s), then 5 to 19 s loops without a jump */
@@ -4571,6 +4574,8 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 
 <!-- RADAR -->
 <section id="radar" class="hide">
+  <div id="vip-box"><p id="vip-say" role="status" hidden></p><h2>Recordings</h2><p id="vip-none">Press the microphone. Your conversation shows on the Radar.</p><ul class="rows" id="vip-recs" aria-label="Recordings"></ul></div>
+  <button type="button" id="vip-out" onclick="var b=document.getElementById('sbf-login'); if(b) b.click()">Log out</button>
   <div class="top"><h1>Radar</h1><span class="fo-i rd-i" role="button" tabindex="0" aria-label="About the radar" data-tip="Each dot is a person. Near the edge means heated: S0 is calm, S4 is the most. The side names the kind of pressure. Tiles mark patterns found; green ones are Calm: someone tries to calm the situation.">i</span><span class="badge" id="rd-lvl">Sensitivity: not read</span><span class="badge" id="rd-frame">Context: not read</span><label class="hm-sub" style="display:inline-flex;gap:6px;align-items:center">People shown <select id="rdtopn" class="so-sel" aria-label="How many writers are drawn on the radar"></select></label></div>
   <div class="chart" style="padding:12px">
     
@@ -9324,6 +9329,12 @@ show('radar');
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
+  /* one recording read straight away with the usual settings (Felixa VIP, which has no analysis page): '' when the result is on the Radar, else what went wrong */
+  window.ANQUICK=name=>new Promise(done=>{
+    const r=getSrc().filter(x=>String(x.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name).pop(); if(!r){ done('That recording could not be read.'); return; }
+    reset(); choose(r.id); run();
+    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>600){ clearInterval(t); done('The reading takes too long. Try again.'); } },500);
+  });
   function paintPanel(){
     loadReaders();
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
@@ -9709,13 +9720,13 @@ show('radar');
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
     const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
-    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=null; return acc.concat([h('dt',{class:c,text:x[0]}),typeof x[1]==='string'?h('dd',{class:c,text:x[1]}):h('dd',{class:c},x[1])]); },[])));
+    /* what is not set up yet is red on its own row; one tap goes there */
+    const need={Source:!d0()&&0,Timeframe:!!r&&!winOk()&&1,Volume:!(r&&v>0)&&1,Sensitivity:!st.saved&&2,Engine:ENGON()&&!can(reader())&&3,Metrics:!anList().length&&4};
+    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const to=need[x[0]], miss=typeof to==='number', c=miss?'an-need':null;
+      const val=miss&&to<4?h('button',{type:'button',class:'an-fix','data-fk':'miss-'+to,title:'Not set up yet. Tap to set it.',onclick:()=>go(to,true)},x[1]):x[1];
+      return acc.concat([h('dt',{class:c,text:x[0]}),typeof val==='string'?h('dd',{class:c,text:val}):h('dd',{class:c},val)]); },[])));
     out.push(folderRow());
-    const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!anList().length) miss.push([4,'Choose what to look for']);
-    const m=h('div',{class:'an-miss'});
-    if(miss.length){ m.append(h('b',{text:'Before you run:'})); miss.forEach(x=>m.append(h('button',{type:'button',class:'an-link','data-fk':'miss-'+x[0],onclick:()=>{ if(x[0]===4) return; go(x[0],true); }},x[1]))); }
-    else m.append(h('span',{class:'note',text:'The result stays in this tab until you close it or sign out.'}));
-    out.push(m);
+    if(ready()) out.push(h('div',{class:'an-miss'},h('span',{class:'note',text:'The result stays in this tab until you close it or sign out.'})));
     return out;
   }
 
@@ -10113,7 +10124,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    if(g) row.removeAttribute('aria-haspopup'); else row.setAttribute('aria-haspopup','dialog'); }
  function draw(g){ const on=!!(g&&g.in); mode=on?'out':'demo'; fields.forEach(x=>{ x.style.display=on?'none':''; }); t.textContent=on?'Signed in':demo.t; m.classList.remove('bad'); m.textContent=on?(g.you?'You are signed in as '+g.you+'.':'You are signed in with the access code.'):demo.m; go.textContent=on?'Sign out':demo.go; go.disabled=false; cancel.textContent=on?'Close':demo.c; }
  function openD(){ if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); } }
- async function end(){ let ok=false; try{ ok=(await fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'})).ok; }catch(x){} if(ok){ window.HKEEP.forget(); location.replace('/login.html'); } return ok; }
+ async function end(){ let ok=false; try{ ok=(await fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'})).ok; }catch(x){} if(ok){ window.HKEEP.forget(); location.replace((window.HDOOR||'')+'/login.html'); } return ok; }
  row.addEventListener('click',async()=>{
    if(seen&&seen.in&&seen.lic){ window.HermitLicense.signOut(); paint({in:false,lic:true}); return; }                                   /* this device leaves the organisation and asks to set up again */
    if(seen&&seen.in){ row.disabled=true; if(await end()) return; row.disabled=false; draw(seen); m.classList.add('bad'); m.textContent='Could not sign out. Try again.'; openD(); return; }          /* Logout: one press ends the session; only a failure opens the box */
@@ -10121,7 +10132,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    if(g&&g.in) return;                                                   /* signed in after all: the row now says Logout */
    if(g&&g.lic){ window.HermitLicense.setup(); return; }                  /* licence on, this device not set up: the set-up screen */
    if(g){ let kind=''; try{ kind=localStorage.getItem('hermit-login-kind')||''; }catch(e){}
-     location.href='/login.html'+(kind==='account'?'#account':''); return; }   /* the session has ended: the real sign-in page (which also takes a passkey), on the form the person used last: the access code, or e-mail and password */
+     location.href=(window.HDOOR||'')+'/login.html'+(kind==='account'?'#account':''); return; }   /* the session has ended: the real sign-in page (which also takes a passkey), on the form the person used last: the access code, or e-mail and password */
    draw(null); openD(); setTimeout(()=>$('lg-e').focus(),30); });
  cancel.addEventListener('click',()=>d.close());
  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
@@ -11721,6 +11732,42 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 #mbar #vr-top{margin-left:auto}
 #vr-top.vr-float{position:fixed;top:12px;right:16px;z-index:31}
 html.wl-on #vr-top{display:none!important}
+/* Felixa VIP: velvet gold and orange */
+#vip-win{box-sizing:border-box;width:min(340px,calc(100vw - 24px));margin:auto;padding:26px 22px 20px;border:1px solid rgba(255,196,107,.55);border-radius:26px;color:#FFF3DF;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,226,170,.25);
+  background:radial-gradient(130% 80% at 50% -10%,rgba(255,170,52,.55),rgba(255,170,52,0) 62%),radial-gradient(90% 70% at 100% 110%,rgba(214,104,12,.45),rgba(214,104,12,0) 70%),#2A1606}
+#vip-win::backdrop{background:rgba(12,6,0,.7)}
+#vip-win h2{margin:12px 0 4px;font-size:27px;letter-spacing:.01em;color:#FFD58A}
+#vip-win .vip-mic{display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;border-radius:50%;color:#2B1400;background:linear-gradient(135deg,#FFE0A3,#F5A11F 45%,#B9590A 80%,#F08F14);box-shadow:0 12px 26px -10px rgba(240,143,20,.9)}
+#vip-win .vip-mic svg{width:30px;height:30px}
+#vip-win .vip-price{margin:0 0 6px;color:#E9D3AC}#vip-win .vip-price b{font-size:22px;color:#FFF3DF}
+#vip-win .vip-what{margin:0 0 16px;font-size:13.5px;white-space:nowrap;color:#E9D3AC}
+#vip-win .vip-go{display:block;padding:13px;border-radius:999px;font-weight:700;text-decoration:none;color:#2B1400;background:linear-gradient(135deg,#FFE0A3,#F5A11F 50%,#D9720C)}
+#vip-win .vip-x{position:absolute;top:8px;right:10px;width:34px;height:34px;min-height:34px;padding:0;border:0;background:none;color:#E9D3AC;font-size:24px;cursor:pointer}
+#vip-win .vip-i{margin-top:12px}#vip-win .vip-i summary{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1px solid rgba(255,196,107,.6);border-radius:50%;list-style:none;cursor:pointer;font:italic 700 13px Georgia,serif;color:#FFD58A}
+@media(max-width:360px){#vip-win{padding:22px 12px 16px}#vip-win .vip-what{font-size:12px}}
+#vip-win .vip-i summary::-webkit-details-marker{display:none}#vip-win .vip-i p{margin:10px 0 0;font-size:13px;line-height:1.45;color:#E9D3AC}
+html.vip{--am500:#D97706;--am700:#9A4A06;--am-text:#8A3F04;--am-tint:#FFEBCB;--gold-text:#8A4B06;
+ --metal-am:linear-gradient(135deg,#FFB13D 0%,#E8780C 32%,#A9530A 62%,#7C3B06 82%,#E8850F 100%);--metal-gold:linear-gradient(135deg,#FFE9B8 0%,#F5B041 32%,#D9780C 58%,#FFD58A 82%,#E8930F 100%);--accent-color:#E8850F}
+html.vip:not(.hm){--page:#FAEBD2;--card:#FFF9EE;--s1:#FFF1DA;--line:rgba(154,74,6,.18);--line2:rgba(154,74,6,.38);--ink:#2B1605}
+html.vip:not(.hm) body{background:radial-gradient(70% 36% at 8% 0%,rgba(240,135,16,.30),rgba(240,135,16,0) 72%),radial-gradient(60% 30% at 100% 4%,rgba(245,176,65,.36),rgba(245,176,65,0) 72%),#FAEBD2;background-repeat:no-repeat}
+html.vip.hm{--page:#170C04;--card:#241407;--s1:#31190A;--line:rgba(255,166,54,.20);--line2:rgba(255,166,54,.42);--ink:#FFF3DF;--ink2:#E2CBA4;--ink3:#C2A880;--gold:#FFC46B;--grad:linear-gradient(135deg,#FFC866 0%,#E8850F 38%,#A4500A 72%,#E8850F 100%)}
+html.vip.hm body{background:radial-gradient(900px 320px at 14% -90px,rgba(255,140,20,.38),transparent 72%),radial-gradient(760px 300px at 100% 0,rgba(245,176,65,.22),transparent 72%),#170C04}
+html.vip.vip #mbar{background:var(--card);color:var(--ink);border-bottom:1px solid var(--line2)}html.vip.vip #mbar b,html.vip.vip #mbar button{color:var(--ink)}html.vip.vip #mbar button{background:var(--s1);border-color:var(--line2)}
+@media(max-width:900px){html.vip #mbar::after{content:"Felixa VIP";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none;color:#2B1400;background:linear-gradient(135deg,#FFE0A3,#F5A11F 55%,#D9720C)}html.vip #mbar b,html.vip .mbar-logo{display:none!important}}
+html.vip .sbx-head .brand::after{content:"VIP";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em;vertical-align:middle;color:#2B1400;background:linear-gradient(135deg,#FFE0A3,#F5A11F 55%,#D9720C)}
+#vip-box,#vip-out{display:none}
+html.vip #vip-out{display:block;order:3;align-self:center;margin:10px 0 4px;padding:8px 18px;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+@media(max-width:900px){html.vip #menubtn{display:none!important}}
+@media(min-width:901px){html.vip #sbar{display:none!important}html.vip .app{grid-template-columns:minmax(0,1fr)!important}
+ html.vip #radar>.top h1::after{content:"VIP";display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.08em;vertical-align:middle;color:#2B1400;background:linear-gradient(135deg,#FFE0A3,#F5A11F 55%,#D9720C)}}
+html.vip #radar{display:flex;flex-direction:column}
+html.vip #radar.hide{display:none}
+html.vip #radar>.top{order:-1}
+html.vip #radar>.chart{order:2}html.vip #radar>.top+.chart{order:0}
+html.vip #vip-box{display:block;order:1;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--card)}
+#vip-box h2{margin:0 0 6px;font-size:15px}#vip-box p{margin:0;font-size:13.5px}#vip-say:not([hidden]){position:fixed;left:12px;right:12px;bottom:14px;z-index:60;margin:0!important;padding:12px 16px;border-radius:14px;text-align:center;font-weight:700;color:#2B1400;background:linear-gradient(135deg,#FFE0A3,#F5A11F 55%,#D9720C);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
+#vip-box .rows{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+html.vip #mpick,html.vip #sbf-set,html.vip #sx2-set,html.vip #sb-scroll>*:not(.sbx-head),html.vip #sbx-all{display:none!important}
 #vr-win,#vr-page{box-sizing:border-box;width:min(640px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);margin:auto;padding:0;border:1px solid var(--line2);border-radius:24px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 #vr-win[open],#vr-page[open]{display:flex;flex-direction:column}
 #vr-win::backdrop,#vr-page::backdrop{background:rgba(0,0,0,.66)}
@@ -12116,6 +12163,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function say(t){ var p=el('say'); p.textContent=''; p.hidden=!t; if(!t) return; var x=d.createElement('span'); x.textContent=t; p.insertAdjacentHTML('afterbegin',IC.folder); p.appendChild(x); }
   function bar(done,all){ var b=el('bar'); b.hidden=all===undefined; if(all!==undefined){ b.max=all||1; if(done===null) b.removeAttribute('value'); else b.value=done; } }
   function stage(name){
+    if(name!=='listen') mini(false);
     win.setAttribute('data-stage',name);
     [].forEach.call(win.querySelectorAll('[data-on]'),function(n){ n.hidden=n.getAttribute('data-on').split(' ').indexOf(name)<0; });
     [].forEach.call(win.querySelectorAll('button,select,input'),function(n){ n.disabled=false; });
@@ -12221,7 +12269,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
         t.live.onmessage=function(e){ if(S===t) dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
         t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
-        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); };
+        t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(typeof e.data.level==='number') t.tension=e.data.level; if(e.data.kind) alarm(t,e.data.kind); if(e.data.line){ var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',e.data.line,e.data); } };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -12243,8 +12291,16 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(t.ctx){ try{ t.ctx.close(); }catch(e){} }
     t.stream=null; t.ctx=null;
   }
+  /* the Radar key: the window becomes a strip at the foot and Hermit's Radar fills the screen, drawing each sentence as it is heard */
+  function mini(want){
+    if(!win||want===win.hasAttribute('data-mini')) return;
+    win.toggleAttribute('data-mini',want);
+    if(win.open&&win.close&&win.showModal){ win.close(); if(want) win.show(); else win.showModal(); }
+    el('radar').setAttribute('aria-pressed',want?'true':'false');
+    if(want) window.LiveRadar.open(); else window.LiveRadar.hide();
+  }
   function drop(){
-    stopPlay(); awake(false);
+    stopPlay(); awake(false); mini(false); if(win) window.LiveRadar.close();
     var old=S; S=null;                               /* first, so a recording or a reading that ends now is ignored */
     if(!old) return;
     old.ctl.stop=true;
@@ -12260,7 +12316,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     for(i=0;i<buf.length;i++){ v=(buf[i]-128)/128; sum+=v*v; }
     var rms=Math.sqrt(sum/buf.length);
     t.floor=t.floor===undefined?Math.min(rms,.01):rms<t.floor?rms:t.floor*1.005+.00002;
-    if(rms>Math.max(.02,t.floor*3)) t.heard=performance.now();
+    if(rms>Math.max(.006,t.floor*2.5)) t.heard=performance.now();
     return !!t.heard&&performance.now()-t.heard<900;
   }
   function wave(an,seen,voice){
@@ -12520,7 +12576,15 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(!t.adding) t.adding=window.HermitSource.add(sourceFile(t.kept)).catch(function(e){ t.adding=null; throw e; });
     return t.adding;
   }
-  function onward(note){ if(window.show) window.show('source'); if(window.ANOPEN) window.ANOPEN(1); if(note) flash(note); }      /* step 2, Timeframe */
+  function onward(note,name){ if(d.documentElement.classList.contains('vip')){ vipRead(name); return; } if(window.show) window.show('source'); if(window.ANOPEN) window.ANOPEN(1); if(note) flash(note); }      /* step 2, Timeframe */
+  var vipQuiet=0;
+  function vipTell(t,stays){ var e=d.getElementById('vip-say'); if(!e) return; clearTimeout(vipQuiet);
+    if(/at least 5 messages/.test(t||'')) t='Too short for the Radar: it needs at least 5 spoken turns.';
+    e.textContent=t||''; e.hidden=!t; if(t&&!stays) vipQuiet=setTimeout(function(){ e.hidden=true; },7000); }
+  function vipRead(name){ if(window.show) window.show('radar'); window.scrollTo(0,0); vipTell('Reading your recording\u2026',true);
+    var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return safeName(x.name)===name; }).pop();
+    var added=window.ANHAS&&window.ANHAS(name)||!r?Promise.resolve():window.HermitSource.add(sourceFile(r));
+    added.then(function(){ return window.ANQUICK(name); }).then(function(err){ vipTell(err); },function(e){ vipTell((e&&e.message)||'That did not work. Try again.'); }); }
   function flash(note){
     var flow=d.getElementById('flow'), old=d.getElementById('vr-flash'); if(old) old.remove(); if(!flow) return;
     var p=d.createElement('p'); p.id='vr-flash'; p.setAttribute('role','status'); p.textContent=note; flow.insertBefore(p,flow.firstChild); window.scrollTo(0,0);
@@ -12532,7 +12596,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     var again=function(){ t.going=false; if(S===t) el('go').disabled=false; };
     save().then(function(ok){
       if(!ok||S!==t){ again(); return; }
-      return include(t).then(function(){ if(S!==t) return; var said=el('say').textContent; drop(); shut(win); onward(said); },function(e){ again(); if(S===t) say((e&&e.message)||'That did not work. Try again.'); });
+      return include(t).then(function(){ if(S!==t) return; var said=el('say').textContent; var named=t.kept?safeName(t.kept.name):''; drop(); shut(win); onward(said,named); },function(e){ again(); if(S===t) say((e&&e.message)||'That did not work. Try again.'); });
     });
   }
   /* ---- the window of one kept recording: listen, read, rename, move, delete ---- */
@@ -12564,7 +12628,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     d.body.appendChild(page);
     var on=function(name,fn){ pg(name).addEventListener('click',function(){ if(P) fn(P); }); };
     on('x',closePage);
-    on('run',function(){ closePage(); onward(); });
+    on('run',function(){ var named=P?safeName(P.rec.name):''; closePage(); onward(null,named); });
     on('report',function(p){
       pg('report').disabled=true;
       import(new URL(BASE+'report.js',d.baseURI).href).then(function(m){
@@ -12646,13 +12710,13 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       +'<div class="vr-keep" data-on="words"><label>Name<input data-vr="name" maxlength="80" autocomplete="off"></label><label><span data-vr="envname">Folder</span><select data-vr="folder"></select></label></div>'
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
-      +'<div class="vr-acts">'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
+      +'<div class="vr-acts"><button type="button" class="vr-act vr-radarkey" data-vr="radar" data-on="listen" aria-pressed="false" aria-label="Show the Radar" title="Show the Radar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
       +act('play','review','Play')+act('read','review','Turn into text','pri')+'<button type="button" class="vr-act" data-vr="send" data-on="review" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('save','words','Save','pri')+'<button type="button" class="vr-act" data-vr="go" data-on="words" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
     beepShow(); on('beep',function(){ beeping=!beeping; try{ localStorage.setItem('rec.beep',beeping?'1':'0'); }catch(e){} beepShow(); if(S) beep(S); });
-    on('x',close); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',function(){ if(S) S.send=false; read(); }); on('send',function(){ if(!S) return; S.send=true; read(); }); on('save',save); on('go',goOn);
+    on('x',close); on('radar',function(){ mini(!win.hasAttribute('data-mini')); }); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',function(){ if(S) S.send=false; read(); }); on('send',function(){ if(!S) return; S.send=true; read(); }); on('save',save); on('go',goOn);
     label('pause','Pause'); label('play','Play'); el('stop').querySelector('.vr-ib').innerHTML=SHOWN.Stop;
     on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
     on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
@@ -12668,7 +12732,25 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     el('people').addEventListener('change',regroup);
     win.addEventListener('cancel',function(e){ e.preventDefault(); close(); });
   }
+  var vipWin=null;
+  function vipAsk(o,name){
+    if(!vipWin){ vipWin=d.createElement('dialog'); vipWin.id='vip-win'; vipWin.setAttribute('aria-labelledby','vip-h'); d.body.appendChild(vipWin);
+      vipWin.addEventListener('click',function(e){ if(e.target===vipWin) vipWin.close(); }); }
+    var url=/^https:\/\//.test(o.url||'')?o.url:'';
+    vipWin.innerHTML='<button type="button" class="vip-x" aria-label="Close">\u00d7</button><span class="vip-mic">'+MIC+'</span><h2 id="vip-h">Felixa VIP</h2>'
+      +'<p class="vip-price"><b></b> a month</p><p class="vip-what">Record \u00b7 Transcript \u00b7 Folders \u00b7 <span></span> analyses</p>'
+      +(url?'<a class="vip-go" target="_blank" rel="noopener">Get VIP</a>':'')
+      +'<details class="vip-i"><summary aria-label="How it works">i</summary><p>Pay by card on Stripe\u2019s secure page. Then come back and press the microphone. Cancel any time.</p></details>';
+    vipWin.querySelector('.vip-price b').textContent=o.price||'';
+    vipWin.querySelector('.vip-what span').textContent=o.month_limit||'';
+    if(url) vipWin.querySelector('.vip-go').href=url;
+    vipWin.querySelector('.vip-x').addEventListener('click',function(){ vipWin.close(); });
+    if(!vipWin.open) vipWin.showModal();
+    window.HermitVip.refresh().then(function(){ if(vipWin.open&&!window.HermitVip.offer()){ vipWin.close(); open(name); } });      /* paid on another tab or device since this page loaded */
+  }
   function open(name){
+    var offer=window.HermitVip&&window.HermitVip.offer();
+    if(offer){ closePage(); vipAsk(offer,name); return; }
     from=String(name||'').slice(0,30);
     if(!win) build();
     closePage();
@@ -12707,14 +12789,18 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   /* Live also lists the recordings kept in this environment: one row each, to open or to send on to the analysis */
   function sendKept(id,b){
     var r=window.HmRecs.get(id); if(!r) return;
-    if(window.ANHAS&&window.ANHAS(safeName(r.name))){ onward(); return; }
+    if(window.ANHAS&&window.ANHAS(safeName(r.name))){ onward(null,safeName(r.name)); return; }
     b.disabled=true;
-    window.HermitSource.add(sourceFile(r)).then(function(){ onward(); },function(e){ b.disabled=false; window.alert((e&&e.message)||'That did not work. Try again.'); });
+    window.HermitSource.add(sourceFile(r)).then(function(){ onward(null,safeName(r.name)); },function(e){ b.disabled=false; window.alert((e&&e.message)||'That did not work. Try again.'); });
   }
   window.LIVEREC=function(){
-    var ul=d.getElementById('an-recs'); if(!ul||!window.HmRecs) return;
+    if(!window.HmRecs) return;
     var rows=window.HmRecs.all().filter(function(r){ return window.HmRecs.mine(r); });
-    d.getElementById('an-recsec').hidden=!rows.length; ul.textContent='';
+    var mine=d.getElementById('vip-recs'); if(mine){ fill(mine,rows); d.getElementById('vip-none').hidden=!!rows.length; }
+    var ul=d.getElementById('an-recs'); if(!ul) return;
+    d.getElementById('an-recsec').hidden=!rows.length; fill(ul,rows);
+  };
+  function fill(ul,rows){ ul.textContent='';
     rows.forEach(function(r){
       var li=d.createElement('li'); li.className='rw';
       var n=d.createElement('span'); n.className='rw-n'; n.textContent=r.name; n.title=r.name;
@@ -12728,7 +12814,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       li.appendChild(rm);
       ul.appendChild(li);
     });
-  };
+  }
   window.LIVEREC();
   window.HermitRec={open:open,show:showPage};
 })();
@@ -13510,7 +13596,8 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function gated(){ return enabled||!!srv; }
   function featOn(k){ if(srv) return !(srv.features&&srv.features[k]===false); if(!enabled) return true; var s=st(); if(!s.token) return true; var f=s.status&&s.status.features; return !(f&&typeof f==='object'&&f[k]===false); }
   function featAll(){ var o={}; FKEYS.forEach(function(k){ o[k]=featOn(k); }); return o; }
-  function pageOn(id){ var k=FPAGE[id]; return !k||featOn(k); }
+  function oneRadar(){ return !!(window.HDOOR||srv&&srv.brand==='vip'); }      /* Felixa VIP is one page: the Radar, with the microphone */
+  function pageOn(id){ if(oneRadar()) return id==='radar'; var k=FPAGE[id]; return !k||featOn(k); }
   /* what a licensed customer does not get to read about how a chat is read (docs/REQUEST_OPTIONS_API.md, reader hidden): the manual pages that explain the reading are hidden, a call to show() one of them goes to the start page; the words left on the pages that stay are rewritten */
   var RPAGES={'man-run':1,'man-fem':1,'man-tem':1,'man-map':1};
   function rh(){ return !!(window.__readerHidden&&window.__readerHidden()); }
@@ -13560,7 +13647,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     else if(!(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length)) return;
     e.preventDefault(); e.stopImmediatePropagation(); toast(FMSG); }
   function featInstall(){ if(featDone) return; featDone=true;
-    var o=window.show; if(typeof o==='function'&&!o.__lc){ var w=function(id){ var a=arguments; if(enabled&&id!=null&&docOff(String(id))){ id='overview'; a=[id]; } if(gated()&&id!=null&&!pageOn(String(id))){ toast(FMSG); return; } if(id!=null) cur=String(id); return o.apply(this,a); }; w.__lc=1; window.show=w; }
+    var o=window.show; if(typeof o==='function'&&!o.__lc){ var w=function(id){ var a=arguments; if(enabled&&id!=null&&docOff(String(id))){ id='overview'; a=[id]; } if(gated()&&id!=null&&!pageOn(String(id))){ if(!oneRadar()) toast(FMSG); return; } if(id!=null) cur=String(id); return o.apply(this,a); }; w.__lc=1; window.show=w; }
     ['change','drop'].forEach(function(n){ document.addEventListener(n,guardUpload,true); });
     document.addEventListener('dragover',function(e){ if(gated()&&!featOn('upload')&&e.dataTransfer&&e.dataTransfer.types&&[].indexOf.call(e.dataTransfer.types,'Files')>=0) e.preventDefault(); },true);
     var m=document.querySelector('main'); if(m&&typeof MutationObserver==='function'){ featObs=new MutationObserver(featSoon); featObs.observe(m,{childList:true,subtree:true}); }
@@ -13606,7 +13693,14 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function serverPlan(){ if(!/^https?:$/.test(location.protocol)||/\/app\.html$/.test(location.pathname)) return Promise.resolve(null);
     var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },6000):0;
     return fetch('/api/gate/plan',{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ clearTimeout(t); return (j&&j.plan&&typeof j.plan==='object')?j.plan:null; },function(){ clearTimeout(t); return null; }); }
-  function underServerPlan(p){ srv=p; decide(false); featInstall(); featApply();
+  /* Felixa VIP: its own colours, and for a plan without the microphone, where to buy it (GET /api/gate/plan says both) */
+  function vipLook(){ var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
+    document.title='Felixa VIP'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#170C04'; }
+  window.HermitVip={offer:function(){ return srv&&srv.features&&srv.features.record===false?(srv.vip||{}):null; },
+    refresh:function(){ return serverPlan().then(function(p){ if(p){ srv=p; featApply(); vipLook(); } }); }};
+  /* a plan without the page the app opened on moves to one it has, with nothing said about what it lacks */
+  function startWhereAllowed(){ var v=visId(); if(typeof window.show!=='function') return; if(oneRadar()){ cur=null; window.show('radar'); return; } if(v&&!pageOn(v)){ cur=null; window.show('overview'); } }
+  function underServerPlan(p){ srv=p; decide(false); startWhereAllowed(); featInstall(); featApply(); vipLook();
     var d=/^Trial: (\d+) /.exec(p.message||''); if(p.state==='trial'&&d&&+d[1]<=30){ var seen=false;      /* said only when the end is near: the owner's own organisation is kept a year ahead */ try{ seen=sessionStorage.getItem('hermit.trial.said')==='1'; sessionStorage.setItem('hermit.trial.said','1'); }catch(e){} if(!seen) toast(p.message); } }
   function go(){ serverPlan().then(function(p){ if(p){ underServerPlan(p); return; } ownLicence(); }); }
   function ownLicence(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
@@ -14119,6 +14213,7 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 /* ---- step 1, Source ---- */
 #source #so-v9{--v9i:#0f2d20;--v9m:#5d6b62;--v9l:#e9e1cf;--v9l2:#d7ccb4;--v9f:#fffefb;--v9t:#f4efe1;--v9s:#fdf0cf;background:transparent;color:var(--v9i);padding:0;box-sizing:border-box;flex:1 0 100%;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;font-size:16px;line-height:1.6}
 :root[data-theme=dark] #source #so-v9{--v9i:#eaf3ec;--v9m:#a3b6aa;--v9l:#233a2d;--v9l2:#32503e;--v9f:#101c15;--v9t:#1a2c22;--v9s:#2a230d}
+html.hm #source #so-v9{--v9i:var(--ink);--v9m:var(--ink2);--v9l:var(--line);--v9l2:var(--line2);--v9f:var(--card);--v9t:var(--s1);--v9s:#2a230d}
 #source #so-v9 [hidden]{display:none!important}
 #source #so-v9 .v9-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #source #so-v9 h3{margin:0;color:var(--v9i);text-transform:none;letter-spacing:0;border:0;padding:0;background:none}
@@ -15247,5 +15342,50 @@ html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,
 #eng-set .eng-row:disabled{opacity:.5;cursor:default}
 </style>
 <style>html:not(.eng-on) #usage .grid.g2,html:not(.eng-on) #us-tab tr>:nth-child(3){display:none!important}</style>
+<style>#vr-win .vr-radarkey{display:inline-flex;align-items:center;justify-content:center;width:46px;height:36px;padding:0;border:1px solid #d8b64a;border-radius:999px;background:#fff;color:#16251d;cursor:pointer}#vr-win .vr-radarkey[hidden]{display:none}#vr-win .vr-radarkey[aria-pressed=true]{background:#f7a21b;border-color:#f7a21b;color:#241a08}
+/* with the Radar open the recording window is a strip at the foot: time, the level or the palm, and the buttons */
+#vr-win[data-mini][data-stage=listen]{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;margin:0;height:auto;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px -12px rgba(0,0,0,.55);z-index:1000}
+#vr-win[data-mini][data-stage=listen] .vr-who-now,#vr-win[data-mini][data-stage=listen] .vr-state,#vr-win[data-mini][data-stage=listen] .vr-heat canvas{display:none}
+#vr-win[data-mini][data-stage=listen] .vr-heat{flex:none;min-height:0;border:0;padding:0}
+#vr-win[data-mini][data-stage=listen] .vr-big{flex:none;padding:4px}
+body.live-radar #radar{padding-bottom:150px}</style>
+<script id="hm-liverad">/* The microphone on Hermit's Radar. Each sentence heard becomes a message with a mark by the escalation model (T, I, E, or calm), made on this device
+   from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
+window.LiveRadar=(function(){
+  var msgs=[],marks=[],stages=[],stage=0,attacker='',quiet=0,shown=false,drawn=false;
+  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; attacker=''; quiet=0; }
+  function mark(n,m){ marks.push({exchange_id:'mic',n:n,mark:m}); }
+  function add(who,text,heard){
+    var n=msgs.length+1, kinds=heard.kinds||[], attack=kinds.some(function(k){ return k==='Threat'||k==='Insult'||k==='Hostile words'; });
+    msgs.push({n:n,who:who,text:text,at:new Date().toISOString()});
+    if(attack){ quiet=0; if(stage>=2&&who!==attacker){ stage=3; mark(n,'E'); } else { if(stage<2) stage=2; mark(n,'I'); } attacker=who; }
+    else if(heard.calm){ quiet=0; if(stage>1) stage=1; mark(n,'G'); }
+    else if(heard.early||kinds.length){ quiet=0; if(stage<1){ stage=1; mark(n,'T'); } }
+    else if(++quiet>=5){ stage=0; attacker=''; }
+    stages.push(stage); draw();
+  }
+  function model(){
+    var ns=msgs.map(function(m){ return m.n; });
+    return {fem:{status:'read',exchange_results:msgs.length?[{exchange_id:'mic',ns:ns,loud:{by_message:ns.map(function(n,i){ return {n:n,stage:stages[i]}; })}}]:[],marks:marks},patterns:[],summary:{}};
+  }
+  function paint(){
+    var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
+    var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
+    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); rdFrame(true); }
+  }
+  function draw(){
+    if(!shown) return;
+    drawn=true; setStageModel(model(),msgs,'live'); rdRebuild(); RD.play=false; RD.n=Math.max(1,msgs.length); paint();
+    var b=document.getElementById('rdplay'); if(b) b.textContent='Play';
+  }
+  function open(){ shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); }
+  function hide(){ shown=false; document.body.classList.remove('live-radar'); }
+  function close(){
+    var had=drawn; drawn=false; hide(); reset(); if(!had) return;
+    setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); RD.play=true; var b=document.getElementById('rdplay'); if(b) b.textContent='Pause'; paint();
+  }
+  return {add:add,open:open,hide:hide,close:close,reset:reset,count:function(){ return msgs.length; }};
+})();
+</script>
 </body>
 </html>
