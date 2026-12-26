@@ -13846,6 +13846,14 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
+/* Back and Next: one slim row with no frame around it and no gap; Next takes the rest of the row, on the right */
+@media(max-width:700px){
+  html body #flow .an-foot{background:var(--bg,#f4efe1)!important;border:0!important;border-radius:0!important;gap:6px!important;padding:5px 0 calc(5px + env(safe-area-inset-bottom))!important;height:auto!important}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #flow .an-foot{background:#f5efe0!important}
+  html body #flow .an-foot button.an-b,html body #flow .an-foot button.fl-back,html body #flow .an-foot button.wz-go,html body #flow .an-foot button{height:38px!important;min-height:38px!important;font-size:15px!important;margin:0!important}
+  html body #flow .an-foot button.fl-back{flex:none;width:72px!important;min-width:72px!important;padding:0!important}
+  html body #flow .an-foot button.wz-go{flex:1 1 0!important;min-width:0!important;white-space:nowrap}
+}
 /* the owner's colour for every button that was black: bright gold-orange with dark lettering, in both themes */
 html body :is(.btn.pri,a.btn.pri,.ib.pri,.so-btn.pri:not(:disabled),#flow .an-foot button.wz-go,#flow #source #so-v9 .v9-big,#flow #source #so-v9 .v9-dz button,#flow #source #so-v9 .v9-req,#fc-send,#flow .an-tabs .an-tab[aria-selected=true],#flow .an-sens .an-lv.on){background:#f7a21b!important;background-image:none!important;border-color:#c87a00!important;color:#1d1203!important}
 html body :is(#flow .an-tabs .an-tab[aria-selected=true],#flow .an-foot button.wz-go,#flow .an-sens .an-lv.on,.so-btn.pri,.v9-req) *{color:inherit!important}
