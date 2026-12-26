@@ -12667,6 +12667,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       li.appendChild(n); li.appendChild(m);
       li.appendChild(btn('View','<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',function(){ showPage(r.id); }));
       if(canRead()) li.appendChild(btn('Send to analytics','<path d="M5 20v-6M12 20V9M19 20V4"/>',function(b){ sendKept(r.id,b); }));
+      var rm=d.createElement('button'); rm.type='button'; rm.className='sw-rm'; rm.hidden=true; rm.textContent='Remove?'; rm.setAttribute('aria-label','Remove '+r.name);
+      rm.addEventListener('click',function(){ rm.disabled=true; window.HmRecs.remove(r.id).catch(function(e){ rm.disabled=false; window.alert('Could not delete: '+((e&&e.message)||e)); }); });
+      li.appendChild(rm);
       ul.appendChild(li);
     });
   };
@@ -15065,6 +15068,19 @@ html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;bord
  cards.forEach(function(h){ h.tabIndex=0; h.setAttribute('role','button'); h.setAttribute('aria-expanded','false'); });
  var flip=function(e){ var h=e.target.closest&&e.target.closest('#pn-insights .st-card>h4'); if(!h) return; if(e.type==='keydown'){ if(e.key!=='Enter'&&e.key!==' ') return; e.preventDefault(); } h.setAttribute('aria-expanded',String(h.parentNode.classList.toggle('open'))); };
  document.addEventListener('click',flip); document.addEventListener('keydown',flip);
+})();
+</script>
+<style>.db-f,.fo-rec,#an-recs li{touch-action:pan-y}#an-recs .sw-rm{flex:none;height:32px;padding:0 12px;border:0;border-radius:999px;background:#b3392a;color:#fff;font:inherit;font-size:13px;font-weight:700}</style>
+<script>/* A swipe to the left on a file or recording presses its own remove button, which then asks once in the row. Nothing is removed by the swipe alone. */
+(function(){
+  var x=0,y=0,row=null;
+  document.addEventListener('touchstart',function(e){ var t=e.touches[0]; row=e.touches.length===1&&e.target.closest?e.target.closest('.db-f,.fo-rec,#an-recs li'):null; if(row){ x=t.clientX; y=t.clientY; } },{passive:true});
+  document.addEventListener('touchend',function(e){
+    var t=e.changedTouches[0], li=row; row=null; if(!li||!t||t.clientX-x>-60||Math.abs(t.clientY-y)>35) return;
+    var own=li.querySelector('.sw-rm');
+    if(own){ own.hidden=false; clearTimeout(own.t); own.t=setTimeout(function(){ own.hidden=true; },5000); return; }
+    var b=li.querySelector('.so-del,[aria-label^="Delete "]'); if(b&&!b.classList.contains('ask')) b.click();
+  },{passive:true});
 })();
 </script>
 </body>
