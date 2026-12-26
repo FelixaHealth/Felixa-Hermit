@@ -132,7 +132,7 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     await p2.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await p2.waitForTimeout(800); await p2.setInputFiles('#fz-in', [SAMPLE]); await p2.waitForTimeout(1500);
     await p2.locator('text=Skip to Run').first().click(); await p2.waitForTimeout(600);
     p2.org.engine = 'engine'; await p2.evaluate(() => window.HermitLicense.check()); await p2.waitForTimeout(700); const uses = p2.org.uses;
-    await p2.locator('button', { hasText: 'Analyse this file' }).first().click(); await p2.waitForTimeout(1200);
+    await p2.locator('button[aria-label="Analyse this file"]').first().click(); await p2.waitForTimeout(1200);
     ok((await p2.locator('#fl-rt, .fl-err, main').first().innerText()).includes(MSG) || (await p2.evaluate(() => document.body.innerText)).includes(MSG), 'the run step did not show the message');
     eq(p2.org.uses, uses, 'a use was counted'); eq(await claudeCalls(p2), 0, 'Claude was called by the run step'); await p2.ctx.close();
   });

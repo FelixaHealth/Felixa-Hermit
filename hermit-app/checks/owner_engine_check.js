@@ -119,7 +119,7 @@ async function wizardToRun(page) {
   await page.setInputFiles('#fz-in', [SAMPLE]); await page.waitForTimeout(1500);
   await page.locator('text=Skip to Run').first().click(); await page.waitForTimeout(600);
 }
-const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).first();
+const runBtn = page => page.locator('button[aria-label="Analyse this file"]').first();
 const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('fl-rt') || {}).textContent || ''), null, { timeout: 20000 });
 
 (async () => {

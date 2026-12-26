@@ -205,7 +205,13 @@ Device token. Body `{ref, model, calls, tokens_in, tokens_out}`: a model on the 
 ## Access mails and the one-tap request
 Needs `HERMIT_SMTP_HOST`, `HERMIT_MAIL_FROM` and an https `HERMIT_PUBLIC_URL`. Phantom organisations get their mails from `HERMIT_PHANTOM_MAIL_FROM` when it is set.
 
-- **Reminders** (`send_trial_reminders`, every 6 hours): a trial 3 days before it ends, a paid period 7 days before; both at the end and once more a week later. Nothing while a request waits, and nothing for paused or removed organisations.
+- **Reminders** (`send_trial_reminders`, every hour): a trial 3 days before it ends, a paid period 7 days before; both at the end and once more a week later. Nothing while a request waits, and nothing for paused or removed organisations.
 - **The button** opens `renew.html?t=<token>`, which calls `POST /api/license/renew` `{"t": token}` by itself. Only a hash of the token is kept; it works for 60 days and can only ask for its own organisation. Answers: `201` sent, `200 {"already":true}` a request waits, `200 {"current":true}` more than 7 days are left, `404` bad or old link.
 - **The owner** sees it under Needs you: `POST /api/license/admin/requests/decide` `{"request_id","decision":"approve","plan":"trial|days30|days60|days90|months6|year"}` adds the time to what is left (`deny` needs no plan).
 - **The customer** is mailed when a request is received, approved or denied, and when an owner change pauses access, opens it or makes it longer.
+- **No thanks**: each reminder also has a quiet link (`renew.html?...&no=1`), which posts `{"t", "no": true}`. It stops reminders for that period, takes back a waiting request and tells the owner. Asking later takes the "no" back.
+
+## What the owner hears about
+- **Mail** to `HERMIT_MASTER_EMAIL` for: a trial or paid period that ran out (`watch_states` looks every hour, so nobody has to open the app), a request for access or renewal, a "no thanks", and a source, feature, key or product someone asks for. A mail that does not go through is sent again within 3 days.
+- **Activity** on Master's first page (`GET /api/activity`, rows with `kind: "ask"` and a `url` to act on them), with the filter Customers.
+- **Request a source** in the apps: `POST /api/license/wish` `{"text", "product"}` with the device token (`201`), or `POST /api/gate/wish` `{"text"}` for a session of the hosted app. One line, up to 120 characters; the same words from the same organisation count once a day.

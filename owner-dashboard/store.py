@@ -616,7 +616,7 @@ def _bins(stamps, since, now, n=12):
 
 EVENT_TEXT = {"install": "App installed", "first_open": "First open", "deciphier_download": "Deciphier downloaded", "open": "App opened"}
 
-def activity(days=30, app=None):
+def activity(days=30, app=None, hide=()):
     """Owner view: installs, downloads, who is active, runs and flags, with a short trend and a feed of what just happened."""
     days = max(1, min(int(days), 365)); now = int(time.time()); since = now - days * DAY; wk = now - 7 * DAY
     app = _app(app) if app else None
@@ -638,7 +638,8 @@ def activity(days=30, app=None):
                          "text": EVENT_TEXT[r["kind"]] + (f" ({r['channel']})" if r["channel"] not in ("", "unknown") else "")})
         for r in c.execute("SELECT s.ts, s.mode, o.name org, s.high, s.low+s.medium+s.high+s.held fl FROM stats s JOIN workplaces w ON w.id=s.workplace_id JOIN orgs o ON o.id=w.org_id" + (" WHERE s.app=?" if app else "") + " ORDER BY s.ts DESC LIMIT 40", P):
             feed.append({"ts": r["ts"], "kind": "run", "organization": r["org"], "text": ("Live read" if r["mode"] == "live" else "Report finished") + f", {r['fl']} flag{'' if r['fl'] == 1 else 's'}" + (f", {r['high']} High Risk" if r["high"] else "")})
-        for r in ([] if app == "phantom" else c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id ORDER BY a.ts DESC LIMIT 40")):
+        for r in ([] if app == "phantom" else c.execute("SELECT a.ts, a.actor, a.action, o.name org FROM audit a LEFT JOIN orgs o ON o.id=a.org_id"
+                                                      + (" WHERE a.action NOT IN (" + ",".join("?" * len(hide)) + ")" if hide else "") + " ORDER BY a.ts DESC LIMIT 40", tuple(hide))):
             app = r["action"] == "app.login"
             feed.append({"ts": r["ts"], "kind": "login" if r["action"] in ("login", "app.login") else "change", "organization": r["org"],
                          "text": ("Someone signed in to the app with the access code" if app else f"{r['actor']} signed in" if r["action"] == "login" else f"{r['actor']}: {plain_action(r['action'])}")})

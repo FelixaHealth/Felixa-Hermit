@@ -63,6 +63,6 @@ def text(heading: str, intro: str, fields: list, button_label: str, button_url: 
     return "\n".join(lines)
 
 
-def to_customer(heading: str, intro: str, fields: list, button_label: str, button_url: str, app: str = "hermit") -> str:
+def to_customer(heading: str, intro: str, fields: list, button_label: str, button_url: str, app: str = "hermit", small: tuple | None = None) -> str:
     """The same look for a mail to a customer: the line under the signature names the app."""
-    return render(app, heading, intro, fields, button_label, button_url, footer=f"The {APPS[app_of(app)][0]} team")
+    return render(app, heading, intro, fields, button_label, button_url, footer=f"The {APPS[app_of(app)][0]} team", small=small)
