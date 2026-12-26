@@ -9719,7 +9719,7 @@ show('radar');
     const out=[];
     const evn=st.win==='event'?evById(st.ev):null;
     const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
-    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved']];
+    const rows=[['Source',r?(isLive(r)?'Live':'Uploaded')+' \u00b7 '+(r.label||window.SRC.name(r.k)):'Not chosen'],['Timeframe',per],['Volume',v?fmtN(v)+' messages':'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],['Metrics',metricList()]];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
     /* what is not set up yet is red on its own row; one tap goes there */
     const need={Source:!d0()&&0,Timeframe:!!r&&!winOk()&&1,Volume:!(r&&v>0)&&1,Sensitivity:!st.saved&&2,Engine:ENGON()&&!can(reader())&&3,Metrics:!anList().length&&4};
