@@ -1,6 +1,6 @@
 <!--slug: privacy--><!--title: Privacy and confidentiality: what happens to your chat | Felixa Hermit--><!--desc: Follow one chat through Hermit from upload to deletion. What Hermit reads, what it keeps, what Felixa receives, what leaves for the AI reader, and how sharing for training stays your choice.--><!--nav: privacy-->
 <section class="phero pv-hero"><div class="wrap rv">
-<div class="pv-l"><h1>Your chat is read once. <span class="grad">The words are not kept.</span></h1><i class="pv-bar"></i>
+<div class="pv-l"><h1>Your chat stays yours. <span class="grad">Remove it whenever you like.</span></h1><i class="pv-bar"></i>
 <p class="lead">People share their most sensitive conversations with Hermit, so privacy is a design rule, not a promise. See exactly what happens at each step, from upload to deletion.</p>
 </div>
 <div class="pv-r"><video class="cry" src="/assets/hermit-crystal.mp4" poster="/assets/hermit-crystal-poster.webp" autoplay muted loop playsinline disablepictureinpicture preload="metadata" aria-label="The gold padlock clicks shut above the turning Felixa F" width="640" height="706"></video></div>
@@ -20,9 +20,9 @@
       <div class="panel" id="p2"><h2>The analysis runs on the message text, <span class="grad">then stops.</span></h2>
       <p>The engine measures how the conversation moves: who answers whom, where pressure builds, which patterns appear. Your organisation picks the engine. The rule-based engine runs on Felixa's own server. The AI reader sends message text to an AI provider so it can read tone, and Hermit replaces the names written inside the messages before that text leaves.</p>
       <ul><li>Hermit swaps sender labels and names inside message text for stand-ins such as P1 and P2.</li><li>The replacement follows fixed rules plus a name list, so a rare nickname can slip through. We call this pseudonymisation and we never call it anonymisation.</li><li>Pick the rule-based engine when a chat must never leave Felixa's server.</li></ul></div>
-      <div class="panel" id="p3"><h2>You get the result. <span class="grad">The upload is deleted.</span></h2>
-      <p>Hermit shows the stage chart, the patterns found and the flags, then deletes your uploaded file. What stays is what you need to look at the result again: the findings of the run, kept in your organisation's space, and a count of messages read.</p>
-      <ul><li>The original upload is deleted after reading.</li><li>Your results stay in your organisation's workspace until you remove them.</li><li>Every flag links back to the wording behind it, so you can check Hermit's reasoning.</li></ul></div>
+      <div class="panel" id="p3"><h2>You get the result. <span class="grad">The file itself is deleted.</span></h2>
+      <p>Hermit shows the stage chart, the patterns found and the flags, then deletes your uploaded file. What stays is what you need to look at it again: its text, with the writers shown as Person A, B, C, under Database until you remove it; the findings of the run, kept in your organisation's space; and a count of messages read.</p>
+      <ul><li>The original upload is deleted after reading.</li><li>The text of an added file stays on Felixa's server until you remove it.</li><li>Your results stay in your organisation's workspace until you remove them.</li><li>Every flag links back to the wording behind it, so you can check Hermit's reasoning.</li></ul></div>
       <div class="panel" id="p4"><h2>Felixa sees numbers, <span class="grad">not conversations.</span></h2>
       <p>Felixa's dashboard receives usage counts to run licences and limits: how many messages were read, which service ran, and when. Chat text is never part of that report. Access requests, approvals and keys are handled in the same dashboard, with an audit log of who approved what.</p>
       <ul><li>Counts only: messages read, runs, devices.</li><li>Keys for sources such as YouTube are kept encrypted in Master and are never shown to users.</li><li>Every approval and key change is logged.</li></ul></div>
@@ -32,8 +32,8 @@
 
 <section><div class="wrap narrow">
   <div class="sec-h rv"><span class="eyebrow">Straight answers</span><h2>The questions people ask first.</h2></div>
-  <details class="faq rv"><summary>Does Hermit store my chat?</summary><div>Hermit deletes the uploaded file after reading it and keeps the results of the run for you. Felixa keeps counts of what was read, never the words.</div></details>
-  <details class="faq rv"><summary>Can Felixa staff read my conversations?</summary><div>The usage report that reaches Felixa holds counts and no chat text. Chats reach Felixa's storage only when you choose to share one for training.</div></details>
+  <details class="faq rv"><summary>Does Hermit store my chat?</summary><div>Yes, until you remove it. Hermit deletes the file itself after reading it and keeps its text under Database, with the writers shown as Person A, B, C. Names written inside the messages stay in that text.</div></details>
+  <details class="faq rv"><summary>Can Felixa staff read my conversations?</summary><div>The usage report that reaches Felixa holds counts and no chat text. Files you add are stored on Felixa's server until you remove them. A chat is used for training only when you choose to share it.</div></details>
   <details class="faq rv"><summary>Does my chat go to an outside AI?</summary><div>Only when your organisation selects the AI reader. Then Hermit replaces names in the message text before it leaves. The rule-based engine runs on Felixa's own server.</div></details>
   <details class="faq rv"><summary>Is the replacement of names perfect?</summary><div>No. Rules and a name list catch most names. A nickname that does not look like a name can slip through, which is why we call it pseudonymisation and give you the choice of engine.</div></details>
   <details class="faq rv"><summary>Who can open my organisation's Hermit?</summary><div>People with your organisation's access code or passkey, after the Felixa team approved the request. The code is for your team only.</div></details>

@@ -209,6 +209,48 @@ def test_an_uploaded_source_can_be_read_and_removed(client):
     assert client.delete(f"/api/sources/{j['id']}").status_code == 200 and client.get("/api/sources").json()["sources"] == []
 
 
+def listed(client):
+    return [s["id"] for s in client.get("/api/sources").json()["sources"]]
+
+
+def test_on_the_hosted_server_an_added_file_is_still_there_after_a_restart(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); path = tmp_path / "data" / "added" / (j["id"] + ".json")
+    assert path.stat().st_mode & 0o777 == 0o600
+    on_disk = path.read_text()
+    assert "Ann" not in on_disk and "Lindqvist" not in on_disk and "Person A" in on_disk          # what is shown is what is kept, never the names of the writers
+    ingest.clear()                                                                                # what a restart does to the memory
+    assert listed(client) == [j["id"]] and len(ingest.snapshot(j["id"])) == 6
+    assert client.delete(f"/api/sources/{j['id']}").status_code == 200 and not path.exists()
+    ingest.clear()
+    assert listed(client) == []
+
+
+def test_who_spoke_is_still_marked_after_a_restart(client, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = ingest.add_upload("Voice", "voice", "Voice recording", [{"who": "", "text": t, "t": None} for t in ("one", "two")], needs_speakers=True)
+    ingest.clear(); assert client.get("/api/sources").json()["sources"][0]["status"] == "Add who spoke"
+    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B"]}).status_code == 200
+    ingest.clear(); assert client.get("/api/sources").json()["sources"][0]["status"] == "Ready" and [m["who"] for m in ingest.snapshot(j["id"])] == ["Person A", "Person B"]
+
+
+def test_on_a_persons_own_computer_nothing_of_a_file_reaches_the_disk(client, tmp_path, monkeypatch):
+    monkeypatch.delenv("PTB_KEEP_UPLOADS", raising=False)
+    from ptb_app import ingest
+    assert up(client, "chat.txt", WA.encode()).status_code == 200
+    assert not (tmp_path / "data" / "added").exists()
+    ingest.clear(); assert listed(client) == []
+
+
+def test_a_damaged_kept_file_does_not_take_the_others_with_it(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); (tmp_path / "data" / "added" / "up_broken.json").write_text("{not json")
+    ingest.clear(); assert listed(client) == [j["id"]]
+
+
 def deci_json(messages, **extra):
     return json.dumps({"schema_version": "felixa.messages.privacy.v1", "source": "apple_messages_local", "privacy_status": "pseudonymized_manual_review_required", "message_count": len(messages),
                        "incomplete_message_count": 2, "record_limit_reached": False, "messages": messages, **extra}).encode()
