@@ -14692,7 +14692,7 @@ section#events.envpage>.top .env-badge{display:block;line-height:1.7}
     const on = row.querySelector('[aria-pressed=true]');
     if (on && row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
   };
-  const scan = () => document.querySelectorAll('#flow select').forEach(s => { if (!s.closest('.an-head')) paint(s); });
+  const scan = () => document.querySelectorAll('#flow select').forEach(s => { if (!s.closest('.an-head, .v9-bar')) paint(s); });
   let waiting = false;
   const later = () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; scan(); }, 0); } };
   document.addEventListener('change', later, true);
