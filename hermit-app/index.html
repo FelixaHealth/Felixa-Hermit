@@ -13957,6 +13957,23 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 }
 @keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
+/* dropdowns as one row of buttons on phones (nothing floats over the page) */
+.pick{display:none}
+@media(max-width:720px){
+  html body #flow .picked{display:none!important}
+  html body #flow .pick{display:flex;gap:5px;width:100%;min-width:0;overflow-x:auto;scrollbar-width:none;margin:0}
+  html body #flow .pick[hidden]{display:none}
+  html body #flow .pick::-webkit-scrollbar{display:none}
+  html body #flow .pick button{flex:1 0 auto;height:36px;min-height:36px;margin:0;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:none;cursor:pointer}
+  :root:not(.hm):not([data-theme=dark]) body #flow .pick button{background:#fffdf8;border-color:#d9cdb4}
+  html body #flow .pick button[aria-pressed=true]{background:#f7a21b!important;border-color:#c87a00!important;color:#1d1203!important}
+  html body #flow .pick button:disabled{opacity:.4}
+  html body #flow .an-sens .an-audsel{flex-wrap:wrap!important}
+  html body #flow .an-sens .an-audsel .pick:first-of-type{flex:1 0 100%}
+  html body #flow .an-sens .an-audsel .pick:nth-of-type(2){flex:1 1 0;width:0}
+  html body #flow #source .sp-head h3{white-space:nowrap;flex:none}
+  html body #flow #source .sp-head .pick{flex:1 1 0}
+}
 /* Back and Next: one slim row with no frame around it and no gap; Next takes the rest of the row, on the right */
 @media(max-width:700px){
   html body #flow .an-foot{background:var(--bg,#f4efe1)!important;border:0!important;border-radius:0!important;gap:6px!important;padding:5px 0 calc(5px + env(safe-area-inset-bottom))!important;height:auto!important}
@@ -14323,5 +14340,40 @@ section#events.envpage>.top .env-badge{display:block;line-height:1.7}
 #events #fo-list>li.fo-card{gap:4px}#events .fo-card .ib{width:28px}#events .fo-card.open .rw-m{display:none}}
 @media(max-width:360px){#events .dbx-cal-h{grid-template-columns:30px minmax(0,1fr) 30px 36px;padding:8px 6px 0}#events .dbx-cal-h h3{font-size:17px}#events .dbx-nav{width:30px}#events .dbx-today{width:36px;height:34px}}
 </style>
+<script id="pick-rows">
+/* Phones: a dropdown opens a floating menu over the page, so each one on New analysis shows as one row of buttons instead.
+   The select stays in the page, hidden, and keeps the value: a tap sets it and fires the same events as picking from the menu. */
+(function () {
+  const paint = s => {
+    const host = s.closest('label') && !s.closest('label').textContent.replace([...s.options].map(o => o.text).join(''), '').trim() ? s.closest('label') : s;
+    let row = s.pickRow;
+    if (!row) {
+      row = s.pickRow = document.createElement('div'); row.className = 'pick'; row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', s.getAttribute('aria-label') || s.name || 'Choose');
+      host.classList.add('picked');
+    }
+    if (row.previousElementSibling !== host) host.after(row);
+    if (row.hidden !== host.hidden) row.hidden = host.hidden;
+    const opts = [...s.options].filter(o => !(o.disabled && !o.value)), sig = JSON.stringify([s.value, s.disabled, opts.map(o => [o.value, o.text, o.disabled])]);
+    if (row.dataset.sig === sig) return;
+    row.dataset.sig = sig;
+    row.replaceChildren(...opts.map(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.title = o.text; b.textContent = o.text.replace(/^Last /, '').replace(/ hours$/, ' h').replace(/^All messages \((.+)\)$/, 'All $1').replace(/ messages$/, '').replace(/^All in this period \(about (.+)\)$/, 'All ~$1').replace(/^All sources$/, 'All'); b.disabled = s.disabled || o.disabled;
+      b.setAttribute('aria-pressed', String(o.value === s.value));
+      b.addEventListener('click', () => { if (s.value === o.value) return; s.value = o.value; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); paint(s); });
+      return b;
+    }));
+    const on = row.querySelector('[aria-pressed=true]');
+    if (on && row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  };
+  const scan = () => document.querySelectorAll('#flow select').forEach(paint);
+  let waiting = false;
+  const later = () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; scan(); }, 0); } };
+  document.addEventListener('change', later, true);
+  document.addEventListener('click', later, true);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  scan();
+})();
+</script>
 </body>
 </html>
