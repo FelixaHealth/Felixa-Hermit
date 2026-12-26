@@ -7618,7 +7618,8 @@ window.drawOvChart=drawOvChart;
   document.addEventListener('keydown',key,true); pop={el,key,trigger}; inp.focus(); inp.select();
  }
  $('ws-rename').addEventListener('click',e=>editor('ws',e.currentTarget));
- ['env-look','env-look2'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('click',e=>{ e.stopPropagation(); editor('env',e.currentTarget); }); });
+ window.ENVEDITLOOK=a=>editor('env',a);
+['env-look','env-look2'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('click',e=>{ e.stopPropagation(); editor('env',e.currentTarget); }); });
  document.addEventListener('pointerdown',e=>{ if(pop&&!pop.el.contains(e.target)&&e.target!==pop.trigger&&!pop.trigger.contains(e.target)) close(false); },true);
  paint(); sync();
 })();
@@ -8866,16 +8867,29 @@ show('radar');
           row.append(h('button',{type:'button',class:'hb-chip'+(on?' on':'')+(todo?' todo':''),'aria-current':on?'step':null,title:L[i]+': '+V[i],'aria-label':L[i]+': '+V[i],onclick:()=>{ if(edit){ capture(); W.step=i; W.err=''; paint(); } else openWiz(i); }},h('span',{class:'k','aria-hidden':'true'},ico(KI[i],20)),h('span',{class:'v',text:String(V[i])}))); }); sec.append(row); }
         w.append(sec); });
       return w; }
-    function envBar(){
-      const box=h('div',{class:'envbar'}), w=h('div',{class:'se2-r',role:'radiogroup','aria-label':'Environments'},h('span',{class:'se2-k',text:'Environments'}));
-      ENVL.list.forEach((e,i)=>{ if(e.pending) return; w.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':ENVL.cur===i,onclick:()=>{ if(i!==ENVL.cur){ VV.del=false; eswitch(i); paint(); } }},i===ENVL.cur?ENVP.name:e.name)); });
-      const act=h('span',{class:'envact2'});
-      act.append(h('button',{type:'button',class:'envb',title:'Add an environment','aria-label':'Add an environment',onclick:()=>{ VV.del=false; wpFold(true); show('environment'); startNew(); }},h('b',{'aria-hidden':'true',text:'+'}),h('span',{text:'Add'})),
-        h('button',{type:'button',class:'envb',title:'Edit this environment','aria-label':'Edit this environment',onclick:()=>{ VV.del=false; openWiz(0); }},ico('pen',14),h('span',{text:'Edit'})),
-        h('button',{type:'button',class:'envb',title:'Remove this environment','aria-label':'Remove this environment',onclick:()=>{ VV.del=!VV.del; paint(); }},h('b',{'aria-hidden':'true',text:'−'}),h('span',{text:'Remove'})));
-      w.firstChild.after(act); box.append(w);
-      if(VV.del) box.append(h('div',{class:'envdel',role:'alert'},h('span',{text:'Remove "'+(ENVP.name||'this environment')+'"? Its setup, profile and research notes go with it.'}),ibtn('check','Yes, remove it',removeEnv,'pri'),ibtn('x','No, keep it',()=>{ VV.del=false; paint(); })));
-      return box; }
+    /* the environments as cards, laid out like Phantom's Communities: one row each, the open one shows its setup */
+    const envLive=cn=>cn.some(x=>['api','discord','twl'].includes(x.k));
+    const envSum=(cn,k)=>cn.length?cn.reduce((a,x)=>a+(parseInt(String(x[k]||'').replace(/\D/g,''),10)||0),0).toLocaleString('en-US'):'–';
+    function envTile(e,cur){ const t=h(cur?'button':'span',{class:'ev-tile'});
+      if(cur){ t.type='button'; t.title='Change the name, icon, colour and picture'; t.setAttribute('aria-label',t.title); t.addEventListener('click',ev=>{ ev.stopPropagation(); if(window.ENVEDITLOOK) ENVEDITLOOK(ev.currentTarget); }); }
+      if(e.logo&&window.ENVLOGO) t.innerHTML=ENVLOGO(e.logo,26); else if(e.icon&&window.ENVICON){ t.innerHTML=ENVICON(e.icon,24); if(e.color) t.style.background=e.color; } else t.append(ico('users',24));
+      return t; }
+    function envRowEl(e,i){ const cur=ENVL.cur===i, open=cur&&!VV.shut, cn=connList(e), name=(cur?ENVP.name:e.name)||'Untitled', live=envLive(cn);
+      const n=(k,v,l)=>h('span',{class:'ev-n',title:v+' '+l},ico(k,20),h('b',{text:v}),h('i',{text:l}));
+      const row=h('div',{class:'ev-row'+(open?' on':'')},envTile(e,cur),h('button',{type:'button',class:'ev-main','aria-expanded':String(open),onclick:()=>{ VV.del=false; if(cur) VV.shut=!VV.shut; else { VV.shut=false; eswitch(i); } paint(); }},
+        h('b',{class:'ev-name',text:name}),h('span',{class:'ev-pill'+(live?' live':'')},ico(live?'link':'up',16),live?'Live':'Upload'),n('users',envSum(cn,'ppl'),'Members'),n('chat',envSum(cn,'msgs'),'Messages'),h('span',{class:'ev-go','aria-hidden':'true',text:'›'})));
+      return row; }
+    function envCard(){ const e=rec(), name=ENVP.name||'This environment', fr=(e.types||[]).map(x=>nm(X.ENV,x)).join(', ')||'Not set', ag=nm(X.AGE,e.age), cn=connList(e), researched=ENVP.sources.length>0, lv=lvOf(e);
+      const line=(k,l,v,step)=>h('button',{type:'button',class:'ev-line',title:l+': '+v,'aria-label':l+': '+v,onclick:()=>openWiz(step)},ico(k,18),h('b',{text:l}),h('span',{text:v}));
+      const rb=(k,l,fn,id)=>h('button',{type:'button',class:'ev-rb',id:id||null,title:l,'aria-label':l,onclick:fn},ico(k,18));
+      const left=h('section',{class:'ev-card ev-org'},h('h2',{text:name}),h('p',{class:'ev-sub',text:fr+' · '+ag}),
+        line('link','Connect',cn.length?cn.length+' connected':'None',1),line('users','Age group',ag,2),line('layers','Frame',fr,3),line('doc','Policies',(e.policy&&e.policy.mode)||'No written policy',4),line('globe','Languages',((e.ans&&e.ans.Languages)||['English']).join(', '),5),
+        h('div',{class:'ev-acts'},rb('pen','Edit this environment',()=>{ VV.del=false; openWiz(1); }),rb('minus','Remove this environment',()=>{ VV.del=!VV.del; paint(); })));
+      if(VV.del) left.append(h('div',{class:'envdel',role:'alert'},h('span',{text:'Remove "'+name+'"? Its setup, profile and research notes go with it.'}),ibtn('check','Yes, remove it',removeEnv,'pri'),ibtn('x','No, keep it',()=>{ VV.del=false; paint(); })));
+      const tile=(k,title,sub,chip,warn,step)=>h('button',{type:'button',class:'ev-card ev-side',title:title+': '+sub,onclick:()=>openWiz(step)},ico(k,26),h('span',{class:'ev-t'},h('b',{text:title}),h('small',{text:sub})),h('span',{class:'ev-chip'+(warn?' warn':''),text:chip}));
+      return h('div',{class:'ev-panel'},left,h('div',{class:'ev-right'},
+        tile('flask','Environment',researched?'Read '+ENVP.collected:'Nothing read yet',researched?'Read':'Not read',!researched,WK.length-2),
+        tile('sliders','Sensitivity',ag+' · '+fr,lv,false,6))); }
     const addBtn=document.getElementById('env-add'); if(addBtn) addBtn.addEventListener('click',()=>{ wpFold(true); show('environment'); startNew(); });
     /* ---- AI summary at the top of the Profile: written from the rows, editable with the pencil ---- */
     const SUM={edit:false,draft:null,busy:false,msg:'',confirm:''};
@@ -8898,7 +8912,7 @@ show('radar');
       SUM.busy=false; SUM.confirm=''; paint(); }
     const penIcon=()=>{ const b=h('button',{type:'button',class:'ib','aria-label':'Edit the summary',title:'Edit the summary',onclick:()=>{ SUM.edit=true; SUM.draft=Object.assign({},rec().summary); SUM.confirm=''; paint(); }}); b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg>'; return b; };
     /* icons instead of words: each one has a tooltip and an accessible name */
-    const IC2={check:'<path d="M5 12l4 4 10-10"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',q:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.200a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',refresh:'<path d="M20 12a8 8 0 1 1-2.300-5.700M20 4v5h-5"/>',pen:'<path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',link:'<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>',shield:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',back:'<path d="M15 6l-6 6 6 6"/>',next:'<path d="M9 6l6 6-6 6"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',users:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><circle cx="17.500" cy="9" r="2.500"/><path d="M17 14.200c2.700.2 4.500 2.100 4.500 5.300"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',tag:'<path d="M3 3h8.500L21 12.500 12.500 21 3 11.500z"/><circle cx="7.500" cy="7.500" r="1.300"/>',flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3"/><path d="M7.500 15h9"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'};
+    const IC2={chat:'<path d="M21 11.500a8.400 8.400 0 0 1-12 7.600L3 21l1.900-5.700A8.400 8.400 0 1 1 21 11.500z"/>',up:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.500 4.500 0 0 1-1 9M12 20v-7M9 15l3-3 3 3"/>',minus:'<path d="M5 12h14"/>',check:'<path d="M5 12l4 4 10-10"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',q:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.200a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',refresh:'<path d="M20 12a8 8 0 1 1-2.300-5.700M20 4v5h-5"/>',pen:'<path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19l-4 1z"/><path d="M14 7l3 3"/>',sliders:'<path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',link:'<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>',shield:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',back:'<path d="M15 6l-6 6 6 6"/>',next:'<path d="M9 6l6 6-6 6"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',users:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><circle cx="17.500" cy="9" r="2.500"/><path d="M17 14.200c2.700.2 4.500 2.100 4.500 5.300"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',tag:'<path d="M3 3h8.500L21 12.500 12.500 21 3 11.500z"/><circle cx="7.500" cy="7.500" r="1.300"/>',flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3"/><path d="M7.500 15h9"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'};
     const ico=(k,n)=>{ const e=h('span',{class:'se2-i','aria-hidden':'true'}); e.innerHTML='<svg viewBox="0 0 24 24" width="'+(n||14)+'" height="'+(n||14)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">'+IC2[k]+'</svg>'; return e; };
     const KIND={F:['check','Fact: a source says it'],I:['eye','Reading: our interpretation'],N:['q','Unverified: not found, or not enough data'],Y:['pen','Written by you']}, KW={F:'facts',I:'readings',N:'unverified',Y:'written by you'};
     const kindIc=k=>h('span',{class:'se2-g '+k,title:KIND[k][1],'aria-label':KIND[k][1],role:'img'},ico(KIND[k][0],17));
@@ -8935,25 +8949,30 @@ show('radar');
       return w; }
     function view(){
       const w=h('div',{class:'se2-b'}), e=rec(), tp=strictType(e.age,e.types), lv=e.level||X.LVN[X.recommend(e.age,tp).lvl], cn=connList(e);
-      w.append(envBar());
-      w.append(bandsEl(false));
+      w.append(h('div',{class:'ev-title'},ico('users',24),h('h2',{text:'Environments'}),h('button',{type:'button',class:'ev-add',title:'Add an environment','aria-label':'Add an environment',onclick:()=>{ VV.del=false; VV.shut=false; wpFold(true); show('environment'); startNew(); }},ico('plus',20))));
+      const list=ENVL.list.map((x,i)=>[x,i]).filter(x=>!x[0].pending), at=list.findIndex(x=>x[1]===ENVL.cur);
+      list.slice(0,at+1).forEach(([x,i])=>w.append(envRowEl(x,i)));
+      const out=w, rest=()=>{ list.slice(at+1).forEach(([x,i])=>out.append(envRowEl(x,i))); return out; };
+      if(VV.shut) return rest();
+      const body=h('div',{class:'ev-body'},envCard()); out.append(body);
       const done=ENVP.sources.length>0, nRows=ENVP.sections.reduce((a,x)=>a+x[1].length,0);
       if(e.summary===undefined) e.summary=null;
-      if(!nRows&&!done){ w.append(emptyCard()); return w; }
-      w.append(summaryCard());
+      if(!nRows&&!done){ body.append(emptyCard()); return rest(); }
+      body.append(summaryCard());
       ENVP.sections.forEach(([sec,rows])=>{ if(!rows.length) return;
         const nF=rows.filter(r=>r[2]==='F').length, nI=rows.filter(r=>r[2]==='I').length, nN=rows.filter(r=>r[2]==='N').length, nY=rows.filter(r=>r[2]==='Y').length, open=VV.open[sec]!==false;
-        w.append(h('button',{type:'button',class:'se2-f','aria-expanded':String(open),onclick:()=>{ VV.open[sec]=!open; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('span',{class:'gi','aria-hidden':'true'},ico(GI[sec],20)),h('b',{text:sec}),cnts(nF,nI,nN,nY)));
-        if(open) w.append(rowsTable(sec,rows)); });
-      if(done){ w.append(h('button',{type:'button',class:'se2-f','aria-expanded':String(VV.src),onclick:()=>{ VV.src=!VV.src; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('span',{class:'gi','aria-hidden':'true'},ico('link',20)),h('b',{text:'Sources'}),h('span',{class:'sum',text:ENVP.sources.length+' read · '+ENVP.collected})));
-        if(VV.src){ const tb=h('table',{class:'se2-tb'}); ENVP.sources.forEach(q=>tb.append(h('tr',null,h('td',{class:'d',text:q[0]}),h('td',{class:'v',text:q[1]}),h('td',{class:'d se2-x',text:q[2]}),h('td',{class:'d',text:q[3]}),h('td',{class:'d se2-x',text:q[4]})))); w.append(tb); } }
-      if(VV.addf) w.append(addForm());
-      w.append(h('div',{class:'se2-r se2-bot'},ibtn('spark','Research with AI',()=>openWiz(WK.length-2),'pri big',false,'se2-ai'),ibtn('plus','Write a row yourself',()=>{ VV.addf=VV.addf||{sec:'Environment',label:'',value:'',err:'',cf:''}; VV.edit=null; VV.rm=null; paint(); later('se2-nl'); },'big',false,'se2-self'),h('span',{class:'note',role:'status',text:VV.msg||(done?'AI searches again from the last setup step.':'')})));
-      return w; }
+        body.append(h('button',{type:'button',class:'se2-f','aria-expanded':String(open),onclick:()=>{ VV.open[sec]=!open; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('span',{class:'gi','aria-hidden':'true'},ico(GI[sec],20)),h('b',{text:sec}),cnts(nF,nI,nN,nY)));
+        if(open) body.append(rowsTable(sec,rows)); });
+      if(done){ body.append(h('button',{type:'button',class:'se2-f','aria-expanded':String(VV.src),onclick:()=>{ VV.src=!VV.src; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('span',{class:'gi','aria-hidden':'true'},ico('link',20)),h('b',{text:'Sources'}),h('span',{class:'sum',text:ENVP.sources.length+' read · '+ENVP.collected})));
+        if(VV.src){ const tb=h('table',{class:'se2-tb'}); ENVP.sources.forEach(q=>tb.append(h('tr',null,h('td',{class:'d',text:q[0]}),h('td',{class:'v',text:q[1]}),h('td',{class:'d se2-x',text:q[2]}),h('td',{class:'d',text:q[3]}),h('td',{class:'d se2-x',text:q[4]})))); body.append(tb); } }
+      if(VV.addf) body.append(addForm());
+      body.append(h('div',{class:'se2-r se2-bot'},ibtn('spark','Research with AI',()=>openWiz(WK.length-2),'pri big',false,'se2-ai'),ibtn('plus','Write a row yourself',()=>{ VV.addf=VV.addf||{sec:'Environment',label:'',value:'',err:'',cf:''}; VV.edit=null; VV.rm=null; paint(); later('se2-nl'); },'big',false,'se2-self'),h('span',{class:'note',role:'status',text:VV.msg||(done?'AI searches again from the last setup step.':'')})));
+      return rest(); }
     /* the groups show up when there is something to show: rows AI wrote, or rows the person wrote. Every row has a pencil and a minus; saving and removing ask first. */
     function emptyCard(){
       const c=h('div',{class:'se2-empty',role:'region','aria-label':'Profile rows'}), f=VV.addf;
-      c.append(h('span',{class:'ei','aria-hidden':'true'},ico('spark',30)),h('b',{text:'Nothing to show yet'}),h('p',{text:'The profile appears after AI has researched this place, or after you write a row yourself.'}));
+      c.append(h('span',{class:'ei','aria-hidden':'true'},ico('spark',18)),h('b',{text:'Nothing to show yet'}),h('button',{type:'button',class:'se2-why',title:'Why is this empty?','aria-label':'Why is this empty?','aria-expanded':String(!!VV.why),onclick:()=>{ VV.why=!VV.why; paint(); }},'i'));
+      if(VV.why) c.append(h('p',{class:'why',text:'The profile appears after AI has researched this place, or after you write a row yourself.'}));
       if(f) c.append(addForm());
       else c.append(h('div',{class:'ea'},ibtn('spark','Research with AI',()=>openWiz(WK.length-2),'pri big',false,'se2-ai'),ibtn('pen','Write a row yourself',()=>{ VV.addf={sec:'Environment',label:'',value:'',err:'',cf:''}; paint(); later('se2-nl'); },'big',false,'se2-self')));
       if(VV.msg) c.append(h('p',{class:'note',role:'status',text:VV.msg}));
@@ -9051,7 +9070,7 @@ show('radar');
         const top=document.createElement('div'); top.className='top'; const hh=document.createElement('h1'); hh.textContent=title; const bd=document.createElement('span'); bd.className='badge env-badge'; top.append(hh,bd);
         if(act){ act.classList.remove('ovf-act'); act.classList.add('envact'); top.append(act); }
         if(body){ body.hidden=false; body.classList.remove('ovf-b'); } old.remove(); sec.id=id; sec.append(top); if(body) sec.append(body); main.insertBefore(sec,anchor); }); })();
-    function paint(){ host.textContent=''; host.append(W.open?wizard():view()); navList(); }
+    function paint(){ host.textContent=''; host.append(W.open?wizard():view()); document.getElementById('environment').classList.toggle('ev-on',!W.open); navList(); }
     X.on(paint); paint();
     /* Overview: one plain sentence */
     const line=$('ov-env-t');
@@ -12356,6 +12375,51 @@ html:not(.hm) .hb-chip.todo .v{color:#9a5a00}
 #pm-drop .pm-i,.pm-i{display:inline-grid;place-items:center;width:32px;height:32px;margin-left:8px;border-radius:50%;border:1.5px solid var(--ink2);background:transparent;color:var(--ink);font:italic 700 16px/1 Georgia,serif;cursor:pointer}
 .pm-i[aria-expanded=true]{background:var(--ink);color:var(--card)}
 .pm-srcbox{margin:8px 0 0;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s1);color:var(--ink);font-size:15px;line-height:1.55}
+/* Organization, environment view: cards laid out like Phantom's Communities, in Hermit's golden orange */
+#environment.ev-on>.top{display:none}
+#environment.ev-on>.card{background:transparent;border:0;box-shadow:none;padding:0!important}
+#se2-host{--ev-o:#dc9114;--ev-od:#9a6209;--ev-line:#eadfc3;--ev-bg:#fffdf8;--ev-tx:#1b1206;--ev-mu:#6a5b4b;--ev-on:#fdecc4}
+:root.hm #se2-host{--ev-od:#f6c453;--ev-line:#4a3a18;--ev-bg:#17130c;--ev-tx:#f6eedb;--ev-mu:#c4b5a3;--ev-on:#3a2a08}
+#se2-host .se2-b{padding:0;border:0;margin:0;gap:8px}
+.ev-title{display:flex;align-items:center;gap:8px;color:var(--ev-od)}
+#se2-host .ev-title h2{margin:0 6px 0 0;font-size:22px;text-transform:none;letter-spacing:0;color:var(--ev-tx)}
+#se2-host .ev-add{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid #b8750a;background:linear-gradient(180deg,#f6c453,#dc9114);color:#1b1206}
+.ev-row{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border:1px solid var(--ev-line);border-radius:18px;background:var(--ev-bg);color:var(--ev-tx);box-shadow:0 8px 18px -14px rgba(60,42,8,.5)}
+.ev-row.on{border-color:var(--ev-o);background:linear-gradient(90deg,var(--ev-on),var(--ev-bg) 60%)}
+#se2-host .ev-tile{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:13px;display:grid;place-items:center;background:linear-gradient(180deg,#f6c453,#dc9114);color:#1b1206;overflow:hidden}
+#se2-host button.ev-tile{cursor:pointer}
+#se2-host .ev-main{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ev-name{flex:1;min-width:0;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.ev-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--ev-o);font-size:13px;font-weight:700;white-space:nowrap}
+.ev-pill .se2-i{color:var(--ev-od)}
+.ev-pill.live{background:linear-gradient(180deg,#f6c453,#dc9114);color:#1b1206}.ev-pill.live .se2-i{color:inherit}
+.ev-n{display:grid;grid-template-columns:auto auto;column-gap:6px;align-items:center;padding-left:12px;border-left:2px solid var(--ev-o);line-height:1.1}
+.ev-n .se2-i{grid-row:1/3;color:var(--ev-od)}.ev-n b{font-size:17px}.ev-n i{font-style:normal;font-size:12px;color:var(--ev-mu)}
+.ev-go{font-size:24px;line-height:1;transition:transform .15s}.ev-row.on .ev-go{transform:rotate(90deg)}
+.ev-body{display:flex;flex-direction:column;gap:8px}
+.ev-panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+.ev-right{display:grid;gap:8px;align-content:start}
+#se2-host .ev-card{border:1px solid var(--ev-line);border-radius:16px;background:var(--ev-bg);color:var(--ev-tx);padding:10px 14px;box-shadow:0 8px 18px -14px rgba(60,42,8,.5)}
+#se2-host .ev-org h2{margin:0;font-size:17px;text-transform:none;letter-spacing:0;color:var(--ev-tx)}
+.ev-sub{margin:0 0 4px;font-size:13px;color:var(--ev-mu)}
+#se2-host .ev-line{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0;border:0;border-top:1px solid var(--ev-line);background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.ev-line .se2-i,.ev-side>.se2-i{color:var(--ev-od);flex:none}
+.ev-line>span:last-child{margin-left:auto;color:var(--ev-mu);text-align:right}
+.ev-acts{display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--ev-line)}
+#se2-host .ev-rb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ev-o);background:var(--ev-bg);color:var(--ev-od);cursor:pointer}
+#se2-host .ev-side{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;cursor:pointer}
+.ev-t{flex:1;min-width:0;display:flex;flex-direction:column}.ev-t b{font-size:16px}.ev-t small{font-size:13px;color:var(--ev-mu);line-height:1.3}
+.ev-chip{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--ev-o);color:var(--ev-od);white-space:nowrap}
+.ev-chip.warn{background:var(--ev-on)}
+#se2-host .se2-empty{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;text-align:left;margin:0;padding:8px 14px;border:1px solid var(--ev-line);border-radius:16px;background:var(--ev-bg)}
+#se2-host .se2-empty .ei{display:none}
+#se2-host .se2-empty b{font-size:16px;color:var(--ev-tx)}
+#se2-host .se2-empty .se2-why{width:26px;height:26px;border-radius:50%;border:1px solid var(--ev-o);background:none;color:var(--ev-od);font:italic 700 14px Georgia,serif;cursor:pointer}
+#se2-host .se2-empty .why,#se2-host .se2-empty .note{order:2;width:100%;max-width:none;font-size:13px;margin:0;color:var(--ev-mu)}
+#se2-host .se2-empty .ea{margin:0 0 0 auto;gap:8px}
+#se2-host .se2-empty .ea .ib.big{width:38px;height:38px;border-radius:50%;border:1px solid var(--ev-o);background:var(--ev-bg);color:var(--ev-od);box-shadow:none}
+#se2-host .se2-empty .ea .ib.big.pri{background:linear-gradient(180deg,#f6c453,#dc9114);border-color:#b8750a;color:#1b1206}
+@media(max-width:700px){.ev-panel{grid-template-columns:minmax(0,1fr)}.ev-pill{display:none}.ev-n i{display:none}#se2-host .ev-main{gap:8px}.ev-n{padding-left:8px;column-gap:4px}.ev-n .se2-i{grid-row:auto}.ev-n b{font-size:15px}.ev-name{font-size:16px}#se2-host .ev-tile{width:40px;height:40px}}
 </style>
 <script>(function(){ var i=document.getElementById('pm-i'), t=document.getElementById('pm-src'); if(!i||!t) return; i.addEventListener('click',function(){ var open=t.hidden; t.hidden=!open; i.setAttribute('aria-expanded',String(open)); }); })();</script>
 <style>/* Sharing chats to improve Hermit (docs/CONTRIBUTE_API.md). Only used when a Hermit master address is set. */
