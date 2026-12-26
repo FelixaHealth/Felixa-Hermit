@@ -6529,7 +6529,7 @@ function patternCard(p){ const tid='ptt-'+(++uidn), c=CONF[p.confidence]||CONF.p
  const go=(label,ic,scr)=>h('button',{class:'obtn',type:'button',on:{click:()=>show(scr)}},icon(ic),label);
  return h('article',{class:'pt-card',id:`pattern-${p.id}`,tabindex:'-1','aria-labelledby':tid},
   h('div',{class:'pt-head'},
-   h('div',{class:'pt-title'},pmTile(p),h('h3',{id:tid},p.name),pmAttach(h('span',{class:`conf-badge cf-${p.confidence} pm-hv`,tabindex:'0','aria-label':c.label},icon(c.icon),c.label),`${c.label}: ${c.note.charAt(0).toLowerCase()}${c.note.slice(1)}. `+(p.mechanism&&p.mechanism.loop?`Goes round ${plural(p.mechanism.loop.repeats,'time')}, messages ${p.mechanism.loop.from_n} to ${p.mechanism.loop.to_n}.`:'')),p.source?pmAttach(h('span',{class:'tag pm-src pm-hv',tabindex:'0',role:'img','aria-label':SOURCE[p.source]||''},icon('sparkle')),SOURCE[p.source]||''):null,!inFocus(p)?h('span',{class:'out-ctx'},'Outside your questions'):null),
+   h('div',{class:'pt-title'},pmTile(p),h('h3',{id:tid},p.name),pmAttach(h('span',{class:`conf-badge cf-${p.confidence} pm-hv`,tabindex:'0','aria-label':c.label},icon(c.icon),c.label),`${c.label}: ${c.note.charAt(0).toLowerCase()}${c.note.slice(1)}. `+(p.mechanism&&p.mechanism.loop?`Goes round ${plural(p.mechanism.loop.repeats,'time')}, messages ${p.mechanism.loop.from_n} to ${p.mechanism.loop.to_n}.`:'')),p.source?pmAttach(h('span',{class:'tag pm-src pm-hv',tabindex:'0',role:'img','aria-label':SOURCE[p.source]||''},icon('sparkle')),SOURCE[p.source]||''):null,h('button',{type:'button',class:'pt-i','aria-label':'About this pattern','aria-expanded':'false',on:{click:e=>{ const b=e.currentTarget, d=b.closest('article').querySelector('.pt-how'); d.open=!d.open; b.setAttribute('aria-expanded',String(d.open)); if(d.open) d.scrollIntoView({block:'nearest'}); }}},'i'),!inFocus(p)?h('span',{class:'out-ctx'},'Outside your questions'):null),
    h('div',{class:'pt-gauges'},meter(p))),
   steps.length?h('div',{class:'pt-diagram'},diagramBlock(spec,strip)):null,
   ce.length?h('div',{class:'pt-counter'},icon('info'),h('div',null,h('h4',null,'Signs pointing the other way'),h('ul',null,ce.map(e=>h('li',null,h('span',{class:'n'},`#${e.n}`),' ',h('b',null,bdi(e.who)),': ',`“${cut(e.excerpt,80)}”`,e.what_happens?h('span',{class:'small muted pt-ce-what'},e.what_happens):null))))):null,
@@ -10867,6 +10867,12 @@ html body #overview .envc-t span .oc-m{width:14px;height:14px;vertical-align:-2p
  html body #overview #people .mrow::after{content:'';grid-area:st;justify-self:start;align-self:center;width:10px;height:10px;border-radius:50%;background:#2e7d32}
  html body #overview #people .mrow.wait::after{width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23b4530f%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%207v5l3%202%22/%3E%3C/svg%3E") center/contain no-repeat}
 }
+</style>
+<style>html body .dg-pill,html body .dg-pill-base{fill:#fdf0d2!important;stroke:#d8b64a!important}html body .dg-pill-t{fill:#4a3b17!important}html body .dg-cycle{stroke:#4a3b17!important}</style>
+<style>/* a pattern's explanation opens from the "i" in its title, so it takes no row of its own */
+html body .pt-title .pt-i{flex:none;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid #d8b64a;background:transparent;color:var(--ink);font:italic 700 15px Georgia,serif;margin-left:auto}
+html body .pt-title .pt-i[aria-expanded=true]{background:#f7a21b;border-color:#f7a21b;color:#17130f}
+@media screen{html body .pt-card details.pt-how>summary{display:none}html body .pt-card details.pt-how:not([open]){display:none}html body .pt-card:has(.pt-i[aria-expanded=true]) details.pt-how{display:block}}
 </style>
 <style>/* member invitation */
 .minv{border:0;background:none;padding:2px 0 0;margin:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink,#1f1e1d);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:28px}
