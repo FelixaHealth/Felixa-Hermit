@@ -30,13 +30,14 @@ def _send(msg):
 
 def _clean(t): return re.sub(r"[\r\n]+", " ", str(t or "")).strip()[:120]
 
-def _mail(to, subject, body, html=None):
+def _mail(to, subject, body, html=None, app=None):
     if not enabled(): return False
     if not re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", to or ""): return False
-    m = EmailMessage(); m["From"] = config.branded(_cfg()["from"]); m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
+    sender = (config.PHANTOM_MAIL_FROM if app and mail_html.app_of(app) == "phantom" else "") or _cfg()["from"]      # Phantom's customers hear from Phantom's address
+    m = EmailMessage(); m["From"] = config.branded(sender); m["To"] = to; m["Subject"] = _clean(subject); m.set_content(body)
     if html: m.add_alternative(html, subtype="html")
     m["Date"] = email.utils.formatdate(localtime=False)
-    m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(_cfg()["from"])[1].rsplit("@", 1)[-1] or "localhost"))
+    m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(sender)[1].rsplit("@", 1)[-1] or "localhost"))
     try: _send(m); return True
     except Exception as e:
         logging.getLogger("hermit").warning("mail not sent (%s): %s", _clean(subject), (type(e).__name__ + " " + str(e))[:160].replace(to, "<address>"))      # the reason, never the address
@@ -58,7 +59,7 @@ def reset_password(to, link_path, app=None):
     return _mail(to, f"Reset your {name} password",
                  f"Someone asked to reset the password for this address on {name}.\n\nOpen this link to choose a new password. It works once and expires in 2 hours:\n{url}\n\nIf it was not you, ignore this message: nothing changes.",
                  mail_html.to_customer("Reset your password", f"Someone asked to reset the password for this address on {name}. The link works once and expires in 2 hours. If it was not you, ignore this message: nothing changes.",
-                                       [], "Choose a new password", url, **({"app": app} if app else {})))
+                                       [], "Choose a new password", url, **({"app": app} if app else {})), app=app)
 
 def reminder(to, org_name, next_step, done, total):
     """A short nudge to an admin: what is done and the one next step."""
@@ -73,19 +74,41 @@ def activation_code(to, org_name, app, code):
     c = f"{code[:4]}-{code[4:8]}-{code[8:]}"
     return _mail(to, f"Your {name} code", f"Your free trial of {name} for {_clean(org_name)} is ready.\n\nYour code: {c}\n\nWrite it in the app and press Activate. The code works once.\n",
                  mail_html.to_customer("Your code", f"Your free trial of {name} for {_clean(org_name)} is ready. Write this code in the app and press Activate. It works once.",
-                                       [("Code", c)], "Open the app", SITE_APP.get(mail_html.app_of(app), SITE_APP["hermit"]), app=app))
+                                       [("Code", c)], "Open the app", SITE_APP.get(mail_html.app_of(app), SITE_APP["hermit"]), app=app), app=app)
 
 SITE_APP = {"hermit": "https://www.felixahealth.com/hermit/app/", "phantom": "https://www.felixahealth.com/phantom/app/"}
 
-def trial_reminder(to, org_name, app, days_left, url):
-    """The trial is about to end or has ended: one mail with the way to full access. days_left <= 0 means it has ended."""
+def _note(to, org_name, app, subject, head, line, button, url, fields=()):
+    """One short mail about access, in the app's look and from the app's address."""
+    org = _clean(org_name)
+    rows = [("Organisation", org)] + list(fields)
+    return _mail(to, subject, mail_html.text(head, line, rows, button, url), mail_html.to_customer(head, line, rows, button, url, app=app), app=app)
+
+def trial_reminder(to, org_name, app, days_left, url, paid=False):
+    """A trial or a paid period is about to end or has ended: one mail with one button. days_left <= 0 means it has ended."""
     name = mail_html.APPS[mail_html.app_of(app)][0]
     ended = days_left <= 0
-    head = "Your trial has ended" if ended else ("Your trial ends tomorrow" if days_left == 1 else f"Your trial ends in {days_left} days")
-    line = (f"The free trial of {name} for {_clean(org_name)} has ended. Nothing was deleted. Ask for full access and your team carries on where it stopped."
-            if ended else f"The free trial of {name} for {_clean(org_name)} ends soon. Ask for full access now and your team keeps working without a break.")
-    return _mail(to, f"{head}: {_clean(org_name)} on {name}", f"{line}\n\nAsk for full access here:\n{url}\n\nReply to this message if you need help.\n",
-                 mail_html.to_customer(head, line, [("Organisation", _clean(org_name))], "Ask for full access", url, app=app))
+    what = "access" if paid else "trial"
+    head = f"Your {what} has ended" if ended else (f"Your {what} ends tomorrow" if days_left == 1 else f"Your {what} ends in {days_left} days")
+    line = ("Nothing was deleted. " if ended else "") + ("One tap asks for renewal." if paid else "One tap asks for full access.") + " Nothing is charged."
+    return _note(to, org_name, app, f"{head}: {_clean(org_name)} on {name}", head, line, "Request renewal" if paid else "Request full access", url)
+
+def request_received(to, org_name, app):
+    name = mail_html.APPS[mail_html.app_of(app)][0]
+    return _note(to, org_name, app, f"We got your {name} request", "We got your request", "The Felixa team will answer by e-mail.", f"Open {name}", SITE_APP[mail_html.app_of(app)])
+
+def access_granted(to, org_name, app, until, extended):
+    name = mail_html.APPS[mail_html.app_of(app)][0]
+    head = "Access renewed" if extended else "Access granted"
+    return _note(to, org_name, app, f"{head}: {_clean(org_name)} on {name}", head, "Open the app and carry on. There is nothing to enter.", f"Open {name}", SITE_APP[mail_html.app_of(app)], [("Until", until)])
+
+def access_paused(to, org_name, app):
+    name = mail_html.APPS[mail_html.app_of(app)][0]
+    return _note(to, org_name, app, f"Access paused: {_clean(org_name)} on {name}", "Access paused", "Nothing was deleted. Reply to this e-mail if you have a question.", f"Open {name}", SITE_APP[mail_html.app_of(app)])
+
+def request_denied(to, org_name, app):
+    a = mail_html.app_of(app); name = mail_html.APPS[a][0]
+    return _note(to, org_name, app, f"Your {name} request", "Request not approved", "We cannot open access right now. Reply to this e-mail if you have a question.", "Visit our website", f"https://www.felixahealth.com/{a}/")
 
 def test(to):
     """One short test mail from the Hermit sender, so the owner can see that sending works."""

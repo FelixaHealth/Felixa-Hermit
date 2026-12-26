@@ -38,3 +38,4 @@ details.removed summary{cursor:pointer;font-weight:600;padding:6px 0}
 @media(max-width:700px){.feats label.chk{grid-template-columns:22px minmax(0,1fr)}.feats .op{grid-column:2;text-align:left}}
 
 fieldset.engs{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0}fieldset.engs legend{font-weight:600;padding:0 6px;font-size:14px}fieldset.engs label.chk{margin:6px 0}
+select.pick{font:inherit;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}

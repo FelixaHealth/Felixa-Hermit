@@ -11,6 +11,7 @@ import config, store
 import contribute as C
 import mailout as mailer
 import mail_html
+import mailer as customer
 
 log = logging.getLogger("hermit")
 DAY = 86400
@@ -127,6 +128,8 @@ def _db(immediate: bool = False):
                         c.execute("ALTER TABLE lic_requests ADD COLUMN profile TEXT NOT NULL DEFAULT '{}'")
                     if "options" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
                         c.execute("ALTER TABLE lic_requests ADD COLUMN options TEXT NOT NULL DEFAULT '[]'")           # a database made before the request options: no options asked for
+                    if "renew_org" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_requests)").fetchall()}:
+                        c.execute("ALTER TABLE lic_requests ADD COLUMN renew_org TEXT")                              # a request made with one tap in a reminder mail: the organisation it renews
                     if "member" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_installs)").fetchall()}:
                         c.execute("ALTER TABLE lic_installs ADD COLUMN member TEXT")                                 # a database made before people signed in: those devices belong to nobody in particular
                     if "confirmed_ts" not in {r["name"] for r in c.execute("PRAGMA table_info(lic_newsletter)").fetchall()}:
@@ -829,6 +832,8 @@ def post(h, p: str) -> None:
             return deciphier_access(h)
         if p == "/api/license/request":
             return request_access(h)
+        if p == "/api/license/renew":
+            return renew(h)
         if p == "/api/license/notify":
             return notify_me(h)
         if p == "/api/license/keys/request":
@@ -1490,7 +1495,7 @@ def admin_get(h, p: str) -> None:
             rows = c.execute("SELECT id, ts, kind, amount_cents, label, actor FROM lic_ledger WHERE org_id=? ORDER BY id DESC", (org["org_id"],)).fetchall()
             return h._json(200, {"org_id": org["org_id"], "balance_cents": org["balance_cents"], "currency": org["currency"], "entries": [dict(r) for r in rows]})
         if p == "/api/license/admin/requests":
-            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, code, product, options, app, profile FROM lic_requests ORDER BY ts DESC").fetchall()
+            rows = c.execute("SELECT id, ts, name, email, org_name, note, status, decided_ts, org_id, renew_org, code, product, options, app, profile FROM lic_requests ORDER BY ts DESC").fetchall()
             out = []
             for r in rows:
                 d = dict(r)
@@ -1730,6 +1735,7 @@ def _admin_set(h, c, me: str, b: dict) -> None:
         upd["pay_note"] = b["pay_note"].strip()
     if not upd and phantom_to is None:
         raise ValueError("Nothing to change")
+    before = lic
     if upd:
         c.execute("UPDATE licenses SET " + ", ".join(f"{k}=?" for k in upd) + " WHERE org_id=?", (*upd.values(), org_id))
     if phantom_to is not None:
@@ -1740,6 +1746,7 @@ def _admin_set(h, c, me: str, b: dict) -> None:
     if phantom_to is not None: names.append("phantom engine " + ("on" if phantom_to else "off"))
     store_audit(c, me, "lic.set", org_id, ",".join(names))
     _event(c, "set", org_id, f"{row['org_name']}: {', '.join(names)} changed by the owner.", None)
+    _tell_access(c, org_id, before, now)
     return h._json(200, row)
 
 
@@ -1758,7 +1765,7 @@ def _admin_ledger(h, c, me: str, b: dict) -> None:
     now = _now()
     eid = c.execute("INSERT INTO lic_ledger(org_id, ts, kind, amount_cents, label, actor) VALUES(?,?,?,?,?,?)", (org_id, now, kind, amt, label.strip(), me)).lastrowid
     lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
-    paid = lic["paid_until"]
+    paid, before = lic["paid_until"], lic
     if days:
         paid = max(now, paid or 0) + days * DAY
         c.execute("UPDATE licenses SET paid_until=? WHERE org_id=?", (paid, org_id))
@@ -1769,6 +1776,7 @@ def _admin_ledger(h, c, me: str, b: dict) -> None:
     store_audit(c, me, "lic.ledger", org_id, f"{kind}:{amt}")
     if kind == "payment":
         _event(c, "payment", org_id, f"Payment of {amt / 100:.2f} {row['currency']} recorded for {row['org_name']}.", None)
+    _tell_access(c, org_id, before, now)
     return h._json(200, {"entry_id": eid, "balance_cents": row["balance_cents"], "paid_until": paid})
 
 
@@ -1895,11 +1903,14 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
     if r["status"] != "pending":
         return h._err(409, "This request was already decided")
     now = _now()
+    if r["renew_org"]:
+        return _decide_renewal(h, c, me, b, r, dec, now)
     if dec == "deny":
         if r["org_id"]:                                      # it was waiting for setup: the organisation made for it has no device, no code and no use yet, so it goes with it
             c.execute("DELETE FROM orgs WHERE id=? AND id IN (SELECT org_id FROM licenses WHERE setup='pending')", (r["org_id"],))
         c.execute("UPDATE lic_requests SET status='denied', decided_ts=?, org_id=NULL WHERE id=?", (now, rid))
         store_audit(c, me, "lic.request_deny", None, rid)
+        _customer(customer.request_denied, r["email"], r["org_name"], product_of(r["product"]))
         return h._json(200, {"request_id": rid, "status": "denied"})
     if r["org_id"]:
         return h._err(409, "This request is waiting for setup. Use set up to finish it.")
@@ -1996,37 +2007,173 @@ def _admin_setup_confirm(h, c, me: str, b: dict) -> None:
     return h._json(200, out)
 
 
-# ---------- trial reminders: the trial needs no approval; Master only follows its end and nudges once before and once after
-SITE = {"hermit": "https://www.felixahealth.com/hermit/#access", "phantom": "https://www.felixahealth.com/phantom/#access"}
-REMIND_BEFORE_DAYS = 3
-REMIND_AFTER_DAYS = 14                      # a long-gone trial is not mailed late
+# ---------- access mails: reminders before and after a period ends, one tap in them to ask for more, and the answer by mail
+REMIND_BEFORE_DAYS = 3                      # a trial is mailed this close to its end
+REMIND_PAID_DAYS = 7                        # a paid period earlier: a payment takes longer to arrange
+REMIND_AGAIN_DAYS = 7                       # one more mail this long after the end, when nobody has asked
+REMIND_AFTER_DAYS = 14                      # a long-gone period is not mailed late
+LINK_DAYS = 60                              # how long the button in a mail works
+RENEW_PER_HOUR = 20
+RENEW_PLANS = ("trial", "days30", "days60", "days90", "months6", "year")
+
+
+def _customer(fn, *args, **kw) -> None:
+    """One mail to a customer (mailer.py), off the request thread. Tests set SYNC_MAIL."""
+    if SYNC_MAIL:
+        fn(*args, **kw)
+    else:
+        threading.Thread(target=fn, args=args, kwargs=kw, daemon=True).start()
+
+
+def _date(ts: int) -> str:
+    return time.strftime("%d %B %Y", time.gmtime(ts)).lstrip("0")
+
+
+def _until(lic, now: int) -> int | None:
+    """The last moment of access as things stand, or None when the organisation cannot use the app."""
+    state, _ = compute(lic, now)
+    return lic["paid_until"] if state == "active" else lic["trial_ends"] if state == "trial" else None
+
+
+def renew_link(c, org_id: str, product: str, now: int) -> str:
+    """The address behind the button of a reminder mail. Only a hash of its token is kept; it can do one thing: ask for this organisation."""
+    token = secrets.token_urlsafe(24)
+    c.execute("INSERT INTO lic_settings(key, value) VALUES(?,?)", ("renewlink:" + _thash(token), f"{org_id}|{now + LINK_DAYS * DAY}"))
+    return f"{config.PUBLIC_URL}/renew.html?a={mail_html.app_of(product)}&t={token}"
+
+
+def renew(h) -> None:
+    """One tap in a reminder mail asks for renewal (a paid organisation) or full access (a trial). The token says which organisation; nothing else is taken from the caller.
+    A second tap while a request waits sends nothing more, and an organisation with more than REMIND_PAID_DAYS left is told so."""
+    if _too_many(h, "renew", RENEW_PER_HOUR):
+        return _fail(h, 429, "Too many tries. Try again later.")
+    b = _body(h)
+    token = b.get("t") if isinstance(b.get("t"), str) else ""
+    if not 20 <= len(token) <= 80:
+        return _fail(h, 404, "This link is no longer valid")
+    now = _now()
+    with _db(immediate=True) as c:
+        row = c.execute("SELECT value FROM lic_settings WHERE key=?", ("renewlink:" + _thash(token),)).fetchone()
+        org_id, _, good = (row["value"] if row else "").partition("|")
+        lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone() if row and int(good) >= now else None
+        org = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone() if lic else None
+        if not org or lic["removed"] or not lic["contact_email"]:
+            return _fail(h, 404, "This link is no longer valid")
+        product, name = product_of(lic), org["name"]
+        app = mail_html.app_of(product)
+        short = mail_html.APPS[app][0].split()[-1]
+        out = {"ok": True, "app": app, "org_name": name, "open": customer.SITE_APP[app]}
+        until = _until(lic, now)
+        if until and until - now > REMIND_PAID_DAYS * DAY:
+            return _reply(h, 200, {**out, "current": True, "until": until})
+        if c.execute("SELECT 1 FROM lic_requests WHERE renew_org=? AND status='pending'", (org_id,)).fetchone():
+            return _reply(h, 200, {**out, "already": True})
+        paid = lic["paid_until"] is not None
+        what = "renewal" if paid else "full access"
+        rid = "REQ-" + "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+        who = lic["contact_name"] or name
+        c.execute("INSERT INTO lic_requests(id, ts, name, email, org_name, note, secret_hash, product, renew_org) VALUES(?,?,?,?,?,?,?,?,?)",
+                  (rid, now, who, lic["contact_email"], name, f"Asked for {what} from the e-mail", _thash(secrets.token_urlsafe(16)), product, org_id))
+        c.execute("UPDATE lic_requests SET app=? WHERE id=?", (product, rid))
+        store_audit(c, who, "lic.renew_request", org_id, rid)
+        _event(c, "request", org_id, f"{name} asks for {what} of {pname(product)}. Request {rid}.")
+        end = lic["paid_until"] if paid else lic["trial_ends"]
+        _notify_form("renew", f"{short} {what} request: {name}", app, f"{short} {what} request",
+                     f"{name} asks for {what}. Open it in Master and choose how long.",
+                     [("Organisation name", name), ("Name", who), ("E-mail", lic["contact_email"])] + ([("Ended" if end < now else "Ends", _date(end))] if end else []) + [("Request ID", rid)],
+                     "Review in Master", f"{config.PUBLIC_URL}/licences.html?req={rid}")
+        _customer(customer.request_received, lic["contact_email"], name, product)
+    return _reply(h, 201, out)
+
+
+def _grant(c, org_id: str, lic, plan: str, now: int) -> int:
+    """Gives more time, added to what is left so no day is lost. Returns the new end."""
+    base = max(now, lic["paid_until"] or 0, lic["trial_ends"] or 0)
+    days, per = PLANS[plan]
+    end = base + (config.TRIAL_DAYS if days is None else days) * DAY
+    upd = {"trial_ends": end, "paid_until": None, "next_charge": None} if days is None else {"paid_until": end, "trial_ends": None, "next_charge": end, "price_period": per}
+    upd["suspended"] = 0
+    if lic["price_period"] == "once":                        # a one time use is capped at one analysis: more time comes with the ordinary caps
+        upd.update(zip(("limit_week", "limit_month", "limit_year"), config.DEFAULT_LIMITS))
+    c.execute("UPDATE licenses SET " + ", ".join(f"{k}=?" for k in upd) + " WHERE org_id=?", (*upd.values(), org_id))
+    return end
+
+
+def _decide_renewal(h, c, me: str, b: dict, r, dec: str, now: int) -> None:
+    rid, org_id, product = r["id"], r["renew_org"], product_of(r["product"])
+    if dec == "deny":
+        c.execute("UPDATE lic_requests SET status='denied', decided_ts=? WHERE id=?", (now, rid))
+        store_audit(c, me, "lic.request_deny", org_id, rid)
+        _customer(customer.request_denied, r["email"], r["org_name"], product)
+        return h._json(200, {"request_id": rid, "status": "denied"})
+    plan = b.get("plan")
+    if plan not in RENEW_PLANS:
+        raise ValueError("plan must be one of: " + ", ".join(RENEW_PLANS))
+    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if not lic or lic["removed"]:
+        return h._err(409, "This organisation was removed.")
+    had = _until(lic, now) is not None
+    end = _grant(c, org_id, lic, plan, now)
+    c.execute("UPDATE lic_requests SET status='approved', decided_ts=?, org_id=? WHERE id=?", (now, org_id, rid))
+    row = _org_row(c, org_id)
+    _sync_org_status(c, org_id, row["state"])
+    store_audit(c, me, "lic.request_approve", org_id, f"{rid}:{plan}")
+    _event(c, "set", org_id, f"{row['org_name']}: access until {_date(end)}. Request {rid}.", None)
+    _customer(customer.access_granted, r["email"], row["org_name"], product, _date(end), had)
+    return h._json(200, {"request_id": rid, "status": "approved", "org_id": org_id, "until": end})
+
+
+def _tell_access(c, org_id: str, before, now: int) -> None:
+    """After an owner change: mails the contact when access was paused, opened or made longer. Anything else (caps, functions, price) sends nothing."""
+    after = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if not after or after["removed"] or after["setup"] == "pending":
+        return
+    paused = bool(after["suspended"] and not before["suspended"])
+    old, end = _until(before, now), _until(after, now)
+    longer = end is not None and (old is None or end - old > DAY // 2)
+    if longer:                                               # a request that waits is answered by this change
+        c.execute("UPDATE lic_requests SET status='approved', decided_ts=?, org_id=? WHERE renew_org=? AND status='pending'", (now, org_id, org_id))
+    to = after["contact_email"]
+    if not to or not (paused or longer):
+        return
+    name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
+    if paused:
+        _customer(customer.access_paused, to, name, product_of(after))
+    else:
+        _customer(customer.access_granted, to, name, product_of(after), _date(end), old is not None)
 
 
 def send_trial_reminders(now: int | None = None) -> int:
-    """Mails the contact of each organisation on a trial once when 3 days or fewer are left and once after the trial has ended. Returns how many were sent.
-    Paid, paused, removed and not yet set-up organisations are left alone. What was sent is kept in lic_settings, so a restart never mails twice."""
-    import mailer
-    if not mailer.enabled():
+    """Mails the contact of each organisation when a trial or a paid period is about to end, when it has ended and once more a week later. Returns how many were sent.
+    Every mail carries the one-tap button. Paused, removed and not yet set-up organisations are left alone, and so is one whose request waits.
+    What was sent is kept in lic_settings, so a restart never mails twice."""
+    if not customer.enabled():
         return 0
     now = int(now if now is not None else time.time())
     sent = 0
     with _db(immediate=True) as c:
-        rows = c.execute("SELECT l.org_id, l.trial_ends, l.contact_email, l.product, o.name FROM licenses l JOIN orgs o ON o.id=l.org_id WHERE l.trial_ends IS NOT NULL "
-                         "AND l.paid_until IS NULL AND l.suspended=0 AND l.removed IS NULL AND l.removal_requested IS NULL AND l.setup != 'pending' AND l.contact_email != ''").fetchall()
+        rows = c.execute("SELECT l.org_id, l.trial_ends, l.paid_until, l.contact_email, l.product, o.name FROM licenses l JOIN orgs o ON o.id=l.org_id "
+                         "WHERE (l.trial_ends IS NOT NULL OR l.paid_until IS NOT NULL) AND l.suspended=0 AND l.removed IS NULL AND l.removal_requested IS NULL AND l.setup != 'pending' AND l.contact_email != ''").fetchall()
         for r in rows:
-            left = (r["trial_ends"] - now + DAY - 1) // DAY if r["trial_ends"] > now else 0
-            if r["trial_ends"] > now:
-                kind = "before" if left <= REMIND_BEFORE_DAYS else ""
-            else:
-                kind = "after" if now - r["trial_ends"] <= REMIND_AFTER_DAYS * DAY else ""
-            if not kind:
-                continue
-            key = f"trialmail:{r['org_id']}:{kind}:{r['trial_ends']}"
-            if c.execute("SELECT 1 FROM lic_settings WHERE key=?", (key,)).fetchone():
+            paid = r["paid_until"] is not None and (r["trial_ends"] is None or r["paid_until"] >= r["trial_ends"])
+            end = r["paid_until"] if paid else r["trial_ends"]
+            key = lambda kind: f"{'paid' if paid else 'trial'}mail:{r['org_id']}:{kind}:{end}"
+            done = lambda kind: c.execute("SELECT value FROM lic_settings WHERE key=?", (key(kind),)).fetchone()
+            left, kind = 0, ""
+            if end > now:
+                left = (end - now + DAY - 1) // DAY
+                kind = "before" if left <= (REMIND_PAID_DAYS if paid else REMIND_BEFORE_DAYS) else ""
+            elif now - end <= REMIND_AFTER_DAYS * DAY:
+                first = done("after")
+                if not first:
+                    kind = "after"
+                elif now - end >= REMIND_AGAIN_DAYS * DAY and now - int(first["value"]) >= (REMIND_AGAIN_DAYS - 1) * DAY:
+                    kind = "again"
+            if not kind or done(kind) or c.execute("SELECT 1 FROM lic_requests WHERE renew_org=? AND status='pending'", (r["org_id"],)).fetchone():
                 continue
             product = r["product"] or "hermit"
-            if mailer.trial_reminder(r["contact_email"], r["name"], product, left if kind == "before" else 0, SITE.get(mail_html.app_of(product), SITE["hermit"])):
-                c.execute("INSERT INTO lic_settings(key, value) VALUES(?,?)", (key, str(now)))
+            if customer.trial_reminder(r["contact_email"], r["name"], product, left, renew_link(c, r["org_id"], product, now), paid=paid):
+                c.execute("INSERT INTO lic_settings(key, value) VALUES(?,?)", (key(kind), str(now)))
                 sent += 1
     return sent
 
