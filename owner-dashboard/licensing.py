@@ -382,6 +382,13 @@ def _profile_rows(p: dict) -> list:
     return rows
 
 
+def mailer_app_link(product: str) -> str:
+    """Where the button of a mail about an app leads."""
+    if mail_html.app_of(product) == "phantom":
+        return config.PHANTOM_APP_LINK or config.PHANTOM_URL or "https://www.felixahealth.com/phantom/app/"
+    return config.APP_LINK or "https://www.felixahealth.com/hermit/app/"
+
+
 def features_of(lic) -> dict:
     """All keys, true or false, for one licence row. A row from before the options existed (NULL) has every option on except the off-by-default ones (Phantom); a key missing from the stored object counts as on, or as off for those."""
     raw = lic["features"]
@@ -1373,7 +1380,9 @@ def reissue(h) -> None:
             who = lic["contact_name"] or "there"
             body = (f"Hello {who},\n\nYou asked for a new code for {pname(lic)} for {org_name}.\nYour code: {code}\nIt is valid for {CODE_DAYS} days.\n"
                     "Open the app, choose \"I have a code\" and enter it.\n\nIf you did not ask for this, you can ignore this e-mail.\n")
-            _mail(email, f"Your new {pname(lic)} code", body, "license_code")
+            _mail(email, f"Your new {pname(lic)} code", body, "license_code",
+                  mail_html.to_customer("Your new code", f"Hello {who}, here is the new code you asked for. Open the app, choose \u201cI have a code\u201d and enter it. If you did not ask for this, ignore this mail.",
+                                        [("Your code", code), ("Organisation", org_name), ("Valid for", f"{CODE_DAYS} days")], f"Open {pname(lic)}", mailer_app_link(product), product))
             store_audit(c, "app", "lic.reissue", lic["org_id"], None)
             _event(c, "activate", lic["org_id"], f"A new code was mailed to the contact of {org_name}.", None)
     return _reply(h, 200, {"ok": True})

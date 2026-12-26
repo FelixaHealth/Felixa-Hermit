@@ -75,7 +75,7 @@ class T(unittest.TestCase):
             config.SMTP_HOST, config.SMTP_PASS, config.MASTER_MAIL_FROM = "smtp.resend.com", "re_test_key", "Felixa Health <master@felixa.example>"
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test"), "sent")
             self.assertEqual((calls[1][2]["from"], calls[1][2]["to"], calls[1][2]["text"]), ("Felixa Health <master@felixa.example>", ["rater@example.com"], "Body."))
-            self.assertNotIn("html", calls[1][2])
+            self.assertIn("mail-globe.gif", calls[1][2]["html"])                   # a plain mail goes out with the Felixa look too
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>"), "sent")
             self.assertEqual((calls[2][2]["text"], calls[2][2]["html"]), ("Body.", "<p>Hi</p>"))
             self.assertEqual(mailout.send("rater@example.com", "Hello", "Body.", "test", html="<p>Hi</p>", sender="Felixa Health <phantom@felixa.example>"), "sent")
