@@ -8875,15 +8875,15 @@ show('radar');
         else if(c.classList.contains('opt')){ c.classList.toggle('on'); }
         else c.parentElement.querySelectorAll(c.tagName.toLowerCase()).forEach(x=>x.classList.toggle('on',x===c));
         W.main=main; capture(); if(k==='Age group'||k==='The Frame') W.tmp.level=null; if(k==='The Frame') syncCards(); showOther(main,okey,k); syncNext(); }); }
-    const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Does it have written rules?','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['How sensitive should Hermit be?','Hermit suggests a level from the age and the frame. You can change it.'],['Let AI learn about this place','Give Hermit something to read, then press Research with AI. Hermit writes draft rows and you keep the ones you want.'],['Check and save','Check the summary, then press Save.']];
-    function stepHead(){ const t=STEPT[W.step]||['',''], open=VV.info===W.step, d=W.step===0?t[1]+' Each environment has its own setup, profile and research.':t[1];
+    const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Does it have written rules?','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['How sensitive should Hermit be?','Hermit suggests a level from the age and the frame. You can change it.'],['Let AI learn about this place','Research comes last. Give Hermit something to read, then press Research with AI. You keep the draft rows you want. Places only, never individual people.'],['Check and save','Check the summary, then press Save.']];
+    function stepHead(){ const t=STEPT[W.step]||['',''], open=VV.info===W.step; W.main.classList.toggle('hb-open',open); const d=W.step===0?t[1]+' Each environment has its own setup, profile and research.':t[1];
       return h('div',{class:'hb-step'},h('div',{class:'hb-t'},h('b',{text:t[0]}),h('button',{type:'button',class:'hb-i',text:'i','aria-label':'About this step','aria-expanded':String(open),onclick:()=>{ capture(); VV.info=open?null:W.step; paint(); }}),h('span',{class:'n','aria-label':'Step '+(W.step+1)+' of '+WK.length,text:(W.step+1)+'/'+WK.length})),open?h('span',{class:'d',text:d}):null); }
     function wizard(){
       const wrap=h('div',{class:'wiz se2-w se2-bands'}); const main=h('div',{class:'wmain '+WK[W.step][0],role:'group','aria-label':WK[W.step][1]}); W.main=main;
       main.append(stepHead()); stepPane(main);
       const busy=RS.phase==='running'||RS.phase==='match', last=W.step===WK.length-1;
       const fb=(k,label,cls,fn,o)=>h('button',Object.assign({type:'button',class:'btn se2-sq '+cls,title:label,'aria-label':label,onclick:fn},o||{}),ico(k,22));
-      const note=h('span',{class:'note '+(W.err?'se2-bad':''),role:'status',text:W.err||(WK[W.step][2]==='research'?'Research comes last, after the setup is filled in.':'')});
+      const note=h('span',{class:'note '+(W.err?'se2-bad':''),role:'status',text:W.err||('')});
       if(W.cf){ const dis=W.cf==='cancel'; main.append(h('div',{class:'wfoot wcf',role:'alert'},h('span',{class:'q',text:dis?'Discard what you changed?':'Save this environment?'}),fb('check',dis?'Yes, discard':'Yes, save','pri',()=>{ if(dis){ cancelWiz(); } else { W.go=true; commit(); } },{id:'se2-cf-yes'}),fb('x','No, keep editing','',()=>{ W.cf=''; paint(); }))); setTimeout(()=>{ const y=document.getElementById('se2-cf-yes'); if(y) y.focus(); },0); }
       else main.append(h('div',{class:'wfoot'},fb('back','Back','',()=>{ capture(); W.step--; W.err=''; paint(); },{disabled:(W.step===0||busy)?true:false}),
         last?fb('check','Confirm and save','pri',()=>{ capture(); commit(); }):fb('next','Next','pri',()=>{ capture(); if(W.step===0&&(W.tmp.name||'').trim().length<2){ W.err='Name the environment first.'; paint(); return; } if(otherMissing()){ W.err='Say what "Other" is first.'; paint(); return; } W.step++; W.err=''; paint(); },{id:'se2-next'}),
@@ -10633,6 +10633,55 @@ html body .wiz.se2-w .wfoot:not(.wcf)>.se2-sq{flex:1;width:auto;min-width:0;heig
 <style>/* one colour: the browser's own ticks, sliders and bars are not left blue */
 :root{accent-color:#f7a21b}
 ::selection{background:#f7a21b;color:#1f1a10}
+</style>
+<style>/* setup steps 3 to 9: one row per thing, small flat buttons, explanations behind the "i" */
+html body .wiz.se2-w .wmain:not(.hb-open) :is(.se2-box>.note,.se2-box>div>.note,.rs-intro,.rs-need,.se2-rv~.note,.wtag,.tg){display:none}
+html body .wiz.se2-w .wmain .chips{display:flex;flex-wrap:nowrap;gap:4px;margin:0}
+html body .wiz.se2-w .wmain .chips>.chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;height:36px;min-height:36px;padding:0 3px;font-size:13px;white-space:nowrap;margin:0}
+html body .wiz.se2-w .wmain .frcards .cards:not([hidden]){display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;margin:0}
+html body .wiz.se2-w .wmain .se2-box>div>div:not([class])>.chip{flex:1 1 auto;width:auto;display:flex;align-items:center;justify-content:center;height:32px;min-height:32px;padding:0 9px;font-size:13px;margin:0}
+html body .wiz.se2-w .wmain .frcards{margin-top:4px}
+html body .wiz.se2-w .wmain .frcards .cards>*{flex:1 1 auto;width:auto;min-height:32px;height:32px;padding:0 9px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center}
+html body .wiz.se2-w .wmain .frcards .cards>* :is(span,small,em,p){display:none}
+html body .wiz.se2-w .wmain .frcards .cards>* b{font-size:13px;font-weight:600}
+html body .wiz.se2-w .wmain .pdz{display:flex;flex-direction:row;align-items:center;gap:8px;padding:2px 8px;margin:4px 0;min-height:40px}
+html body .wiz.se2-w .wmain .se2-rl{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px;padding:2px 0;margin:0}
+html body .wiz.se2-w .wmain .se2-rl>.se2-t{flex:1;min-width:0;font-size:12.5px;line-height:1.15}
+html body .wiz.se2-w .wmain .se2-rl>.seg{flex:none;display:flex;margin:0}
+html body .wiz.se2-w .wmain .se2-rl>.seg>button{min-height:30px;height:30px;padding:0 5px;font-size:11.5px;white-space:nowrap}
+html body .wiz.se2-w .wmain .se2-rl>.ib{width:28px;height:28px;min-width:28px;min-height:28px;flex:none;padding:0}
+html body .wiz.se2-w .wmain .scale{gap:4px;margin:0}
+html body .wiz.se2-w .wmain .scale>button{height:36px;min-height:36px;padding:0 4px;font-size:12.5px;white-space:nowrap;background:transparent;border:1px solid var(--line2);color:inherit;outline:0;box-shadow:none}
+html body .wiz.se2-w .wmain .scale>button.on{background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
+html body .wiz.se2-w .wmain .se2-box table :is(td,th){padding:3px 4px;font-size:13px}
+html body .wiz.se2-w .wmain .se2-box table span{white-space:nowrap}
+html body .wiz.se2-w .wmain .se2-box table [style*="#000"],html body .wiz.se2-w .wmain .se2-box table .s4{background:#8e1f12;color:#fff}
+html body .wiz.se2-w .wmain .se2-p2{border:0;padding:0;gap:4px}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r{flex-wrap:nowrap;gap:4px;margin:0;align-items:center}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>.se2-k{display:none}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>:is(input,select){flex:1;min-width:0}
+html body .wiz.se2-w .wmain .se2-p2 :is(.se2-r>input,.se2-r>select,.se2-r>button,summary){min-height:36px;height:36px;padding-top:0;padding-bottom:0;font-size:13px}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>.note{font-size:12px}
+html body .wiz.se2-w .wmain .se2-p2 textarea{min-height:64px;height:64px;font-size:13px}
+html body .wiz.se2-w .wmain .se2-p2 summary{display:flex;align-items:center}
+html body .wiz.se2-w .wmain .se2-rv :is(td){padding:1px 4px;font-size:13px}
+html body .wiz.se2-w .wmain .se2-rv td .btn{width:30px;height:30px;min-width:30px;min-height:30px;padding:0}
+html body .wiz.se2-w .wmain .se2-box .btn.pri,html body .wiz.se2-w .wmain .se2-p2 .btn{box-shadow:none}
+html body .wiz.se2-w .wmain .se2-box .se2-r .btn{min-height:36px;height:36px;font-size:13px}
+html body .wiz.se2-w .wmain .se2-box>div>div:not(.frcards){display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:4px!important}
+html body .wiz.se2-w .wmain .se2-box>div>div:not(.frcards)>.chip{flex:1 1 auto!important;width:auto!important;justify-content:center;height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:13px!important;margin:0!important}
+html body .wiz.se2-w .wmain .se2-rl>.se2-t{min-width:84px}
+html body .wiz.se2-w .wmain .se2-rl>.seg>button{padding:0 3px!important;font-size:11px!important;min-width:0!important}
+html body .wiz.se2-w .wmain .pdz{flex-wrap:nowrap;font-size:13px;white-space:nowrap}
+html body .wiz.se2-w .wmain .pdz .btn{height:30px;min-height:30px;padding:0 10px;margin:0 0 0 auto;font-size:13px}
+html body .wiz.se2-w .wmain .btn{white-space:nowrap}
+html body .wiz.se2-w .wmain .pill.p-hr{background:#8e1f12!important;color:#fff!important}
+html body .vsw.wptabs button.on{background:#f7a21b!important;color:#1f1a10!important}
+html body .wiz.se2-w .wmain .se2-rl>.seg>button{flex:0 0 auto!important;width:auto!important}
+html body .wiz.se2-w .wmain .se2-rl>.se2-t{min-width:70px;font-size:12px}
+html body .wiz.se2-w .wmain:not(.hb-open) .se2-p2 .se2-r>.se2-c~.note,html body .wiz.se2-w .wmain:not(.hb-open) .se2-p2>.se2-r:last-child>.note:only-child{display:none}
+/* a chosen button is golden orange, never black */
+html:not(.hm) body .seg>button.on,html:not(.hm) body .seg>button[aria-pressed=true],html:not(.hm) body .seg>button[aria-selected=true],html:not(.hm) body .seg>button[aria-checked=true]{background:#f7a21b!important;color:#1f1a10!important}
 </style>
 <style>/* member invitation */
 .minv{border:0;background:none;padding:2px 0 0;margin:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink,#1f1e1d);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:28px}
