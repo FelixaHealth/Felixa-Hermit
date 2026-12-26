@@ -29,6 +29,7 @@ class FakeEngine(BaseHTTPRequestHandler):
         if p == "/api/uploads/up_user0001/messages": return self._out({"messages": [{"n": 1}]})
         if p == "/api/uploads/up_user0001": return self._out({"ok": True})
         if p == "/api/sources/upload": return self._out({"id": "up_src00001", "messages": 6})
+        if p == "/api/sources/link": return self._out({"id": "up_link0001", "messages": 8})
         if p == "/api/sources": return self._out({"sources": [{"id": "up_src00001"}, {"id": "src_other0001"}]})
         if p == "/api/sources/up_src00001/analyse": return self._out({"job_id": "job_src00001", "upload_id": "up_src00001", "messages": 6})
         if p == "/": return self._out(b"<html>the app</html>", ctype="text/html")
@@ -392,6 +393,15 @@ class T(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/sources/up_src00001/analyse", {}, kb)[0], 404)
         s, d, _ = self.call("POST", "/api/sources/up_src00001/analyse", {}, ka, ); self.assertEqual((s, d["job_id"]), (200, "job_src00001"))
         self.assertEqual(self.call("GET", "/api/jobs/job_src00001", headers=ka)[0], 200)
+
+    def test_a_linked_page_belongs_to_the_organization_that_asked(self):
+        a, ca = self.org("Link A"); b, cb = self.org("Link B"); ka, kb = self.signin(ca), self.signin(cb)
+        gateway.LINK_TIMES.clear()
+        s, d, _ = self.call("POST", "/api/sources/link", {"url": "https://forum.example/t/x/7"}, ka); self.assertEqual((s, d["id"]), (200, "up_link0001"))
+        self.assertEqual(self.call("DELETE", "/api/sources/up_link0001", headers=kb)[0], 404)                                                   # B cannot touch A's page
+        for _ in range(gateway.LINKS_A_MINUTE - 1): self.call("POST", "/api/sources/link", {"url": "https://forum.example/t/x/7"}, ka)
+        self.assertEqual(self.call("POST", "/api/sources/link", {"url": "https://forum.example/t/x/7"}, ka)[0], 429)                            # ten a minute
+        self.assertEqual(self.call("POST", "/api/sources/link", {"url": "https://forum.example/t/x/7"})[0], 401)                                # and nobody without signing in
 
     # ---- the owner stays in charge
     def test_pause_trial_end_cap_and_a_new_code_stop_the_app(self):

@@ -34,7 +34,7 @@ jobs:
       - name: Engine tests (DEM, Hermit reader, TEM, safety, FEM)
         run: |
           pip install -r engine/requirements.txt pytest
-          cd engine && python -m pytest -q -p no:cacheprovider tests/test_dem.py tests/test_upload_messages.py tests/test_hermit_reader.py tests/test_hermit_route.py tests/test_tem.py tests/test_tem_detectors.py tests/test_hr_definition.py tests/test_safety_ai.py tests/test_toxic_words.py tests/test_fem_*.py tests/test_escalation_adapter.py tests/test_phantom_sealed.py
+          cd engine && python -m pytest -q -p no:cacheprovider tests/test_dem.py tests/test_linkfetch.py tests/test_upload_messages.py tests/test_hermit_reader.py tests/test_hermit_route.py tests/test_tem.py tests/test_tem_detectors.py tests/test_hr_definition.py tests/test_safety_ai.py tests/test_toxic_words.py tests/test_fem_*.py tests/test_escalation_adapter.py tests/test_phantom_sealed.py
       - name: Accuracy harness self-test
         run: pip install numpy && cd accuracy && python tests/test_metrics.py
       - name: Teach training tools (Mac scripts, no Ollama needed)

@@ -13,3 +13,14 @@ The owner pays for minutes beyond the plan's free allowance and has set a monthl
 - Older runs of the same branch are cancelled automatically. Do not re-run a failed job more than once, and never re-run to "see if it passes": read the failure first.
 - Merge `main` into your branch to pick up this workflow if your branch still has the old one (the old one ran twice per push).
 - If a run fails with "payments have failed or your spending limit needs to be increased", it is billing, not your code: tell the owner and stop pushing. Do not retry.
+
+## Design rules (the owner's standing request, 25 Dec 2026)
+Apply these to every screen you add or change, in Hermit and in Phantom:
+- **No empty space.** No ornaments, dividers or padding that carry nothing. Keep controls close together.
+- **One row.** One thing takes one row: a list item, a set of choices, a set of actions. No stacked boxes.
+- **One click.** Each choice is one tap. A step that deletes something asks once, inside the same row.
+- **Calm.** Small flat buttons, no decoration that distracts. Next sits on the right, Back on the left, and Next blinks when the step is ready.
+- No explanatory text in the app where a label is enough.
+- Keep every option and function, and never change what the analysis receives for a design change.
+- Work one page, one step at a time. Each time, tell the owner about any function that is missing and must be added (including what one app has and the other lacks). Do not add it without asking.
+- Check it at phone size (390px wide) before showing it, and publish only when the owner asks.

@@ -2483,6 +2483,10 @@ button.se2-pill:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 #flow #source .so-sec h2{font-size:15px;margin:0 0 4px}
 #flow #source .so-sec h2 small{font-size:14px;font-weight:500;margin-left:6px;color:var(--ink2)}
 #flow #source .so-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:3px 8px}
+#flow #source .so-del{flex:none;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font:700 16px/1 inherit;cursor:pointer}
+#flow #source #so-lists .so-x{font-style:normal}
+#source button.v9-live[data-v="c"]{flex:0 1 auto!important}     /* a row's plug is the same size as its other icons, not as wide as the Live line */
+#flow #source .so-del.ask{border-color:var(--bad);color:var(--bad);font-size:12.5px}
 #flow #source .so-rw{display:flex;align-items:center;gap:6px;min-width:0}
 #flow #source .so-rw .so-r{flex:1;min-width:0;padding:2px 8px;min-height:32px;gap:8px;border-radius:8px}
 #flow #source .so-rt{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:nowrap}
@@ -7731,13 +7735,16 @@ show('radar');
   function list(){
     const useBtn=r=>{ const ok=r.st==='Ready'||r.st==='Live', on=window.ANSEL&&window.ANSEL()===r.id; return `<button type="button" class="an-use an-radio" role="radio" aria-checked="${!!on}" aria-label="Use ${nm(r)} for the analysis${ok?'':r.link?' (only a link, not read)':' (finish it first)'}" title="${ok?'Use for the analysis':r.link?'Only a link: it cannot be analysed':'Finish it first'}" data-use="${r.id}"${ok?'':' disabled'}></button>`; };
     const row=r=>{ const g=GK(r.k); const msgs=/^[\d,]+$/.test(String(r.msgs))?r.msgs+' messages':r.msgs;
-      return `<div class="so-rw">${useBtn(r)}<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${nm(r)}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${nm(r)}</b><span>${r.link?'Only the link is saved. It has not been read.':msgs+' &middot; '+r.ppl+' people &middot; '+r.span+(r.note?' &middot; '+r.note:'')}</span></div><span class="so-st ${stCls(r)}"><i></i>${r.st}</span></div></div>`; };
+      return `<div class="so-rw">${useBtn(r)}<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${nm(r)}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${nm(r)}</b><span>${r.link?'Only the link is saved. It has not been read.':(/ messages$/.test(msgs)?msgs.replace(/ messages$/,'<i class="so-x"> messages</i>'):msgs)+'<i class="so-x"> &middot; '+r.ppl+' people &middot; '+r.span+(r.note?' &middot; '+r.note:'')+'</i>'}</span></div><span class="so-st ${stCls(r)}${r.st==='Ready'?' rdy':''}"><i></i>${r.st}</span></div><button type="button" class="so-del" data-del="${r.id}" aria-label="Remove ${nm(r)}" title="Remove">&minus;</button></div>`; };
     const sec=(t,L,none)=>`<div class="so-sec"><h2>${t}${L.length?` <small>${L.length}</small>`:''}</h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:`<div class="so-empty">${none}</div>`}</div>`;
     const folders=L=>`<div class="so-sec"><h2>Folders <small>${L.length?L.length+' added':'nothing added yet'}</small></h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:''}</div>`;
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
     $('so-lists').innerHTML='<div class="so-sec"><h2>Connected sources <small id="an-livecnt"></small></h2><ul class="rows" id="an-live" aria-label="Connected sources"></ul></div>'+folders(S.filter(r=>!['api','discord','twl'].includes(r.k)));
     $('so-lists').querySelectorAll('.so-r').forEach(c=>{c.onclick=()=>detail(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(+c.dataset.id);}};});
     $('so-lists').querySelectorAll('.an-use').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(window.ANUSE) window.ANUSE(+b.dataset.use); });
+    $('so-lists').querySelectorAll('.so-del').forEach(b=>{ let t=0; const calm=()=>{ clearTimeout(t); b.classList.remove('ask'); b.textContent='\u2212'; };
+      b.onblur=calm; b.onclick=async e=>{ e.stopPropagation(); if(!b.classList.contains('ask')){ b.classList.add('ask'); b.textContent='Remove?'; b.focus(); t=setTimeout(calm,4000); return; }
+        clearTimeout(t); const r=S.find(x=>x.id===+b.dataset.del); if(!r) return; if(r.real){ try{ await fetch('/api/sources/'+r.real,{method:'DELETE'}); }catch(err){} } S=S.filter(x=>x!==r); if(window.ANDROP) window.ANDROP(r.id); list(); }; });
     refreshCards();
   }
   const sel=(id,l,o)=>`<label class="k">${l}<br><select class="so-sel" id="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
@@ -8322,7 +8329,7 @@ show('radar');
   $('so-info').onclick=()=>info('page');
   /* ---- Source, step 1 of an analysis, as the owner drew it (v9): Text and Voice, then every platform by its type.
      Ways: u upload a file, p paste text, a a voice recording, l add a link, c connect. Icons are cut from one sprite (.v9-spr). ---- */
-  const V9=[["Messaging",[["WhatsApp","whatsapp","#25D366","upa"],["iMessage and SMS","i:chat","","upa"],["Telegram","telegram","#26A5E4","upal"],["Email","i:file","","up"],["Zoom","zoom","#0B5CFF","upa"],["Google Meet","googlemeet","#00897B","upa"],["Zendesk","zendesk","var(--v9i)","up"],["Intercom","intercom","#286EFA","up"]]],["Social",[["Reddit","reddit","#FF4500","upl"],["YouTube","youtube","#FF0000","upal"],["Forum or website","i:link","","upl"],["App Store reviews","appstore","#0D96F6","upl"],["Survey answers","i:chart","","up"],["Bluesky","bluesky","#0085FF","upl"],["Mastodon","mastodon","#6364FF","upl"],["Discourse","discourse","var(--v9i)","upl"]]],["Gaming",[["Discord","discord","#5865F2","upc"],["Steam reviews","steam","var(--v9i)","pl"],["Twitch","twitch","#9146FF","upal"],["Twitch live chat","twitch","#9146FF","c"],["Gaming chat","i:gamepad","","up"]]]];
+  const V9=[["Messaging",[["WhatsApp","whatsapp","#25D366","upa"],["iMessage and SMS","i:chat","","upa"],["Telegram","telegram","#26A5E4","upal"],["Email","i:file","","up"],["Zoom","zoom","#0B5CFF","upa"],["Google Meet","googlemeet","#00897B","upa"],["Zendesk","zendesk","var(--v9i)","up"],["Intercom","intercom","#286EFA","up"]]],["Social",[["Reddit","reddit","#FF4500","upl"],["YouTube","youtube","#FF0000","upal"],["Forum or website","i:link","","upl"],["App Store reviews","appstore","#0D96F6","upl"],["Survey answers","i:chart","","up"],["Bluesky","bluesky","#0085FF","upl"],["Mastodon","mastodon","#6364FF","upl"],["Discourse","discourse","var(--v9i)","upl"]]],["Gaming",[["Discord","discord","#5865F2","upc"],["Steam reviews","steam","var(--v9i)","pl"],["Twitch","twitch","#9146FF","upalc"],["Gaming chat","i:gamepad","","up"]]]];
   const V9ICON={u:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',p:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',a:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',l:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',c:'<path d="M9 3v5M15 3v5M6 8h12v4l-6 5-6-5zM12 17v4"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',chart:'<path d="M5 20V11M12 20V4M19 20v-6"/>',gamepad:'<path d="M8 8h8a5 5 0 0 1 5 5v1a3 3 0 0 1-5.4 1.8L14.5 14h-5l-1.1 1.8A3 3 0 0 1 3 14v-1a5 5 0 0 1 5-5zM7.5 10.5v3M6 12h3M16 11.5h.01M18 12.5h.01"/>',other:'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
   const V9WAY={u:'Upload file',p:'Paste text',a:'Upload audio',l:'Add link',c:'Connect'};
   const v9ic=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${V9ICON[k]}</svg>`;
@@ -8347,8 +8354,22 @@ show('radar');
   function record(name){ FROM=name||''; closeAll(); if(window.HermitRec) window.HermitRec.open(FROM); }
   /* the Record window hands its transcript over here, as a file added on the Source step */
   window.HermitSource={ can:()=>REAL||!!window.__builtinOk, add:async file=>{ const before=S.length, r=await uploadFile(file,'text',null,null,true); if(r!==true) throw new Error(r||'That did not work.'); const e=S[S.length-1]; if(S.length>before&&window.ANUSE&&(e.st==='Ready'||e.st==='Live')) window.ANUSE(e.id); window.show('source'); if(e.st==='Add who spoke') speakers(e); return e; } };
-  /* a link is kept in the list and marked as not read: no copy of Hermit reads the page behind it, so no numbers are shown for it */
+  /* with an engine the page behind the link is read (only a page that says who wrote what); without one the link is kept and marked as not read */
+  function readLinkBox(name){
+    push({title:'Add link · '+name,html:()=>'<div class="so-hint">A public forum topic, thread or chat page that shows who wrote each message.</div><input class="so-in" id="v9-url" type="url" placeholder="https://…" aria-label="Public link"><div class="so-hint" id="v9-miss" role="status"></div><div class="so-act"><button class="so-btn pri" id="v9-save" type="button" data-keep-text>Read link</button></div>',
+      bind:()=>{ const u=$('v9-url'), b=$('v9-save'), msg=$('v9-miss');
+        const say=(t,bad)=>{ msg.style.color=bad?'var(--bad)':''; msg.textContent=t; };
+        const save=async()=>{ if(b.disabled) return; let url=null; try{ url=new URL(u.value.trim()); }catch(e){}
+          if(!url||!/^https?:$/.test(url.protocol)){ say('Enter a full link that starts with https://',true); u.focus(); return; }
+          b.disabled=true; say('Reading the page…');
+          try{ const r=await fetch('/api/sources/link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url.href})}); let j=null; try{ j=await r.json(); }catch(e){}
+            if(!r.ok||!j||!j.id){ say((j&&j.message)||'That did not work. Try again.',true); b.disabled=false; return; }
+            const e=fromServer(j); S.push(e); flt='All'; list(); closeAll(); if(window.ANUSE&&e.st==='Ready') window.ANUSE(e.id);
+          }catch(e){ say('Felixa Hermit could not be reached.',true); b.disabled=false; } };
+        b.onclick=save; u.onkeydown=e=>{ if(e.key==='Enter') save(); }; u.focus(); }});
+  }
   function linkBox(name){
+    if(REAL){ readLinkBox(name); return; }
     const store=name==='App Store reviews';
     push({title:'Add link · '+name,html:()=>`<div class="so-hint">Only the link is saved. Hermit cannot read the messages behind a link yet: copy them and use Paste, or upload a file. ${store?'Choose the country of the reviews.':'Use a public page or thread.'}</div><input class="so-in" id="v9-url" type="url" placeholder="https://…" aria-label="Public link">${store?'<input class="so-in" id="v9-country" aria-label="Country" value="Canada" style="margin-top:8px">':''}<div class="so-hint" id="v9-miss" role="status"></div><div class="so-act"><button class="so-btn pri" id="v9-save" type="button" data-keep-text>Add link</button></div>`,
       bind:()=>{ const u=$('v9-url'), save=()=>{ let url=null; try{ url=new URL(u.value.trim()); }catch(e){}
@@ -9093,7 +9114,7 @@ show('radar');
     foot=h('div',{class:'an-foot'});
     kindBox=h('div',{class:'an-kindbox'});
     panel=h('div',{class:'an-panel',role:'tabpanel',id:'an-p',tabindex:'-1'},h('div',{class:'an-body'},kindBox,dyn,SRCEL),foot);
-    box.append(h('div',{class:'an-head'},h('span',{class:'an-ic','aria-hidden':'true'}),h('div',{},h('h2',{text:'Analytics'}),h('p',{text:'Set up a new analysis.'}))),tablist,panel);
+    box.append(h('div',{class:'an-head'},h('span',{class:'an-ic','aria-hidden':'true'}),h('div',{},h('h2',{text:'Analytics'}),h('p',{text:'Set up a new analysis.'}),h('p',{class:'an-stepline'}))),tablist,panel);
   }
   function updateTabs(){
     let shown=0;
@@ -9108,6 +9129,43 @@ show('radar');
       else s.append(h('span',{class:'an-sr',text:'Not done yet'}));
     });
   }
+  /* phones: a set of buttons shown as one dropdown. Choosing presses the very same button, so the run receives the same choice. */
+  function dropOf(grp,label,none){
+    const bs=[].slice.call(grp.querySelectorAll('button')), on=bs.findIndex(b=>b.getAttribute('aria-checked')==='true');
+    const sel=h('select',{class:'an-in an-drop','aria-label':label,'data-fk':'drop-'+label},none?h('option',{value:'',text:none}):null,bs.map((b,i)=>h('option',{value:String(i),text:b.textContent.replace(/^\u2713\s*/,''),selected:i===on})));
+    sel.addEventListener('change',()=>{ const b=bs[+sel.value]; if(sel.value!==''&&b) b.click(); });
+    return sel;
+  }
+  /* the robot button steps up only while Back and Next sit at the bottom of the screen */
+  const lowFoot=()=>{ const r=foot&&foot.getBoundingClientRect(), on=!!(r&&r.height&&r.bottom>innerHeight-118&&r.top<innerHeight-82); document.body.classList.toggle('an-lowfoot',on); if(on) document.body.style.setProperty('--an-bot',Math.round(innerHeight-r.top+6)+'px'); };
+  addEventListener('scroll',()=>requestAnimationFrame(lowFoot),{passive:true}); addEventListener('resize',()=>requestAnimationFrame(lowFoot));
+  /* phones draw step 2 as Phantom does: a dropdown with the dates under it, a dropdown with a number box under it. The choices and what is sent are the same. */
+  const PHONE=matchMedia('(max-width:700px)');
+  PHONE.addEventListener('change',()=>{ if(idx===1&&panel&&st) paintPanel(); });
+  function phoneDates(){
+    const day=(id,label,key)=>{ const i=h('input',Object.assign({type:'date',class:'an-in',id:id,'data-fk':key,value:st.win==='pick'?st[key]:''},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ const v=clampDay(e.target.value); if(st.win!=='pick'){ st.from=''; st.to=''; st.win='pick'; } st[key]=v; st.pop=false; autoVol(); paintPanel(); }})); return [h('label',{class:'an-pl',for:id},label),i]; };
+    return h('div',{class:'an-dates'},day('fl-from','From','from'),day('fl-to','To','to'));
+  }
+  function phoneVolume(vin,pre){
+    const c=cap(), up=!!(cur()&&!isLive(cur())&&c<MAX_VOL), chips=[].slice.call(pre.querySelectorAll('button')).slice(0,PRESETS.length);
+    const e0=est(), allText=!cur()?null:isLive(cur())&&st.win==='all'?'All new messages':st.win==='all'&&up?'All messages ('+fmtN(c)+')':'All in this period'+(e0?' (about '+fmtN(e0)+')':'');
+    const fixed=chips.map((b,i)=>[PRESETS[i],b]).filter(x=>x[0]<c);
+    const now=!st.volTouched&&cur()?'all':fixed.some(x=>x[0]===st.vol)?String(st.vol):vol()?'own':'';
+    const sel=h('select',{class:'an-in an-drop','aria-label':'Volume','data-fk':'drop-volume'},
+      allText?h('option',{value:'all',text:allText,selected:now==='all'}):null,
+      now===''?h('option',{value:'',text:'Quick pick',selected:true}):null,
+      now==='own'?h('option',{value:'own',text:fmtN(vol())+' messages',selected:true}):null,
+      fixed.map(x=>h('option',{value:String(x[0]),text:x[1].textContent+' messages',selected:now===String(x[0])})));
+    sel.addEventListener('change',()=>{ if(sel.value==='all'){ st.volTouched=false; autoVol(); } else { const f=fixed.find(x=>String(x[0])===sel.value); if(f) f[1].click(); } paintPanel(); });
+    vin.placeholder=up?'1 to '+fmtN(c):'e.g. 250';
+    if(now!=='own') vin.value='';
+    vin.addEventListener('input',()=>{ let o=sel.querySelector('option[value=own]'); if(!o){ o=h('option',{value:'own'}); sel.prepend(o); } o.textContent=vol()?fmtN(vol())+' messages':'Quick pick'; sel.value='own'; });
+    return sel;
+  }
+  /* while a number is typed, the phone keyboard's arrows must not jump into a dropdown or a date */
+  const guard=on=>{ if(panel) panel.querySelectorAll('select,input[type=date]').forEach(x=>{ x.inert=on; }); };
+  document.addEventListener('focusin',e=>{ if(e.target.id==='an-vol') guard(true); });
+  document.addEventListener('focusout',e=>{ if(e.target.id==='an-vol') guard(false); });
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
     idx=i; paintPanel(); if(focusPanel) panel.focus();
@@ -9121,7 +9179,9 @@ show('radar');
     dyn.textContent=''; SRCEL.hidden=idx!==0; SRCEL.dataset.kind=st.kind||'none'; dyn.hidden=idx===0; kindBox.hidden=idx!==0; if(idx===0) paintKind();
     if(idx>0) dyn.append.apply(dyn,[null,panelTime,panelSens,panelEngine,panelRun][idx]());
     paintFoot(); updateTabs();
+    const sl=panel.parentNode.querySelector('.an-stepline'); if(sl) sl.textContent='Hermit · '+(idx+1)+'/5 · '+['Choose your chat','Set time window','Check the level','Pick an engine','Ready to run'][idx];
     if(idx===0){ renderLive(); }
+    requestAnimationFrame(lowFoot);
     if(fk){ const f=panel.querySelector('[data-fk="'+fk+'"]'); if(f){ f.focus(); if(f.tagName==='INPUT'&&f.value) try{ f.setSelectionRange(f.value.length,f.value.length); }catch(e){} } }
   }
   /* footer: Back, Next (or Run) and, when Next waits, what is missing. It keeps its size on every tab. */
@@ -9165,6 +9225,7 @@ show('radar');
       cnt.textContent=parts.length?parts.join(', '):'none connected'; }
   }
   window.ANSEL=()=>st&&st.src;
+  window.ANDROP=id=>{ if(st.src===id){ st.src=null; resetWin(); autoPick(); } updateTabs(); paintPanel(); };     /* a chat removed from its row is no longer chosen */
   window.ANUSE=id=>{ choose(id); };
   window.ANHAS=name=>getSrc().some(r=>String(r.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name);
 
@@ -9181,7 +9242,7 @@ show('radar');
     return inp;
   }
   function panelTime(){
-    const r=cur(), out=[], up=!!(r&&!isLive(r)), whole=up&&!st.more&&st.win==='all';
+    const r=cur(), out=[], up=!!(r&&!isLive(r)), phone=PHONE.matches, whole=up&&!st.more&&st.win==='all'&&!phone;
     /* row 1: period, volume and presets together */
     const row=h('div',{class:'an-row an-sec an-secp'}), vrow=h('div',{class:'an-row an-sec an-secv'});
     const pw=h('div',{class:'an-pw'});
@@ -9189,20 +9250,22 @@ show('radar');
     WIN.forEach(x=>{ const lab=x[0]==='all'&&r&&isLive(r)?'From now on':x[0]==='all'&&up?'Whole file':x[1];
       pg.append(h('button',{type:'button',class:'an-chip',role:'radio','aria-checked':st.win===x[0],'data-fk':'win-'+x[0],title:x[0]==='pick'&&st.from&&st.to?dayLab(st.from)+' to '+dayLab(st.to):null,onclick:()=>{ st.win=x[0]; st.pop=x[0]==='pick'; autoVol(); paintPanel(); }},lab)); });
     pw.append(pg);
-    if(st.win==='pick'&&st.pop){
+    if(phone){ const ev=st.win==='event'?evById(st.ev):null; pw.append(dropOf(pg,'Timeframe',ev?'Event: '+ev.n:null),phoneDates()); }
+    else if(st.win==='pick'&&st.pop){
       pw.append(h('div',{class:'an-pop',role:'group','aria-label':'Pick dates'},
         h('label',{class:'an-pl',for:'fl-from'},'From'),h('input',Object.assign({type:'date',class:'an-in',id:'fl-from','data-fk':'from',value:st.from},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ st.from=clampDay(e.target.value); e.target.value=st.from; autoVol(); paintPanel(); }})),
         h('label',{class:'an-pl',for:'fl-to'},'To'),h('input',Object.assign({type:'date',class:'an-in',id:'fl-to','data-fk':'to',value:st.to},dayBounds()?{min:dayBounds().min,max:dayBounds().max}:{},{onchange:e=>{ st.to=clampDay(e.target.value); e.target.value=st.to; autoVol(); paintPanel(); }})),
         h('button',{type:'button',class:'an-chip','data-fk':'popdone',onclick:()=>{ st.pop=false; paintPanel(); focusFk('win-pick'); }},'Done')));
     }
     if(whole) row.append(h('span',{class:'an-lab',text:'Period'}),h('span',{class:'note',text:'The whole file'+(r.span?' ('+r.span+').':'.')}),h('button',{type:'button',class:'an-link','data-fk':'more',onclick:()=>{ st.more=true; paintPanel(); focusFk('win-all'); }},'Read only part of it'));
-    else row.append(h('span',{class:'an-lab',text:'Period'}),pw);
+    else row.append(h('span',{class:'an-lab',text:phone?'Timeframe':'Period'}),pw);
     const vin=volInput('an-vol');
     const pre=h('div',{class:'an-grp'});
     PRESETS.forEach(n=>pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-'+n,onclick:()=>{ st.vol=n; st.volTouched=true; vin.value=String(vol()); vin.dispatchEvent(new Event('change')); volChanged(vin); }},fmtN(n))));
     const e0=est();
     pre.append(h('button',{type:'button',class:'an-chip','data-fk':'pre-est',title:e0?'Estimate for this period: '+fmtN(e0)+' messages':'Pick a source and a period to get an estimate.',onclick:()=>{ st.volTouched=false; autoVol(); vin.value=st.vol?String(vol()):''; vin.dispatchEvent(new Event('change')); volChanged(vin); }},e0?'Use the estimate ('+fmtN(e0)+')':'Use the estimate'));
-    vrow.append(h('label',{class:'an-lab',for:'an-vol'},'Messages to read'),vin,pre);
+    vrow.append(h('label',{class:'an-lab',for:'an-vol'},phone?'Volume':'Messages to read'),vin,pre);
+    if(phone) vrow.append(phoneVolume(vin,pre),h('span',{class:'an-or',text:'Or type a number'}));
     out.push(row,vrow);
     if(r&&r.k==='discord'){
       const c=h('div',{class:'an-row an-r2'},h('span',{class:'an-lab',text:'Channels'}));
@@ -9400,7 +9463,7 @@ show('radar');
     const out=only?[head,grp]:[picks,head,grp,h('div',{class:'an-row'},sw,h('span',{class:'note',text:why}))];
     if(!only&&!can(all[0])) out.push(h('p',{class:'note',role:'status',text:'The Claude login is not available here, so '+r.name+' is selected.'}));
     if(all.some(x=>x.paid)) out.push(h('p',{class:'note',text:'A paid engine is added to your bill by what it reads. The two prices are for a million tokens (pieces of words) sent and answered. Your chat is sent to that provider, with names and contact details hidden.'}));
-    if(!only) out.push(h('p',{class:'note',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
+    if(!only) out.push(h('p',{class:'note an-xnote',text:'DeepSeek, Gemini and Grok are not connected here: each needs its own key.'}));
     group(grp,'.an-eng',true);
     return out;
   }
@@ -9442,7 +9505,7 @@ show('radar');
     if(!st.sensOpen&&st.saved&&st.saved.lv===LVN[R.lvl]&&!st.confirm){
       const c=h('div',{class:'an-sc'});
       c.append(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Audience'}),h('span',{text:a[1]+' · '+e[1]}),tip('Age group and type of environment come from Setup, Environment. They decide the recommended level.')));
-      c.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why})));
+      c.append(h('div',{class:'an-rec',role:'status'},h('span',{text:'Recommended '}),h('b',{class:'an-rl '+LVC[LVN[R.lvl]],text:LVN[R.lvl]}),h('span',{class:'an-why',text:R.why}),h('span',{class:'an-phone'},tip(R.why+' High Risk is never lowered by a level.'))));
       c.append(h('div',{class:'an-row'},h('span',{class:'an-msg ok',role:'status',text:'✓ Using '+st.saved.lv+'. Nothing to save.'}),h('button',{type:'button',class:'so-btn an-b','data-fk':'sens-open',onclick:()=>{ st.sensOpen=true; paintPanel(); focusFk('lv-'+st.lv); }},'Change level')));
       c.append(h('p',{class:'note an-hr',text:'High Risk is never lowered by a level.'}));
       return [c];
@@ -9507,10 +9570,10 @@ show('radar');
     g.append(h('button',{type:'button',class:'an-chip an-sw',role:'switch','aria-checked':!!st.tension,title:'Tense signals: the reader also tags messages that sound upset, irritated, sarcastic, dismissive, self-centred or confused, and T can move earlier. Off by default.','data-fk':'an-tension',onclick:()=>{ st.tension=!st.tension; try{ localStorage.setItem('hermit.tension',st.tension?'1':'0'); }catch(e){} paintPanel(); }},'Tension signals: '+(st.tension?'On':'Off')));
     out.push(h('div',{class:'an-row'},h('span',{class:'an-lab',text:'Looks for'}),g));
     const evn=st.win==='event'?evById(st.ev):null;
-    const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'?' · '+st.ch.join(', '):'');
+    const per=(function(){ if(evn) return 'Event: '+evn.n+' · '+whenText(evn); if(st.win==='pick') return (st.from||'?')+' to '+(st.to||'?'); if(st.win==='all') return r&&isLive(r)?'From now on':'Whole chat'; return WIN.find(w=>w[0]===st.win)[1]; })()+(r&&r.k==='discord'&&st.ch.length?' · '+st.ch.join(', '):'');
     const rows=[['Type',r?(isLive(r)?'Live':'Uploaded'):'Not chosen'],['Source',r?(r.label||window.SRC.name(r.k)):'Not chosen'],['Period',per],['Messages',v?fmtN(v):'Not set'],['Sensitivity',st.saved?(st.saved.lv==='Relaxed'?'Relaxed, reason saved':st.saved.lv):'Not saved'],...(!ENGON()?[['Engine','Chosen by Felixa']]:[['Engine',reader().name+(besideOn()?', with Ollama alongside':'')+(reader().paid?' (paid by use, the chat goes to '+reader().goes+')':reader().key==='claude_cli'?' (the chat goes to Anthropic)':reader().key==='codex_cli'?' (the chat goes to OpenAI)':'')]]),['Looks for',anList().join(', ')],['Tension signals',st.tension?'On: T can move earlier':'Off']];
     if(evn&&evn.live) rows.splice(3,0,['Connection','✓ Connected to '+platName(evn.plat)+' '+evn.target]);
-    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>acc.concat([h('dt',{text:x[0]}),h('dd',{text:x[1]})]),[])));
+    out.push(h('dl',{class:'an-sum'},rows.reduce((acc,x)=>{ const c=x[0]==='Tension signals'?'an-dup':null; return acc.concat([h('dt',{class:c,text:x[0]}),h('dd',{class:c,text:x[1]})]); },[])));
     out.push(folderRow());
     const miss=[]; if(!d0()) miss.push([0,'Choose Live or Uploaded and pick a source']); if(!d1()) miss.push([1,'Review the period and volume']); if(!d3()) miss.push([2,'Save the sensitivity level']); if(!d2()) miss.push([3,'Choose an engine']); if(!anList().length) miss.push([4,'Choose what to look for']);
     const m=h('div',{class:'an-miss'});
@@ -9588,10 +9651,11 @@ show('radar');
   /* the period of step 2 limits what is read: only the messages inside it go to the reader */
   function periodFilter(all){
     const t=m=>{ if(!m||!m.at) return NaN; return new Date(String(m.at).replace(' ','T')).getTime(); };
-    if(st.win==='all'||st.win==='event') return {msgs:all};
+    if(st.win==='all'||(st.win==='event'&&!evById(st.ev))) return {msgs:all};
     const stamps=all.map(t).filter(x=>!isNaN(x)); if(!stamps.length) return {msgs:all,note:'This file has no timestamps, so the period could not be applied. Every message was read.'};
     const last=Math.max.apply(null,stamps); let lo=-Infinity, hi=Infinity, name=WIN.find(w=>w[0]===st.win)[1].toLowerCase();
     if(st.win==='7d'){ lo=last-7*864e5; name='the last 7 days of the chat'; } else if(st.win==='24h'){ lo=last-864e5; name='the last 24 hours of the chat'; }
+    else if(st.win==='event'){ const e=evById(st.ev); lo=new Date(e.day+'T'+e.time).getTime(); hi=lo+e.dur*36e5; name='the event '+(e.name||''); }
     else if(st.win==='pick'){ if(st.from) lo=new Date(st.from+'T00:00:00').getTime(); if(st.to) hi=new Date(st.to+'T23:59:59').getTime(); name=(st.from||'the start')+' to '+(st.to||'the end'); }
     const msgs=all.filter(m=>{ const x=t(m); return !isNaN(x)&&x>=lo&&x<=hi; });
     if(!msgs.length) return {err:'No message falls in the period ('+name+'). Pick another period in step 2.'};
@@ -9603,6 +9667,7 @@ show('radar');
     try{
       const inP=periodFilter(rr.local.messages);
       if(inP.err){ window.FOLH.drop(fname,row); p.fname=null; p.err=inP.err; p.done=false; paintPanel(); return; }
+      if(st.volTouched&&vol()&&inP.msgs.length>vol()){ inP.msgs=inP.msgs.slice(-vol()); inP.note='Only the latest '+inP.msgs.length+' messages were read.'; }
       if(inP.note) p.note=inP.note;
       const out=await R.analyse(inP.msgs,{file:rr.label||('Chat '+rr.id),tension:!!st.tension},say,ctl.signal);
       if(st.prog!==p) return;
@@ -13542,6 +13607,251 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
 /* the recorder and the pop-ups of this step */
 #so-mb[data-only=paste] .so-two,#so-mb[data-only=file] .so-two{grid-template-columns:minmax(0,1fr)}
 #so-mb[data-only=paste] .so-two>.so-pane:first-child,#so-mb[data-only=file] .so-two>.so-pane:last-child{display:none}
+/* phone: one row for one thing, no spare room; Back on the left, Next on the right and blinking when ready. Looks only. */
+@media(max-width:700px){
+  #flow .an-tabs{display:flex;gap:4px;overflow:visible}
+  #flow .an-tabs .an-tab{flex:0 0 36px;min-width:0;padding:0 4px;justify-content:center}
+  #flow .an-tabs .an-tab[aria-selected=true]{flex:1 1 0;padding:0 10px;justify-content:flex-start}
+  #flow .an-tabs .an-tab:not([aria-selected=true]) .an-tt{display:none}
+  #flow .an-tabs .an-tab[aria-selected=true] .an-tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #flow .an-tabs .an-tab:not([aria-selected=true]){flex:0 0 36px!important}
+  #flow .an-tabs .an-tab[aria-selected=true]{flex:1 1 0!important;width:0}
+  #flow .an-tabs .an-tab:not([aria-selected=true]){gap:0!important;padding:0!important;justify-content:center!important}
+  #flow .an-tabs .an-tab:not([aria-selected=true]) .an-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #flow .an-tabs .an-tt.an-hs .an-full{display:none}
+  #flow .an-tabs .an-tt.an-hs .an-short{display:inline}
+  #flow .an-body{padding:6px}
+  #flow .an-dyn{gap:6px}
+  #flow .an-dyn .an-sec{margin:0;padding:6px 8px;gap:4px}
+  #flow .an-dyn .an-chip{min-height:32px;height:32px;padding:0 10px;font-size:13px}
+  #flow .an-dyn .an-vol-in{min-height:34px;height:34px}
+  #flow .an-evs ul.rows,#flow .an-evs .rw-empty{min-height:0;margin:0}
+  #flow .an-evs .rw-empty{padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:8px}
+  #flow .an-dyn dl.an-sum{display:grid;grid-template-columns:100px minmax(0,1fr);gap:2px 10px;margin:6px 0;padding:6px 10px}
+  #flow .an-dyn dl.an-sum dt,#flow .an-dyn dl.an-sum dd{margin:0;padding:2px 0;line-height:1.35}
+  #flow #source #so-v9{display:flex!important;flex-wrap:wrap;gap:6px}
+  #flow #source #so-v9>*{flex:1 1 100%;min-width:0}
+  #flow #source #so-v9>.v9-quick{flex:2 1 0;gap:6px}
+  #flow #source #so-v9>.v9-dz{flex:1 1 0;display:block;padding:0;border:0;background:none}
+  #flow #source #so-v9 .v9-dz .v9-dzi,#flow #source #so-v9 .v9-dz b{display:none}
+  #flow #source #so-v9 .v9-dz button{width:100%;height:40px;min-height:40px;padding:0 4px;border-radius:10px;font-size:14px;white-space:nowrap}
+  #flow #source #so-v9 .v9-big{height:40px;min-height:40px;font-size:14px}
+  #flow #source #so-v9 .v9-group{row-gap:0}
+  #flow #source #so-v9 .v9-group::before,#flow #source #so-v9 .v9-more::before{display:none}
+  #flow #source #so-v9 .v9-group>h3{padding:6px 4px 2px}
+  #flow #source #so-v9 .v9-svc{height:38px;min-height:38px}
+  #flow #source #so-v9 .v9-acts button{width:30px;height:30px}
+  #flow .an-foot{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;flex-wrap:nowrap;gap:8px;height:auto;margin:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg,#f4efe1)}
+  #flow .an-foot button{height:48px;font-size:16px}
+  #flow .an-foot button.fl-back{order:0;min-width:84px;border:1px solid var(--line2);background:var(--card)}
+  #flow .an-foot .an-hint{order:1;flex:1 1 0;min-width:0;margin:0;text-align:center;font-size:12px;line-height:1.3}
+  #flow .an-foot #fl-skip{order:2;height:auto;white-space:nowrap}
+  #flow .an-foot button.wz-go{order:3;margin-left:auto;min-width:140px}
+  #flow .an-foot button.wz-go:not(:disabled){animation:an-ready 1.2s ease-in-out infinite}
+  body:has(#flow:not(.hide)) .fc-launch{width:40px;height:40px;padding:4px;right:10px}
+  body:has(#flow:not(.hide)) .fc-launch .bi{width:28px;height:28px}
+  body.an-lowfoot:has(#flow:not(.hide)) .fc-launch{bottom:var(--an-bot)}
+}
+#flow .an-drop,#flow .an-phone,#flow .an-stepline{display:none}
+/* phones: the same window as Phantom, in Hermit's black and gold */
+@media(max-width:700px){
+  #flow .an-head{display:flex!important;margin:0;padding:8px 10px 4px;gap:10px;background:#f7ecc9;border:1px solid #e2c877;border-bottom:0;border-radius:14px 14px 0 0}
+  #flow .an-head h2{font-size:16px;text-transform:uppercase;letter-spacing:.03em;color:#201804}
+  #flow .an-head div{display:block}
+  #flow .an-head p{display:none}
+  #flow .an-head h2{font-size:0!important}
+  #flow .an-head h2::after{content:"New analysis";font-size:16px}
+  #flow .an-tabs .an-tt.an-hs .an-full{display:none!important}
+  #flow .an-tabs .an-tt.an-hs .an-short{display:inline!important}
+  #flow .an-evs .rw-empty{flex-direction:row!important;padding:4px 8px!important}
+  #flow .an-evs .rw-empty::before{margin:0!important;width:18px!important;height:18px!important;font-size:18px!important}
+  #flow .an-evs .rw-empty svg{width:18px;height:18px;margin:0}
+  #flow .an-dyn .an-fold{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0}
+  #flow .an-dyn .an-fold .an-lab{white-space:nowrap;margin:0}
+  #flow .an-dyn .an-fold>.an-lab{flex:0 0 auto!important;width:auto!important;min-width:0!important}
+  #flow .an-dyn .an-fold>select.an-in{flex:1 1 0!important;width:0!important;min-width:140px!important;max-width:none!important}
+  #flow .an-foot button.fl-back{min-width:68px!important}
+  #flow .an-foot button.wz-go{min-width:112px!important}
+  #flow .an-head p.an-stepline{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;color:#6d5712}
+  #flow .an-tabs{margin:0;padding:4px 8px 8px;background:#f7ecc9;border:1px solid #e2c877;border-top:0;border-radius:0 0 14px 14px}
+  :root:not(.hm):not([data-theme=dark]) #flow [class*="an-c-"]{--t-ring:#e2c877;--t-bg:#fffdf6;--t-tx:#4a3a10}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-tab .an-n{background:none;color:inherit;border:1px solid currentColor}
+  :root:is(.hm,[data-theme=dark]) #flow .an-head,:root:is(.hm,[data-theme=dark]) #flow .an-tabs{background:#1f1a10;border-color:#5c4a1c}
+  :root:is(.hm,[data-theme=dark]) #flow .an-head h2,:root:is(.hm,[data-theme=dark]) #flow .an-head p.an-stepline{color:#f1e3c0}
+  #flow .an-phone{display:inline-flex;vertical-align:middle;margin-left:6px}
+  #flow .an-sc .an-why,#flow .an-sc .an-hr{display:none}
+  #flow .an-sr2 .an-why{height:auto}
+  #flow .an-sr2 .an-row:has(>.an-reason[aria-hidden=true]){display:none}
+  #flow .an-dyn .an-pop{position:static!important;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;border:0;box-shadow:none;background:none}
+  #flow .an-dyn .an-pop .an-in{flex:1 1 110px;min-width:0;width:0}
+  #flow .an-dyn .an-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 4px}
+  #flow .an-dyn .an-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;margin:0;padding:3px 2px;min-height:40px;font-size:11.5px;text-align:center;line-height:1.25}
+  #flow .an-dyn .an-pick .pk-c{display:none}
+  #flow .an-eng{flex-wrap:nowrap;gap:8px;min-height:36px!important}
+  #flow .an-eng .c-n{display:flex!important;align-items:center;gap:6px;flex:1 1 0!important;min-width:0}
+  #flow .an-eng .c-n b{white-space:nowrap}
+  #flow .an-eng .an-prov{display:inline!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #flow .an-eng .an-best{margin:0 0 0 auto!important;white-space:nowrap;font-size:10.5px}
+  #flow .an-eng .c-p{flex:0 0 auto!important;width:auto!important;margin:0;font-size:11.5px;white-space:nowrap}
+  #flow .an-rec{margin:0}
+  #flow .an-dyn .an-secp .an-grp[role=radiogroup],#flow .an-dyn .an-secv .an-grp{display:none}
+  #flow .an-dyn select.an-drop{display:block;width:100%;min-height:36px;height:36px;margin:0;font-size:16px}
+  #flow .an-dyn .an-secp .an-pw{width:100%;height:auto;min-height:0}
+  #flow .an-dyn .an-secv{display:flex;flex-wrap:wrap;align-items:center}
+  #flow .an-dyn .an-secv .an-lab{flex:1 1 100%}
+  #flow .an-dyn .an-secv select.an-drop{order:1;flex:1 1 100%;min-width:0}
+  #flow .an-dyn .an-secv .an-or{order:2;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5b10}
+  #flow .an-dyn .an-secv .an-vol-in{order:3;flex:0 0 130px;width:130px;min-width:0}
+  #flow .an-dyn .an-secp .an-dates{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px}
+  #flow .an-dyn .an-dates .an-pl{flex:none;margin:0;font-size:12.5px;font-weight:700}
+  #flow .an-dyn .an-dates .an-in{flex:1 1 0;width:0;min-width:0;height:36px;min-height:36px;margin:0;font-size:13px}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-sec .an-lab{color:#7a5b10!important}
+  :root.hm #flow .an-dyn .an-sec .an-lab,:root.hm #flow .an-dyn .an-secv .an-or{color:#f1d27a!important}
+  #flow .an-fixed{padding:8px 10px}
+  #flow .an-fixed p.note{display:none}
+  #flow .an-eth,#flow .an-xnote{display:none}
+  /* added chats: one row each, above the ways to add */
+  #flow #source[data-kind=up]:not([hidden]){display:flex;flex-direction:column}
+  #flow #source[data-kind=up] #so-lists{order:-1;margin:0!important;padding:0!important;border:0!important}
+  #flow #source[data-kind=up] #so-lists .so-sec{margin:0 0 6px}
+  #flow #source[data-kind=up] #so-lists .so-sec h2,#flow #source[data-kind=up] #so-lists .so-sec:not(:has(.so-rw)){display:none}
+  #flow #source[data-kind=up] #so-lists .so-rw{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 6px;margin:0}
+  #flow #source[data-kind=up] #so-lists .so-r{display:flex;flex:1;align-items:center;gap:8px;min-width:0;padding:4px 0;border:0;background:none;box-shadow:none}
+  #flow #source[data-kind=up] #so-lists .so-r .so-ic{flex:none}
+  #flow #source[data-kind=up] #so-lists .so-rt{display:flex;flex:1;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
+  #flow #source[data-kind=up] #so-lists .so-rt b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+  #flow #source[data-kind=up] #so-lists .so-rt span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+  #flow #source[data-kind=up] #so-lists .so-st{flex:none}
+  #flow #source[data-kind=up] #so-lists>.so-sec:first-child{display:none!important}
+  #flow #source[data-kind=up] #so-lists .so-rows{margin:0;padding:0;border:0;background:none}
+  #flow #source[data-kind=up] #so-lists .so-rt{flex-direction:row!important}
+  #flow #source[data-kind=up] #so-lists .so-rt>*{white-space:nowrap!important;margin:0}
+  #flow #source[data-kind=up] #so-lists .so-rt b{flex:0 1 auto!important;max-width:62%}
+  #flow #source[data-kind=up] #so-lists .so-rt span{display:block!important;flex:1 1 0!important}
+  /* one event, one row: its details open with the eye */
+  #flow .an-evs ul.rows li.rw{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-height:38px;padding:2px 4px}
+  #flow .an-evs li.rw .rw-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+  #flow .an-evs li.rw .rw-m{flex:0 1000 auto;min-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+  #flow .an-evs li.rw .an-src,#flow .an-evs li.rw .cs{display:none}
+  #flow .an-evs li.rw .ib{flex:none;width:30px;height:30px;min-height:30px;margin:0}
+  /* an empty channel list takes no room */
+  #flow .an-dyn .an-r2:has(>.an-grp:empty){display:none}
+  /* a new event: the name on one line, day, time and length on the next */
+  #flow .an-evf .an-fr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+  #flow .an-evf .an-fr input.an-in:not([type=date]):not([type=time]){flex:1 1 100%;width:100%}
+  #flow .an-evf .an-fr input[type=date],#flow .an-evf .an-fr input[type=time],#flow .an-evf .an-fr select.an-in{flex:1 1 0;width:0;min-width:86px}
+  #flow .an-evf .an-fr select.an-in{min-width:104px}
+  #flow .an-evf .an-b,#flow .an-evf .an-chip{min-height:32px;height:32px}
+  /* the level editor: the whole table on screen, nothing on top of anything */
+  #flow .an-sl{overflow:visible}
+  #flow .an-mx{width:100%;min-width:0;table-layout:fixed;border-spacing:2px}
+  #flow .an-mx th{padding:0 1px;font-size:10.5px;line-height:1.15;overflow-wrap:anywhere}
+  #flow .an-mx th:first-child{width:28%}
+  #flow .an-mx td{padding:0}
+  #flow .an-mx .an-cell{width:100%;min-width:0;padding:0;font-size:10.5px;height:28px;min-height:0}
+  #flow .an-sr2 .an-row{height:auto!important;min-height:0;flex-wrap:wrap;gap:6px;margin:4px 0}
+  #flow .an-sr2 select.an-in{flex:1 1 0;width:0;min-width:0}
+  #flow .an-sr2 .an-link[style*="hidden"]{display:none}
+  #flow .an-sr2 .an-confirm{display:flex;flex-wrap:wrap;gap:6px;height:auto}
+  #flow .an-sr2 .an-hr{margin:0}
+  /* the paste, file and connect windows: the same gold head and green button */
+  :root:not(.hm):not([data-theme=dark]) #so-ov .so-mh{background:#f7ecc9;border:1px solid #e2c877;border-radius:12px;padding:6px 6px 6px 12px}
+  :root:not(.hm):not([data-theme=dark]) #so-ov .so-btn.pri:not(:disabled){background:#0f4a2e;color:#fff}
+  #flow .an-foot>button.so-btn:only-child{flex:1}
+  #flow .an-eng .an-prov{font-size:11.5px}
+  #flow .an-eng .c-k{display:none!important}
+  #flow .an-eng[aria-checked=true]{flex-wrap:wrap}
+  #flow .an-eng[aria-checked=true] .c-k{display:block!important;flex:1 1 100%!important;width:auto!important;margin:0;font-size:11.5px}
+  #flow .an-dyn .an-grp[aria-label="What it looks for"] .an-fix,#flow .an-dyn .an-row:has(>.an-grp[aria-label="What it looks for"])>.an-lab,#flow .an-sum .an-dup{display:none}
+  #flow .an-miss{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+  #flow .an-miss .an-link{min-height:30px;height:30px}
+  #flow .an-foot{background:#f7ecc9!important;border:1px solid #e2c877!important;border-radius:12px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
+  :root:is(.hm,[data-theme=dark]) #flow .an-foot{background:#1f1a10!important;border-color:#5c4a1c!important}
+  /* Hermit's dark look: velvet black with gold edges */
+  :root.hm #flow .an-head,:root.hm #flow .an-tabs{background:#17130c!important;border-color:#7a5f1e!important}
+  :root.hm #flow .an-head h2,:root.hm #flow .an-head p.an-stepline{color:#f1d27a!important}
+  :root.hm #flow .an-tabs .an-tab{background:#100e0a!important;color:#f1e3c0!important;border-color:#7a5f1e!important}
+  :root.hm #flow .an-tabs .an-tab[aria-selected=true]{background:#f1d27a!important;color:#17130c!important;border-color:#f1d27a!important}
+  :root.hm #flow .an-tabs .an-tab .an-n{background:none!important;color:inherit!important;border:1px solid currentColor}
+  :root.hm #flow .an-foot{background:#17130c!important;border-color:#7a5f1e!important}
+  :root.hm #so-ov .so-mh{background:#17130c;border-color:#7a5f1e}
+}
+/* phones: Phantom's measures to the pixel, in Hermit's velvet black and gold */
+@media(max-width:700px){
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)){background:#f5efe0!important;background-image:none!important}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) :is(main,#flow,.mbar){background:transparent!important}
+  body:has(#flow:not(.hide)) main{padding-left:14px!important;padding-right:14px!important}
+  body:has(#flow:not(.hide)) #menubtn{width:40px;height:40px;min-height:40px;border-radius:14px;border:1px solid #d7ccb4}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #menubtn{background:#fffdf8;color:#17130f}
+  #flow .an-head{padding:8px 12px 5px!important;border-bottom:0!important}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-head .an-ic{width:32px;height:32px;border-radius:9px;background-color:#fffdf6;border:1px solid #d8c280;background-size:18px;background-position:center;background-repeat:no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317130f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 20h16M7 17v-6M12 17V6M17 17v-9'/%3E%3C/svg%3E")}
+  #flow .an-head h2::after{font-size:16px;font-weight:800}
+  #flow .an-tabs{padding:4px 8px 8px!important;gap:4px}
+  #flow .an-tabs .an-tab{height:34px!important;min-height:34px!important;max-height:34px;border-radius:9px!important;font-size:12.5px!important;font-weight:600}
+  #flow .an-tabs .an-tab:not([aria-selected=true]){flex:0 0 32px!important}
+  #flow .an-tabs .an-tab[aria-selected=true]{font-size:13px!important;font-weight:700;justify-content:flex-start;padding:0 6px!important;gap:6px}
+  #flow .an-tabs .an-tab .an-n{width:18px;height:18px;min-width:18px;border-radius:50%;font-size:12px;line-height:16px;text-align:center;padding:0}
+  #flow .an-tabs .an-tab .an-st{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-tabs .an-tab:not([aria-selected=true]){background:#fffdf6!important;border:1px solid #d8c280!important;color:#40372a!important}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-tabs .an-tab[aria-selected=true]{background:#17130f!important;border-color:#17130f!important;color:#f1d27a!important}
+  #flow .an-panel{margin-top:10px!important;gap:11px!important}
+  /* the step's content: separate cards, no frame around the frames */
+  #flow .an-body{border:1px solid #e6dcc0!important;border-radius:12px;background:#fffdf8;padding:6px 10px}
+  #flow .an-body:has(>.an-dyn:not([hidden])){border:0!important;background:transparent!important;padding:0!important}
+  #flow .an-dyn{gap:8px!important;display:flex;flex-direction:column}
+  #flow .an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp)){border:1px solid #e6dcc0;border-radius:12px;background:#fffdf8;padding:7px 10px 10px;margin:0}
+  :root:is(.hm,[data-theme=dark]) #flow :is(.an-body,.an-dyn>:is(.an-sec,.an-sc,.an-fixed,.an-evs,.an-r2,.an-sg,dl.an-sum,.an-fwrap,.an-miss,.an-row:has(>.an-grp))){background:#15120c;border-color:#5c4a1c!important}
+  #flow .an-dyn .an-sec>.an-lab,#flow .an-dyn .an-evs .an-evhead>b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-size:13px!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:16px;margin:0 0 3px!important;padding:0 3px}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-sec>.an-lab,:root:not(.hm):not([data-theme=dark]) #flow .an-dyn .an-evs .an-evhead>b{color:#7a5608!important}
+  #flow .an-dyn :is(.an-secp,.an-secv){gap:6px!important}
+  #flow .an-dyn select.an-drop{height:40px!important;min-height:40px!important;border-radius:9px!important;font-size:16px;font-weight:600;padding:0 14px}
+  #flow .an-dyn .an-secp .an-dates{margin-top:0!important}
+  #flow .an-dyn .an-dates .an-pl{font-size:12px;font-weight:600}
+  #flow .an-dyn .an-dates .an-in{height:36px!important;min-height:36px!important;border-radius:9px!important;font-size:13px;font-weight:600;padding:0 4px}
+  #flow .an-dyn .an-secv .an-or{font-size:13px!important;letter-spacing:.06em;padding:0 3px;line-height:21px}
+  #flow .an-dyn .an-secv .an-vol-in{flex:0 0 110px!important;width:110px!important;height:36px!important;min-height:36px!important;border-radius:9px!important;font-size:16px;font-weight:700}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-dyn :is(select.an-drop,.an-dates .an-in,.an-vol-in){background-color:#fffefb;border:1px solid #d9cdb4!important;color:#17130f;box-shadow:none}
+  /* Back and Next, as large as Phantom's; no link and no sentence between them */
+  #flow .an-foot{padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important;border-radius:14px!important;height:auto}
+  #flow .an-foot button.an-b,#flow .an-foot button.fl-back{height:50px!important;border-radius:9px!important;font-size:16px!important;font-weight:700}
+  #flow .an-foot button.fl-back{width:96px;min-width:96px!important}
+  #flow .an-foot button.wz-go{min-width:170px!important}
+  #flow .an-foot #fl-skip{display:none}
+  #flow .an-foot .an-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :root:not(.hm):not([data-theme=dark]) #flow .an-foot button.fl-back{background:#fffdf6!important;border:1px solid #d3b35a!important;color:#24201a}
+  /* every green on this page is velvet black and gold */
+  #flow .an-foot button.wz-go,#flow #source #so-v9 .v9-big,#flow #source #so-v9 .v9-dz button,#flow #source #so-v9 .v9-req{background:#17130f!important;color:#f1d27a!important;border:1px solid #7a5f1e!important}
+  #flow #source #so-v9 .v9-big svg{color:#f1d27a}
+  #so-ov .so-btn.pri:not(:disabled){background:#17130f!important;color:#f1d27a!important}
+  body:has(#flow:not(.hide)) .fc-launch{width:32px!important;height:32px!important;padding:2px!important;min-height:0}
+  body:has(#flow:not(.hide)) .fc-launch .bi{width:26px;height:26px}
+  body:has(#flow:not(.hide)) .fc-launch .bi svg{width:17px;height:17px}
+  /* the chosen chat, in Phantom's framed box */
+  #flow #source[data-kind=up] #so-lists .so-rows{display:block;border:1px solid #e6dcc0;border-radius:9px;padding:0 8px 4px;margin:8px 0 2px;position:relative;max-height:176px;overflow-y:auto;background:transparent}
+  #flow #source[data-kind=up] #so-lists .so-rows::before{content:"Analyze this";display:block;font-size:12px;font-weight:700;line-height:15px;padding:4px 4px 0}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rw{height:34px;min-height:34px!important;padding:0!important;border:0!important;gap:6px}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rw .so-r{flex:1 1 0!important;display:flex;padding:0!important;min-height:30px;background:transparent;border:0;box-shadow:none}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-r .so-ic{display:none}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-r .so-x,#flow #source #so-lists .so-st.rdy{display:none}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rt{display:flex;flex:1 1 auto!important;align-items:center;gap:8px;width:100%;min-width:0}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rw .an-radio{width:20px!important;min-width:20px!important;margin:0}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rt b{flex:1 1 auto!important;text-align:left;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rt>span{flex:0 0 auto!important;font-size:16px;margin:0 6px 0 auto!important;max-width:none}
+  #flow #source #so-lists .so-del{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid #d8b64a;background:#fffefb;color:#8a2b1e;font-size:18px;font-weight:600}
+  #flow #source #so-lists .so-del.ask{width:auto;padding:0 10px;border-radius:15px;border-color:#8a2b1e;font-size:12.5px}
+  :root:is(.hm,[data-theme=dark]) #flow #source #so-lists .so-del{background:#15120c;color:#ff9d8a}
+  :root:is(.hm,[data-theme=dark]) #flow #source[data-kind=up] #so-lists .so-rows{border-color:#5c4a1c}
+  body:has(#flow:not(.hide)):not(.an-lowfoot) .fc-launch{bottom:calc(84px + env(safe-area-inset-bottom));right:14px}
+  body:has(#flow:not(.hide)) .fc-launch,body:has(#flow:not(.hide)) .fc-launch .bi{background:linear-gradient(180deg,#f6d77a,#c8961f)!important;border-color:#9a7008!important;color:#2a1d03!important}
+  /* the top bar, as Phantom's: no white strip, round buttons at its height */
+  body:has(#flow:not(.hide)) main{padding-top:18px!important}
+  body:has(#flow:not(.hide)) #mbar{height:62px;margin-bottom:0!important;padding:11px 10px!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #mbar{background:#f5efe0!important}
+  body:has(#flow:not(.hide)) #mbar>:is(#mbar-look,#vr-top){width:44px;height:44px;min-height:44px;border-radius:50%;box-shadow:none}
+  :root:not(.hm):not([data-theme=dark]) body:has(#flow:not(.hide)) #mbar>:is(#mbar-look,#vr-top){background:#fffdf8;border:1px solid #d7ccb4;color:#17130f}
+}
+@keyframes an-ready{0%,100%{box-shadow:0 0 0 0 rgba(220,145,20,0)}50%{box-shadow:0 0 0 6px rgba(220,145,20,.55);filter:brightness(1.2)}}
+@media(prefers-reduced-motion:reduce){#flow .an-foot button.wz-go{animation:none!important}}
 </style>
 <script id="sb-layout-js">
 (function(){
