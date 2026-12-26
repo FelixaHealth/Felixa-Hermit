@@ -2484,7 +2484,7 @@ button.se2-pill:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 #flow #source .so-sec h2 small{font-size:14px;font-weight:500;margin-left:6px;color:var(--ink2)}
 #flow #source .so-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:3px 8px}
 #flow #source .so-del{flex:none;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font:700 16px/1 inherit;cursor:pointer}
-@media(max-width:700px){#flow #source #so-lists .so-st.rdy{display:none}#flow #source #so-lists .so-del{height:30px;min-height:30px}}
+#flow #source #so-lists .so-x{font-style:normal}
 #flow #source .so-del.ask{border-color:var(--bad);color:var(--bad);font-size:12.5px}
 #flow #source .so-rw{display:flex;align-items:center;gap:6px;min-width:0}
 #flow #source .so-rw .so-r{flex:1;min-width:0;padding:2px 8px;min-height:32px;gap:8px;border-radius:8px}
@@ -7734,7 +7734,7 @@ show('radar');
   function list(){
     const useBtn=r=>{ const ok=r.st==='Ready'||r.st==='Live', on=window.ANSEL&&window.ANSEL()===r.id; return `<button type="button" class="an-use an-radio" role="radio" aria-checked="${!!on}" aria-label="Use ${nm(r)} for the analysis${ok?'':r.link?' (only a link, not read)':' (finish it first)'}" title="${ok?'Use for the analysis':r.link?'Only a link: it cannot be analysed':'Finish it first'}" data-use="${r.id}"${ok?'':' disabled'}></button>`; };
     const row=r=>{ const g=GK(r.k); const msgs=/^[\d,]+$/.test(String(r.msgs))?r.msgs+' messages':r.msgs;
-      return `<div class="so-rw">${useBtn(r)}<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${nm(r)}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${nm(r)}</b><span>${r.link?'Only the link is saved. It has not been read.':msgs+' &middot; '+r.ppl+' people &middot; '+r.span+(r.note?' &middot; '+r.note:'')}</span></div><span class="so-st ${stCls(r)}${r.st==='Ready'?' rdy':''}"><i></i>${r.st}</span></div><button type="button" class="so-del" data-del="${r.id}" aria-label="Remove ${nm(r)}" title="Remove">&minus;</button></div>`; };
+      return `<div class="so-rw">${useBtn(r)}<div class="so-r" tabindex="0" role="button" data-id="${r.id}" aria-label="Open ${nm(r)}"><div class="so-ic ${g[0]}">${IC[r.k]}</div><div class="so-rt"><b>${nm(r)}</b><span>${r.link?'Only the link is saved. It has not been read.':(/ messages$/.test(msgs)?msgs.replace(/ messages$/,'<i class="so-x"> messages</i>'):msgs)+'<i class="so-x"> &middot; '+r.ppl+' people &middot; '+r.span+(r.note?' &middot; '+r.note:'')+'</i>'}</span></div><span class="so-st ${stCls(r)}${r.st==='Ready'?' rdy':''}"><i></i>${r.st}</span></div><button type="button" class="so-del" data-del="${r.id}" aria-label="Remove ${nm(r)}" title="Remove">&minus;</button></div>`; };
     const sec=(t,L,none)=>`<div class="so-sec"><h2>${t}${L.length?` <small>${L.length}</small>`:''}</h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:`<div class="so-empty">${none}</div>`}</div>`;
     const folders=L=>`<div class="so-sec"><h2>Folders <small>${L.length?L.length+' added':'nothing added yet'}</small></h2>${L.length?`<div class="so-rows">${L.map(row).join('')}</div>`:''}</div>`;
     if(window.FLOWREFRESH) setTimeout(window.FLOWREFRESH,0);
@@ -13811,6 +13811,21 @@ html body #sbar .sbf #ap-fold:hover{background:var(--sx-hover)}
   body:has(#flow:not(.hide)) .fc-launch{width:32px!important;height:32px!important;padding:2px!important;min-height:0}
   body:has(#flow:not(.hide)) .fc-launch .bi{width:26px;height:26px}
   body:has(#flow:not(.hide)) .fc-launch .bi svg{width:17px;height:17px}
+  /* the chosen chat, in Phantom's framed box */
+  #flow #source[data-kind=up] #so-lists .so-rows{display:block;border:1px solid #e6dcc0;border-radius:9px;padding:0 8px 4px;margin:8px 0 2px;position:relative;max-height:176px;overflow-y:auto;background:transparent}
+  #flow #source[data-kind=up] #so-lists .so-rows::before{content:"Analyze this";display:block;font-size:12px;font-weight:700;line-height:15px;padding:4px 4px 0}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rw{height:34px;min-height:34px!important;padding:0!important;border:0!important;gap:6px}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rw .so-r{flex:1 1 0!important;display:flex;padding:0!important;min-height:30px;background:transparent;border:0;box-shadow:none}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-r .so-ic{display:none}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-r .so-x,#flow #source #so-lists .so-st.rdy{display:none}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rt{display:flex;flex:1 1 auto!important;align-items:center;gap:8px;width:100%;min-width:0}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rw .an-radio{width:20px!important;min-width:20px!important;margin:0}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rt b{flex:1 1 auto!important;text-align:left;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #flow #source[data-kind=up] #so-lists .so-rows .so-rt>span{flex:0 0 auto!important;font-size:16px;margin:0 6px 0 auto!important;max-width:none}
+  #flow #source #so-lists .so-del{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid #d8b64a;background:#fffefb;color:#8a2b1e;font-size:18px;font-weight:600}
+  #flow #source #so-lists .so-del.ask{width:auto;padding:0 10px;border-radius:15px;border-color:#8a2b1e;font-size:12.5px}
+  :root:is(.hm,[data-theme=dark]) #flow #source #so-lists .so-del{background:#15120c;color:#ff9d8a}
+  :root:is(.hm,[data-theme=dark]) #flow #source[data-kind=up] #so-lists .so-rows{border-color:#5c4a1c}
   body:has(#flow:not(.hide)):not(.an-lowfoot) .fc-launch{bottom:calc(84px + env(safe-area-inset-bottom));right:14px}
   body:has(#flow:not(.hide)) .fc-launch,body:has(#flow:not(.hide)) .fc-launch .bi{background:linear-gradient(180deg,#f6d77a,#c8961f)!important;border-color:#9a7008!important;color:#2a1d03!important}
   /* the top bar, as Phantom's: no white strip, round buttons at its height */
