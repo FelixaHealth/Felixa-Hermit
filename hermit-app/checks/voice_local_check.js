@@ -107,7 +107,7 @@ const mk = (text, out) => { const a = out.replace(/\.wav$/, '.aiff'); cp.execFil
     const [chooser] = await Promise.all([q.waitForEvent('filechooser', { timeout: 5000 }), q.locator('#v9-choose').click()]); ok(chooser.isMultiple(), 'only one file can be chosen');
     ok(await q.evaluate(() => document.getElementById('so-ov').classList.contains('hide')), 'a window opened before a file was chosen');
     await chooser.setFiles({ name: 'chat.txt', mimeType: 'text/plain', buffer: Buffer.from('[02/10/2026, 10:00] Anna: hello\n[02/10/2026, 10:01] Ben: hi there\n') });
-    await q.waitForFunction(() => !/Add or pick a file/.test(document.getElementById('flow').innerText), null, { timeout: 20000 });   /* the chosen file is added and picked for the analysis */
+    await q.waitForFunction(() => !/Add a file\./.test(document.getElementById('flow').innerText), null, { timeout: 20000 });   /* the chosen file is added and picked for the analysis */
     ok(!e3.length, 'page errors: ' + e3.join(' | ')); await c3.close();
   });
 
