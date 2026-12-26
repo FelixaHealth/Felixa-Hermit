@@ -862,7 +862,7 @@ def create_app() -> FastAPI:
         return {"job_id": jid}
 
     def make_upload_source(name: str, raw: bytes, label: str = ""):
-        """Reads a chat file or a voice file into a source (ingest.py keeps its messages in memory only). A Felixa Decipher Lab export is told by what it says about itself (its schema), not by its name."""
+        """Reads a chat file or a voice file into a source (ingest.py keeps its messages, on the hosted server until removed). A Felixa Decipher Lab export is told by what it says about itself (its schema), not by its name."""
         try: parsed = parsing.parse(raw, name)
         except parsing.TooBig as e: return err(413, "too_large", str(e))
         except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)

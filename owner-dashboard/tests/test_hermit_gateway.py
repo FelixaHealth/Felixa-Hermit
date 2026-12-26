@@ -394,6 +394,29 @@ class T(unittest.TestCase):
         s, d, _ = self.call("POST", "/api/sources/up_src00001/analyse", {}, ka, ); self.assertEqual((s, d["job_id"]), (200, "job_src00001"))
         self.assertEqual(self.call("GET", "/api/jobs/job_src00001", headers=ka)[0], 200)
 
+    def test_an_added_file_is_still_its_organizations_after_a_restart(self):
+        os.environ["PTB_KEEP_UPLOADS"] = "1"; self.addCleanup(os.environ.pop, "PTB_KEEP_UPLOADS", None)
+        a, ca = self.org("Keep A"); b, cb = self.org("Keep B"); ka, kb = self.signin(ca), self.signin(cb)
+        with gateway._added_db() as c: c.execute("DELETE FROM added")
+        self.call("POST", "/api/sources/upload", headers=ka, raw=b"x")
+        gateway.OWN.clear()                                                                                    # what a restart forgets
+        s, d, _ = self.call("GET", "/api/sources", headers=ka); self.assertEqual([x["id"] for x in d["sources"]], ["up_src00001"])
+        s, d, _ = self.call("GET", "/api/sources", headers=kb); self.assertEqual(d["sources"], [])
+        self.assertEqual(self.call("DELETE", "/api/sources/up_src00001", headers=kb)[0], 404)
+        self.assertEqual(self.call("POST", "/api/sources/up_src00001/analyse", {}, ka)[0], 200)
+        self.assertEqual(self.call("DELETE", "/api/sources/up_src00001", headers=ka)[0], 200)
+        gateway.OWN.clear()
+        s, d, _ = self.call("GET", "/api/sources", headers=ka); self.assertEqual(d["sources"], [])             # removed is removed
+
+    def test_an_organization_keeps_only_so_many_files(self):
+        os.environ["PTB_KEEP_UPLOADS"] = "1"; self.addCleanup(os.environ.pop, "PTB_KEEP_UPLOADS", None)
+        a, ca = self.org("Full A"); b, cb = self.org("Full B"); ka, kb = self.signin(ca), self.signin(cb)
+        with gateway._added_db() as c:
+            c.execute("DELETE FROM added"); c.executemany("INSERT INTO added(id, org) VALUES(?, ?)", [(f"up_old{i:05d}", str(a)) for i in range(gateway.KEPT_PER_ORG)])
+        s, d, _ = self.call("POST", "/api/sources/upload", headers=ka, raw=b"x"); self.assertEqual((s, d["code"]), (409, "too_many"))
+        self.assertFalse([x for x in SEEN if x[1] == "/api/sources/upload"])                                   # it never reached the engine
+        self.assertEqual(self.call("POST", "/api/sources/upload", headers=kb, raw=b"x")[0], 200)               # another organization has its own room
+
     def test_a_linked_page_belongs_to_the_organization_that_asked(self):
         a, ca = self.org("Link A"); b, cb = self.org("Link B"); ka, kb = self.signin(ca), self.signin(cb)
         gateway.LINK_TIMES.clear()

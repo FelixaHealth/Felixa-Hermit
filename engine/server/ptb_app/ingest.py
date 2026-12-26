@@ -3,13 +3,15 @@
   POST   /api/sources            make a live source; the key is in the answer ONCE (only its SHA-256 is kept)            (the owner's page; behind the access code)
   GET    /api/sources            the live sources: label, channels, counts, people. Never a message.                       (the owner's page)
   DELETE /api/sources/{id}       revoke the key and drop the window                                                       (the owner's page)
-  POST   /api/sources/upload     a chat file or a voice file read into a source (main.py reads it; this module keeps the messages in memory only)
+  POST   /api/sources/upload     a chat file or a voice file read into a source (main.py reads it; this module keeps the messages, see below)
   GET    /api/sources/{id}/segments, PUT /api/sources/{id}/speakers   the lines of a voice file, and who spoke each (Person A, B, C)
   POST   /api/ingest             one message or a batch, with  Authorization: Bearer <key>                                (the sender; it has no cookie, so the key is its lock)
 
 What is kept, and where:
-  - The text of a message lives ONLY in this program's memory, in a window per source (the last `max_messages`, and nothing older than `max_hours`). A restart empties every window on purpose.
-    Nothing of a message is written to disk and nothing of it is logged.
+  - The text of a LIVE message lives ONLY in this program's memory, in a window per source (the last `max_messages`, and nothing older than `max_hours`). A restart empties every window on purpose.
+    Nothing of a live message is written to disk and nothing of a message is ever logged.
+  - A file a person added (upload, paste, link, voice text) is in memory only on a person's own computer. On the hosted server (PTB_KEEP_UPLOADS=1) it is also written to `<data dir>/added/<id>.json`
+    (mode 600), so it is still there after a restart, until the person removes it. What is written is what is shown: people as Person A, B, C, never the file itself.
   - On disk (`<data dir>/live_sources.json`, mode 600) is only the setup of each source: id, label, the SHA-256 of its key, the window size, the time it was made.
   - A sender sends a `person` that it has already made anonymous (a keyed hash). Radar never sees a name or a platform id; it turns each distinct value into Person A, B, C in order of first appearance.
 Every body is strict (an unknown field is a 422), every size is capped, a key that is wrong or revoked is 401 with no hint about which, and a sender that is too fast is 429.
@@ -47,7 +49,9 @@ _lock = threading.RLock()
 _sources: dict[str, dict] = {}   # id -> setup (what is on disk)
 _windows: dict[str, "Window"] = {}   # id -> messages (memory only)
 _loaded_from: Optional[Path] = None
-_uploads: dict[str, dict] = {}   # id -> an uploaded source: its messages (memory only, gone at restart) and what it is
+_uploads: dict[str, dict] = {}   # id -> an uploaded source: its messages and what it is (kept on disk too when keeping() says so)
+KEPT_MOST = 1000                 # added files kept on the server, all organizations together (the gateway counts each organization's own)
+KEPT_ROOM = 200_000_000          # and their bytes: the volume is shared with other records, and they are all read into memory
 
 
 def err(status: int, code: str, message: str, **extra) -> JSONResponse:
@@ -65,12 +69,42 @@ def _path() -> Path:
     return data_dir() / FILE_NAME
 
 
+def keeping() -> bool:
+    """True on the hosted server: an added file stays until the person removes it."""
+    return os.getenv("PTB_KEEP_UPLOADS") == "1"
+
+
+def _added() -> Path:
+    return data_dir() / "added"
+
+
+def _keep(uid: str) -> None:
+    if not keeping(): return
+    d = _added(); d.mkdir(parents=True, exist_ok=True, mode=0o700)
+    tmp = d / (uid + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f: json.dump(_uploads[uid], f, ensure_ascii=False)
+    os.replace(tmp, d / (uid + ".json"))
+
+
+def _read_kept() -> None:
+    if not keeping(): return
+    got = []
+    for p in _added().glob("up_*.json"):
+        try:
+            u = json.loads(p.read_text("utf-8"))
+            if isinstance(u["messages"], list) and isinstance(u["label"], str): got.append((u["created_at"], p.stem, u))
+        except (OSError, ValueError, KeyError, TypeError): continue          # one damaged file does not take the others with it
+    for _, uid, u in sorted(got, key=lambda x: x[:2]): _uploads[uid] = u
+
+
 def _load() -> None:
     """Reads the setup of the sources again when the data folder changed (a test makes a new one)."""
     global _loaded_from
     p = _path()
     if _loaded_from == p: return
     _loaded_from = p; _sources.clear(); _windows.clear(); _uploads.clear()
+    _read_kept()
     try: raw = json.loads(p.read_text("utf-8"))
     except (OSError, ValueError): return
     for s in raw.get("sources", []) if isinstance(raw, dict) else []:
@@ -251,13 +285,15 @@ def list_sources():
 def revoke_source(sid: str):
     with _lock:
         _load()
-        if sid in _uploads: _uploads.pop(sid); return {"ok": True}
+        if sid in _uploads:
+            (_added() / (sid + ".json")).unlink(missing_ok=True)          # off the disk first: if that fails, the person is not told it is gone
+            _uploads.pop(sid); return {"ok": True}
         if sid not in _sources: return err(404, "not_found", "There is no such source.")
         _sources.pop(sid); _windows.pop(sid, None); _save()
         return {"ok": True}
 
 
-# ---- uploaded sources (a file read once; the messages stay in memory) ------------------------------------------------------------------------------------------------------
+# ---- uploaded sources (a file read once; the file itself is not kept) ------------------------------------------------------------------------------------------------------
 
 def _public_upload(uid: str) -> dict:
     u = _uploads[uid]
@@ -270,7 +306,7 @@ def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: 
     PUT /api/sources/{id}/speakers. None when there is no room for one more."""
     with _lock:
         _load()
-        if len(_uploads) >= MAX_UPLOADS: return None
+        if len(_uploads) >= (KEPT_MOST if keeping() else MAX_UPLOADS): return None
         names: dict[str, str] = {}; out = []
         for m in messages:
             who = "Unassigned" if needs_speakers else names.setdefault(m["who"], label_of(len(names)))
@@ -278,8 +314,12 @@ def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: 
         ts = [m["t"] for m in out if m["t"] is not None]
         iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds")
         uid = "up_" + secrets.token_hex(6)
-        _uploads[uid] = {"k": k, "label": label, "format": fmt, "messages": out, "relative": relative, "incomplete": incomplete, "partial": partial, "status": "Add who spoke" if needs_speakers else "Ready",
+        u = {"k": k, "label": label, "format": fmt, "messages": out, "relative": relative, "incomplete": incomplete, "partial": partial, "status": "Add who spoke" if needs_speakers else "Ready",
                          "first_at": iso(min(ts)) if ts else None, "last_at": iso(max(ts)) if ts else None, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        if keeping() and sum(p.stat().st_size for p in _added().glob("up_*.json")) + len(json.dumps(u, ensure_ascii=False).encode("utf-8")) > KEPT_ROOM: return None
+        _uploads[uid] = u
+        try: _keep(uid)
+        except OSError: _uploads.pop(uid, None); return None
         return _public_upload(uid)
 
 
@@ -309,6 +349,7 @@ def speakers(sid: str, body: SpeakersIn):
         if len(body.persons) != len(u["messages"]): return err(422, "invalid_request", "That did not work. Mark every part.")
         for m, x in zip(u["messages"], body.persons): m["who"] = "Person " + x
         u["status"] = "Ready"
+        _keep(sid)
         return _public_upload(sid)
 
 

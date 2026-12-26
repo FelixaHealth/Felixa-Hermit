@@ -6,7 +6,7 @@ What a visitor can do:  open the app, upload a chat, read it, see the result, de
 A visitor can have one public page a minute-limited number of times read from a link (/api/sources/link). What a visitor cannot do: scrape sites, store keys, push live messages, ask the engine's other routes, or see another organization's uploads, sources or jobs.
 The lock is one access code per organization (made and shown by Felixa Master). It is a pilot lock: anyone who knows the code is let in.
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
-import base64, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.error, urllib.parse
+import base64, contextlib, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.error, urllib.parse
 
 import auth, config, engine_connector, passkey, recordings, store
 
@@ -189,6 +189,36 @@ def _body(h):
     return h.rfile.read(n) if n else b""
 
 
+KEPT_PER_ORG = 50          # added files one organization keeps; the engine keeps them on the volume (PTB_KEEP_UPLOADS)
+FULL_FILES = f"You have {KEPT_PER_ORG} files. Remove one under Database first."
+
+
+def _keeping():
+    return os.environ.get("PTB_KEEP_UPLOADS") == "1"
+
+
+@contextlib.contextmanager
+def _added_db():
+    """Whose each added file is, so it is still theirs after a restart. Ids and organizations only: no name and no word of a chat."""
+    c = sqlite3.connect(os.path.join(config.DATA, "added.db"), timeout=10)
+    try:
+        with c:
+            c.execute("CREATE TABLE IF NOT EXISTS added(id TEXT PRIMARY KEY, org TEXT NOT NULL)")
+            yield c
+    finally:
+        c.close()
+
+
+def _full(org):
+    if not _keeping(): return False
+    with _added_db() as c: return c.execute("SELECT COUNT(*) FROM added WHERE org=?", (str(org),)).fetchone()[0] >= KEPT_PER_ORG
+
+
+def _forget(ident):
+    if _keeping():
+        with _added_db() as c: c.execute("DELETE FROM added WHERE id=?", (ident,))
+
+
 def _add(org, obj):
     """Remember the ids an answer holds, so only this organization can use them."""
     ids = set()
@@ -207,10 +237,16 @@ def _add(org, obj):
         s = OWN.setdefault(org, set())
         if len(s) > 20000: s.clear()
         s |= ids
+    kept = [(i, str(org)) for i in ids if i.startswith("up_")]
+    if kept and _keeping():
+        with _added_db() as c: c.executemany("INSERT OR IGNORE INTO added(id, org) VALUES(?, ?)", kept)          # the first owner stays the owner
 
 
 def _owns(org, ident):
-    with LOCK: return ident in OWN.get(org, ())
+    with LOCK:
+        if ident in OWN.get(org, ()): return True
+    if not (_keeping() and ident.startswith("up_")): return False
+    with _added_db() as c: return c.execute("SELECT 1 FROM added WHERE id=? AND org=?", (ident, str(org))).fetchone() is not None
 
 
 def _reads_blocked(org):
@@ -650,6 +686,7 @@ def handle(h):
         why = _reads_blocked(org)
         if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
         if _not_in_plan(org, "upload"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
+        if p == "/api/sources/upload" and _full(org): h.close_connection = True; return _msg(h, 409, "too_many", FULL_FILES)
         try: body = _body(h)
         except ValueError: return _msg(h, 413, "too_large", "That file is too large.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
@@ -657,6 +694,7 @@ def handle(h):
         why = _reads_blocked(org)
         if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
         if _not_in_plan(org, "upload"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
+        if _full(org): h.close_connection = True; return _msg(h, 409, "too_many", FULL_FILES)
         if not _link_turn(org): return _msg(h, 429, "slow_down", "That is many links at once. Try again in a minute.")
         try: body = _body(h)
         except ValueError: return _msg(h, 413, "too_large", "That is too large.")
@@ -698,7 +736,8 @@ def handle(h):
                 return _read(h, org, target, req)
             try: body = _body(h) if method in ("PUT", "POST") else None
             except ValueError: return _msg(h, 413, "too_large", "That is too large.")
-            return _proxy(h, method, target, body)
+            gone = (lambda st, d: _forget(m.group(1)) if st < 300 else None) if method == "DELETE" else None
+            return _proxy(h, method, target, body, gone)
     # --- the app's own files
     if method in ("GET", "HEAD") and not p.startswith("/api/"): return _proxy(h, method, target)
     return _msg(h, 403, "not_in_pilot", next((why for start, why in NOT_YET if p == start or p.startswith(start + "/")), "This part of Hermit is not part of the pilot yet."))

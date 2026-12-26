@@ -20,7 +20,7 @@ COPY site /app/site
 COPY owner-dashboard /app/owner-dashboard
 COPY railway/start.sh /app/start.sh
 RUN useradd -r -u 10001 hermit && mkdir -p /data && chown hermit /data && chmod +x /app/start.sh
-ENV PYTHONDONTWRITEBYTECODE=1 HERMIT_DATA=/data PTB_DATA_DIR=/data/engine HERMIT_APP_DIR=/app/hermit-app HERMIT_APP_FILE=/app/hermit-app/index.html HERMIT_ENGINE_URL=http://127.0.0.1:8795 HERMIT_SECURE=1 HERMIT_TRUST_PROXY=1 HERMIT_OLLAMA_WATCHDOG=0 HERMIT_READER=auto HERMIT_PHANTOM=1
+ENV PYTHONDONTWRITEBYTECODE=1 HERMIT_DATA=/data PTB_DATA_DIR=/data/engine PTB_KEEP_UPLOADS=1 HERMIT_APP_DIR=/app/hermit-app HERMIT_APP_FILE=/app/hermit-app/index.html HERMIT_ENGINE_URL=http://127.0.0.1:8795 HERMIT_SECURE=1 HERMIT_TRUST_PROXY=1 HERMIT_OLLAMA_WATCHDOG=0 HERMIT_READER=auto HERMIT_PHANTOM=1
 # Contributions from the Hermit app (docs/CONTRIBUTE_API.md). The values below are not secret. The pull worker key is made by the server in /data/worker.key and shown to the owner in Teach.
 # Any of these can be overridden in Railway's Variables. SMTP settings are never set here: until HERMIT_SMTP_HOST is set, mails wait in the outbox in Teach.
 ENV HERMIT_CONTRIBUTE=1 HERMIT_CONTRIB_WORKER=pull HERMIT_PUBLIC_URL=https://www.felixahealth.com/master HERMIT_MASTER_EMAIL=play@felixagaming.com HERMIT_CONTRIB_ORIGINS=https://www.felixahealth.com,https://app.felixahealth.com,https://felixa-hermit-production.up.railway.app,https://felixahealth.github.io,http://127.0.0.1:8797,http://localhost:8797

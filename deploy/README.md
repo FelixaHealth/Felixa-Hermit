@@ -38,7 +38,7 @@ What the gateway enforces for every request:
 - **Pause, an ended trial and the monthly cap.** Pause or an ended trial closes the app at once; the cap stops new reads (looking at old results still works).
 - **The owner's reader.** Every read uses the reader the owner chose (Ollama, else word rules), whatever the page asked for. Nothing leaves for Anthropic through the gateway.
 - **Only what the pilot needs:** open the app, upload a chat, read it, see the result, delete the upload, upload and read a source with the word rules. Scraping, keys, live push and the engine's other routes answer "not part of the pilot yet". The dashboard is not reachable from the app address.
-- **Nothing shared between organizations.** An upload, a source or a job belongs to the organization that made it (kept in memory; a restart of the dashboard forgets them, and a chat is deleted after its read anyway).
+- **Nothing shared between organizations.** An upload, a source or a job belongs to the organization that made it (kept in memory; a restart of the dashboard forgets them, and a chat is deleted after its read anyway). The exception is a file a person adds, on a server with `PTB_KEEP_UPLOADS=1` (the Dockerfile sets it): its text stays in `<data>/engine/added/` and whose it is in `<data>/added.db`, until the person removes it, at most 50 files an organization.
 - **Every finished read is counted** for its organization (messages, flags, people, reader), so it shows in Felixa Master, the Setup checklist and billing. Only numbers; no chat text.
 - **A login lock.** 5 wrong codes lock one address for 15 minutes, and 40 wrong codes from anywhere pause the login for a few minutes.
 
