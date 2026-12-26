@@ -12169,7 +12169,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     const now = performance.now(), v = take.tension || 0;
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
     const word = v >= 5 ? 'Heated' : v >= 2 ? 'Tense' : 'Calm', ink = v >= 5 ? '#c0392b' : v >= 2 ? '#e0701a' : colour;
-    const c = box.firstChild, g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = 68, y = (n) => h - 4 - (n / 10) * (h - 8);
+    const c = box.firstChild, g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = c.clientHeight * 2 || 68, y = (n) => h - 4 - (n / 10) * (h - 8);
     g.strokeStyle = 'rgba(128,128,128,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y(2)); g.lineTo(w, y(2)); g.stroke();
     const past = take.levels.concat(v), dx = w / 120;
     g.strokeStyle = ink; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
@@ -14986,5 +14986,18 @@ html body #reports #rp-msg:empty{display:none}
 })();
 </script>
 <style>.vr-heat{display:flex;align-self:stretch;width:100%;box-sizing:border-box;align-items:center;gap:8px;padding:0 8px;min-width:0}.vr-heat[hidden]{display:none}.vr-heat canvas{flex:1;min-width:0;width:0;height:34px}.vr-heat b{flex:none;width:52px;text-align:right;font-size:13px}#vr-win:not([data-stage=listen]) .vr-heat{display:none}</style>
+<style>/* the recording window fills the screen while recording and reading the words; the radar takes the room that is left */
+#vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]){position:fixed;inset:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+#vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .vr-bar{padding-top:max(4px,env(safe-area-inset-top))}
+#vr-win:is([data-stage=wait],[data-stage=listen],[data-stage=words]) .vr-body{flex:1;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#vr-win[data-stage=wait] .vr-big,#vr-win[data-stage=listen] .vr-big,#vr-win[data-stage=working] .vr-big,#vr-win[data-stage=blocked] .vr-big{flex:1;justify-content:center;align-content:center}
+#vr-win[data-stage=listen] .vr-who-now{width:min(92vw,calc(100vh - 220px));height:min(92vw,calc(100vh - 220px));width:min(92vw,calc(100dvh - 220px));height:min(92vw,calc(100dvh - 220px))}
+#vr-win[data-stage=words] .vr-words{flex:1}#vr-win[data-stage=words] .vr-tr{flex:1;max-height:none}
+#vr-win .vr-acts{margin-top:auto}
+</style>
+<style>#vr-win[data-stage=listen] .vr-big{flex-wrap:nowrap;justify-content:flex-start}
+#vr-win[data-stage=listen] .vr-heat{flex:1 1 0;min-height:44px;position:relative;justify-content:flex-end;align-items:flex-start}
+#vr-win[data-stage=listen] .vr-heat canvas{position:absolute;left:8px;top:0;width:calc(100% - 76px);height:100%;flex:none}
+</style>
 </body>
 </html>
