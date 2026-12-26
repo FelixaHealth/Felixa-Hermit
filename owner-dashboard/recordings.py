@@ -54,6 +54,8 @@ def _words(meta):
     """What the app may keep about a recording. Anything else it sends is dropped."""
     out = {"name": _text(meta.get("name"), 200, "name"), "folder": _text(meta.get("folder"), 200, "folder"), "recorded": _number(meta.get("recorded")), "began": _number(meta.get("began")) or None,
            "seconds": _number(meta.get("seconds")), "ext": re.sub(r"[^A-Za-z0-9]", "", str(meta.get("ext") or ""))[:8]}
+    if meta.get("env"):                          # the environment it was made in
+        out["env"], out["envName"] = str(meta["env"])[:40], str(meta.get("envName") or "")[:200]
     lines = meta.get("lines")
     if isinstance(lines, list):
         out["lines"] = [{"text": str(x.get("text") or ""), "start": _number(x.get("start")), "end": _number(x.get("end")), "who": int(_number(x.get("who")))} for x in lines if isinstance(x, dict)]

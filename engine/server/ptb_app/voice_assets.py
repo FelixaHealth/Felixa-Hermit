@@ -13,6 +13,8 @@ from fastapi.responses import FileResponse, JSONResponse
 
 router = APIRouter()
 PROGRAM = Path(__file__).resolve().parent.parent.parent / "phantom" / "static" / "whisper"
+# Hermit's own, beside the sealed files and served as one of them: it says who is speaking while the recording runs (the same file as static/whisper/live.js in Phantom)
+LIVE = Path(__file__).resolve().parent / "voice_live.js"
 FILES = {"worker.js": "text/javascript", "speakers.js": "text/javascript", "heard.js": "text/javascript", "transformers.js": "text/javascript",
          "ort-wasm-simd-threaded.mjs": "text/javascript", "ort-wasm-simd-threaded.wasm": "application/wasm"}
 # the speech worker runs WebAssembly: its own rules allow that and nothing from another address
@@ -70,10 +72,10 @@ def _missing() -> JSONResponse:
 
 @router.api_route("/voice/static/whisper/{name}", methods=["GET", "HEAD"], include_in_schema=False)
 def program(name: str):
-    kind = FILES.get(name)
-    if not kind or not (PROGRAM / name).is_file(): return _missing()
-    headers = {"Content-Security-Policy": WORKER_RULES} if name == "worker.js" else {}
-    return FileResponse(str(PROGRAM / name), media_type=kind, headers=headers)
+    kind, file = ("text/javascript", LIVE) if name == "live.js" else (FILES.get(name), PROGRAM / name)
+    if not kind or not file.is_file(): return _missing()
+    headers = {"Content-Security-Policy": WORKER_RULES} if name in ("worker.js", "live.js") else {}
+    return FileResponse(str(file), media_type=kind, headers=headers)
 
 
 @router.api_route("/voice/whisper-models/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
