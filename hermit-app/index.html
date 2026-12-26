@@ -4207,7 +4207,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
       <input type="file" id="pm-file" class="pm-in" multiple aria-label="Choose a chat file or screenshots to analyse">
       <span class="pm-or">or drop a file here</span>
       <span class="pm-note">Patterns are read only from the chat you choose here.</span>
-      <label class="small">Show <select id="pm-sens"><option value="careful">Clear patterns only</option><option value="balanced">Clear and likely</option><option value="sensitive">Possible ones too</option><option value="very_sensitive" selected>Everything the rules find</option></select></label>
+      <label class="small">Show <select id="pm-sens" aria-label="Show"><option value="careful">Clear patterns only</option><option value="balanced">Clear and likely</option><option value="sensitive">Possible ones too</option><option value="very_sensitive" selected>Everything the rules find</option></select></label>
       <button type="button" class="obtn" id="pm-snap" hidden>Show the demo snapshot again</button>
     </div>
     <p class="small muted pm-srcbox" id="pm-src" role="status" aria-live="polite" hidden></p>
@@ -4634,17 +4634,11 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
 <section id="deciphier" class="hide">
   <div class="top"><h1>Decipher</h1><span class="badge">Appendix</span></div>
   <div class="card dec-card">
-    <p class="muted" style="margin:0 0 12px">Decipher is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p>
-    <div class="man-fig" id="dec-f1"></div>
-    <dl class="dec-l">
-      <dt>Runs on</dt><dd>Your Mac. It makes no outside calls.</dd>
-      <dt>What it does</dt><dd>It only copies <code>chat.db</code> to the Desktop and asks Felixa whether your licence is valid. It sends none of your messages anywhere, and Hermit keeps nothing from a chat.</dd>
-      <dt>What you need</dt><dd>A Mac. Terminal needs Full Disk Access. You turn it on once in System Settings, right after you install (steps below). If macOS says no, Decipher opens the setting: turn on Terminal, quit Terminal with Command and Q, then open Decipher again.</dd>
-      <dt>Where to get it</dt><dd>On the Source step, press the upload button next to <b>iMessage and SMS</b>. The wizard saves <code>Decipher.zip</code> where downloads are allowed. Anywhere else, copy and paste this one line into Terminal instead: <code>cp ~/Library/Messages/chat.db ~/Desktop/</code></dd>
-      <dt>Privacy</dt><dd>The copy holds all your Messages, not one chat, and stays on the Desktop until you delete it. Delete <code>chat.db</code> after you load your chat.</dd>
-    </dl>
-    <h3 class="dec-h" id="dec-set-h">After you install: Settings</h3>
-    <p class="muted" style="margin:0 0 4px">Do this once, right after you open Decipher for the first time. It takes about a minute.</p>
+    <details class="dec-r"><summary>What it does</summary><div><p>Decipher is a small helper that copies your Mac's Messages database to the Desktop, so you can drag it into Hermit.</p><p>It only copies <code>chat.db</code> to the Desktop and asks Felixa whether your licence is valid. It sends none of your messages anywhere, and Hermit keeps nothing from a chat.</p><div class="man-fig" id="dec-f1"></div></div></details>
+    <details class="dec-r"><summary>Runs on</summary><div><p>Your Mac. It makes no outside calls.</p></div></details>
+    <details class="dec-r"><summary>What you need</summary><div><p>A Mac. Terminal needs Full Disk Access. You turn it on once in System Settings, right after you install (steps below). If macOS says no, Decipher opens the setting: turn on Terminal, quit Terminal with Command and Q, then open Decipher again.</p></div></details>
+    <details class="dec-r"><summary>Where to get it</summary><div><p>On the Source step, press the upload button next to <b>iMessage and SMS</b>. The wizard saves <code>Decipher.zip</code> where downloads are allowed. Anywhere else, copy and paste this one line into Terminal instead: <code>cp ~/Library/Messages/chat.db ~/Desktop/</code></p></div></details>
+    <details class="dec-r"><summary><span id="dec-set-h">After you install: Settings</span></summary><div><p class="muted" style="margin:0 0 4px">Do this once, right after you open Decipher for the first time. It takes about a minute.</p>
     <div class="man-fig" id="dec-f4"></div>
     <div class="man-fig" id="dec-f5"></div>
     <ol class="dec-st">
@@ -4655,12 +4649,11 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
       <li>Open <b>Decipher</b> again. A window says <b>Done</b>, and <code>chat.db</code> sits on your Desktop.</li>
     </ol>
     <p class="small muted" style="margin:10px 0 0">If macOS blocks Decipher itself, stay in <b>Privacy &amp; Security</b>, scroll to <b>Security</b> and press <b>Open Anyway</b> next to Decipher. Then open it again.</p>
-    <p style="margin:12px 0 0"><button type="button" class="btn" id="dec-fda" hidden>Open Full Disk Access</button><span class="small muted" id="dec-fda-n" hidden> Opens the right page on your Mac. If nothing opens, follow steps 1 and 2.</span></p>
-    <h3 class="dec-h">If macOS says no</h3>
-    <div class="man-fig" id="dec-f2"></div>
-    <h3 class="dec-h">Where your chat goes</h3>
-    <div class="man-fig" id="dec-f3"></div>
-    <p style="margin:14px 0 0"><button type="button" class="btn" id="dec-go">Open Sources</button></p>
+    <p style="margin:12px 0 0"><button type="button" class="btn" id="dec-fda" hidden>Open Full Disk Access</button><span class="small muted" id="dec-fda-n" hidden> Opens the right page on your Mac. If nothing opens, follow steps 1 and 2.</span></p></div></details>
+    <details class="dec-r"><summary>If macOS says no</summary><div><div class="man-fig" id="dec-f2"></div></div></details>
+    <details class="dec-r"><summary>Where your chat goes</summary><div><div class="man-fig" id="dec-f3"></div></div></details>
+    <details class="dec-r"><summary>Privacy</summary><div><p>The copy holds all your Messages, not one chat, and stays on the Desktop until you delete it. Delete <code>chat.db</code> after you load your chat.</p></div></details>
+    <div class="dec-act"><button type="button" class="btn" id="dec-go">Open Sources</button></div>
   </div>
 </section>
 
@@ -4774,16 +4767,16 @@ const MANS={
  go:[["Start a new analysis","flow"]]}
 };
 
-const MF={ink:'var(--ink)',ink2:'var(--ink2)',line:'var(--line2)',fill:'var(--s1)'};
+const MF={hi:'#f7a21b',hiInk:'#1f1a10',ink:'var(--ink)',ink2:'var(--ink2)',line:'var(--line2)',fill:'var(--s1)'};
 const mfx=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const mfT=(x,y,lines,o={})=>{ const sz=o.sz||12, fw=o.fw||400, c=o.c||MF.ink, an=o.an||'middle'; return '<text x="'+x+'" y="'+y+'" text-anchor="'+an+'" font-size="'+sz+'" font-weight="'+fw+'" fill="'+c+'">'+String(lines).split('|').map((l,i)=>'<tspan x="'+x+'" dy="'+(i?sz*1.3:0)+'">'+mfx(l)+'</tspan>').join('')+'</text>'; };
 const mfBox=(x,y,w,h,o={})=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8" fill="'+(o.f||MF.fill)+'" stroke="'+(o.s||MF.line)+'" stroke-width="'+(o.sw||1)+'"'+(o.d?' stroke-dasharray="4 3"':'')+'/>';
 const mfArr=(x1,y1,x2,y2)=>'<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="'+MF.ink2+'" stroke-width="1.5" fill="none" marker-end="url(#mfa)"/>';
 const mfSvg=(w,h,body,label)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+mfx(label)+'"><defs><marker id="mfa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="'+MF.ink2+'"/></marker></defs>'+body+'</svg>';
-const mfSteps=(steps,label,hi)=>{ const n=steps.length, g=18, w=Math.floor((720-g*(n-1))/n), H=92; let b=''; steps.forEach((st,i)=>{ const x=i*(w+g), on=hi===i; b+=mfBox(x,4,w,H-8,{f:on?MF.ink:MF.fill,s:on?MF.ink:MF.line}); b+='<circle cx="'+(x+w/2)+'" cy="24" r="10" fill="'+(on?'var(--card)':MF.ink)+'"/>'+mfT(x+w/2,28,st[0],{sz:11,fw:600,c:on?MF.ink:'var(--card)'}); b+=mfT(x+w/2,52,st[1],{sz:12,fw:600,c:on?'var(--card)':MF.ink}); if(st[2]) b+=mfT(x+w/2,52+15*(String(st[1]).split('|').length),st[2],{sz:10.5,c:on?'var(--card)':MF.ink2}); if(i<n-1) b+=mfArr(x+w+2,48,x+w+g-2,48); }); return mfSvg(720,H,b,label); };
+const mfSteps=(steps,label,hi)=>{ const n=steps.length, g=18, w=Math.floor((720-g*(n-1))/n), H=92; let b=''; steps.forEach((st,i)=>{ const x=i*(w+g), on=hi===i; b+=mfBox(x,4,w,H-8,{f:on?MF.hi:MF.fill,s:on?MF.hi:MF.line}); b+='<circle cx="'+(x+w/2)+'" cy="24" r="10" fill="'+(on?MF.hiInk:MF.ink)+'"/>'+mfT(x+w/2,28,st[0],{sz:11,fw:600,c:on?MF.hi:'var(--card)'}); b+=mfT(x+w/2,52,st[1],{sz:12,fw:600,c:on?MF.hiInk:MF.ink}); if(st[2]) b+=mfT(x+w/2,52+15*(String(st[1]).split('|').length),st[2],{sz:10.5,c:on?MF.hiInk:MF.ink2}); if(i<n-1) b+=mfArr(x+w+2,48,x+w+g-2,48); }); return mfSvg(720,H,b,label); };
 const MANFIG={
  runflow:()=>mfSteps([['1','Source','Live or|Uploaded'],['2','Timeframe','and volume'],['3','Sensitivity','how early|to flag'],['4','Engine','reads the|messages'],['5','Run','start']],'The five steps of an analysis: source, timeframe and volume, sensitivity, engine, run.',4),
- runeng:()=>{ const c=[['Light','one click away'],['Balanced','picked for you'],['Best','one click away']]; let b=''; c.forEach((e,i)=>{ const x=i*246, on=i===1; b+=mfBox(x,4,228,72,{f:on?MF.ink:MF.fill,s:on?MF.ink:MF.line}); b+=mfT(x+114,36,e[0],{sz:13,fw:600,c:on?'var(--card)':MF.ink}); b+=mfT(x+114,56,e[1],{sz:11,c:on?'var(--card)':MF.ink2}); }); return mfSvg(720,80,b,'Three engines: light, balanced (picked for you) and best.'); },
+ runeng:()=>{ const c=[['Light','one click away'],['Balanced','picked for you'],['Best','one click away']]; let b=''; c.forEach((e,i)=>{ const x=i*246, on=i===1; b+=mfBox(x,4,228,72,{f:on?MF.hi:MF.fill,s:on?MF.hi:MF.line}); b+=mfT(x+114,36,e[0],{sz:13,fw:600,c:on?MF.hiInk:MF.ink}); b+=mfT(x+114,56,e[1],{sz:11,c:on?MF.hiInk:MF.ink2}); }); return mfSvg(720,80,b,'Three engines: light, balanced (picked for you) and best.'); },
  runsens:()=>{ let b='<path d="M30 52H690" stroke="'+MF.line+'" stroke-width="3" stroke-linecap="round"/>'; [['Strict',60,'Flags earlier|More alerts'],['Normal',360,'Balanced'],['Relaxed',660,'Flags later|Fewer alerts|Needs a reason']].forEach((p,i)=>{ b+='<circle cx="'+p[1]+'" cy="52" r="9" fill="'+(i===1?MF.ink:'var(--card)')+'" stroke="'+MF.ink+'" stroke-width="2"/>'+mfT(p[1],28,p[0],{sz:13,fw:600})+mfT(p[1],82,p[2],{sz:11,c:MF.ink2}); }); return mfSvg(720,126,b,'A scale from Strict, which flags earlier with more alerts, through Normal, which is balanced, to Relaxed, which flags later with fewer alerts and needs a reason.'); },
  runstore:()=>{ let b=mfBox(0,14,150,76,{})+mfT(75,48,'Your run',{sz:13,fw:600})+mfT(75,66,'settings + results',{sz:11,c:MF.ink2})+mfArr(158,52,238,52)+'<path d="M250 30h40l8 10h92a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8H258a8 8 0 0 1-8-8z" fill="'+MF.fill+'" stroke="'+MF.ink+'" stroke-width="1.5"/>'+mfT(350,70,'A folder',{sz:13,fw:600})+mfBox(480,14,240,76,{d:1})+mfT(600,42,'Left out',{sz:12,fw:600})+mfT(600,62,'chat text, quotes, names',{sz:11.5,c:MF.ink2})+mfArr(412,52,474,52).replace('marker-end="url(#mfa)"','stroke-dasharray="4 3" marker-end="url(#mfa)"'); return mfSvg(720,104,b,'A run goes into a folder with its settings and results. Chat text, quotes and names are left out.'); },
  chatflow:()=>mfSteps([['1','Open','press the|button'],['2','Tick','the box'],['3','Ask','type or press|a button'],['4','Read','the answer']],'Four steps of Felixa Chat: open it, tick the box, ask, read the answer.',null),
@@ -4791,7 +4784,7 @@ const MANFIG={
 
  decset:()=>mfSteps([['1','Open','System|Settings'],['2','Choose','Privacy &|Security'],['3','Turn on','Terminal in|Full Disk Access'],['4','Quit','Terminal|Command + Q'],['5','Open','Decipher|again']],'After you install: open System Settings, choose Privacy and Security, turn on Terminal in Full Disk Access, quit Terminal with Command and Q, then open Decipher again.',2),
  decscr:()=>{ let b=mfBox(80,4,560,168,{f:'var(--card)'})+'<path d="M80 34H640" stroke="'+MF.line+'"/><circle cx="98" cy="19" r="4.5" fill="'+MF.line+'"/><circle cx="114" cy="19" r="4.5" fill="'+MF.line+'"/><circle cx="130" cy="19" r="4.5" fill="'+MF.line+'"/>'+mfT(360,23,'System Settings',{sz:11,c:MF.ink2});
-  [['Wi-Fi',44,0],['Privacy & Security',74,1],['Desktop & Dock',104,0]].forEach(r=>{ b+=mfBox(90,r[1],150,26,{f:r[2]?MF.ink:MF.fill,s:r[2]?MF.ink:MF.line})+mfT(165,r[1]+17,r[0],{sz:11.5,fw:r[2]?600:400,c:r[2]?'var(--card)':MF.ink}); });
+  [['Wi-Fi',44,0],['Privacy & Security',74,1],['Desktop & Dock',104,0]].forEach(r=>{ b+=mfBox(90,r[1],150,26,{f:r[2]?MF.hi:MF.fill,s:r[2]?MF.hi:MF.line})+mfT(165,r[1]+17,r[0],{sz:11.5,fw:r[2]?600:400,c:r[2]?MF.hiInk:MF.ink}); });
   b+='<path d="M252 36V172" stroke="'+MF.line+'"/>'+mfT(272,60,'Full Disk Access',{sz:13,fw:600,an:'start'});
   b+=mfBox(272,72,352,38,{})+mfT(292,96,'Terminal',{sz:12.5,fw:600,an:'start'})+'<rect x="568" y="81" width="40" height="20" rx="10" fill="'+MF.ink+'"/><circle cx="598" cy="91" r="8" fill="var(--card)"/>';
   b+=mfBox(272,118,352,38,{})+mfT(292,142,'Other app',{sz:12.5,an:'start',c:MF.ink2})+'<rect x="568" y="127" width="40" height="20" rx="10" fill="'+MF.fill+'" stroke="'+MF.line+'" stroke-width="1.5"/><circle cx="578" cy="137" r="8" fill="var(--card)" stroke="'+MF.line+'"/>';
@@ -6536,18 +6529,20 @@ function patternCard(p){ const tid='ptt-'+(++uidn), c=CONF[p.confidence]||CONF.p
  const go=(label,ic,scr)=>h('button',{class:'obtn',type:'button',on:{click:()=>show(scr)}},icon(ic),label);
  return h('article',{class:'pt-card',id:`pattern-${p.id}`,tabindex:'-1','aria-labelledby':tid},
   h('div',{class:'pt-head'},
-   h('div',{class:'pt-title'},pmTile(p),h('h3',{id:tid},p.name),pmAttach(h('span',{class:`conf-badge cf-${p.confidence} pm-hv`,tabindex:'0','aria-label':c.label},icon(c.icon),c.label),`${c.label}: ${c.note.charAt(0).toLowerCase()}${c.note.slice(1)}. `+(p.mechanism&&p.mechanism.loop?`Goes round ${plural(p.mechanism.loop.repeats,'time')}, messages ${p.mechanism.loop.from_n} to ${p.mechanism.loop.to_n}.`:'')),p.source?pmAttach(h('span',{class:'tag pm-src pm-hv',tabindex:'0',role:'img','aria-label':SOURCE[p.source]||''},icon('sparkle')),SOURCE[p.source]||''):null,!inFocus(p)?h('span',{class:'out-ctx'},'Outside your questions'):null),
-   p.definition?h('p',{class:'pt-def'},p.definition):null,
-   h('div',{class:'pt-gauges'},meter(p)),
-   flow),
+   h('div',{class:'pt-title'},pmTile(p),h('h3',{id:tid},p.name),pmAttach(h('span',{class:`conf-badge cf-${p.confidence} pm-hv`,tabindex:'0','aria-label':c.label},icon(c.icon),c.label),`${c.label}: ${c.note.charAt(0).toLowerCase()}${c.note.slice(1)}. `+(p.mechanism&&p.mechanism.loop?`Goes round ${plural(p.mechanism.loop.repeats,'time')}, messages ${p.mechanism.loop.from_n} to ${p.mechanism.loop.to_n}.`:'')),p.source?pmAttach(h('span',{class:'tag pm-src pm-hv',tabindex:'0',role:'img','aria-label':SOURCE[p.source]||''},icon('sparkle')),SOURCE[p.source]||''):null,h('button',{type:'button',class:'pt-i','aria-label':'About this pattern','aria-expanded':'false',on:{click:e=>{ const b=e.currentTarget, d=b.closest('article').querySelector('.pt-how'); d.open=!d.open; b.setAttribute('aria-expanded',String(d.open)); if(d.open) d.scrollIntoView({block:'nearest'}); }}},'i'),!inFocus(p)?h('span',{class:'out-ctx'},'Outside your questions'):null),
+   h('div',{class:'pt-gauges'},meter(p))),
   steps.length?h('div',{class:'pt-diagram'},diagramBlock(spec,strip)):null,
-  h('div',{class:'pt-core'},
-   gs.length?h('div',{class:'pt-box mech'},h('h4',null,`Mechanism in ${gs.length} steps`),h('ol',null,gs.map(t=>h('li',null,t)))):null,
-   p.function?h('div',{class:'pt-box func'},h('h4',null,'What it does'),h('p',null,p.function),p.why_confusing?h('h4',{class:'pt-sub'},'Why it can feel confusing'):null,p.why_confusing?h('p',null,p.why_confusing):null):null),
-  h('div',{class:'pt-cols'},list('Other explanations',p.alternatives,'alt'),list('What to check',p.what_to_check,'chk')),
   ce.length?h('div',{class:'pt-counter'},icon('info'),h('div',null,h('h4',null,'Signs pointing the other way'),h('ul',null,ce.map(e=>h('li',null,h('span',{class:'n'},`#${e.n}`),' ',h('b',null,bdi(e.who)),': ',`“${cut(e.excerpt,80)}”`,e.what_happens?h('span',{class:'small muted pt-ce-what'},e.what_happens):null))))):null,
   cats.length?h('div',{class:'pt-cats'},h('span',{class:'muted small'},'Helps answer: '),cats.map(id=>h('span',{class:'tag qtag',style:{background:`hsl(${qHue(id)},70%,94%)`,borderColor:`hsl(${qHue(id)},50%,78%)`,color:`hsl(${qHue(id)},55%,26%)`}},catLabel(id)))):null,
-  gs.length?h('details',{class:'evidence pt-how'},h('summary',null,icon('chevron'),'How this pattern works'),h('div',{class:'pt-how-in'},h('p',{class:'small muted'},'This picture is about the pattern type. It has no words from your chat.'),diagramBlock(genericSpec(p)))):null,
+  h('details',{class:'evidence pt-how'},h('summary',null,h('span',{class:'pc-i','aria-hidden':'true'},'i'),'About this pattern'),h('div',{class:'pt-how-in'},
+   p.definition?h('p',{class:'pt-def'},p.definition):null,
+   flow,
+   h('div',{class:'pt-core'},
+   gs.length?h('div',{class:'pt-box mech'},h('h4',null,`Mechanism in ${gs.length} steps`),h('ol',null,gs.map(t=>h('li',null,t)))):null,
+   p.function?h('div',{class:'pt-box func'},h('h4',null,'What it does'),h('p',null,p.function),p.why_confusing?h('h4',{class:'pt-sub'},'Why it can feel confusing'):null,p.why_confusing?h('p',null,p.why_confusing):null):null),
+   h('div',{class:'pt-cols'},list('Other explanations',p.alternatives,'alt'),list('What to check',p.what_to_check,'chk')),
+   gs.length?h('p',{class:'small muted'},'This picture is about the pattern type. It has no words from your chat.'):null,
+   gs.length?diagramBlock(genericSpec(p)):null)),
   steps.length?h('details',{class:'evidence'},h('summary',null,icon('chevron'),`Messages in this pattern (${evidenceRows(p).length})`),h('div',{class:'ev-list'},evidenceRows(p).map(st=>h('div',{class:'ev'},h('span',{class:'n'},st.n==null?'':`#${st.n}`),h('div',{class:'ev-main'},h('div',{class:'who'},bdi(st.who)),h('blockquote',null,cut(st.excerpt,80)),st.what_happens?h('div',{class:'cue'},st.what_happens):null))))):null); }
 /* Behaviour Patterns > Escalation: every pattern of the engine's Pattern Library, as the engine holds it (data copied by hermit-app/embed_pattern_library.py) */
 (function(){ const tabs=[...document.querySelectorAll('.bpt-tabs button')]; if(!tabs.length) return;
@@ -6645,7 +6640,7 @@ function pmLegend(){ let PC=null; try{ PC=PCODE; }catch(e){} if(!PC) return null
  return h('details',{class:'evidence pm-legend'},h('summary',null,icon('chevron'),'Legend: pattern codes and colours'),body); }
 function qHead(c,q,count,noun){ const hu=[8,34,48,62,96,140,160,2,22,40,76,120][(q-1)%12];
  return h('div',{class:'group-head'},h('span',{class:'qbub',title:`Question ${q} of 12`,style:{background:`hsl(${hu},70%,92%)`,borderColor:`hsl(${hu},55%,38%)`,color:`hsl(${hu},55%,28%)`}},h('b',null,'Q'+q)),
-  h('div',null,h('p',{class:'qeyebrow',style:{color:`hsl(${hu},55%,30%)`}},'Question '+q),h('h3',null,c.name),h('p',{class:'small muted'},c.q)),
+  h('div',null,h('p',{class:'qeyebrow',style:{color:`hsl(${hu},55%,30%)`}},'Question '+q),h('h3',{title:c.q},c.name),h('p',{class:'small muted'},c.q)),
   h('span',{class:'tag'},plural(count,noun)),
   h('button',{class:'fold-btn no-print',type:'button','aria-expanded':'true','aria-label':'Hide '+c.name,title:'Hide '+c.name,on:{click:e=>{ const g=e.currentTarget.closest('.qgrp'); window.QFOLD(q,e.currentTarget.getAttribute('aria-expanded')!=='true'); }}},icon('chevron'))); }
 function primaryQ(p){ const cs=arr(p.categories); const c=cs.find(x=>!window.PQ||window.PQ.has(qnum(x)))||cs[0]; return qnum(c); }
@@ -6698,10 +6693,10 @@ const when=a=>{ const t=new Date(a); return isNaN(t)?a:t.toLocaleString('en-US',
 const confWords=f=>({very_likely:'very likely',quite_sure:'quite sure',likely:'likely',possible:'possible'}[f.cb]||String(f.cb).replace(/_/g,' '))+', '+Math.round(f.cv*100)+'%';
 
 /* one colour and one icon for each flag family (the letter of the code). Same hues as the pattern tiles: F green, A red. */
-const FAM={A:[0,'eyeoff'],B:[340,'megaphone'],C:[28,'flag'],E:[238,'moon'],F:[128,'press'],G:[154,'link'],I:[276,'users'],J:[188,'userx'],K:[48,'lock'],M:[312,'zap']};
+const FAM={A:[0,'eyeoff'],B:[14,'megaphone'],C:[28,'flag'],E:[52,'moon'],F:[128,'press'],G:[154,'link'],I:[36,'users'],J:[96,'userx'],K:[48,'lock'],M:[4,'zap']};
 const ICO={eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3.2 3.8M6.5 7.7C4 9.4 2.5 12 2.5 12S6 18 12 18c1.4 0 2.6-.3 3.7-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',megaphone:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/>',flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',press:'<path d="M3 12h7M21 12h-7"/><path d="M7 8l3 4-3 4M17 8l-3 4 3 4"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c3 .3 5 2.5 5 5.8"/>',userx:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-3.6 2.9-6.5 6.5-6.5"/><path d="M16 14l5 5M21 14l-5 5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',zap:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>'};
-const ftile=f=>{ const c=FAM[f.id[0]]||[210,'flag'], h=c[0]; return `<span class="ftile" title="${esc(f.id)}: ${esc(f.fam)}" style="background:hsl(${h},70%,92%);border-color:hsl(${h},55%,38%);color:hsl(${h},55%,28%)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[c[1]]}</svg><b>${esc(f.id)}</b></span>`; };
-const qh=id=>(qn(id)-1)*30+8;
+const ftile=f=>{ const c=FAM[f.id[0]]||[40,'flag'], h=c[0]; return `<span class="ftile" title="${esc(f.id)}: ${esc(f.fam)}" style="background:hsl(${h},70%,92%);border-color:hsl(${h},55%,38%);color:hsl(${h},55%,28%)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[c[1]]}</svg><b>${esc(f.id)}</b></span>`; };
+const qh=id=>[8,34,48,62,96,140,160,2,22,40,76,120][(qn(id)-1)%12];
 const qtag=(c,main)=>{ const h=qh(c); return `<span class="tag qtag${main?' main':''}"${main?' title="The question of this group"':''} style="background:hsl(${h},70%,${main?90:94}%);border-color:hsl(${h},${main?55:50}%,${main?52:78}%);color:hsl(${h},55%,${main?22:26}%)">${esc(catOf(c).name)}</span>`; };
 /* the patterns whose messages this flag falls inside (read from the pattern map; PCODE is defined further down, so this is drawn again once it exists) */
 function pats(f){ let out=[]; try{ const ns=f.ev.map(e=>e.n), R=PTB.res||{}; (R.pattern_map||[]).forEach(m=>{ const p=(R.patterns||[]).find(x=>x.id===m.pattern_id); if(!p||!ns.some(n=>n>=m.from_n&&n<=m.to_n)) return; const c=ptbCode(p.key)||['PTB','','',38], h=c[3];
@@ -6710,7 +6705,7 @@ function pats(f){ let out=[]; try{ const ns=f.ev.map(e=>e.n), R=PTB.res||{}; (R.
 function card(f,i){ const lv=f.lv, pin=((f.rv-1)/4*100).toFixed(2), dots=Math.round(f.cv*5);
  const many=f.occ>1?`${f.occ} times, between #${f.a} and #${f.b}`:`once, message #${f.a}`;
  const evs=f.ev.map((e,k)=>`<div class="ev"><span class="n">#${e.n}</span><div class="ev-main"><div class="who"><bdi>${esc(e.who)}</bdi><span>${esc(when(e.at))}</span></div><blockquote>${esc(e.text)}</blockquote><div class="cue">${e.cue?`<b>What this kind of wording looks like: </b>${esc(e.cue)}`:'This message is part of the pattern.'}</div></div></div>`).join('');
- return `<article class="flag lv-${lv}" id="flag-${f.key}" tabindex="-1"><div class="flag-head"><div class="flag-title">${ftile(f)}<h4>${esc(f.name)}</h4></div><div class="flag-meta"><span>${esc(f.fam)}</span><span><span class="muted">Messages: </span><bdi class="dir">${esc(f.actor)}</bdi><span class="arrow" aria-hidden="true"> → </span><bdi class="dir">${esc(f.target)}</bdi></span><span>${many}</span>${f.ctx?'':'<span class="muted" title="The engine lists this flag apart: it is less usual for the context chosen.">Less usual for this context</span>'}</div>${pats(f)}${window.HPOL?window.HPOL.flagBadge(f.id,f.ev.map(e=>e.n)):''}<div class="flag-cats"><span class="muted small">Helps answer: </span>${f.cats.map(c=>qtag(c,c===pc(f))).join('')}</div></div><div class="flag-grid"><div class="flag-text"><div><p class="sub-h">What we noticed</p><p>${esc(f.say)}</p></div><div><p class="sub-h">What this flag looks like</p><p class="muted">${esc(f.shows)}</p></div><div class="q-box"><p class="sub-h">A question to think about</p><p>${esc(f.q)}</p></div></div><div class="flag-gauges"><div class="meter" role="img" aria-label="Strength ${lv} of 5, ${NM[lv-1]}. Score ${f.rv.toFixed(2)} on a scale from 1 to 5."><div class="meter-top"><span class="label">How strong is this flag?</span><b>${f.rv.toFixed(2)}</b></div><div class="meter-bands">${[1,2,3,4,5].map(k=>`<i class="lv-${k} ${k<=lv?'on':''} ${k===lv?'cur':''}"></i>`).join('')}<span class="meter-pin" style="left:${pin}%"></span></div><div class="meter-names" aria-hidden="true">${NM.map((n,k)=>`<span${k+1===lv?' class="cur"':''}>${n}</span>`).join('')}</div><div><span class="lvl-pill lv-${lv}">${glyph(lv)}${lv} ${NM[lv-1]}</span></div></div><div class="conf"><div class="conf-top"><span class="label">How sure we are this is real</span><b>${confWords(f)}</b></div><span class="conf-dots" aria-hidden="true">${[1,2,3,4,5].map(k=>`<i class="${k<=dots?'on':''}"></i>`).join('')}</span><small>This does not change the strength.</small></div></div></div><details class="evidence"><summary>${CH}Messages that show this (${f.ev.length})</summary><div class="ev-list">${evs}</div></details></article>`; }
+ return `<article class="flag lv-${lv}" id="flag-${f.key}" tabindex="-1"><div class="flag-head"><div class="flag-title">${ftile(f)}<h4>${esc(f.name)}</h4></div><div class="flag-meta"><span>${esc(f.fam)}</span><span><span class="muted">Messages: </span><bdi class="dir">${esc(f.actor)}</bdi><span class="arrow" aria-hidden="true"> → </span><bdi class="dir">${esc(f.target)}</bdi></span><span>${many}</span>${f.ctx?'':'<span class="muted" title="The engine lists this flag apart: it is less usual for the context chosen.">Less usual for this context</span>'}</div>${pats(f)}${window.HPOL?window.HPOL.flagBadge(f.id,f.ev.map(e=>e.n)):''}<div class="flag-cats"><span class="muted small">Helps answer: </span>${f.cats.map(c=>qtag(c,c===pc(f))).join('')}</div></div><div class="flag-grid"><div class="flag-text"><div><p class="sub-h">What we noticed</p><p>${esc(f.say)}</p></div><details class="fl-more"><summary><span class="pc-i" aria-hidden="true">i</span>What this flag looks like</summary><p class="muted">${esc(f.shows)}</p></details><div class="q-box"><p class="sub-h">A question to think about</p><p>${esc(f.q)}</p></div></div><div class="flag-gauges"><div class="meter" role="img" aria-label="Strength ${lv} of 5, ${NM[lv-1]}. Score ${f.rv.toFixed(2)} on a scale from 1 to 5."><div class="meter-top"><span class="label">How strong is this flag?</span><b>${f.rv.toFixed(2)}</b></div><div class="meter-bands">${[1,2,3,4,5].map(k=>`<i class="lv-${k} ${k<=lv?'on':''} ${k===lv?'cur':''}"></i>`).join('')}<span class="meter-pin" style="left:${pin}%"></span></div><div class="meter-names" aria-hidden="true">${NM.map((n,k)=>`<span${k+1===lv?' class="cur"':''}>${n}</span>`).join('')}</div><div><span class="lvl-pill lv-${lv}">${glyph(lv)}${lv} ${NM[lv-1]}</span></div></div><div class="conf" title="This does not change the strength."><div class="conf-top"><span class="label">How sure we are this is real</span><b>${confWords(f)}</b></div><span class="conf-dots" aria-hidden="true">${[1,2,3,4,5].map(k=>`<i class="${k<=dots?'on':''}"></i>`).join('')}</span><small>This does not change the strength.</small></div></div></div><details class="evidence"><summary>${CH}Messages that show this (${f.ev.length})</summary><div class="ev-list">${evs}</div></details></article>`; }
 if(window.pmAttach) window.pmAttach(document.getElementById('fl-i'),'How strong is each flag? 1 is Low and 5 is Very high.');
 const qn=id=>parseInt(String(id).replace(/\D/g,''),10);
 /* a flag belongs to a stretch when one of its messages is in it (the engine's own rule in pipeline.timeline) */
@@ -6725,7 +6720,7 @@ function paintTop(){ const V=vis(), cnt=[0,0,0,0,0]; V.forEach(f=>cnt[f.lv-1]++)
 const pc=f=>f.cats.find(c=>!window.PQ||window.PQ.has(qn(c)))||f.cats[0];
 const groupsOf=()=>{ const groups={}; vis().forEach(f=>{ const c=catOf(pc(f)); (groups[c.name]=groups[c.name]||{c,fl:[]}).fl.push(f); });
   return Object.values(groups).sort((x,y)=>Math.max(...y.fl.map(f=>f.rv))-Math.max(...x.fl.map(f=>f.rv))||y.fl.length-x.fl.length); };
-function draw(filter){ const host=document.getElementById('fl-groups'); host.innerHTML=groupsOf().map(g=>{ const fl=g.fl.filter(f=>!filter||inB(f,filter[0],filter[1])).sort((a,b)=>b.rv-a.rv); if(!fl.length) return ''; const open=filter?true:window.QISOPEN(qn(g.c.id)); return `<section class="flag-group qgrp" data-q="${qn(g.c.id)}"><div class="group-head"><span class="qbub" title="Question ${qn(g.c.id)} of 12" style="background:hsl(${qh(g.c.id)},70%,92%);border-color:hsl(${qh(g.c.id)},55%,38%);color:hsl(${qh(g.c.id)},55%,28%)"><b>Q${qn(g.c.id)}</b></span><div><p class="qeyebrow" style="color:hsl(${qh(g.c.id)},55%,30%)">Question ${qn(g.c.id)}</p><h3>${esc(g.c.name)}</h3><p class="small muted">${esc(g.c.q)}</p></div><span class="tag">${fl.length} flag${fl.length>1?'s':''}</span><button class="fold-btn no-print" type="button" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} ${esc(g.c.name)}" title="${open?'Hide':'Show'} ${esc(g.c.name)}">${CH}</button></div><div class="flags qg-body"${open?'':' style="display:none"'}>${fl.map(card).join('')}</div></section>`; }).join('') || '<p class="muted">'+(vis().length?'No flags in this stretch.':FD.flags.length?'No flags match the questions you picked.':(PTB.res?'The engine found no flags in this chat at this sensitivity. It can miss things, so this does not mean all is well.':'There is no engine result yet. Choose a chat file on the Pattern Map page.'))+'</p>';
+function draw(filter){ const host=document.getElementById('fl-groups'); host.innerHTML=groupsOf().map(g=>{ const fl=g.fl.filter(f=>!filter||inB(f,filter[0],filter[1])).sort((a,b)=>b.rv-a.rv); if(!fl.length) return ''; const open=filter?true:window.QISOPEN(qn(g.c.id)); return `<section class="flag-group qgrp" data-q="${qn(g.c.id)}"><div class="group-head"><span class="qbub" title="Question ${qn(g.c.id)} of 12" style="background:hsl(${qh(g.c.id)},70%,92%);border-color:hsl(${qh(g.c.id)},55%,38%);color:hsl(${qh(g.c.id)},55%,28%)"><b>Q${qn(g.c.id)}</b></span><div><p class="qeyebrow" style="color:hsl(${qh(g.c.id)},55%,30%)">Question ${qn(g.c.id)}</p><h3 title="${esc(g.c.q)}">${esc(g.c.name)}</h3><p class="small muted">${esc(g.c.q)}</p></div><span class="tag">${fl.length} flag${fl.length>1?'s':''}</span><button class="fold-btn no-print" type="button" aria-expanded="${open}" aria-label="${open?'Hide':'Show'} ${esc(g.c.name)}" title="${open?'Hide':'Show'} ${esc(g.c.name)}">${CH}</button></div><div class="flags qg-body"${open?'':' style="display:none"'}>${fl.map(card).join('')}</div></section>`; }).join('') || '<p class="muted">'+(vis().length?'No flags in this stretch.':FD.flags.length?'No flags match the questions you picked.':(PTB.res?'The engine found no flags in this chat at this sensitivity. It can miss things, so this does not mean all is well.':'There is no engine result yet. Choose a chat file on the Pattern Map page.'))+'</p>';
  host.querySelectorAll('.group-head .fold-btn').forEach(b=>b.onclick=()=>window.QFOLD(parseInt(b.closest('.qgrp').dataset.q,10),b.getAttribute('aria-expanded')!=='true')); }
 paintTop(); draw(null);
 document.addEventListener('ptb-result',()=>{ loadFlags(); window.FLPQ(); });
@@ -7228,8 +7223,8 @@ function rdQuotes(p,ni){ const evs=RDEV.filter(e=>e.who===p&&e.n<=ni&&layOK(e)&&
   return `<div class="rdq${hr?' hr':''}">${tag} <span class="hm-sub">${rdFmt(RDT[e.n],true)} &middot; message ${e.n}</span><div class="rdqt">&ldquo;${escH(msgText(e.ex,e.n))}&rdquo;</div><span style="white-space:nowrap">${rev}</span></div>`; }).join('')+'</div>'; }
 /* pattern codes and colours as in the periodic table: code, library id, family colour (hue) */
 const PCODE={pressure_loop:['PAR','F02','Guilt, pressure and emotional leverage',128],guilt_cycle:['GAR','F01','Guilt, pressure and emotional leverage',128],push_pull:['PSH','G02','Push-pull, breadcrumbing and intermittent reinforcement',154],future_faking:['FUT','G03','Push-pull, breadcrumbing and intermittent reinforcement',154],hot_cold:['MXS','G06','Push-pull, breadcrumbing and intermittent reinforcement',154],deflecting_clarity:['OVR','A08','Dismissal and invalidation',0],persistence_after_stepback:['RPR','ESC-04','Escalation codes (the shared language)',80]};
-Object.assign(PCODE,{insult_after_missed_promise:['NAM','','Toxic wording',0],contempt_after_question:['ISO','','Toxic wording',350],conditional_threat:['ULT','','Toxic wording',10],pressure_to_hostility:['HLO','','Toxic wording',20],debt_then_attack:['PFC','','Toxic wording',10]});
-/* PCODE-LIB:start */Object.assign(PCODE,{pressure_loop:["PAR", "F02", "Makes saying no cost more", 18],asking_after_stepback:["ASB", "", "Makes saying no cost more", 18],pursue_withdraw:["PWD", "", "Keeps someone hoping or chasing", 80],push_pull:["PSH", "G02", "Keeps someone hoping or chasing", 80],guilt_cycle:["GAR", "F01", "Makes saying no cost more", 18],love_bombing:["LBM", "", "Keeps someone hoping or chasing", 80],intermittent_reward:["IRW", "", "Keeps someone hoping or chasing", 80],future_faking:["FUT", "G03", "Keeps someone hoping or chasing", 80],moving_goalposts:["MVG", "", "Keeps someone hoping or chasing", 80],side_channel:["SDC", "", "Leaves one person alone or cuts them off", 55],insinuation:["INU", "", "Leaves one person alone or cuts them off", 55],boundary_testing:["BTS", "", "Makes saying no cost more", 18],hot_cold:["MXS", "G06", "Keeps someone hoping or chasing", 80],deflect_clarity:["OVR", "", "Steers the talk or keeps it unclear", 150],bargaining:["BRG", "", "Makes saying no cost more", 18],charm_then_ask:["CHA", "", "Makes saying no cost more", 18],blame_shifting:["BLS", "", "Steers the talk or keeps it unclear", 150],silence_pressure:["SLP", "", "Makes saying no cost more", 18],isolation_nudging:["ING", "", "Leaves one person alone or cuts them off", 55],reframe_no:["RFN", "", "Makes saying no cost more", 18],apology_repeat:["APR", "", "Steers the talk or keeps it unclear", 150],probing:["PRB", "", "Steers the talk or keeps it unclear", 150],tit_for_tat:["TFT", "NEW", "Builds a fight and blocks calm", 350],criticism_cascade:["CDC", "NEW", "Builds a fight and blocks calm", 350],failed_repair:["FRP", "NEW", "Builds a fight and blocks calm", 350],pile_on:["PLO", "NEW", "Leaves one person alone or cuts them off", 55],scapegoating:["SCG", "NEW", "Leaves one person alone or cuts them off", 55],ignored_in_group:["IGN", "NEW", "Leaves one person alone or cuts them off", 55],help_unanswered:["HUN", "NEW", "Leaves one person alone or cuts them off", 55],dissent_shut_down:["DSD", "NEW", "Moves the whole group one way", 35],mood_spread:["MSP", "NEW", "Moves the whole group one way", 35],us_vs_them:["UVT", "NEW", "Moves the whole group one way", 35],ultimatum_ladder:["UTL", "NEW", "Makes saying no cost more", 18],tilt_spiral:["TLT", "NEW", "Builds a fight and blocks calm", 350],insult_after_missed_promise:["IMP", "", "Builds a fight and blocks calm", 350],contempt_after_question:["CAQ", "", "Builds a fight and blocks calm", 350],conditional_threat:["CTT", "", "Makes saying no cost more", 18],pressure_to_hostility:["PTH", "", "Makes saying no cost more", 18],debt_then_attack:["DTA", "", "Makes saying no cost more", 18]});/* PCODE-LIB:end */
+Object.assign(PCODE,{insult_after_missed_promise:['NAM','','Toxic wording',0],contempt_after_question:['ISO','','Toxic wording',12],conditional_threat:['ULT','','Toxic wording',10],pressure_to_hostility:['HLO','','Toxic wording',20],debt_then_attack:['PFC','','Toxic wording',10]});
+/* PCODE-LIB:start */Object.assign(PCODE,{pressure_loop:["PAR", "F02", "Makes saying no cost more", 18],asking_after_stepback:["ASB", "", "Makes saying no cost more", 18],pursue_withdraw:["PWD", "", "Keeps someone hoping or chasing", 80],push_pull:["PSH", "G02", "Keeps someone hoping or chasing", 80],guilt_cycle:["GAR", "F01", "Makes saying no cost more", 18],love_bombing:["LBM", "", "Keeps someone hoping or chasing", 80],intermittent_reward:["IRW", "", "Keeps someone hoping or chasing", 80],future_faking:["FUT", "G03", "Keeps someone hoping or chasing", 80],moving_goalposts:["MVG", "", "Keeps someone hoping or chasing", 80],side_channel:["SDC", "", "Leaves one person alone or cuts them off", 55],insinuation:["INU", "", "Leaves one person alone or cuts them off", 55],boundary_testing:["BTS", "", "Makes saying no cost more", 18],hot_cold:["MXS", "G06", "Keeps someone hoping or chasing", 80],deflect_clarity:["OVR", "", "Steers the talk or keeps it unclear", 150],bargaining:["BRG", "", "Makes saying no cost more", 18],charm_then_ask:["CHA", "", "Makes saying no cost more", 18],blame_shifting:["BLS", "", "Steers the talk or keeps it unclear", 150],silence_pressure:["SLP", "", "Makes saying no cost more", 18],isolation_nudging:["ING", "", "Leaves one person alone or cuts them off", 55],reframe_no:["RFN", "", "Makes saying no cost more", 18],apology_repeat:["APR", "", "Steers the talk or keeps it unclear", 150],probing:["PRB", "", "Steers the talk or keeps it unclear", 150],tit_for_tat:["TFT", "NEW", "Builds a fight and blocks calm", 12],criticism_cascade:["CDC", "NEW", "Builds a fight and blocks calm", 12],failed_repair:["FRP", "NEW", "Builds a fight and blocks calm", 12],pile_on:["PLO", "NEW", "Leaves one person alone or cuts them off", 55],scapegoating:["SCG", "NEW", "Leaves one person alone or cuts them off", 55],ignored_in_group:["IGN", "NEW", "Leaves one person alone or cuts them off", 55],help_unanswered:["HUN", "NEW", "Leaves one person alone or cuts them off", 55],dissent_shut_down:["DSD", "NEW", "Moves the whole group one way", 35],mood_spread:["MSP", "NEW", "Moves the whole group one way", 35],us_vs_them:["UVT", "NEW", "Moves the whole group one way", 35],ultimatum_ladder:["UTL", "NEW", "Makes saying no cost more", 18],tilt_spiral:["TLT", "NEW", "Builds a fight and blocks calm", 12],insult_after_missed_promise:["IMP", "", "Builds a fight and blocks calm", 12],contempt_after_question:["CAQ", "", "Builds a fight and blocks calm", 12],conditional_threat:["CTT", "", "Makes saying no cost more", 18],pressure_to_hostility:["PTH", "", "Makes saying no cost more", 18],debt_then_attack:["DTA", "", "Makes saying no cost more", 18]});/* PCODE-LIB:end */
 /* 12 new patterns (Pattern Library additions, 2026-11-26): new, not validated. Colour is the hue of the family: red, pink, blue, violet, orange. */
 Object.assign(PCODE,{tit_for_tat:['TFT','NEW','Conflict and escalation (new)',2],criticism_cascade:['CDC','NEW','Conflict and escalation (new)',2],failed_repair:['FRP','NEW','Conflict and escalation (new)',2],pile_on:['PLO','NEW','Group blame and pile-on (new)',142],scapegoating:['SCG','NEW','Group blame and pile-on (new)',142],ignored_in_group:['IGN','NEW','Left out and unanswered (new)',34],help_unanswered:['HUN','NEW','Left out and unanswered (new)',34],dissent_shut_down:['DSD','NEW','Group pressure and sides (new)',88],mood_spread:['MSP','NEW','Mood and tilt (new)',28],us_vs_them:['UVT','NEW','Group pressure and sides (new)',88],ultimatum_ladder:['UTL','NEW','Conflict and escalation (new)',2],tilt_spiral:['TLT','NEW','Mood and tilt (new)',28]});
 try{ if(window.renderPatterns) window.renderPatterns(); }catch(e){}
@@ -7288,7 +7283,7 @@ const STAGE_PAGES={fem:()=>drawFem(),traction:()=>drawTraction(),tem:()=>drawTem
 function stageBadges(){ const r=PTB.res||{}, s=r.summary||{}, f=r.fem||{}, t=[]; if(s.context&&s.context.label) t.push('Context: '+s.context.label); if(s.sensitivity&&s.sensitivity.title) t.push(s.sensitivity.title); if(f.profile&&f.profile.label) t.push('FEM profile: '+f.profile.label);
  document.querySelectorAll('.st-badges').forEach(el=>{ el.innerHTML=t.map(x=>'<span class="badge">'+ptbEsc(x)+'</span>').join(''); });
  { const ov=document.getElementById('ov-wsread'); if(ov){ const p=[]; if(s.context&&s.context.label) p.push('Context: '+s.context.label); if(s.sensitivity&&s.sensitivity.label) p.push('Sensitivity: '+s.sensitivity.label); if(f.profile&&f.profile.label) p.push('FEM profile: '+f.profile.label); if(s.messages_read!=null) p.push(s.messages_read+' messages read'); ov.innerHTML=(p.length?p:['Not read yet']).map(x=>'<span class="pill">'+ptbEsc(x)+'</span>').join(''); } }
- const sl=document.getElementById('rd-lvl'), fr=document.getElementById('rd-frame'); if(sl) sl.textContent=s.sensitivity&&s.sensitivity.label?'Sensitivity: '+s.sensitivity.label:'Sensitivity: not read'; if(fr) fr.textContent=s.context&&s.context.label?'Context: '+s.context.label:'Context: not read'; }
+ const short=(id,k,v)=>{ const e=document.getElementById(id); if(!e) return; const full=k+': '+(v||'not read'); e.textContent=v||full; e.title=full; e.setAttribute('aria-label',full); }; short('rd-lvl','Sensitivity',s.sensitivity&&s.sensitivity.label); short('rd-frame','Context',s.context&&s.context.label); }
 window.stageRefresh=function(){ if(!PTB.res) return;
  setStageModel(PTB.res,PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); stageBadges(); try{ recordRun(); }catch(e){ console.warn('run',e); }
  const rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built; const ob=document.getElementById('ov-chart-body'); if(ob) ob.innerHTML=''; { const pp=document.getElementById('rdppl'); if(pp) pp.dataset.h=''; }
@@ -10159,7 +10154,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
   btn.addEventListener('click',e=>{ e.stopPropagation(); pinned=!pinned; set(pinned); }); btn.addEventListener('mouseenter',()=>set(true)); btn.addEventListener('mouseleave',()=>{ if(!pinned) set(false); }); btn.addEventListener('focus',()=>set(true)); btn.addEventListener('blur',()=>{ if(!pinned) set(false); });
   document.addEventListener('click',e=>{ if(pinned&&!wrap.contains(e.target)){ pinned=false; set(false); } }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!pop.hidden){ pinned=false; set(false); btn.focus(); } }); }); })();
 </script>
-<script>(function(){ const src=document.querySelector('#sbar .hlogo-full'); if(!src) return; document.querySelectorAll('.doc-brand img').forEach(i=>{ i.src=src.src; }); })();</script>
+<script>(function(){ const src=document.querySelector('.mbar-logo'); if(!src) return; document.querySelectorAll('.doc-brand img').forEach(i=>{ i.src=src.src; }); })();</script>
 <script>
 (function(){ const b=document.getElementById('dec-go'); if(b) b.addEventListener('click',()=>show('source')); })();
 (function(){ const b=document.getElementById('dec-fda'), n=document.getElementById('dec-fda-n'); if(!b) return;
@@ -10872,6 +10867,12 @@ html body #overview .envc-t span .oc-m{width:14px;height:14px;vertical-align:-2p
  html body #overview #people .mrow::after{content:'';grid-area:st;justify-self:start;align-self:center;width:10px;height:10px;border-radius:50%;background:#2e7d32}
  html body #overview #people .mrow.wait::after{width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23b4530f%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%207v5l3%202%22/%3E%3C/svg%3E") center/contain no-repeat}
 }
+</style>
+<style>html body .dg-pill,html body .dg-pill-base{fill:#fdf0d2!important;stroke:#d8b64a!important}html body .dg-pill-t{fill:#4a3b17!important}html body .dg-cycle{stroke:#4a3b17!important}</style>
+<style>/* a pattern's explanation opens from the "i" in its title, so it takes no row of its own */
+html body .pt-title .pt-i{flex:none;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid #d8b64a;background:transparent;color:var(--ink);font:italic 700 15px Georgia,serif;margin-left:auto}
+html body .pt-title .pt-i[aria-expanded=true]{background:#f7a21b;border-color:#f7a21b;color:#17130f}
+@media screen{html body .pt-card details.pt-how>summary{display:none}html body .pt-card details.pt-how:not([open]){display:none}html body .pt-card:has(.pt-i[aria-expanded=true]) details.pt-how{display:block}}
 </style>
 <style>/* member invitation */
 .minv{border:0;background:none;padding:2px 0 0;margin:0;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink,#1f1e1d);text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left;min-height:28px}
@@ -14942,12 +14943,126 @@ html body #reports .rp-btns .btn{min-height:34px;height:34px;font-size:13.5px}
 html body #reports .rp-btns .btn.ico{width:34px;min-width:34px}
 html body #reports #rp-msg:empty{display:none}
 </style>
+<style>
+/* One row, small and flat: Radar, Pattern Map, Flags, Manuals, Decipher, Behaviour Patterns */
+/* Radar: 30px buttons, no dots; a lit button is on */
+html body #radar>.chart>#rdgrid .layt{height:30px!important}
+html body #radar>.chart>#rdgrid .layb .layt::before{content:none!important;display:none}
+html body #radar>.chart>#rdgrid :is(#rdplay,#rdsnd,#rdbgb){width:30px!important;height:30px!important}
+html body #radar>.chart>#rdgrid #rdspd{height:30px!important}
+/* Radar, phone */
+@media(max-width:900px){
+ html body #radar>.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
+ html body #radar>.top h1{margin:0}
+ html body #radar>.top label{order:1;margin-left:auto;font-size:0;gap:0!important}
+ html body #radar>.top::after{content:'';order:2;flex-basis:100%}
+ html body #radar>.top .badge{order:3;font-size:12.5px;padding:2px 10px;margin:0}
+ html body #radar #rdgrid div:has(>.layb){display:grid!important;grid-template-columns:minmax(0,1fr) 30px 30px 30px 48px;gap:2px!important;margin:0!important}
+ html body #radar #rdgrid .layb{grid-column:1;min-width:0;display:flex;flex-wrap:nowrap;gap:2px!important}
+ html body #radar #rdgrid .layb .layt{flex:1 1 0;width:auto!important;min-width:0!important;justify-content:center;overflow:hidden;padding:0!important;letter-spacing:0;min-height:30px!important;font-size:12.5px!important}
+ html body #radar>.chart>#rdgrid :is(#rdplay,#rdsnd,#rdbgb){margin:0!important}
+ html body #radar>.chart>#rdgrid label:has(#rdspd){display:block;width:48px;margin:0}
+ html body #radar>.chart>#rdgrid label:has(#rdspd)::before{content:none}
+ html body #radar>.chart>#rdgrid #rdspd{width:48px;min-width:0;font-size:13px!important;padding:0 0 0 4px}
+ html body #radar #rdgrid #rdnow{grid-column:1/-1;min-width:0;margin-top:4px;font-size:12.5px;line-height:1.35}
+ html body #radar #rdgrid #rdscr{margin:0}
+ html body #radar #rdgrid #rdgrp{margin:2px 0 0!important;font-size:13.5px!important}
+}
+/* Pattern Map: heading, tabs and the file picker, one row each */
+html body #pmap .pm-tabs .pm-tab{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;padding:0 2px;font-size:12.5px}
+html body #pmap .pm-bar>*{min-width:0;max-width:100%}
+html body #pmap .pm-drop{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;padding:6px 0;margin:0;border:0;background:none;min-height:0;text-align:left}
+html body #pmap .pm-drop.over{outline:2px dashed #f7a21b}
+html body #pmap :is(.pm-t,.pm-or,#pm-i){display:none}
+html body #pmap .pm-drop .pm-pick{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;height:34px;margin:0;padding:0 12px;border:1px solid #f7a21b;border-radius:9px;background:#f7a21b;box-shadow:none;color:#1f1a10;font-size:13.5px;white-space:nowrap}
+html body #pmap .pm-drop .pm-pick *{color:#1f1a10;font-size:13.5px}
+html body #pmap .pm-drop .pm-pick svg{width:16px;height:16px}
+html body #pmap .pm-drop label.small{flex:1 1 0;min-width:0;margin:0;font-size:0}
+html body #pmap .pm-drop #pm-sens{width:100%;max-width:280px;height:34px;font-size:13px}
+html body #pmap .pm-note{flex:1 1 100%;font-size:12.5px}
+html body main:has(>#pmap:not(.hide))>#results>.top{display:none}
+html body #patterns .pt-groups{margin-top:8px!important}
+/* one pattern, one row on the timeline */
+html body #patterns .pmap-row{display:flex;align-items:center;gap:6px;margin:0 0 3px;padding:0}
+html body #patterns .pmap-name{flex:0 0 80px;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px;margin:0}
+html body #patterns .pmap-name .pm-tile{flex:1 1 0;min-width:0}
+html body #patterns .pmap-name>.small{display:none}
+html body #patterns .pmap-track{flex:1 1 0;min-width:0;height:28px;margin:0 14px 0 0}
+html body #patterns .pmap-track .pmap-bar{height:24px;min-height:24px;top:1px;font-size:12.5px}
+html body #patterns .pmap-axis{margin:0 14px 0 86px}
+/* question heading: badge, name, count, fold in one row */
+html body :is(#patterns,#pn-flags) .group-head{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:4px 6px;margin:0;min-height:0}
+html body :is(#patterns,#pn-flags) .group-head .qbub{min-width:34px;height:28px;border-radius:8px;font-size:13px}
+html body :is(#patterns,#pn-flags) .group-head>div{flex:1 1 0;min-width:0}
+html body :is(#patterns,#pn-flags) .group-head :is(.qeyebrow,p){display:none}
+html body :is(#patterns,#pn-flags) .group-head h3{margin:0;font-size:13.5px;line-height:1.25}
+html body :is(#patterns,#pn-flags) .group-head .tag{flex:none;font-size:12.5px;white-space:nowrap;margin:0}
+html body :is(#patterns,#pn-flags) .group-head .fold-btn{flex:none;width:30px;height:30px;min-width:30px;min-height:30px;margin:0;padding:0}
+/* explanations behind an "i" */
+html body :is(#patterns,#pn-flags) .pc-i{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border:1px solid currentColor;border-radius:50%;font:italic 700 12.5px/1 Georgia,serif}
+html body #patterns .pt-how>summary>svg,html body #patterns .dg-typelegend,html body #patterns .pt-head .flow{display:none}
+html body #patterns .pt-how-in .flow{display:flex}
+html body #patterns .pt-card{gap:6px}
+html body #patterns .pt-head{gap:4px}
+html body #patterns .pt-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+html body #patterns .pt-title h3{margin:0;font-size:15px}
+/* flags: the five strengths in one row, the stretches of the chat in one row */
+html body #pn-flags .section-title:has(#h-dist){display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+html body #pn-flags #h-dist{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html body #pn-flags #fl-upd{margin-left:auto}
+html body #pn-flags .section-title .fold-btn{width:30px;height:30px;min-width:30px;min-height:30px;padding:0}
+html body #pn-flags .dist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+html body #pn-flags .dist-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:0;height:auto;padding:4px 0;text-align:center}
+html body #pn-flags .dist-item .num{font-size:17px;line-height:1.2}
+html body #pn-flags .dist-item .nm{display:block;font-size:12.5px;font-weight:600;letter-spacing:-.02em;line-height:1.15;white-space:normal}
+html body #pn-flags .dist-item{min-width:0;border-left-width:0;border-right-width:0}
+html body #pn-flags .section-title:has(#h-fl){position:relative;height:0;margin:0;padding:0}
+html body #pn-flags .section-title:has(#h-fl) .fold-btn{position:absolute;left:calc(50% - 15px);top:-24px;height:24px;min-height:24px}
+html body #pn-flags .dist-item .glyph{display:none}
+html body #pn-flags .tl-bars{display:flex;flex-wrap:nowrap;gap:1px}
+html body #pn-flags .tl-bars .tl-b{flex:1 1 0;width:auto;min-width:0;padding:0;border-radius:2px}
+html body #pn-flags .tl-legend{display:none}
+html body #pn-flags .flag-meta{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12.5px}
+html body #pn-flags :is(.flag-meta,.flag-cats) span{font-size:12.5px}
+html body #pn-flags .flag-title{display:flex;align-items:center;gap:8px}
+html body #pn-flags .flag-title h4{margin:0}
+html body #pn-flags .fl-more>summary{display:flex;align-items:center;min-height:30px;cursor:pointer;list-style:none;font-size:12.5px;font-weight:600}
+html body #pn-flags .fl-more p{margin:0}
+html body #pn-flags .flag-gauges :is(.lvl-pill,.conf-dots,.conf small){display:none}
+html body #pn-flags .conf{display:block}
+html body #pn-flags .conf-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0}
+html body #pn-flags .conf-top>*{margin:0;font-size:12.5px}
+/* Manuals and Behaviour Patterns: a small logo beside the title, no banner */
+@media screen{
+ html body :is(#manual,#bpt) .doc-brand{float:left;min-height:0;margin:0 8px 0 0;padding:0;border:0;background:none;box-shadow:none}
+ html body :is(#manual,#bpt) .doc-brand img{width:28px;height:28px;object-fit:contain}
+ html body :is(#manual,#bpt)>.top{min-height:28px;margin:0 0 6px}
+}
+html body #manual .man h2{margin:12px 0 2px}
+html body #manual .man :is(p,ul){margin:0 0 4px}
+html body #manual .man .man-fig{margin:4px 0}
+html body #manual .man-go{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:8px}
+html body #manual .man-go .btn{min-height:34px;height:34px;padding:0 10px;font-size:13.5px}
+html body #bpt .bpt-tabs{margin:0 0 4px}
+/* Decipher: one row for each topic */
+html body #deciphier>.top .badge{display:none}
+html body #deciphier .dec-card{padding:4px 12px 8px}
+html body #deciphier .dec-r{border-bottom:1px solid var(--line)}
+html body #deciphier .dec-r>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;cursor:pointer;list-style:none;font-weight:600}
+html body #deciphier .dec-r>summary::-webkit-details-marker{display:none}
+html body #deciphier .dec-r>summary::after{content:'\203A';font-size:20px;font-weight:400}
+html body #deciphier .dec-r[open]>summary::after{transform:rotate(90deg)}
+html body #deciphier .dec-r>div{padding:0 0 8px}
+html body #deciphier .dec-r p{margin:0 0 6px}
+html body #deciphier .dec-act{display:flex;justify-content:flex-end;padding-top:8px}
+html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;border-color:#f7a21b;color:#1f1a10}
+</style>
 <script>/* the "i" of a result page shows its explanations; a behaviour row in Insights opens on a tap */
 (function(){
  ['results','fem','tem','hermit','dem','temtrac','demtrac','traction','reports','profiles','pmap'].forEach(function(id){
   var s=document.getElementById(id); if(!s) return; var top=s.querySelector(':scope>.top'), h=top&&top.querySelector('h1'); if(!h) return;
   var b=document.createElement('button'); b.type='button'; b.className='hx-i'; b.textContent='i'; b.title='About this page'; b.setAttribute('aria-label','About this page'); b.setAttribute('aria-expanded','false');
-  b.addEventListener('click',function(){ b.setAttribute('aria-expanded',String(s.classList.toggle('hx-on'))); }); h.after(b); });
+  b.addEventListener('click',function(){ var on=s.classList.toggle('hx-on'); b.setAttribute('aria-expanded',String(on)); var m=s.querySelector('#pm-i'); if(m&&(m.getAttribute('aria-expanded')==='true')!==on) m.click(); }); h.after(b); });
  var m=document.getElementById('rp-msg'); if(m){ var first=m.textContent, mark=function(){ m.classList.toggle('hx-static',m.textContent===first); }; mark(); new MutationObserver(mark).observe(m,{childList:true,characterData:true,subtree:true}); }
  var cards=document.querySelectorAll('#pn-insights .st-card>h4');
  cards.forEach(function(h){ h.tabIndex=0; h.setAttribute('role','button'); h.setAttribute('aria-expanded','false'); });
