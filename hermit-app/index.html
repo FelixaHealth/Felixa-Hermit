@@ -4020,6 +4020,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     <button class="nv" data-s="dem" data-rp="1" data-title="Stage chart: DEM"><i class="dot d-s0"></i>Stage chart</button>
     <button class="nv" data-s="demtrac" data-rp="1" data-title="Traction: DEM"><i class="dot d-s0"></i>Traction</button>
   </div>
+  <button class="nv" data-s="predict" data-title="Predictive analytics"><i class="dot d-s1"></i>Predictive analytics</button>
   <button class="nv" data-s="profiles" data-title="Profiles"><i class="dot d-s1"></i>Individual Profiles</button>
   </div>
   <button class="nv nvplus nv-top" data-s="insights" data-title="Insights" type="button"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0 0 12 3z"/></svg>Insights</button>
@@ -9740,7 +9741,7 @@ show('radar');
   /* ---- 5. Run ---- */
   const MTR={fem:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',tem:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/>',dem:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',pred:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',hr:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M12 8v5M12 16v.01"/>'};
   /* a metric that is not ticked hides its own pages; Hermit reads the chat the same way either way */
-  const MPG={fem:['fem','traction','patterns','man-fem','escmodel'],tem:['tem','temtrac','man-tem'],dem:['dem','demtrac','man-dem'],pred:[],hr:['hr','man-hr']};
+  const MPG={fem:['fem','traction','patterns','man-fem','escmodel'],tem:['tem','temtrac','man-tem'],dem:['dem','demtrac','man-dem'],pred:['predict'],hr:['hr','man-hr']};
   const mtrHidden=()=>{ try{ return (localStorage.getItem('hermit.hidden')||'').split(',').filter(k=>MPG[k]); }catch(e){ return []; } };
   function mtrApply(){ let css=document.getElementById('mtr-css'); if(!css){ css=document.createElement('style'); css.id='mtr-css'; document.head.appendChild(css); }
     const sel=[]; mtrHidden().forEach(k=>{ MPG[k].forEach(id=>sel.push('#sbar .nv[data-s="'+id+'"]')); if(k==='pred') sel.push('.res-block:has(#h-pred)'); });
@@ -13682,7 +13683,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function engineHelpWrap(){}      /* the help dialog is one neutral text for every reader; nothing to adapt */
   window.__planMsg=function(){ return enabled&&claudeBlocked()?ENGMSG:''; };
   window.__readerHidden=function(){ return !window.__canPick&&!!(window.__engKnown||(enabled&&st().token)); };      /* under a licence no screen names the reader or the model that read a chat (docs/REQUEST_OPTIONS_API.md rule 1), unless this organization chooses its engine */
-  var FPAGE={flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',reports:'results',deciphier:'decipher','man-chat':'chat'};
+  var FPAGE={predict:'predictive',flow:'analysis',source:'analysis',connect:'live',radar:'live',moderation:'live',hermit:'stage',profiles:'stage','man-chart':'stage',fem:'escalation',traction:'escalation',patterns:'escalation','man-fem':'escalation',escmodel:'escalation',tem:'toxic',temtrac:'toxic',hr:'toxic','man-tem':'toxic','man-hr':'toxic',dem:'deescalation',demtrac:'deescalation','man-dem':'deescalation',pmap:'patternmap','man-map':'patternmap',results:'results',flags:'results',insights:'results',reports:'results',deciphier:'decipher','man-chat':'chat'};
   var FCSS={upload:['#vr-top','#pm-drop','#fz','#so-v9 .v9-up','.so-tab[data-t="up"]','.so-opt[data-k="text"]','.so-opt[data-k="voice"]'],live:['.so-tab[data-t="live"]','#so-v9 .v9-live','.so-opt[data-k="api"]','.so-opt[data-k="discord"]','.so-opt[data-k="twl"]'],escalation:['.an-chip[data-fk="an-fem"]'],toxic:['.an-chip[data-fk="an-tem"]','.an-chip[data-fk="an-hr"]'],deescalation:['.an-chip[data-fk="an-dem"]'],results:['#rp-tools'],predictive:['.an-chip[data-fk="an-pred"]'],tension:['.an-chip[data-fk="an-tension"]'],chat:['#fc-open','#fchat'],teach:['#pm-teach','#pm-share']};
   var featStyle=null, featObs=null, featRaf=0, featDone=false, cur=null;
   var srv=null;      /* the full app served by Felixa's server: the plan the server keeps to (GET /api/gate/plan). The licence layer stays off there, so nothing is counted or locked twice. */
@@ -16615,6 +16616,80 @@ html body .mx .mxstrip button{background:none!important;box-shadow:none!importan
  wrap('renderOv',overview); wrap('drawHermit',ladder); wrap('applyFrom',()=>{ if(!document.getElementById('hermit').classList.contains('hide')) ladder(); else if(document.querySelector('#ov-chart-body>.mx')) overview(); });
  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.layt')) setTimeout(()=>{ if(document.querySelector('#ov-chart-body>.mx')) overview(); },0); });
  try{ if(document.querySelector('#ovmain')) overview(); }catch(e){}
+})();
+</script>
+<style>
+/* Insights behaviours: one row each, with its icon and how often it was found */
+html body #resbox #pn-insights .st-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));column-gap:22px;gap:0 22px;align-items:start}
+html body #resbox #pn-insights .st-card.st-card{border:0!important;border-bottom:1px solid var(--line)!important;padding:0!important}
+html body #resbox #pn-insights .st-card>h4{gap:10px!important;min-height:42px;font-size:15px;justify-content:flex-start!important}
+html body #resbox #pn-insights .st-card>h4 .bh-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1d1408;color:#f7b733}
+html body #resbox #pn-insights .st-card>h4 .bh-ic svg{width:17px;height:17px}
+html body #resbox #pn-insights .st-card>h4 .bh-n{flex:none;margin-left:auto;min-width:24px;padding:0 7px;border-radius:9px;background:#f7a21b;color:#241a05;font-size:12.5px;line-height:20px;text-align:center}
+html body #resbox #pn-insights .st-card>h4::after{flex:none}
+html body #resbox #pn-insights .st-card:not(.found)>h4::after{margin-left:auto}
+html body #resbox #pn-insights .st-more{margin:0}
+html body #resbox #pn-insights .st-more>summary{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;margin:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;font-size:15px;font-weight:700;list-style:none;cursor:pointer}
+html body #resbox #pn-insights .st-more>summary svg{flex:none;width:28px;height:18px;margin:0}
+/* Hints from Felixa with nothing to show: one row */
+html body #resbox .hints-block.hx-empty{display:flex;align-items:center;gap:10px;min-height:0}
+html body #resbox .hints-block.hx-empty .section-title{display:flex;flex:none;margin:0;padding:0;border:0}
+html body #resbox .hints-block.hx-empty .fold-btn,html body #resbox .hints-block.hx-empty .section-title p{display:none!important}
+html body #resbox .hints-block.hx-empty>:not(.section-title){margin:0;min-width:0}
+html body #resbox .hints-block.hx-empty p{margin:0;font-size:13.5px;line-height:1.3}
+@media(max-width:640px){html body #resbox .hints-block.hx-empty{flex-wrap:wrap;gap:0 10px}html body #resbox #pn-insights .st-card>h4,html body #resbox #pn-insights .st-more>summary{font-size:14px;gap:8px!important}}
+</style>
+<script>
+(()=>{ const IC=[[/covert|manipulat/i,'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12M12 9.5a2.5 2.5 0 1 0 .01 0M4 4l16 16'],[/influence|persuas/i,'M3 11v3h3l9 5V6L6 11zM18 9a5 5 0 0 1 0 7'],[/exclusion|isolation/i,'M9 8a3 3 0 1 0 .01 0M3 20c0-4 3-6 6-6s6 2 6 6M17 9l5 5M22 9l-5 5'],[/reputation|credib/i,'m12 3 2.700 5.600 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'],[/boundar|autonomy/i,'M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6zM8 12h8'],[/depend|attach/i,'M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.700-5.700L12 7M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700L12 17'],[/authority|power/i,'M3 7l4.500 4L12 4l4.500 7L21 7l-2 12H5z'],[/provoc|emotion/i,'M12 3c1 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z'],[/conceal|accountab/i,'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'],[/conflict|hostil|aggress/i,'M13 2 4 14h7l-1 8 9-12h-7z'],[/distort|truth|reality|decept|mislead/i,'M4 7h13l-3-3M20 17H7l3 3'],[/./,'M4 5h16v11H9l-5 4z']];
+ function paint(){ const r=(typeof PTB!=='undefined'&&PTB.res)||{}, all=(r.flags||[]).concat(r.patterns||[]);
+  document.querySelectorAll('#pn-insights .st-card').forEach(c=>{ const h=c.querySelector(':scope>h4'); if(!h) return; h.querySelectorAll('.bh-ic,.bh-n').forEach(x=>x.remove());
+   const name=h.firstChild?h.firstChild.textContent:'', d=IC.find(x=>x[0].test(name))[1];
+   const n=all.filter(x=>(x.categories||[]).some(q=>String(q).replace(/\D/g,'')===String(c.dataset.cat).replace(/\D/g,''))).length;
+   h.insertAdjacentHTML('afterbegin','<span class="bh-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg></span>');
+   h.insertBefore(h.children[0],h.firstChild);
+   if(n) h.insertAdjacentHTML('beforeend','<span class="bh-n" title="'+n+' found in this chat">'+n+'</span>'); });
+  hints(); }
+ function hints(){ const b=document.querySelector('#resbox .hints-block'); if(b) b.classList.toggle('hx-empty',!b.querySelector('.hx-card,li,table,article')); }
+ document.addEventListener('ptb-result',()=>setTimeout(paint,0));
+ const f=window.INSREF; if(f) window.INSREF=function(){ const x=f.apply(this,arguments); paint(); return x; };
+ const b=document.querySelector('#resbox .hints-block'); if(b) new MutationObserver(hints).observe(b,{childList:true,subtree:true});
+ paint();
+})();
+</script>
+<style>
+/* Traction: the four counts of a reading stand in one row */
+html body :is(#temtrac,#demtrac,#traction) .esc-sums{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;border-bottom:1px solid var(--line)}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum{display:flex!important;flex-direction:column-reverse;flex-wrap:nowrap!important;justify-content:flex-end!important;align-items:center!important;gap:2px!important;padding:4px 4px 8px!important;border:0!important;border-left:1px solid var(--line)!important;text-align:center}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum:first-child{border-left:0!important}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-l{font-size:12.5px!important;line-height:1.2;margin:0}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>:is(.hm-big,.esc-dir){margin:0;font-size:22px!important;line-height:1.15;white-space:nowrap}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>.esc-dir{font-size:17px!important}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-big span{font-size:12px}
+html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-sub{display:none}
+@media(max-width:640px){html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-big span{display:block;font-size:10.5px}html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-l{font-size:11px!important}}
+</style>
+<style>
+/* Predictive analytics is its own page: the same block, shown alone, and no longer under Results */
+@media screen{html body #results:not(.pred-only) .pred-keep{display:none!important}}
+html body #results#results#results.pred-only .pred-path>:not(.pred-path):not(.pred-keep):not(.top){display:none!important}
+html body #results.pred-only .pred-keep>.section-title{display:none!important}
+html body #results.pred-only .pred-keep{margin-top:0}
+html body #results.pred-only :is(.summary-strip){display:none!important}
+html body #results.pred-only #resbox #pr-grid .pr-card .pr-top{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:0 6px;white-space:nowrap}
+html body #results.pred-only #resbox #pr-grid .pr-card .pr-top>:first-child{grid-column:1 / -1}
+html body #results.pred-only #resbox #pr-grid .pr-card:has(.pr-test b) .pr-top::after{flex:none}
+@media(min-width:641px){html body #results.pred-only #resbox #pr-grid .pr-card .pr-top{display:flex;flex-wrap:nowrap;gap:10px}}
+@media(max-width:640px){html body #results.pred-only #resbox #pr-grid .pr-card{grid-template-columns:minmax(0,1fr) 46px 56px 10px;gap:0 4px}html body #results.pred-only #resbox #pr-grid .pr-card .pr-svg{width:56px!important}html body #results.pred-only #resbox #pr-grid .pr-card:has(.pr-test b) .pr-top::after,html body #results.pred-only #resbox #pr-grid .pr-tone{font-size:10.5px;padding:0 3px}html body #results.pred-only #resbox #pr-grid .pr-pc{font-size:20px}}
+</style>
+<script>
+(()=>{ const res=document.getElementById('results'), h=document.getElementById('h-pred'), block=h&&h.closest('.res-block'); if(!res||!block) return;
+ block.classList.add('pred-keep'); for(let e=block.parentElement;e;e=e.parentElement){ e.classList.add('pred-path'); if(e===res) break; }
+ const title=res.querySelector(':scope>.top h1'), was=title.textContent, orig=window.show;
+ window.show=function(id){ const pred=id==='predict'; const r=orig.call(this,pred?'results':id);
+  if(pred||id==='results'){ res.classList.toggle('pred-only',pred); title.textContent=pred?'Predictive analytics':was; }
+  if(pred){ const f=block.querySelector('.fold-btn'); if(f&&f.getAttribute('aria-expanded')==='false') f.click(); document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s==='predict')); const m=document.getElementById('mtitle'); if(m) m.textContent='Predictive analytics'; window.scrollTo(0,0); window.dispatchEvent(new Event('resize')); }
+  return r; };
+ const b=document.querySelector('#sbar .nv[data-s="predict"]'); if(b) b.addEventListener('click',()=>window.show('predict'));
 })();
 </script>
 </body>
