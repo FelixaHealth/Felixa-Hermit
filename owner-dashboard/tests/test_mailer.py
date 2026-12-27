@@ -1,5 +1,6 @@
 """E-mail: off until SMTP is set; invitation and reminder; a reminder at most once a day; no chat text."""
 import http.client, json, os, sys, tempfile, threading, time, unittest
+from unittest import mock
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import auth, config, store, server, mailer, onboarding
@@ -127,7 +128,21 @@ if __name__ == "__main__": unittest.main()
 
 def test_every_mail_is_sent_from_felixa_health():
     import config
-    assert config.branded("Hermit <hermit@felixahealth.com>") == "Felixa Health <hermit@felixahealth.com>"
-    assert config.branded("Felixa Phantom <phantom@felixahealth.com>") == "Felixa Health <phantom@felixahealth.com>"
-    assert config.branded("Felixa Master <m@felixahealth.com>") == "Felixa Health <m@felixahealth.com>"
-    assert config.branded("play@felixagaming.com") == "Felixa Health <play@felixagaming.com>"
+    assert config.branded("Hermit <hermit@felixahealth.com>") == "Felixa Health <connect@felixahealth.com>"
+    assert config.branded("Felixa Phantom <phantom@felixahealth.com>") == "Felixa Health <connect@felixahealth.com>"
+    assert config.branded("Felixa Master <m@felixahealth.com>") == "Felixa Health <connect@felixahealth.com>"
+    assert config.branded("play@felixagaming.com") == "Felixa Health <connect@felixahealth.com>"
+    assert config.branded("hermit@example.com") == "Felixa Health <hermit@example.com>"      # a self-run copy keeps its own address
+
+
+def test_both_ways_of_sending_leave_as_connect_whatever_the_settings_name():
+    import config, mailer, mailout
+    env = {"HERMIT_SMTP_HOST": "smtp.resend.com", "HERMIT_SMTP_PASSWORD": "re_test_key", "HERMIT_MAIL_FROM": "Felixa <hermit@felixahealth.com>", "HERMIT_PUBLIC_URL": "https://master.example.com"}
+    sent = []
+    with mock.patch.dict(os.environ, env), mock.patch.object(config, "SMTP_HOST", "smtp.resend.com"), mock.patch.object(config, "MASTER_MAIL_FROM", "master@felixahealth.com"), \
+         mock.patch.object(config, "PHANTOM_MAIL_FROM", "phantom@felixahealth.com"), mock.patch("resend_api.send", lambda key, sender, *a: sent.append(sender)):
+        assert mailer._mail("a@example.com", "Hello", "text")
+        assert mailer._mail("a@example.com", "Hello", "text", app="phantom")
+        assert mailout.send("a@example.com", "Hello", "text") == "sent"
+        assert mailout.send("a@example.com", "Hello", "text", sender="phantom@felixahealth.com") == "sent"
+    assert sent == ["Felixa Health <connect@felixahealth.com>"] * 4

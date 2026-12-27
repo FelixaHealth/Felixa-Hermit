@@ -50,10 +50,12 @@ PHANTOM_APP_LINK = _link(os.environ.get("HERMIT_PHANTOM_APP_LINK", ""))   # wher
 APP_LINK = _link(os.environ.get("HERMIT_APP_LINK", ""))      # the address a customer opens the app at; goes into the approval mail. Empty: the mail has no link line
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
 MAIL_NAME = "Felixa Health"      # every mail comes from this name, whatever app or settings sit behind it
+SEND_FROM = "connect@felixahealth.com"      # Felixa writes from one address, so that every reply reaches the same inbox
 def branded(sender):
-    """'Hermit <hermit@felixahealth.com>' or a bare address -> 'Felixa Health <hermit@felixahealth.com>'; the address stays, the name is always Felixa Health."""
+    """The From line of a mail. Any Felixa address, whatever the settings name, sends as connect@; another address (a self-run copy) stays. The name is always Felixa Health."""
     import email.utils
     addr = email.utils.parseaddr(str(sender or ""))[1]
+    if addr.rsplit("@", 1)[-1].lower() in ("felixahealth.com", "felixagaming.com"): addr = SEND_FROM
     return f"{MAIL_NAME} <{addr}>" if addr else str(sender or "")
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
 PHANTOM_MAIL_FROM = os.environ.get("HERMIT_PHANTOM_MAIL_FROM", "").strip()        # sender of Phantom's mails to its customers ("Felixa Phantom <phantom@...>"); empty: Master's sender
