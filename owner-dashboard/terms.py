@@ -149,9 +149,9 @@ def account_of(h, email):
     return "browser:" + rid if rid else None
 
 
-def needed(h, email, account=None):
+def needed(h, email, account=None, install=False):
     """`account` names who is asked when it is not the signed-in person or this browser: a device that holds a licence (Phantom signs in that way)."""
-    return active() and not accepted(account or account_of(h, email))
+    return active() and (not accepted(account or account_of(h, email)) or (install and not browser_of(h)))          # `install`: a new install is asked once more, whoever signs in on it
 
 
 def training_offer(app):
@@ -163,9 +163,9 @@ def training_offer(app):
 
 
 # ---- the accept screen's two calls
-def state(h, email, app, logout="api/logout", account=None, training=False):
+def state(h, email, app, logout="api/logout", account=None, training=False, install=False):
     """`training`: this person's plan lets them share chats, so the optional box is offered."""
-    if not needed(h, email, account): return {"needed": False}
+    if not needed(h, email, account, install): return {"needed": False}
     intro, ticks, notes = boxes()
     out = {"needed": True, "email": email or "", "intro": intro, "notes": notes, "app": app, "logout": logout,
            "boxes": [{"key": k, "text": t, "url": "legal/" + d[0]} for k, t, d in zip(BOX_KEYS, ticks, DOCS)]}
@@ -174,7 +174,7 @@ def state(h, email, app, logout="api/logout", account=None, training=False):
     return out
 
 
-def accept(h, body, email, org="", app="hermit", account=None, training=False):
+def accept(h, body, email, org="", app="hermit", account=None, training=False, install=False):
     """(status, answer, headers) for "Accept and Continue". A ticked optional box comes as `training`: the hash of the sharing terms that were shown."""
     if not active(): return 404, {"error": "Not found"}, []
     ticks = body.get("boxes") if isinstance(body.get("boxes"), dict) else {}
@@ -187,9 +187,9 @@ def accept(h, body, email, org="", app="hermit", account=None, training=False):
     else:
         to = str(body.get("email") or "").strip().lower()[:200]
         if not EMAIL.fullmatch(to): return 400, {"error": "Type your e-mail address. Your copy of the terms goes there."}, []
-    if not account:
+    if not account or (install and not browser_of(h)):
         rid = browser_of(h) or secrets.token_hex(16)
-        account = "browser:" + rid
+        account = account or "browser:" + rid
         heads = [("Set-Cookie", f"{COOKIE}={rid}.{_sig(rid)}; Path=/; HttpOnly; SameSite=Lax; Max-Age={COOKIE_LIFE}" + ("; Secure" if config.SECURE_COOKIE else ""))]
     if not accepted(account):
         record(account, to, org)

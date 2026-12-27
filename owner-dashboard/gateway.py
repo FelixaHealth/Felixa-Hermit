@@ -604,21 +604,21 @@ def _file(h, name, ctype):
 
 
 def _may_share(org) -> bool:
-    """May this organization's people share chats for training? Not a VIP one: its app is the recorder, with nothing to share."""
+    """May this organization's people share chats for training? Every app offers it, VIP too, unless Master switched teaching off in the plan."""
     plan = _plan(org) or {}
-    return config.CONTRIBUTE and plan.get("brand") != "vip" and (plan.get("features") or {}).get("teach") is not False
+    return config.CONTRIBUTE and (plan.get("features") or {}).get("teach") is not False
 
 
 def _terms(h, method, org, actor):
     """The accept screen's two calls: what to show, and "Accept and Continue"."""
     training = _may_share(org)
-    if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout", training=training))
+    if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout", training=training, install=True))
     if method != "POST": return _msg(h, 404, "not_found", "Not found.")
     import licensing
     if licensing._too_many(h, "terms", 30): h.close_connection = True; return _msg(h, 429, "slow_down", "Too many tries. Try again later.")
     try: b = _small(h)
     except ValueError: h.close_connection = True; return _msg(h, 413, "too_large", "That is too large.")
-    status, out, heads = terms.accept(h, b, actor, org, training=training)
+    status, out, heads = terms.accept(h, b, actor, org, training=training, install=True)
     if status != 200: return _msg(h, status, "terms", out["error"])
     store.audit(actor or "app:" + org, "terms.accept", org, None)
     h._json(200, out, headers=heads)
@@ -664,7 +664,7 @@ def handle(h):
     # --- the agreement: nobody gets further than the accept screen until the current version is accepted
     if org and terms.active():
         if p == "/api/terms": return _terms(h, method, org, actor)
-        if not public and terms.needed(h, actor):
+        if not public and terms.needed(h, actor, install=True):
             if p.startswith("/api/"): h.close_connection = True; return _msg(h, 403, "terms_required", "Accept the terms to continue.")
             if method in ("GET", "HEAD") and (p == "/" or re.fullmatch(r"/[^/]+\.html", p)): return h._send(302, b"", "text/plain", headers=[("Location", "terms-accept.html")])
     if p == "/api/terms" and method == "GET": return h._json(200, {"needed": False})

@@ -286,9 +286,15 @@ class TheDoor(unittest.TestCase):
             with mock.patch.object(self.gateway, "_plan", lambda org: {"features": {"teach": False}}):
                 self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": None})
             with mock.patch.object(self.gateway, "_plan", lambda org: {"brand": "vip", "features": {}}):
-                self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": None})
+                self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": "https://example.test/master"})
         with mock.patch.object(self.config, "CONTRIBUTE", False):
             self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": None})
+
+    def test_a_new_install_is_asked_once_even_after_the_account_accepted(self):
+        cookie = self.signin()
+        _, _, _, mark = self.call("POST", "/api/terms", {"boxes": ALL, "email": "n@example.test"}, cookie=cookie)
+        self.assertEqual(self.call("GET", "/api/terms", cookie=cookie + "; " + mark)[1], {"needed": False})
+        self.assertTrue(self.call("GET", "/api/terms", cookie=cookie)[1]["needed"])                      # the same account on a fresh install
 
     def test_master_holds_an_account_until_it_accepts(self):
         email = "m" + os.urandom(3).hex() + "@example.test"
