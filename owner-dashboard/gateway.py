@@ -746,6 +746,7 @@ def handle(h):
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
     if method == "POST" and p == "/api/analyse": return _analyse(h, org, target)
     if method == "POST" and p == "/api/live/read": return _live_read(h, org, target)
+    if method == "POST" and p == "/api/ai/read": return _ai_read(h, org, target)
     m = re.fullmatch(rf"/api/jobs/({ID})/alongside", p)                                # what only Ollama marked (a testing organization's run)
     if m and method == "GET":
         if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such job.")
@@ -821,6 +822,26 @@ def _live_reader(org):
         _, engine = engine_connector.reader_for_app()
     if not engine or engine.get("reader") != "hermit": return None
     return engine if _not_in_plan(org, "tension") else {**engine, "tension_layer": True}
+
+
+def _ai_read(h, org, target):
+    """The Check step of an Environment: one AI answer about the pasted pages of a place (never a chat). The server picks the reader, as for an analysis; nothing is billed."""
+    why = _reads_blocked(org)
+    if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+    if _not_in_plan(org, "analysis"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
+    try: req = json.loads(_body(h) or b"{}")
+    except Exception: req = None
+    if not isinstance(req, dict) or not isinstance(req.get("prompt"), str): return _msg(h, 400, "bad_request", "That request could not be read.")
+    engine = None
+    if store.test_readers(org):                                     # a testing organization: the Claude or OpenAI login the owner switched on
+        for key in ("claude_cli", "codex_cli"):
+            pick = engine_connector.tester_reader(key)
+            if pick: engine = pick[1]; break
+    if not engine:
+        _, engine = engine_connector.reader_for_app()
+    if not engine or engine.get("key") == "rules": return _msg(h, 409, "no_ai", "AI reading is not switched on yet. Please contact Felixa.")
+    body = {"prompt": req["prompt"], "engine": {k: v for k, v in engine.items() if k in ("key", "model", "consent_cloud")}}
+    return _proxy(h, "POST", target, json.dumps(body).encode())
 
 
 LIVE_AI_EVERY = 20                                                  # seconds between two AI readings of one organization
