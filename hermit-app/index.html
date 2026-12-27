@@ -12237,8 +12237,27 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
-  function heard(text,tags){ var p=win.querySelector('.vr-heard'); if(!p) return; p.textContent=''; [].concat(tags||[]).forEach(function(v){ if(!v) return; var b=d.createElement('b'); b.textContent=v; p.appendChild(b); }); if([].concat(tags||[]).indexOf('Error')>=0) p.appendChild(d.createTextNode(text)); }
-  /* the moment: 1 tension (T), 2 incident (I), 3 escalation (E: hostility answered or repeated), 0 calm; calming words, or a voice slowing or dropping, step it down */
+  /* a row of lamps, one per signal: dark until heard, bright for a second when it is, then lit with its count. No words */
+  var LAMPS={"Insult":"M13 2L4 14h7l-1 8 9-12h-7z","Threat":"M12 3l10 18H2zM12 10v5M12 18v.4","Heated language":"M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 4 1-2 1-5 1-8z","Louder":"M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12","Quieter":"M3 9v6h4l5 4V5L7 9zM16 12h6","Faster":"M4 5l7 7-7 7M13 5l7 7-7 7","Slower":"M20 5l-7 7 7 7M11 5l-7 7 7 7","Speaking at once":"M9 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12","Calm move":"M12 4v15M5 12l7 7 7-7","flags":"M5 21V4h13l-3 4 3 4H5","safe":"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z","vibe":"M3 12h4l3-7 4 14 3-7h4"}, SAID={flags:'Behaviour flags',safe:'Safety and conflict',vibe:'Vibe out of 10'};
+  function lamps(){
+    var row=win.querySelector('.vr-heard'); if(!row) return null;
+    if(!row.firstChild) Object.keys(LAMPS).forEach(function(k){ var i=d.createElement('i'); i.dataset.k=k; i.title=SAID[k]||k; i.setAttribute('role','img'); i.setAttribute('aria-label',i.title);
+      i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LAMPS[k]+'"/><\u002fsvg><b><\u002fb>'; row.appendChild(i); });
+    return row;
+  }
+  function lamp(k,n,flash){
+    var row=lamps(), i=row&&row.querySelector('[data-k="'+k+'"]'); if(!i) return;
+    i.querySelector('b').textContent=n===0||n?n:''; i.toggleAttribute('data-lit',!!(n||n===0));
+    if(flash){ i.setAttribute('data-now',''); clearTimeout(i.off); i.off=setTimeout(function(){ i.removeAttribute('data-now'); },1000); }
+  }
+  function heard(text,tags){
+    var row=lamps(); if(!row) return;
+    var list=[].concat(tags||[]).filter(Boolean);
+    if(list.indexOf('Error')>=0){ row.title=text; return; }
+    if(!list.length){ if(!text) [].forEach.call(row.children,function(i){ lamp(i.dataset.k,'',false); }); return; }
+    list.forEach(function(v){ v=v==='Tension'?'Heated language':v; var i=row.querySelector('[data-k="'+v+'"]'); if(i) lamp(v,(+i.querySelector('b').textContent||0)+1,true); });
+  }
+  function palmFlash(t,k){ t.flashK=k; t.flashUntil=performance.now()+1000; }
   function moment(t,x){
     var k=x.kinds||[], hit=k.some(function(v){ return v==='Insult'||v==='Threat'||v==='Hostile words'; }), was=t.stage||0, now=performance.now(), next=was;
     if(hit){ next=was>=2?3:2; }
@@ -12270,13 +12289,14 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if (wait) { const l = box.querySelector('.vr-level'); l.hidden = false; l.textContent = wait; l.dataset.at = 'Wait'; box.querySelector('.vr-calm').hidden = true; delete win.dataset.level; return; }
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
-    var up=window.LiveRadar&&window.LiveRadar.lift(); if(up&&take.since&&up>(take.stage||0)&&!(take.eased&&now-take.eased<4000)){ take.stage=up; take.tension=[0.4,2,3.5,8][up]; take.hitAt=now; take.eased=0; }
+    var up=window.LiveRadar&&window.LiveRadar.lift(); if(up&&take.since&&up>(take.stage||0)&&!(take.eased&&now-take.eased<4000)){ take.stage=up; take.tension=[0.4,2,3.5,8][up]; take.hitAt=now; take.eased=0; palmFlash(take,up===3?'red':'yellow'); }
+    var got=take.since&&window.LiveRadar&&window.LiveRadar.found(); if(got){ ['flags','safe','vibe'].forEach(function(k){ var v=got[k]; if(v!==null&&v!==take['was_'+k]){ take['was_'+k]=v; lamp(k,v,true); } }); }
     /* a stage nobody feeds cools by itself: escalation after half a minute, the rest a little later */
     if (take.stage && now - (take.hitAt || 0) > (take.stage === 3 ? 30000 : 25000)) { take.stage = take.stage === 3 ? 1 : 0; take.tension = [0.4, 2][take.stage]; take.eased = now; take.hitAt = now; }
     const st = take.since ? take.stage || 0 : 0, easing = !!take.eased && now - take.eased < 8000 && st < 3, label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
-    label.hidden = true; palm.hidden = !(st || easing);                 /* the hand alone says it: its colour is the word */
-    palm.dataset.k = easing ? 'green' : st === 3 ? 'red' : 'yellow';
-    palm.setAttribute('aria-label', easing ? 'De-escalation' : st === 3 ? 'Escalation' : st === 2 ? 'Incident' : 'Tension');
+    label.hidden = true; palm.hidden = !(take.since && now < (take.flashUntil || 0));        /* the hand only with a detection, for one second */
+    palm.dataset.k = take.flashK || 'yellow';
+    palm.setAttribute('aria-label', palm.dataset.k === 'green' ? 'De-escalation' : palm.dataset.k === 'red' ? 'Escalation' : 'Tension');
     if (st === 3) {                                   // escalation only: paced breathing
       if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; }
       take.calmUntil = now + 2000;
@@ -12299,11 +12319,11 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       if(S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
       try{
         t.live=new Worker(BASE+'live.js',{type:'module'});
-        t.live.onmessage=function(e){ if(S!==t) return; if(e.data.overlap){ t.overAt=performance.now(); if(!t.stage){ t.stage=1; t.tension=2; } t.hitAt=t.overAt; t.tags=(t.tags||[]).filter(function(v){ return v!=='Speaking at once'; }).concat('Speaking at once'); heard(t.line||'',t.tags); return; } dots(e.data.count,e.data.who); };
+        t.live.onmessage=function(e){ if(S!==t) return; if(e.data.overlap){ t.overAt=performance.now(); if(!t.stage){ t.stage=1; t.tension=2; } t.hitAt=t.overAt; heard('',['Speaking at once']); palmFlash(t,t.stage===3?'red':'yellow'); return; } dots(e.data.count,e.data.who); };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
         t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
         t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(e.data.kind) alarm(t,e.data.kind); if(e.data.error) heard(e.data.error,'Error');
-          if(e.data.line){ var x=e.data; x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x).concat(x.over?['Speaking at once']:[]); heard(t.line,t.tags); var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',x.line,x); } };
+          if(e.data.line){ var x=e.data; x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x); heard(t.line,t.tags); if(x.eased||x.calm) palmFlash(t,'green'); else if(t.stage&&(t.tags.length||x.hit)) palmFlash(t,t.stage===3?'red':'yellow'); var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',x.line,x); } };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -15464,24 +15484,8 @@ window.LiveRadar=(function(){
     if(full&&!full.first){ out.patterns=r.patterns||[]; if(r.dem) out.dem=r.dem; if(r.safety) out.safety=r.safety; }
     return out;
   }
-  /* what both methods found, one chip each, above the Radar */
-  function chips(){
-    var got=[], add=function(t,n){ if(!t) return; var had=got.filter(function(x){ return x[0]===t; })[0]; if(had) had[1]+=n||1; else got.push([t,n||1]); };
-    var r=full?full.res:{};
-    (((r.candidates||{}).flags)||r.flags||[]).forEach(function(f){ add((f.behaviour||{}).name,f.occurrences); });
-    (r.patterns||[]).forEach(function(p){ add(p.name||p.title); });
-    ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ add(m.name); }); });
-    var f=(phan&&phan.flags)||{}; (f.high||[]).concat(f.medium||[]).forEach(function(x){ var had=got.filter(function(y){ return y[0]===x[0]; })[0]; if(!had) got.push([x[0],x[1]]); });
-    var v=phan&&phan.vibe; if(v&&typeof v.score==='number') got.push(['Vibe '+v.score+'/10',1]);
-    return got;
-  }
-  function strip(){
-    var sec=document.getElementById('radar'), box=document.getElementById('rd-live'), got=drawn||shown?chips():[];
-    if(!sec) return;
-    if(!got.length){ if(box) box.remove(); return; }
-    if(!box){ box=document.createElement('div'); box.id='rd-live'; var card=document.getElementById('rdsvg'); while(card&&card.parentNode!==sec) card=card.parentNode; sec.insertBefore(box,card); }
-    box.textContent=''; got.forEach(function(x){ var b=document.createElement('span'); b.textContent=x[0]+(x[1]>1?' \u00d7'+x[1]:''); box.appendChild(b); });
-  }
+  function strip(){}
+
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
@@ -15498,7 +15502,10 @@ window.LiveRadar=(function(){
     var had=drawn; drawn=false; hide(); reset(); if(!had) return;
     setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); RD.play=true; var b=document.getElementById('rdplay'); if(b) b.textContent='Pause'; paint();
   }
-  return {add:add,open:open,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },count:function(){ return msgs.length; }};
+  return {add:add,open:open,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },found:function(){
+    if(!full&&!phan) return null; var r=full?full.res:{}, v=phan&&phan.vibe;
+    return {flags:full?(((r.candidates||{}).flags)||[]).reduce(function(n,f){ return n+(f.occurrences||1); },0)||null:null,safe:full?((((r.safety||{}).matches)||[]).length+(((r.conflict||{}).matches)||[]).length)||null:null,vibe:v&&typeof v.score==='number'?v.score:null};
+  },count:function(){ return msgs.length; }};
 })();
 </script>
 <style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
@@ -15551,7 +15558,6 @@ html body #overview #ov-people-h::before{content:"";display:inline-block;width:2
  html body #events button:is(.btn,.pri):not(.ib):not([class*=cal]){flex:0 0 auto!important;width:auto!important;margin-left:auto}
 }
 </style>
-<style>#rd-live{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}#rd-live span{padding:2px 10px;border-radius:999px;background:#f7a21b;color:#241a08;font-size:13px;line-height:1.6}</style>
 <style>/* the hand alone: no words, solid colours, and the red one blinks on and off (a fade would pass through pink) */
 #vr-win .vr-calm b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #vr-win .vr-calm{padding:8px 26px;gap:0}
@@ -15560,5 +15566,34 @@ html body #overview #ov-people-h::before{content:"";display:inline-block;width:2
 #vr-win .vr-calm[data-k=red]{animation:vr-flash .8s step-end infinite,vr-breathe 10s ease-in-out infinite}
 @keyframes vr-flash{50%{visibility:hidden}}
 #vr-win .vr-heard:empty{display:none}</style>
+<style>/* while listening the screen is a console: the radar alone on black, signals and icons only. Every control of the Radar page is back when the window closes */
+body.live-radar #radar{position:fixed;inset:0;z-index:900;margin:0;padding:6px 6px 190px;background:#050403;overflow:hidden;display:flex!important;flex-direction:column}
+body.live-radar #radar>*:not(.chart){display:none!important}
+body.live-radar #radar>.chart~.chart{display:none!important}
+body.live-radar #radar>.chart{flex:1;min-height:0;margin:0;padding:0!important;border:0;background:transparent;box-shadow:none;display:flex}
+body.live-radar #radar>.chart>#rdgrid{flex:1;min-height:0;display:flex!important;flex-direction:column}
+body.live-radar #radar>.chart>#rdgrid>div:last-child{display:none!important}
+body.live-radar #radar>.chart>#rdgrid>div:first-child{flex:1;min-height:0;display:flex}
+body.live-radar #radar #rdsvg{width:100%;height:100%}
+#vr-win[data-mini][data-stage=listen]{background:#0a0804;color:#F2E2B0;border:0;border-top:1px solid rgba(226,182,73,.55);border-radius:0;box-shadow:none}
+#vr-win[data-mini][data-stage=listen] .vr-head{background:#0a0804;color:#F2E2B0;border:0;padding:4px 10px}
+#vr-win[data-mini][data-stage=listen] .vr-time{color:#F2E2B0;font-variant-numeric:tabular-nums}
+#vr-win[data-mini][data-stage=listen] .vr-big{background:transparent;border:0;padding:0 6px}
+#vr-win[data-mini][data-stage=listen] .vr-x{background:transparent;color:#F2E2B0;outline:0}
+#vr-win[data-mini][data-stage=listen] .vr-act{background:#15110a;border:1px solid rgba(226,182,73,.5);color:#F2E2B0;border-radius:6px}
+#vr-win[data-mini][data-stage=listen] .vr-act.vr-radarkey{background:#f7a21b;border-color:#f7a21b;color:#140f05}
+#vr-win[data-mini][data-stage=listen] .vr-act:has(.vr-ib.stop){background:#c0392b;border-color:#c0392b;color:#fff}
+#vr-win .vr-heat{position:relative}
+#vr-win .vr-calm{position:absolute;top:2px;right:6px;padding:5px 12px;border-radius:6px;z-index:2}
+#vr-win .vr-calm svg{width:26px;height:26px}
+#vr-win .vr-calm[data-k=red]{animation:vr-flash .34s step-end infinite}
+#vr-win .vr-heard{display:flex;justify-content:space-between;gap:2px;overflow:visible}
+#vr-win .vr-heard i{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:40px;border-radius:5px;border:1px solid rgba(226,182,73,.22);color:rgba(226,182,73,.32);font-style:normal}
+#vr-win .vr-heard i svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#vr-win .vr-heard i b{margin:0;padding:0;background:none;color:inherit;font:700 11px/1.1 inherit;font-variant-numeric:tabular-nums}
+#vr-win .vr-heard i[data-lit]{color:#FFD45A;border-color:rgba(226,182,73,.75)}
+#vr-win .vr-heard i[data-now]{background:#f7a21b;border-color:#f7a21b;color:#140f05}
+#vr-win .vr-heard i[data-k="Calm move"][data-lit]{color:#5fd08a}#vr-win .vr-heard i[data-k="Calm move"][data-now]{background:#2f8f57;border-color:#2f8f57;color:#fff}
+#vr-win .vr-heard i[data-k=Threat][data-now]{background:#c0392b;border-color:#c0392b;color:#fff}</style>
 </body>
 </html>
