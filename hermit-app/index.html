@@ -17555,5 +17555,14 @@ html body #sbar#sbar#sbar.open #sbf-login *{font-weight:500!important}
 html.rail body #menubtn#menubtn{display:none!important}
 }
 </style>
+<style id="radar-beside-strip">
+@media screen and (max-width:700px){
+/* the Radar starts beside the icon strip */
+html.rail body.live-radar #hm-con#hm-con{left:44px!important}
+/* a short graph; the patterns list takes the rest */
+html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:1 1 0!important}
+html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:0 0 176px!important;height:176px!important}
+}
+</style>
 </body>
 </html>
