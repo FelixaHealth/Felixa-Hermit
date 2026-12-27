@@ -15614,10 +15614,10 @@ window.LiveRadar=(function(){
     var c=con(), now=msgs.length?stageAt(msgs.length-1):0, top=0, all=allMarks(); msgs.forEach(function(m,i){ top=Math.max(top,stageAt(i)); });
     var moves=all.filter(function(m){ return m.mark!=='T\u2032'; }), eased=moves.length&&moves[moves.length-1].mark==='G';
     var row=c.querySelector('.hc-sits');
-    if(!row.firstChild){ var lab=el('label','','Sensitivity'), r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; lab.htmlFor=r.id; word.textContent=SENS[sens()][1];
+    if(!row.firstChild){ var r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; r.title='Sensitivity'; r.setAttribute('aria-label','Sensitivity'); word.textContent=SENS[sens()][1];
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
       r.onchange=function(){ full=null; deep=null; ai.seen=0; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); askAI(); } };
-      row.appendChild(lab); row.appendChild(r); row.appendChild(word); }
+      row.appendChild(r); row.appendChild(word); }
     var chip=row.querySelector('.hc-ai'); if(!chip){ chip=el('span','hc-ai'); chip.title='AI reading'; row.appendChild(chip); }
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     var at=!msgs.length?0:eased?5:now>=3?4:now===2?3:now===1?2:1, v=c.querySelector('.hc-verdict');
@@ -15625,7 +15625,7 @@ window.LiveRadar=(function(){
     v.querySelector('strong').textContent=STATE[at][0]; v.querySelector('.hc-mean').textContent=STATE[at][1];
     v.querySelector('em').textContent=now>=3?'High risk':now===2?'Raised risk':now?'Some risk':'Low risk';
     [].forEach.call(v.querySelectorAll('.hc-bar i'),function(b,i){ b.toggleAttribute('data-on',i<=Math.min(3,now)&&!!msgs.length); });
-    var tip=v.querySelector('p'); tip.textContent=''; tip.appendChild(el('b','','Do now')); tip.appendChild(document.createTextNode(DO[eased?4:now>=3?3:now===2?2:now?1:0]));
+    v.querySelector('p').textContent=DO[eased?4:now>=3?3:now===2?2:now?1:0];
     var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-4).reverse(); list.textContent='';
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
     rows.forEach(function(x){ var li=el('li'), who=x.note?'Both':x.m.who.replace('Speaker ','Person '), b=el('b','',who); if(!x.note) b.style.color=VOICE[(+x.m.who.split(' ')[1]-1)%20||0]; li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); list.appendChild(li); });
