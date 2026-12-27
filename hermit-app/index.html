@@ -8414,17 +8414,14 @@ show('radar');
   const v9clean=s=>String(s||'').replace(/[<>&"'`]/g,'').trim().slice(0,60);   /* a typed name goes into the list: no markup characters */
   let FROM='';   /* the platform a file, a paste or a recording was added under */
   const labelled=n=>v9clean(FROM?FROM+' · '+n:n);
-  /* the clipboard is read only after a press on Paste, and only into an empty box; a refusal changes nothing */
-  const fillClip=t=>{ try{ navigator.clipboard.readText().then(v=>{ if(v&&t.isConnected&&!t.value){ t.value=v; t.dispatchEvent(new Event('input')); } },()=>{}); }catch(e){} };
-  /* how: 'file' opens the file chooser, 'paste' fills from the clipboard, 'text' shows the paste box as it is */
+  /* Upload, Paste and Audio each open their own window and wait there: the phone's file menu and clipboard bubble appear only when the person taps inside it.
+     how: 'file' shows the drop-or-choose box, 'paste' the paste box */
   function openText(name,how){
     form('text',null,false,{title:name?'Text · '+name:'Text',only:how==='file'?'file':how?'paste':''}); FROM=name||'';
-    if(how==='file'){ const i=$('fz-in'); if(i) i.click(); }
-    else if(how){ const t=$('tx-ta'); if(t){ t.focus(); if(how==='paste') fillClip(t); } }
+    if(how&&how!=='file'){ const t=$('tx-ta'); if(t) t.focus(); }
   }
-  function openVoice(name,pick){
+  function openVoice(name){
     form('voice',null,false,{title:name?'Voice · '+name:'Voice'}); FROM=name||'';
-    if(pick){ const i=$('fz-in'); if(i) i.click(); }
   }
   /* Record: the recording is turned into text on the device and kept in the app */
   function record(name){ FROM=name||''; closeAll(); if(window.HermitRec) window.HermitRec.open(FROM); }
@@ -8453,10 +8450,6 @@ show('radar');
           const country=store?v9clean($('v9-country').value):'';
           S.push({id:nid++,k:'text',label:v9clean(name+' · '+url.hostname+(country?' · '+country:'')),msgs:0,ppl:0,span:'',st:'Link only',link:url.href}); list(); closeAll(); };
         $('v9-save').onclick=save; u.onkeydown=e=>{ if(e.key==='Enter') save(); }; u.focus(); }});
-  }
-  function exportHelp(name){
-    push({title:name,html:()=>`<div class="so-hint">Open the conversation and export the chat without media. Save the text file, then choose it here.</div><div class="so-act"><button class="so-btn pri" id="v9-exp" type="button">Choose export</button></div>`,
-      bind:()=>{ $('v9-exp').onclick=()=>{ closeAll(); openText(name,'file'); }; }});
   }
   function otherBox(){
     const name=v9clean($('v9-ask').value)||'Other';
@@ -8491,8 +8484,7 @@ show('radar');
     if(way==='c') return goLive(name==='Discord'?'discord':'twl');
     if(way==='l') return linkBox(name);
     if(way==='p') return openText(name,'paste');
-    if(way==='a') return openVoice(name,true);
-    if(name==='WhatsApp') return exportHelp(name);
+    if(way==='a') return openVoice(name);
     if(name==='iMessage and SMS') return form('dl',null);
     return openText(name,'file');
   }
@@ -8518,7 +8510,7 @@ show('radar');
     /* the upload box takes chats and recordings; files dropped anywhere on the step are added the same way */
     const dz=$('v9-dz'), pick=$('v9-file');
     const take=fs=>{ if(!fs.length) return;
-      if(fs.length===1&&window.HermitVoice&&window.HermitVoice.is(fs[0])){ openVoice('',false); if($('fz')) uploadFile(fs[0],'voice',null,$('fz')); return; }
+      if(fs.length===1&&window.HermitVoice&&window.HermitVoice.is(fs[0])){ openVoice(''); if($('fz')) uploadFile(fs[0],'voice',null,$('fz')); return; }
       form('text',null,false,{title:'Upload',only:'file'}); FROM=''; if($('fz')) uploadMany(fs,'text',null,$('fz')); };
     dz.onclick=e=>{ if(e.target!==pick) pick.click(); };
     pick.onchange=()=>{ const fs=[...pick.files]; pick.value=''; take(fs); };
