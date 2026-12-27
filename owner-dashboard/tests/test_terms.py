@@ -65,6 +65,21 @@ class TheText(unittest.TestCase):
             with open(os.path.join(SHIPPED, name), encoding="utf-8") as f: self.assertNotIn("[", f.read(), name)
 
 
+class TheCopy(unittest.TestCase):
+    def test_the_mail_is_short_and_links_to_each_document_at_its_version(self):
+        import licensing
+        got = {}
+        with mock.patch.object(licensing, "_mail", lambda to, subject, body, kind, html=None, sender=None: got.update(to=to, subject=subject, body=body, html=html)), \
+             mock.patch.dict(os.environ, {"HERMIT_LEGAL_DIR": with_policies()}):
+            terms.send_copy("a@example.test")
+        self.assertEqual((got["to"], got["subject"]), ("a@example.test", "Your Felixa terms (version 1.0)"))
+        for page in terms.PAGES:
+            self.assertIn(f"/legal/{page}/1.0", got["body"])
+            self.assertIn(f"/legal/{page}/1.0", got["html"])
+        self.assertIn(">Read your terms</a>", got["html"])
+        self.assertLess(len(got["body"].split()), 50)
+
+
 class H:                                                              # as much of a request as the records need
     def __init__(self, cookie=""): self.headers = {"Cookie": cookie}
 
