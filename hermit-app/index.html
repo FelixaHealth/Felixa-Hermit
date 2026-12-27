@@ -17296,7 +17296,7 @@ html body #rail button{height:44px!important;min-height:44px!important}
 html body #rail button[hidden]{display:none!important}
 html body #rail button.more{margin-bottom:8px!important;color:#f7c45a!important}
 html body #rail button svg{width:22px;height:22px}html body #rail button img{width:30px!important;height:30px!important}
-html body #sbar#sbar#sbar.sb.open{width:248px!important;max-width:248px!important;padding:6px 0 8px!important}
+html body #sbar#sbar#sbar.sb.open{width:200px!important;max-width:200px!important;padding:6px 0 8px!important}
 html body #sbar#sbar#sbar.open #sb-scroll{display:flex;flex-direction:column;gap:4px;padding:0!important;flex:0 1 auto!important}
 html body #sbar#sbar#sbar.open .sbx-head{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;height:44px;min-height:44px;margin:0 0 8px;padding:0 6px 0 2px!important;border:0!important}
 html body #sbar#sbar#sbar.open #sbclose{position:static!important;order:-1;flex:none;width:40px!important;height:40px!important;margin:0;border:0!important;background:none!important;color:#f7c45a!important;opacity:1!important}
@@ -17311,7 +17311,20 @@ html body #sbar#sbar#sbar.open .sx2-chev{position:absolute!important;right:2px;t
 html body #sbar#sbar#sbar.open .sbf{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:4px 0 0!important;padding:0!important;border:0!important;position:static!important}
 html body #sbar#sbar#sbar.open #sbf-login>:is(svg,img){width:19px!important;height:19px!important;padding:0!important;margin:0 5.5px!important}
 html body #sbar#sbar#sbar.open #sb-scroll>div:not(.wprow):not(.sx2-gr) .nv{min-height:40px!important}
+html body #sbar#sbar#sbar.open :is(#wp-fold,.wprow .grpbtn,.sx2-gr>.grpbtn,#sb-scroll>button){padding-right:30px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px!important}
+html body #sbar#sbar#sbar.open .sx2-chev{width:30px!important}
+html body #sbar#sbar#sbar.open .sbx-head{gap:6px}
+html body #sbar#sbar#sbar.open .sbx-logo{width:34px!important;height:34px!important}
+html body #sbar#sbar#sbar.open #sb-scroll #wp-fold.grpbtn{font-size:13px!important;gap:6px!important;padding-right:22px!important;letter-spacing:0!important}
+html body #sbar#sbar#sbar.open #sb-scroll .wprow .sx2-chev{width:20px!important;right:0}
 }
 </style>
+<style id="bar-matches">/* the top bar takes the colour of the window under it */
+html body.live-radar,html body.live-radar main,html body.live-radar #mbar{background:#0b0904!important}
+html body.live-radar #mbar{border-color:transparent!important;box-shadow:none!important}
+</style>
+<script>(()=>{const m=document.querySelector('meta[name="theme-color"]'); if(!m) return; const was=m.content;
+  const paint=()=>{const c=document.body.classList.contains('live-radar')?'#0b0904':was; if(m.content!==c) m.content=c;};
+  new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']}); paint();})();</script>
 </body>
 </html>
