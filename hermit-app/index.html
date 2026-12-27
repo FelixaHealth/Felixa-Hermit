@@ -12237,7 +12237,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
-  function heard(text,tags){ var p=win.querySelector('.vr-heard'); if(!p) return; p.textContent=''; [].concat(tags||[]).forEach(function(v){ if(!v) return; var b=d.createElement('b'); b.textContent=v; p.appendChild(b); }); p.appendChild(d.createTextNode(text)); }
+  function heard(text,tags){ var p=win.querySelector('.vr-heard'); if(!p) return; p.textContent=''; [].concat(tags||[]).forEach(function(v){ if(!v) return; var b=d.createElement('b'); b.textContent=v; p.appendChild(b); }); if([].concat(tags||[]).indexOf('Error')>=0) p.appendChild(d.createTextNode(text)); }
   /* the moment: 1 tension (T), 2 incident (I), 3 escalation (E: hostility answered or repeated), 0 calm; calming words, or a voice slowing or dropping, step it down */
   function moment(t,x){
     var k=x.kinds||[], hit=k.some(function(v){ return v==='Insult'||v==='Threat'||v==='Hostile words'; }), was=t.stage||0, now=performance.now(), next=was;
@@ -12274,15 +12274,16 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     /* a stage nobody feeds cools by itself: escalation after half a minute, the rest a little later */
     if (take.stage && now - (take.hitAt || 0) > (take.stage === 3 ? 30000 : 25000)) { take.stage = take.stage === 3 ? 1 : 0; take.tension = [0.4, 2][take.stage]; take.eased = now; take.hitAt = now; }
     const st = take.since ? take.stage || 0 : 0, easing = !!take.eased && now - take.eased < 8000 && st < 3, label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
-    label.hidden = st > 0 && !easing; palm.hidden = !label.hidden; label.textContent = easing ? 'De-escalation' : word; label.dataset.at = easing ? 'Calm' : word;
-    palm.dataset.k = st === 3 ? 'red' : 'yellow';
+    label.hidden = true; palm.hidden = !(st || easing);                 /* the hand alone says it: its colour is the word */
+    palm.dataset.k = easing ? 'green' : st === 3 ? 'red' : 'yellow';
+    palm.setAttribute('aria-label', easing ? 'De-escalation' : st === 3 ? 'Escalation' : st === 2 ? 'Incident' : 'Tension');
     if (st === 3) {                                   // escalation only: paced breathing
       if (!take.calmFrom || now > take.calmUntil) { take.calmFrom = now; take.half = null; }
       take.calmUntil = now + 2000;
       const inward = (now - take.calmFrom) % 10000 < 4000;
       if (take.half !== inward) { take.half = inward; palm.querySelector('b').textContent = inward ? 'Escalation \u00b7 breathe in' : 'Escalation \u00b7 breathe out'; breath(take, inward ? 262 : 392, inward ? 392 : 262); }
     } else { take.calmUntil = 0; take.half = null; if (st) palm.querySelector('b').textContent = st === 2 ? 'Incident' : 'Tension'; }
-    win.dataset.level = label.hidden ? (st === 3 ? 'heated' : 'building') : 'calm';
+    win.dataset.level = !st || easing ? 'calm' : st === 3 ? 'heated' : 'building';
     const c = box.querySelector('canvas'), g = c.getContext('2d'), w = c.width = c.clientWidth * 2 || 600, h = c.height = c.clientHeight * 2 || 80, y = (n) => h - 4 - (n / 10) * (h - 8);
     g.lineWidth = 2;
     [[0.8, 'rgba(226,172,0,.45)'], [5, 'rgba(192,57,43,.4)']].forEach(([n, col]) => { g.strokeStyle = col; g.beginPath(); g.moveTo(0, y(n)); g.lineTo(w, y(n)); g.stroke(); });
@@ -15551,5 +15552,13 @@ html body #overview #ov-people-h::before{content:"";display:inline-block;width:2
 }
 </style>
 <style>#rd-live{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}#rd-live span{padding:2px 10px;border-radius:999px;background:#f7a21b;color:#241a08;font-size:13px;line-height:1.6}</style>
+<style>/* the hand alone: no words, solid colours, and the red one blinks on and off (a fade would pass through pink) */
+#vr-win .vr-calm b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#vr-win .vr-calm{padding:8px 26px;gap:0}
+#vr-win .vr-calm svg{width:44px;height:44px}
+#vr-win .vr-calm[data-k=green]{background:#2f8f57;color:#fff;animation:none}
+#vr-win .vr-calm[data-k=red]{animation:vr-flash .8s step-end infinite,vr-breathe 10s ease-in-out infinite}
+@keyframes vr-flash{50%{visibility:hidden}}
+#vr-win .vr-heard:empty{display:none}</style>
 </body>
 </html>
