@@ -17,7 +17,7 @@ DOCS = (("terms", "felixa-terms", "Felixa Software Licence and Terms of Service"
 BOX_KEYS = ("terms", "privacy", "acceptable_use")
 PAGES = tuple(d[0] for d in DOCS)
 # The optional box under the three: sharing chats for training. Never required, never ticked for anybody, and asked here only (the apps do not ask it again).
-TRAINING_TEXT = "Optional: I agree to share chats I choose, to help improve Felixa."
+TRAINING_TEXT = "I agree to share chats I choose, to help improve Felixa."
 TRAINING_PAGES = {"/legal/training": "hermit", "/legal/training-phantom": "phantom"}
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 COOKIE = "hg_terms"                      # a browser without an account of its own (signed in by access code or licence)
@@ -165,9 +165,9 @@ def account_of(h, email):
     return "browser:" + rid if rid else None
 
 
-def needed(h, email, account=None, install=False):
-    """`account` names who is asked when it is not the signed-in person or this browser: a device that holds a licence (Phantom signs in that way)."""
-    return active() and (not seen(account or account_of(h, email)) or (install and not browser_of(h)))          # `install`: a new install is asked once more, whoever signs in on it
+def needed(h, email, account=None):
+    """Asked once per person, before first use. `account` names who is asked when it is not the signed-in person or this browser: a device that holds a licence (Phantom signs in that way)."""
+    return active() and not seen(account or account_of(h, email))
 
 
 def training_offer(app):
@@ -179,9 +179,9 @@ def training_offer(app):
 
 
 # ---- the accept screen's two calls
-def state(h, email, app, logout="api/logout", account=None, training=False, install=False):
+def state(h, email, app, logout="api/logout", account=None, training=False):
     """`training`: this person's plan lets them share chats, so the optional box is offered."""
-    if not needed(h, email, account, install): return {"needed": False}
+    if not needed(h, email, account): return {"needed": False}
     intro, ticks, notes = boxes()
     out = {"needed": True, "email": email or "", "intro": intro, "notes": notes, "app": app, "logout": logout,
            "boxes": [{"key": k, "text": t, "url": "legal/" + d[0]} for k, t, d in zip(BOX_KEYS, ticks, DOCS)]}
