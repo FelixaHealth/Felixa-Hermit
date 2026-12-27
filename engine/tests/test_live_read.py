@@ -53,3 +53,10 @@ def test_the_ai_reading_uses_the_named_reader_with_names_replaced(client, monkey
     r = client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "ai": ai}); assert r.status_code == 200, r.text
     assert r.json()["ai"] == "claude_cli" and seen["engine"]["tension_layer"] and hasattr(seen["caller"], "incognito")
     assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "ai": {"key": "claude_cli", "consent_cloud": True}}).status_code == 400
+
+
+def test_the_situation_picked_on_the_radar_is_one_of_the_four(client):
+    msgs = [{"who": "A", "text": "You are such a stupid idiot", "t": 1790000000}]
+    for place in ("private", "workplace", "customer_service", "online_community"):
+        assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "context": place}).status_code == 200
+    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "context": "anywhere"}).status_code >= 400
