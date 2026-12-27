@@ -31,7 +31,8 @@ def test_an_empty_or_oversized_request_is_refused(client):
     assert ask(client, lines=["x"] * 121).status_code >= 400
 
 
-def test_the_situation_is_one_the_engine_knows(client):
+def test_the_sensitivity_is_one_of_the_four(client):
     msgs = [{"who": "A", "text": "You are such a stupid idiot", "t": 1790000000}]
-    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "context": "customer_service"}).status_code == 200
-    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "context": "anything"}).status_code >= 400
+    for level in ("careful", "very_sensitive"):
+        assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "sensitivity": level}).status_code == 200
+    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "sensitivity": "anything"}).status_code >= 400
