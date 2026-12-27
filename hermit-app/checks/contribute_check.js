@@ -100,7 +100,7 @@ async function seed(page, msgs) { await page.evaluate(m => { setPatternResult(JS
 const visible = (page, sel) => page.locator(sel).isVisible();
 const shot = (page, name, sel) => (sel ? page.locator(sel).first() : page).screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: false });
 async function openSettings(page) {      // on a phone the side menu is closed until the Menu button is tapped
-  if (!(await page.locator('#sx2-set').isVisible())) { await page.click('#menubtn'); await page.waitForTimeout(400); }
+  if (!(await page.locator('#sx2-set').isVisible())) { await page.click('#menubtn:visible, #rail button.more:visible'); await page.waitForTimeout(400); }
   await page.click('#sx2-set'); await page.getByRole('menuitem', { name: 'Training' }).click();
 }
 /* the app never pops the question up: it is asked on the terms screen, and in the app it is opened from Settings, Training, "Change my answer" */

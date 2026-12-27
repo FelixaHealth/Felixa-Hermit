@@ -17533,5 +17533,19 @@ html body #sbar#sbar#sbar.open :is(#sb-scroll .grpbtn,#sb-scroll>button.nv,#sb-s
 html body #sbar#sbar#sbar.open :is(.grpbtn,button.nv) .chev{margin-left:auto!important;flex:none;width:12px;text-align:center;opacity:.55}
 }
 </style>
+<style id="menu-whole">/* Safari clips the open menu at the edge of the page area, so that area reaches the screen edge while the menu is open */
+@media screen and (max-width:700px){
+html.rail.sbo body{padding-left:0!important}
+html.rail.sbo body>.app{padding-left:44px!important;box-sizing:border-box}
+html.sbo body #fc-open.fc-launch.fc-launch{display:none!important}
+}
+@media screen and (max-width:700px){
+html body #sbar#sbar#sbar.open :is(#sx2-set,#sbf-login){gap:8px!important;font-size:13.5px!important;font-weight:500!important}
+html body #sbar#sbar#sbar.open #sbf-login *{font-weight:500!important}
+}
+@media screen and (max-width:700px){
+html.rail body #menubtn#menubtn{display:none!important}
+}
+</style>
 </body>
 </html>

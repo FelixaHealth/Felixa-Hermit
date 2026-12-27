@@ -101,7 +101,7 @@ async function open(opts = {}) {      // a fresh device; opts.org = a device tha
 }
 const gom = async (p, withMaster = true) => { await p.goto(APP + (withMaster ? '/?master=' + encodeURIComponent(MASTER) : '/')); await p.waitForTimeout(1500); };
 const shot = (p, name) => p.screenshot({ path: path.join(SHOTS, name + '.png') });
-const side = async p => { if (!(await p.locator('#sx2-set').isVisible())) { await p.click('#menubtn'); await p.waitForTimeout(400); } };
+const side = async p => { if (!(await p.locator('#sx2-set').isVisible())) { await p.click('#menubtn:visible, #rail button.more:visible'); await p.waitForTimeout(400); } };
 const menuItems = async p => { await side(p); await p.click('#sx2-set'); return p.evaluate(() => [...document.querySelectorAll('.sbm .sbm-i')].map(b => b.textContent.trim())); };
 const clickMenu = async (p, name) => { await side(p); await p.click('#sx2-set'); await p.getByRole('menuitem', { name }).click(); };
 const dtext = (p, id) => p.evaluate(i => { const d = document.getElementById(i); return d ? d.innerText : ''; }, id);
