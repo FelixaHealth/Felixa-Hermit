@@ -50,6 +50,10 @@ class TheText(unittest.TestCase):
         for t in ticks: self.assertIn("☐ " + t, text)
         self.assertIn(intro, text); self.assertEqual(len(notes), 3)
 
+    def test_the_current_documents_show_no_version_number(self):
+        for page in terms.PAGES:
+            self.assertNotRegex(terms.read(page)[1], r"(?i)version:? ?\d")
+
     def test_nothing_is_asked_until_all_three_documents_exist(self):
         os.environ["HERMIT_LEGAL_DIR"] = agreement_only()
         self.assertFalse(terms.active())
@@ -66,16 +70,19 @@ class TheText(unittest.TestCase):
 
 
 class TheCopy(unittest.TestCase):
-    def test_the_mail_is_short_and_links_to_each_document_at_its_version(self):
+    def test_the_mail_is_short_and_links_to_the_exact_words_without_a_number_for_them(self):
         import licensing
         got = {}
         with mock.patch.object(licensing, "_mail", lambda to, subject, body, kind, html=None, sender=None: got.update(to=to, subject=subject, body=body, html=html)), \
              mock.patch.dict(os.environ, {"HERMIT_LEGAL_DIR": with_policies()}):
             terms.send_copy("a@example.test")
-        self.assertEqual((got["to"], got["subject"]), ("a@example.test", "Your Felixa terms (version 1.0)"))
-        for page in terms.PAGES:
-            self.assertIn(f"/legal/{page}/1.0", got["body"])
-            self.assertIn(f"/legal/{page}/1.0", got["html"])
+        self.assertEqual((got["to"], got["subject"]), ("a@example.test", "Your Felixa terms"))
+        self.assertNotRegex(got["body"] + got["html"].split("<body", 1)[-1], r"(?i)version|/legal/[a-z-]+/\d")
+        with mock.patch.dict(os.environ, {"HERMIT_LEGAL_DIR": with_policies()}):
+            for page in terms.PAGES:
+                path = f"/legal/{page}/{terms.read(page)[2][:12]}"
+                self.assertIn(path, got["body"]); self.assertIn(path, got["html"])
+                self.assertEqual((terms.page(path), terms.page(f"/legal/{page}/{'0' * 12}")[0]), (terms.page("/legal/" + page), 404))
         self.assertIn(">Read your terms</a>", got["html"])
         self.assertLess(len(got["body"].split()), 50)
 

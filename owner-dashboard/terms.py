@@ -111,19 +111,19 @@ def history(account):
 
 
 def send_copy(email, app="hermit"):
-    """A short mail with a button to the agreement that was accepted, and links to the two policies, each at its version, so the same
+    """A short mail with a button to the agreement that was accepted, and links to the two policies, each naming its exact words, so the same
     words can be read, printed and saved later. Never raises; a send that fails stays in the outbox."""
     try:
         import licensing, mail_html
         base = config.PUBLIC_URL
-        (first, *others) = [(name, f"{base}/legal/{page}/{read(page)[0]}", read(page)[0]) for page, _, name, _ in DOCS]
+        (first, *others) = [(name, f"{base}/legal/{page}/{read(page)[2][:12]}") for page, _, name, _ in DOCS]
         heading = "You accepted the Felixa terms"
-        intro = f"Version {first[2]} · {time.strftime('%B %d, %Y', time.gmtime()).replace(' 0', ' ')} (UTC)\nRead, print or save them any time."
+        intro = f"{time.strftime('%B %d, %Y', time.gmtime()).replace(' 0', ' ')} (UTC)\nRead, print or save them any time."
         button = "Read your terms"
-        links = [(label, url) for label, (_, url, _) in zip(("Privacy Policy", "Acceptable Use Policy"), others)]
+        links = [(label, url) for label, (_, url) in zip(("Privacy Policy", "Acceptable Use Policy"), others)]
         body = mail_html.text(heading, intro, [], button, first[1]) + "".join(f"{label}: {url}\n" for label, url in links)
         html = mail_html.render(app, heading, intro, [], button, first[1], links=links)
-        licensing._mail(email, f"Your Felixa terms (version {first[2]})", body, "terms_copy", html)
+        licensing._mail(email, "Your Felixa terms", body, "terms_copy", html)
     except Exception as e:
         log.warning("copy of the terms not sent: %s", type(e).__name__)
 
@@ -232,9 +232,12 @@ def to_html(text):
 
 
 def page(path):
-    """(status, bytes) for /legal/<page> and /legal/<page>/<version>."""
-    m = re.fullmatch(r"/legal/(" + "|".join(PAGES) + r")(?:/(\d+\.\d+))?/?", path)
-    got = read(m.group(1), m.group(2)) if m else None
+    """(status, bytes) for /legal/<page>, and for one exact text of it: /legal/<page>/<start of its SHA-256> (or /<version>, as earlier mails have it)."""
+    m = re.fullmatch(r"/legal/(" + "|".join(PAGES) + r")(?:/(\d+\.\d+|[0-9a-f]{12}))?/?", path)
+    want = m.group(2) if m else None
+    if want and "." not in want:
+        want = next((v for v in versions(m.group(1)) if read(m.group(1), v)[2].startswith(want)), "none")
+    got = read(m.group(1), want) if m else None
     if not got: return 404, b"Not found"
     name = next(d[2] for d in DOCS if d[0] == m.group(1))
     links = " · ".join(f'<a href="/legal/{p}">{html.escape(n)}</a>' for p, _, n, _ in DOCS if versions(p) and p != m.group(1))
