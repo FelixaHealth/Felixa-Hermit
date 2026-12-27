@@ -15739,7 +15739,7 @@ window.LiveRadar=(function(){
       row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=function(){ var x=!idle&&document.querySelector('#vr-win [data-vr=x]'); if(x) x.click(); else leave(); }; row.appendChild(out); }      /* one place to close, in every state; a recording still asks before it is lost */
     var pl=c.querySelector('.hc-place');
     if(!pl){ pl=el('div','hc-place'); pl.setAttribute('role','group'); pl.setAttribute('aria-label','Situation');
-      PLACES.forEach(function(q,i){ var b=el('button','',q[0]); b.type='button'; b.onclick=function(){ try{ localStorage.setItem('rec.who',i); }catch(e){} if(rp){ say(); return; } reread(); }; pl.appendChild(b); });
+      PLACES.forEach(function(q,i){ var b=el('button','hc-b',q[0]); b.type='button'; b.style.setProperty('box-shadow','none','important');      /* flat: the app-wide raised button look outranks any stylesheet rule here */ b.onclick=function(){ try{ localStorage.setItem('rec.who',i); }catch(e){} if(rp){ say(); return; } reread(); }; pl.appendChild(b); });
       c.insertBefore(pl,row); }
     [].forEach.call(pl.children,function(b,i){ b.setAttribute('aria-pressed',i===place()?'true':'false'); });
     var chip=row.querySelector('.hc-ai'); if(!chip){ chip=el('span','hc-ai'); chip.title='AI reading'; row.appendChild(chip); }
