@@ -34,7 +34,8 @@ async function whose(audio) {
 
 let parts = [], have = 0, quiet = 0, floor, waiting = 0, chain = Promise.resolve();
 let levels = [], loudFor = 0, loudSaid = -99, clock = 0;
-let loud = false, paces = [];      // a raised voice since the last words; how fast this conversation usually talks (words a second of voice)
+let loud = false;      // a raised voice since the last words
+const paces = [];      // for each speaker, how fast that person usually talks (words a second of voice)
 let tension = 0, sent = 0, sentAt = 0;      // the live line: the same scoring as the report
 function level(v) { tension = v; if (Math.abs(v - sent) >= 0.05 || (!v && sent)) { sent = v; sentAt = clock; postMessage({ level: v }); } }
 // a computer with room to spare hears with the larger model (fewer misheard words); a phone keeps the small one, and so does anything the larger fails on
@@ -47,12 +48,13 @@ asr.then(() => { postMessage({ ready: true }); ears().catch(() => {}); }, () => 
 const EARLY = /\b(ugh|whatever|seriously|are you kidding|come on|not again|here we go again|forget it|never mind|if you say so|give me a break|you always|you never|i('m| am) (so )?(annoyed|frustrated|upset|angry|fed up|sick of))\b/i;
 export const read = (text) => { const h = step(0, text, false).hits[0]; return h ? h[0] : null; };      // the report's word lists, so the two never differ
 
-function quick(said, seconds) {
+// faster or slower than this speaker's own usual pace, once three earlier things from them were heard: a naturally quick talker is not flagged
+function quick(who, said, seconds) {
   const n = said.split(/\s+/).filter(Boolean).length;
   if (n < 4 || seconds < 1.5) return 0;
-  const usual = [...paces].sort((x, y) => x - y)[paces.length >> 1], pace = n / seconds;
-  paces.push(pace); if (paces.length > 40) paces.shift();
-  if (paces.length < 4) return 0;
+  const past = paces[who] || (paces[who] = []), usual = [...past].sort((x, y) => x - y)[past.length >> 1], pace = n / seconds;
+  past.push(pace); if (past.length > 40) past.shift();
+  if (past.length < 4) return 0;
   return n >= 6 && pace > Math.max(3.5, usual * 1.3) ? 1 : pace < Math.min(2.2, usual * 0.7) ? -1 : 0;
 }
 
@@ -87,10 +89,11 @@ async function words(audio, raised, hushed, level_) {
   const took = (performance.now() - started) / 1000;
   if (ROOMY && slowly < 2 && took > Math.max(2.5, audio.length / 16000 / 2) && ++slowly === 2) asr = hearer('Xenova/whisper-tiny');
   const said = String(out.text || '').replace(/’/g, "'"), next = step(tension, said, false);
-  const speed = quick(said.trim(), audio.length / 16000), fast = speed > 0;
+  const spoken = !!said.trim() && !/^\s*[\[(][^\])]*[\])]\s*$/.test(said), who = spoken ? await whose(audio).catch(() => last) : last;
+  const speed = spoken ? quick(who, said.trim(), audio.length / 16000) : 0, fast = speed > 0;
   level(!next.hits.length && !next.calm.length && (EARLY.test(said) || fast) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
   if (fast) postMessage({ kind: 'Fast talk' });
-  if (said.trim() && !/^\s*[\[(][^\])]*[\])]\s*$/.test(said)) { const who = await whose(audio).catch(() => last); postMessage({ who, voice: tone(who, measure(audio, level_)), line: said.trim(), kinds: next.hits.map((h) => h[0]), calm: next.calm.length > 0, early: EARLY.test(said), loud: raised, fast, slower: speed < 0, quieter: hushed }); }
+  if (spoken) { postMessage({ who, voice: tone(who, measure(audio, level_)), line: said.trim(), kinds: next.hits.map((h) => h[0]), calm: next.calm.length > 0, early: EARLY.test(said), loud: raised, fast, slower: speed < 0, quieter: hushed }); }
   const kind = read(out.text || '');
   if (kind) postMessage({ kind });
 }
