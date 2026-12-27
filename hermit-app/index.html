@@ -15999,5 +15999,18 @@ html body .se2-aud .se2-ag,html body #flow .an-audsel>.pick:first-of-type{border
 html body #flow .an-audsel>.pick:first-of-type{flex:1 0 100%;width:100%;grid-column:1/-1}
 html.hm body .se2-aud .se2-ag,html.hm body #flow .an-audsel>.pick:first-of-type{background:#232b12;border-color:#8aa84a}
 </style>
+<style id="fit-names">/* phones: names stay whole, and the assistant sits in the side strip */
+@media screen and (max-width:700px){
+html body #overview #orgcard .oc-t{min-width:0}
+html body #overview #orgcard .oc-t>b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15;overflow-wrap:anywhere}
+html body #overview #env-cards li.envc{position:relative}
+html body #overview #env-cards li.envc .envc-h{flex:1 1 100%!important;width:100%!important;max-width:none!important;overflow:visible!important}
+html body #overview #env-cards li.envc .envc-t{flex:1;min-width:0;overflow:visible!important}
+html body #overview #env-cards li.envc .envc-t b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2;overflow-wrap:anywhere}
+html body #overview #env-cards li.envc .envc-t span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25;padding-right:96px;min-height:28px}
+html body #overview #env-cards li.envc .envc-act{position:absolute;grid-area:auto!important;top:auto!important;right:8px;bottom:7px;margin:0!important}
+html.rail body #fc-open.fc-launch{left:4px!important;right:auto!important;top:auto!important;bottom:52px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:2px!important;transform:none!important;z-index:41!important}
+}
+</style>
 </body>
 </html>
