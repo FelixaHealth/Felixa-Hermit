@@ -12314,7 +12314,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   var reading=0;
   function script(open){
     var box=el('words'), list=el('said'), shownN=-1;
-    clearInterval(reading); box.hidden=!open; el('script').setAttribute('aria-pressed',open?'true':'false'); d.body.classList.toggle('said-open',!!open);
+    clearInterval(reading); box.hidden=!open; el('script').setAttribute('aria-pressed',open?'true':'false'); d.body.classList.toggle('said-open',!!open); el('tosave').hidden=el('tosend').hidden=!open;
     if(!open) return;
     var paint=function(){
       var lines=window.LiveRadar.words(); el('tosend').hidden=!canRead();
@@ -12909,14 +12909,15 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       +'<label class="vr-dd" title="Speech model">'+IC.bars+'<select data-vr="model" aria-label="Speech model"><option value="Xenova/whisper-tiny">Fast</option><option value="Xenova/whisper-base">Better</option></select></label></div></div>'
       +'<div class="vr-keep" data-on="words"><label>Name<input data-vr="name" maxlength="80" autocomplete="off"></label><label><span data-vr="envname">Folder</span><select data-vr="folder"></select></label></div>'
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
-      +'<div class="vr-script" data-vr="words" hidden><ol data-vr="said" aria-label="Words heard so far" aria-live="polite"></ol><div><button type="button" data-vr="tosave">Save</button><button type="button" data-vr="tosend">Send to analytics</button></div></div>'
+      +'<div class="vr-script" data-vr="words" hidden><ol data-vr="said" aria-label="Words heard so far" aria-live="polite"></ol></div>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
-      +'<div class="vr-acts"><button type="button" class="vr-act vr-radarkey" data-vr="radar" data-on="listen" aria-pressed="false" aria-label="Show the Radar" title="Show the Radar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+'<button type="button" class="vr-act" data-vr="script" data-on="listen" aria-pressed="false" aria-label="Transcript" title="Transcript"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="vr-cap">Transcript</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
+      +'<div class="vr-acts"><button type="button" class="vr-act vr-radarkey" data-vr="radar" data-on="listen" aria-pressed="false" aria-label="Show the Radar" title="Show the Radar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+'<button type="button" class="vr-act" data-vr="script" data-on="listen" aria-pressed="false" aria-label="Transcript" title="Transcript"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="vr-cap">Transcript</span></button>'+'<button type="button" class="vr-act" data-vr="fold" aria-label="Hide the voice lines" title="Hide the voice lines" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l5 5 5-5M7 13l5 5 5-5"/></svg></span><span class="vr-cap">Hide the voice lines</span></button><button type="button" class="vr-act" data-vr="tosave" aria-label="Save" title="Save" hidden><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg></span><span class="vr-cap">Save</span></button><button type="button" class="vr-act" data-vr="tosend" aria-label="Send to analytics" title="Send to analytics" hidden><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
       +act('play','review','Play')+act('read','review','Turn into text','pri')+'<button type="button" class="vr-act" data-vr="send" data-on="review" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('save','words','Save','pri')+'<button type="button" class="vr-act" data-vr="go" data-on="words" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
     beepShow(); on('beep',function(){ beeping=!beeping; try{ localStorage.setItem('rec.beep',beeping?'1':'0'); }catch(e){} beepShow(); if(S) beep(S); });
+    on('fold',function(){ var off=d.body.classList.toggle('graph-off'), b=el('fold'), t=off?'Show the voice lines':'Hide the voice lines'; b.setAttribute('aria-pressed',String(off)); b.setAttribute('aria-label',t); b.title=t; b.querySelector('path').setAttribute('d',off?'M7 11l5-5 5 5M7 18l5-5 5 5':'M7 6l5 5 5-5M7 13l5 5 5-5'); window.dispatchEvent(new Event('resize')); });
     on('x',close); on('radar',function(){ mini(!win.hasAttribute('data-mini')); }); on('script',function(){ script(el('words').hidden); }); on('tosend',function(){ if(!S) return; S.send=true; script(false); stopRecording(); }); on('tosave',function(){ if(!S) return; S.keep=true; script(false); stopRecording(); }); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',function(){ if(S) S.send=false; read(); }); on('send',function(){ if(!S) return; S.send=true; read(); }); on('save',save); on('go',goOn);
     label('pause','Pause'); label('play','Play'); el('stop').querySelector('.vr-ib').innerHTML=SHOWN.Stop;
     on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
@@ -15793,7 +15794,7 @@ window.LiveRadar=(function(){
     var c=document.getElementById('hm-con'); if(c) return c;
     c=el('div'); c.id='hm-con';
     ['hc-sits','hc-verdict','hc-mid','hc-pat'].forEach(function(n){ c.appendChild(el('div',n)); });
-    var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-sig'));
+    var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-tox')); mid.appendChild(el('ul','hc-sig'));
     var t=el('canvas'); t.id='hm-trk'; c.appendChild(t);
     var go=el('div','hc-go'), mic=el('button','hc-mic');
     mic.type='button'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
@@ -15807,7 +15808,7 @@ window.LiveRadar=(function(){
     var zx=el('div','hc-zx'), x=el('button','','\u00d7'); x.type='button'; x.setAttribute('aria-label','Close'); x.title='Close'; x.onclick=function(e){ e.stopPropagation(); zoom(''); }; zx.appendChild(el('span')); zx.appendChild(x); c.insertBefore(zx,c.firstChild);
     var PARTS=[['.hc-verdict','now'],['.hc-slot','radar'],['.hc-sig','sig'],['.hc-pat','pat'],['#hm-trk','trk']];
     PARTS.forEach(function(q){ var e=c.querySelector(q[0]); e.tabIndex=0; e.title=q[1]==='now'?'Details':'Enlarge'; });
-    var open=function(e){ if(big||e.target.closest('button')) return; if(e.target.closest('.hc-pl')){ zoom('pat'); return; } if(e.target.closest('.hc-verdict')){ if(c.dataset.more) delete c.dataset.more; else c.dataset.more='1'; say(); return; } PARTS.some(function(q){ if(!e.target.closest(q[0])) return false; zoom(q[1]); return true; }); };
+    var open=function(e){ if(big||e.target.closest('button')) return; if(e.target.closest('.hc-pl')){ zoom('pat'); return; } if(e.target.closest('.hc-tox')){ zoom('sig'); return; } if(e.target.closest('.hc-verdict')){ if(c.dataset.more) delete c.dataset.more; else c.dataset.more='1'; say(); return; } PARTS.some(function(q){ if(!e.target.closest(q[0])) return false; zoom(q[1]); return true; }); };
     c.addEventListener('click',open);
     c.addEventListener('keydown',function(e){ if(e.key==='Enter') open(e); else if(e.key==='Escape') zoom(''); });
     var sec=document.getElementById('radar'); if(sec) sec.addEventListener('click',function(e){ if(shown&&!big&&e.target.closest('#rdsvg')) zoom('radar'); });
@@ -15864,13 +15865,28 @@ window.LiveRadar=(function(){
     var no=v.querySelector('.hc-no2'); no.hidden=!(lv&&!rp&&!idle);
     var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-8).reverse(); list.textContent='';
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
-    rows.forEach(function(x){ var li=el('li'), b=x.note?el('b','','Both'):avatar(x.m.who,x.i); li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); if(rp&&big==='sig'&&!x.note&&x.m.text) li.appendChild(el('span','hc-q','\u201c'+x.m.text+'\u201d')); list.appendChild(li); });
+    var side=!c.dataset.big&&!c.dataset.more&&window.matchMedia('(max-width:900px)').matches, tox=c.querySelector('.hc-tox'); tox.textContent='';
+    if(side){      /* on a phone the signals stand in their own narrow window beside the Radar: who, the sign, and what it was. Folded, the words go and the signs stay */
+      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf',folded?'\u2039':'\u203a'), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.setAttribute('aria-expanded',String(!folded));
+      key.onclick=function(){ document.body.classList.toggle('tox-folded'); say(); window.dispatchEvent(new Event('resize')); }; head_.appendChild(key); tox.appendChild(head_);
+      rows.forEach(function(x){ String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part){
+        var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
+        li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.color=t[1]; }
+        li.appendChild(el('span','',part)); li.title=part; tox.appendChild(li); }); });
+      if(!rows.length){ var none=el('li'); none.appendChild(el('span','','No signals')); tox.appendChild(none); }
+      while(tox.children.length>2&&tox.scrollHeight>tox.clientHeight+1) tox.removeChild(tox.lastChild);
+      rows=[];
+    }
+    rows.forEach(function(x){ var li=el('li'), b=x.note?el('b','','Both'):avatar(x.m.who,x.i); li.appendChild(b); var words=el('span',''); String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part,n){
+        if(n) words.appendChild(document.createTextNode(' \u00b7 '));
+        TOXIC.some(function(t){ if((PLAIN[t[0]]||t[0])!==part) return false; var ic=el('i','hc-ic'); ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,13); words.appendChild(ic); return true; });
+        words.appendChild(document.createTextNode(part)); }); li.appendChild(words); if(rp&&big==='sig'&&!x.note&&x.m.text) li.appendChild(el('span','hc-q','\u201c'+x.m.text+'\u201d')); list.appendChild(li); });
     if(big!=='sig') while(list.children.length>1&&list.scrollHeight>list.clientHeight+1) list.removeChild(list.lastChild);
-    if(!rows.length){ var li=el('li'); li.appendChild(el('span','','No signals')); list.appendChild(li); }
+    if(!rows.length&&!side){ var li=el('li'); li.appendChild(el('span','','No signals')); list.appendChild(li); }
     var p=patterns(top), pat=c.querySelector('.hc-pat'); pat.textContent=''; pat.dataset.s=p.list.length?(p.hard?'high':'mid'):'calm';
     /* one row: the kind of pattern, the codes and the Vibe. Enlarged: every pattern explained, then the key to the letters on the tracks */
     var wide=big==='pat', head=el('div','hc-ph');
-    if(!c.dataset.big&&!c.dataset.more&&p.list.length){      /* on the main screen the patterns and the signals are one window */
+    if(!c.dataset.big&&!c.dataset.more){      /* on the main screen the patterns and the signals are one window */
       var box=c.querySelector('.hc-sig'), top_=box.firstChild, put=function(cls){ var li=el('li','hc-pl '+cls); box.insertBefore(li,top_); return li; };
       var nt=p.list.filter(function(x){ return x.toxic; }).length, sum=put('hc-sum'); sum.appendChild(el('b','hc-t','Toxic '+nt)); sum.appendChild(el('b','hc-pre','Pre-toxic '+(p.list.length-nt)));
       p.list.forEach(function(x){ var li=put(x.toxic?'hc-t':'hc-pre'); li.appendChild(el('b','',x.code)); li.appendChild(document.createTextNode(' '+x.name)); });
@@ -15920,7 +15936,7 @@ window.LiveRadar=(function(){
     var from0=0,      /* the whole conversation */
          clockNow=rp?msgs.length*STEP:Date.now(), t0=rp?(from0+1)*STEP:started||Date.now(), span=rp?Math.max(8*STEP,clockNow-t0):Math.max(60000,clockNow-t0), L=28, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
-    var sounded=msgs.some(function(m){ return m.voice; }), lane=20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=175, axis=13, rows=4, voice=sounded&&more?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
+    var sounded=msgs.some(function(m){ return m.voice; }), lane=20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=160, axis=13, rows=4, voice=sounded&&more&&!(document.body.classList.contains('graph-off')&&!big)?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
@@ -15944,7 +15960,7 @@ window.LiveRadar=(function(){
       for(var i=0;i<8;i++){ if(!placed.some(function(o){ return Math.abs(o.x-x)<(o.w+wd)/2&&Math.abs(o.y-y)<12; })) break; y-=12; if(y<7){ y=q.y-11; x+=wd; } }
       placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,3.2,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1.6; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
       });
-    if(sounded&&more){
+    if(voice){
       var k2=[1.5,1,0.75,0.55][sens()], has=function(m,t){ return (m.tags||[]).indexOf(t)>=0; };
       /* each line: its name, then for one message how far it moved from usual (-1 to 1) and the word for it */
       var SIGN={Volume:'M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6',Pitch:'M9 18V5l10-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',Tone:'M2 12h3l3-7 4 14 4-10 2 3h4',Tempo:'M5 6l6 6-6 6M13 6l6 6-6 6'};
@@ -15980,7 +15996,11 @@ window.LiveRadar=(function(){
   /* on the Radar, beside each person: the latest step toward a fight (Shift, Pushback, Jab, Flare-up, Repair) and the latest toxic signal. Each step has its own
      colour, stronger as it gets worse; it flashes only on the way up, when the screen says "Slow down" */
   var STEPS={T:['Shift','#ffe680',.55],'T\u2032':['Pushback','#ffc21f',.7],I:['Jab','#ff8a1f',.85],E:['Flare-up','#ff3b30',1],G:['Repair','#3fd07c',.8]};
+  var ICON={Threat:'M12 3l10 18H2zM12 10v5M12 18v.01',Insult:'M17 3v11M17 14h4V3h-4M17 14l-5 7c-2 1-3-1-2.5-3l.8-3H5a2 2 0 0 1-2-2.4l1.4-7A2 2 0 0 1 6.4 4L17 3',
+    'Hostile words':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM7 8l3.5 2M17 8l-3.5 2M8 17c2-2.500 6-2.500 8 0','Swearing':'M4 9h9M3 15h9M8 4l-2 16M13 4l-2 16M19 4v11M19 19v.01',
+    'Put-down':'M12 3v13M6 11l6 6 6-6M4 21h16','Blaming':'M3 12h13M11 6l6 6-6 6M21 4v16','Heated language':'M12 2c1 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 2 1-2 0-4 1-7z'};
   var TOXIC=[['Threat','#ff3b30'],['Insult','#ff6a55'],['Hostile words','#ff6a55'],['Swearing','#ff8a1f'],['Put-down','#ffc21f'],['Blaming','#ffc21f'],['Heated language','#ff8a1f']];
+  function sign(t,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="'+t[1]+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="'+ICON[t[0]]+'"/></svg>'; }
   function signs(){
     var svg=document.getElementById('rdsvg'); if(!svg) return;
     var old=document.getElementById('hc-signs'), o='', taken=[];
@@ -15991,7 +16011,7 @@ window.LiveRadar=(function(){
         var step=null, tox=null, i, m;
         for(i=msgs.length-1;i>=from&&!(step&&tox);i--){ m=msgs[i]; if(m.who!==p) continue;
           if(!step) all.forEach(function(k){ if(k.n===m.n&&STEPS[k.mark]&&!(k.mark==='T'&&tState(k,all)==='passed')) if(!step||STEPS[k.mark][2]>step[2]) step=STEPS[k.mark]; });
-          if(!tox) TOXIC.some(function(t){ if((m.tags||[]).indexOf(t[0])<0) return false; tox=[PLAIN[t[0]]||t[0],t[1]]; return true; }); }
+          if(!tox) TOXIC.some(function(t){ if((m.tags||[]).indexOf(t[0])<0) return false; tox=[PLAIN[t[0]]||t[0],t[1],t[0]]; return true; }); }
         var x=+blip.getAttribute('cx'), y=+blip.getAttribute('cy'), down=y<430, at=down?y+84:y-84, chip=function(word,fill,strength,flash){
           var w=word.length*26+28, cx=Math.max(w/2+8,Math.min(692-w/2,x)), k=0;
           while(k++<8&&taken.some(function(q){ return Math.abs(q.x-cx)<(q.w+w)/2&&Math.abs(q.y-at)<64; })) at+=down?66:-66;
@@ -15999,7 +16019,12 @@ window.LiveRadar=(function(){
           o+='<g'+(flash?' class="hc-flash"':'')+'><rect x="'+(cx-w/2)+'" y="'+(at-31)+'" width="'+w+'" height="62" rx="12" fill="'+(strength?fill:'#0e0b06')+'" fill-opacity="'+(strength||.92)+'" stroke="'+fill+'" stroke-width="3"/><text x="'+cx+'" y="'+(at+17)+'" text-anchor="middle" style="font-size:44px;font-weight:700;stroke:none;fill:'+(strength?'#140f05':fill)+'">'+word+'</text></g>';
           at+=down?66:-66; };
         if(step) chip(step[0],step[1],step[2],near&&step[0]!=='Repair');
-        if(tox&&RDP.length<=6) chip(tox[0],tox[1],0,false);
+        if(tox&&RDP.length<=6){      /* an icon, not a word; the list below shows the same icon beside its name */
+          var w=76, cx=Math.max(w/2+8,Math.min(692-w/2,x)), k=0;
+          while(k++<8&&taken.some(function(q){ return Math.abs(q.x-cx)<(q.w+w)/2&&Math.abs(q.y-at)<64; })) at+=down?70:-70;
+          taken.push({x:cx,y:at,w:w});
+          o+='<g role="img" aria-label="'+tox[0]+'"><title>'+tox[0]+'</title><rect x="'+(cx-38)+'" y="'+(at-33)+'" width="76" height="66" rx="16" fill="#0e0b06" fill-opacity=".92" stroke="'+tox[1]+'" stroke-width="3"/><path transform="translate('+(cx-26)+' '+(at-26)+') scale(2.17)" d="'+ICON[tox[2]]+'" style="fill:none;stroke:'+tox[1]+';stroke-width:2.2px" stroke-linecap="round" stroke-linejoin="round"/></g>';
+        }
       });
     }
     if(old&&old.getAttribute('data-was')===o) { if(old!==svg.lastChild) svg.appendChild(old); return; }
@@ -16181,7 +16206,31 @@ body.live-radar #vr-win[data-mini] .vr-x{display:none!important}
 #hm-con .hc-av i,#vr-win .hc-av i{font-style:normal;font-size:11px}
 @keyframes hc-flash{50%{opacity:.2}} #hc-signs .hc-flash{animation:hc-flash .8s steps(2,end) infinite}
 @media (prefers-reduced-motion:reduce){#hc-signs .hc-flash{animation:none}}
-html body.said-open #hm-con#hm-con:not([data-big]) :is(#hm-trk,.hc-sig,.hc-pat){display:none!important}      /* the words take their place, so nothing lies under them */
+/* the signals window: a thin frame on the right of the Radar */
+#hm-con .hc-tox{display:none}
+@media (max-width:900px){
+  html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:5px 4px}
+  html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-slot{grid-column:1;grid-row:1}
+  html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-tox{display:flex;flex-direction:column;gap:3px;grid-column:2;grid-row:1;width:126px;height:0;min-height:100%;overflow:hidden;box-sizing:border-box;margin:0;padding:3px 4px;list-style:none;border:1px solid rgba(226,182,73,.5);border-radius:10px;font-size:11.5px;line-height:13px;color:#f4e6bd;cursor:pointer}
+  html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-sig{grid-column:1/-1;grid-row:2}
+  #hm-con .hc-tox li{display:flex;align-items:center;gap:2px;flex:none}
+  #hm-con .hc-tox li span{min-width:0;flex:1;overflow-wrap:anywhere}
+  #hm-con .hc-tox .hc-av{flex:none;width:17px;height:17px}#hm-con .hc-tox .hc-av svg{width:17px;height:17px}#hm-con .hc-tox .hc-av i{display:none}
+  #hm-con .hc-tox i.hc-ic svg{margin:0 1px}#hm-con .hc-tox i{line-height:0;flex:none}
+  #hm-con .hc-tox .hc-tf{width:100%;height:20px;padding:0;border:0;border-radius:6px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 2px 0 #000;color:#140f05;font:700 15px/18px inherit;cursor:pointer}
+  html body.tox-folded #hm-con#hm-con:not([data-more]):not([data-big]) .hc-tox{width:44px}
+  /* the patterns take only the lines they need; the Radar takes the rest, so no blank band is left */
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-rows:minmax(110px,1fr) auto}
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-slot{height:100%;min-height:0}
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-sig{height:auto;min-height:0;max-height:22dvh;overflow-y:auto}
+  html body.tox-folded #hm-con .hc-tox li span{display:none}
+}
+
+/* the patterns window is always on screen */
+@media (max-width:900px){
+  html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-sig{display:flex;min-height:66px;overflow-y:auto}
+  html body.said-open #hm-con#hm-con:not([data-more]):not([data-big]) .hc-slot{flex:0 1 auto;height:min(46vw,22dvh)}
+}
 body.live-radar #rdsec{display:none}      /* a lit wedge would suggest that direction means something here */
 body.live-radar #hm-con .hc-out{display:block;flex:none;width:26px!important;height:24px!important;min-width:26px!important;min-height:24px!important;margin:0 -6px 0 0!important;padding:0!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;color:#241a08!important;font-size:18px!important;font-weight:700;line-height:1!important;cursor:pointer}
 #hm-con .hc-verdict{flex:none;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"name bar risk hand" "mean mean mean mean" "tip tip tip tip";column-gap:8px;row-gap:2px;align-items:center;padding:5px 8px}
@@ -16262,14 +16311,18 @@ body.live-radar #radar #rdsvg{width:100%;height:100%;background:transparent!impo
 #vr-win[data-mini][data-stage=listen] .vr-head{background:#0b0904;color:#f2e2b0;border:0;padding:4px 10px}
 #vr-win[data-mini][data-stage=listen] .vr-time{color:#f2e2b0;font-variant-numeric:tabular-nums}
 #vr-win .vr-script[hidden]{display:none}
-#vr-win .vr-script{display:flex;flex-direction:column;gap:6px;width:100%;min-height:0;padding:0 8px 6px;box-sizing:border-box;text-align:left}
-#vr-win .vr-script ol{margin:0;padding:8px 10px;list-style:none;height:37dvh;overflow:auto;background:#fff;color:#000;border:1px solid #e2b649;border-radius:10px;font-size:13px;line-height:1.45}      /* a plain page that rises from the foot */
-#vr-win .vr-script li+li{margin-top:6px}
+#vr-win .vr-script{display:flex;flex-direction:column;width:100%;min-height:0;padding:0 6px 3px;box-sizing:border-box;text-align:left}
+#vr-win .vr-script ol{margin:0 1px;padding:0 6px;list-style:none;max-height:calc(3 * 18px);box-sizing:content-box;overflow:auto;background:#fff;color:#000;border:4px solid #fff;box-shadow:0 0 0 1px #e2b649;border-radius:8px;font-size:13px;line-height:18px;scroll-snap-type:y proximity}      /* a plain page, three lines high */
+#vr-win .vr-script li{scroll-snap-align:end}
 #vr-win .vr-script li b{display:inline-block;min-width:14px;margin-right:4px;color:#000}
-#vr-win .vr-script>div{display:flex;gap:6px}
-#vr-win .vr-script>div button{flex:1;min-width:0}
-#vr-win .vr-script button{height:34px;border:0;border-radius:9px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),0 3px 0 #000;color:#140f05;font:inherit;font-weight:700}
-#vr-win .vr-script button[hidden]{display:none}
+#vr-win .vr-acts .vr-act[hidden]{display:none!important}
+html body.live-radar #vr-win#vr-win[data-stage=listen] .vr-acts{flex-wrap:nowrap;gap:5px}      /* one row, however many keys */
+html body.live-radar #vr-win#vr-win[data-stage=listen] .vr-acts>.vr-act{flex:1 1 0;min-width:0;max-width:52px}
+html body.live-radar #vr-win#vr-win[data-stage=listen] .vr-acts .vr-ib{width:100%;min-width:0}
+@media (max-width:900px){
+  html body #hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:none;height:max(168px,23dvh);min-height:0}
+  html body.graph-off #hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{height:84px}      /* folded: the curve alone, the room goes to the patterns */
+}
 #vr-win .vr-act[data-vr=script][aria-pressed=true]{background:#f7a21b!important;color:#140f05!important}
 #vr-win[data-mini][data-stage=listen] .vr-x{background:transparent;color:#f2e2b0;outline:0}
 #vr-win[data-mini][data-stage=listen] .vr-big,#vr-win[data-mini][data-stage=listen] .vr-heat{display:none!important}
@@ -16288,7 +16341,7 @@ body.radar-idle #hm-con .hc-sits:has(~ .hc-go){margin-right:var(--float,0px)}
 #hm-con .hc-go button{margin:0!important;cursor:pointer;font:700 13px/1 inherit;border-radius:10px;border:1px solid rgba(226,182,73,.55)!important;background:#171209!important;color:#f2e2b0!important;height:40px;padding:0 14px}
 #hm-con .hc-go button.hc-mic{width:64px;display:grid;place-items:center;padding:0;background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
 #hm-con .hc-mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media (max-height:720px){#hm-con .hc-sig li:nth-child(n+4){display:none}}
+@media (max-height:720px){#hm-con .hc-sig li:not(.hc-pl):nth-child(n+4){display:none}}
 /* main screen on a phone: the radar, the words under it, the graph at the foot */
 @media (max-width:900px){
   html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:1 1 0;flex-direction:column;height:auto;min-height:0;gap:5px}
