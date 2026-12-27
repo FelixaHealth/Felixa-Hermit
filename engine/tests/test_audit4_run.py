@@ -586,7 +586,7 @@ def test_the_housekeeping_drops_picture_sessions_and_old_runs_too_and_keeps_noth
     app_main._sweep_pictures(); assert sess.counts() == 0
     from ptb_app import review_eval
     review_eval._RUNS["r1"] = {"created": review_eval._clock() - config.EXPIRY_SECONDS - 5}; app_main._sweep_review_runs(); assert "r1" not in review_eval._RUNS
-    assert [f.__name__ for f in app_main.housekeeping()._fns] == ["sweep", "_sweep_pictures", "_sweep_review_runs", "_sweep_caches"] and app_main.housekeeping()._every == store_mod.SWEEP_SECONDS == 60.0
+    assert [f.__name__ for f in app_main.housekeeping()._fns] == ["sweep", "sweep_held", "_sweep_pictures", "_sweep_review_runs", "_sweep_caches"] and app_main.housekeeping()._every == store_mod.SWEEP_SECONDS == 60.0
 
 
 def test_the_word_caches_of_the_screens_are_emptied_when_nothing_is_held_and_not_while_something_is(monkeypatch):

@@ -189,7 +189,7 @@ def _body(h):
     return h.rfile.read(n) if n else b""
 
 
-KEPT_PER_ORG = 50          # added files one organization keeps; the engine keeps them on the volume (PTB_KEEP_UPLOADS)
+KEPT_PER_ORG = 50          # added files one organization keeps when the server keeps them at all (PTB_KEEP_UPLOADS=1); by default each person's device does
 FULL_FILES = f"You have {KEPT_PER_ORG} files. Remove one under Database first."
 
 
@@ -215,8 +215,7 @@ def _full(org):
 
 
 def _forget(ident):
-    if _keeping():
-        with _added_db() as c: c.execute("DELETE FROM added WHERE id=?", (ident,))
+    with _added_db() as c: c.execute("DELETE FROM added WHERE id=?", (ident,))
 
 
 def _add(org, obj):
@@ -245,8 +244,15 @@ def _add(org, obj):
 def _owns(org, ident):
     with LOCK:
         if ident in OWN.get(org, ()): return True
-    if not (_keeping() and ident.startswith("up_")): return False
+    if not ident.startswith("up_"): return False          # (also the files an earlier version kept on the server: still theirs, to take to their device and to remove)
     with _added_db() as c: return c.execute("SELECT 1 FROM added WHERE id=? AND org=?", (ident, str(org))).fetchone() is not None
+
+
+def _anothers(org, ident):
+    """True when an added file is known to belong to another organization: its number cannot be taken by sending a file under it."""
+    with LOCK:
+        if any(ident in ids for other, ids in OWN.items() if other != org): return True
+    with _added_db() as c: return c.execute("SELECT 1 FROM added WHERE id=? AND org<>?", (ident, str(org))).fetchone() is not None
 
 
 def _reads_blocked(org):
@@ -748,6 +754,16 @@ def handle(h):
         try: body = _body(h)
         except ValueError: return _msg(h, 413, "too_large", "That is too large.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
+    if method == "POST" and p == "/api/sources/restore":        # a file the server no longer holds, sent again by the device that kept it
+        why = _reads_blocked(org)
+        if why: h.close_connection = True; return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+        if _not_in_plan(org, "upload"): h.close_connection = True; return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
+        try:
+            body = _body(h); ident = json.loads(body)["id"]
+        except ValueError: return _msg(h, 413, "too_large", "That is too large.")
+        except (KeyError, TypeError): return _msg(h, 400, "bad_request", "That request could not be read.")
+        if not (isinstance(ident, str) and re.fullmatch(r"up_[0-9a-f]{12}", ident)) or _anothers(org, ident): return _msg(h, 409, "not_yours", "That file could not be added again.")
+        return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
     if method == "POST" and p == "/api/analyse": return _analyse(h, org, target)
     if method == "POST" and p == "/api/live/read": return _live_read(h, org, target)
     if method == "POST" and p == "/api/ai/read": return _ai_read(h, org, target)
@@ -773,10 +789,10 @@ def handle(h):
                 return {**d, "sources": [x for x in d["sources"] if isinstance(x, dict) and _owns(org, str(x.get("id", "")))]}
             return d
         return _proxy(h, "GET", target, None, mine)
-    m = re.fullmatch(rf"/api/sources/({ID})(/segments|/speakers|/analyse)?", p)
-    if m and m.group(1) not in ("upload", "scrape", "keys", "link"):
+    m = re.fullmatch(rf"/api/sources/({ID})(/segments|/speakers|/analyse|/copy)?", p)
+    if m and m.group(1) not in ("upload", "scrape", "keys", "link", "restore"):
         sub = m.group(2) or ""
-        if (method, sub) in (("DELETE", ""), ("GET", "/segments"), ("PUT", "/speakers"), ("POST", "/analyse")):
+        if (method, sub) in (("DELETE", ""), ("GET", "/segments"), ("GET", "/copy"), ("PUT", "/speakers"), ("POST", "/analyse")):
             if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such source.")
             if sub == "/analyse":
                 why = _reads_blocked(org)
