@@ -15877,8 +15877,8 @@ window.LiveRadar=(function(){
     c=el('div'); c.id='hm-con';
     ['hc-sits','hc-verdict','hc-mid','hc-pat'].forEach(function(n){ c.appendChild(el('div',n)); });
     var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-tox')); mid.appendChild(el('ul','hc-sig'));
-    var vf=el('button','hc-vf','\u25be'); vf.type='button'; vf.hidden=true; vf.setAttribute('aria-label','Hide the voice lines'); vf.title=vf.getAttribute('aria-label'); c.appendChild(vf);
-    vf.onclick=function(){ var off=document.body.classList.toggle('graph-off'), t_=off?'Show the voice lines':'Hide the voice lines'; vf.textContent=off?'\u25b4':'\u25be'; vf.setAttribute('aria-label',t_); vf.title=t_; window.dispatchEvent(new Event('resize')); say(); };
+    var vf=el('button','hc-vf'); vf.innerHTML=FOLD; vf.type='button'; vf.setAttribute('aria-label','Fold the graph'); vf.title=vf.getAttribute('aria-label'); c.appendChild(vf);
+    vf.onclick=function(){ var off=document.body.classList.toggle('graph-off'), t_=off?'Unfold the graph':'Fold the graph'; vf.setAttribute('aria-expanded',String(!off)); vf.setAttribute('aria-label',t_); vf.title=t_; window.dispatchEvent(new Event('resize')); say(); };
     var t=el('canvas'); t.id='hm-trk'; c.appendChild(t);
     var go=el('div','hc-go'), mic=el('button','hc-mic');
     mic.type='button'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
@@ -15954,8 +15954,8 @@ window.LiveRadar=(function(){
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
     var side=!c.dataset.big&&!c.dataset.more, tox=c.querySelector('.hc-tox'); tox.textContent='';
     if(side){      /* on a phone the signals stand in their own narrow window beside the Radar: who, the sign, and what it was. Folded, the words go and the signs stay */
-      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf',folded?'\u2039':'Signals \u203a'), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.setAttribute('aria-expanded',String(!folded));
-      key.onclick=function(){ document.body.classList.toggle('tox-folded'); say(); window.dispatchEvent(new Event('resize')); }; head_.appendChild(key); tox.appendChild(head_);
+      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf',folded?'':'Signals'), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.setAttribute('aria-expanded',String(!folded));
+      key.insertAdjacentHTML('beforeend',FOLD); key.onclick=function(){ document.body.classList.toggle('tox-folded'); say(); window.dispatchEvent(new Event('resize')); }; head_.appendChild(key); tox.appendChild(head_);
       rows.forEach(function(x){ String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part){
         var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
         li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.setProperty('--s',t[1]); }
@@ -16030,7 +16030,8 @@ window.LiveRadar=(function(){
     var from0=0,      /* the whole conversation */
          clockNow=rp?msgs.length*STEP:Date.now(), t0=rp?(from0+1)*STEP:started||Date.now(), span=rp?Math.max(8*STEP,clockNow-t0):Math.max(60000,clockNow-t0), L=28, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
-    var sounded=msgs.some(function(m){ return m.voice; }), vfk=(document.querySelector('#hm-con .hc-vf')||{}).hidden=!sounded||!!big, lane=h<176?14:20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=136, axis=13, rows=4, voice=sounded&&more&&!(document.body.classList.contains('graph-off')&&!big)?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
+    var sounded=msgs.some(function(m){ return m.voice; }), vfk=(document.querySelector('#hm-con .hc-vf')||{}).hidden=!!big,      /* the fold is there with or without voice lines */
+         lane=h<176?14:20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=136, axis=13, rows=4, voice=sounded&&more&&!(document.body.classList.contains('graph-off')&&!big)?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
@@ -16095,6 +16096,7 @@ window.LiveRadar=(function(){
     'Put-down':'M12 3v13M6 11l6 6 6-6M4 21h16','Blaming':'M3 12h13M11 6l6 6-6 6M21 4v16','Heated language':'M12 2c1 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 2 1-2 0-4 1-7z'};
   var TOXIC=[['Threat','#ff3b30'],['Insult','#ff6a55'],['Hostile words','#ff6a55'],['Swearing','#ff8a1f'],['Put-down','#ffc21f'],['Blaming','#ffc21f'],['Heated language','#ff8a1f']];
   var heard='';      /* which signal is open to show its words */
+  var FOLD='<svg viewBox="0 0 24 24" width="22" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-7 7 7 7M15 5l7 7-7 7"/></svg>';
   function sign(t,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="'+t[1]+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="'+ICON[t[0]]+'"/></svg>'; }
   function signs(){
     var svg=document.getElementById('rdsvg'); if(!svg) return;
@@ -16466,15 +16468,21 @@ html body.tox-folded #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc
 #hm-con .hc-tox .hc-av svg{width:13px;height:13px}#hm-con .hc-tox .hc-av svg circle:first-child{stroke-width:2}#hm-con .hc-tox .hc-av svg circle+circle,#hm-con .hc-tox .hc-av svg path{fill:#cdbb82}
 #hm-con .hc-tox .hc-av i{display:none}
 #hm-con .hc-tox i{line-height:0;flex:none}#hm-con .hc-tox i.hc-ic svg{width:11px;height:11px;margin:0}
-#hm-con .hc-tox .hc-tf{width:100%;height:19px;padding:0;border:1px solid rgba(226,182,73,.45);border-top-color:rgba(255,224,150,.85);border-radius:5px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 9.5px/16px inherit;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#hm-con .hc-tox .hc-tf{width:100%;height:28px;display:flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:0;border:0;border-radius:7px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),0 2px 0 #000;color:#140f05;font:800 11px/17px inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 html body.tox-folded #hm-con .hc-tox li span{display:none}
 html body.tox-folded #hm-con .hc-tox li{justify-content:center}
 #hm-con .hc-tox li.hc-row[role=button]{cursor:pointer}
 #hm-con .hc-tox li.hc-open{flex-wrap:wrap}
 html body #hm-con#hm-con .hc-tox li span.hc-said{display:block;flex:0 0 100%;box-sizing:border-box;margin-top:2px;padding:3px 5px;border-radius:3px;background:#fff;color:#000;font-size:12px;line-height:15px;font-weight:400;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
-/* the fold of the voice lines sits in the corner of the graph */
-html body #hm-con#hm-con .hc-vf{position:relative;z-index:3;flex:none;align-self:flex-end;width:34px;height:22px;margin:0 6px -28px 0;padding:0;border:1px solid rgba(255,224,150,.75);border-radius:6px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 13px/18px inherit;cursor:pointer}
+/* the fold keys: gold, with a pair of arrows. The signals fold sideways, the graph up and down */
+html body #hm-con#hm-con .hc-vf{position:relative;z-index:3;flex:none;align-self:flex-end;width:30px;height:30px;margin:0 6px -36px 0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),0 2px 0 #000;color:#140f05;font:700 19px/24px inherit;letter-spacing:-.02em;transform:rotate(90deg);cursor:pointer}
 html body #hm-con#hm-con .hc-vf[hidden]{display:none}
+html body.graph-off #hm-con#hm-con:not([data-big]) #hm-trk{flex:none;height:84px;min-height:60px}
+/* wide screens: the two round buttons stand beside the tabs and the chat button below the graph, never on them */
+@media (min-width:901px){
+  html body.radar-idle #hm-con#hm-con .hc-place:not(.hc-kind){margin-right:var(--float,0px)}
+  html body.radar-idle #hm-con#hm-con{padding-bottom:30px}
+}
 /* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
 @media (max-width:900px){
   html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}
