@@ -85,7 +85,7 @@ def layout(slug, title, desc, nav, body):
 <div class="cta"><a class="btn pri" href="#access" data-request>Request access</a><a class="btn ghost" href="/hermit/buy/">See pricing</a></div></div></section>
 <footer class="foot"><div class="wrap"><div class="cols">
 <div><h4>Product</h4><a href="/hermit/buy/">Pricing</a><a href="/hermit/downloads/">Downloads</a><a href="/hermit/app/?start=1">Try for free</a></div>
-<div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a></div>
+<div><h4>Learn</h4><a href="/hermit/library/">Library</a><a href="/hermit/privacy/">Privacy</a><a href="/terms">Terms</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/hermit/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a><a href="mailto:connect@felixahealth.com">connect@felixahealth.com</a><a href="mailto:ewa@felixahealth.com">ewa@felixahealth.com</a></div>
 </div><div class="fdl"><a class="fd" href="/hermit/app/?start=1"><img src="/assets/hermit-lockup.webp?v={V}" alt="Felixa Hermit" width="72" height="76" loading="lazy"><span><b>Hermit app</b></span></a><a class="fd" href="/phantom/"><img src="/assets/phantom-logo.png?v={V}" alt="Felixa Phantom" width="72" height="62" loading="lazy"><span><b>Phantom app</b></span></a><a class="fd" href="/hermit/deciphier/"><img src="/assets/deciphier-art.png?v={V}" alt="Felixa Decipher" width="72" height="72" loading="lazy"><span><b>Decipher</b></span></a>
 <a class="fd" href="https://www.vibecheckbot.com/" target="_blank" rel="noopener"><img src="/assets/vibecheck-icon.webp?v={V}" alt="Felixa Vibe Check" width="72" height="43" loading="lazy"><span><b>Vibe Check</b></span></a></div>

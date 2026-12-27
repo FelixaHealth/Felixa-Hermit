@@ -226,6 +226,18 @@ class PoliciesIn(Strict):
     items: list[PolicyItemIn] = Field(default_factory=list, max_length=50)
 
 
+class LiveLineIn(Strict):
+    who: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=500)
+    t: float = Field(ge=0, le=4102444800)
+
+
+class LiveReadIn(Strict):
+    """What the live Radar has heard so far, to be read by the word rules of one engine (POST /api/live/read)."""
+    engine: Literal["hermit", "phantom"]
+    messages: list[LiveLineIn] = Field(min_length=1, max_length=120)
+
+
 class SourceAnalyseIn(Strict):
     policies: Optional[PoliciesIn] = None
     engine: Optional[EngineIn] = None                      # the chosen reader; none = the word rules, as before
@@ -922,6 +934,30 @@ def create_app() -> FastAPI:
         finally: link_slots.release()
         res = ingest.add_upload(host[:60], "text", "link", msgs)
         return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+
+    from . import phantom_family
+    _live_busy = {"hermit": threading.Semaphore(2), "phantom": threading.Semaphore(1)}
+
+    @app.post("/api/live/read")
+    def live_read(body: LiveReadIn):
+        """The live Radar: every word-rule reading of one engine over the lines heard so far. "hermit": FEM, TEM, DEM, patterns, flags, Safety and Conflict. "phantom": its tone, flag, measure and Vibe
+        readings. No AI, no job, no upload: nothing is added to the store and no text is kept (Phantom reads in a temporary folder that is deleted with it)."""
+        msgs = [{"n": i, "who": m.who, "text": m.text, "t": m.t} for i, m in enumerate(body.messages, 1)]
+        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
+               "context": {"key": "online_community", "areas": contexts.area_labels("online_community", []) or [], "banter": contexts.banter_of("online_community", None)},
+               "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": ["escalation"], "fem": True}
+        if body.engine == "phantom" and not phantom_family.available(): return err(404, "not_found", "Phantom is not switched on here.")
+        lock = _live_busy[body.engine]
+        if not lock.acquire(blocking=False): return err(429, "slow_down", "Still reading the last lines.")
+        try:
+            if body.engine == "phantom":
+                got = phantom_family.read(req, msgs, None, lambda *a: None, pages=False)
+                return {"phantom": {k: got.get(k) for k in ("status", "message", "flags", "vibe", "measures", "metrics", "guidance", "coverage")}}
+            return {"result": pipeline.run(msgs, req, None)}
+        except pipeline.AnalysisError as e:
+            return err(422, e.code, e.message)
+        finally:
+            lock.release()
 
     _live_last: dict[str, float] = {}
 

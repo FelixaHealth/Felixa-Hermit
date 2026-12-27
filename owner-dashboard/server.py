@@ -5,14 +5,16 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
 import hashlib, hmac
-import auth, config, gateway, passkey, store, teach_routes
+import auth, config, gateway, passkey, store, teach_routes, terms
 import contribute, keys, licensing, owner_unlock, vip
 
 WEB = os.path.join(config.ROOT, "web")
-PUBLIC = {"orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js"}
+PUBLIC = {"orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js", "terms-accept.html", "terms-accept.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
 CSP = "default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"          # media-src: the Felixa Infinity logo is a video inside felixa-infinity.js (a data: address)
 log = logging.getLogger("hermit")
+BEFORE_TERMS_PAGES = ("login.html", "accept.html", "reset.html", "renew.html", "terms-accept.html")      # what opens before the agreement is accepted
+BEFORE_TERMS_POSTS = ("/api/login", "/api/login/code", "/api/logout", "/api/accept", "/api/forgot", "/api/reset", "/api/reset/done", "/api/password")
 MAX_UPLOAD = 25 * 1024 * 1024
 _jobs: dict = {}                      # chat jobs: numbers only, never the text
 _jobs_lock = threading.Lock()
@@ -153,6 +155,7 @@ class H(BaseHTTPRequestHandler):
         if self._gate() or self._canonical(): return
         p = self.path.split("?")[0]; q = parse_qs(urlsplit(self.path).query)
         if p == "/healthz": return self._json(200, {"ok": True})
+        if terms.public(self, p): return                                # the agreement and the policies are open to everyone
         if p == "/api/passkey/available": return self._json(200, {"enabled": passkey.OK})
         if p.startswith("/api/invite/"):                                # public: the invitation page (the person is not signed in yet)
             inv = store.read_invite(auth.token_hash(p.rsplit("/", 1)[-1]))
@@ -176,6 +179,8 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._err(401, "Not signed in")
             email, is_owner, orgs = who
+            if p == "/api/terms": return self._json(200, terms.state(self, email, "hermit"))
+            if terms.needed(self, email): return self._err(403, "Accept the terms to continue.")
             if p.startswith("/api/license/admin/"):                      # owner only; 404 unless HERMIT_LICENSE=1
                 return licensing.admin_get(self, p) if config.LICENSE else self._err(404, "Not found")
             if p == "/api/keys/admin":                                  # the keys kept in Master: requests and what is stored (owner only; no secret)
@@ -254,6 +259,9 @@ class H(BaseHTTPRequestHandler):
         f = "index.html" if p == "/" else unquote(p).lstrip("/")
         if f == "index.html" and not self._owner():
             return self._send(302, headers=[("Location", "login.html")])
+        if f.endswith(".html") and f not in BEFORE_TERMS_PAGES and terms.active():
+            em = self._owner()
+            if em and terms.needed(self, em): return self._send(302, headers=[("Location", "terms-accept.html" + ("" if f == "index.html" else "?next=" + f))])
         if f == "teach.html":
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "login.html")])
@@ -306,6 +314,10 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/stripe/webhook":                              # Stripe's own server: its signature decides (vip.py)
                 return vip.webhook(self) if config.LICENSE else self._err(404, "Not found")
             if not self._same_origin(): return self._err(403, "Not allowed")
+            if p == "/api/terms": return self._accept_terms()
+            if p not in BEFORE_TERMS_POSTS and not p.startswith("/api/passkey/") and terms.active():
+                em = self._owner()
+                if em and terms.needed(self, em): self.close_connection = True; return self._err(403, "Accept the terms to continue.")
             if p == "/api/owner/unlock": return owner_unlock.unlock(self)
             if p.startswith("/api/license/admin/"):
                 return licensing.admin_post(self, p) if config.LICENSE else self._err(404, "Not found")
@@ -712,6 +724,14 @@ class H(BaseHTTPRequestHandler):
                 log.warning("chat job failed: %s", type(e).__name__); _jobs[jid].update(state="failed", error="The chat could not be read. Try again later.")
         threading.Thread(target=work, daemon=True).start()
         self._json(200, {"job": jid})
+
+    def _accept_terms(self):
+        email = self._owner()
+        if not email: self.close_connection = True; return self._err(401, "Not signed in")
+        status, out, heads = terms.accept(self, self._body(), email)
+        if status != 200: return self._err(status, out["error"])
+        store.audit(email, "terms.accept")
+        self._json(200, out, headers=heads)
 
     def _finish(self, email, remember=True):
         u = store.get_owner(email)

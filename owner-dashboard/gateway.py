@@ -8,14 +8,14 @@ The lock is one access code per organization (made and shown by Felixa Master). 
 People an admin adds on the Members page have an account of their own: they accept an invitation, then sign in with e-mail, password and the passcode of their authenticator app, and the gateway knows who is asking."""
 import base64, contextlib, hashlib, hmac, http.client, json, os, re, secrets, sqlite3, threading, time, urllib.error, urllib.parse
 
-import auth, config, engine_connector, passkey, recordings, store
+import auth, config, engine_connector, passkey, recordings, store, terms
 
 COOKIE = "hg_session"
 MCOOKIE = "hg_member"          # a person who signed in with an account instead of the access code: e-mail, organization, code generation, expiry, signature
 MAX_MEMBERS = 200
 LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # the same length as Master's sign-in (HERMIT_SESSION_HOURS), 30 days at least
 MAX_BODY = 100 * 1024 * 1024
-GATE_FILES = {"/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
+GATE_FILES = {"/terms-accept.html": ("terms-accept.html", "text/html"), "/terms-accept.js": ("terms-accept.js", "text/javascript"), "/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
               "/join.html": ("gate-join.html", "text/html"), "/gate-join.js": ("gate-join.js", "text/javascript")}
 TRIAL_ROUTES = frozenset({("GET", "/api/license/config"), ("POST", "/api/license/signup"), ("POST", "/api/license/activate"), ("POST", "/api/license/member/setup"), ("POST", "/api/license/request")})
 REQUEST_STATUS = re.compile(r"/api/license/request/[A-Za-z0-9-]{4,40}")        # how a request stands; answered only with the secret that came back with it
@@ -603,10 +603,25 @@ def _file(h, name, ctype):
     h._send(200, body, ctype)
 
 
+def _terms(h, method, org, actor):
+    """The accept screen's two calls: what to show, and "Accept and Continue"."""
+    if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout"))
+    if method != "POST": return _msg(h, 404, "not_found", "Not found.")
+    import licensing
+    if licensing._too_many(h, "terms", 30): h.close_connection = True; return _msg(h, 429, "slow_down", "Too many tries. Try again later.")
+    try: b = _small(h)
+    except ValueError: h.close_connection = True; return _msg(h, 413, "too_large", "That is too large.")
+    status, out, heads = terms.accept(h, b, actor, org)
+    if status != 200: return _msg(h, status, "terms", out["error"])
+    store.audit(actor or "app:" + org, "terms.accept", org, None)
+    h._json(200, out, headers=heads)
+
+
 # ---- the routes a customer may use
 def handle(h):
     method = h.command; parts = urllib.parse.urlsplit(h.path); p = urllib.parse.unquote(parts.path); target = parts.path + (("?" + parts.query) if parts.query else "")
     if method == "GET" and p == "/__open": return _open(h, parts.query)
+    if method in ("GET", "HEAD") and terms.public(h, p): return      # the agreement and the policies are open to everyone
     if method == "POST" and p == "/api/gate/login": return _login(h)
     if method == "POST" and p == "/api/gate/licence": return _licence(h)
     if config.LICENSE and ((method, p) in TRIAL_ROUTES or (method == "GET" and REQUEST_STATUS.fullmatch(p))):   # the free trial and "Request access" of the sign-in page: Master's own licence routes, with their own limits
@@ -639,6 +654,13 @@ def handle(h):
         if why:
             if p.startswith("/api/"): return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
             return h._send(302, b"", "text/plain", headers=[("Location", "/login.html"), _cookie_header("", 0)])
+    # --- the agreement: nobody gets further than the accept screen until the current version is accepted
+    if org and terms.active():
+        if p == "/api/terms": return _terms(h, method, org, actor)
+        if not public and terms.needed(h, actor):
+            if p.startswith("/api/"): h.close_connection = True; return _msg(h, 403, "terms_required", "Accept the terms to continue.")
+            if method in ("GET", "HEAD") and (p == "/" or re.fullmatch(r"/[^/]+\.html", p)): return h._send(302, b"", "text/plain", headers=[("Location", "terms-accept.html")])
+    if p == "/api/terms" and method == "GET": return h._json(200, {"needed": False})
     if p == "/api/gate/recordings" and method == "POST" and (_plan(org) or {}).get("features", {}).get("record") is False:
         h.close_connection = True                                   # the sound is not read: it must not be taken for the next request
         return _msg(h, 403, "not_in_plan", "Recording is part of Felixa VIP.")
@@ -714,6 +736,7 @@ def handle(h):
         except ValueError: return _msg(h, 413, "too_large", "That is too large.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
     if method == "POST" and p == "/api/analyse": return _analyse(h, org, target)
+    if method == "POST" and p == "/api/live/read": return _live_read(h, org, target)
     m = re.fullmatch(rf"/api/jobs/({ID})/alongside", p)                                # what only Ollama marked (a testing organization's run)
     if m and method == "GET":
         if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such job.")
@@ -755,6 +778,19 @@ def handle(h):
     # --- the app's own files
     if method in ("GET", "HEAD") and not p.startswith("/api/"): return _proxy(h, method, target)
     return _msg(h, 403, "not_in_pilot", next((why for start, why in NOT_YET if p == start or p.startswith(start + "/")), "This part of Hermit is not part of the pilot yet."))
+
+
+def _live_read(h, org, target):
+    """The live Radar of a recording: word rules only, so nothing is billed and no analysis of the plan is taken. It is part of recording (Felixa VIP), and an organization gets only the engines it has."""
+    why = _reads_blocked(org)
+    if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+    if (_plan(org) or {}).get("features", {}).get("record") is False or _not_in_plan(org, "analysis"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
+    try: req = json.loads(_body(h) or b"{}")
+    except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
+    owned = store.family_for(org)
+    if not isinstance(req, dict) or req.get("engine") not in ("hermit", "phantom") or owned not in (req.get("engine"), "both"):
+        return _msg(h, 403, "not_entitled", "That engine is not switched on for your organization.")
+    return _proxy(h, "POST", target, json.dumps(req).encode())
 
 
 def _analyse(h, org, target):
