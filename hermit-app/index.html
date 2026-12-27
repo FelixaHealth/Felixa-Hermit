@@ -15664,7 +15664,7 @@ window.LiveRadar=(function(){
     if(!row.firstChild){ var r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; r.title='Sensitivity'; r.setAttribute('aria-label','Sensitivity'); word.textContent=SENS[sens()][1];
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
       r.onchange=function(){ full=null; deep=null; ai.seen=0; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); askAI(); } };
-      row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=leave; row.appendChild(out); }
+      row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=function(){ var x=!idle&&document.querySelector('#vr-win [data-vr=x]'); if(x) x.click(); else leave(); }; row.appendChild(out); }      /* one place to close, in every state; a recording still asks before it is lost */
     var chip=row.querySelector('.hc-ai'); if(!chip){ chip=el('span','hc-ai'); chip.title='AI reading'; row.appendChild(chip); }
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     var at=!msgs.length?0:eased?5:now>=3?4:now===2?3:now===1?2:1, v=c.querySelector('.hc-verdict');
@@ -15879,7 +15879,8 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con .hc-sits input{flex:1;min-width:0;margin:0;accent-color:#f7a21b;height:28px;background:transparent}
 #hm-con .hc-sits output{flex:none;width:92px;text-align:right;font-weight:700;color:#ffc04a}
 #hm-con .hc-out{display:none}
-body.radar-idle #hm-con .hc-out{display:block;flex:none;width:26px!important;height:24px!important;min-width:26px!important;min-height:24px!important;margin:0 -6px 0 0!important;padding:0!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;color:#241a08!important;font-size:18px!important;font-weight:700;line-height:1!important;cursor:pointer}
+body.live-radar #vr-win[data-mini] .vr-x{display:none!important}
+body.live-radar #hm-con .hc-out{display:block;flex:none;width:26px!important;height:24px!important;min-width:26px!important;min-height:24px!important;margin:0 -6px 0 0!important;padding:0!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;color:#241a08!important;font-size:18px!important;font-weight:700;line-height:1!important;cursor:pointer}
 #hm-con .hc-verdict{flex:none;display:grid;grid-template-columns:1fr auto;grid-template-areas:"name hand" "mean hand" "bar risk" "tip tip";column-gap:8px;row-gap:2px;align-items:center;padding:4px 10px 5px}
 #hm-con .hc-verdict strong{grid-area:name;font-size:27px;line-height:30px;white-space:nowrap;color:#5fd08a}
 #hm-con .hc-verdict[data-s=mid] strong{color:#ffc21f}
