@@ -7347,7 +7347,7 @@ function BPT_JS(){
  document.getElementById('menubtn').onclick=()=>open(true); document.getElementById('sbclose').onclick=()=>open(false);
  document.querySelectorAll('#sbar .nv[data-s]').forEach(b=>b.addEventListener('click',()=>{ open(false); t.textContent=b.dataset.title||b.textContent.trim(); }));
  const cur=document.querySelector('#sbar .nv.on'); if(cur) t.textContent=cur.textContent.trim(); })();
-const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click',e=>{ e.preventDefault(); show('radar'); }); ovr.addEventListener('keydown',e=>{ if(e.key===' '){ e.preventDefault(); show('radar'); } });
+const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click',e=>{ e.preventDefault(); show('radar'); }); ovr.addEventListener('keydown',e=>{ if(e.key===' '){ e.preventDefault(); ovr.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); } });   /* the same as a click, so it opens the same Radar */
 
 /* Predictive analytics (from PTB): the forecast is redone after every 5-message stretch, so each graph shows how it moved as the chat went on */
 function renderPred(){
