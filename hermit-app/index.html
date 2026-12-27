@@ -15924,13 +15924,15 @@ window.LiveRadar=(function(){
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
       r.onchange=reread;
       row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=function(){ var x=!idle&&document.querySelector('#vr-win [data-vr=x]'); if(x) x.click(); else leave(); }; row.appendChild(out); }      /* one place to close, in every state; a recording still asks before it is lost */
-    /* two tabs: inside the conversation, or watching others. Under "My talk" the kind of talk (private, work, customer) is picked once, with the detail open, and remembered */
+    /* two tabs: inside the conversation, or watching others. Under "Personal" the kind of talk (private, work, customer) is picked once, with the detail open, and remembered */
     var pl=c.querySelector('.hc-place'), kd=c.querySelector('.hc-kind');
     if(!pl){
       var keep=function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, mine=function(){ try{ var v=+localStorage.getItem('rec.mine'); if(v>=0&&v<3) return v; }catch(e){} return 0; };
       var chip_=function(word,tap){ var b=el('button','',word); b.type='button'; b.onclick=function(){ tap(); if(rp){ say(); return; } reread(); }; return b; };
       pl=el('div','hc-place'); pl.setAttribute('role','group'); pl.setAttribute('aria-label','Your part');
-      pl.appendChild(chip_('My talk',function(){ keep('rec.who',mine()); })); pl.appendChild(chip_('Moderate',function(){ keep('rec.who',3); })); c.insertBefore(pl,row);
+      /* each tab carries a small drawing: a person for your own talk, an eye for watching others */
+      var tab=function(word,draw,tap){ var b=chip_(word,tap); b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px">'+draw+'</svg>'); return b; };
+      pl.appendChild(tab('Personal','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-6 8-6s7 1 8 6"/>',function(){ keep('rec.who',mine()); })); pl.appendChild(tab('Monitor','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',function(){ keep('rec.who',3); })); c.insertBefore(pl,row);
       kd=el('div','hc-place hc-kind'); kd.setAttribute('role','group'); kd.setAttribute('aria-label','Kind of talk');
       ['Private','Work','Customer'].forEach(function(word,i){ kd.appendChild(chip_(word,function(){ keep('rec.mine',i); keep('rec.who',i); })); }); c.insertBefore(kd,c.querySelector('.hc-verdict').nextSibling); }
     var mod=place()===3;
