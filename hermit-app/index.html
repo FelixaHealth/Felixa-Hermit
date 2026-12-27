@@ -15796,33 +15796,24 @@ window.LiveRadar=(function(){
     if(on){ if(rp.pos>=rp.all.length) seek(1); rp.timer=setInterval(function(){ if(!rp||!shown){ return; } seek(rp.pos+1); if(rp.pos>=rp.all.length) run(false); },900); }
     say();
   }
-  /* where the talk comes from, chosen on top: an uploaded chat (play it back at the foot) or the microphone */
+  /* at the foot: add a chat, listen, or play the chat back */
   /* a fold mark carries no key of its own; set on the element so no app-wide button style paints one */
   function bare(b){ [['background','transparent'],['border','0'],['box-shadow','none'],['color','rgba(255,224,150,.45)']].forEach(function(q){ b.style.setProperty(q[0],q[1],'important'); }); }
-  var src='mic', known=false;      /* known: there is a chat to show, even while the mic has cleared the screen */
   function ico(d,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
   function addFile(){ close(); idle=false; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); }
-  function source(k){
-    if(k===src) return; src=k; zoom('');
-    if(k==='up'){ if(!load()) say(); }      /* load() brings the chat back itself, after the mic had cleared it from the screen */
-    else { reset(); draw(); say(); }
-  }
   function player(c){
-    var go=c.querySelector('.hc-go'), bar=c.querySelector('.hc-src');
-    if(!bar){
-      bar=el('div','hc-src'); bar.setAttribute('role','group'); bar.setAttribute('aria-label','Source');
-      [['up','Upload','<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'],['mic','Mic','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>']].forEach(function(q){
-        var b=el('button','hc-from'); b.type='button'; b.dataset.from=q[0]; b.innerHTML=ico(q[2],18); b.title=q[1]; b.setAttribute('aria-label',q[1]); b.onclick=function(){ if(q[0]==='up'&&(src==='up'||!known)) addFile(); else source(q[0]); }; bar.appendChild(b); });
-      /* one row: where the talk comes from, your part, then the sensitivity and close */
-      var head=el('div','hc-head'); c.insertBefore(head,c.querySelector('.hc-sits')||c.firstChild);
-      [bar,c.querySelector('.hc-place:not(.hc-kind)'),c.querySelector('.hc-sits')].forEach(function(e){ if(e) head.appendChild(e); });
+    var go=c.querySelector('.hc-go');
+    if(!go.querySelector('.hc-up')){
+      var up=el('button','hc-up'); up.type='button'; up.title='Upload'; up.setAttribute('aria-label','Upload'); up.innerHTML=ico('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',20); up.onclick=addFile;
       var pb=el('button','hc-play'); pb.type='button'; pb.onclick=function(){ run(!(rp&&rp.timer)); };
-      go.appendChild(pb);
+      go.insertBefore(up,go.firstChild); go.appendChild(pb);
+      /* one row on top: your part, then the sensitivity and close */
+      var head=el('div','hc-head'); c.insertBefore(head,c.querySelector('.hc-sits')||c.firstChild);
+      [c.querySelector('.hc-place:not(.hc-kind)'),c.querySelector('.hc-sits')].forEach(function(e){ if(e) head.appendChild(e); });
       c.querySelector('.hc-slot').appendChild(c.querySelector('.hc-verdict'));
     }
-    [].forEach.call(bar.querySelectorAll('.hc-from'),function(b){ var on=b.dataset.from===src; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
-    var up=src==='up', play=go.querySelector('.hc-play');
-    c.dataset.from=src; go.querySelector('.hc-mic').hidden=up||!allowed(); play.hidden=!up||!rp;
+    var play=go.querySelector('.hc-play');
+    c.dataset.from=rp?'up':'mic'; go.querySelector('.hc-mic').hidden=!allowed(); play.hidden=!rp;      /* no chat to play: the sensitivity stands on top */
     if(!rp){ delete c.dataset.play; return; }
     c.dataset.play='1';
     var word=rp.timer?'Pause':'Play'; if(play.title!==word){ play.title=word; play.setAttribute('aria-label',word); play.innerHTML=ico(rp.timer?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',24); }
@@ -15909,7 +15900,7 @@ window.LiveRadar=(function(){
     t.addEventListener('click',function(e){ if(dragged){ dragged=false; e.stopPropagation(); } });
     var go=el('div','hc-go'), mic=el('button','hc-mic');
     mic.type='button'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
-    mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" style="fill:currentColor"/></svg>';
+    mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
     mic.onclick=function(){ var b=document.getElementById('vr-top'); if(b) b.click(); };
     go.appendChild(mic); c.appendChild(go);
     var v=c.querySelector('.hc-verdict'); v.setAttribute('role','status');
@@ -15950,7 +15941,7 @@ window.LiveRadar=(function(){
     var row=c.querySelector('.hc-sits');
     if(!row.firstChild){ var r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; r.title='Sensitivity'; r.setAttribute('aria-label','Sensitivity'); word.textContent=SENS[sens()][1];
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
-      r.onchange=reread;
+      r.onchange=function(){ if(rp) say(); else reread(); };
       row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=function(){ var x=!idle&&document.querySelector('#vr-win [data-vr=x]'); if(x) x.click(); else leave(); }; row.appendChild(out); }      /* one place to close, in every state; a recording still asks before it is lost */
     /* two tabs: inside the conversation, or watching others. Under "Personal" the kind of talk (private, work, customer) is picked once, with the detail open, and remembered */
     var pl=c.querySelector('.hc-place'), kd=c.querySelector('.hc-kind');
@@ -16207,7 +16198,7 @@ window.LiveRadar=(function(){
     var sec=document.getElementById('radar'), w=document.getElementById('vr-win');
     if(!sec||sec.classList.contains('hide')||(w&&w.open)||(!allowed()&&!chatThere())) return;
     if(!idle){ close(); idle=true; }
-    shown=true; window.scrollTo(0,0); document.body.classList.add('live-radar','radar-idle'); known=chatThere(); src=known?'up':'mic'; if(!known||!load()) draw(); say(); if(!clock) clock=setInterval(function(){ if(shown){ lay(); track(); } },500); requestAnimationFrame(say);
+    shown=true; window.scrollTo(0,0); document.body.classList.add('live-radar','radar-idle'); if(!chatThere()||!load()) draw(); say(); if(!clock) clock=setInterval(function(){ if(shown){ lay(); track(); } },500); requestAnimationFrame(say);
   }
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.nv[data-s=radar],#ov-radar-link')) setTimeout(ready,0); });
   /* an app that opens on the Radar shows this screen too, once the welcome is gone */
@@ -16511,17 +16502,13 @@ html body.graph-off #hm-con#hm-con:not([data-big]) #hm-trk{flex:none;height:84px
 }
 /* one row on top, groups parted by a thin line; drawings only */
 html body #hm-con#hm-con .hc-head{display:flex;align-items:center;gap:6px;flex:none;padding:3px 4px;border:1px solid rgba(226,182,73,.45);border-radius:10px;background:linear-gradient(180deg,#262012,#0e0b06)}
-html body #hm-con#hm-con .hc-head :is(.hc-src,.hc-place){display:flex;gap:4px;flex:none;margin:0}
-html body #hm-con#hm-con .hc-head .hc-src{display:none}
-body.radar-idle #hm-con#hm-con .hc-head .hc-src{display:flex;padding-right:6px;border-right:1px solid rgba(226,182,73,.45)}
-html body #hm-con#hm-con .hc-head :is(.hc-src,.hc-place) button{flex:none;width:38px;height:32px;margin:0;padding:0;display:grid;place-items:center;border:1px solid rgba(226,182,73,.55);border-radius:8px;background:#171209;color:#f2e2b0;box-shadow:0 2px 0 #000;cursor:pointer}
-html body #hm-con#hm-con .hc-head :is(.hc-src button.on,.hc-place button[aria-pressed=true]){background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;border-color:#ffd47a!important;color:#140f05!important}
+html body #hm-con#hm-con .hc-head .hc-place{display:flex;gap:4px;flex:none;margin:0}
+html body #hm-con#hm-con .hc-head .hc-place button{flex:none;width:38px;height:32px;margin:0;padding:0;display:grid;place-items:center;border:1px solid rgba(226,182,73,.55);border-radius:8px;background:#171209;color:#f2e2b0;box-shadow:0 2px 0 #000;cursor:pointer}
+html body #hm-con#hm-con .hc-head .hc-place button[aria-pressed=true]{background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;border-color:#ffd47a!important;color:#140f05!important}
 html body #hm-con#hm-con .hc-head .hc-sits{flex:1;min-width:0;height:32px;margin:0;padding:0 0 0 6px;gap:6px;border:0;border-left:1px solid rgba(226,182,73,.45);border-radius:0;background:none;box-shadow:none}
 html body #hm-con#hm-con .hc-head .hc-sits output{display:none}
 html body #hm-con#hm-con .hc-head .hc-sits .hc-out{margin-left:auto}
-body.radar-idle #hm-con#hm-con[data-from=up] .hc-head .hc-sits>input{display:none}
-body.radar-idle #hm-con#hm-con[data-from=up] .hc-head{align-self:center}
-body.radar-idle #hm-con#hm-con[data-from=up] .hc-head .hc-sits{flex:none}
+body.radar-idle #hm-con#hm-con .hc-head .hc-sits>input{display:block!important}
 /* the hand alone tells the level: no second meter beside it */
 html body #hm-con#hm-con .hc-verdict .hc-bar{display:none}
 /* the hand sits in the Radar's top right corner, the score under it: no row, no box */
@@ -16535,8 +16522,10 @@ html body #hm-con#hm-con .hc-slot .hc-verdict .hc-no2{order:3;padding:2px 4px;fo
 html body #hm-con#hm-con .hc-slot .hc-verdict :is(.hc-mean,p,em){order:4;max-width:120px;text-align:right;font-size:10px;line-height:13px}
 html body.live-radar #radar #rdsvg{pointer-events:none}
 html body.live-radar #radar #rdsvg *{pointer-events:visiblePainted}
-body.radar-idle #hm-con#hm-con .hc-go{gap:10px}
-html body #hm-con#hm-con .hc-go button.hc-play{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center}
+body.radar-idle #hm-con#hm-con .hc-go{gap:12px}
+/* three keys of one size */
+html body #hm-con#hm-con .hc-go button:is(.hc-up,.hc-mic,.hc-play){flex:none;width:52px!important;height:40px!important;margin:0;padding:0;display:grid;place-items:center;border-radius:10px!important;box-shadow:inset 0 1px 0 rgba(255,228,160,.2),0 3px 0 #000!important}
+html body #hm-con#hm-con .hc-go button.hc-up,html body #hm-con#hm-con[data-from=up] .hc-go button.hc-mic{background:linear-gradient(180deg,#262012,#0e0b06)!important;border:1px solid rgba(226,182,73,.55)!important;color:#f2e2b0!important}
 html body #hm-con#hm-con .hc-go button.hc-play{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
 html body #hm-con#hm-con .hc-go button[hidden]{display:none!important}
 #hm-trk{touch-action:pan-y}
