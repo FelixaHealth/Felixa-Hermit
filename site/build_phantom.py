@@ -40,7 +40,7 @@ def layout(slug, title, desc, nav, body):
 </main>
 <footer class="foot"><div class="wrap"><div class="cols">
 <div><h4>Product</h4><a href="/phantom/buy/">Pricing</a><a href="/phantom/downloads/">Downloads</a><a href="/phantom/app/?start=1">Try for free</a></div>
-<div><h4>Learn</h4><a href="/phantom/library/">Library</a><a href="/phantom/privacy/">Privacy</a></div>
+<div><h4>Learn</h4><a href="/phantom/library/">Library</a><a href="/phantom/privacy/">Privacy</a><a href="/terms">Terms</a></div>
 <div><h4>Felixa</h4><a href="#access" data-request>Request access</a><a href="/phantom/buy/">Talk to us</a><a href="https://www.drewabio.com/" target="_blank" rel="noopener">About the CEO</a><a href="mailto:connect@felixahealth.com">connect@felixahealth.com</a></div>
 </div>
 
