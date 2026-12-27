@@ -351,6 +351,17 @@ class T(unittest.TestCase):
         with mock.patch.object(engine_connector, "tester_reader") as pick:
             gateway._live_reader(oid); pick.assert_not_called()                                   # not a testing organization: never a login
 
+    def test_the_usage_page_shows_this_organizations_own_runs_and_live_readings(self):
+        oid, code = self.org("Usage Co"); ck = self.signin(code); other, _ = self.org("Other Usage Co")
+        store.record_usage(oid, gateway._workplace(oid), "word_rules", 12, 0, 0); store.record_live_read(oid, "claude_login", 7)
+        store.record_usage(other, gateway._workplace(other), "word_rules", 99, 0, 0)
+        s, d, _ = self.call("GET", "/api/gate/usage", None, ck)
+        self.assertEqual((s, d["analyses"], d["runs"][0]["messages"], d["live"][0]["readings"], d["live"][0]["messages"]), (200, 1, 12, 1, 7))
+        self.assertNotIn("cost", d)                                      # not the testing organization: no tokens or prices
+        store.set_test_readers(oid, True)
+        self.assertIn("cost", self.call("GET", "/api/gate/usage", None, ck)[1])
+        self.assertEqual(self.call("GET", "/api/gate/usage")[0], 401)
+
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
         ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")

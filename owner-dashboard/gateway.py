@@ -668,6 +668,10 @@ def handle(h):
             if p.startswith("/api/"): h.close_connection = True; return _msg(h, 403, "terms_required", "Accept the terms to continue.")
             if method in ("GET", "HEAD") and (p == "/" or re.fullmatch(r"/[^/]+\.html", p)): return h._send(302, b"", "text/plain", headers=[("Location", "terms-accept.html")])
     if p == "/api/terms" and method == "GET": return h._json(200, {"needed": False})
+    if p == "/api/gate/usage" and method == "GET":                   # the app's Usage page: this organization's own numbers, for its admins
+        if not org: return _msg(h, 401, "locked", "Enter your access code first.")
+        if actor and store.member_role(org, actor) == "viewer": return _msg(h, 403, "admins_only", "Only an admin can see usage.")
+        return h._json(200, _usage_of(org))
     if p == "/api/gate/sharing" and method == "GET":                 # where the app sends a chat its person agreed to share: this server, or nowhere
         return h._json(200, {"master_url": config.PUBLIC_URL if org and _may_share(org) else None})
     if p == "/api/gate/recordings" and method == "POST" and (_plan(org) or {}).get("features", {}).get("record") is False:
@@ -806,6 +810,8 @@ def _live_read(h, org, target):
         engine = _live_reader(org)
         if not engine: return h._json(200, {"ai": None})
         if not _live_turn(org): return _msg(h, 429, "slow_down", "Still reading the last lines.")
+        label = next((k for k, v in engine_connector.KEYS.items() if v == engine.get("key")), "")
+        if label: store.record_live_read(org, label, len(req.get("messages") or []))
         req["ai"] = engine
     return _proxy(h, "POST", target, json.dumps(req).encode())
 
@@ -842,6 +848,15 @@ def _ai_read(h, org, target):
     if not engine or engine.get("key") == "rules": return _msg(h, 409, "no_ai", "AI reading is not switched on yet. Please contact Felixa.")
     body = {"prompt": req["prompt"], "engine": {k: v for k, v in engine.items() if k in ("key", "model", "consent_cloud")}}
     return _proxy(h, "POST", target, json.dumps(body).encode())
+
+
+def _usage_of(org):
+    got = store.org_usage(org)
+    if not store.test_readers(org):                                  # tokens and prices are the owner's business: a customer sees what ran and how often
+        for k in ("tokens_in", "tokens_out", "cost", "currency"): got.pop(k, None)
+        for r in got["runs"]:
+            for k in ("tokens_in", "tokens_out", "cost"): r.pop(k, None)
+    return got
 
 
 LIVE_AI_EVERY = 20                                                  # seconds between two AI readings of one organization
