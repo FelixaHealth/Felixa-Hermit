@@ -32,7 +32,7 @@
     info = s;
     $('intro').textContent = s.intro;
     s.boxes.forEach(function (b) { box(b.text, b.url, b.key); });
-    if (s.training && !sharing()) box(s.training.text, s.training.url, 'training').setAttribute('data-optional', '');
+    if (s.training) box(s.training.text, s.training.url, 'training').setAttribute('data-optional', '');
     $('boxes').style.display = 'grid'; $('boxes').style.gap = '10px';
     s.notes.forEach(function (n) { var p = document.createElement('p'); p.textContent = n; $('notes').appendChild(p); });
     $('email').hidden = !!s.email; $('email').addEventListener('input', ready);
@@ -44,7 +44,7 @@
     var boxes = {}; ticks().forEach(function (c) { boxes[c.name] = c.checked; });
     var opt = document.querySelector('#boxes input[data-optional]'), share = opt && opt.checked ? info.training.hash : '';
     $('go').disabled = true; say('');
-    fetch('api/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boxes: boxes, email: $('email').value.trim(), training: share }) })
+    fetch('api/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boxes: boxes, email: $('email').value.trim(), training: share, sharing: sharing() }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || j.error || 'Something went wrong. Try again.'); if (opt) keep(j.training); }); })
       .then(function () { location.replace(onward); })
       .catch(function (err) { say(err.message); ready(); });
