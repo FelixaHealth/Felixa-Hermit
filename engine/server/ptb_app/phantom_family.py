@@ -53,7 +53,7 @@ def units_of(all_msgs: Sequence[Mapping], req: Mapping) -> tuple[list[dict], int
     return units, set_aside
 
 
-def read(req: Mapping, all_msgs: Sequence[Mapping], caller, say: Callable[[str, int, int], None]) -> dict:
+def read(req: Mapping, all_msgs: Sequence[Mapping], caller, say: Callable[[str, int, int], None], pages: bool = True) -> dict:
     """One Phantom reading: result["phantom"]. Raises AnalysisError when Phantom cannot run at all."""
     bridge = _bridge()
     eng = req["engine"]; units, set_aside = units_of(all_msgs, req)
@@ -65,7 +65,7 @@ def read(req: Mapping, all_msgs: Sequence[Mapping], caller, say: Callable[[str, 
     templated = call is not None and hasattr(caller, "follow_schema")
     if templated: caller.follow_schema = True
     try:
-        got = bridge.run_phantom(units, call, sensitivity=SENSITIVITY.get(str(req.get("sensitivity") or ""), "medium"), rules=word_rules, pages=True, progress=lambda msg: say("Reading with Phantom", 0, 1),
+        got = bridge.run_phantom(units, call, sensitivity=SENSITIVITY.get(str(req.get("sensitivity") or ""), "medium"), rules=word_rules, pages=pages, progress=lambda msg: say("Reading with Phantom", 0, 1),
                                  cancelled=(stopped.is_set if stopped is not None else None))
     except bridge.BridgeError as e:
         raise AnalysisError("phantom_failed", str(e)) from None

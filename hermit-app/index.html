@@ -12270,6 +12270,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if (wait) { const l = box.querySelector('.vr-level'); l.hidden = false; l.textContent = wait; l.dataset.at = 'Wait'; box.querySelector('.vr-calm').hidden = true; delete win.dataset.level; return; }
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
+    var up=window.LiveRadar&&window.LiveRadar.lift(); if(up&&take.since&&up>(take.stage||0)&&!(take.eased&&now-take.eased<4000)){ take.stage=up; take.tension=[0.4,2,3.5,8][up]; take.hitAt=now; take.eased=0; }
     /* a stage nobody feeds cools by itself: escalation after half a minute, the rest a little later */
     if (take.stage && now - (take.hitAt || 0) > (take.stage === 3 ? 30000 : 25000)) { take.stage = take.stage === 3 ? 1 : 0; take.tension = [0.4, 2][take.stage]; take.eased = now; take.hitAt = now; }
     const st = take.since ? take.stage || 0 : 0, easing = !!take.eased && now - take.eased < 8000 && st < 3, label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
@@ -15419,8 +15420,8 @@ body.live-radar #radar{padding-bottom:150px}</style>
 <script id="hm-liverad">/* The microphone on Hermit's Radar. Each sentence heard becomes a message with a mark by the escalation model (T, I, E, or calm), made on this device
    from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
 window.LiveRadar=(function(){
-  var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false;
-  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; }
+  var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false,full=null,phan=null,gen=0,off=false,busy={},again={},lifted=0,lift=0;
+  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; gen++; off=false; busy={}; again={}; lifted=0; lift=0; strip(); }
   function mark(n,m){ marks.push({exchange_id:'mic',n:n,mark:m}); }
   function add(who,text,heard){
     var n=msgs.length+1, was=stage;
@@ -15429,11 +15430,56 @@ window.LiveRadar=(function(){
     else if(heard.hit) mark(n,stage===3?'E':'I');
     else if(stage===1&&!was) mark(n,'T');
     var k=msgs.length; if(k>3&&msgs[k-2].who===who&&msgs[k-3].who===who&&msgs[k-4].who!==who) mark(n,'Q');      /* third message in a row with no answer */
-    stages.push(stage); draw();
+    stages.push(stage); draw(); ask('hermit'); ask('phantom');
+  }
+  /* every word-rule method of Hermit and of Phantom reads the lines on the server (POST /api/live/read): no AI, nothing stored, no analysis of the plan taken */
+  function ask(engine){
+    if(off) return;
+    if(busy[engine]){ again[engine]=true; return; }
+    busy[engine]=true;
+    var mine=gen, first=Math.max(0,msgs.length-120), sent=msgs.slice(first);
+    fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:engine,messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
+      .then(function(r){ if(r.status===401||r.status===404&&engine==='hermit') off=true; return r.ok?r.json():null; })
+      .then(function(j){ if(!j||mine!==gen) return; if(engine==='hermit'&&j.result){ full={res:j.result,first:first}; escalated(); draw(); } else if(j.phantom){ phan=j.phantom; } strip(); },function(){})
+      .then(function(){ if(mine!==gen) return; busy[engine]=false; if(again[engine]){ again[engine]=false; setTimeout(function(){ if(mine===gen) ask(engine); },engine==='phantom'?4000:600); } });
+  }
+  function engineStages(){
+    var out={}; if(!full) return out;
+    (((full.res.fem||{}).exchange_results)||[]).forEach(function(e){ (((e.loud||{}).by_message)||[]).forEach(function(b){ out[+b.n+full.first]=+b.stage; }); });
+    return out;
+  }
+  function engineMarks(){ return full?((full.res.fem||{}).marks||[]).map(function(m){ return {exchange_id:'mic',n:+m.n+full.first,mark:m.mark}; }):[]; }
+  /* a new step up found by the engine also moves the palm of the recording window */
+  function escalated(){
+    var st=engineStages(), top=0;
+    engineMarks().forEach(function(m){ if(m.n>lifted&&(m.mark==='T'||m.mark==='I'||m.mark==='E')&&m.n>=msgs.length-1){ lifted=m.n; top=Math.max(top,st[m.n]||(m.mark==='E'?3:m.mark==='I'?2:1)); } });
+    if(top) lift=Math.min(3,top);
   }
   function model(){
-    var ns=msgs.map(function(m){ return m.n; });
-    return {fem:{status:'read',exchange_results:msgs.length?[{exchange_id:'mic',ns:ns,loud:{by_message:ns.map(function(n,i){ return {n:n,stage:stages[i]}; })}}]:[],marks:marks},patterns:[],summary:{}};
+    var ns=msgs.map(function(m){ return m.n; }), r=full?full.res:{}, deep=engineStages(), seen={}, all=[];
+    var at=function(n,i){ return marks.some(function(m){ return m.n===n&&m.mark==='G'; })?stages[i]:Math.max(stages[i],deep[n]||0); };      /* a calming line keeps its step down */
+    engineMarks().concat(marks).forEach(function(m){ var k=m.n+m.mark; if(!seen[k]){ seen[k]=1; all.push(m); } });
+    var out={fem:{status:'read',exchange_results:msgs.length?[{exchange_id:'mic',ns:ns,loud:{by_message:ns.map(function(n,i){ return {n:n,stage:at(n,i)}; })}}]:[],marks:all},patterns:[],summary:r.summary||{}};
+    if(full&&!full.first){ out.patterns=r.patterns||[]; if(r.dem) out.dem=r.dem; if(r.safety) out.safety=r.safety; }
+    return out;
+  }
+  /* what both methods found, one chip each, above the Radar */
+  function chips(){
+    var got=[], add=function(t,n){ if(!t) return; var had=got.filter(function(x){ return x[0]===t; })[0]; if(had) had[1]+=n||1; else got.push([t,n||1]); };
+    var r=full?full.res:{};
+    (((r.candidates||{}).flags)||r.flags||[]).forEach(function(f){ add((f.behaviour||{}).name,f.occurrences); });
+    (r.patterns||[]).forEach(function(p){ add(p.name||p.title); });
+    ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ add(m.name); }); });
+    var f=(phan&&phan.flags)||{}; (f.high||[]).concat(f.medium||[]).forEach(function(x){ var had=got.filter(function(y){ return y[0]===x[0]; })[0]; if(!had) got.push([x[0],x[1]]); });
+    var v=phan&&phan.vibe; if(v&&typeof v.score==='number') got.push(['Vibe '+v.score+'/10',1]);
+    return got;
+  }
+  function strip(){
+    var sec=document.getElementById('radar'), box=document.getElementById('rd-live'), got=drawn||shown?chips():[];
+    if(!sec) return;
+    if(!got.length){ if(box) box.remove(); return; }
+    if(!box){ box=document.createElement('div'); box.id='rd-live'; var card=document.getElementById('rdsvg'); while(card&&card.parentNode!==sec) card=card.parentNode; sec.insertBefore(box,card); }
+    box.textContent=''; got.forEach(function(x){ var b=document.createElement('span'); b.textContent=x[0]+(x[1]>1?' \u00d7'+x[1]:''); box.appendChild(b); });
   }
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
@@ -15445,13 +15491,13 @@ window.LiveRadar=(function(){
     drawn=true; setStageModel(model(),msgs,'live'); rdRebuild(); RD.play=false; RD.n=Math.max(1,msgs.length); paint();
     var b=document.getElementById('rdplay'); if(b) b.textContent='Play';
   }
-  function open(){ shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); }
+  function open(){ shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); strip(); }
   function hide(){ shown=false; document.body.classList.remove('live-radar'); }
   function close(){
     var had=drawn; drawn=false; hide(); reset(); if(!had) return;
     setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); RD.play=true; var b=document.getElementById('rdplay'); if(b) b.textContent='Pause'; paint();
   }
-  return {add:add,open:open,hide:hide,close:close,reset:reset,count:function(){ return msgs.length; }};
+  return {add:add,open:open,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },count:function(){ return msgs.length; }};
 })();
 </script>
 <style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
@@ -15504,5 +15550,6 @@ html body #overview #ov-people-h::before{content:"";display:inline-block;width:2
  html body #events button:is(.btn,.pri):not(.ib):not([class*=cal]){flex:0 0 auto!important;width:auto!important;margin-left:auto}
 }
 </style>
+<style>#rd-live{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}#rd-live span{padding:2px 10px;border-radius:999px;background:#f7a21b;color:#241a08;font-size:13px;line-height:1.6}</style>
 </body>
 </html>
