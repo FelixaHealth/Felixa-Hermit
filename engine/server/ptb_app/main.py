@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, alongside, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, alongside, atrest, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -483,9 +483,15 @@ def housekeeping() -> Sweeper:
     return Sweeper([store.sweep, _sweep_pictures, _sweep_review_runs, _sweep_caches], SWEEP_SECONDS)
 
 
+def seal_storage() -> None:
+    """Shared files and saved reviews on the server's disk: see atrest.py."""
+    atrest.seal_all("engine", ingest.seal_jobs() + [lambda: atrest.seal_rows(str(RS.db_path()), "reviews", "id", ("excerpts", "context_before"))])
+
+
 @contextlib.asynccontextmanager
 async def _lifespan(app):
     callers.set_stopped(False); undo = hangup_ends_like_term(); sweeper = housekeeping().start()
+    seal_storage()                                                            # does nothing until a storage key is set (atrest.py)
     yield
     sweeper.stop()
     callers.set_stopped(True); callers.kill_live_children()                  # server stop: no `claude` child is left running

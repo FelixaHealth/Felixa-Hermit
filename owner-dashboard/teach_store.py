@@ -6,6 +6,7 @@ A teacher answers each block that has a difference: a (reader a is right), b (re
 Real chats are stored with people masked as P1, P2 and only with the consent flag."""
 from __future__ import annotations
 import contextlib, json, os, re, sqlite3, time
+import atrest
 import config
 import namepseudo as NP
 import teach_patterns as P
@@ -93,7 +94,8 @@ def conn():
     _migrate_raters(c)
     _migrate_pools(c)
     for r in c.execute("SELECT id, messages FROM items WHERE lang=''").fetchall():          # older items get their language once
-        c.execute("UPDATE items SET lang=? WHERE id=?", (detect_lang(json.loads(r["messages"])), r["id"]))
+        try: c.execute("UPDATE items SET lang=? WHERE id=?", (detect_lang(json.loads(atrest.dec_text(r["messages"]))), r["id"]))
+        except atrest.Locked: continue
     c.commit()
     return c
 
@@ -271,9 +273,9 @@ def add_item(item_id: str, source: str, messages: list[dict], a: dict, b: dict, 
         if rank is None:
             rank = (c.execute("SELECT COALESCE(MAX(rank),0) FROM items").fetchone()[0]) + 1
         c.execute("INSERT INTO items(id,source,consent,messages,reader_a,reader_b,a,b,pattern,blocks,held_out,rank,created,stages,lang,suggestions,gold) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                  (item_id, source, int(bool(consent)), json.dumps(msgs), reader_a, reader_b, json.dumps(a), json.dumps(b), pattern,
+                  (item_id, source, int(bool(consent)), atrest.enc_text(json.dumps(msgs)), reader_a, reader_b, json.dumps(a), json.dumps(b), pattern,
                    json.dumps(blocks), int(R.held_out(item_id)), rank, int(time.time()), json.dumps(stages), detect_lang(msgs),
-                   json.dumps(P.clean_suggestions(suggestions)), json.dumps(clean_gold(gold, n)) if gold else None))
+                   atrest.enc_text(json.dumps(P.clean_suggestions(suggestions))), json.dumps(clean_gold(gold, n)) if gold else None))
     return True
 
 
@@ -353,11 +355,12 @@ def set_readings(item_id: str, a: dict, b: dict, stages: list | None = None, rea
 
 def _row(r) -> dict:
     d = dict(r)
+    d["messages"] = atrest.dec_text(d["messages"])
     for k in ("messages", "a", "b", "blocks", "stages"):
         d[k] = json.loads(d[k])
     if d.get("source") == "real":
         d["messages"] = scrub(d["messages"])
-    d["suggestions"] = json.loads(d.get("suggestions") or "[]")
+    d["suggestions"] = json.loads(atrest.dec_text(d.get("suggestions") or "[]"))
     d["gold"] = json.loads(d["gold"]) if d.get("gold") else None
     d["held_out"] = bool(d["held_out"])
     return d

@@ -3,6 +3,7 @@ Each belongs to one organization and, inside it, to the person who signed in wit
 They are kept in a database of their own: the words and the sound never go into Master's records, its logs or its reports. Standard library only."""
 import contextlib, hashlib, json, math, os, re, shutil, sqlite3, threading
 
+import atrest
 import config
 
 MOST = 45_000_000            # one sound; a larger one (a long video) keeps its text only, as in Felixa Phantom
@@ -70,7 +71,7 @@ def _mime(v):
 
 
 def _public(row):
-    return {**json.loads(row["body"]), "id": row["id"], "digest": row["digest"], "mime": row["mime"], "size": row["size"]}
+    return {**json.loads(atrest.dec_text(row["body"])), "id": row["id"], "digest": row["digest"], "mime": row["mime"], "size": row["size"]}
 
 
 def _row(c, org, who, rid):
@@ -95,7 +96,7 @@ def add(org, who, raw):
     if len(sound) > MOST: sound = b""
     digest = hashlib.sha256(sound).hexdigest() if sound else str(meta.get("digest") or "")
     if not re.fullmatch(r"[0-9a-f]{64}", digest): raise Refused(400, "bad_recording", "That recording could not be read.")
-    body = json.dumps(words, ensure_ascii=False)
+    body = atrest.enc_text(json.dumps(words, ensure_ascii=False))
     need = len(sound) + len(body)
     with LOCK, _db() as c:
         same = c.execute("SELECT * FROM rec WHERE org=? AND who=? AND digest=?", (org, who, digest)).fetchone()
@@ -107,7 +108,7 @@ def add(org, who, raw):
         if sound:
             part = _file(rid) + ".part"
             try:
-                with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f: f.write(sound)
+                with os.fdopen(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f: f.write(atrest.enc_bytes(sound))
                 os.replace(part, _file(rid))
             except OSError:
                 with contextlib.suppress(OSError): os.remove(part)
@@ -118,10 +119,10 @@ def add(org, who, raw):
 def change(org, who, rid, new):
     """A new name or folder."""
     with _db() as c:
-        words = json.loads(_row(c, org, who, rid)["body"])
+        words = json.loads(atrest.dec_text(_row(c, org, who, rid)["body"]))
         for key in ("name", "folder"):
             if key in new: words[key] = _text(new[key], 200, key)
-        c.execute("UPDATE rec SET body=? WHERE id=?", (json.dumps(words, ensure_ascii=False), rid))
+        c.execute("UPDATE rec SET body=? WHERE id=?", (atrest.enc_text(json.dumps(words, ensure_ascii=False)), rid))
         return _public(_row(c, org, who, rid))
 
 
@@ -136,7 +137,7 @@ def sound(org, who, rid):
     with _db() as c:
         r = _row(c, org, who, rid)
     if not r["size"]: raise Refused(404, "no_sound", "The sound of this recording was not kept.")
-    with open(_file(rid), "rb") as f: return r["mime"], f.read()
+    with open(_file(rid), "rb") as f: return r["mime"], atrest.dec_bytes(f.read())
 
 
 def handle(h, method, path, org, actor):
@@ -168,3 +169,14 @@ def handle(h, method, path, org, actor):
     except Refused as e:
         h.close_connection = True                                  # a body that was not read must not be taken for the next request
         return h._json(e.status, {"code": e.code, "message": e.message})
+    except atrest.Locked:
+        h.close_connection = True
+        return h._json(503, {"code": "locked", "message": "Recordings are locked for the moment. Please contact Felixa."})
+
+
+def seal_jobs():
+    """What was saved before storage was encrypted: the text of each recording and its sound."""
+    jobs = [lambda: atrest.seal_rows(os.path.join(folder(), "recordings.db"), "rec", "id", ("body",))]
+    if os.path.isdir(folder()):
+        jobs += [lambda p=os.path.join(folder(), name): atrest.seal_file(p) for name in sorted(os.listdir(folder())) if name.endswith(".sound")]
+    return jobs

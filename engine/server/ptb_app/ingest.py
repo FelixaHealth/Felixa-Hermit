@@ -28,6 +28,8 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from . import atrest
+
 FILE_NAME = "live_sources.json"
 KEY_PREFIX = "rk_live_"
 TEXT_MAX = 2000                  # characters of one message
@@ -83,7 +85,7 @@ def _keep(uid: str) -> None:
     d = _added(); d.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = d / (uid + ".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as f: json.dump(_uploads[uid], f, ensure_ascii=False)
+    with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(atrest.enc_text(json.dumps(_uploads[uid], ensure_ascii=False)))
     os.replace(tmp, d / (uid + ".json"))
 
 
@@ -92,10 +94,15 @@ def _read_kept() -> None:
     got = []
     for p in _added().glob("up_*.json"):
         try:
-            u = json.loads(p.read_text("utf-8"))
+            u = json.loads(atrest.dec_text(p.read_text("utf-8")))
             if isinstance(u["messages"], list) and isinstance(u["label"], str): got.append((u["created_at"], p.stem, u))
-        except (OSError, ValueError, KeyError, TypeError): continue          # one damaged file does not take the others with it
+        except (OSError, ValueError, KeyError, TypeError, atrest.Locked): continue          # one damaged file does not take the others with it
     for _, uid, u in sorted(got, key=lambda x: x[:2]): _uploads[uid] = u
+
+
+def seal_jobs() -> list:
+    """Shared files that were saved before storage was encrypted."""
+    return [lambda p=p: atrest.seal_file(str(p), text=True) for p in sorted(_added().glob("up_*.json"))] if keeping() else []
 
 
 def _load() -> None:
@@ -320,6 +327,7 @@ def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: 
         _uploads[uid] = u
         try: _keep(uid)
         except OSError: _uploads.pop(uid, None); return None
+        except atrest.Locked: _uploads.pop(uid, None); raise          # storage is locked: not shown as added when it was not saved
         return _public_upload(uid)
 
 

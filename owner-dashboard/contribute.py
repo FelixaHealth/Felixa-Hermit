@@ -9,7 +9,7 @@ No message text is written to a log. The IP address is used for a counter in mem
 from __future__ import annotations
 import contextlib, hashlib, hmac, json, logging, os, re, secrets, threading, time
 from urllib.parse import parse_qs, urlsplit
-import config, store
+import atrest, config, store
 import mailout, mail_html
 import teach_ingest as I
 import teach_patterns as P
@@ -398,7 +398,7 @@ def chat(h) -> None:
         if r["day"] == day and r["day_count"] >= DAILY_CAP:
             return _fail(h, 429, f"At most {DAILY_CAP} chats a day. Try again tomorrow.")
         c.execute("UPDATE contrib_installs SET day=?, day_count=? WHERE install_id=?", (day, (r["day_count"] + 1) if r["day"] == day else 1, inst["install_id"]))
-        c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created) VALUES(?,?,?,?,?,?)", (cid, inst["install_id"], chash, body, len(body), _now()))
+        c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created) VALUES(?,?,?,?,?,?)", (cid, inst["install_id"], chash, atrest.enc_text(body), len(body), _now()))
         pos = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state IN ('pending','working','leased')").fetchone()[0]
     log.info("contribute chat accepted %s messages=%d", inst["install_id"], len(masked))
     start_worker()
@@ -534,11 +534,13 @@ def _run_one(row: dict) -> None:
                 break
         time.sleep(BUSY_WAIT)
     try:
-        msgs = json.loads(row["messages"])
+        msgs = json.loads(atrest.dec_text(row["messages"]))
         I.process(job, msgs, False, id_prefix=_prefix_for(row["install_id"]), on_item=lambda item: _link(row["install_id"], item))
         _finish(row["chat_id"], "done", row["attempts"] + 1)
     except I.Cancelled:
         pass                                                              # revoked: the row is already gone
+    except atrest.Locked:                                                 # the storage key is missing or wrong: the chat waits, and no try is counted against it
+        _finish(row["chat_id"], "retry", row["attempts"], RETRY_DELAY)
     except Exception as e:
         log.warning("contribute chat could not be read: %s", type(e).__name__)
         n = row["attempts"] + 1
@@ -624,7 +626,7 @@ def lease(limit: int, now: int | None = None) -> list[dict]:
         _expire_leases(c, now)
         for r in c.execute("SELECT chat_id, messages FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created, chat_id LIMIT ?", (now, limit)).fetchall():
             c.execute("UPDATE contrib_inbox SET state='leased', lease_until=? WHERE chat_id=?", (now + LEASE_SECONDS, r["chat_id"]))
-            out.append({"chat_id": r["chat_id"], "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(r["messages"])]})
+            out.append({"chat_id": r["chat_id"], "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(atrest.dec_text(r["messages"]))]})
     return out
 
 
