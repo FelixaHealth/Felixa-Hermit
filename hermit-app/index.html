@@ -16141,7 +16141,7 @@ html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),sel
 })();
 </script>
 <style>/* Paste, Record and Choose file: one row */
-@media(max-width:640px){html body #flow #source #so-v9 :is(.v9-quick button.v9-big,#v9-dz button#v9-choose){font-size:13px!important;gap:4px!important}}
+@media(max-width:640px){html body #flow #source #so-v9 :is(.v9-quick button.v9-big,#v9-dz button#v9-choose){font-size:12.5px!important;gap:3px!important}}
 @media(max-width:640px){
 html body #flow #source #so-v9{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;align-content:start}
 html body #flow #source #so-v9>*{grid-column:1/-1;min-width:0}
@@ -16169,5 +16169,35 @@ html body .rdph,html body .prn{white-space:nowrap!important;overflow:hidden;text
 html body .prn{display:inline-block;vertical-align:bottom}
 }
 </style>
+<style>/* computer: a narrow side menu that stays open, every row on one line and one column of icons */
+@media(min-width:901px){
+html body .app.app,html body .app.app.sb-folded{grid-template-columns:232px minmax(0,1fr)!important}
+html body .app #sbar.sb{display:flex!important;transform:none!important;width:auto!important;padding-left:8px!important;padding-right:8px!important}
+html body #sbclose,html body #sbunfold{display:none!important}
+html body #sbar .sb-scroll>:first-child img{max-width:52px!important;max-height:52px!important}
+html body #sbar #sbx-all{position:absolute!important;top:22px;right:12px;left:auto!important;margin:0!important;z-index:3}
+html body #sbar.sb .sbf{flex-direction:column;align-items:stretch!important}
+html body #sbar.sb .sbf :is(button,a){width:100%!important;display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;gap:11px!important;padding:0 12px!important;margin:0!important;text-align:left}
+html body #sbar.sb .sbf :is(button,a)>svg{width:18px!important;height:18px!important;flex:none}
+html body #sbar.sb :is(.nv,.grpbtn,summary){white-space:nowrap;min-width:0}
+html body #sbar.sb :is(.nv,.grpbtn) :is(.en,span){overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body #sbar.sb :is(.grpbtn,.nv){font-size:14px!important;gap:9px;padding-right:6px!important}
+}
+</style>
+<style>/* the slim strip: a tiny guide line, gold where you are; no Terms row in the menu */
+html body #sbar .sbf #sbf-terms,html body #vip-terms{display:none!important}
+html.rail body #rail{background-image:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.16));background-repeat:no-repeat;background-size:1px 100%;background-position:3px 0}
+html.rail body #rail button{position:relative;overflow:visible}
+html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;top:10px;bottom:10px;width:3px;border-radius:3px;background:#f7c45a}
+</style>
+<script>/* the slim strip marks where you are: the gold tick on the guide line */
+(()=>{ const sb=document.getElementById('sbar'); if(!sb) return;
+  const PICK={Organization:'#wp-fold',Radar:'.nv[data-s=radar]',Analysis:'.nv[data-s=flow]',Interactions:'#cm-fold',Escalation:'#rp-fold',Insights:'.nv[data-s=insights]',Reports:'.nv[data-s=reports]',Live:'#lv-fold',Settings:'.sx2-set'};
+  const mark=()=>{ const cur=sb.querySelector('.nv.on'); document.querySelectorAll('#rail button[aria-label]').forEach(b=>{ const src=PICK[b.getAttribute('aria-label')]&&sb.querySelector(PICK[b.getAttribute('aria-label')]); if(!src) return;
+      const box=src.getAttribute('aria-controls')&&document.getElementById(src.getAttribute('aria-controls'));
+      const on=!!cur&&(src===cur||!!(box&&box.contains(cur))); if(b.classList.contains('on')!==on) b.classList.toggle('on',on); }); };
+  new MutationObserver(mark).observe(sb,{subtree:true,attributes:true,attributeFilter:['class']}); setTimeout(mark,700);
+})();
+</script>
 </body>
 </html>
