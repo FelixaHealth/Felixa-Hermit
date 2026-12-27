@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  if (/^\/vip\//.test(location.pathname)) document.documentElement.classList.add('vip');
+  if (/^\/vip\//.test(location.pathname)) { document.documentElement.classList.add('vip'); $('name').src = 'terms-name-vip.png'; $('name').alt = 'VIP'; }
   var next = new URLSearchParams(location.search).get('next') || '';
   var onward = /^[a-z-]+\.html$/.test(next) ? next : './';
   var info = null;

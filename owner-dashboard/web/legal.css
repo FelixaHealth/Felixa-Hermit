@@ -7,16 +7,20 @@ h1,h2,h3{line-height:1.25;color:#ffd75e}
 .doc h1{font-size:23px;margin:0 0 6px}.doc h2{font-size:18px;margin:26px 0 8px}.doc h3{font-size:16px;margin:18px 0 6px}
 .doc p,.doc ul{margin:0 0 10px}.doc ul{padding-left:20px}
 .doc .more{margin-top:28px;padding-top:12px;border-top:1px solid rgba(215,210,201,.3);font-size:14px}
-.accept{max-width:420px;margin:0 auto}
-.accept h1{margin:0 0 4px;font-size:22px;text-align:center;letter-spacing:.1em;text-transform:uppercase}
-.accept .intro{margin:0 0 12px;text-align:center;color:#E9E6E0}
+/* the same head, sizes and spacing as Phantom's terms screen: the globe, the app's name, then "Terms" */
+.accept{max-width:420px;margin:-20px auto 0}
+.brand{position:relative;width:165px;height:165px;margin:0 auto -14px}
+.brand img{position:absolute;left:0;top:0;width:100%;height:100%}
+.accept h1{margin:26px 0 6px;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8}
+@media(max-width:600px),(max-height:800px){.brand{width:130px;height:130px;margin-bottom:-10px}.accept h1{margin-top:22px}}
+.accept .intro{margin:0 0 8px;font-size:16px;line-height:23.2px;color:#E6E6E6}
 .accept form{display:grid;gap:10px}
-.accept .email{height:48px;border-radius:12px;border:1px solid rgba(215,210,201,.45);background:rgba(30,24,15,.75);color:#F6F1E6;padding:0 14px;font:inherit;font-size:16px}
-.box{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(215,210,201,.35);cursor:pointer}
+.accept .email{box-sizing:border-box;height:46px;margin-bottom:2px;border-radius:12px;border:2px solid #6e6e6e;background:#0d0d0d;color:#fff;padding:0 14px;font:inherit;font-size:16px}
+.box{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(215,210,201,.35);cursor:pointer;line-height:1.5}
 .box input{width:20px;height:20px;margin:1px 0 0;accent-color:#ffc21a}
 .box a{white-space:nowrap;margin-left:6px}
-.notes{font-size:13px;line-height:1.45;color:#A69A84}.notes p{margin:0 0 8px}
-.go{height:48px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff9a1f 100%);color:#1a1203;font:700 16px system-ui;cursor:pointer}
+.notes{font-size:13px;line-height:1.45;color:#c9c9c9}.notes p{margin:0 0 8px}
+.go{height:48px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff9a1f 100%);color:#1a1203;font:800 18px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer}
 .go[disabled]{opacity:.45;cursor:default}
 .out{display:block;margin:10px auto 0;background:none;border:0;color:#ffd75e;font:600 13px system-ui;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 #msg{min-height:20px;margin-top:8px;text-align:center;color:#ffb0a5}
