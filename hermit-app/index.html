@@ -12983,13 +12983,12 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<div class="vr-script" data-vr="words" hidden><ol data-vr="said" aria-label="Words heard so far" aria-live="polite"></ol></div>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
-      +'<div class="vr-acts"><button type="button" class="vr-act vr-radarkey" data-vr="radar" data-on="listen" aria-pressed="false" aria-label="Show the Radar" title="Show the Radar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+'<button type="button" class="vr-act" data-vr="script" data-on="listen" aria-pressed="false" aria-label="Transcript" title="Transcript"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="vr-cap">Transcript</span></button>'+'<button type="button" class="vr-act" data-vr="fold" aria-label="Hide the voice lines" title="Hide the voice lines" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l5 5 5-5M7 13l5 5 5-5"/></svg></span><span class="vr-cap">Hide the voice lines</span></button><button type="button" class="vr-act" data-vr="tosave" aria-label="Save" title="Save" hidden><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg></span><span class="vr-cap">Save</span></button><button type="button" class="vr-act" data-vr="tosend" aria-label="Send to analytics" title="Send to analytics" hidden><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
+      +'<div class="vr-acts"><button type="button" class="vr-act vr-radarkey" data-vr="radar" data-on="listen" aria-pressed="false" aria-label="Show the Radar" title="Show the Radar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+'<button type="button" class="vr-act" data-vr="script" data-on="listen" aria-pressed="false" aria-label="Transcript" title="Transcript"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="vr-cap">Transcript</span></button>'+'<button type="button" class="vr-act" data-vr="tosave" aria-label="Save" title="Save" hidden><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg></span><span class="vr-cap">Save</span></button><button type="button" class="vr-act" data-vr="tosend" aria-label="Send to analytics" title="Send to analytics" hidden><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
       +act('play','review','Play')+act('read','review','Turn into text','pri')+'<button type="button" class="vr-act" data-vr="send" data-on="review" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('save','words','Save','pri')+'<button type="button" class="vr-act" data-vr="go" data-on="words" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
     var on=function(name,fn){ el(name).addEventListener('click',fn); };
     beepShow(); on('beep',function(){ beeping=!beeping; try{ localStorage.setItem('rec.beep',beeping?'1':'0'); }catch(e){} beepShow(); if(S) beep(S); });
-    on('fold',function(){ var off=d.body.classList.toggle('graph-off'), b=el('fold'), t=off?'Show the voice lines':'Hide the voice lines'; b.setAttribute('aria-pressed',String(off)); b.setAttribute('aria-label',t); b.title=t; b.querySelector('path').setAttribute('d',off?'M7 11l5-5 5 5M7 18l5-5 5 5':'M7 6l5 5 5-5M7 13l5 5 5-5'); window.dispatchEvent(new Event('resize')); });
     on('x',close); on('radar',function(){ mini(!win.hasAttribute('data-mini')); }); on('script',function(){ script(el('words').hidden); }); on('tosend',function(){ if(!S) return; S.send=true; script(false); stopRecording(); }); on('tosave',function(){ if(!S) return; S.keep=true; script(false); stopRecording(); }); on('stop',stopRecording); on('pause',pause); on('retry',start); on('again',again); on('read',function(){ if(S) S.send=false; read(); }); on('send',function(){ if(!S) return; S.send=true; read(); }); on('save',save); on('go',goOn);
     label('pause','Pause'); label('play','Play'); el('stop').querySelector('.vr-ib').innerHTML=SHOWN.Stop;
     on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ label('play','Stop'); el('play').classList.add('on'); } });
@@ -15867,6 +15866,8 @@ window.LiveRadar=(function(){
     c=el('div'); c.id='hm-con';
     ['hc-sits','hc-verdict','hc-mid','hc-pat'].forEach(function(n){ c.appendChild(el('div',n)); });
     var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-tox')); mid.appendChild(el('ul','hc-sig'));
+    var vf=el('button','hc-vf','\u25be'); vf.type='button'; vf.hidden=true; vf.setAttribute('aria-label','Hide the voice lines'); vf.title=vf.getAttribute('aria-label'); c.appendChild(vf);
+    vf.onclick=function(){ var off=document.body.classList.toggle('graph-off'), t_=off?'Show the voice lines':'Hide the voice lines'; vf.textContent=off?'\u25b4':'\u25be'; vf.setAttribute('aria-label',t_); vf.title=t_; window.dispatchEvent(new Event('resize')); say(); };
     var t=el('canvas'); t.id='hm-trk'; c.appendChild(t);
     var go=el('div','hc-go'), mic=el('button','hc-mic');
     mic.type='button'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
@@ -15937,14 +15938,14 @@ window.LiveRadar=(function(){
     var no=v.querySelector('.hc-no2'); no.hidden=!(lv&&!rp&&!idle);
     var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-8).reverse(); list.textContent='';
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
-    var side=!c.dataset.big&&!c.dataset.more&&window.matchMedia('(max-width:900px)').matches, tox=c.querySelector('.hc-tox'); tox.textContent='';
+    var side=!c.dataset.big&&!c.dataset.more, tox=c.querySelector('.hc-tox'); tox.textContent='';
     if(side){      /* on a phone the signals stand in their own narrow window beside the Radar: who, the sign, and what it was. Folded, the words go and the signs stay */
-      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf',folded?'\u2039':'\u203a'), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.setAttribute('aria-expanded',String(!folded));
+      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf',folded?'\u2039':'Signals \u203a'), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.setAttribute('aria-expanded',String(!folded));
       key.onclick=function(){ document.body.classList.toggle('tox-folded'); say(); window.dispatchEvent(new Event('resize')); }; head_.appendChild(key); tox.appendChild(head_);
       rows.forEach(function(x){ String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part){
         var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
-        li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.color=t[1]; }
-        li.appendChild(el('span','',part)); li.title=part; tox.appendChild(li); }); });
+        li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.setProperty('--s',t[1]); }
+        li.appendChild(el('span','',part)); li.title=part; li.className='hc-row'; tox.appendChild(li); }); });
       if(!rows.length){ var none=el('li'); none.appendChild(el('span','','No signals')); tox.appendChild(none); }
       while(tox.children.length>2&&tox.scrollHeight>tox.clientHeight+1) tox.removeChild(tox.lastChild);
       rows=[];
@@ -16008,7 +16009,7 @@ window.LiveRadar=(function(){
     var from0=0,      /* the whole conversation */
          clockNow=rp?msgs.length*STEP:Date.now(), t0=rp?(from0+1)*STEP:started||Date.now(), span=rp?Math.max(8*STEP,clockNow-t0):Math.max(60000,clockNow-t0), L=28, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
-    var sounded=msgs.some(function(m){ return m.voice; }), lane=20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=160, axis=13, rows=4, voice=sounded&&more&&!(document.body.classList.contains('graph-off')&&!big)?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
+    var sounded=msgs.some(function(m){ return m.voice; }), vfk=(document.querySelector('#hm-con .hc-vf')||{}).hidden=!sounded||!!big, lane=20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=136, axis=13, rows=4, voice=sounded&&more&&!(document.body.classList.contains('graph-off')&&!big)?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
@@ -16051,7 +16052,7 @@ window.LiveRadar=(function(){
       });
     }
     var every=span>600000?120000:span>240000?60000:span>90000?30000:15000; g.font='10px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.6;
-    if(rp) msgs.slice(from0).forEach(function(m,i){ if(i%5===0) g.fillText(m.no,Math.max(L+10,Math.min(w-18,X(Date.parse(m.at)))),h-axis/2); });
+    if(rp) msgs.slice(from0).forEach(function(m,i){ if(i%(5*Math.ceil(msgs.length/(5*Math.max(1,(R-L)/28))))===0) g.fillText(m.no,Math.max(L+10,Math.min(w-18,X(Date.parse(m.at)))),h-axis/2); });
     else for(var t=0;t<=span;t+=every) g.fillText(Math.floor(t/60000)+':'+('0'+Math.floor(t/1000)%60).slice(-2),Math.max(L+10,Math.min(w-18,X(t0+t))),h-axis/2);
     g.globalAlpha=1;
   }
@@ -16429,6 +16430,34 @@ body.radar-idle #hm-con .hc-sits:has(~ .hc-go){margin-right:var(--float,0px)}
   #hm-con:not([data-more]):not([data-big]) .hc-sig li.hc-sum{display:flex;gap:8px;text-transform:uppercase}
   #hm-con .hc-sig li.hc-t{color:#ff8a78}#hm-con .hc-sig li.hc-pre,#hm-con .hc-sig li .hc-pre{color:#ffd45a}#hm-con .hc-sig li .hc-t{color:#ff8a78}
   #hm-con .hc-sig li.hc-pl+li:not(.hc-pl){border-top:1px solid rgba(226,182,73,.5);padding-top:3px;opacity:1}
+}
+
+/* instrument panels: one bevelled frame for every window on the Radar, lit from above */
+html body #hm-con#hm-con :is(.hc-verdict,.hc-slot,.hc-tox,.hc-sig,.hc-pat,#hm-trk){border:1px solid rgba(226,182,73,.38);border-top-color:rgba(255,224,150,.8);background:linear-gradient(180deg,#262012 0,#141109 24px,#0a0906);box-shadow:inset 0 1px 0 rgba(255,228,160,.16),inset 0 -10px 16px rgba(0,0,0,.55),0 3px 0 #000,0 5px 10px rgba(0,0,0,.45)}
+/* the signals window: small readouts, one lamp colour for how bad, nothing louder than that */
+html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc-tox{display:flex;flex-direction:column;gap:3px;flex:none;align-self:stretch;min-height:0;width:132px;overflow:hidden;box-sizing:border-box;margin:0;padding:3px;list-style:none;border-radius:10px;color:#e9dcb4;cursor:pointer}
+html body.tox-folded #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc-tox{width:40px}
+#hm-con .hc-tox li{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+#hm-con .hc-tox li.hc-row,#hm-con .hc-tox li:not(:first-child){padding:2px 3px 2px 4px;border-radius:3px;border-left:2px solid var(--s,#8c7a45);background:linear-gradient(180deg,#070604,#151109);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,224,150,.1)}
+#hm-con .hc-tox li span{min-width:0;flex:1;overflow-wrap:anywhere;font-size:9.5px;line-height:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+#hm-con .hc-tox .hc-av{flex:none;width:13px;height:13px;opacity:.85}
+#hm-con .hc-tox .hc-av svg{width:13px;height:13px}#hm-con .hc-tox .hc-av svg circle:first-child{stroke-width:2}#hm-con .hc-tox .hc-av svg circle+circle,#hm-con .hc-tox .hc-av svg path{fill:#cdbb82}
+#hm-con .hc-tox .hc-av i{display:none}
+#hm-con .hc-tox i{line-height:0;flex:none}#hm-con .hc-tox i.hc-ic svg{width:11px;height:11px;margin:0}
+#hm-con .hc-tox .hc-tf{width:100%;height:19px;padding:0;border:1px solid rgba(226,182,73,.45);border-top-color:rgba(255,224,150,.85);border-radius:5px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 9.5px/16px inherit;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+html body.tox-folded #hm-con .hc-tox li span{display:none}
+html body.tox-folded #hm-con .hc-tox li{justify-content:center}
+/* the fold of the voice lines sits in the corner of the graph */
+html body #hm-con#hm-con .hc-vf{position:relative;z-index:3;flex:none;align-self:flex-end;width:34px;height:22px;margin:0 6px -28px 0;padding:0;border:1px solid rgba(255,224,150,.75);border-radius:6px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 13px/18px inherit;cursor:pointer}
+html body #hm-con#hm-con .hc-vf[hidden]{display:none}
+/* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
+@media (max-width:900px){
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc-tox{grid-column:2;grid-row:1;height:0;min-height:100%}
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-sig{max-height:13dvh}
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:0 1 auto;height:max(146px,20dvh);min-height:78px}
+  html body.graph-off #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{height:74px;min-height:60px}
+  html body.said-open #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-rows:minmax(150px,1fr) minmax(0,auto);min-height:200px}
 }
 </style>
 <style>/* after Stop: a slim bar at the foot, the result on the Radar stays in view */
