@@ -17424,5 +17424,22 @@ html body #profiles .prof-rec{gap:4px;font-size:12px}
  if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
+<style id="menu-calm">/* the side menu: one quiet background, one gold for icons, a fill only on the row you are on */
+html body #sbar#sbar#sbar.sb,html body #rail#rail{background:#121015!important;background-image:none!important;box-shadow:none!important}
+html body #sbar#sbar#sbar.sb{border-right:1px solid rgba(247,196,90,.22)!important}
+html body #sbar#sbar#sbar .sbx-head,html body #sbar#sbar#sbar .sbf.sbf-in{background:#121015!important;border:0!important;box-shadow:none!important}
+html body #sbar#sbar#sbar :is(#sb-scroll .grpbtn,#sb-scroll>button.nv,#wp-fold,#sx2-set,#sbf-login){background:transparent!important;box-shadow:none!important;border:0!important;text-shadow:none!important;color:#f3ecdd!important;font-weight:500!important;letter-spacing:.005em!important}
+html body #sbar#sbar#sbar :is(#sb-scroll .grpbtn,#sb-scroll>button.nv,#sx2-set,#sbf-login):is(:hover,[aria-expanded=true],.on){background:rgba(247,196,90,.10)!important;color:#fff!important}
+html body #sbar#sbar#sbar :is(.grpbtn,button.nv,#sx2-set,#sbf-login)>svg{color:#f1cd85!important}
+html body #sbar#sbar#sbar .sx2-chev{opacity:.55;justify-content:center;display:flex;align-items:center}
+html body #sbar#sbar#sbar .sbf{margin-top:8px!important;border-top:1px solid rgba(255,255,255,.08)!important;padding-top:6px!important}
+html body #sbar#sbar#sbar :is(#sbx-all,#sbx-rail){background:transparent!important;border:0!important;box-shadow:none!important;color:#b9b2a4!important}
+html body.app #sbar#sbar#sbar+#sbscrim,html body #sbar#sbar#sbar.sb.open+#sbscrim{background:rgba(12,10,8,.45)!important}
+html body #sbar#sbar#sbar.sb,html body #sbar#sbar#sbar.sb :is(button,.grpbtn,.nv,.sx2-set,.sbf-b,.wpn){font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
+@media screen and (max-width:700px){
+html body #sbar#sbar#sbar.open :is(#sb-scroll .grpbtn,#sb-scroll>button.nv,#sb-scroll #wp-fold.grpbtn){font-size:13.5px!important;padding-right:12px!important;gap:8px!important}
+html body #sbar#sbar#sbar.open :is(.grpbtn,button.nv) .chev{margin-left:auto!important;flex:none;width:12px;text-align:center;opacity:.55}
+}
+</style>
 </body>
 </html>
