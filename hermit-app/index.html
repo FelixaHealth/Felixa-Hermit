@@ -15797,8 +15797,11 @@ window.LiveRadar=(function(){
     say();
   }
   /* where the talk comes from, chosen on top: an uploaded chat (play it back at the foot) or the microphone */
-  var src='mic';
+  /* a fold mark carries no key of its own; set on the element so no app-wide button style paints one */
+  function bare(b){ [['background','transparent'],['border','0'],['box-shadow','none'],['color','rgba(255,224,150,.45)']].forEach(function(q){ b.style.setProperty(q[0],q[1],'important'); }); }
+  var src='mic', known=false;      /* known: there is a chat to show, even while the mic has cleared the screen */
   function ico(d,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+  function addFile(){ close(); idle=false; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); }
   function source(k){
     if(k===src) return; src=k; zoom('');
     if(k==='up'){ if(!load()) say(); }      /* load() brings the chat back itself, after the mic had cleared it from the screen */
@@ -15809,16 +15812,16 @@ window.LiveRadar=(function(){
     if(!bar){
       bar=el('div','hc-src'); bar.setAttribute('role','group'); bar.setAttribute('aria-label','Source');
       [['up','Upload','<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>'],['mic','Mic','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>']].forEach(function(q){
-        var b=el('button','hc-from'); b.type='button'; b.dataset.from=q[0]; b.innerHTML=ico(q[2],15)+'<span>'+q[1]+'</span>'; b.onclick=function(){ source(q[0]); }; bar.appendChild(b); });
-      var x=el('button','hc-shut','\u00d7'); x.type='button'; x.title='Close'; x.setAttribute('aria-label','Close'); x.onclick=leave; bar.appendChild(x); c.insertBefore(bar,c.querySelector('.hc-place'));
+        var b=el('button','hc-from'); b.type='button'; b.dataset.from=q[0]; b.innerHTML=ico(q[2],18); b.title=q[1]; b.setAttribute('aria-label',q[1]); b.onclick=function(){ if(q[0]==='up'&&(src==='up'||!known)) addFile(); else source(q[0]); }; bar.appendChild(b); });
+      /* one row: where the talk comes from, your part, then the sensitivity and close */
+      var head=el('div','hc-head'); c.insertBefore(head,c.querySelector('.hc-sits')||c.firstChild);
+      [bar,c.querySelector('.hc-place:not(.hc-kind)'),c.querySelector('.hc-sits')].forEach(function(e){ if(e) head.appendChild(e); });
       var pb=el('button','hc-play'); pb.type='button'; pb.onclick=function(){ run(!(rp&&rp.timer)); };
-      var add=el('button','hc-add'); add.type='button'; add.title='Add a file'; add.setAttribute('aria-label',add.title); add.innerHTML=ico('<path d="M12 5v14M5 12h14"/>',22);
-      add.onclick=function(){ close(); idle=false; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); };
-      go.appendChild(pb); go.appendChild(add);
+      go.appendChild(pb);
     }
     [].forEach.call(bar.querySelectorAll('.hc-from'),function(b){ var on=b.dataset.from===src; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
     var up=src==='up', play=go.querySelector('.hc-play');
-    c.dataset.from=src; go.querySelector('.hc-mic').hidden=up||!allowed(); go.querySelector('.hc-add').hidden=!up; play.hidden=!up||!rp;
+    c.dataset.from=src; go.querySelector('.hc-mic').hidden=up||!allowed(); play.hidden=!up||!rp;
     if(!rp){ delete c.dataset.play; return; }
     c.dataset.play='1';
     var word=rp.timer?'Pause':'Play'; if(play.title!==word){ play.title=word; play.setAttribute('aria-label',word); play.innerHTML=ico(rp.timer?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',24); }
@@ -15894,7 +15897,7 @@ window.LiveRadar=(function(){
     c=el('div'); c.id='hm-con';
     ['hc-sits','hc-verdict','hc-mid','hc-pat'].forEach(function(n){ c.appendChild(el('div',n)); });
     var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-tox')); mid.appendChild(el('ul','hc-sig'));
-    var vf=el('button','hc-vf'); vf.innerHTML=FOLD; vf.type='button'; vf.setAttribute('aria-label','Fold the graph'); vf.title=vf.getAttribute('aria-label'); c.appendChild(vf);
+    var vf=el('button','hc-vf'); bare(vf); vf.innerHTML=FOLD; vf.type='button'; vf.setAttribute('aria-label','Fold the graph'); vf.title=vf.getAttribute('aria-label'); c.appendChild(vf);
     vf.onclick=function(){ var off=document.body.classList.toggle('graph-off'), t_=off?'Unfold the graph':'Fold the graph'; vf.setAttribute('aria-expanded',String(!off)); vf.setAttribute('aria-label',t_); vf.title=t_; window.dispatchEvent(new Event('resize')); say(); };
     var t=el('canvas'); t.id='hm-trk'; c.appendChild(t);
     var from=null, dragged=false;
@@ -15905,7 +15908,7 @@ window.LiveRadar=(function(){
     t.addEventListener('click',function(e){ if(dragged){ dragged=false; e.stopPropagation(); } });
     var go=el('div','hc-go'), mic=el('button','hc-mic');
     mic.type='button'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
-    mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+    mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" style="fill:currentColor"/></svg>';
     mic.onclick=function(){ var b=document.getElementById('vr-top'); if(b) b.click(); };
     go.appendChild(mic); c.appendChild(go);
     var v=c.querySelector('.hc-verdict'); v.setAttribute('role','status');
@@ -15954,7 +15957,7 @@ window.LiveRadar=(function(){
       var chip_=function(word,tap){ var b=el('button','',word); b.type='button'; b.onclick=function(){ tap(); if(rp){ say(); return; } reread(); }; return b; };
       pl=el('div','hc-place'); pl.setAttribute('role','group'); pl.setAttribute('aria-label','Your part');
       /* each tab carries a small drawing: a person for your own talk, an eye for watching others */
-      var tab=function(word,draw,tap){ var b=chip_(word,tap); b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px">'+draw+'</svg>'); return b; };
+      var tab=function(word,draw,tap){ var b=chip_('',tap); b.title=word; b.setAttribute('aria-label',word); b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+draw+'</svg>'); return b; };
       pl.appendChild(tab('Personal','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-6 8-6s7 1 8 6"/>',function(){ keep('rec.who',mine()); })); pl.appendChild(tab('Monitor','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',function(){ keep('rec.who',3); })); c.insertBefore(pl,row);
       kd=el('div','hc-place hc-kind'); kd.setAttribute('role','group'); kd.setAttribute('aria-label','Kind of talk');
       ['Private','Work','Customer'].forEach(function(word,i){ kd.appendChild(chip_(word,function(){ keep('rec.mine',i); keep('rec.who',i); })); }); c.insertBefore(kd,c.querySelector('.hc-verdict').nextSibling); }
@@ -15977,7 +15980,7 @@ window.LiveRadar=(function(){
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
     var side=!c.dataset.big&&!c.dataset.more, tox=c.querySelector('.hc-tox'); tox.textContent='';
     if(side){      /* on a phone the signals stand in their own narrow window beside the Radar: who, the sign, and what it was. Folded, the words go and the signs stay */
-      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf',folded?'':'Signals'), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.setAttribute('aria-expanded',String(!folded));
+      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf'); bare(key), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.title=folded?'Unfold the signals':'Fold the signals'; key.setAttribute('aria-expanded',String(!folded));
       key.insertAdjacentHTML('beforeend',FOLD); key.onclick=function(){ document.body.classList.toggle('tox-folded'); say(); window.dispatchEvent(new Event('resize')); }; head_.appendChild(key); tox.appendChild(head_);
       rows.forEach(function(x){ String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part){
         var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
@@ -16119,7 +16122,7 @@ window.LiveRadar=(function(){
     'Put-down':'M12 3v13M6 11l6 6 6-6M4 21h16','Blaming':'M3 12h13M11 6l6 6-6 6M21 4v16','Heated language':'M12 2c1 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 2 1-2 0-4 1-7z'};
   var TOXIC=[['Threat','#ff3b30'],['Insult','#ff6a55'],['Hostile words','#ff6a55'],['Swearing','#ff8a1f'],['Put-down','#ffc21f'],['Blaming','#ffc21f'],['Heated language','#ff8a1f']];
   var heard='';      /* which signal is open to show its words */
-  var FOLD='<svg viewBox="0 0 24 24" width="22" height="18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-7 7 7 7M15 5l7 7-7 7"/></svg>';
+  var FOLD='<svg viewBox="0 0 24 24" width="14" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-7 7 7 7M15 5l7 7-7 7"/></svg>';
   function sign(t,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="'+t[1]+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="'+ICON[t[0]]+'"/></svg>'; }
   function signs(){
     var svg=document.getElementById('rdsvg'); if(!svg) return;
@@ -16203,7 +16206,7 @@ window.LiveRadar=(function(){
     var sec=document.getElementById('radar'), w=document.getElementById('vr-win');
     if(!sec||sec.classList.contains('hide')||(w&&w.open)||(!allowed()&&!chatThere())) return;
     if(!idle){ close(); idle=true; }
-    shown=true; window.scrollTo(0,0); document.body.classList.add('live-radar','radar-idle'); src=chatThere()?'up':'mic'; if(!chatThere()||!load()) draw(); say(); if(!clock) clock=setInterval(function(){ if(shown){ lay(); track(); } },500); requestAnimationFrame(say);
+    shown=true; window.scrollTo(0,0); document.body.classList.add('live-radar','radar-idle'); known=chatThere(); src=known?'up':'mic'; if(!known||!load()) draw(); say(); if(!clock) clock=setInterval(function(){ if(shown){ lay(); track(); } },500); requestAnimationFrame(say);
   }
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.nv[data-s=radar],#ov-radar-link')) setTimeout(ready,0); });
   /* an app that opens on the Radar shows this screen too, once the welcome is gone */
@@ -16456,7 +16459,6 @@ body.radar-idle #hm-con{z-index:20}body.radar-idle #radar{z-index:21}
 body.live-radar #rdsvg #rdlabels{display:none}
 body.radar-idle #hm-con .hc-go{display:flex;flex:none;justify-content:center;align-items:center;height:48px}
 body.radar-idle #hm-con .hc-verdict p{display:none}
-body.radar-idle #hm-con .hc-sits:has(~ .hc-go){margin-right:var(--float,0px)}
 @media (min-width:901px){#hm-con .hc-mid{height:42dvh}#hm-con .hc-slot{width:42dvh}}
 #hm-con .hc-go button{margin:0!important;cursor:pointer;font:700 13px/1 inherit;border-radius:10px;border:1px solid rgba(226,182,73,.55)!important;background:#171209!important;color:#f2e2b0!important;height:40px;padding:0 14px}
 #hm-con .hc-go button.hc-mic{width:64px;display:grid;place-items:center;padding:0;background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
@@ -16503,24 +16505,35 @@ html body #hm-con#hm-con .hc-vf[hidden]{display:none}
 html body.graph-off #hm-con#hm-con:not([data-big]) #hm-trk{flex:none;height:84px;min-height:60px}
 /* wide screens: the two round buttons stand beside the tabs and the chat button below the graph, never on them */
 @media (min-width:901px){
-  html body.radar-idle #hm-con#hm-con .hc-src{margin-right:var(--float,0px)}
-  html body.radar-idle #hm-con#hm-con .hc-place:not(.hc-kind){margin-right:var(--float,0px)}
+  html body.radar-idle #hm-con#hm-con .hc-head{margin-right:var(--float,0px)}
   html body.radar-idle #hm-con#hm-con{padding-bottom:30px}
 }
-/* Upload or Mic on top. An uploaded chat needs no other line: play sits at the foot */
-#hm-con .hc-src{display:none}
-body.radar-idle #hm-con#hm-con .hc-src{display:flex;gap:8px;flex:none}
-body.radar-idle #hm-con#hm-con .hc-src button{height:32px;margin:0;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(226,182,73,.55);border-radius:8px;background:#171209;color:#f2e2b0;font:700 12px/1 inherit;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 2px 0 #000;cursor:pointer}
-body.radar-idle #hm-con#hm-con .hc-src .hc-from{flex:1;min-width:0}
-body.radar-idle #hm-con#hm-con .hc-src .hc-from.on{background:linear-gradient(180deg,#ffc04a,#e48d0a);border-color:#ffd47a;color:#140f05}
-body.radar-idle #hm-con#hm-con .hc-src .hc-shut{width:34px;padding:0;font-size:18px}
-body.radar-idle #hm-con#hm-con[data-from=up] .hc-sits,body.radar-idle #hm-con#hm-con .hc-sits .hc-out{display:none}
+/* one row on top, groups parted by a thin line; drawings only */
+html body #hm-con#hm-con .hc-head{display:flex;align-items:center;gap:6px;flex:none;padding:3px 4px;border:1px solid rgba(226,182,73,.45);border-radius:10px;background:linear-gradient(180deg,#262012,#0e0b06)}
+html body #hm-con#hm-con .hc-head :is(.hc-src,.hc-place){display:flex;gap:4px;flex:none;margin:0}
+html body #hm-con#hm-con .hc-head .hc-src{display:none}
+body.radar-idle #hm-con#hm-con .hc-head .hc-src{display:flex;padding-right:6px;border-right:1px solid rgba(226,182,73,.45)}
+html body #hm-con#hm-con .hc-head :is(.hc-src,.hc-place) button{flex:none;width:38px;height:32px;margin:0;padding:0;display:grid;place-items:center;border:1px solid rgba(226,182,73,.55);border-radius:8px;background:#171209;color:#f2e2b0;box-shadow:0 2px 0 #000;cursor:pointer}
+html body #hm-con#hm-con .hc-head :is(.hc-src button.on,.hc-place button[aria-pressed=true]){background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;border-color:#ffd47a!important;color:#140f05!important}
+html body #hm-con#hm-con .hc-head .hc-sits{flex:1;min-width:0;height:32px;margin:0;padding:0 0 0 6px;gap:6px;border:0;border-left:1px solid rgba(226,182,73,.45);border-radius:0;background:none;box-shadow:none}
+html body #hm-con#hm-con .hc-head .hc-sits output{display:none}
+html body #hm-con#hm-con .hc-head .hc-sits .hc-out{margin-left:auto}
+body.radar-idle #hm-con#hm-con[data-from=up] .hc-head .hc-sits>input{display:none}
+body.radar-idle #hm-con#hm-con[data-from=up] .hc-head .hc-sits{flex:none;margin-left:auto}
+body.radar-idle #hm-con#hm-con[data-from=up] .hc-head :is(.hc-src,.hc-place){flex:1}
+body.radar-idle #hm-con#hm-con[data-from=up] .hc-head :is(.hc-src,.hc-place) button{flex:1}
+/* the hand alone tells the level: no second meter beside it */
+html body #hm-con#hm-con .hc-verdict .hc-bar{display:none}
+html body #hm-con#hm-con:not([data-big]) .hc-verdict{grid-template-columns:auto auto 1fr;grid-template-areas:"name risk hand" "mean mean mean" "tip tip tip"}
+html body #hm-con#hm-con .hc-verdict .hc-hand{justify-self:stretch;width:auto!important;margin:0}
 body.radar-idle #hm-con#hm-con .hc-go{gap:10px}
-html body #hm-con#hm-con .hc-go button.hc-play,html body #hm-con#hm-con .hc-go button.hc-add{width:64px;height:40px;padding:0;display:grid;place-items:center}
+html body #hm-con#hm-con .hc-go button.hc-play{width:64px;height:40px;padding:0;display:grid;place-items:center}
 html body #hm-con#hm-con .hc-go button.hc-play{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
-html body #hm-con#hm-con .hc-go button.hc-add{width:48px}
 html body #hm-con#hm-con .hc-go button[hidden]{display:none!important}
 #hm-trk{touch-action:pan-y}
+html body #hm-con#hm-con :is(button.hc-vf,button.hc-tf){background:none!important;border:0!important;box-shadow:none!important;color:rgba(255,224,150,.42)!important}
+html body #hm-con#hm-con button.hc-tf{height:18px}
+html body #hm-con#hm-con :is(button.hc-vf,button.hc-tf):is(:hover,:focus-visible){color:#ffc04a!important}
 /* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
 @media (max-width:900px){
   html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}

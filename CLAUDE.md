@@ -26,3 +26,12 @@ Apply these to every screen you add or change, in Hermit and in Phantom:
 - Keep every option and function, and never change what the analysis receives for a design change.
 - Work one page, one step at a time. Each time, tell the owner about any function that is missing and must be added (including what one app has and the other lacks). Do not add it without asking.
 - Check it at phone size (390px wide) before showing it, and publish only when the owner asks.
+
+## The owner's standing rules for every screen and every reply (27 Dec 2026)
+- Match the owner's style: one tap, one row, no empty space, elegant and easy to understand.
+- Never show the same information twice on one page, unless the owner asks for it.
+- Buttons and graphs are slick and 3D. Parts of one row are set apart by a thin frame or by colour.
+- A control with an icon carries no text. Its name shows as tiny text on hover.
+- Fold marks are tiny, slim and almost invisible.
+- Text inside the product, documents and notes describes it as the finished, production-ready version. Never mention what was added, changed, removed or planned.
+- Never include version numbers or file names in what the owner reads.
