@@ -790,7 +790,8 @@ def handle(h):
 
 
 def _live_read(h, org, target):
-    """The live Radar of a recording: word rules only, so nothing is billed and no analysis of the plan is taken. It is part of recording (Felixa VIP), and an organization gets only the engines it has."""
+    """The live Radar of a recording: nothing is billed and no analysis of the plan is taken. It is part of recording (Felixa VIP), and an organization gets only the engines it has.
+    With "ai": true the page asks for an AI reading as well: the same readers as a full analysis (the testing organization's Claude or OpenAI login, else the engine's own Hermit engine), never a key-based API."""
     why = _reads_blocked(org)
     if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
     if (_plan(org) or {}).get("features", {}).get("record") is False or _not_in_plan(org, "analysis"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
@@ -799,7 +800,37 @@ def _live_read(h, org, target):
     owned = store.family_for(org)
     if not isinstance(req, dict) or req.get("engine") not in ("hermit", "phantom") or owned not in (req.get("engine"), "both"):
         return _msg(h, 403, "not_entitled", "That engine is not switched on for your organization.")
+    wish = req.pop("ai", None)                                      # the page never names the reader itself
+    if wish and req["engine"] == "hermit":
+        engine = _live_reader(org)
+        if not engine: return h._json(200, {"ai": None})
+        if not _live_turn(org): return _msg(h, 429, "slow_down", "Still reading the last lines.")
+        req["ai"] = engine
     return _proxy(h, "POST", target, json.dumps(req).encode())
+
+
+def _live_reader(org):
+    """The AI that reads a live conversation, or None. A testing organization: the Claude login, else the OpenAI login (each only when the owner switched it on and it is signed in). Anyone else: the Hermit engine when a
+    full analysis would use it. "Tension signals" (the owner's definition of T) are on when the plan has them."""
+    engine = None
+    if store.test_readers(org):
+        for key in ("claude_cli", "codex_cli"):
+            pick = engine_connector.tester_reader(key)
+            if pick: engine = pick[1]; break
+    if not engine:
+        _, engine = engine_connector.reader_for_app()
+    if not engine or engine.get("reader") != "hermit": return None
+    return engine if _not_in_plan(org, "tension") else {**engine, "tension_layer": True}
+
+
+LIVE_AI_EVERY = 20                                                  # seconds between two AI readings of one organization
+_LIVE_AI: dict = {}
+def _live_turn(org):
+    now = time.time()
+    with LOCK:
+        if now - _LIVE_AI.get(org, 0) < LIVE_AI_EVERY: return False
+        _LIVE_AI[org] = now
+    return True
 
 
 def _analyse(h, org, target):

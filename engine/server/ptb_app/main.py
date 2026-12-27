@@ -233,10 +233,11 @@ class LiveLineIn(Strict):
 
 
 class LiveReadIn(Strict):
-    """What the live Radar has heard so far, to be read by the word rules of one engine (POST /api/live/read)."""
+    """What the live Radar has heard so far, to be read by one engine (POST /api/live/read): by its word rules, or, when `ai` names an AI engine, by the Hermit AI reader. Behind the gateway only the gateway sets `ai`."""
     engine: Literal["hermit", "phantom"]
     messages: list[LiveLineIn] = Field(min_length=1, max_length=120)
     sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"] = "balanced"
+    ai: Optional[EngineIn] = None
 
 
 class SourceAnalyseIn(Strict):
@@ -943,24 +944,34 @@ def create_app() -> FastAPI:
         return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
 
     from . import phantom_family
-    _live_busy = {"hermit": threading.Semaphore(2), "phantom": threading.Semaphore(1)}
+    _live_busy = {"hermit": threading.Semaphore(2), "phantom": threading.Semaphore(1), "ai": threading.Semaphore(2)}
 
     @app.post("/api/live/read")
     def live_read(body: LiveReadIn):
-        """The live Radar: every word-rule reading of one engine over the lines heard so far. "hermit": FEM, TEM, DEM, patterns, flags, Safety and Conflict. "phantom": its tone, flag, measure and Vibe
-        readings. No AI, no job, no upload: nothing is added to the store and no text is kept (Phantom reads in a temporary folder that is deleted with it)."""
+        """The live Radar: every reading of one engine over the lines heard so far. "hermit": FEM, TEM, DEM, patterns, flags, Safety and Conflict. "phantom": its tone, flag, measure and Vibe
+        readings. Word rules, unless `ai` asks for the Hermit AI reader (names are replaced before the text goes to a model). No job, no upload: nothing is added to the store and no text is kept
+        (Phantom reads in a temporary folder that is deleted with it)."""
         msgs = [{"n": i, "who": m.who, "text": m.text, "t": m.t} for i, m in enumerate(body.messages, 1)]
         req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": body.sensitivity, "engine": {"key": "rules", "model": None, "mode": None},
                "context": {"key": "online_community", "areas": contexts.area_labels("online_community", []) or [], "banter": contexts.banter_of("online_community", None)},
                "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": ["escalation"], "fem": True}
         if body.engine == "phantom" and not phantom_family.available(): return err(404, "not_found", "Phantom is not switched on here.")
-        lock = _live_busy[body.engine]
+        eng = None
+        if body.ai and body.engine == "hermit":
+            if body.ai.reader != "hermit": return err(400, "reader_not_allowed", "The live AI reading uses the Hermit reader.")
+            eng, bad = resolve_engine(body.ai)
+            if bad is not None: return bad
+            req["engine"] = eng
+        lock = _live_busy["ai" if eng else body.engine]
         if not lock.acquire(blocking=False): return err(429, "slow_down", "Still reading the last lines.")
         try:
             if body.engine == "phantom":
                 got = phantom_family.read(req, msgs, None, lambda *a: None, pages=False)
                 return {"phantom": {k: got.get(k) for k in ("status", "message", "flags", "vibe", "measures", "metrics", "guidance", "coverage")}}
-            return {"result": pipeline.run(msgs, req, None)}
+            if eng is None: return {"result": pipeline.run(msgs, req, None)}
+            caller = callers.make_caller(eng["key"])
+            caller.incognito = incognito.build(msgs)
+            return {"result": pipeline.run(msgs, req, caller), "ai": eng["key"]}
         except pipeline.AnalysisError as e:
             return err(422, e.code, e.message)
         finally:
