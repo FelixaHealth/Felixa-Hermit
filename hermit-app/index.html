@@ -15607,11 +15607,11 @@ window.LiveRadar=(function(){
   function dynamics(){
     var all=allMarks(), out=[], after=function(m,kinds,from){ return all.some(function(k){ return k.n>=m.n+from&&k.n<=m.n+4&&kinds.indexOf(k.mark)>=0; }); };
     var t=all.filter(function(m){ return m.mark==='T'; }).map(function(m){ return tState(m,all); }).filter(function(s){ return s!=='open'; });
-    if(t.length) out.push(['Tension led to hurt',t.filter(function(s){ return s==='led'; }).length,t.length]);
+    if(t.length) out.push(['A shift led to a jab',t.filter(function(s){ return s==='led'; }).length,t.length]);
     var hurt=all.filter(function(m){ return m.mark==='I'&&(msgs.length>=m.n+4||after(m,['E'],1)); });
-    if(hurt.length) out.push(['Hurt grew into a fight',hurt.filter(function(m){ return after(m,['E'],1); }).length,hurt.length]);
+    if(hurt.length) out.push(['A jab grew into a flare-up',hurt.filter(function(m){ return after(m,['E'],1); }).length,hurt.length]);
     var calm=all.filter(function(m){ return m.mark==='G'&&msgs.length>=m.n+2; });
-    if(calm.length) out.push(['Calming words held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
+    if(calm.length) out.push(['The repair held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
     return out;
   }
   /* E is written once per flare-up: the later ones, until calming words or a drop in heat, are left off the graph */
@@ -15649,7 +15649,7 @@ window.LiveRadar=(function(){
   function strip(){ say(); }
   /* ---- the words window and the tracks: the same lines, stages and marks as the Radar, said in words and drawn against time ---- */
   var SENS=[['careful','Careful'],['balanced','Balanced'],['sensitive','Sensitive'],['very_sensitive','Very sensitive']];
-  var MARKS={T:'Tension starts','T\u2032':'Tense reply',I:'Hurtful moment',E:'escalation point',G:'Calming words',R:'Sorted out',Q:'Being ignored'}, NTH=['1st','2nd','3rd'];
+  var MARKS={T:'Shift','T\u2032':'Pushback',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted out',Q:'Being ignored'};
   var VOICE=['#f7a21b','#46c279','#f2e2b0','#b7c94a','#e0764a','#c9a24a','#ffd24a','#7ed957','#d9c3a0','#ff9f5a','#a4b06a','#e8e06a','#2fa56b','#c98b4f','#fff2cc','#d4a017','#9fe3a8','#b08d57','#ff7b39','#cddc39'];
   var clock=null, started=0, noted={at:0,text:''};
   function sens(){ try{ var v=+localStorage.getItem('rec.sens'); if(localStorage.getItem('rec.sens')!==null&&SENS[v]) return v; }catch(e){} return 1; }
@@ -15661,7 +15661,7 @@ window.LiveRadar=(function(){
     var all=allMarks(), es=0, rows=[];
     msgs.forEach(function(m,i){
       var parts=[];
-      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='T') parts.push(MARKS.T+{led:' \u2192 hurt',passed:' \u00b7 passed',open:' \u00b7 watching'}[tState(k,all)]); else if(k.mark==='T\u2032') parts.push('Tense reply: '+tense().filter(function(x){ return x.n===m.n; }).map(function(x){ return x.kind; }).join(', ')); else if(k.mark==='E'){ parts.push((NTH[es]||(es+1)+'th')+' escalation point'); es++; } else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
+      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='T') parts.push(MARKS.T+{led:' \u2192 jab',passed:' \u00b7 passed',open:' \u00b7 watching'}[tState(k,all)]); else if(k.mark==='T\u2032') parts.push('Pushback: '+tense().filter(function(x){ return x.n===m.n; }).map(function(x){ return x.kind; }).join(', ')); else if(k.mark==='E'){ parts.push(MARKS.E+' '+(es+1)); es++} else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
       parts=parts.concat((m.tags||[]).filter(function(t){ return t!=='Calm move'; }));
       parts=parts.map(function(p){ return PLAIN[p]||p; }); var tone=voiceWord(m.voice); if(tone) parts.push(tone);
       if(parts.length) rows.push({m:m,i:i,text:parts.filter(function(p,j){ return parts.indexOf(p)===j; }).join(' \u00b7 ')});
@@ -15688,7 +15688,7 @@ window.LiveRadar=(function(){
   var PLAIN={'Insult':'Insult','Threat':'Threat','Hostile words':'Hostile words','Blaming':'Blame','Put-down':'Put-down','Frustration':'Sounds annoyed','Swearing':'Swearing','Heated language':'Heated words','Louder':'Voice louder','Quieter':'Voice quieter','Faster':'Talking faster','Slower':'Talking slower','Speaking at once':'Both talking'};
   /* what to do, in literal words: calm, tense, hurtful, fight, cooling. Fixed suggestions, not a reading of the person */
   var DO=['Continue. Ask a question.','Slow down. Ask: \u201cWhat do you mean?\u201d','Do not answer back. Say: \u201cLet us slow down.\u201d','Stop. Take a break. Leave if you feel unsafe.','Accept it. Stay calm.'];
-  var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Tension','Someone sounds annoyed or tense.'],['Hurtful moment','Something hurtful was said.'],['Escalation','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
+  var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Uneasy','Someone sounds annoyed or tense.'],['Tense','Something hurtful was said.'],['Heated','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
   var hand_={k:'',until:0}, big='';
   var BIG={now:'Now',radar:'Radar',sig:'Signals',pat:'Patterns',trk:'Timeline'};
   function zoom(k){ if(k===big) return; big=k; if(!shown) return; var c=con(); if(k) c.dataset.big=k; else delete c.dataset.big; c.querySelector('.hc-zx span').textContent=BIG[k]||''; say(); }
@@ -15768,8 +15768,8 @@ window.LiveRadar=(function(){
       var moves=dynamics(); if(moves.length){ title('Dynamics in this talk'); moves.forEach(function(d){ add(d[1]+'/'+d[2],d[0],Math.round(100*d[1]/d[2])+'%','hc-dyn'); }); }
       [['Toxic',bad,''],['Pre-toxic',early,'hc-early']].forEach(function(g){ if(!g[1].length) return; title(g[0]); g[1].forEach(function(x){ add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why+(x.sure?' \u00b7 '+Math.round(100*x.sure)+'% sure':''),g[2]); }); });
       if(p.list.some(function(x){ return x.sure; })) pat.appendChild(el('div','hc-note','% sure: how strongly the reading matches. Not tested yet, and not a forecast.'));
-      title('Letters');
-      [['T','Tension starts','Ring: watching. Solid: it led to hurt. Grey: it passed.'],['T\u2032','Tense reply','Irritation, hurt or sarcasm comes back.'],['I','Hurtful moment','A hostile message was said.'],['E','Escalation','The fight got stronger.'],['G','Calming words','Someone tried to calm things.'],['Q','Being ignored','Messages got no answer.']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
+      title('Words');
+      [['Shift','The mood cools','Ring: watching. Grey: it passed.'],['Pushback','A tense reply comes back',''],['Jab','A hurtful message was said',''],['Flare-up','The fight got stronger',''],['Repair','Someone tried to calm things',''],['Ignored','Messages got no answer','']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
     }
     if(idle){ v.querySelector('strong').textContent='Ready'; v.querySelector('.hc-mean').textContent='Tap the microphone.'; v.querySelector('em').textContent=''; v.querySelector('p').textContent=''; }
     place(); track();
@@ -15794,23 +15794,28 @@ window.LiveRadar=(function(){
     var k=window.devicePixelRatio||1; if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){ c.width=Math.round(w*k); c.height=Math.round(h*k); }
     var g=c.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h);
     var font=getComputedStyle(document.body).fontFamily, ink='#f2e2b0';
-    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=42, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
+    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=48, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
     var n=people.length>3?0:people.length, axis=13, rows=n?n*11+2:4, voice=26, top=h-axis-rows-voice;
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
     var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.16; g.lineWidth=1; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
-    [['Calm',0],['Tense',1.5],['Fight',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
+    [['Calm',0],['Tense',1.5],['Boiling',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
     var now=X(Date.now()), pts=[{x:L,s:0}].concat(msgs.map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(i),n:m.n}; })), lastS=pts[pts.length-1].s;
     if(now>pts[pts.length-1].x+1) pts.push({x:now,s:lastS});
     pts.forEach(function(p){ p.y=Y(p.s); p.c=col(p.s); });
     if(pts.length>1) tube(g,pts,2.5,Y(0)+2);
     var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,6.5,0,7); g.fill(); g.stroke(); };
     /* each mark sits above its point, pushed right until it is clear of the one before */
-    var placed=[], marked=allMarks(), flare=laterE(marked); marked.forEach(function(m){ if(flare.indexOf(m)>=0) return; var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var x=q.x, y=Math.max(9,q.y-13);
-      placed.forEach(function(o){ if(Math.abs(o.x-x)<15&&Math.abs(o.y-y)<15) x=o.x+15.5; }); if(x>R+4) return; placed.push({x:x,y:y});
-      var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#2f9d5c':m.mark==='E'?'#d8432f':st==='passed'?'#8d8471':'#e99312', ring=st==='open'||st==='passed'; ball(x,y,hue,ring); g.fillStyle=ring?hue:'#fff'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.mark,x,y+0.5); });
+    var placed=[], marked=allMarks(), flare=laterE(marked), WORD={T:'Shift',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted',Q:'Ignored'};
+    /* each word sits above its dot, lifted until it is clear of the others. An open Shift is a ring; one that passed turns grey */
+    marked.forEach(function(m){ if(flare.indexOf(m)>=0) return; var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!WORD[m.mark]) return;
+      var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#3fd07c':m.mark==='E'?'#ff6a55':st==='passed'?'#8d8471':'#ffb43a', word=WORD[m.mark];
+      g.font='700 10px '+font; var wd=g.measureText(word).width+6, x=Math.max(L+wd/2,Math.min(R-wd/2,q.x)), y=q.y-11;
+      for(var i=0;i<8;i++){ if(!placed.some(function(o){ return Math.abs(o.x-x)<(o.w+wd)/2&&Math.abs(o.y-y)<12; })) break; y-=12; if(y<7){ y=q.y-11; x+=wd; } }
+      placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,3.2,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1.6; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
+      g.textAlign='center'; g.textBaseline='middle'; g.strokeStyle='#0e0b06'; g.lineWidth=3; g.strokeText(word,x,y); g.fillStyle=hue; g.fillText(word,x,y); });
     /* in a larger group the Radar says who; the graph has no row for people */
     if(n) people.forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%20||0]; label(who.replace('Speaker ','P'),y); rule(y);
       msgs.forEach(function(m){ if(m.who!==who) return; var x=X(Date.parse(m.at)), from=Math.max(L,x-Math.max(5,(R-L)*Math.min(6000,m.text.split(' ').length*380)/span));
@@ -15847,10 +15852,20 @@ window.LiveRadar=(function(){
     RDP.forEach(function(p){ var no=+String(p).split(' ')[1]||1; RDCOL[p]=VOICE[(no-1)%VOICE.length]; });      /* one colour per person everywhere, never pink, blue or purple */
     if(RDP.length>6) RDP.forEach(function(p,i){ RDOFF[p]=(i/RDP.length-.5)*360; });
   }
+  var RING={S0:'Calm',S1:'Uneasy',S2:'Tense',S3:'Heated',S4:'Boiling',E:'Flare-up',G:'Repair',T:'Shift',I:'Jab',R:'Sorted'}, worded=null;
+  function words(){
+    var svg=document.getElementById('rdsvg'); if(!svg||!shown||!document.body.classList.contains('live-radar')) return;
+    [].forEach.call(svg.querySelectorAll('text'),function(t){
+      var k=t.textContent.trim(), w=RING[k]; if(!w||t.childElementCount||t.classList.contains('hc-no')) return;
+      t.textContent=w; if(k.charAt(0)==='S'&&k.length===2) return;
+      t.setAttribute('font-size','13'); var box=t.parentNode.querySelector('rect'); if(!box) return;
+      var had=+box.getAttribute('width')||0, n=Math.max(had,w.length*8+10); box.setAttribute('x',(+box.getAttribute('x')||0)-(n-had)/2); box.setAttribute('width',n); });
+    if(worded!==svg){ worded=svg; new MutationObserver(words).observe(svg,{childList:true,subtree:true}); }
+  }
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
-    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); spread(); rdFrame(true); trails(); }
+    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); spread(); rdFrame(true); trails(); words(); }
   }
   function draw(){
     if(!shown) return;
@@ -16130,7 +16145,7 @@ html body .wiz.se2-w .hsteps .hst.on{background:#f7a21b;border-color:#c98008;col
 html body .wiz.se2-w .hsteps .hst-l{font-size:10.5px;font-weight:700;line-height:1;white-space:nowrap}
 </style>
 <style id="look-3d">/* raised buttons: a lit top, a solid lower edge and a soft shadow; a press pushes it down */
-html:not(.hm) body :is(button,a.btn):not(#rail button,.wptabs button,.an-lv,.sc1,.sc2,.sc3,.hb-i,.hb-h,.ovf-h,.nv,.fo-i,.an-i,.hm-cue,[class*=wl-],#wl-start,[role=tab].hst):not(#sbar *):not(#welcome *){box-shadow:inset 0 11px 10px -9px rgba(255,255,255,.75),inset 0 -9px 10px -9px rgba(90,60,0,.3),0 3px 0 rgba(150,105,30,.38),0 6px 11px -3px rgba(80,55,10,.28)!important;transition:transform .08s,box-shadow .08s}
+html:not(.hm) body :is(button,a.btn):not(#rail button,.wptabs button,.an-lv,.sc1,.sc2,.sc3,.hb-i,.hb-h,.ovf-h,.nv,.fo-i,.an-i,.hm-cue,.mxrow,[data-jump],[class*=wl-],#wl-start,[role=tab].hst):not(#sbar *):not(#welcome *){box-shadow:inset 0 11px 10px -9px rgba(255,255,255,.75),inset 0 -9px 10px -9px rgba(90,60,0,.3),0 3px 0 rgba(150,105,30,.38),0 6px 11px -3px rgba(80,55,10,.28)!important;transition:transform .08s,box-shadow .08s}
 html:not(.hm) body :is(button,a.btn):not(#rail button,.wptabs button,.an-lv,.sc1,.sc2,.sc3,.hb-i,.hb-h,.ovf-h,.nv,.fo-i,.an-i,.hm-cue,[class*=wl-],#wl-start):not(#sbar *):not(#welcome *):not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 0 rgba(150,105,30,.38),0 2px 4px -2px rgba(80,55,10,.28)!important}
 /* analysis steps: a short word on each, no numbers */
 html body #flow#flow .an-tabs{flex-wrap:nowrap!important}
@@ -16575,5 +16590,116 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
 #hm-bk .cb-row .cb-btn{flex:1 1 120px}
 #hm-bk .cb-msg:empty{display:none}
 </style>
+<style>/* every page stands on the same velvet cream: no white sheet behind it (light look) */
+@media screen{html:not(.hm) body main>section,html:not(.hm) body main>section#results{background:transparent!important;box-shadow:none}}
+</style>
+<script>/* the Interactions pages are Phantom's own (a sealed copy): in the light look they are given Hermit's cream, gold buttons, and no stripes, blue or purple */
+(()=>{ const CSS='@media screen{:root:not([data-theme="dark"]){--bg:#f5efe0;--blue:#8a6410;--blue-s:#f6ecd2;--violet:#2f6b45;--violet-s:#e6f0e4;--teal:#2f6b45;--teal-s:#e6f0e4}'
+  +'html:not([data-theme="dark"]),html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) body :is(.main-col,main,.shell,.stage){background:#f5efe0!important;background-image:none!important}'
+  +'html:not([data-theme="dark"]) body::before,html:not([data-theme="dark"]) body::after{background-image:none!important}'
+  +':root:not([data-theme="dark"]) body :is(.views,.hr-view,.tabs,.segs) :is(a,button).on{background:#f7a21b!important;border-color:#c97f00!important;color:#241a05!important}'
+  +':root:not([data-theme="dark"]) body :is(.views,.hr-view,.tabs,.segs) :is(a,button).on *{color:#241a05!important}'
+  +':root:not([data-theme="dark"]) input[type=range]{accent-color:#f7a21b}'
+  +'.dash-kpi::before{background:#e8a21b!important}.dash-kpi:nth-child(2)::before{background:#2f6b45!important}.dash-kpi.kpi-red::before{background:#b23a2a!important}.dash-kpi.kpi-yellow::before{background:#e9b949!important}}';
+  const paint=f=>{ try{ const d=f.contentDocument; if(!d||!d.head||d.getElementById('hm-cream')) return; const st=d.createElement('style'); st.id='hm-cream'; st.textContent=CSS; d.head.append(st); }catch(e){} };
+  document.addEventListener('load',e=>{ if(e.target&&e.target.id==='ph-frame') paint(e.target); },true);
+})();
+</script>
+<style>
+/* phone: the two stage charts as a mission log. Time runs down, severity runs right, only what changed takes room */
+.mx{display:none}
+@media screen and (max-width:640px){
+ .mx{display:block;color:#f3e6c8;font-size:13.5px;text-align:left}
+ html body #resbox #ov-chart-body>div:not(.mx):not(.layb),html body #ovmain,html body #svg4{display:none!important}
+ html body #resbox #ov-chart-body>.mx{order:-1;flex:0 0 100%}
+ html body #hermit #mx4{color:#f3e6c8;padding-top:4px}
+ html body #hermit #exsel4 svg{display:none}
+ html body #hermit .layb{display:flex;flex-wrap:nowrap;gap:4px}
+ html body #hermit .layb .layt{flex:1 1 0;min-width:0;padding:0 2px;font-size:12px}
+}
+.mx button{font:inherit;color:inherit;background:none;border:0;margin:0;cursor:pointer;text-align:left;box-shadow:none}
+.mx .mxs{--c:#cfc8b4;flex:none;display:inline-grid;place-items:center;min-width:30px;height:22px;border-radius:6px;background:var(--c);color:#1c1204;font-weight:800;font-size:12px}
+.mx .s1{--c:#e9b949}.mx .s2{--c:#ee8f2a}.mx .s3{--c:#d9593a}.mx .s4{--c:#a62c1c}.mx .s9{--c:#000}
+.mx .s3.mxs,.mx .s4.mxs,.mx .s9.mxs{color:#fff}
+.mx .mxhead{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.mx .mxhead .mxs{min-width:40px;height:30px;font-size:15px}
+.mx .mxhead b{font-size:16px}
+html body .mx .mxhead{padding-right:54px}
+.mx .mxhead em{margin-left:auto;font-style:normal;opacity:.75;font-size:12px}
+.mx .mxstrip{display:flex;align-items:flex-end;gap:2px;height:48px;margin:8px 0 2px}
+.mx .mxstrip button{height:100%;padding:0;min-width:6px;display:flex;align-items:flex-end}
+.mx .mxstrip i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--c)}
+.mx .mxaxis{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-bottom:6px}
+.mx .mxrow{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 0;border-top:1px solid rgba(255,222,160,.16);white-space:nowrap}
+.mx .mxrow .n{flex:none;width:58px;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px}
+.mx .mxrow .t{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mx .mxrow .f{flex:none;font-size:11.5px;opacity:.8}
+.mx .mxrow .f.ok{color:#9fe0b4;opacity:1}
+html body :is(#resbox,#hermit) .mx :is(.mxrow,.mxstrip button){box-shadow:none!important;text-shadow:none}
+html body .mx button.mxrow.mxrow{background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid rgba(255,222,160,.16)!important;border-radius:0!important;color:inherit!important;transform:none!important}
+html body .mx .mxin button.mxrow.mxrow{border-top:0!important}
+html body .mx .mxstrip button{background:none!important;box-shadow:none!important;border:0!important;transform:none!important;min-height:0}
+.mx .mxrow::after{content:'\203A';flex:none;opacity:.6;font-size:18px}
+.mx .mxrow[aria-expanded="true"]::after{transform:rotate(90deg)}
+.mx .mxin{padding:0 0 6px 12px;border-left:2px solid rgba(247,162,27,.55);margin-left:6px}
+.mx .mxin .mxrow{min-height:34px;border-top:0}
+.mx .mxin .mxrow::after{content:none}
+.mx .mxgo{display:block;width:100%;text-align:center;min-height:34px;border:1px solid #c97f00;border-radius:9px;background:#f7a21b;color:#241a05;font-weight:700}
+.mx .lad{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;flex:none;width:76px;height:14px}
+.mx .lad i{border-radius:2px;background:rgba(255,255,255,.1)}
+.mx .lad i.on{background:var(--c)}
+.mx .lad i.tem{box-shadow:inset 0 0 0 2px #ff7a3d}
+.mx .mxrow.fade{opacity:.35}
+.mx .mxkey{display:flex;gap:12px;font-size:11.5px;opacity:.75;padding:0 0 4px}
+.mx .mxkey i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px}
+</style>
+<script>
+(()=>{ const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const NAME=['Calm','Tension','Incident','Escalation','Breakdown'], badge=(s,t)=>'<span class="mxs s'+s+'">'+(t||'S'+s)+'</span>';
+ const WORD={T:['First sign of tension',1],I:['Hostile message',2],E:['Hostility feeds itself',3],B:['Exchange breaks down',4],G:['Calming move',0],R:['Resolved',0],Q:['Frozen out',0],HR:['High Risk',9]};
+ const open=new Set(); let calmOpen=false;
+ /* what happened on each message of one exchange, with the layers the person has on */
+ function events(i){ const x=EXS[i], m=temCur(), out=[];
+  x.marks.forEach(([k,j])=>{ if(DEMK.has(k)?LAY.dem:LAY.fem) out.push({j,k,s:WORD[k]?WORD[k][1]:x.pts[j-1],text:WORD[k]?WORD[k][0]:k,tem:false}); });
+  if(m) m.items.filter(t=>t.ex===i).forEach(t=>{ if(t.hr?LAY.hr:LAY.tem) out.push({j:t.n,k:t.hr?'HR':'TOX',s:t.hr?9:x.pts[t.n-1],text:(t.hr?'High Risk: ':'Toxic: ')+t.name+(t.low||!t.counted?' (not counted)':''),tem:!t.hr}); });
+  return out.sort((a,b)=>a.j-b.j); }
+ const temPeak=x=>{ const m=temCur(); return m&&LAY.tem?Math.max(0,...x.ns.map(n=>m.tl[n]||0)):0; };
+ const femPeak=x=>LAY.fem?x.peak:0;
+ function overview(){ const body=document.getElementById('ov-chart-body'); if(!body) return; let box=body.querySelector(':scope>.mx'); if(!box){ box=document.createElement('div'); box.className='mx'; body.prepend(box); }
+  if(!EXS.length||!NMSG){ box.innerHTML='<p>'+E(noExchangeText())+'</p>'; return; }
+  const rows=EXS.map((x,i)=>{ const ev=events(i), hr=ev.some(e=>e.k==='HR'), p=Math.max(femPeak(x),temPeak(x)); return {x,i,ev,hr,p:Math.min(4,p),hot:p>0||hr||ev.some(e=>e.k==='TOX')}; });
+  const hot=rows.filter(r=>r.hot), calm=rows.filter(r=>!r.hot), top=Math.max(0,...rows.map(r=>r.p)), tox=rows.reduce((a,r)=>a+r.ev.filter(e=>e.k==='TOX').length,0), hrn=rows.filter(r=>r.hr).length;
+  let h='<div class="mxhead">'+badge(hrn?9:top,hrn?'HR':'')+'<b>'+(hrn?'High Risk':NAME[top])+'</b><em>'+hot.length+' of '+rows.length+' rose'+(tox?' · '+tox+' toxic':'')+'</em></div>';
+  h+='<div class="mxstrip">'+rows.map(r=>'<button type="button" data-jump="'+r.i+'" style="flex:'+r.x.len+' 1 0" aria-label="Messages '+r.x.start+' to '+r.x.end+', '+NAME[r.p]+'"><i class="s'+(r.hr?9:r.p)+' mxc" style="height:'+(r.hr?100:8+r.p*23)+'%;--c:'+['#8d836b','#e9b949','#ee8f2a','#d9593a','#a62c1c'][r.p]+(r.hr?';background:#000;outline:1px solid #fff':'')+'"></i></button>').join('')+'</div><div class="mxaxis"><span>Message 1</span><span>'+NMSG+'</span></div>';
+  const line=r=>{ const on=open.has(r.i), done=r.ev.some(e=>e.k==='R'), eased=r.ev.some(e=>e.k==='G');
+   return '<button type="button" class="mxrow" data-ex="'+r.i+'" aria-expanded="'+on+'">'+badge(r.hr?9:r.p,r.hr?'HR':'')+'<span class="n">'+r.x.start+'–'+r.x.end+'</span><span class="t">'+E(r.x.pat?r.x.pat.name:NAME[r.p])+'</span>'+(done?'<span class="f ok">resolved</span>':eased?'<span class="f ok">eased</span>':'')+'</button>'
+    +(on?'<div class="mxin">'+(r.ev.length?r.ev.map(e=>'<button type="button" class="mxrow'+(e.s<FROM&&e.s!==9?' fade':'')+'" data-msg="'+e.j+'" data-in="'+r.i+'" data-tem="'+(e.tem?1:0)+'">'+badge(e.s,e.k==='TOX'?'!':e.k)+'<span class="n">#'+r.x.ns[e.j-1]+'</span><span class="t">'+E(e.text)+'</span></button>').join(''):'<p>No mark in this exchange.</p>')+'<button type="button" class="mxgo" data-chart="'+r.i+'">Open this exchange</button></div>':''); };
+  h+=hot.map(line).join('');
+  if(calm.length) h+='<button type="button" class="mxrow" data-calm aria-expanded="'+calmOpen+'">'+badge(0)+'<span class="t">'+calm.length+' calm exchange'+(calm.length>1?'s':'')+'</span></button>'+(calmOpen?'<div class="mxin">'+calm.map(line).join('')+'</div>':'');
+  box.innerHTML=h;
+  box.onclick=ev=>{ const b=ev.target.closest('button'); if(!b) return; const d=b.dataset;
+   if(d.msg){ whOpen(+d.in,+d.msg,d.tem==='1','overview'); return; } if(d.chart!=null){ EXI=+d.chart; show('hermit'); return; }
+   if('calm' in d) calmOpen=!calmOpen; else if(d.jump!=null){ open.add(+d.jump); if(!rows[+d.jump].hot) calmOpen=true; } else if(d.ex!=null){ const i=+d.ex; open.has(i)?open.delete(i):open.add(i); } else return;
+   overview(); if(d.jump!=null) box.querySelector('[data-ex="'+d.jump+'"]')?.scrollIntoView({block:'center'}); }; }
+ let full=new Set();
+ function ladder(){ const svg=document.getElementById('svg4'); if(!svg) return; let box=document.getElementById('mx4'); if(!box){ box=document.createElement('div'); box.id='mx4'; box.className='mx'; svg.before(box); }
+  const x=EXS[EXI]; if(!x){ box.innerHTML='<p>'+E(noExchangeText())+'</p>'; return; }
+  const m=temCur(), ev=events(EXI), by={}; ev.forEach(e=>(by[e.j]=by[e.j]||[]).push(e));
+  const fem=j=>LAY.fem?x.pts[j-1]:0, tem=j=>m&&LAY.tem?(m.tl[x.ns[j-1]]||0):0;
+  const key=j=>j===1||j===x.len||by[j]||fem(j)!==fem(j-1)||tem(j)!==tem(j-1);
+  const row=j=>{ const f=Math.min(4,fem(j)), t=Math.min(4,tem(j)), es=by[j]||[], g=x.ns[j-1];
+   return '<button type="button" class="mxrow'+(es.length&&es.every(e=>e.s<FROM&&e.s!==9)?' fade':'')+'" data-msg="'+j+'"><span class="n">#'+g+'</span><span class="lad s'+f+'" style="--c:'+['#8d836b','#e9b949','#ee8f2a','#d9593a','#a62c1c'][f]+'" role="img" aria-label="Stage '+f+(t?', toxic wording stage '+t:'')+'">'+[1,2,3,4].map(k=>'<i class="'+(k<=f?'on':'')+(k<=t?' tem':'')+'"></i>').join('')+'</span><span class="t">'+(es.length?es.map(e=>E(e.text)).join(' · '):E(whoAt(g)||NAME[f]))+'</span>'+es.slice(0,2).map(e=>badge(e.s,e.k==='TOX'?'!':e.k)).join('')+'</button>'; };
+  const peak=Math.min(4,Math.max(femPeak(x),temPeak(x)));
+  let h='<div class="mxhead">'+badge(peak)+'<b>'+NAME[peak]+'</b><em>#'+x.start+'–'+x.end+'</em></div><div class="mxkey"><span><i style="background:#ee8f2a"></i>How people answer (FEM)</span><span><i style="box-shadow:inset 0 0 0 2px #ff7a3d"></i>Wording (TEM)</span></div>';
+  for(let j=1;j<=x.len;){ if(key(j)){ h+=row(j); j++; continue; } let k=j; while(k<=x.len&&!key(k)) k++; const n=k-j, id=EXI+':'+j;
+   if(n<3||full.has(id)){ for(let q=j;q<k;q++) h+=row(q); } else h+='<button type="button" class="mxrow" data-more="'+id+'" aria-expanded="false"><span class="n">'+x.ns[j-1]+'–'+x.ns[k-2]+'</span><span class="t">'+n+' messages, stays S'+fem(j)+'</span></button>'; j=k; }
+  box.innerHTML=h;
+  box.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.more){ full.add(b.dataset.more); ladder(); } else if(b.dataset.msg) whOpen(EXI,+b.dataset.msg,false,'fem'); }; }
+ const wrap=(name,after)=>{ const f=window[name]; if(typeof f!=='function') return; window[name]=function(){ const r=f.apply(this,arguments); try{ after(); }catch(e){ console.warn(name,e); } return r; }; };
+ wrap('renderOv',overview); wrap('drawHermit',ladder); wrap('applyFrom',()=>{ if(!document.getElementById('hermit').classList.contains('hide')) ladder(); else if(document.querySelector('#ov-chart-body>.mx')) overview(); });
+ document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.layt')) setTimeout(()=>{ if(document.querySelector('#ov-chart-body>.mx')) overview(); },0); });
+ try{ if(document.querySelector('#ovmain')) overview(); }catch(e){}
+})();
+</script>
 </body>
 </html>
