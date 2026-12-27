@@ -16349,5 +16349,20 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
 (()=>{ let was=[]; addEventListener('beforeprint',()=>{ was=[...document.querySelectorAll('#results details:not([open])')].map(d=>[d,d.getAttribute('name')]); was.forEach(([d])=>{ d.removeAttribute('name'); d.open=true; }); });
  addEventListener('afterprint',()=>{ was.forEach(([d,n])=>{ d.open=false; if(n) d.setAttribute('name',n); }); was=[]; }); })();
 </script>
+<style>/* every page stands on the same velvet cream: no white sheet behind it (light look) */
+@media screen{html:not(.hm) body main>section,html:not(.hm) body main>section#results{background:transparent!important;box-shadow:none}}
+</style>
+<script>/* the Interactions pages are Phantom's own (a sealed copy): in the light look they are given Hermit's cream, gold buttons, and no stripes, blue or purple */
+(()=>{ const CSS='@media screen{:root:not([data-theme="dark"]){--bg:#f5efe0;--blue:#8a6410;--blue-s:#f6ecd2;--violet:#2f6b45;--violet-s:#e6f0e4;--teal:#2f6b45;--teal-s:#e6f0e4}'
+  +'html:not([data-theme="dark"]),html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) body :is(.main-col,main,.shell,.stage){background:#f5efe0!important;background-image:none!important}'
+  +'html:not([data-theme="dark"]) body::before,html:not([data-theme="dark"]) body::after{background-image:none!important}'
+  +':root:not([data-theme="dark"]) body :is(.views,.hr-view,.tabs,.segs) :is(a,button).on{background:#f7a21b!important;border-color:#c97f00!important;color:#241a05!important}'
+  +':root:not([data-theme="dark"]) body :is(.views,.hr-view,.tabs,.segs) :is(a,button).on *{color:#241a05!important}'
+  +':root:not([data-theme="dark"]) input[type=range]{accent-color:#f7a21b}'
+  +'.dash-kpi::before{background:#e8a21b!important}.dash-kpi:nth-child(2)::before{background:#2f6b45!important}.dash-kpi.kpi-red::before{background:#b23a2a!important}.dash-kpi.kpi-yellow::before{background:#e9b949!important}}';
+  const paint=f=>{ try{ const d=f.contentDocument; if(!d||!d.head||d.getElementById('hm-cream')) return; const st=d.createElement('style'); st.id='hm-cream'; st.textContent=CSS; d.head.append(st); }catch(e){} };
+  document.addEventListener('load',e=>{ if(e.target&&e.target.id==='ph-frame') paint(e.target); },true);
+})();
+</script>
 </body>
 </html>
