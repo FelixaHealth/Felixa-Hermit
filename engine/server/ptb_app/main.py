@@ -481,7 +481,7 @@ def _sweep_caches() -> None:
 
 def housekeeping() -> Sweeper:
     """The timer that drops what has expired every SWEEP_SECONDS, so that "your upload and results are forgotten after an hour" is true also when nobody asks the server anything."""
-    return Sweeper([store.sweep, _sweep_pictures, _sweep_review_runs, _sweep_caches], SWEEP_SECONDS)
+    return Sweeper([store.sweep, ingest.sweep_held, _sweep_pictures, _sweep_review_runs, _sweep_caches], SWEEP_SECONDS)
 
 
 def seal_storage() -> None:

@@ -10,8 +10,9 @@
 What is kept, and where:
   - The text of a LIVE message lives ONLY in this program's memory, in a window per source (the last `max_messages`, and nothing older than `max_hours`). A restart empties every window on purpose.
     Nothing of a live message is written to disk and nothing of a message is ever logged.
-  - A file a person added (upload, paste, link, voice text) is in memory only on a person's own computer. On the hosted server (PTB_KEEP_UPLOADS=1) it is also written to `<data dir>/added/<id>.json`
-    (mode 600), so it is still there after a restart, until the person removes it. What is written is what is shown: people as Person A, B, C, never the file itself.
+  - A file a person added (upload, paste, link, voice text) is HELD in memory only, for as long as it is in use (HELD_SECONDS), and nothing new is written to disk. The person's own device keeps the
+    copy (GET /api/sources/{id}/copy) and sends it again when it is needed (POST /api/sources/restore). What is held is what is shown: people as Person A, B, C, never the file itself. A file an earlier
+    version saved in `<data dir>/added/` is still read, so the device can take its copy, until the person removes it. PTB_KEEP_UPLOADS=1 writes new ones there again.
   - On disk (`<data dir>/live_sources.json`, mode 600) is only the setup of each source: id, label, the SHA-256 of its key, the window size, the time it was made.
   - A sender sends a `person` that it has already made anonymous (a keyed hash). Radar never sees a name or a platform id; it turns each distinct value into Person A, B, C in order of first appearance.
 Every body is strict (an unknown field is a 422), every size is capped, a key that is wrong or revoked is 401 with no hint about which, and a sender that is too fast is 429.
@@ -54,6 +55,11 @@ _loaded_from: Optional[Path] = None
 _uploads: dict[str, dict] = {}   # id -> an uploaded source: its messages and what it is (kept on disk too when keeping() says so)
 KEPT_MOST = 1000                 # added files kept on the server, all organizations together (the gateway counts each organization's own)
 KEPT_ROOM = 200_000_000          # and their bytes: the volume is shared with other records, and they are all read into memory
+# A file that is not written to disk is HELD: in memory only, for as long as it is being used. The person's own device keeps the copy and sends it again (POST /api/sources/restore).
+HELD_SECONDS = 3600          # dropped this long after it was last used
+HELD_MOST = 300                  # held at once, all organizations together: past it the longest unused goes first
+HELD_ROOM = 60_000_000           # and the characters of their text
+_held: dict[str, float] = {}     # id of a held upload -> when it was last used
 
 
 def err(status: int, code: str, message: str, **extra) -> JSONResponse:
@@ -72,7 +78,7 @@ def _path() -> Path:
 
 
 def keeping() -> bool:
-    """True on the hosted server: an added file stays until the person removes it."""
+    """True when the server is told to keep added files (PTB_KEEP_UPLOADS=1). The hosted server is not: it holds them while they are in use."""
     return os.getenv("PTB_KEEP_UPLOADS") == "1"
 
 
@@ -81,7 +87,7 @@ def _added() -> Path:
 
 
 def _keep(uid: str) -> None:
-    if not keeping(): return
+    if not keeping() and not (_added() / (uid + ".json")).exists(): return          # nothing new is written; a file saved before stays right until it is removed
     d = _added(); d.mkdir(parents=True, exist_ok=True, mode=0o700)
     tmp = d / (uid + ".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -90,7 +96,7 @@ def _keep(uid: str) -> None:
 
 
 def _read_kept() -> None:
-    if not keeping(): return
+    """Also when nothing new is kept: what was saved before is read, so each person's device can take its copy, and can remove it."""
     got = []
     for p in _added().glob("up_*.json"):
         try:
@@ -102,7 +108,7 @@ def _read_kept() -> None:
 
 def seal_jobs() -> list:
     """Shared files that were saved before storage was encrypted."""
-    return [lambda p=p: atrest.seal_file(str(p), text=True) for p in sorted(_added().glob("up_*.json"))] if keeping() else []
+    return [lambda p=p: atrest.seal_file(str(p), text=True) for p in sorted(_added().glob("up_*.json"))]
 
 
 def _load() -> None:
@@ -110,7 +116,7 @@ def _load() -> None:
     global _loaded_from
     p = _path()
     if _loaded_from == p: return
-    _loaded_from = p; _sources.clear(); _windows.clear(); _uploads.clear()
+    _loaded_from = p; _sources.clear(); _windows.clear(); _uploads.clear(); _held.clear()
     _read_kept()
     try: raw = json.loads(p.read_text("utf-8"))
     except (OSError, ValueError): return
@@ -128,6 +134,30 @@ def _save() -> None:
 
 def _hash(key: str) -> str:
     return hashlib.sha256(key.encode("utf-8")).hexdigest()
+
+
+def _drop(uid: str) -> None:
+    _uploads.pop(uid, None); _held.pop(uid, None)
+
+
+def _touch(uid: str) -> None:
+    if uid in _held: _held[uid] = time.monotonic()
+
+
+def _trim(new: Optional[str] = None) -> None:
+    """Drops held files that are past their time, then the longest unused until they fit. `new` (the one just added) always stays."""
+    now = time.monotonic()
+    for uid, used in list(_held.items()):
+        if uid != new and now - used > HELD_SECONDS: _drop(uid)
+    size = {uid: sum(len(m["text"]) for m in _uploads[uid]["messages"]) for uid in _held}
+    total = sum(size.values())
+    for uid in sorted(_held, key=_held.get):
+        if len(_held) <= HELD_MOST and total <= HELD_ROOM: break
+        if uid != new: total -= size[uid]; _drop(uid)
+
+
+def sweep_held() -> None:
+    with _lock: _trim()
 
 
 # ---- the window (memory only) ----------------------------------------------------------------------------------------------------------------------------------------------
@@ -172,6 +202,7 @@ def snapshot(source_id: str, channel: Optional[str] = None) -> list[dict]:
         _load()
         u = _uploads.get(source_id)
         if u is not None:
+            _touch(source_id)
             if u["status"] != "Ready": return []
             ms = [dict(m) for m in u["messages"] if channel is None or m.get("channel") == channel]
             return sorted(ms, key=lambda m: m["t"]) if all(m["t"] is not None for m in ms) else ms
@@ -188,7 +219,7 @@ def exists(source_id: str) -> bool:
 
 def clear() -> None:
     """Forgets everything in memory (a test, or the end of the program)."""
-    with _lock: _sources.clear(); _windows.clear(); _uploads.clear()
+    with _lock: _sources.clear(); _windows.clear(); _uploads.clear(); _held.clear()
     global _loaded_from
     _loaded_from = None
 
@@ -294,7 +325,7 @@ def revoke_source(sid: str):
         _load()
         if sid in _uploads:
             (_added() / (sid + ".json")).unlink(missing_ok=True)          # off the disk first: if that fails, the person is not told it is gone
-            _uploads.pop(sid); return {"ok": True}
+            _drop(sid); return {"ok": True}
         if sid not in _sources: return err(404, "not_found", "There is no such source.")
         _sources.pop(sid); _windows.pop(sid, None); _save()
         return {"ok": True}
@@ -313,7 +344,7 @@ def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: 
     PUT /api/sources/{id}/speakers. None when there is no room for one more."""
     with _lock:
         _load()
-        if len(_uploads) >= (KEPT_MOST if keeping() else MAX_UPLOADS): return None
+        if keeping() and len(_uploads) >= KEPT_MOST: return None
         names: dict[str, str] = {}; out = []
         for m in messages:
             who = "Unassigned" if needs_speakers else names.setdefault(m["who"], label_of(len(names)))
@@ -328,7 +359,55 @@ def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: 
         try: _keep(uid)
         except OSError: _uploads.pop(uid, None); return None
         except atrest.Locked: _uploads.pop(uid, None); raise          # storage is locked: not shown as added when it was not saved
+        if not keeping(): _held[uid] = time.monotonic(); _trim(uid)
         return _public_upload(uid)
+
+
+class KeptMessage(Strict):
+    who: str = Field(max_length=200)
+    text: str = Field(max_length=2_000_000)
+    t: Optional[float] = None
+    channel: Optional[str] = Field(None, max_length=200)
+
+
+class KeptIn(Strict):
+    """An added file as the server read it, sent back by the device that kept it."""
+    id: str = Field(pattern=r"^up_[0-9a-f]{12}$")
+    k: str = Field(max_length=20)
+    label: str = Field(max_length=200)
+    format: str = Field(max_length=200)
+    messages: list[KeptMessage] = Field(min_length=1, max_length=200_000)
+    relative: bool = False
+    incomplete: int = Field(0, ge=0)
+    partial: bool = False
+    status: Literal["Ready", "Add who spoke"]
+    first_at: Optional[str] = Field(None, max_length=40)
+    last_at: Optional[str] = Field(None, max_length=40)
+    created_at: str = Field(max_length=40)
+
+
+@router.get("/api/sources/{sid}/copy")
+def copy_upload(sid: str):
+    """What was read from an added file, for the person's own device to keep."""
+    with _lock:
+        _load(); u = _uploads.get(sid)
+        if u is None: return err(404, "not_found", "There is no such source.")
+        _touch(sid)
+        return {**u, "id": sid}
+
+
+@router.post("/api/sources/restore")
+def restore_upload(body: KeptIn):
+    """A file the server no longer holds, sent again by the device that kept it. Held in memory only; one that is still here is not replaced."""
+    with _lock:
+        _load()
+        if body.id not in _uploads:
+            u = body.model_dump(exclude={"id"})
+            for m in u["messages"]:
+                if m["channel"] is None: del m["channel"]
+            _uploads[body.id] = u; _held[body.id] = time.monotonic(); _trim(body.id)
+        else: _touch(body.id)
+        return _public_upload(body.id)
 
 
 @router.get("/api/sources/{sid}/segments")
@@ -336,6 +415,7 @@ def segments(sid: str):
     with _lock:
         _load(); u = _uploads.get(sid)
         if u is None or u["status"] != "Add who spoke": return err(404, "not_found", "There is nothing to mark in that source.")
+        _touch(sid)
         return {"segments": [{"n": i + 1, "text": m["text"]} for i, m in enumerate(u["messages"])]}
 
 
@@ -357,7 +437,7 @@ def speakers(sid: str, body: SpeakersIn):
         if len(body.persons) != len(u["messages"]): return err(422, "invalid_request", "That did not work. Mark every part.")
         for m, x in zip(u["messages"], body.persons): m["who"] = "Person " + x
         u["status"] = "Ready"
-        _keep(sid)
+        _keep(sid); _touch(sid)
         return _public_upload(sid)
 
 

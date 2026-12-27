@@ -31,6 +31,8 @@ class FakeEngine(BaseHTTPRequestHandler):
         if p == "/api/uploads/up_user0001": return self._out({"ok": True})
         if p == "/api/sources/upload": return self._out({"id": "up_src00001", "messages": 6})
         if p == "/api/sources/link": return self._out({"id": "up_link0001", "messages": 8})
+        if p == "/api/sources/restore": return self._out({"id": json.loads(body)["id"], "kind": "upload"})
+        if p.endswith("/copy"): return self._out({"id": p.split("/")[3], "messages": [{"who": "Person A", "text": "hello", "t": None}]})
         if p == "/api/sources": return self._out({"sources": [{"id": "up_src00001"}, {"id": "src_other0001"}]})
         if p == "/api/sources/up_src00001/analyse": return self._out({"job_id": "job_src00001", "upload_id": "up_src00001", "messages": 6})
         if p == "/": return self._out(b"<html>the app</html>", ctype="text/html")
@@ -454,6 +456,22 @@ class T(unittest.TestCase):
         self.assertEqual(self.call("DELETE", "/api/sources/up_src00001", headers=ka)[0], 200)
         gateway.OWN.clear()
         s, d, _ = self.call("GET", "/api/sources", headers=ka); self.assertEqual(d["sources"], [])             # removed is removed
+
+    def test_a_file_the_server_dropped_is_sent_again_by_its_own_organization_only(self):
+        a, ca = self.org("Device A"); b, cb = self.org("Device B"); ka, kb = self.signin(ca), self.signin(cb)
+        with gateway._added_db() as c: c.execute("DELETE FROM added")
+        gateway.OWN.clear()
+        mine = {"id": "up_0123456789ab", "messages": []}
+        self.assertEqual(self.call("GET", f"/api/sources/{mine['id']}/copy", headers=ka)[0], 404)          # not (or no longer) known
+        s, d, _ = self.call("POST", "/api/sources/restore", mine, ka); self.assertEqual((s, d["id"]), (200, mine["id"]), d)
+        self.assertEqual(self.call("GET", f"/api/sources/{mine['id']}/copy", headers=ka)[0], 200)
+        with gateway._added_db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM added").fetchone()[0], 0)     # nothing is written down about it
+        SEEN.clear()
+        s, d, _ = self.call("POST", "/api/sources/restore", mine, kb); self.assertEqual((s, d["code"]), (409, "not_yours"))
+        self.assertEqual(self.call("GET", f"/api/sources/{mine['id']}/copy", headers=kb)[0], 404)
+        self.assertEqual(self.call("POST", "/api/sources/restore", {"id": "src_0123456789ab"}, ka)[0], 409)          # only an added file has a copy
+        self.assertEqual(self.call("POST", "/api/sources/restore", mine)[0], 401)                                    # and nobody without signing in
+        self.assertFalse([x for x in SEEN if x[1].startswith("/api/sources")])                                       # none of that reached the engine
 
     def test_an_organization_keeps_only_so_many_files(self):
         os.environ["PTB_KEEP_UPLOADS"] = "1"; self.addCleanup(os.environ.pop, "PTB_KEEP_UPLOADS", None)
