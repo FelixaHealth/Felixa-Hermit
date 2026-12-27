@@ -16603,8 +16603,8 @@ html body #flow#flow .an-tabs .an-tab{text-align:center!important}html body #flo
 <style>/* the environment is chosen in the side menu, so the top bar has no second picker */
 #mpick{display:none!important}</style>
 <script>/* the side menu opens with its environments listed */
-document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#menubtn')) setTimeout(()=>wpFold(true),30); });
-setTimeout(()=>wpFold(true),0);</script>
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#menubtn')) setTimeout(()=>wpFold(innerWidth>700),30); });
+setTimeout(()=>wpFold(innerWidth>700),0);</script>
 <script id="slim-rail">/* phones: a slim strip of the side bar stays open until someone hides it */
 (function(){
   const sb=document.getElementById('sbar'); if(!sb) return;
@@ -16615,10 +16615,13 @@ setTimeout(()=>wpFold(true),0);</script>
   const rail=document.createElement('nav'); rail.id='rail'; rail.setAttribute('aria-label','Side bar');
   const btn=(label,html,fn)=>{ const b=document.createElement('button'); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=html; b.addEventListener('click',fn); rail.append(b); return b; };
   setTimeout(()=>{ const last=rail.querySelector('.x');
-  const items=[['Organization','#wp-fold'],['Radar','.nv[data-s=radar]'],['Analysis','.nv[data-s=flow]'],['Interactions','#cm-fold'],['Escalation','#rp-fold'],['Patterns','#pt-fold'],['Reports','.nv[data-s=reports]'],['Live','#lv-fold'],['Settings','.sx2-set']];
+  const items=[['Organization','#wp-fold'],['Analysis','.nv[data-s=flow]'],['Interactions','#cm-fold'],['Hermit','#hm-fold'],['Escalation','#rp-fold'],['Patterns','#pt-fold'],['Insights','#sb-scroll>.nv[data-s=insights]'],['Reports','.nv[data-s=reports]'],['Live','#lv-fold'],['Settings','.sx2-set']];
   items.forEach(([label,sel])=>{ const src=sb.querySelector(sel); if(!src) return; const ic=src.querySelector('svg,img');
-    const b=btn(label,ic?ic.outerHTML.replace(/ id="[^"]*"/g,''):label[0],()=>{ if(/-fold$/.test(src.id)&&src.id!=='wp-fold'){ document.getElementById('menubtn').click(); if(src.getAttribute('aria-expanded')!=='true') src.click(); } else src.click(); }); if(last) rail.insertBefore(b,last); });
+    const b=btn(label,ic?ic.outerHTML.replace(/ id="[^"]*"/g,''):label[0],()=>{ if(/-fold$/.test(src.id)){ document.getElementById('menubtn').click(); setTimeout(()=>{ if(src.getAttribute('aria-expanded')!=='true') src.click(); },60); } else src.click(); }); if(last) rail.insertBefore(b,last); });
   },400);
+  const chev=d=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+  btn('Open the menu',chev('M9 5l7 7-7 7'),()=>document.getElementById('menubtn').click()).className='more';
+  const close=document.getElementById('sbclose'); if(close&&innerWidth<=700){ close.innerHTML=chev('M15 5l-7 7 7 7'); close.title='Show icons only'; close.setAttribute('aria-label',close.title); }
   const x=btn('Hide the side bar',X,()=>set(false)); x.className='x';
   const pin=document.createElement('button'); pin.type='button'; pin.id='sbx-rail'; pin.className='sbx-all'; pin.title='Keep the side bar open'; pin.setAttribute('aria-label',pin.title); pin.innerHTML=PIN;
   pin.addEventListener('click',()=>{ set(true); const c=document.getElementById('sbclose'); if(c) c.click(); });
@@ -16775,11 +16778,12 @@ html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;to
 </style>
 <script>/* the slim strip marks where you are: the gold tick on the guide line */
 (()=>{ const sb=document.getElementById('sbar'); if(!sb) return;
-  const PICK={Organization:'#wp-fold',Radar:'.nv[data-s=radar]',Analysis:'.nv[data-s=flow]',Interactions:'#cm-fold',Escalation:'#rp-fold',Patterns:'#pt-fold',Reports:'.nv[data-s=reports]',Live:'#lv-fold',Settings:'.sx2-set'};
+  const PICK={Hermit:'#hm-fold',Insights:'#sb-scroll>.nv[data-s=insights]',Organization:'#wp-fold',Radar:'.nv[data-s=radar]',Analysis:'.nv[data-s=flow]',Interactions:'#cm-fold',Escalation:'#rp-fold',Patterns:'#pt-fold',Reports:'.nv[data-s=reports]',Live:'#lv-fold',Settings:'.sx2-set'};
   const mark=()=>{ const cur=sb.querySelector('.nv.on'); document.querySelectorAll('#rail button[aria-label]').forEach(b=>{ const src=PICK[b.getAttribute('aria-label')]&&sb.querySelector(PICK[b.getAttribute('aria-label')]); if(!src) return;
       const box=src.getAttribute('aria-controls')&&document.getElementById(src.getAttribute('aria-controls'));
-      const on=!!cur&&(src===cur||!!(box&&box.contains(cur))||(b.getAttribute('aria-label')==='Reports'&&cur.dataset.s==='insights')); if(b.classList.contains('on')!==on) b.classList.toggle('on',on); }); };
-  new MutationObserver(mark).observe(sb,{subtree:true,attributes:true,attributeFilter:['class']}); setTimeout(mark,700);
+      const on=!!cur&&(src===cur||!!(box&&box.contains(cur))||(b.getAttribute('aria-label')==='Reports'&&cur.dataset.s==='insights')); if(b.classList.contains('on')!==on) b.classList.toggle('on',on);
+      let gone=false; for(let e=src;e&&e!==sb;e=e.parentElement) if(getComputedStyle(e).display==='none') gone=true; if(b.hidden!==gone) b.hidden=gone; }); };
+  new MutationObserver(mark).observe(sb,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']}); new MutationObserver(mark).observe(document.body,{attributes:true,attributeFilter:['class']}); setTimeout(mark,700); setTimeout(mark,2500);
 })();
 </script>
 <style>
@@ -17262,6 +17266,31 @@ html body .rpin .rp-btns{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 0 auto
 </script>
 <style>/* a finger needs 44px: the Training window's buttons */
 html body #cb-set#cb-set .cb-btn,html body #cb-consent#cb-consent .cb-btn{min-height:44px!important}
+</style>
+<style id="one-menu">/* phones: the strip and the menu are one column of rows; > opens the names beside the same icons, < leaves the icons */
+@media screen and (max-width:700px){
+html.sbo #rail{display:none!important}
+html body #rail{padding:6px 0!important;gap:4px!important}
+html body #rail button{height:44px!important;min-height:44px!important}
+html body #rail button[hidden]{display:none!important}
+html body #rail button.more{margin-bottom:8px!important;color:#f7c45a!important}
+html body #rail button svg{width:22px;height:22px}html body #rail button img{width:30px!important;height:30px!important}
+html body #sbar#sbar#sbar.sb.open{width:248px!important;max-width:248px!important;padding:6px 0 8px!important}
+html body #sbar#sbar#sbar.open #sb-scroll{display:flex;flex-direction:column;gap:4px;padding:0!important;flex:0 1 auto!important}
+html body #sbar#sbar#sbar.open .sbx-head{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;height:44px;min-height:44px;margin:0 0 8px;padding:0 6px 0 2px!important;border:0!important}
+html body #sbar#sbar#sbar.open #sbclose{position:static!important;order:-1;flex:none;width:40px!important;height:40px!important;margin:0;border:0!important;background:none!important;color:#f7c45a!important;opacity:1!important}
+html body #sbar#sbar#sbar.open .brand{flex:none;margin:0 auto 0 0!important;padding:0!important;border:0!important}
+html body #sbar#sbar#sbar.open .sbx-logo{width:38px!important;height:38px!important}
+html body #sbar#sbar#sbar.open .sbx-all{flex:none;margin:0!important}
+html body #sbar#sbar#sbar.open :is(.wprow,.sx2-gr){margin:0!important;padding:0!important;min-height:44px;height:44px;position:relative}
+html body #sbar#sbar#sbar.open :is(#wp-fold,.wprow .grpbtn,.sx2-gr>.grpbtn,#sb-scroll>button.nv,#sb-scroll>button.grpbtn,#sx2-set,#sbf-login){box-sizing:border-box;width:calc(100% - 4px)!important;height:44px!important;min-height:44px!important;margin:0 2px!important;padding:0 44px 0 5px!important;border-radius:10px!important;align-items:center;justify-content:flex-start!important;gap:10px!important;font-size:15px!important;transform:none!important}
+html body #sbar#sbar#sbar.open :is(.grpbtn,button.nv.nvplus,#sx2-set,#sbf-login)>:is(svg,img){flex:none;box-sizing:border-box;width:30px!important;height:30px!important;margin:0!important;position:static!important}
+html body #sbar#sbar#sbar.open :is(.grpbtn,button.nv.nvplus,#sx2-set,#sbf-login)>svg{padding:4px}
+html body #sbar#sbar#sbar.open .sx2-chev{position:absolute!important;right:2px;top:0;height:44px!important;width:40px!important;margin:0!important}
+html body #sbar#sbar#sbar.open .sbf{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:4px 0 0!important;padding:0!important;border:0!important;position:static!important}
+html body #sbar#sbar#sbar.open #sbf-login>:is(svg,img){width:19px!important;height:19px!important;padding:0!important;margin:0 5.5px!important}
+html body #sbar#sbar#sbar.open #sb-scroll>div:not(.wprow):not(.sx2-gr) .nv{min-height:40px!important}
+}
 </style>
 </body>
 </html>
