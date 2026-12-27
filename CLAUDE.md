@@ -1,5 +1,14 @@
 # Rules for every chat that works in this repository
 
+## The owner's rules (for every screen, document and text)
+- **One click, one row.** Each action is one tap. Each item or set of actions takes one row.
+- **No empty space.** Nothing that carries no meaning.
+- **Elegant and easy to understand.** Short labels; longer explanation only behind an "i".
+- **Never the same information twice on the same page**, unless the owner says otherwise.
+- **Buttons and graphs are 3D and slick.**
+- **Every text reads as the final production version.** Notes and wording never say what was changed, added or removed, or what will be.
+- **No version numbers and no file names** in notes or wording.
+
 ## Keep GitHub Actions minutes low (this repository is private, minutes cost money)
 The owner pays for minutes beyond the plan's free allowance and has set a monthly spending cap. When the cap is reached, CI stops for everybody.
 
