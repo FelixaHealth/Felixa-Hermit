@@ -664,13 +664,6 @@ def _terms_who(r) -> tuple:
     return (r["member"], "user:" + r["member"].lower()) if r["member"] else (None, "device:" + r["token_hash"][:32])
 
 
-def _terms_account(r) -> str:
-    """Whom to ask on this licensed device: the person, or the device itself once when the person accepted elsewhere."""
-    _, account = _terms_who(r)
-    device = "device:" + r["token_hash"][:32]
-    return device if account != device and terms.seen(account) and not terms.seen(device) else account
-
-
 def _terms(h, method: str) -> None:
     """The accept screen of an app that signs in with a licence (Phantom): what to show, and "Accept and Continue"."""
     with _db(immediate=True) as c:
@@ -679,8 +672,6 @@ def _terms(h, method: str) -> None:
         return _fail(h, 401, "Not allowed")
     email, account = _terms_who(r)
     product = (_query(h).get("product") or "phantom")
-    device = "device:" + r["token_hash"][:32]
-    account = _terms_account(r)
     training = True                                  # the first-run screen always has every box; whether chats can then be sent is still the plan's
     if method == "GET":
         out = terms.state(h, email, product, "", account, training=training)
@@ -690,8 +681,6 @@ def _terms(h, method: str) -> None:
     if _too_many(h, "terms", 30):
         return _fail(h, 429, "Too many tries. Try again later.")
     status, out, _ = terms.accept(h, _body(h), email, r["org_id"], product, account, training=training)
-    if status == 200 and email and not terms.seen(device):
-        terms.record(device, email.lower(), r["org_id"])
     return _reply(h, status, out)
 
 
@@ -806,7 +795,7 @@ def get(h, p: str) -> None:
                 return _fail(h, 401, "Not allowed")
             c.execute("UPDATE lic_installs SET last_seen=? WHERE token_hash=?", (_now(), r["token_hash"]))
             st = status_of(c, r["org_id"])
-        st["terms"] = terms.needed(h, _terms_who(r)[0], _terms_account(r))              # true: the app shows the accept screen before it opens
+        st["terms"] = terms.needed(h, *_terms_who(r))              # true: the app shows the accept screen before it opens
         return _reply(h, 200, st)
     if p == "/api/license/terms":
         return _terms(h, "GET")
