@@ -11774,11 +11774,12 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 <style id="hm-rec-css">
 /* the Record button at the top of the app, and its window */
 #vr-top,#mbar #vr-top{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;min-height:46px;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--card);color:#14572b;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.6);transition:border-color .2s,box-shadow .2s}
-#vr-top svg.vr-radar{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
-#vr-top .vr-radar .sweep{fill:#f7a21b;fill-opacity:.6;stroke:none;transform-origin:12px 12px;animation:vr-sweep 5s linear infinite}
-#vr-top .vr-radar .echo{fill:#f7a21b;stroke:none}
-@keyframes vr-sweep{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#vr-top .vr-radar .sweep{animation:none}}
+#vr-top svg.vr-radar{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+#vr-top .vr-radar .other{stroke:#f7a21b}
+#vr-top .vr-radar .near{opacity:.35}
+#vr-top .vr-radar .echo{fill:#f7a21b;stroke:none;transform-origin:12px 12px;animation:vr-beat 2.4s ease-in-out infinite}
+@keyframes vr-beat{50%{transform:scale(.72)}}
+@media(prefers-reduced-motion:reduce){#vr-top .vr-radar .echo{animation:none}}
 #vr-top:hover,#mbar #vr-top:hover{border-color:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.28)}
 @media screen{html.hm #vr-top,html.hm #mbar #vr-top{color:#e6c878}}
 #mbar #vr-top{margin-left:auto}
@@ -12845,7 +12846,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 
   /* the button: in the top bar on a phone, at the top of the side menu on a wider screen (at the top right while that menu is folded away). A plan without uploads hides it */
   var btn=d.createElement('button');
-  btn.type='button'; btn.id='vr-top'; btn.innerHTML='<svg class="vr-radar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="sweep" d="M12 12V3.5A8.5 8.5 0 0 1 19.4 7.7Z"/><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" opacity=".45"/><circle class="echo" cx="15.6" cy="8.6" r="1.7"/></svg>'; btn.title='Record a conversation (up to 60 minutes)';
+  btn.type='button'; btn.id='vr-top'; btn.innerHTML='<svg class="vr-radar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 4.5a8 8 0 0 0 0 15"/><path class="other" d="M14.5 4.5a8 8 0 0 1 0 15"/><path class="near" d="M9 9a3.5 3.5 0 0 0 0 6M15 9a3.5 3.5 0 0 1 0 6"/><circle class="echo" cx="12" cy="12" r="2.2"/></svg>'; btn.title='Record a conversation (up to 60 minutes)';
   btn.setAttribute('aria-label','Radar VIP: record a conversation, up to 60 minutes');
   btn.addEventListener('click',function(){ open(''); });
   var narrow=window.matchMedia('(max-width:900px)');
