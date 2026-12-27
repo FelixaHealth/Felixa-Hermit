@@ -10,6 +10,16 @@ import terms
 SOURCE = os.path.join(ROOT, "legal", "terms-1.0.md")
 
 
+SHIPPED = os.path.join(ROOT, "legal")
+
+
+def agreement_only():
+    """A folder that holds the agreement and neither policy: the state in which nothing is asked."""
+    d = tempfile.mkdtemp(prefix="legal-")
+    shutil.copy(SOURCE, d)
+    return d
+
+
 def with_policies():
     d = tempfile.mkdtemp(prefix="legal-")
     shutil.copy(SOURCE, d)
@@ -19,7 +29,7 @@ def with_policies():
 
 
 class TheText(unittest.TestCase):
-    def setUp(self): self.old = os.environ.pop("HERMIT_LEGAL_DIR", None)
+    def setUp(self): self.old = os.environ.pop("HERMIT_LEGAL_DIR", None)          # the folder that ships with the app
 
     def tearDown(self):
         os.environ.pop("HERMIT_LEGAL_DIR", None)
@@ -41,10 +51,18 @@ class TheText(unittest.TestCase):
         self.assertIn(intro, text); self.assertEqual(len(notes), 3)
 
     def test_nothing_is_asked_until_all_three_documents_exist(self):
-        self.assertFalse(os.path.exists(os.path.join(ROOT, "legal", "privacy-policy-1.0.md")) and os.path.exists(os.path.join(ROOT, "legal", "acceptable-use-1.0.md")))
+        os.environ["HERMIT_LEGAL_DIR"] = agreement_only()
         self.assertFalse(terms.active())
         os.environ["HERMIT_LEGAL_DIR"] = with_policies()
         self.assertTrue(terms.active())
+
+    def test_the_app_ships_all_three_documents_with_no_blank_left_in_them(self):
+        self.assertEqual(os.path.dirname(terms.versions("privacy-policy")["1.0"]), SHIPPED)
+        self.assertTrue(terms.active())
+        for page in terms.PAGES:
+            self.assertEqual(terms.page("/legal/" + page)[0], 200)
+        for name in ("privacy-policy-1.0.md", "acceptable-use-1.0.md"):
+            with open(os.path.join(SHIPPED, name), encoding="utf-8") as f: self.assertNotIn("[", f.read(), name)
 
 
 class H:                                                              # as much of a request as the records need
@@ -59,11 +77,14 @@ class TheRecord(unittest.TestCase):
         import config
         self.config, self.db = config, config.DB_PATH
         config.DB_PATH = os.path.join(tempfile.mkdtemp(prefix="termsdb-"), "t.db")
+        self.old = os.environ.get("HERMIT_LEGAL_DIR")
         self.legal = os.environ["HERMIT_LEGAL_DIR"] = with_policies()
         self.sent = []; self.send = terms.send_copy; terms.send_copy = lambda to, app="hermit": self.sent.append(to)
 
     def tearDown(self):
-        terms.send_copy = self.send; self.config.DB_PATH = self.db; os.environ.pop("HERMIT_LEGAL_DIR", None)
+        terms.send_copy = self.send; self.config.DB_PATH = self.db
+        os.environ.pop("HERMIT_LEGAL_DIR", None)
+        if self.old: os.environ["HERMIT_LEGAL_DIR"] = self.old
 
     def test_all_three_boxes_are_needed(self):
         for miss in ALL:
@@ -174,7 +195,7 @@ class TheDoor(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/terms", cookie=cookie)[1], {"needed": False})
 
     def test_hermit_is_as_before_while_a_policy_is_missing(self):
-        os.environ.pop("HERMIT_LEGAL_DIR")
+        os.environ["HERMIT_LEGAL_DIR"] = agreement_only()
         cookie = self.signin()
         self.assertEqual(self.call("GET", "/api/gate/plan", cookie=cookie)[0], 200)
         self.assertEqual(self.call("GET", "/api/terms", cookie=cookie)[1], {"needed": False})
