@@ -33,7 +33,7 @@ async function open(browser, { who = 'member', look = 'plain', w = 1280, h = 800
   await pg.waitForSelector('#sbf-login', { state: 'attached' });
   return { ctx, pg, seen, state };
 }
-const drawer = async pg => { if (!(await pg.locator('.sb .sbf').isVisible())) { await pg.click('#menubtn'); await pg.waitForFunction(() => document.getElementById('sbar').classList.contains('open')); await pg.waitForTimeout(300); } };
+const drawer = async pg => { if (!(await pg.locator('.sb .sbf').isVisible())) { await pg.click('#menubtn:visible, #rail button.more:visible'); await pg.waitForFunction(() => document.getElementById('sbar').classList.contains('open')); await pg.waitForTimeout(300); } };
 const reads = (pg, word, ms = 8000) => pg.waitForFunction(w => { const r = document.getElementById('sbf-login'); return r && !r.classList.contains('sbf-wait') && r.querySelector('.sbf-l').textContent === w; }, word, { timeout: ms }).then(() => true, () => false);
 const rows = pg => pg.evaluate(() => [...document.querySelectorAll('.sb .sbf .sbf-b')].filter(b => b.offsetParent && getComputedStyle(b).visibility !== 'hidden').map(b => b.querySelector('.sbf-l').textContent.trim()));
 // the geometry of the rows: icon size and left edge, label left edge, row height and the step from one row to the next
