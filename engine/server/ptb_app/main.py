@@ -1634,6 +1634,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
                 if pages: store.set_pages(jid, pages); ph["pages_base"] = f"/api/jobs/{jid}/phantom/"; ph["page_keys"] = sorted(pages)
             result["policy"] = policy_match.block(result, req.get("policy_list"))          # which findings break which policy (candidates only, nothing is stored)
             parents.mark(result, people or {})                                             # each writer's Parent ID, for a finding a person may confirm
+            result["writers"] = parents.writers(messages, pipeline.scope(messages, req["timeframe"], req["volume"])[0], people or {})          # the pages that count by person
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
         except _JobGone:

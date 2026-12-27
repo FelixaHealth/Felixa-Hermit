@@ -75,6 +75,20 @@ def of_messages(messages) -> dict:
     return out
 
 
+def writers(messages, read, people: dict) -> dict:
+    """For the pages that count by person (result["writers"]). `read`: which messages this run read, as runs of their numbers, so a run of part of a chat counts only
+    that part. `ids`: {writer's label: Parent ID}; a label whose messages carry two IDs gets none, so a record is never shown under the wrong person."""
+    runs: list[list[int]] = []
+    for n in sorted(m["n"] for m in read):
+        if runs and n == runs[-1][1] + 1: runs[-1][1] = n
+        else: runs.append([n, n])
+    ids: dict[str, set] = {}
+    for m in messages:
+        got = people.get(m.get("n"))
+        if got: ids.setdefault(m["who"], set()).add(got[0])
+    return {"read": runs, "ids": {who: next(iter(s)) for who, s in ids.items() if len(s) == 1}}
+
+
 def mark(result: dict, people: dict) -> None:
     """Puts each writer's ID on the findings of the result's `policy` block."""
     for p in (result.get("policy") or {}).get("policies", []):
