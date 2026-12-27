@@ -34,7 +34,7 @@ def from_text(subject: str, body: str, app: str = "hermit") -> str:
     return render(app, subject, str(body).strip(), [], "", "")
 
 
-def render(app: str, heading: str, intro: str, fields: list, button_label: str, button_url: str, footer: str | None = None, small: tuple | None = None) -> str:
+def render(app: str, heading: str, intro: str, fields: list, button_label: str, button_url: str, footer: str | None = None, small: tuple | None = None, links: list | None = None) -> str:
     """Signed Felixa Health Inc. with www.felixahealth.com. footer is kept for callers and no longer shown. small = (sentence, link text, address): one quiet line under the button, such as "Changed your mind? Unsubscribe"."""
     name = APPS[app_of(app)][0]
     t = THEMES[app_of(app)]
@@ -47,9 +47,13 @@ def render(app: str, heading: str, intro: str, fields: list, button_label: str, 
     table = f'<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid {HAIR}">{rows}</table></td></tr>' if fields else ""
     url = escape(button_url, quote=True)
     small_row = (f'<tr><td align="center" style="padding:18px 0 0;font:13px/1.5 {FONT};color:{SOFT}">{escape(small[0])} <a href="{escape(small[2], quote=True)}" style="color:{t["accent"]}">{escape(small[1])}</a></td></tr>' if small else "")
+    if links:                                                          # a quiet row of named links under the button, no long addresses
+        small_row += f'<tr><td align="center" style="padding:18px 0 0;font:14px/1.9 {FONT}">' + " &middot; ".join(
+            f'<a href="{escape(u, quote=True)}" style="color:{t["accent"]};white-space:nowrap">{escape(n)}</a>' for n, u in links) + "</td></tr>"
+    raw = "" if links else f'<tr><td align="center" style="padding:10px 0 0;font:12px/1.5 {FONT};color:{SOFT}">Or open <a href="{url}" style="color:{t["accent"]};word-break:break-all">{escape(button_url)}</a></td></tr>'      # the address in full, for a mail with a single link
     button = f"""<tr><td align="center" style="padding:30px 0 6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="border-radius:999px;border:1px solid {t["btn_line"]};background:{t["btn2"]};background-image:linear-gradient(180deg,{t["btn1"]},{t["btn2"]})">
 <a href="{url}" style="display:inline-block;padding:14px 22px;font:600 16px {FONT};color:{t["btn_text"]};text-decoration:none;border-radius:999px">{escape(button_label)}</a></td></tr></table></td></tr>
-<tr><td align="center" style="padding:10px 0 0;font:12px/1.5 {FONT};color:{SOFT}">Or open <a href="{url}" style="color:{t["accent"]};word-break:break-all">{escape(button_url)}</a></td></tr>""" if button_url else ""
+{raw}""" if button_url else ""
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{escape(heading)}</title></head>
 <body style="margin:0;padding:0;background:{PAGE}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAGE}"><tr><td align="center" style="padding:36px 14px">
