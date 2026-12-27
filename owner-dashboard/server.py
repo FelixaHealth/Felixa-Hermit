@@ -5,7 +5,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
 import hashlib, hmac
-import auth, config, gateway, passkey, store, teach_routes, terms
+import atrest, auth, config, gateway, passkey, recordings, store, teach_routes, teach_store, terms
 import contribute, keys, licensing, owner_unlock, vip
 
 WEB = os.path.join(config.ROOT, "web")
@@ -154,7 +154,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self._gate() or self._canonical(): return
         p = self.path.split("?")[0]; q = parse_qs(urlsplit(self.path).query)
-        if p == "/healthz": return self._json(200, {"ok": True})
+        if p == "/healthz": return self._json(200, {"ok": True, **atrest.report()})
         if terms.public(self, p): return                                # the agreement and the policies are open to everyone
         if p == "/api/passkey/available": return self._json(200, {"enabled": passkey.OK})
         if p.startswith("/api/invite/"):                                # public: the invitation page (the person is not signed in yet)
@@ -889,11 +889,20 @@ def bootstrap_owner():
     return True
 
 
+def seal_storage():
+    """Chats and recordings on disk: see atrest.py."""
+    atrest.seal_all("master", recordings.seal_jobs() + [
+        lambda: atrest.seal_rows(teach_store.PATH, "contrib_inbox", "chat_id", ("messages",)),
+        lambda: atrest.seal_rows(teach_store.PATH, "items", "id", ("messages", "suggestions"))])
+    atrest.drop_backup()
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if config.DEMO:
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
+    seal_storage()                                              # encrypts what was saved before the storage key was set; does nothing without one
     bootstrap_owner(); bootstrap_reset(); bootstrap_app_code()
     licensing.start_trial_reminders()                                                                                  # one mail before and one after a trial ends (needs the mail settings)
     import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
