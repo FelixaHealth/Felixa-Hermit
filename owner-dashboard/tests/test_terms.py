@@ -177,7 +177,7 @@ class TheOptionalBox(unittest.TestCase):
     def test_it_is_offered_apart_from_the_three_and_only_where_it_can_be_used(self):
         out = self.shown()
         self.assertEqual((len(out["boxes"]), out["training"]["text"], out["training"]["url"]),
-                         (3, "Optional: I agree to share chats I choose, to help improve Felixa.", "legal/training"))
+                         (3, "I agree to share chats I choose, to help improve Felixa.", "legal/training"))
         self.assertEqual(self.shown("phantom")["training"]["url"], "legal/training-phantom")
         self.assertNotIn("training", terms.state(H(), "a@example.test", "hermit"))                  # Master, or a plan without sharing
         self.config.CONTRIBUTE = False
@@ -306,11 +306,12 @@ class TheDoor(unittest.TestCase):
         with mock.patch.object(self.config, "CONTRIBUTE", False):
             self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": None})
 
-    def test_a_new_install_is_asked_once_even_after_the_account_accepted(self):
-        cookie = self.signin()
-        _, _, _, mark = self.call("POST", "/api/terms", {"boxes": ALL, "email": "n@example.test"}, cookie=cookie)
-        self.assertEqual(self.call("GET", "/api/terms", cookie=cookie + "; " + mark)[1], {"needed": False})
-        self.assertTrue(self.call("GET", "/api/terms", cookie=cookie)[1]["needed"])                      # the same account on a fresh install
+    def test_each_member_is_asked_once_and_not_again_on_another_device(self):
+        for who in ("new1@example.test", "new2@example.test"):                                # two people an admin added, one after the other
+            self.assertTrue(terms.needed(H(), who), who)
+            status, _, _ = terms.accept(H(), {"boxes": ALL}, who, self.org)
+            self.assertEqual(status, 200)
+            self.assertFalse(terms.needed(H(), who), who)                                     # a second device: no cookie, same person
 
     def test_master_holds_an_account_until_it_accepts(self):
         email = "m" + os.urandom(3).hex() + "@example.test"
