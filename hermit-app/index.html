@@ -12769,7 +12769,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   /* ---- the window ---- */
   function close(){
     if(unsaved()&&!window.confirm('Close this window? The recording is not saved, so its sound and text are lost.')) return;
-    drop(); shut(win); setTimeout(function(){ window.LiveRadar.ready(); },0);
+    drop(); shut(win); setTimeout(function(){ window.LiveRadar.leave(); },0);      /* back to the page the person was on */
   }
   function again(){
     if(unsaved()&&!window.confirm('Clear this recording and start a new one? It is not saved, so its sound and text are lost.')) return;
@@ -15660,7 +15660,7 @@ window.LiveRadar=(function(){
     if(!row.firstChild){ var r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; r.title='Sensitivity'; r.setAttribute('aria-label','Sensitivity'); word.textContent=SENS[sens()][1];
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
       r.onchange=function(){ full=null; deep=null; ai.seen=0; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); askAI(); } };
-      row.appendChild(r); row.appendChild(word); }
+      row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=leave; row.appendChild(out); }
     var chip=row.querySelector('.hc-ai'); if(!chip){ chip=el('span','hc-ai'); chip.title='AI reading'; row.appendChild(chip); }
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     var at=!msgs.length?0:eased?5:now>=3?4:now===2?3:now===1?2:1, v=c.querySelector('.hc-verdict');
@@ -15795,7 +15795,11 @@ window.LiveRadar=(function(){
     var had=drawn; drawn=false; hide(); reset(); if(!had) return;
     setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); RD.play=true; var b=document.getElementById('rdplay'); if(b) b.textContent='Pause'; paint();
   }
-  return {add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; }};
+  /* where the person was before the Radar took the screen: closing goes back there */
+  var back='overview';
+  document.addEventListener('click',function(){ var s=document.querySelector('main>section[id]:not(.hide)'); if(s&&s.id!=='radar') back=s.id; },true);
+  function leave(){ var s=document.getElementById('radar'); if(!s||s.classList.contains('hide')) return; close(); window.show(back); window.scrollTo(0,0); }
+  return {leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; }};
 })();
 </script>
 <style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
@@ -15870,6 +15874,8 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con .hc-sits label{flex:none;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
 #hm-con .hc-sits input{flex:1;min-width:0;margin:0;accent-color:#f7a21b;height:28px;background:transparent}
 #hm-con .hc-sits output{flex:none;width:92px;text-align:right;font-weight:700;color:#ffc04a}
+#hm-con .hc-out{display:none}
+body.radar-idle #hm-con .hc-out{display:block;flex:none;width:26px!important;height:24px!important;min-width:26px!important;min-height:24px!important;margin:0 -6px 0 0!important;padding:0!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;color:#241a08!important;font-size:18px!important;font-weight:700;line-height:1!important;cursor:pointer}
 #hm-con .hc-verdict{flex:none;display:grid;grid-template-columns:1fr auto;grid-template-areas:"name hand" "mean hand" "bar risk" "tip tip";column-gap:8px;row-gap:2px;align-items:center;padding:4px 10px 5px}
 #hm-con .hc-verdict strong{grid-area:name;font-size:27px;line-height:30px;white-space:nowrap;color:#5fd08a}
 #hm-con .hc-verdict[data-s=mid] strong{color:#ffc21f}
