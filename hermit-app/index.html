@@ -8701,7 +8701,7 @@ show('radar');
         RS.drafts=verify(j.rows); RS.keep={}; RS.drafts.forEach(d=>{ RS.keep[d.label]=true; });
         RS.phase='done'; RS.msg=RS.drafts.length+' draft rows. Keep the ones you want, then save.';
       }catch(e){ RS.phase='idle'; if(e&&e.web){ RS.msg=e.web; RS.ctl=null; paint(); return; } RS.msg=e&&e.code==='no_ai'?((e.hermit&&e.message)||'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.'):e&&e.name==='AbortError'?'Research cancelled.':e&&e.code==='rate_limited'?'The AI is busy. Try again in a minute.':e&&e.code==='not_granted'?'The AI needs your permission. Start again and allow it.':((e&&e.hermit&&e.message)||'The AI answer could not be read. Start again.'); }
-      RS.ctl=null; paint(); }
+      RS.ctl=null; paint(); const m=document.querySelector('.se2-p2 .rs-msg.on'); if(m&&m.scrollIntoView) m.scrollIntoView({block:'center'}); }
     function saveDrafts(){
       const today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'}); let n=0; const used=new Set();
       RS.drafts.filter(d=>RS.keep[d.label]).forEach(d=>{ const sec=ENVP.sections.find(x=>x[0]===d.section); const row=[d.label,d.value,d.kind,d.src,d.conf]; const i=sec[1].findIndex(r=>r[0]===d.label); if(i>=0&&sec[1][i][2]==='Y') return; if(i>=0) sec[1][i]=row; else sec[1].push(row); d.src.forEach(x=>used.add(x)); n++; });
@@ -8929,7 +8929,7 @@ show('radar');
         else if(c.classList.contains('opt')){ c.classList.toggle('on'); }
         else c.parentElement.querySelectorAll(c.tagName.toLowerCase()).forEach(x=>x.classList.toggle('on',x===c));
         W.main=main; capture(); if(k==='Age group'||k==='The Frame') W.tmp.level=null; if(k==='The Frame') syncCards(); showOther(main,okey,k); syncNext(); }); }
-    const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Policies','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['Audience','Who is in the chat. Hermit suggests how strict to be from the age and the frame. You can change it.'],['Let AI learn about this place','This comes last. Give Hermit something to read, then press Check with AI. You keep the draft rows you want. Places only, never individual people.'],['Save','Look over the summary, then press Save.']];
+    const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Policies','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['Audience','Who is in the chat. Hermit suggests how strict to be from the age and the frame. You can change it.'],['Learn about this place','This comes last. Give Hermit something to read, then press Check with AI. You keep the draft rows you want. Places only, never individual people.'],['Save','Look over the summary, then press Save.']];
     function stepHead(){ const t=STEPT[W.step]||['',''], open=VV.info===W.step; W.main.classList.toggle('hb-open',open); const d=W.step===0?t[1]+' Each environment has its own setup, profile and research.':t[1];
       return h('div',{class:'hb-step'},h('div',{class:'hb-t'},h('b',{text:t[0]}),h('button',{type:'button',class:'hb-i',text:'i','aria-label':'About this step','aria-expanded':String(open),onclick:()=>{ capture(); VV.info=open?null:W.step; paint(); }}),h('span',{class:'n','aria-label':'Step '+(SHOWN.indexOf(W.step)+1)+' of '+SHOWN.length,text:(SHOWN.indexOf(W.step)+1)+'/'+SHOWN.length})),open?h('span',{class:'d',text:d}):null); }
     function wizard(){
@@ -9136,7 +9136,7 @@ show('radar');
       const dp=rrow('Depth'); DEPTH.forEach(d=>dp.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.depth===d[0],title:d[1],disabled:busy,onclick:()=>{ RS.depth=d[0]; paint(); }},d[0]))); dp.append(h('span',{class:'note',text:DEPTH.find(d=>d[0]===RS.depth)[1]})); dp.classList.add('rs-opt'); w.append(dp);
             
       if(!busy){
-        RS.srcs.forEach(x=>{ w.append(rrow(x.id,h('span',{class:'se2-t',style:'flex:1',title:x.name,text:x.name+' · '+x.fam+' · '+itemsOf(x.tx)+' lines'}),ibtn('minus','Remove '+x.name,()=>{ VV.src2=x; paint(); later('se2-cf-yes'); },'dng')));
+        RS.srcs.forEach(x=>{ w.append(rrow(x.id,h('span',{class:'se2-t',style:'flex:1',title:x.name,text:x.name+' · '+x.fam}),ibtn('minus','Remove '+x.name,()=>{ VV.src2=x; paint(); later('se2-cf-yes'); },'dng')));
           if(VV.src2===x) w.append(cfBar('Remove "'+x.name+'"? What you pasted is lost.','Yes, remove it','No, keep it',()=>{ RS.srcs=RS.srcs.filter(y=>y!==x); RS.phase='idle'; VV.src2=null; paint(); },()=>{ VV.src2=null; paint(); })); });
         const fs=h('select',{class:'se2-in',id:'se2-fam','aria-label':'Where the text comes from'},FAM.map(f=>h('option',{value:f,text:f,selected:RS.fam===f}))); fs.addEventListener('change',()=>{ RS.fam=fs.value; });
         const ni=h('input',{class:'se2-in',id:'se2-nm',value:RS.nm,placeholder:'Source name or link','aria-label':'Source name or link',style:'flex:1;min-width:120px'}); ni.addEventListener('input',()=>{ RS.nm=ni.value; });
@@ -9148,7 +9148,7 @@ show('radar');
         { const r2=rrow('',add,ex); r2.classList.add('se2-add'); w.append(r2); }
       }
       if(RS.phase==='match') matchRows(w); else if(RS.phase==='running') w.append(rrow('Progress',h('span',{role:'status',text:'◌ '+RS.msg}),ibtn('x','Cancel',()=>{ if(RS.ctl) RS.ctl.abort(); })));
-      else if(RS.phase==='confirm') w.append(rrow('Confirm',h('span',{text:RS.mode==='web'?'Search the web and read up to '+plan().pages+' pages. You confirm the matched page first. Start?':'Research '+RS.srcs.length+' sources. Start?'}),ibtn('check','Start',runResearch,'pri'),ibtn('x','Cancel',()=>{ RS.phase='idle'; paint(); })));
+      else if(RS.phase==='confirm') w.append(rrow('Confirm',h('span',{text:RS.mode==='web'?'Search the web and read up to '+plan().pages+' pages. You confirm the matched page first. Start?':'Check '+RS.srcs.length+(RS.srcs.length===1?' source?':' sources?')}),ibtn('check','Start',runResearch,'pri'),ibtn('x','Cancel',()=>{ RS.phase='idle'; paint(); })));
       else if(RS.phase==='idle'){ const named=RS.subject.trim().length>1, ok=named&&(RS.srcs.length>0||!!relText(W.open&&W.tmp?W.tmp:rec())||(RS.mode==='web'&&RS.webOk==='ok'&&plan().q>0)); w.append(rrow('',h('button',{type:'button',class:'btn pri',disabled:!ok,onclick:()=>{ RS.phase='confirm'; RS.msg=''; paint(); }},aiIcon(),'Check with AI'),h('span',{class:'note',text:ok?'':(named?'Add something to read first.':'Name what to research first.')}))); }
       if(RS.phase==='done'||RS.drafts.length){
         w.append(h('div',{class:'se2-s',text:'Draft rows'}));
@@ -9158,9 +9158,9 @@ show('radar');
         else if(RS.discC) a.append(h('span',{text:'Discard the draft rows?'}),ibtn('check','Yes, discard',()=>{ RS.drafts=[]; RS.phase='idle'; RS.discC=false; RS.msg='Draft discarded.'; paint(); },'pri'),ibtn('x','No, keep them',()=>{ RS.discC=false; paint(); }));
         else a.append(ibtn('check','Save '+kept+' rows',()=>{ RS.saveC=true; paint(); },'pri',!kept),h('span',{class:'note',text:kept+' of '+RS.drafts.length+' rows kept'}),ibtn('minus','Discard the draft',()=>{ RS.discC=true; paint(); },'dng'));
         w.append(a); }
-      w.append(h('div',{class:'se2-r'},h('span',{class:'note',role:'status',text:(RS.phase==='running'?'':RS.msg)||'Places only, never individual people. Keys for the YouTube, Twitch and Reddit APIs are optional and come with the server version.'})));
+      w.append(h('div',{class:'se2-r rs-msg'+(RS.msg&&RS.phase!=='running'?' on':'')},h('span',{class:'note',role:'status',text:(RS.phase==='running'?'':RS.msg)||'Places only, never individual people. Keys for the YouTube, Twitch and Reddit APIs are optional and come with the server version.'})));
       { const opts=[...w.querySelectorAll(':scope>.rs-opt')];
-        if(opts.length){ const d=h('details',{class:'rs-more'},h('summary',{text:'More options: what to look at and depth'})); const adds=[...w.querySelectorAll(':scope>.se2-add')], last=adds[adds.length-1]; if(last) last.after(d); else opts[0].before(d); opts.forEach(o=>d.append(o)); d.open=!!VV.rsMore; d.addEventListener('toggle',()=>{ VV.rsMore=d.open; }); }
+        if(opts.length){ const d=h('details',{class:'rs-more'},h('summary',{text:'More options'})); const adds=[...w.querySelectorAll(':scope>.se2-add')], last=adds[adds.length-1]; if(last) last.after(d); else opts[0].before(d); opts.forEach(o=>d.append(o)); d.open=!!VV.rsMore; d.addEventListener('toggle',()=>{ VV.rsMore=d.open; }); }
         if(!busy&&!RS.srcs.length&&RS.phase==='idle'){ const first=w.querySelector(':scope>.se2-add'); if(first) first.before(h('div',{class:'rs-need',role:'note',text:'Hermit has nothing to read yet. Paste the text of this place below (its website, store page, reviews, comments or rules), then press Check with AI.'})); }
         w.prepend(h('div',{class:'rs-intro'},h('b',{text:'How it works'}),h('ol',null,h('li',{text:'Name the place.'}),h('li',{text:'Give Hermit something to read: paste text about it, or let AI search the web when that is switched on.'}),h('li',{text:'Press Check with AI. Hermit writes draft rows and you keep the ones you want.'})))); }
       return w; }
@@ -16002,6 +16002,73 @@ html body #overview #env-cards li.envc .envc-t b{white-space:normal!important;ov
 html body #overview #env-cards li.envc .envc-t span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25;padding-right:96px;min-height:28px}
 html body #overview #env-cards li.envc .envc-act{position:absolute;grid-area:auto!important;top:auto!important;right:8px;bottom:7px;margin:0!important}
 html.rail body #fc-open.fc-launch{left:4px!important;right:auto!important;top:auto!important;bottom:52px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:2px!important;transform:none!important;z-index:41!important}
+}
+</style>
+<style>/* Check step on a phone: every row one height, one line, nothing off the edge; the answer is always in sight */
+@media(max-width:640px){
+html body .wiz.se2-w .wmain .hb-t{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px}
+html body .wiz.se2-w .wmain .hb-t>b{flex:1 1 auto;min-width:0;font-size:clamp(15px,4.2vw,20px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .wiz.se2-w .wmain .hb-t>:is(.hb-i,.n){flex:none}
+html body .wiz.se2-w .wmain .se2-p2{display:flex;flex-direction:column;gap:6px;min-width:0}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px!important;margin:0!important;padding:0!important;border:0!important;min-height:0!important;min-width:0}
+html body .wiz.se2-w .wmain .se2-p2 :is(.se2-in,select.se2-in,button.se2-c,button.btn,button.ib,.rs-more summary){height:40px!important;min-height:40px!important;margin:0!important;box-sizing:border-box;font-size:15px!important;white-space:nowrap}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>.se2-in{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;padding:0 10px!important;text-overflow:ellipsis}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>button.se2-c{flex:1 1 0!important;justify-content:center;padding:0 8px!important}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>span.se2-t{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+html body .wiz.se2-w .wmain .se2-p2 :is(button.ib,button.se2-sq){flex:0 0 40px!important;width:40px!important;padding:0!important}
+html body .wiz.se2-w .wmain .se2-p2 textarea.se2-ta{height:84px!important;min-height:84px!important;margin:0!important}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>button.btn:not(.se2-sq){flex:1 1 auto;justify-content:center}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>span:not(.se2-t):not(.se2-k):not(.note){flex:1 1 auto;min-width:0;font-size:15px}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r>.note:empty{display:none!important}
+html body .wiz.se2-w .wmain .se2-p2 .rs-more{margin:0!important;padding:0 10px!important}
+html body .wiz.se2-w .wmain .se2-p2 .rs-more[open] .se2-r{flex-wrap:wrap!important;padding:4px 0!important}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r.rs-msg{display:none!important}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r.rs-msg.on{display:flex!important}
+html body .wiz.se2-w .wmain .se2-p2 .se2-r.rs-msg.on>.note{display:block!important;height:auto!important;flex:1;padding:8px 10px!important;border:1px solid #f7a21b;border-radius:10px;font-size:14px!important;line-height:1.35;color:var(--ink)!important}
+}
+</style>
+<style>/* one fixed window on phones */
+@media screen and (max-width:640px){
+html,html body{height:100%;height:100dvh;overflow:hidden!important;overscroll-behavior:none}
+html body>.app{height:100vh!important;height:100dvh!important;max-height:100dvh;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y pinch-zoom;box-sizing:border-box;align-content:start}
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),html body .wiz.se2-w .wmain .se2-p2 :is(.se2-in,select.se2-in,textarea.se2-ta){font-size:16px!important}
+}
+</style>
+<script>/* phones: the frame stays put and only its inside scrolls; the old window scroll calls follow the frame */
+(()=>{ const f=document.querySelector('body>.app'); if(!f||!window.matchMedia||!matchMedia('(max-width:640px)').matches) return;
+  const to=window.scrollTo.bind(window);
+  window.scrollTo=(a,b)=>{ if(typeof a==='object') f.scrollTo(a); else f.scrollTo(a,b); to(0,0); };
+  try{ Object.defineProperty(window,'scrollY',{configurable:true,get:()=>f.scrollTop}); Object.defineProperty(window,'pageYOffset',{configurable:true,get:()=>f.scrollTop}); }catch(e){}
+  f.addEventListener('scroll',()=>window.dispatchEvent(new Event('scroll')),{passive:true});
+})();
+</script>
+<style>/* Paste, Record and Choose file: one row */
+@media(max-width:640px){html body #flow #source #so-v9 :is(.v9-quick button.v9-big,#v9-dz button#v9-choose){font-size:13px!important;gap:4px!important}}
+@media(max-width:640px){
+html body #flow #source #so-v9{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;align-content:start}
+html body #flow #source #so-v9>*{grid-column:1/-1;min-width:0}
+html body #flow #source #so-v9>.v9-quick,html body #flow #source #so-v9>.v9-quick>section{display:contents!important}
+html body #flow #source #so-v9>.v9-quick>section>:not(button){display:none!important}
+html body #flow #source #so-v9>.v9-quick>section>button{grid-row:1}
+html body #flow #source #so-v9>.v9-quick>section:first-child>button{grid-column:1}
+html body #flow #source #so-v9>.v9-quick>section+section>button{grid-column:2}
+html body #flow #source #so-v9>#v9-dz{grid-column:3!important;grid-row:1;display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
+html body #flow #source #so-v9>.v9-quick>section>button,html body #flow #source #so-v9>#v9-dz button#v9-choose{width:100%!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 4px!important;box-sizing:border-box;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:13.5px!important}
+}
+@media(max-width:640px){html body #flow #source #so-v9>#v9-dz>:not(button):not(input){display:none!important}}
+</style>
+<style>/* no button wraps, no icon above its words; the steps are one row */
+@media(max-width:640px){
+html body .wiz.wiz.wiz .hsteps.hsteps.hsteps{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;gap:4px!important;padding:4px!important}
+html body .wiz.wiz.wiz .hsteps.hsteps.hsteps>button.hst.hst{flex:1 1 0!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:5px;width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;white-space:nowrap}
+html body .wiz.wiz.wiz .hsteps.hsteps.hsteps>button.hst.hst.on{flex:0 0 auto!important;padding:0 10px!important}
+html body .wiz.wiz.wiz .hsteps.hsteps.hsteps>button.hst.hst>.hst-l{display:none!important}
+html body .wiz.wiz.wiz .hsteps.hsteps.hsteps>button.hst.hst.on>.hst-l{display:inline!important;font-size:13.5px!important;margin:0!important}
+html body #flow .an-tsw,html body button.an-tsw{white-space:nowrap!important;font-size:13px!important}
+html body .wiz.wiz.wiz .hsteps.hsteps.hsteps>button.hst.hst>svg{flex:none}
+html body :is(button,.btn,summary){white-space:nowrap}
+html body .rdph,html body .prn{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+html body .prn{display:inline-block;vertical-align:bottom}
 }
 </style>
 </body>

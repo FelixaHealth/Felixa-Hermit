@@ -325,6 +325,16 @@ class T(unittest.TestCase):
         self.assertEqual(len([1 for m, p, b in SEEN if p == "/api/live/read"]), 1 if status == 200 else 0)
         self.assertEqual(self.call("POST", "/api/live/read", {"engine": "other"}, ck)[0], 403)
 
+    def test_the_environment_check_reaches_the_ai_the_server_chose(self):
+        oid, code = self.org("Check Co"); ck = self.signin(code); store.set_addon(oid, "hermit", True)
+        with mock.patch.object(gateway.engine_connector, "reader_for_app", lambda: ("hermit_engine", {"key": "ollama", "reader": "hermit"})):
+            st = self.call("POST", "/api/ai/read", {"prompt": "About the place", "engine": {"key": "claude_cli", "consent_cloud": True}}, ck)[0]
+        self.assertEqual(st, 200); self.assertEqual(json.loads(SEEN[-1][2]), {"prompt": "About the place", "engine": {"key": "ollama"}})
+        SEEN.clear()
+        with mock.patch.object(gateway.engine_connector, "reader_for_app", lambda: ("word_rules", {"key": "rules"})):
+            st = self.call("POST", "/api/ai/read", {"prompt": "About the place"}, ck)[0]
+        self.assertEqual(st, 409); self.assertFalse([x for x in SEEN if x[1] == "/api/ai/read"])
+
     def test_the_live_ai_reading_is_chosen_by_the_server_never_by_the_page(self):
         oid, code = self.org("Live Ai Co"); ck = self.signin(code); store.set_addon(oid, "hermit", True)
         line = [{"who": "A", "text": "hello", "t": 1}]
