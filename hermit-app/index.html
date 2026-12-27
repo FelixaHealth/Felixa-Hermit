@@ -15807,7 +15807,7 @@ window.LiveRadar=(function(){
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
     var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.16; g.lineWidth=1; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
-    [['Calm',0],['Tense',1.5],['Boiling',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
+    [['Calm',0],['Tense',2],['Heated',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
     var now=X(clockNow), pts=(rp?[]:[{x:L,s:0}]).concat(msgs.slice(from0).map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(from0+i),n:m.n}; })), lastS=pts.length?pts[pts.length-1].s:0; if(!pts.length) pts=[{x:L,s:0}];
     if(now>pts[pts.length-1].x+1) pts.push({x:now,s:lastS});
     pts.forEach(function(p){ p.y=Y(p.s); p.c=col(p.s); });
