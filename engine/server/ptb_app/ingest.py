@@ -56,7 +56,7 @@ _uploads: dict[str, dict] = {}   # id -> an uploaded source: its messages and wh
 KEPT_MOST = 1000                 # added files kept on the server, all organizations together (the gateway counts each organization's own)
 KEPT_ROOM = 200_000_000          # and their bytes: the volume is shared with other records, and they are all read into memory
 # A file that is not written to disk is HELD: in memory only, for as long as it is being used. The person's own device keeps the copy and sends it again (POST /api/sources/restore).
-HELD_SECONDS = 2 * 3600          # dropped this long after it was last used
+HELD_SECONDS = 3600          # dropped this long after it was last used
 HELD_MOST = 300                  # held at once, all organizations together: past it the longest unused goes first
 HELD_ROOM = 60_000_000           # and the characters of their text
 _held: dict[str, float] = {}     # id of a held upload -> when it was last used
