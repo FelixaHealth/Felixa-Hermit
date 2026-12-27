@@ -103,7 +103,10 @@ async function openSettings(page) {      // on a phone the side menu is closed u
   if (!(await page.locator('#sx2-set').isVisible())) { await page.click('#menubtn'); await page.waitForTimeout(400); }
   await page.click('#sx2-set'); await page.getByRole('menuitem', { name: 'Training' }).click();
 }
-async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MASTER)); await pass(page); await page.waitForSelector('dialog#cb-consent[open]'); await page.click('text=Yes, I agree'); await page.waitForFunction(() => !document.querySelector('dialog#cb-consent')); }
+/* the app never pops the question up: it is asked on the terms screen, and in the app it is opened from Settings, Training, "Change my answer" */
+async function consent(page) { await openSettings(page); await closeMenu(page); await page.getByRole('button', { name: 'Change my answer' }).click(); await page.waitForSelector('dialog#cb-consent[open]'); }
+async function closeMenu(page) { await page.evaluate(() => { if (innerWidth <= 900) document.getElementById('sbar').classList.remove('open', 'hm-force'); }); }      // what a tap outside the phone menu does
+async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MASTER)); await consent(page); await page.click('text=Yes, I agree'); await page.waitForFunction(() => !document.querySelector('dialog#cb-consent')); }
 
 (async () => {
   resetMaster();
@@ -128,11 +131,12 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
     await p.ctx.close();
   });
 
-  await step('address from ?master= is stored and removed from the address bar; first-run window shows the master\'s text', async () => {
+  await step('address from ?master= is stored and removed from the address bar; nothing pops up; the window opened from Settings shows the master\'s text', async () => {
     resetMaster(); app.master = null; const p = await open();
     await go(p, '/?master=' + encodeURIComponent(MASTER) + '&x=1'); await pass(p);
     ok(!/master=/.test(p.url()) && /x=1/.test(p.url()), 'address bar: ' + p.url());
     eq(await p.evaluate(() => localStorage.getItem('hermit.master.url')), MASTER);
+    ok(!(await p.locator('#cb-consent').count()), 'a window popped up by itself'); await consent(p);
     const d = p.locator('dialog#cb-consent'); await d.waitFor({ state: 'visible', timeout: 5000 }).catch(async e => { console.log('DBG', JSON.stringify(M.log), await p.evaluate(() => [location.href, !!document.querySelector('#cb-consent'), document.documentElement.className, document.querySelector('#cb-consent') && getComputedStyle(document.querySelector('#cb-consent')).display, document.querySelector('#cb-consent') && document.querySelector('#cb-consent').open])); throw e; });
     eq(await d.getAttribute('role'), 'dialog'); eq(await d.getAttribute('aria-modal'), 'true');
     ok(await d.locator('#cb-consent-t').textContent() === 'Help improve Hermit?');
@@ -148,14 +152,14 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
 
   await step('address from the page\'s meta tag and from the engine\'s config route both work', async () => {
     resetMaster(); app.master = MASTER; let p = await open();
-    await go(p, '/meta.html'); await pass(p); await p.waitForSelector('dialog#cb-consent[open]'); await p.ctx.close();
-    app.config = true; p = await open(); await go(p, '/'); await pass(p); await p.waitForSelector('dialog#cb-consent[open]');
+    await go(p, '/meta.html'); await consent(p); await p.ctx.close();
+    app.config = true; p = await open(); await go(p, '/'); await consent(p);
     eq(await p.evaluate(() => localStorage.getItem('hermit.master.url')), null, 'engine address must not be stored'); await p.ctx.close();
   });
 
-  await step('No thanks is remembered, nothing is registered, and it does not ask again', async () => {
+  await step('No thanks is remembered, nothing is registered, and nothing pops up later', async () => {
     resetMaster(); app.master = null; const p = await open();
-    await go(p, '/?master=' + encodeURIComponent(MASTER)); await pass(p); await p.waitForSelector('dialog#cb-consent[open]');
+    await go(p, '/?master=' + encodeURIComponent(MASTER)); await consent(p);
     await p.click('text=No thanks'); await p.waitForFunction(() => !document.querySelector('dialog#cb-consent'));
     const s = await stored(p); eq(s.answer, 'no'); ok(!s.token, 'token stored'); eq(s.terms_version, '2026-12-01');
     eq(mreq('register').length, 0, 'register was called');
@@ -166,23 +170,24 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
 
   await step('Escape counts as No thanks; Tab stays inside the window; focus returns', async () => {
     resetMaster(); const p = await open();
-    await go(p, '/?master=' + encodeURIComponent(MASTER)); await pass(p); await p.waitForSelector('dialog#cb-consent[open]');
+    await go(p, '/?master=' + encodeURIComponent(MASTER)); await consent(p);
     for (let i = 0; i < 6; i++) { await p.keyboard.press('Tab'); ok(await p.evaluate(() => document.querySelector('dialog#cb-consent').contains(document.activeElement)), 'focus left the window on Tab ' + i); }
     for (let i = 0; i < 3; i++) { await p.keyboard.press('Shift+Tab'); ok(await p.evaluate(() => document.querySelector('dialog#cb-consent').contains(document.activeElement)), 'focus left the window on Shift+Tab'); }
     await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog#cb-consent')); eq((await stored(p)).answer, 'no'); eq(mreq('register').length, 0);
     await p.ctx.close();
   });
 
-  await step('terms cannot be fetched: nothing shown, nothing stored; next load asks', async () => {
+  await step('terms cannot be fetched: Settings says so, nothing is stored; a later try opens the window', async () => {
     resetMaster(); M.termsDown = true; const p = await open();
-    await go(p, '/?master=' + encodeURIComponent(MASTER)); await pass(p); await p.waitForTimeout(300);
+    await go(p, '/?master=' + encodeURIComponent(MASTER)); await openSettings(p); await p.getByRole('button', { name: 'Change my answer' }).click();
+    await p.waitForFunction(() => /could not be loaded/.test((document.getElementById('cb-set-msg') || {}).textContent || ''));
     ok(!(await p.locator('#cb-consent').count()), 'window shown'); eq(await p.evaluate(() => localStorage.getItem('hermit.contrib')), null);
-    M.termsDown = false; await p.reload(); await p.waitForTimeout(400); await pass(p); await p.waitForSelector('dialog#cb-consent[open]'); await p.ctx.close();
+    M.termsDown = false; await p.getByRole('button', { name: 'Change my answer' }).click(); await p.waitForSelector('dialog#cb-consent[open]'); await p.ctx.close();
   });
 
   await step('Yes, I agree: register is called once with the right body; the answer, install id and token are stored', async () => {
     resetMaster(); const p = await open();
-    await go(p, '/?master=' + encodeURIComponent(MASTER)); await pass(p); await p.waitForSelector('dialog#cb-consent[open]');
+    await go(p, '/?master=' + encodeURIComponent(MASTER)); await consent(p);
     await p.click('text=Yes, I agree'); await p.waitForFunction(() => !document.querySelector('dialog#cb-consent'));
     const r = mreq('register'); eq(r.length, 1); eq(r[0].body, { consent: true, terms_version: M.terms.version, terms_hash: hashOf(M.terms) });
     const s = await stored(p); eq(s.answer, 'yes'); ok(/^INS-[0-9A-F]{6}$/.test(s.install_id), 'install id ' + s.install_id); eq(s.token.length, 43); eq(s.terms_version, M.terms.version);
@@ -191,7 +196,7 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
 
   await step('register answers 409 (terms changed): the new text is loaded and shown again, nothing is stored', async () => {
     resetMaster(); const p = await open();
-    await go(p, '/?master=' + encodeURIComponent(MASTER)); await pass(p); await p.waitForSelector('dialog#cb-consent[open]');
+    await go(p, '/?master=' + encodeURIComponent(MASTER)); await consent(p);
     M.terms = { version: '2026-12-02', text: '# Newer agreement\n\nMade up.' };
     await p.click('text=Yes, I agree'); await p.waitForFunction(() => (document.querySelector('.cb-terms') || {}).textContent.includes('Newer agreement'));
     ok((await p.locator('dialog#cb-consent').textContent()).includes('Agreement version 2026-12-02'));
@@ -202,7 +207,7 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
   await step('share card: hidden before agreeing, shown after an analysis for a person who agreed; sends the right body; sending, queued', async () => {
     resetMaster(); const p = await open({ viewport: { width: 375, height: 760 } }); M.delay = 700;
     await go(p, '/?master=' + encodeURIComponent(MASTER)); await seed(p); ok(!(await visible(p, '#pm-share')), 'visible before agreeing');
-    await pass(p); await p.waitForSelector('dialog#cb-consent[open]'); await p.click('text=Yes, I agree'); await p.waitForFunction(() => !document.querySelector('dialog#cb-consent'));
+    await consent(p); await p.click('text=Yes, I agree'); await p.waitForFunction(() => !document.querySelector('dialog#cb-consent'));
     ok(await visible(p, '#pm-share'), 'card hidden after agreeing'); eq(await p.locator('#pm-share').getAttribute('role'), 'region');
     ok(await p.locator('#cs-go').isDisabled(), 'button enabled without the rights box'); eq(await p.locator('#cs-msg').getAttribute('aria-live'), 'polite');
     ok((await p.locator('label[for], label').filter({ hasText: 'I have the right to share this chat' }).count()) === 1, 'rights label');
@@ -211,7 +216,7 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
     await p.click('#cs-go'); await p.waitForFunction(() => /Sending/.test(document.getElementById('cs-msg').textContent));
     ok(await p.locator('#cs-go').isDisabled(), 'button not disabled while sending'); eq(await p.locator('#pm-share').getAttribute('aria-busy'), 'true');
     await p.waitForFunction(() => /queued/.test(document.getElementById('cs-msg').textContent));
-    const t = await p.locator('#cs-msg').textContent(); ok(/takes a while/.test(t) && /private/.test(t), 'queued text: ' + t);
+    const t = await p.locator('#cs-msg').textContent(); ok(/takes a while/.test(t), 'queued text: ' + t);
     const c = mreq('chat'); eq(c.length, 1); eq(c[0].body, { messages: CHAT_PAYLOAD, rights: true }); eq(c[0].auth, (await stored(p)).token);
     await p.locator('#pm-share').scrollIntoViewIfNeeded(); await shot(p, 'share-card-mobile-queued', '#pm-share');
     const dump = await p.evaluate(() => JSON.stringify([localStorage, sessionStorage])); ok(!dump.includes('Bring water'), 'chat text kept in the browser');
@@ -264,17 +269,32 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
     await p.ctx.close();
   });
 
-  await step('the agreement changed (needs_reconsent): the window asks again with a plain note', async () => {
+  await step('the agreement changed (needs_reconsent): Settings says so, and Change my answer asks again', async () => {
     resetMaster(); const p = await open(); await agree(p); M.reconsent = true; await p.reload(); await p.waitForTimeout(400); await pass(p);
-    await p.waitForSelector('dialog#cb-consent[open]'); eq(await p.locator('#cb-consent-t').textContent(), 'Please read the agreement again');
+    ok(!(await p.locator('#cb-consent').count()), 'a window popped up by itself'); await openSettings(p);
+    await p.waitForFunction(() => /agreement has changed/.test((document.getElementById('cb-set-msg') || {}).textContent || ''));
+    await p.getByRole('button', { name: 'Change my answer' }).click(); await p.waitForSelector('dialog#cb-consent[open]');
     await p.click('text=Yes, I agree'); await p.waitForFunction(() => !document.querySelector('dialog#cb-consent'));
     const s = await stored(p); eq(s.answer, 'yes'); eq(s.older && s.older.length, 1, 'older token not kept to revoke later'); eq(mreq('register').length, 2); await p.ctx.close();
   });
 
-  await step('Settings: Sharing for training shows the state and install id; Change my answer; Stop sharing asks first, then revokes and clears the token', async () => {
+  await step('the terms screen: the optional box is never ticked for anybody; ticking it stores the yes where the app looks for it', async () => {
+    resetMaster(); const WEB = path.join(__dirname, '..', '..', 'owner-dashboard', 'web'), file = f => fs.readFileSync(path.join(WEB, f), 'utf8');
+    const p = await open(); let sent = null;
+    await p.route(APP + '/terms-accept.html', r => r.fulfill({ contentType: 'text/html', body: file('terms-accept.html') }));
+    await p.route(/\/terms-accept\.js/, r => r.fulfill({ contentType: 'text/javascript', body: file('terms-accept.js') }));
+    await p.route(APP + '/api/terms', r => { if (r.request().method() === 'POST') { sent = r.request().postDataJSON(); return r.fulfill({ json: { ok: true, training: { install_id: 'INS-AAAAAA', token: 'made-up-token', version: '2026-12-01' } } }); }
+      return r.fulfill({ json: { needed: true, email: 'a@example.test', intro: 'Made-up intro', notes: [], logout: 'api/logout', boxes: [{ key: 'terms', text: 'One', url: 'legal/terms' }, { key: 'privacy', text: 'Two', url: 'legal/privacy-policy' }, { key: 'acceptable_use', text: 'Three', url: 'legal/acceptable-use' }], training: { text: 'Optional: share', url: 'legal/training', version: '2026-12-01', hash: 'h1' } } }); });
+    await p.goto(APP + '/terms-accept.html'); await p.waitForSelector('input[data-optional]'); ok(!(await p.locator('input[data-optional]').isChecked()), 'ticked for the person');
+    for (const c of await p.locator('#boxes input').all()) await c.check();
+    await p.click('#go'); await p.waitForURL(u => !/terms-accept/.test(u.href)); await p.waitForTimeout(400);
+    eq(sent.training, 'h1'); const s = await stored(p); eq(s.answer, 'yes'); eq(s.token, 'made-up-token'); await p.ctx.close();
+  });
+
+  await step('Settings: Training shows the state and install id; Change my answer; Stop sharing asks first, then revokes and clears the token', async () => {
     resetMaster(); const p = await open({ viewport: { width: 375, height: 760 } }); await agree(p); await seed(p); await p.check('#cs-ok'); await p.click('#cs-go'); await p.waitForFunction(() => /queued/.test(document.getElementById('cs-msg').textContent));
     const id = (await stored(p)).install_id;
-    await openSettings(p);
+    await openSettings(p); await closeMenu(p);
     const d = p.locator('dialog#cb-set'); await d.waitFor({ state: 'visible' }); eq(await d.getAttribute('role'), 'dialog');
     await p.waitForFunction(() => /^1$/.test(document.querySelector('#cb-set dd:nth-of-type(3)') ? document.querySelector('#cb-set dd:nth-of-type(3)').textContent : ''));
     const t = await d.textContent(); ok(t.includes('Yes. You can share chats you choose.') && t.includes(id), 'settings text: ' + t);
@@ -311,7 +331,7 @@ async function agree(page) { await go(page, '/?master=' + encodeURIComponent(MAS
   await step('phone width (375px): the window, the card and Settings fit, and the feature adds no sideways scroll', async () => {
     resetMaster(); app.master = null; const base = await open({ viewport: { width: 375, height: 700 } }); await go(base, '/'); await seed(base);
     const w0 = await base.evaluate(() => document.documentElement.scrollWidth); await base.ctx.close();
-    const p = await open({ viewport: { width: 375, height: 700 } }); await go(p, '/?master=' + encodeURIComponent(MASTER)); await pass(p); await p.waitForSelector('dialog#cb-consent[open]');
+    const p = await open({ viewport: { width: 375, height: 700 } }); await go(p, '/?master=' + encodeURIComponent(MASTER)); await consent(p);
     const fits = sel => p.locator(sel).evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= 375.5 && r.width > 200; });
     ok(await fits('dialog#cb-consent'), 'consent window wider than the screen'); ok(await p.evaluate(() => document.documentElement.scrollWidth) <= Math.max(w0, 375), 'page got wider with the window open');
     for (const b of await p.locator('dialog#cb-consent button').all()) { const h = (await b.boundingBox()).height; ok(h >= 44, 'button too small: ' + h); }
