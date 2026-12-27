@@ -4142,9 +4142,9 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 
 <!-- REPORTS -->
 <section id="reports" class="hide">
-  <div class="top"><h1>Reports</h1><span class="sp badge" id="rep-badge">Sensitivity: not read</span></div>
+  <div class="top"><h1>Reports</h1><span class="sp badge" id="rep-badge" title="Sensitivity">Not read</span></div>
   <div class="rp-tools" id="rp-tools">
-    <div class="rp-btns"><button type="button" class="btn" id="rp-dl">Download report</button><button type="button" class="btn" id="rp-add">Add an earlier report</button></div>
+    <div class="rp-btns"><button type="button" class="btn" id="rp-dl" title="Download report">Download report</button><button type="button" class="btn" id="rp-add">Add an earlier report</button></div>
     <input type="file" id="rp-file" accept=".html,.htm,.json,text/html,application/json" hidden aria-label="Choose an earlier report">
     <p class="note" id="rp-msg" role="status" aria-live="polite">A report holds only numbers: no messages, no file names and no names of people. Felixa keeps no copy. Add it back later to carry on from it.</p>
   </div>
@@ -5189,7 +5189,7 @@ function nrChecks(){
  const real=imp.concat(RUNS.filter(r=>r.live)), all=real.length?real:RUNS.filter(r=>!r.live); let k=0;          /* the demo is shown only while there is no check of your own */ all.forEach(r=>{ r.no=r.live?++k:0; }); return all; }
 function drawReports(){
   const runs=nrChecks(), n=runs.length, bw=Math.max(8,Math.min(16,Math.floor(340/Math.max(1,n)/2.4))), step=Math.min(45,Math.floor(350/Math.max(1,n)));
-  const sb=document.getElementById('rep-badge'); if(sb){ const s=(PTB.res&&PTB.res.summary)||{}; sb.textContent=s.sensitivity&&s.sensitivity.label?'Sensitivity: '+s.sensitivity.label:'Sensitivity: not read'; }
+  const sb=document.getElementById('rep-badge'); if(sb){ const s=(PTB.res&&PTB.res.summary)||{}; sb.textContent=s.sensitivity&&s.sensitivity.label?s.sensitivity.label:'Not read'; sb.title='Sensitivity'; }
   if(!n){ ['rep1','rep4','rep2','rep3'].forEach(id=>{ $('#'+id).innerHTML=''; }); $('#rep2').innerHTML='<li class="hm-sub">No engine result yet.</li>'; return; }
   const bar=(x,v,w,fill,st,t)=>v==null?`<text x="${x+w/2}" y="${166}" font-size="9" text-anchor="middle" style="fill:var(--ink2)"><title>${t}</title>not read</text>`:`<rect x="${x}" y="${170-v*34}" width="${w}" height="${v*34}" rx="3" ${st||''} fill="${fill}"><title>${t}</title></rect>`;
   let o=''; for(let s=0;s<=4;s++){ const y=170-s*34; o+=`<line x1="34" x2="396" y1="${y}" y2="${y}" stroke="currentColor" stroke-opacity=".12"/><text x="6" y="${y+4}" font-size="11">${SL[s]}</text>`; }
@@ -11774,7 +11774,11 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 <style id="hm-rec-css">
 /* the Record button at the top of the app, and its window */
 #vr-top,#mbar #vr-top{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;min-height:46px;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--card);color:#14572b;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.6);transition:border-color .2s,box-shadow .2s}
-#vr-top::after{content:'';position:absolute;top:11px;right:11px;width:7px;height:7px;border-radius:50%;background:#c2452f;box-shadow:0 0 0 2px var(--card)}
+#vr-top svg.vr-radar{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5}
+#vr-top .vr-radar .sweep{fill:#f7a21b;fill-opacity:.6;stroke:none;transform-origin:12px 12px;animation:vr-sweep 5s linear infinite}
+#vr-top .vr-radar .echo{fill:#f7a21b;stroke:none}
+@keyframes vr-sweep{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#vr-top .vr-radar .sweep{animation:none}}
 #vr-top:hover,#mbar #vr-top:hover{border-color:#c9a24a;box-shadow:0 0 0 3px rgba(201,162,74,.28)}
 @media screen{html.hm #vr-top,html.hm #mbar #vr-top{color:#e6c878}}
 #mbar #vr-top{margin-left:auto}
@@ -12841,8 +12845,8 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 
   /* the button: in the top bar on a phone, at the top of the side menu on a wider screen (at the top right while that menu is folded away). A plan without uploads hides it */
   var btn=d.createElement('button');
-  btn.type='button'; btn.id='vr-top'; btn.innerHTML=MIC; btn.title='Record a conversation (up to 60 minutes)';
-  btn.setAttribute('aria-label','Record a conversation, up to 60 minutes');
+  btn.type='button'; btn.id='vr-top'; btn.innerHTML='<svg class="vr-radar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="sweep" d="M12 12V3.5A8.5 8.5 0 0 1 19.4 7.7Z"/><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" opacity=".45"/><circle class="echo" cx="15.6" cy="8.6" r="1.7"/></svg>'; btn.title='Record a conversation (up to 60 minutes)';
+  btn.setAttribute('aria-label','Radar VIP: record a conversation, up to 60 minutes');
   btn.addEventListener('click',function(){ open(''); });
   var narrow=window.matchMedia('(max-width:900px)');
   var lk=d.createElement('button'); lk.type='button'; lk.id='mbar-look'; lk.className='mbar-look';
@@ -15187,6 +15191,19 @@ html body #resbox #pn-insights #in-levels-card li.in-lv :is(.in-lv-n,.in-lv-t,b,
 html body #reports .rp-btns .btn{min-height:34px;height:34px;font-size:13.5px}
 html body #reports .rp-btns .btn.ico{width:34px;min-width:34px}
 html body #reports #rp-msg:empty{display:none}
+@media(max-width:700px){      /* Reports on a phone: the title sits in the top bar, and the sensitivity and the two buttons share one row */
+ html body:has(#reports:not(.hide)) #mbar #mtitle{visibility:visible!important;font-size:20px;font-weight:800}
+ html body #reports:not(.hide){display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;column-gap:8px}
+ html body #reports>*{flex:0 0 100%;min-width:0}
+ html body #reports>.top{flex:1 1 0;margin:0!important;padding:0!important;min-height:0!important;display:flex!important;flex-wrap:nowrap;align-items:center;gap:8px}
+ html body #reports>.top h1{display:none}
+ html body #reports>.top #rep-badge{margin:0 0 0 auto!important}
+ html body #reports>#rp-tools{flex:0 0 auto;margin:0 0 8px!important;align-self:center}
+ html body #reports>.top{margin-bottom:8px!important}
+ html body #reports .rp-btns{display:flex!important;gap:8px}
+ html body #reports .rp-btns #rp-dl{width:34px!important;min-width:34px!important;padding:0!important;font-size:0!important}
+ html body #reports .rp-btns #rp-dl::after{content:'\2193';font-size:19px;line-height:1}
+}
 </style>
 <style>
 /* One row, small and flat: Radar, Pattern Map, Flags, Manuals, Decipher, Behaviour Patterns */
