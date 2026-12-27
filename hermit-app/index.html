@@ -5426,6 +5426,7 @@ const FOROWS={};
   if(d&&Array.isArray(d.f)){ const old=d.f.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).map(x=>({id:++fid,name:x.name,n:+x.n||0,tag:x.tag||'',auto:!!x.auto,open:false,rows:x.rows.filter(Array.isArray)}));
    old.forEach(f=>f.rows.forEach(r=>{ if(r[7]&&r[7].Status==='Started') r[7].Status='Not finished: the page was closed'; })); const made=FOL.splice(0,FOL.length); FOL.push(...old,...made); }
   keepKey=key; render(); });
+window.FOLFORGET=()=>{ keepKey=null; };
 
  /* the Analytics window stores every run here: its settings and, later, its results. Never chat text. */
  window.FOLH={names:()=>FOL.map(f=>f.name),
@@ -10044,6 +10045,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
   const I=d=>'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
   set.setAttribute('aria-haspopup','menu'); set.setAttribute('aria-expanded','false');
   set.addEventListener('click',e=>{ e.stopPropagation(); if(menu){ close(); return; }
+    if(document.documentElement.classList.contains('vip')){ if(window.HmBackup) window.HmBackup.open(); return; }      /* Felixa VIP is one page with no settings of its own: the gear is its Backup */
     menu=document.createElement('div'); menu.className='sbm'; menu.setAttribute('role','menu'); menu.setAttribute('aria-label','Settings');
     const canInst=inst&&!inst.classList.contains('hide');
     const eng=()=>item('Engine',I('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),()=>window.ANENGSET()), m=menu;
@@ -10054,6 +10056,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
       ...((window.HermitContrib&&window.HermitContrib.on())?[item('Sharing for training',I('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),()=>window.HermitContrib.openSettings())]:[]),
       ...((window.HermitLicense&&window.HermitLicense.on())?[item('Licence',I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),()=>window.HermitLicense.openSettings())]:[]),
       item(canInst?'Install app':'Install app (not offered by this browser)',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ if(inst) inst.click(); },!canInst),
+      item('Backup',I('<path d="M12 3v10M8 9l4 4 4-4M5 17v3h14v-3"/>'),()=>{ if(window.HmBackup) window.HmBackup.open(); }),
       (function(b){ b.classList.add('sbm-dz'); return b; })(item('Danger zone',I('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'),()=>{ if(window.HermitLicense&&window.HermitLicense.openDanger) window.HermitLicense.openDanger(); })));
     foot.parentNode.insertBefore(menu,foot); set.setAttribute('aria-expanded','true'); const f=menu.querySelector('button'); if(f) f.focus({preventScroll:true}); menu.scrollIntoView({block:'nearest'}); });
   document.addEventListener('click',e=>{ if(menu&&!menu.contains(e.target)) close(); });
@@ -12013,9 +12016,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 @media(max-width:560px){#vr-win,#vr-page{width:100vw;max-width:none;max-height:100dvh;margin:0;border-radius:0 0 24px 24px}.vr-keep{grid-template-columns:1fr}}
 @media print{#vr-top,#vr-win,#vr-page{display:none!important}}
 </style>
-<script id="hm-recstore">/* Recordings kept in the app: the sound, its name, its folder and its text. Signed in, they are kept on Felixa's server (owner-dashboard/recordings.py), so they are
-   there on every device, and one person's are not shown to another account. With no sign-in (a copy with no server) they stay in this browser (IndexedDB). Recordings an earlier
-   version kept in this browser move to the account the next time it is signed in. A folder is known by its name, as the Folders page keeps them. */
+<script id="hm-recstore">/* Recordings kept in the app: the sound, its name, its folder and its text. They are kept in this browser (IndexedDB) and nowhere else: Felixa's server keeps none.
+   One account's recordings are not shown to another. Those an earlier version saved on the server are copied into this browser the next time it is signed in; the server keeps that
+   copy until the person deletes the recording (or the owner clears them). A folder is known by its name, as the Folders page keeps them. */
 (function(){
   'use strict';
   var NAME='hermit-recordings', MOST=45000000, API='/api/gate/recordings', KEPT=[], owner=null, db=null, stamp=0;   /* MOST: as in Phantom, a larger sound (a long video) keeps its text only */
@@ -12056,57 +12059,71 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     },function(){ throw new Error(AWAY); });
   }
   function post(path,body){ return call(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); }
-  function send(rec,bytes,mime){
-    var body=new Blob([JSON.stringify(Object.assign({},rec,{mime:mime}))+'\n',bytes&&bytes.byteLength<=MOST?bytes:'']);
-    return call('',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:body}).then(function(r){ return r.json(); });
-  }
-  function refresh(){
-    if(!online()) return Promise.resolve();
-    var at=stamp;
-    return call('').then(function(r){ return r.json(); }).then(function(j){
-      return here().catch(function(){ return []; }).then(function(left){ if(at!==stamp) return refresh(); set(j.recordings.concat(left)); });   /* saved or deleted meanwhile: ask again */
-    }).catch(note);
-  }
-
   /* ---- this browser ---- */
   function rows(){ return open().then(function(d){ return ask(d.transaction('rec').objectStore('rec').getAll()); }); }
   function put(r){ return open().then(function(d){ var tx=d.transaction('rec','readwrite'); tx.objectStore('rec').put(r); return done(tx); }); }
   function bytesHere(id){ return open().then(function(d){ return ask(d.transaction('sound').objectStore('sound').get(id)); }).then(function(x){ return x?x.bytes:null; }); }
   function forget(id){ return open().then(function(d){ var tx=d.transaction(['rec','sound'],'readwrite'); tx.objectStore('rec').delete(id); tx.objectStore('sound').delete(id); return done(tx); }); }
-  function mine(r){ return r.owner===owner||r.owner==='local'; }          /* the copy without sign-in kept them under 'local'; the first account signed in on this browser takes them over */
-  /* still in this browser although the account is signed in: they could not be moved yet, and are listed under ids the server never gives */
-  function here(){ return rows().then(function(all){ return all.filter(mine).map(function(r){ return Object.assign({},r,{id:-r.id,here:true}); }); }); }
-  /* one at a time, and each leaves this browser only once the server says it has it, sound and all */
-  function moveUp(){
-    return rows().then(function(all){
-      return all.filter(mine).reduce(function(before,r){
+
+  /* ---- what an earlier version saved on the server comes here, once each: never again after that, so a delete stays a delete ---- */
+  function seenKey(){ return 'hermit.recs.brought.'+owner; }
+  function seen(){ try{ var v=JSON.parse(localStorage.getItem(seenKey())||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+  function mark(id){ var v=seen(); if(v.indexOf(id)<0){ v.push(id); try{ localStorage.setItem(seenKey(),JSON.stringify(v)); }catch(e){} } }
+  var bringing=null;
+  function bring(){
+    if(!online()) return Promise.resolve();
+    if(bringing) return bringing;
+    bringing=call('').then(function(r){ return r.json(); }).then(function(j){
+      var had=seen(), got=0;
+      return j.recordings.filter(function(r){ return had.indexOf(r.id)<0; }).reduce(function(before,far){
         return before.then(function(){
-          return bytesHere(r.id).then(function(bytes){
-            return send(r,bytes,r.mime).then(function(out){
-              if(bytes&&bytes.byteLength<=MOST&&out.recording.size!==bytes.byteLength) return;
-              return forget(r.id).then(function(){ stamp++; });
-            });
+          var sound=far.size?call('/'+far.id+'/sound').then(function(a){ return a.arrayBuffer(); }):Promise.resolve(null);
+          return sound.then(function(bytes){
+            if(bytes&&bytes.byteLength!==far.size) return;                      /* cut short: asked for again next time */
+            var row=Object.assign({},far,{owner:owner,server:far.id}); delete row.id;
+            return keep(row,bytes).then(function(){ mark(far.id); got++; });
           }).catch(note);
         });
-      },Promise.resolve()).then(function(){ if(all.some(mine)) return refresh(); });
+      },Promise.resolve()).then(function(){ if(got) return refresh(); });
+    }).catch(note).then(function(){ bringing=null; });
+    return bringing;
+  }
+  /* into this browser, once: the same sound of the same account is never kept twice */
+  function keep(row,bytes){
+    return rows().then(function(all){
+      var same=all.filter(function(r){ return r.owner===row.owner&&r.digest===row.digest; })[0];
+      if(same){ if(row.server&&!same.server){ same.server=row.server; return put(same).then(function(){ return {row:same,again:true}; }); } return {row:same,again:true}; }
+      return open().then(function(d){
+        var tx=d.transaction(['rec','sound'],'readwrite'), id=tx.objectStore('rec').add(row);
+        if(bytes) id.onsuccess=function(){ tx.objectStore('sound').put({id:id.result,bytes:bytes}); };
+        return done(tx).then(function(){ row.id=id.result; return {row:row,again:false}; });
+      });
+    });
+  }
+  function refresh(){
+    var at=stamp;
+    return rows().then(function(all){
+      var take=all.filter(function(r){ return r.owner==='local'&&owner!=='local'; });      /* the copy without sign-in kept them under 'local'; the first account signed in takes them over */
+      return take.reduce(function(before,r){ return before.then(function(){ r.owner=owner; return put(r); }); },Promise.resolve()).then(function(){
+        if(at!==stamp) return refresh();                                                    /* saved or deleted meanwhile: read again */
+        set(all.filter(function(r){ return r.owner===owner; }));
+      });
     }).catch(note);
   }
 
   function load(){
     return who().then(function(o){
       owner=o; if(!o) return;
-      if(o!=='local') return refresh().then(function(){ moveUp(); });      /* the move is not waited for: a new recording can be saved meanwhile */
-      return rows().then(function(all){ set(all.filter(function(r){ return r.owner===o; })); });
+      return refresh().then(function(){ bring(); });          /* not waited for: a new recording can be saved meanwhile */
     }).catch(note);
   }
   var ready=load();
   function need(){ return ready.then(function(){ if(!owner) return (ready=load()); }).then(function(){ if(!owner) throw new Error(AWAY); }); }
-  /* what is saved on one device shows on another without a reload: on coming back to the app, and on opening the folders */
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden) refresh(); });
+  /* another tab may have saved or deleted one: read again on coming back to the app, and on opening the folders */
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&owner) refresh().then(bring); });
   var box=document.getElementById('folders');
-  if(box&&window.IntersectionObserver) new IntersectionObserver(function(e){ if(e[e.length-1].isIntersecting) refresh(); }).observe(box);
+  if(box&&window.IntersectionObserver) new IntersectionObserver(function(e){ if(e[e.length-1].isIntersecting&&owner) refresh(); }).observe(box);
 
-  function far(r){ return online()&&!r.here; }
   window.HmRecs={
     get:get,
     all:function(){ return KEPT.slice().sort(function(a,b){ return b.id-a.id; }); },
@@ -12119,52 +12136,43 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     },
     inFolder:function(name){ var me=this; return this.all().filter(function(r){ return r.folder===name&&me.mine(r); }); },
     /* for the words of a question before deleting */
-    where:function(r){ return r&&far(r)?'your account':'this device'; },
+    where:function(){ return 'this device'; },
     /* one recording, sound and text together or not at all; the same sound is never kept twice */
     add:function(rec,blob){
       return need().then(function(){ return blob.arrayBuffer(); }).then(function(bytes){
-        var mime=blob.type||'audio/webm';
-        if(online()) return send(rec,bytes,mime).then(function(out){
-          var r=get(out.recording.id); stamp++;
-          if(r) Object.assign(r,out.recording); else { r=out.recording; KEPT.push(r); }
+        var mime=blob.type||'audio/webm', room=bytes.byteLength<=MOST, row=Object.assign({},rec,{owner:owner,size:room?bytes.byteLength:0,mime:mime});
+        return keep(row,room?bytes:null).then(function(out){
+          if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
+          var r=get(out.row.id); stamp++;
+          if(!r){ r=out.row; KEPT.push(r); }
           redraw(); return {rec:r,again:out.again};
-        });
-        var same=KEPT.filter(function(r){ return r.digest===rec.digest; })[0];
-        if(same) return {rec:same,again:true};
-        var keep=bytes.byteLength<=MOST, row=Object.assign({},rec,{owner:owner,size:keep?bytes.byteLength:0,mime:mime});
-        return open().then(function(d){
-          var tx=d.transaction(['rec','sound'],'readwrite'), id=tx.objectStore('rec').add(row);
-          if(keep) id.onsuccess=function(){ tx.objectStore('sound').put({id:id.result,bytes:bytes}); };
-          return done(tx).then(function(){
-            row.id=id.result; KEPT.push(row);
-            if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
-            redraw(); return {rec:row,again:false};
-          });
         });
       });
     },
     sound:function(id){
       var r=get(id); if(!r) return Promise.resolve(null);
-      var bytes=!far(r)?bytesHere(r.here?-r.id:r.id):!r.size?Promise.resolve(null):call('/'+id+'/sound').then(function(a){ return a.arrayBuffer(); });
-      return bytes.then(function(b){ return b?new Blob([b],{type:r.mime||'audio/webm'}):null; });
+      return bytesHere(id).then(function(b){ return b?new Blob([b],{type:r.mime||'audio/webm'}):null; });
     },
     update:function(id,change){
       var r=get(id); if(!r) return Promise.reject(new Error('That recording is gone.'));
-      var kept=far(r)?post('/'+id,change):put(Object.assign({},r,change,{id:r.here?-r.id:r.id,here:undefined}));
-      return kept.then(function(){ stamp++; Object.assign(r,change); redraw(); });
+      return put(Object.assign({},r,change)).then(function(){ stamp++; Object.assign(r,change); redraw(); });
     },
     /* changed in memory at once, so the Folders page can be drawn straight after; then written */
     renameFolder:function(from,to){
-      var me=this; KEPT.forEach(function(r){ if(r.folder===from&&me.mine(r)){ r.folder=to; (far(r)?post('/'+r.id,{folder:to}):put(Object.assign({},r,{id:r.here?-r.id:r.id,here:undefined}))).then(function(){ stamp++; },note); } });
+      var me=this; KEPT.forEach(function(r){ if(r.folder===from&&me.mine(r)){ r.folder=to; put(Object.assign({},r)).then(function(){ stamp++; },note); } });
     },
     remove:function(id){
       var r=get(id); if(!r) return Promise.resolve();
-      var gone=far(r)?post('/'+id+'/delete').catch(function(e){ if(e.code!=='no_recording') throw e; }):forget(r.here?-r.id:r.id);
-      return gone.then(function(){ stamp++; KEPT=KEPT.filter(function(x){ return x.id!==id; }); redraw(); });
+      /* a copy an earlier version left on the server goes first: if that fails, the person is not told it is gone */
+      var there=r.server&&online()?post('/'+r.server+'/delete').catch(function(e){ if(e.code!=='no_recording') throw e; }):Promise.resolve();
+      return there.then(function(){ return forget(id); }).then(function(){ stamp++; KEPT=KEPT.filter(function(x){ return x.id!==id; }); redraw(); });
     },
-    /* Delete workplace: what this browser holds. Recordings saved in the account stay there. */
+    /* Delete workplace: every recording in this browser. */
     wipe:function(){ if(db){ db.close(); db=null; } KEPT=[]; if(!window.indexedDB) return Promise.resolve(); return new Promise(function(res){ var q=indexedDB.deleteDatabase(NAME); q.onsuccess=q.onerror=q.onblocked=function(){ res(); }; }); },
-    account:online
+    account:online,
+    /* for the Backup window: every recording of this account with its sound, and the way back */
+    out:function(){ return need().then(rows).then(function(all){ return all.filter(function(r){ return r.owner===owner; }).reduce(function(before,r){ return before.then(function(list){ return bytesHere(r.id).then(function(b){ list.push({row:r,bytes:b}); return list; }); }); },Promise.resolve([])); }); },
+    back:function(row,bytes){ return need().then(function(){ return keep(Object.assign({},row,{owner:owner}),bytes); }).then(function(x){ stamp++; return x; }); }
   };
 })();
 </script>
@@ -13638,10 +13646,10 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function drawDanger(){ var d=dlg; if(!d||dlgKind!=='danger') return; var keep=document.activeElement&&d.contains(document.activeElement)&&document.activeElement.tagName==='BUTTON'?document.activeElement.textContent:''; d.textContent='';
     var s=st(), j=s.status||{}, f=frame(d,'Danger zone'), inn=f.inn, m=null;
     inn.appendChild(el('p','cb-small','These actions cannot be undone from here.'));
-    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, rules and policies, and your uploaded manual pages.');
+    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, rules and policies, your uploaded manual pages and your recordings.');
     var ar=el('div','cb-row'); a.appendChild(ar);
     ar.appendChild(btn('Delete workplace','danger',function(){ if(a.querySelector('.lc-ask')) return; var nm=wsName()||'this workplace', q=el('div','lc-ask'); q.setAttribute('role','alert');
-      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, rules and policies, your uploaded manual pages'+(window.HmRecs&&window.HmRecs.account()?' and the results on this page. Your licence, your organisation and the recordings saved in your account stay as they are.':', your recordings and the results on this page. Your licence and your organisation stay as they are.')));
+      q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, rules and policies, your uploaded manual pages'+', your recordings and the results on this page. Your licence and your organisation stay as they are. To keep your recordings, save a backup first (Settings, Backup).'));
       var inp=field(q,'Type the workplace name to confirm','text',''); inp.setAttribute('autocomplete','off'); inp.setAttribute('autocapitalize','off'); inp.setAttribute('spellcheck','false');
       var r2=el('div','cb-row'), go=btn('Delete','danger',function(){ if(go.disabled) return; wipeWorkplace(); }); go.disabled=true;
       inp.addEventListener('input',function(){ go.disabled=(inp.value.trim().toLowerCase()!==nm.toLowerCase()); });
@@ -15531,11 +15539,11 @@ window.LiveRadar=(function(){
   function dynamics(){
     var all=allMarks(), out=[], after=function(m,kinds,from){ return all.some(function(k){ return k.n>=m.n+from&&k.n<=m.n+4&&kinds.indexOf(k.mark)>=0; }); };
     var t=all.filter(function(m){ return m.mark==='T'; }).map(function(m){ return tState(m,all); }).filter(function(s){ return s!=='open'; });
-    if(t.length) out.push(['Tension led to hurt',t.filter(function(s){ return s==='led'; }).length,t.length]);
+    if(t.length) out.push(['A shift led to a jab',t.filter(function(s){ return s==='led'; }).length,t.length]);
     var hurt=all.filter(function(m){ return m.mark==='I'&&(msgs.length>=m.n+4||after(m,['E'],1)); });
-    if(hurt.length) out.push(['Hurt grew into a fight',hurt.filter(function(m){ return after(m,['E'],1); }).length,hurt.length]);
+    if(hurt.length) out.push(['A jab grew into a flare-up',hurt.filter(function(m){ return after(m,['E'],1); }).length,hurt.length]);
     var calm=all.filter(function(m){ return m.mark==='G'&&msgs.length>=m.n+2; });
-    if(calm.length) out.push(['Calming words held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
+    if(calm.length) out.push(['The repair held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
     return out;
   }
   /* E is written once per flare-up: the later ones, until calming words or a drop in heat, are left off the graph */
@@ -15573,7 +15581,7 @@ window.LiveRadar=(function(){
   function strip(){ say(); }
   /* ---- the words window and the tracks: the same lines, stages and marks as the Radar, said in words and drawn against time ---- */
   var SENS=[['careful','Careful'],['balanced','Balanced'],['sensitive','Sensitive'],['very_sensitive','Very sensitive']];
-  var MARKS={T:'Tension starts','T\u2032':'Tense reply',I:'Hurtful moment',E:'escalation point',G:'Calming words',R:'Sorted out',Q:'Being ignored'}, NTH=['1st','2nd','3rd'];
+  var MARKS={T:'Shift','T\u2032':'Pushback',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted out',Q:'Being ignored'};
   var VOICE=['#f7a21b','#46c279','#f2e2b0','#b7c94a','#e0764a','#c9a24a','#ffd24a','#7ed957','#d9c3a0','#ff9f5a','#a4b06a','#e8e06a','#2fa56b','#c98b4f','#fff2cc','#d4a017','#9fe3a8','#b08d57','#ff7b39','#cddc39'];
   var clock=null, started=0, noted={at:0,text:''};
   function sens(){ try{ var v=+localStorage.getItem('rec.sens'); if(localStorage.getItem('rec.sens')!==null&&SENS[v]) return v; }catch(e){} return 1; }
@@ -15585,7 +15593,7 @@ window.LiveRadar=(function(){
     var all=allMarks(), es=0, rows=[];
     msgs.forEach(function(m,i){
       var parts=[];
-      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='T') parts.push(MARKS.T+{led:' \u2192 hurt',passed:' \u00b7 passed',open:' \u00b7 watching'}[tState(k,all)]); else if(k.mark==='T\u2032') parts.push('Tense reply: '+tense().filter(function(x){ return x.n===m.n; }).map(function(x){ return x.kind; }).join(', ')); else if(k.mark==='E'){ parts.push((NTH[es]||(es+1)+'th')+' escalation point'); es++; } else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
+      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='T') parts.push(MARKS.T+{led:' \u2192 jab',passed:' \u00b7 passed',open:' \u00b7 watching'}[tState(k,all)]); else if(k.mark==='T\u2032') parts.push('Pushback: '+tense().filter(function(x){ return x.n===m.n; }).map(function(x){ return x.kind; }).join(', ')); else if(k.mark==='E'){ parts.push(MARKS.E+' '+(es+1)); es++} else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
       parts=parts.concat((m.tags||[]).filter(function(t){ return t!=='Calm move'; }));
       parts=parts.map(function(p){ return PLAIN[p]||p; }); var tone=voiceWord(m.voice); if(tone) parts.push(tone);
       if(parts.length) rows.push({m:m,i:i,text:parts.filter(function(p,j){ return parts.indexOf(p)===j; }).join(' \u00b7 ')});
@@ -15612,7 +15620,7 @@ window.LiveRadar=(function(){
   var PLAIN={'Insult':'Insult','Threat':'Threat','Hostile words':'Hostile words','Blaming':'Blame','Put-down':'Put-down','Frustration':'Sounds annoyed','Swearing':'Swearing','Heated language':'Heated words','Louder':'Voice louder','Quieter':'Voice quieter','Faster':'Talking faster','Slower':'Talking slower','Speaking at once':'Both talking'};
   /* what to do, in literal words: calm, tense, hurtful, fight, cooling. Fixed suggestions, not a reading of the person */
   var DO=['Continue. Ask a question.','Slow down. Ask: \u201cWhat do you mean?\u201d','Do not answer back. Say: \u201cLet us slow down.\u201d','Stop. Take a break. Leave if you feel unsafe.','Accept it. Stay calm.'];
-  var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Tension','Someone sounds annoyed or tense.'],['Hurtful moment','Something hurtful was said.'],['Escalation','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
+  var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Uneasy','Someone sounds annoyed or tense.'],['Tense','Something hurtful was said.'],['Heated','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
   var hand_={k:'',until:0}, big='';
   var BIG={now:'Now',radar:'Radar',sig:'Signals',pat:'Patterns',trk:'Timeline'};
   function zoom(k){ if(k===big) return; big=k; if(!shown) return; var c=con(); if(k) c.dataset.big=k; else delete c.dataset.big; c.querySelector('.hc-zx span').textContent=BIG[k]||''; say(); }
@@ -15664,7 +15672,7 @@ window.LiveRadar=(function(){
     if(!row.firstChild){ var r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; r.title='Sensitivity'; r.setAttribute('aria-label','Sensitivity'); word.textContent=SENS[sens()][1];
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
       r.onchange=function(){ full=null; deep=null; ai.seen=0; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); askAI(); } };
-      row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=leave; row.appendChild(out); }
+      row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=function(){ var x=!idle&&document.querySelector('#vr-win [data-vr=x]'); if(x) x.click(); else leave(); }; row.appendChild(out); }      /* one place to close, in every state; a recording still asks before it is lost */
     var chip=row.querySelector('.hc-ai'); if(!chip){ chip=el('span','hc-ai'); chip.title='AI reading'; row.appendChild(chip); }
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     var at=!msgs.length?0:eased?5:now>=3?4:now===2?3:now===1?2:1, v=c.querySelector('.hc-verdict');
@@ -15692,8 +15700,8 @@ window.LiveRadar=(function(){
       var moves=dynamics(); if(moves.length){ title('Dynamics in this talk'); moves.forEach(function(d){ add(d[1]+'/'+d[2],d[0],Math.round(100*d[1]/d[2])+'%','hc-dyn'); }); }
       [['Toxic',bad,''],['Pre-toxic',early,'hc-early']].forEach(function(g){ if(!g[1].length) return; title(g[0]); g[1].forEach(function(x){ add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why+(x.sure?' \u00b7 '+Math.round(100*x.sure)+'% sure':''),g[2]); }); });
       if(p.list.some(function(x){ return x.sure; })) pat.appendChild(el('div','hc-note','% sure: how strongly the reading matches. Not tested yet, and not a forecast.'));
-      title('Letters');
-      [['T','Tension starts','Ring: watching. Solid: it led to hurt. Grey: it passed.'],['T\u2032','Tense reply','Irritation, hurt or sarcasm comes back.'],['I','Hurtful moment','A hostile message was said.'],['E','Escalation','The fight got stronger.'],['G','Calming words','Someone tried to calm things.'],['Q','Being ignored','Messages got no answer.']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
+      title('Words');
+      [['Shift','The mood cools','Ring: watching. Grey: it passed.'],['Pushback','A tense reply comes back',''],['Jab','A hurtful message was said',''],['Flare-up','The fight got stronger',''],['Repair','Someone tried to calm things',''],['Ignored','Messages got no answer','']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
     }
     if(idle){ v.querySelector('strong').textContent='Ready'; v.querySelector('.hc-mean').textContent='Tap the microphone.'; v.querySelector('em').textContent=''; v.querySelector('p').textContent=''; }
     place(); track();
@@ -15718,23 +15726,28 @@ window.LiveRadar=(function(){
     var k=window.devicePixelRatio||1; if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){ c.width=Math.round(w*k); c.height=Math.round(h*k); }
     var g=c.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h);
     var font=getComputedStyle(document.body).fontFamily, ink='#f2e2b0';
-    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=42, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
+    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=48, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
     var n=people.length>3?0:people.length, axis=13, rows=n?n*11+2:4, voice=26, top=h-axis-rows-voice;
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
     var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.16; g.lineWidth=1; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
-    [['Calm',0],['Tense',1.5],['Fight',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
+    [['Calm',0],['Tense',1.5],['Boiling',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
     var now=X(Date.now()), pts=[{x:L,s:0}].concat(msgs.map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(i),n:m.n}; })), lastS=pts[pts.length-1].s;
     if(now>pts[pts.length-1].x+1) pts.push({x:now,s:lastS});
     pts.forEach(function(p){ p.y=Y(p.s); p.c=col(p.s); });
     if(pts.length>1) tube(g,pts,2.5,Y(0)+2);
     var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,6.5,0,7); g.fill(); g.stroke(); };
     /* each mark sits above its point, pushed right until it is clear of the one before */
-    var placed=[], marked=allMarks(), flare=laterE(marked); marked.forEach(function(m){ if(flare.indexOf(m)>=0) return; var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var x=q.x, y=Math.max(9,q.y-13);
-      placed.forEach(function(o){ if(Math.abs(o.x-x)<15&&Math.abs(o.y-y)<15) x=o.x+15.5; }); if(x>R+4) return; placed.push({x:x,y:y});
-      var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#2f9d5c':m.mark==='E'?'#d8432f':st==='passed'?'#8d8471':'#e99312', ring=st==='open'||st==='passed'; ball(x,y,hue,ring); g.fillStyle=ring?hue:'#fff'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.mark,x,y+0.5); });
+    var placed=[], marked=allMarks(), flare=laterE(marked), WORD={T:'Shift',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted',Q:'Ignored'};
+    /* each word sits above its dot, lifted until it is clear of the others. An open Shift is a ring; one that passed turns grey */
+    marked.forEach(function(m){ if(flare.indexOf(m)>=0) return; var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!WORD[m.mark]) return;
+      var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#3fd07c':m.mark==='E'?'#ff6a55':st==='passed'?'#8d8471':'#ffb43a', word=WORD[m.mark];
+      g.font='700 10px '+font; var wd=g.measureText(word).width+6, x=Math.max(L+wd/2,Math.min(R-wd/2,q.x)), y=q.y-11;
+      for(var i=0;i<8;i++){ if(!placed.some(function(o){ return Math.abs(o.x-x)<(o.w+wd)/2&&Math.abs(o.y-y)<12; })) break; y-=12; if(y<7){ y=q.y-11; x+=wd; } }
+      placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,3.2,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1.6; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
+      g.textAlign='center'; g.textBaseline='middle'; g.strokeStyle='#0e0b06'; g.lineWidth=3; g.strokeText(word,x,y); g.fillStyle=hue; g.fillText(word,x,y); });
     /* in a larger group the Radar says who; the graph has no row for people */
     if(n) people.forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%20||0]; label(who.replace('Speaker ','P'),y); rule(y);
       msgs.forEach(function(m){ if(m.who!==who) return; var x=X(Date.parse(m.at)), from=Math.max(L,x-Math.max(5,(R-L)*Math.min(6000,m.text.split(' ').length*380)/span));
@@ -15771,10 +15784,20 @@ window.LiveRadar=(function(){
     RDP.forEach(function(p){ var no=+String(p).split(' ')[1]||1; RDCOL[p]=VOICE[(no-1)%VOICE.length]; });      /* one colour per person everywhere, never pink, blue or purple */
     if(RDP.length>6) RDP.forEach(function(p,i){ RDOFF[p]=(i/RDP.length-.5)*360; });
   }
+  var RING={S0:'Calm',S1:'Uneasy',S2:'Tense',S3:'Heated',S4:'Boiling',E:'Flare-up',G:'Repair',T:'Shift',I:'Jab',R:'Sorted'}, worded=null;
+  function words(){
+    var svg=document.getElementById('rdsvg'); if(!svg||!shown||!document.body.classList.contains('live-radar')) return;
+    [].forEach.call(svg.querySelectorAll('text'),function(t){
+      var k=t.textContent.trim(), w=RING[k]; if(!w||t.childElementCount||t.classList.contains('hc-no')) return;
+      t.textContent=w; if(k.charAt(0)==='S'&&k.length===2) return;
+      t.setAttribute('font-size','13'); var box=t.parentNode.querySelector('rect'); if(!box) return;
+      var had=+box.getAttribute('width')||0, n=Math.max(had,w.length*8+10); box.setAttribute('x',(+box.getAttribute('x')||0)-(n-had)/2); box.setAttribute('width',n); });
+    if(worded!==svg){ worded=svg; new MutationObserver(words).observe(svg,{childList:true,subtree:true}); }
+  }
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
-    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); spread(); rdFrame(true); trails(); }
+    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); spread(); rdFrame(true); trails(); words(); }
   }
   function draw(){
     if(!shown) return;
@@ -15879,7 +15902,8 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con .hc-sits input{flex:1;min-width:0;margin:0;accent-color:#f7a21b;height:28px;background:transparent}
 #hm-con .hc-sits output{flex:none;width:92px;text-align:right;font-weight:700;color:#ffc04a}
 #hm-con .hc-out{display:none}
-body.radar-idle #hm-con .hc-out{display:block;flex:none;width:26px!important;height:24px!important;min-width:26px!important;min-height:24px!important;margin:0 -6px 0 0!important;padding:0!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;color:#241a08!important;font-size:18px!important;font-weight:700;line-height:1!important;cursor:pointer}
+body.live-radar #vr-win[data-mini] .vr-x{display:none!important}
+body.live-radar #hm-con .hc-out{display:block;flex:none;width:26px!important;height:24px!important;min-width:26px!important;min-height:24px!important;margin:0 -6px 0 0!important;padding:0!important;border:0!important;border-radius:6px!important;background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;color:#241a08!important;font-size:18px!important;font-weight:700;line-height:1!important;cursor:pointer}
 #hm-con .hc-verdict{flex:none;display:grid;grid-template-columns:1fr auto;grid-template-areas:"name hand" "mean hand" "bar risk" "tip tip";column-gap:8px;row-gap:2px;align-items:center;padding:4px 10px 5px}
 #hm-con .hc-verdict strong{grid-area:name;font-size:27px;line-height:30px;white-space:nowrap;color:#5fd08a}
 #hm-con .hc-verdict[data-s=mid] strong{color:#ffc21f}
@@ -16349,6 +16373,139 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
 (()=>{ let was=[]; addEventListener('beforeprint',()=>{ was=[...document.querySelectorAll('#results details:not([open])')].map(d=>[d,d.getAttribute('name')]); was.forEach(([d])=>{ d.removeAttribute('name'); d.open=true; }); });
  addEventListener('afterprint',()=>{ was.forEach(([d,n])=>{ d.open=false; if(n) d.setAttribute('name',n); }); was=[]; }); })();
 </script>
+<script id="hm-backup">/* Backup (Settings): what only this browser holds (recordings, folders, environments, policies, uploaded manual pages) as one file, and back again.
+   The file is one line of JSON, a new line, then the sound of each recording in the order the line lists them.
+   No sign-in, licence or sharing key is ever in the file, and nothing in it is sent anywhere. */
+(function(){
+  'use strict';
+  var HEAD=40000000, MOST=2000000000, SOUND=45000000, d=null, from=null;
+  var NAMES={folders:'hermit.folders.v1.',environments:'hermit.envs.v1.'};
+  function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+  function btn(t,c,fn){ var b=el('button','cb-btn'+(c?' '+c:''),t); b.type='button'; b.addEventListener('click',fn); return b; }
+  function read(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  function space(){ return window.HKEEP?window.HKEEP.space:Promise.resolve(null); }
+  function collect(sp){
+    var items={}, i, k, v;
+    Object.keys(NAMES).forEach(function(n){ v=read(NAMES[n]+sp); if(v) items[n]=v; });
+    v=read('hermit.policies.v1'); if(v) items.policies=v;
+    for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&k.indexOf('felixa.man.')===0){ v=read(k); if(v) (items.manuals||(items.manuals={}))[k.slice(11)]=v; } }
+    return {app:'Felixa Hermit',kind:'backup',version:1,saved:new Date().toISOString(),items:items,recordings:[]};
+  }
+  /* a file from outside: nothing in it may become part of the page's own code */
+  function plain(v,depth){
+    if(typeof v==='string') return v.replace(/<(?=[a-zA-Z!\/?])/g,'\u2039');
+    if(!v||typeof v!=='object') return v;
+    if(depth>12) return null;
+    if(Array.isArray(v)) return v.map(function(x){ return plain(x,depth+1); });
+    var o={}; Object.keys(v).forEach(function(k){ if(k!=='__proto__') o[k]=plain(v[k],depth+1); }); return o;
+  }
+  function num(v){ return typeof v==='number'&&isFinite(v)?v:0; }
+  function str(v,most){ return typeof v==='string'?plain(v,0).slice(0,most):''; }
+  /* one recording of the file: only what a recording is made of, each thing of its own kind */
+  function recording(r){
+    if(!r||typeof r!=='object'||!/^[0-9a-f]{64}$/.test(r.digest)||!(r.bytes>=0&&r.bytes<=SOUND&&Math.floor(r.bytes)===r.bytes)) return null;
+    var o={name:str(r.name,200)||'Recording',folder:str(r.folder,200)||'Recordings',recorded:num(r.recorded),began:num(r.began)||null,seconds:num(r.seconds),
+      ext:String(r.ext||'').replace(/[^A-Za-z0-9]/g,'').slice(0,8),digest:r.digest,size:r.bytes,
+      mime:/^(audio|video)\/[A-Za-z0-9.+-]{1,40}(; ?codecs=[A-Za-z0-9.,"' -]{1,60})?$/.test(r.mime)?r.mime:'application/octet-stream'};
+    if(r.env){ o.env=String(r.env).slice(0,40); o.envName=str(r.envName,200); }
+    if(Array.isArray(r.lines)) o.lines=r.lines.filter(function(x){ return x&&typeof x==='object'; }).map(function(x){ return {text:str(x.text,100000),start:num(x.start),end:num(x.end),who:num(x.who)|0}; });
+    else o.text=str(r.text,5000000);
+    return {row:o,bytes:r.bytes};
+  }
+  function check(text){
+    var f; try{ f=JSON.parse(text); }catch(e){ return null; }
+    if(!f||f.app!=='Felixa Hermit'||f.kind!=='backup'||f.version!==1||!f.items||typeof f.items!=='object') return null;
+    var it=f.items, out={}, recs=(Array.isArray(f.recordings)?f.recordings:[]).map(recording);
+    if(recs.indexOf(null)>=0) return null;
+    if(it.folders&&Array.isArray(it.folders.f)) out.folders=plain(it.folders,0);
+    if(it.environments&&Array.isArray(it.environments.list)){
+      var e=plain(it.environments,0);
+      e.list.forEach(function(x){ if(!x||typeof x!=='object') return;
+        if(x.logo&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(x.logo)) x.logo='';
+        if(x.icon&&!/^[A-Za-z0-9_-]{1,30}$/.test(x.icon)) x.icon=null;
+        if(x.color&&!/^(#[0-9a-fA-F]{3,8}|var\(--[A-Za-z0-9-]{1,30}\))$/.test(x.color)) x.color=null; });
+      out.environments=e;
+    }
+    if(it.policies&&typeof it.policies==='object') out.policies=plain(it.policies,0);
+    if(it.manuals&&typeof it.manuals==='object') Object.keys(it.manuals).forEach(function(id){ var m=it.manuals[id];
+      if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&m&&typeof m.kind==='string'&&m.body){ (out.manuals||(out.manuals={}))[id]=m; } });
+    return {saved:String(f.saved||'').slice(0,10),items:out,recordings:recs};
+  }
+  /* the first line of the file, and where the sound starts */
+  function head(file){
+    function upTo(n){ return file.slice(0,n).arrayBuffer().then(function(buf){
+      var at=new Uint8Array(buf).indexOf(10);
+      if(at>=0) return {text:new TextDecoder().decode(buf.slice(0,at)),start:at+1};
+      if(n>=file.size) return {text:new TextDecoder().decode(buf),start:file.size};
+      if(n>=HEAD) return null;
+      return upTo(Math.min(n*4,HEAD)); }); }
+    return upTo(65536);
+  }
+  function say(t,bad){ var m=d&&d.querySelector('.cb-msg'); if(m){ m.textContent=t||''; m.className='cb-msg'+(bad?' bad':''); } }
+  function download(){
+    say('Preparing the backup ...');
+    space().then(function(sp){ if(!sp) throw new Error('Your account could not be reached. Try again.');
+      return (window.HmRecs?window.HmRecs.out():Promise.resolve([])).then(function(recs){
+        var all=collect(sp), sounds=[];
+        all.recordings=recs.map(function(x){ var r=Object.assign({},x.row,{bytes:x.bytes?x.bytes.byteLength:0}); delete r.id; delete r.owner; delete r.server; if(x.bytes) sounds.push(x.bytes); return r; });
+        var a=el('a'), url=URL.createObjectURL(new Blob([JSON.stringify(all)+'\n'].concat(sounds),{type:'application/octet-stream'}));
+        a.href=url; a.download='hermit-backup-'+all.saved.slice(0,10)+'.hmbackup'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+        say('Backup saved to your downloads.'); });
+    }).catch(function(e){ say(e.message||'The backup could not be made.',true); });
+  }
+  function put(file,got,start,sp){
+    say('Restoring ...');
+    var at=start;
+    got.recordings.reduce(function(before,x){
+      var from=at; at+=x.bytes;
+      return before.then(function(){ return (x.bytes?file.slice(from,from+x.bytes).arrayBuffer():Promise.resolve(null)).then(function(b){ return window.HmRecs.back(x.row,b); }); });
+    },Promise.resolve()).then(function(){
+      if(window.ENVFORGET) window.ENVFORGET(); if(window.FOLFORGET) window.FOLFORGET();     /* the open page must not write its own over the restored ones */
+      var it=got.items;
+      Object.keys(NAMES).forEach(function(n){ if(it[n]) localStorage.setItem(NAMES[n]+sp,JSON.stringify(it[n])); });
+      if(it.policies) localStorage.setItem('hermit.policies.v1',JSON.stringify(it.policies));
+      Object.keys(it.manuals||{}).forEach(function(id){ localStorage.setItem('felixa.man.'+id,JSON.stringify(it.manuals[id])); });
+      location.reload();
+    }).catch(function(){ say('There is not enough room in this browser for the backup.',true); });
+  }
+  function choose(file){
+    if(!file) return;
+    var no=function(){ say('That is not a Hermit backup file.',true); };
+    if(file.size>MOST){ no(); return; }
+    head(file).then(function(h){
+      var got=h&&check(h.text); if(!got||!(Object.keys(got.items).length||got.recordings.length)||got.recordings.reduce(function(n,x){ return n+x.bytes; },h.start)!==file.size){ no(); return; }
+      say(''); var old=d.querySelector('.lc-ask'); if(old) old.remove();
+      var q=el('div','lc-ask'), row=el('div','cb-row'), n=got.recordings.length; q.setAttribute('role','alert');
+      q.appendChild(el('span','','Restore the backup'+(got.saved?' of '+got.saved:'')+'? '+(n?n+(n===1?' recording is':' recordings are')+' added. ':'')+'Folders, environments and policies here are replaced by the ones in the file.'));
+      row.appendChild(btn('Restore now','pri',function(){ row.firstChild.disabled=true; space().then(function(sp){ if(sp) put(file,got,h.start,sp); else say('Your account could not be reached. Try again.',true); }); }));
+      row.appendChild(btn('Keep mine','',function(){ q.remove(); })); q.appendChild(row); d.querySelector('.cb-in').appendChild(q); row.firstChild.focus();
+    }).catch(no);
+  }
+  function close(){ if(!d) return; try{ d.close(); }catch(e){} d.remove(); d=null; var b=from; from=null; if(b&&document.contains(b)&&b.focus) b.focus(); }
+  function open(){
+    close(); from=document.getElementById('sbf-set');
+    d=el('dialog','abt cb-d'); d.id='hm-bk'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','hm-bk-t');
+    var inn=el('div','cb-in'), top=el('div','hm-bk-top'), h=el('h2','','Backup'), i=el('button','hm-bk-i','i'), more=el('p','cb-small'), file=el('input'), row=el('div','cb-row'), msg=el('div','cb-msg');
+    h.id='hm-bk-t'; h.tabIndex=-1; i.type='button'; i.setAttribute('aria-label','About backups'); i.setAttribute('aria-expanded','false');
+    more.textContent='Your recordings, folders, environments, policies and manual pages are kept only in this browser. Save a backup to keep them safe or move them to another device. Anyone with the file can read it.'; more.hidden=true;
+    i.addEventListener('click',function(){ more.hidden=!more.hidden; i.setAttribute('aria-expanded',String(!more.hidden)); });
+    file.type='file'; file.hidden=true; file.addEventListener('change',function(){ choose(file.files[0]); file.value=''; });
+    msg.setAttribute('role','status'); top.append(h,i,btn('Close','hm-bk-x',close));
+    row.append(btn('Download','pri',download),btn('Restore','',function(){ file.click(); }));
+    inn.append(top,more,row,file,msg); d.appendChild(inn); document.body.appendChild(d);
+    d.addEventListener('click',function(e){ if(e.target===d) close(); }); d.addEventListener('cancel',function(e){ e.preventDefault(); close(); });
+    if(d.showModal) d.showModal(); else d.setAttribute('open',''); h.focus();
+  }
+  window.HmBackup={open:open,collect:collect,check:check};
+})();</script>
+<style id="hm-bk-css">
+#hm-bk .hm-bk-top{display:flex;align-items:center;gap:8px}
+#hm-bk .hm-bk-top h2{flex:0 0 auto}
+#hm-bk .hm-bk-i{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:1.5px solid rgba(255,200,58,.7);background:transparent;color:#FFC83A;font:italic 700 15px/1 Georgia,serif;cursor:pointer}
+#hm-bk .hm-bk-x{flex:0 0 auto;margin-left:auto;min-width:40px;min-height:40px;padding:6px}
+#hm-bk .cb-row .cb-btn{flex:1 1 120px}
+#hm-bk .cb-msg:empty{display:none}
+</style>
 <style>/* every page stands on the same velvet cream: no white sheet behind it (light look) */
 @media screen{html:not(.hm) body main>section,html:not(.hm) body main>section#results{background:transparent!important;box-shadow:none}}
 </style>

@@ -21,6 +21,11 @@ class Refused(Exception):
         super().__init__(message); self.status, self.code, self.message = status, code, message
 
 
+def keeps():
+    """Off: recordings are kept on the person's own device and the server takes no new one. What was saved before can still be read and deleted. HERMIT_KEEP_RECORDINGS=1 keeps them on the server again."""
+    return os.environ.get("HERMIT_KEEP_RECORDINGS", "").strip() == "1"
+
+
 def folder():
     return os.path.join(config.DATA, "recordings")
 
@@ -149,6 +154,7 @@ def handle(h, method, path, org, actor):
         if path == "/api/gate/recordings":
             if method == "GET": return h._json(200, {"recordings": listing(org, who)})
             if method == "POST" and ctype == "application/octet-stream":
+                if not keeps(): raise Refused(410, "device_only", "Hermit was updated: recordings are now kept on your device. Reload the app.")
                 if n > MOST + MOST_TEXT: raise Refused(413, "too_large", "That recording is too large to keep.")
                 rec, again = add(org, who, h.rfile.read(n))
                 return h._json(200, {"recording": rec, "again": again})
