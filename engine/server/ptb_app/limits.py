@@ -130,6 +130,7 @@ def body_cap(path: str) -> int | None:
     text file before it reads the body, so for the upload it lets through what a container may be; the route then holds a text file to the smaller cap (main.upload)."""
     if path == "/api/upload": return upload_cap(True) + OVERHEAD
     if path == "/api/sources/upload": return max(upload_cap(True), media_budget()) + OVERHEAD          # a chat file or a voice file; the route holds each kind to its own cap
+    if path == "/api/sources/restore": return text_budget() + OVERHEAD          # the device sends back what was read from an added file
     if path in ("/api/ocr", "/api/transcribe"): return media_budget() + OVERHEAD
     if path.startswith("/api/ocr/") and path.endswith("/confirm"): return text_budget() + OVERHEAD
     return None

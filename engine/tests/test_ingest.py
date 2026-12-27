@@ -244,6 +244,43 @@ def test_on_a_persons_own_computer_nothing_of_a_file_reaches_the_disk(client, tm
     ingest.clear(); assert listed(client) == []
 
 
+def test_a_dropped_file_is_sent_again_by_the_device_and_read_as_before(client, monkeypatch):
+    monkeypatch.delenv("PTB_KEEP_UPLOADS", raising=False)
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); sid = j["id"]
+    kept = client.get(f"/api/sources/{sid}/copy").json(); before = ingest.snapshot(sid)
+    assert kept["id"] == sid and "Ann" not in json.dumps(kept) and "Lindqvist" not in json.dumps(kept)
+    ingest.clear()                                                                                # a restart
+    assert listed(client) == [] and client.get(f"/api/sources/{sid}/copy").status_code == 404 and client.post(f"/api/sources/{sid}/analyse").status_code == 404
+    r = client.post("/api/sources/restore", json=kept); assert r.status_code == 200, r.text
+    assert r.json() == j and listed(client) == [sid] and ingest.snapshot(sid) == before
+    r = client.post(f"/api/sources/{sid}/analyse"); assert r.status_code == 200 and wait_done(client, r.json()["job_id"])["state"] == "done"
+    other = {**kept, "messages": [{"who": "Person A", "text": "something else", "t": None}]}
+    assert client.post("/api/sources/restore", json=other).status_code == 200 and ingest.snapshot(sid) == before          # one still here is not replaced
+    assert client.post("/api/sources/restore", json={**kept, "id": "up_000000000000", "extra": 1}).status_code == 422
+
+
+def test_a_file_saved_before_is_still_read_so_the_device_can_take_it(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); path = tmp_path / "data" / "added" / (j["id"] + ".json")
+    monkeypatch.delenv("PTB_KEEP_UPLOADS"); ingest.clear()
+    assert listed(client) == [j["id"]] and client.get(f"/api/sources/{j['id']}/copy").status_code == 200
+    ingest.sweep_held(); assert listed(client) == [j["id"]] and path.exists()                     # not a held one: it goes when the person removes it
+    assert client.delete(f"/api/sources/{j['id']}").status_code == 200 and not path.exists()
+
+
+def test_held_files_are_dropped_when_unused_and_when_there_are_too_many(client, monkeypatch):
+    monkeypatch.delenv("PTB_KEEP_UPLOADS", raising=False)
+    from ptb_app import ingest
+    monkeypatch.setattr(ingest, "HELD_MOST", 2)
+    a, b, c = (up(client, "chat.txt", WA.encode()).json()["id"] for _ in range(3))
+    assert listed(client) == [b, c]                                                               # the longest unused made room
+    monkeypatch.setattr(ingest, "HELD_SECONDS", -1)
+    ingest.sweep_held()
+    assert listed(client) == []
+
+
 def test_a_damaged_kept_file_does_not_take_the_others_with_it(client, tmp_path, monkeypatch):
     monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
     from ptb_app import ingest
