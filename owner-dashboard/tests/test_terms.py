@@ -129,11 +129,11 @@ class TheRecord(unittest.TestCase):
             with self.assertRaises(sqlite3.DatabaseError):
                 with store.db() as c: c.execute(sql)
 
-    def test_a_new_version_asks_again_and_the_old_one_stays_readable(self):
+    def test_the_screen_is_for_the_first_run_only_and_the_old_version_stays_readable(self):
         terms.accept(H(), {"boxes": ALL}, "a@example.test")
         with open(os.path.join(self.legal, "terms-1.1.md"), "w", encoding="utf-8") as f:
             with open(SOURCE, encoding="utf-8") as g: f.write(g.read() + "\nMore.\n")
-        self.assertTrue(terms.needed(H(), "a@example.test"))
+        self.assertFalse(terms.needed(H(), "a@example.test"))
         self.assertEqual(terms.page("/legal/terms/1.0")[0], 200)
         self.assertIn(b"More.", terms.page("/legal/terms")[1])
 
@@ -183,16 +183,25 @@ class TheOptionalBox(unittest.TestCase):
         self.config.CONTRIBUTE = False
         self.assertNotIn("training", self.shown())
 
-    def test_left_unticked_nothing_is_recorded_and_the_app_opens(self):
+    def answers(self):
+        return [r["action"] for r in terms.history("user:a@example.test") if r["doc"] == "felixa-training"]
+
+    def test_left_unticked_the_no_is_recorded_and_the_app_opens(self):
         status, out, _ = terms.accept(H(), {"boxes": ALL, "training": ""}, "a@example.test", training=True)
         self.assertEqual((status, out, self.installs()), (200, {"ok": True}, []))
+        self.assertEqual(self.answers(), ["declined"])
         self.assertFalse(terms.needed(H(), "a@example.test"))
+
+    def test_an_empty_box_on_an_install_that_already_shares_records_no_refusal(self):
+        terms.accept(H(), {"boxes": ALL, "training": "", "sharing": True}, "a@example.test", training=True)
+        self.assertEqual(self.answers(), [])
 
     def test_a_tick_makes_the_install_that_may_share(self):
         hash_ = self.shown("phantom")["training"]["hash"]
         status, out, _ = terms.accept(H(), {"boxes": ALL, "training": hash_}, "a@example.test", app="phantom", training=True)
         self.assertEqual(status, 200)
         self.assertEqual(self.installs(), [{"product": "phantom"}])
+        self.assertEqual(self.answers(), ["agreed"])
         self.assertTrue(out["training"]["token"] and out["training"]["install_id"].startswith("INS-"))
 
     def test_the_tick_does_not_replace_any_of_the_three(self):

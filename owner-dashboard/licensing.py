@@ -668,7 +668,7 @@ def _terms_account(r) -> str:
     """Whom to ask on this licensed device: the person, or the device itself once when the person accepted elsewhere."""
     _, account = _terms_who(r)
     device = "device:" + r["token_hash"][:32]
-    return device if account != device and terms.accepted(account) and not terms.accepted(device) else account
+    return device if account != device and terms.seen(account) and not terms.seen(device) else account
 
 
 def _terms(h, method: str) -> None:
@@ -681,7 +681,7 @@ def _terms(h, method: str) -> None:
     product = (_query(h).get("product") or "phantom")
     device = "device:" + r["token_hash"][:32]
     account = _terms_account(r)
-    training = ((plan_of(r["org_id"]) or {}).get("features") or {}).get("teach") is not False
+    training = True                                  # the first-run screen always has every box; whether chats can then be sent is still the plan's
     if method == "GET":
         out = terms.state(h, email, product, "", account, training=training)
         for box in out.get("boxes", []) + ([out["training"]] if "training" in out else []):
@@ -690,7 +690,7 @@ def _terms(h, method: str) -> None:
     if _too_many(h, "terms", 30):
         return _fail(h, 429, "Too many tries. Try again later.")
     status, out, _ = terms.accept(h, _body(h), email, r["org_id"], product, account, training=training)
-    if status == 200 and email and not terms.accepted(device):
+    if status == 200 and email and not terms.seen(device):
         terms.record(device, email.lower(), r["org_id"])
     return _reply(h, status, out)
 

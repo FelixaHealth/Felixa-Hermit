@@ -617,7 +617,7 @@ def _may_share(org) -> bool:
 
 def _terms(h, method, org, actor):
     """The accept screen's two calls: what to show, and "Accept and Continue"."""
-    training = _may_share(org)
+    training = True                                  # the first-run screen always has every box; whether chats can then be sent is still _may_share
     if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout", training=training, install=True))
     if method != "POST": return _msg(h, 404, "not_found", "Not found.")
     import licensing

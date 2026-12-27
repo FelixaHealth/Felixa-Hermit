@@ -93,6 +93,22 @@ def accepted(account):
     return True
 
 
+def seen(account):
+    """Has this account ever accepted the agreement, in any version? The screen belongs to the first run only."""
+    if not account: return False
+    with store.db() as c:
+        c.executescript(SCHEMA)
+        return all(c.execute("SELECT 1 FROM terms_acceptances WHERE account=? AND doc=? LIMIT 1", (account, doc)).fetchone() for _, doc, _, _ in DOCS)
+
+
+def record_training(account, email, org, offer, yes):
+    """The answer to the optional box, a no as much as a yes, kept beside the three acceptances."""
+    with store.db() as c:
+        c.executescript(SCHEMA)
+        c.execute("INSERT INTO terms_acceptances(account,email,org_id,doc,version,sha256,action,at) VALUES(?,?,?,?,?,?,?,?)",
+                  (account, email, org or "", "felixa-training", str(offer["version"]), offer["hash"], "agreed" if yes else "declined", int(time.time())))
+
+
 def record(account, email, org=""):
     now = int(time.time())
     with store.db() as c:
@@ -151,7 +167,7 @@ def account_of(h, email):
 
 def needed(h, email, account=None, install=False):
     """`account` names who is asked when it is not the signed-in person or this browser: a device that holds a licence (Phantom signs in that way)."""
-    return active() and (not accepted(account or account_of(h, email)) or (install and not browser_of(h)))          # `install`: a new install is asked once more, whoever signs in on it
+    return active() and (not seen(account or account_of(h, email)) or (install and not browser_of(h)))          # `install`: a new install is asked once more, whoever signs in on it
 
 
 def training_offer(app):
@@ -179,8 +195,9 @@ def accept(h, body, email, org="", app="hermit", account=None, training=False, i
     if not active(): return 404, {"error": "Not found"}, []
     ticks = body.get("boxes") if isinstance(body.get("boxes"), dict) else {}
     if not all(ticks.get(k) is True for k in BOX_KEYS): return 400, {"error": "Tick all three boxes to continue."}, []
-    offer = training_offer(app) if training and body.get("training") else None
-    if offer and body["training"] != offer["hash"]: return 409, {"error": "The sharing terms changed. Load this page again."}, []
+    offer = training_offer(app) if training else None
+    yes = bool(offer and body.get("training"))
+    if yes and body["training"] != offer["hash"]: return 409, {"error": "The sharing terms changed. Load this page again."}, []
     heads = []
     if email:
         account, to = "user:" + email.strip().lower(), email.strip().lower()
@@ -194,8 +211,10 @@ def accept(h, body, email, org="", app="hermit", account=None, training=False, i
     if not accepted(account):
         record(account, to, org)
         send_copy(to, app)
+    if offer and (yes or not body.get("sharing")):                       # `sharing`: this install said yes before; leaving the box empty does not undo that
+        record_training(account, to, org, offer, yes)
     out = {"ok": True}
-    if offer:                                                            # a "yes" to sharing, kept apart from the agreement: its own record and its own switch in Settings
+    if yes:                                                              # a "yes" to sharing, kept apart from the agreement: its own record and its own switch in Settings
         import contribute
         iid, token = contribute.give(app, contribute.terms(app))
         out["training"] = {"install_id": iid, "token": token, "version": offer["version"]}
