@@ -336,6 +336,12 @@ def register(h) -> None:
     cur = terms(product)
     if b.get("terms_version") != cur["version"] or b.get("terms_hash") != cur["hash"]:
         return _fail(h, 409, "The terms have changed. Fetch them again.")
+    iid, token = give(product, cur)
+    _reply(h, 200, {"install_id": iid, "token": token})
+
+
+def give(product: str, cur: dict) -> tuple[str, str]:
+    """Records one "yes" to the sharing terms `cur` and makes the install that may share: (install id, its token)."""
     token = secrets.token_urlsafe(32)
     with _db(immediate=True) as c:
         iid = _install_id(c)
@@ -347,7 +353,7 @@ def register(h) -> None:
             f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {cur['version']}\nInstalls so far: {total[0]} ({total[1] or 0} not revoked)\n\nThis notice holds no personal data.\n", "contribute.register",
             mail_html.render("phantom" if product == "phantom" else "hermit", "New chat sharer", "A person agreed to share chats to help teach " + ("Phantom" if product == "phantom" else "Hermit") + ". This notice holds no personal data.",
                              [("Install", iid), ("Terms version", cur["version"]), ("Installs so far", f"{total[0]} ({total[1] or 0} still sharing)"), ("Time", _stamp())], "Open Teach in Master", f"{config.PUBLIC_URL}/teach.html"))
-    _reply(h, 200, {"install_id": iid, "token": token})
+    return iid, token
 
 
 def _valid_messages(raw) -> list[dict] | None:
@@ -370,6 +376,9 @@ def chat(h) -> None:
     inst = _auth(h)
     if not inst:
         return _fail(h, 401, "Not allowed")
+    cur = terms(inst["product"])
+    if (inst["terms_version"], inst["terms_hash"]) != (cur["version"], cur["hash"]):
+        return _fail(h, 409, "The sharing terms changed. Read and agree again in Settings, under Sharing for training.")
     b = _json_body(h, MAX_BODY)
     if b.get("rights") is not True:
         return _fail(h, 400, "Confirm that you have the right to share this chat")

@@ -15,7 +15,7 @@ MCOOKIE = "hg_member"          # a person who signed in with an account instead 
 MAX_MEMBERS = 200
 LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # the same length as Master's sign-in (HERMIT_SESSION_HOURS), 30 days at least
 MAX_BODY = 100 * 1024 * 1024
-GATE_FILES = {"/terms-accept.html": ("terms-accept.html", "text/html"), "/terms-accept.js": ("terms-accept.js", "text/javascript"), "/hermit-logo.png": ("hermit-logo.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
+GATE_FILES = {"/terms-accept.html": ("terms-accept.html", "text/html"), "/terms-accept.js": ("terms-accept.js", "text/javascript"), "/hermit-logo.png": ("hermit-logo.png", "image/png"), "/terms-globe.webp": ("terms-globe.webp", "image/webp"), "/terms-name.png": ("terms-name.png", "image/png"), "/terms-name-vip.png": ("terms-name-vip.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
               "/join.html": ("gate-join.html", "text/html"), "/gate-join.js": ("gate-join.js", "text/javascript")}
 TRIAL_ROUTES = frozenset({("GET", "/api/license/config"), ("POST", "/api/license/signup"), ("POST", "/api/license/activate"), ("POST", "/api/license/member/setup"), ("POST", "/api/license/request")})
 REQUEST_STATUS = re.compile(r"/api/license/request/[A-Za-z0-9-]{4,40}")        # how a request stands; answered only with the secret that came back with it
@@ -603,15 +603,22 @@ def _file(h, name, ctype):
     h._send(200, body, ctype)
 
 
+def _may_share(org) -> bool:
+    """May this organization's people share chats for training? Not a VIP one: its app is the recorder, with nothing to share."""
+    plan = _plan(org) or {}
+    return config.CONTRIBUTE and plan.get("brand") != "vip" and (plan.get("features") or {}).get("teach") is not False
+
+
 def _terms(h, method, org, actor):
     """The accept screen's two calls: what to show, and "Accept and Continue"."""
-    if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout"))
+    training = _may_share(org)
+    if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout", training=training))
     if method != "POST": return _msg(h, 404, "not_found", "Not found.")
     import licensing
     if licensing._too_many(h, "terms", 30): h.close_connection = True; return _msg(h, 429, "slow_down", "Too many tries. Try again later.")
     try: b = _small(h)
     except ValueError: h.close_connection = True; return _msg(h, 413, "too_large", "That is too large.")
-    status, out, heads = terms.accept(h, b, actor, org)
+    status, out, heads = terms.accept(h, b, actor, org, training=training)
     if status != 200: return _msg(h, status, "terms", out["error"])
     store.audit(actor or "app:" + org, "terms.accept", org, None)
     h._json(200, out, headers=heads)
@@ -661,6 +668,8 @@ def handle(h):
             if p.startswith("/api/"): h.close_connection = True; return _msg(h, 403, "terms_required", "Accept the terms to continue.")
             if method in ("GET", "HEAD") and (p == "/" or re.fullmatch(r"/[^/]+\.html", p)): return h._send(302, b"", "text/plain", headers=[("Location", "terms-accept.html")])
     if p == "/api/terms" and method == "GET": return h._json(200, {"needed": False})
+    if p == "/api/gate/sharing" and method == "GET":                 # where the app sends a chat its person agreed to share: this server, or nowhere
+        return h._json(200, {"master_url": config.PUBLIC_URL if org and _may_share(org) else None})
     if p == "/api/gate/recordings" and method == "POST" and (_plan(org) or {}).get("features", {}).get("record") is False:
         h.close_connection = True                                   # the sound is not read: it must not be taken for the next request
         return _msg(h, 403, "not_in_plan", "Recording is part of Felixa VIP.")
