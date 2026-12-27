@@ -17,7 +17,7 @@ const LONGEST = 6, LEAST = 0.8, GAP = 0.6;
 // Who said these words: a fingerprint of the voice in the same piece of sound the words were read from, so a line never takes another person's name.
 // At least NEW alike is a voice already heard (two readers measured near 0, one reader with themself 0.5 and more); only a piece long enough to
 // judge can start a new voice.
-const VOICES = 'onnx-community/wespeaker-voxceleb-resnet34-LM', NEW = 0.25, MOST = 6, TELL = 1.5;
+const VOICES = 'onnx-community/wespeaker-voxceleb-resnet34-LM', NEW = 0.25, MOST = 20, TELL = 1.5;
 const voices = [];                 // the sum of each speaker's fingerprints
 let voice = null, last = 0;
 const ears = () => voice || (voice = Promise.all([AutoProcessor.from_pretrained(VOICES), AutoModel.from_pretrained(VOICES, { dtype: 'q8', device: 'wasm' })]).catch((e) => { voice = null; throw e; }));

@@ -7145,7 +7145,9 @@ function rdBuild(){
 const rdLive=ex=>RD.n<EXS[ex].end+4, rdFade=ex=>{ const e=EXS[ex].end+1; return RD.n<e?1:Math.max(0,1-(RD.n-e)/3); };
 /* a pattern found so far: its code and icon sit on the radar, on the spoke of its kind of pressure */
 /* on the listening screen the Radar is small, so what stands on it is drawn larger */
-function rdBig(){ return document.body.classList.contains('live-radar')?1.7:1; }
+/* on the live screen, with more than three people, each avatar carries its person's number */
+function rdNo(p,x,y){ var no=String(p).split(' ')[1]; if(RDP.length<4||!no||!document.body.classList.contains('live-radar')) return ''; var k=rdBig(); return `<text class="hc-no" x="${x+17*k}" y="${y+22*k}">${+no}</text>`; }
+function rdBig(){ if(!document.body.classList.contains('live-radar')) return 1; var n=RDP.length; return n>12?.8:n>6?1.05:1.7; }
 function rdPatBadges(ni,fl){ const cnt={}; let o='';
  RDDET.filter(d=>d.n<=ni&&rdLive(d.ex)&&d.beh>=0).forEach(d=>{ const op=rdFade(d.ex), k=cnt[d.beh]=(cnt[d.beh]||0)+1, a=rdAng(d.beh)*Math.PI/180, r=290-(k-1)*34*rdBig(), x=350+r*Math.cos(a), y=350+r*Math.sin(a), hot=fl&&fl.d&&fl.d.ex===d.ex;
   const c=(EXS[d.ex].pat&&ptbCode(EXS[d.ex].pat.key))||['PTB','',' ',38], hu=c[3];   /* the same code tile as in the Patterns list */
@@ -7205,7 +7207,7 @@ function rdFrame(jump){
  RDP.forEach(p=>{ const [x,y]=pos[p], cur=stg[p], h=RD.hist[p];
   for(let i=1;i<h.length;i++) tr+=`<line x1="${h[i-1][0]}" y1="${h[i-1][1]}" x2="${h[i][0]}" y2="${h[i][1]}" stroke="${RDCOL[p]}" stroke-opacity="${.6*i/h.length}" stroke-width="${1+3*i/h.length}" stroke-linecap="round"/>`;
   const diff=((sw-RD.ang[p])%360+360)%360, pulse=0, stI=Math.round(cur), col=stCol[stI]||stCol[0];
-  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${26*rdBig()}" fill="${col}" fill-opacity=".22"/>${rdIcon(x,y,col,RDCOL[p],rdBig(),'')}<title>${escH(p)}: stage S${stI} at message ${ni}</title></g>`;
+  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${26*rdBig()}" fill="${col}" fill-opacity=".22"/>${rdIcon(x,y,col,RDCOL[p],rdBig(),'')}${rdNo(p,x,y)}<title>${escH(p)}: stage S${stI} at message ${ni}</title></g>`;
   const rec=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=n&&e.n>n-9).slice(rdBig()>1?-2:0); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*rdBig()*Math.cos(a), cy=y+(rr+14)*rdBig()*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25)*rdBig(), op=Math.max(rdBig()>1?.55:.15,1-age/9);
    ch+=`<g class="rdc" data-ex="${e.ex}" data-n="${e.n}" opacity="${op}" transform="translate(${cx} ${cy}) scale(${sc})" style="cursor:pointer">${rdGlyph(e)}</g>`; tr+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="#FFF3C4" stroke-opacity="${op*.5}" stroke-width="1.2"/>`; }); });
  document.getElementById('rdtrail').innerHTML=tr; document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch+rdPatBadges(ni,fl);
@@ -15486,6 +15488,17 @@ window.LiveRadar=(function(){
     if(next.some(function(k){ return k.mark==='I'||k.mark==='E'; })) return 'led';
     return next.some(function(k){ return k.n>m.n&&(k.mark==='G'||k.mark==='R'); })||msgs.length>=m.n+4?'passed':'open';
   }
+  /* how this conversation has moved so far, as counts of what happened: nothing is forecast. A tension or hurt is counted once its next four turns are known or it already led on */
+  function dynamics(){
+    var all=allMarks(), out=[], after=function(m,kinds,from){ return all.some(function(k){ return k.n>=m.n+from&&k.n<=m.n+4&&kinds.indexOf(k.mark)>=0; }); };
+    var t=all.filter(function(m){ return m.mark==='T'; }).map(function(m){ return tState(m,all); }).filter(function(s){ return s!=='open'; });
+    if(t.length) out.push(['Tension led to hurt',t.filter(function(s){ return s==='led'; }).length,t.length]);
+    var hurt=all.filter(function(m){ return m.mark==='I'&&(msgs.length>=m.n+4||after(m,['E'],1)); });
+    if(hurt.length) out.push(['Hurt grew into a fight',hurt.filter(function(m){ return after(m,['E'],1); }).length,hurt.length]);
+    var calm=all.filter(function(m){ return m.mark==='G'&&msgs.length>=m.n+2; });
+    if(calm.length) out.push(['Calming words held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
+    return out;
+  }
   function engineStages(){
     var out={};
     [full,deep].forEach(function(f){ if(f) (((f.res.fem||{}).exchange_results)||[]).forEach(function(e){ (((e.loud||{}).by_message)||[]).forEach(function(b){ var n=+b.n+f.first; out[n]=Math.max(out[n]||0,+b.stage); }); }); });
@@ -15512,7 +15525,7 @@ window.LiveRadar=(function(){
   /* ---- the words window and the tracks: the same lines, stages and marks as the Radar, said in words and drawn against time ---- */
   var SENS=[['careful','Careful'],['balanced','Balanced'],['sensitive','Sensitive'],['very_sensitive','Very sensitive']];
   var MARKS={T:'Tension starts','T\u2032':'Tense reply',I:'Hurtful moment',E:'escalation point',G:'Calming words',R:'Sorted out',Q:'Being ignored'}, NTH=['1st','2nd','3rd'];
-  var VOICE=['#f7a21b','#46c279','#f2e2b0','#b7c94a','#e0764a','#c9a24a'];
+  var VOICE=['#f7a21b','#46c279','#f2e2b0','#b7c94a','#e0764a','#c9a24a','#ffd24a','#7ed957','#d9c3a0','#ff9f5a','#a4b06a','#e8e06a','#2fa56b','#c98b4f','#fff2cc','#d4a017','#9fe3a8','#b08d57','#ff7b39','#cddc39'];
   var clock=null, started=0, noted={at:0,text:''};
   function sens(){ try{ var v=+localStorage.getItem('rec.sens'); if(localStorage.getItem('rec.sens')!==null&&SENS[v]) return v; }catch(e){} return 1; }
   function voiceWord(v){ if(!v) return ''; var k=[1.5,1,0.75,0.55][sens()], up=function(x,d){ return x>1+d*k; }, down=function(x,d){ return x<1-d*k; };
@@ -15535,14 +15548,16 @@ window.LiveRadar=(function(){
   function codes(){ if(CODES) return CODES; CODES={}; try{ JSON.parse(document.getElementById('plib-src').textContent).forEach(function(p){ CODES[p.key]=p.code; }); }catch(e){} return CODES; }
   function patterns(top){
     var got=[], hard=top>=3;
-    var add=function(code,name,why,n){ if(!name) return; var had=got.filter(function(x){ return x.name===name; })[0]; if(had) had.n=Math.max(had.n,n||1); else got.push({code:code||'\u00b7',name:name,why:why||'',n:n||1}); };
+    var add=function(code,name,why,n,toxic,sure){ if(!name) return; var had=got.filter(function(x){ return x.name===name; })[0];
+      if(had){ had.n=Math.max(had.n,n||1); had.toxic=had.toxic||!!toxic; had.sure=Math.max(had.sure,sure||0); } else got.push({code:code||'\u00b7',name:name,why:why||'',n:n||1,toxic:!!toxic,sure:sure||0}); };
     [full,deep].forEach(function(src){ var r=src?src.res:{};
-    (r.patterns||[]).forEach(function(p){ add(p.code||codes()[p.key],p.name||p.title,p.definition); });
-    (((r.candidates||{}).flags)||[]).forEach(function(f){ var b=f.behaviour||{}; add(b.id,b.name,b.shows,f.occurrences); if(((f.risk||{}).level||0)>=4) hard=true; });
-    ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ if(m.valence!=='constructive') add(m.id,m.name,m.basis); }); });
+    (r.patterns||[]).forEach(function(p){ add(p.code||codes()[p.key],p.name||p.title,p.definition,1,p.tier==='toxic',typeof p.confidence==='number'?p.confidence:0); });
+    (((r.candidates||{}).flags)||[]).forEach(function(f){ var b=f.behaviour||{}; add(b.id,b.name,b.shows,f.occurrences,((f.risk||{}).level||0)>=4,(f.confidence||{}).value); });
+    ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ if(m.valence!=='constructive') add(m.id,m.name,m.basis,1,g==='safety'); }); });
     });
     var f=(phan&&phan.flags)||{}, tones=(f.high||[]).concat(f.medium||[]).map(function(x){ return x[0]+(x[1]>1?' \u00d7'+x[1]:''); });
-    return {kind:hard?'Toxic':'Pre-toxic',list:got,tones:tones};
+    got.sort(function(a,b){ return b.toxic-a.toxic; });
+    return {hard:hard||got.some(function(x){ return x.toxic; }),list:got,tones:tones};
   }
   /* one console with fixed zones, so nothing lies on anything: situation, decision, radar beside the signals, pattern, tracks. The radar page is laid into its zone */
   var PLAIN={'Insult':'Insult','Threat':'Threat','Hostile words':'Hostile words','Blaming':'Blame','Put-down':'Put-down','Frustration':'Sounds annoyed','Swearing':'Swearing','Heated language':'Heated words','Louder':'Voice louder','Quieter':'Voice quieter','Faster':'Talking faster','Slower':'Talking slower','Speaking at once':'Both talking'};
@@ -15611,20 +15626,24 @@ window.LiveRadar=(function(){
     var tip=v.querySelector('p'); tip.textContent=''; tip.appendChild(el('b','','Do now')); tip.appendChild(document.createTextNode(DO[eased?4:now>=3?3:now===2?2:now?1:0]));
     var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-4).reverse(); list.textContent='';
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
-    rows.forEach(function(x){ var li=el('li'), who=x.note?'Both':x.m.who.replace('Speaker ','Person '), b=el('b','',who); if(!x.note) b.style.color=VOICE[(+x.m.who.split(' ')[1]-1)%6||0]; li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); list.appendChild(li); });
+    rows.forEach(function(x){ var li=el('li'), who=x.note?'Both':x.m.who.replace('Speaker ','Person '), b=el('b','',who); if(!x.note) b.style.color=VOICE[(+x.m.who.split(' ')[1]-1)%20||0]; li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); list.appendChild(li); });
     if(!rows.length){ var li=el('li'); li.appendChild(el('span','','No signals')); list.appendChild(li); }
-    var p=patterns(top), pat=c.querySelector('.hc-pat'); pat.textContent=''; pat.dataset.s=p.list.length?(p.kind==='Toxic'?'high':'mid'):'calm';
+    var p=patterns(top), pat=c.querySelector('.hc-pat'); pat.textContent=''; pat.dataset.s=p.list.length?(p.hard?'high':'mid'):'calm';
     /* one row: the kind of pattern, the codes and the Vibe. Enlarged: every pattern explained, then the key to the letters on the tracks */
     var wide=big==='pat', head=el('div','hc-ph');
-    head.appendChild(el('strong','',p.list.length?p.kind+(p.list.length>1?' patterns':' pattern'):'No pattern yet'));
-    if(!wide) p.list.slice(0,3).forEach(function(x){ head.appendChild(el('b','',x.code)); });
-    if(!wide&&p.list.length>3) head.appendChild(el('i','','+'+(p.list.length-3)));
-    if(p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
+    var bad=p.list.filter(function(x){ return x.toxic; }), early=p.list.filter(function(x){ return !x.toxic; });
+    if(!p.list.length) head.appendChild(el('strong','','No pattern yet'));
+    else [['Toxic',bad,'hc-t'],['Pre-toxic',early,'hc-pre']].forEach(function(g){ head.appendChild(el('strong',g[2],g[0]+' '+g[1].length)); if(!wide&&g[1].length) head.appendChild(el('b',g[2],g[1][0].code)); });
+    if(wide&&p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
     var vb=phan&&phan.vibe; if(vb&&typeof vb.score==='number') head.appendChild(el('em','','Vibe '+vb.score+'/10'));
     pat.appendChild(head);
     if(wide){
       var add=function(code,name,why,cls){ var row=el('div','hc-pr '+(cls||'')), text=el('p'); row.appendChild(el('b','',code)); text.appendChild(el('strong','',name+(why?'. ':''))); text.appendChild(document.createTextNode(why)); row.appendChild(text); pat.appendChild(row); };
-      p.list.forEach(function(x){ add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why); });
+      var title=function(t){ pat.appendChild(el('div','hc-sec',t)); };
+      var moves=dynamics(); if(moves.length){ title('Dynamics in this talk'); moves.forEach(function(d){ add(d[1]+'/'+d[2],d[0],Math.round(100*d[1]/d[2])+'%','hc-dyn'); }); }
+      [['Toxic',bad,''],['Pre-toxic',early,'hc-early']].forEach(function(g){ if(!g[1].length) return; title(g[0]); g[1].forEach(function(x){ add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why+(x.sure?' \u00b7 '+Math.round(100*x.sure)+'% sure':''),g[2]); }); });
+      if(p.list.some(function(x){ return x.sure; })) pat.appendChild(el('div','hc-note','% sure: how strongly the reading matches. Not tested yet, and not a forecast.'));
+      title('Letters');
       [['T','Tension starts','Ring: watching. Solid: it led to hurt. Grey: it passed.'],['T\u2032','Tense reply','Irritation, hurt or sarcasm comes back.'],['I','Hurtful moment','A hostile message was said.'],['E','Escalation','The fight got stronger.'],['G','Calming words','Someone tried to calm things.'],['Q','Being ignored','Messages got no answer.']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
     }
     if(idle){ v.querySelector('strong').textContent='Ready'; v.querySelector('.hc-mean').textContent='Tap the microphone.'; v.querySelector('em').textContent=''; v.querySelector('p').textContent=''; }
@@ -15652,7 +15671,7 @@ window.LiveRadar=(function(){
     var font=getComputedStyle(document.body).fontFamily, ink='#f2e2b0';
     var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=42, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
-    var n=Math.min(people.length,3), axis=13, rows=n*11+2, voice=26, top=h-axis-rows-voice;
+    var crowd=people.length>3, n=crowd?1:people.length, axis=13, rows=crowd?18:n*11+2, voice=26, top=h-axis-rows-voice;
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
@@ -15667,7 +15686,8 @@ window.LiveRadar=(function(){
     var placed=[], marked=allMarks(); marked.forEach(function(m){ var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var x=q.x, y=Math.max(9,q.y-13);
       placed.forEach(function(o){ if(Math.abs(o.x-x)<15&&Math.abs(o.y-y)<15) x=o.x+15.5; }); if(x>R+4) return; placed.push({x:x,y:y});
       var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#2f9d5c':m.mark==='E'?'#d8432f':st==='passed'?'#8d8471':'#e99312', ring=st==='open'||st==='passed'; ball(x,y,hue,ring); g.fillStyle=ring?hue:'#fff'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.mark,x,y+0.5); });
-    people.slice(0,n).forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%6||0]; label(who.replace('Speaker ','P'),y); rule(y);
+    if(crowd){ var cy=top+10; label(people.length+' ppl',cy); rule(cy); msgs.forEach(function(m){ var no=+m.who.split(' ')[1]||1, x=X(Date.parse(m.at)); g.fillStyle=VOICE[(no-1)%VOICE.length]; g.beginPath(); g.arc(x,cy,7,0,7); g.fill(); g.fillStyle='#14100a'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(no,x,cy+0.5); }); }
+    else people.forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%20||0]; label(who.replace('Speaker ','P'),y); rule(y);
       msgs.forEach(function(m){ if(m.who!==who) return; var x=X(Date.parse(m.at)), from=Math.max(L,x-Math.max(5,(R-L)*Math.min(6000,m.text.split(' ').length*380)/span));
         g.lineCap='round'; g.strokeStyle=color; g.lineWidth=4; g.beginPath(); g.moveTo(from+3,y); g.lineTo(Math.max(from+3.5,x-3),y); g.stroke(); g.strokeStyle='#fff'; g.globalAlpha=0.55; g.lineWidth=1; g.beginPath(); g.moveTo(from+3,y-1); g.lineTo(Math.max(from+3.5,x-3),y-1); g.stroke(); g.globalAlpha=1; }); });
     var mid=top+rows+voice/2; label('Voice',mid); rule(mid);
@@ -15697,10 +15717,15 @@ window.LiveRadar=(function(){
       var under=blob; while(under.parentNode!==svg) under=under.parentNode; svg.insertBefore(g,under);
     }catch(e){ if(window.console) console.warn('trails',e); }
   }
+  /* more than three people: each avatar carries its number, and more than six spread round the whole Radar so they do not sit on each other */
+  function spread(){
+    RDP.forEach(function(p){ var no=+String(p).split(' ')[1]||1; RDCOL[p]=VOICE[(no-1)%VOICE.length]; });      /* one colour per person everywhere, never pink, blue or purple */
+    if(RDP.length>6) RDP.forEach(function(p,i){ RDOFF[p]=(i/RDP.length-.5)*360; });
+  }
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
-    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); rdFrame(true); trails(); }
+    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); spread(); rdFrame(true); trails(); }
   }
   function draw(){
     if(!shown) return;
@@ -15824,6 +15849,10 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con .hc-sig b{display:block;font-size:11px;line-height:13px;text-transform:uppercase}
 #hm-con .hc-sig span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #hm-con .hc-pat{flex:none;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:4px 8px;font-size:12px;line-height:15px}
+body.live-radar #rdsvg .hc-no{font:800 22px/1 sans-serif;fill:#fff2cc;stroke:#0b0904;stroke-width:4px;paint-order:stroke;text-anchor:middle}
+#hm-con .hc-sec{flex:none;margin-top:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#ffc04a}
+#hm-con .hc-note{flex:none;font-size:12px;opacity:.7}
+#hm-con .hc-ph strong.hc-pre,#hm-con .hc-ph b.hc-pre,#hm-con .hc-early b{color:#ffc04a}
 #hm-con .hc-ph{display:flex;flex:none;align-items:center;gap:8px;min-width:0;height:22px;white-space:nowrap}
 #hm-con .hc-ph b{flex:none;padding:0 4px;border-radius:5px;border:1px solid currentColor;font-size:11px;line-height:15px}
 #hm-con .hc-ph strong{font-size:13px;text-transform:uppercase;letter-spacing:.04em}
