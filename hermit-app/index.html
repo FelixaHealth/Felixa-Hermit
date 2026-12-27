@@ -7245,7 +7245,7 @@ function rdFrame(jump){
   rdHistory(ni); document.getElementById('rdnow').textContent=`${rdFmt(RDT[ni],true)} · Message ${ni} of ${NMSG}${ei0>=0?' · '+exName(ei0)+(rdHasBeh(ni)?' · '+rdBehName(beh):''):' · between exchanges'}`; document.getElementById('rdscr').value=ni;
   const trend=p=>{ const d=Math.round(rdStage(p,ni))-Math.round(rdStage(p,Math.max(1,ni-6))); return d>0?['▲','rising']:d<0?['▼','falling']:['►','steady']; };
   const vis=RDALL, gnow=Math.max(0,...vis.map(p=>rdStage(p,ni))), gd=gnow-Math.max(0,...vis.map(p=>rdStage(p,Math.max(1,ni-6)))), gt=gd>0?'rising':gd<0?'falling':'steady';
-  document.getElementById('rdgrp').innerHTML=`<b>Group now: S${gnow}, ${gt}.</b> `+(top?`Most pressure in the last 8 messages: <b>${escH(top.from)} to ${escH(top.to)}</b> (S${top.st}).`:'No exchange between people in the last 8 messages.');
+  document.getElementById('rdgrp').innerHTML=`<b>Group now: ${['Calm','Uneasy','Tense','Heated','Boiling'][gnow]||'Calm'}, ${gt}.</b> `+(top?`Most pressure in the last 8 messages: <b>${escH(top.from)} to ${escH(top.to)}</b> (${['Calm','Uneasy','Tense','Heated','Boiling'][top.st]||'Calm'}).`:'No exchange between people in the last 8 messages.');
   const dets=RDDET.filter(d=>d.n<=ni).reverse();
   rdPatRender(ni); rdToxRender(ni);
   const mini=(fill,ring)=>`<svg width="26" height="26" viewBox="-21 -21 42 42" aria-hidden="true" style="flex:none"><circle r="19" fill="#0a0804" stroke="${ring}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${fill}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${fill}"/></svg>`;
@@ -15786,7 +15786,7 @@ window.LiveRadar=(function(){
   }
   var RING={S0:'Calm',S1:'Uneasy',S2:'Tense',S3:'Heated',S4:'Boiling',E:'Flare-up',G:'Repair',T:'Shift',I:'Jab',R:'Sorted'}, worded=null;
   function words(){
-    var svg=document.getElementById('rdsvg'); if(!svg||!shown||!document.body.classList.contains('live-radar')) return;
+    var svg=document.getElementById('rdsvg'); if(!svg) return;      /* the Radar says words in every state, listening or showing a read chat */
     [].forEach.call(svg.querySelectorAll('text'),function(t){
       var k=t.textContent.trim(), w=RING[k]; if(!w||t.childElementCount||t.classList.contains('hc-no')) return;
       t.textContent=w; if(k.charAt(0)==='S'&&k.length===2) return;
@@ -15794,6 +15794,7 @@ window.LiveRadar=(function(){
       var had=+box.getAttribute('width')||0, n=Math.max(had,w.length*8+10); box.setAttribute('x',(+box.getAttribute('x')||0)-(n-had)/2); box.setAttribute('width',n); });
     if(worded!==svg){ worded=svg; new MutationObserver(words).observe(svg,{childList:true,subtree:true}); }
   }
+  window.addEventListener('load',words);
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
@@ -16506,33 +16507,5 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
 #hm-bk .cb-row .cb-btn{flex:1 1 120px}
 #hm-bk .cb-msg:empty{display:none}
 </style>
-<script>
-/* Plain words on every page, in place of the stage numbers and mark letters (the owner's words; the live screen already writes them itself). Changed where the screen is drawn: the results, the engine and what people
-   wrote stay as they are. A letter is changed only where it stands alone (a flag, a badge, a key), never inside a sentence; quoted messages are left alone */
-(function(){
-  var STAGE=['Calm','Uneasy','Tense','Heated','Boiling'], LETTER={T:'Shift','T\u2032':'Pushback',I:'Jab',E:'Flare-up',G:'Repair'};
-  var GRAPHS='svg,canvas,figure,.chart,#ov-chart-body,.donut';      /* the graphs, with their keys and controls, keep the codes (the owner's word) */
-  var QUOTES=GRAPHS+',.cs-msg,.rdqt,.rdqs,.q-box,.hrp-quote,.fc-msg,blockquote,q,textarea,script,style,[contenteditable]';
-  var NAMED=/\bS[0-4] (?=(Tension|Incident|Escalation|Danger|Breakdown)\b)/g, ANY=/\bS([0-4])\b/g;
-  function plain(t){ return t.replace(NAMED,'').replace(ANY,function(_,n){ return STAGE[+n]; }).replace(/\b(marks?) (T|I|E)\b(?![\u2032'])/g,function(_,m,k){ return m+' a '+LETTER[k]; }).replace(/\bT\u2032/g,'Pushback'); }
-  function one(node){
-    var el=node.parentElement, v=node.nodeValue; if(!el||!v||el.closest(QUOTES)) return;
-    var k=v.trim(); if(!k||/^["\u201c\u2018']/.test(k)) return;
-    var alone=LETTER[k]&&el.childNodes.length===1, w=alone?v.replace(k,LETTER[k]):plain(v);
-    if(w===v) return;
-    node.nodeValue=w;
-  }
-  function all(root){
-    if(root.nodeType===3){ one(root); return; }
-    if(root.nodeType!==1) return;
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), n, list=[]; while((n=w.nextNode())) list.push(n); list.forEach(one);
-    [root].concat([].slice.call(root.querySelectorAll('[title],[data-tip],[aria-label]'))).forEach(function(e){ if(!e.getAttribute||e.closest(QUOTES)) return;
-      ['title','data-tip','aria-label'].forEach(function(a){ var v=e.getAttribute(a); if(v){ var w=plain(v); if(w!==v) e.setAttribute(a,w); } }); });
-  }
-  var main=document.querySelector('main'); if(!main) return;
-  all(main);
-  new MutationObserver(function(list){ list.forEach(function(m){ if(m.type==='characterData') one(m.target); else [].forEach.call(m.addedNodes,all); }); }).observe(main,{childList:true,subtree:true,characterData:true});
-})();
-</script>
 </body>
 </html>
