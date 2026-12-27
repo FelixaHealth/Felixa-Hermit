@@ -74,6 +74,14 @@ def test_findings_carry_the_same_id_on_both_ways_in(app, monkeypatch):
     assert again and all(f["pid"] == copy["messages"][f["n"] - 1]["pid"] for f in again)
 
 
+def test_without_a_storage_key_an_analysis_writes_nothing(monkeypatch, tmp_path):
+    monkeypatch.delenv("HERMIT_DATA_KEY", raising=False); monkeypatch.delenv("HERMIT_DATA", raising=False); monkeypatch.setenv("PTB_DATA_DIR", str(tmp_path))
+    msgs = [{"n": 1, "who": "Jane Doe", "text": "hi", "t": None}]
+    assert parents.of_messages(msgs) == {} and list(tmp_path.iterdir()) == []
+    assert parents.maker()("Jane Doe") != "" and [p.name for p in tmp_path.iterdir()] == [OR.KEY_NAME]          # adding a source makes the key once
+    assert parents.of_messages(msgs)[1][0] == parents.maker()("jane doe")
+
+
 def rec(**kw):
     return {"pid": "P-ABCDEFGHIJKL", "day": "2026-03-01", "policy": "NO-THREATS", "kind": "threats", "ref": "ABCDEFGHIJKL", **kw}
 

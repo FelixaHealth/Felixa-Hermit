@@ -3,6 +3,7 @@
 A Parent ID is `offence_record.parent_id` of the name the messages were written under: the same person gets the same ID in every chat of one organization, and a
 different organization gets another. The name is read once, where the chat is added (`ingest.add_upload` replaces it with Person A, B, C), and is never kept.
 The key comes from HERMIT_DATA_KEY when storage is encrypted (nothing new to keep or to lose), else from the private key file of `offence_record.load_key`.
+That file is made only when a chat is added as a source; reading an uploaded chat for analysis never writes anything.
 
 A record is made only when a person confirms a "breaks policy" finding. The server seals it (AES-256-GCM, the storage key) and hands it back: it is kept on
 that person's device, in their backup, and nowhere here. To show the records the device sends the sealed ones back and the server opens them for that
@@ -34,20 +35,20 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-def _key() -> bytes:
+def _key(create: bool) -> bytes:
     if atrest.state() == "on": return hmac.new(os.environ["HERMIT_DATA_KEY"].strip().encode("utf-8"), b"parent-id\x1f" + ORG.get().encode("utf-8"), hashlib.sha256).digest()
     if atrest.state() == "locked": raise atrest.Locked("the key is missing or wrong")
     data = (os.environ.get("PTB_DATA_DIR") or "").strip()
-    return OR.load_key(Path(data) / OR.KEY_NAME if data else None)
+    return OR.load_key(Path(data) / OR.KEY_NAME if data else None, create=create)
 
 
 def _code(key: bytes, text: str) -> str:
     return base64.b32encode(hmac.new(key, text.encode("utf-8"), hashlib.sha256).digest()).decode("ascii").rstrip("=")[:OR.ID_CHARS]
 
 
-def maker() -> Callable[[object], str]:
+def maker(create: bool = True) -> Callable[[object], str]:
     """name -> 'P-XXXXXXXXXXXX', or '' for something that is not a person's name. The key is read once for a whole file."""
-    try: key = _key()
+    try: key = _key(create)
     except (OSError, ValueError, atrest.Locked): return lambda name: ""          # no key: the chat is still read, its writers simply have no ID
 
     def make(name) -> str:
@@ -63,12 +64,12 @@ def of_messages(messages) -> dict:
     for m in messages:
         pid = m.get("pid")
         if not pid:
-            make = make or maker(); pid = make(m.get("who"))
+            make = make or maker(create=False); pid = make(m.get("who"))
         if not pid: continue
         t = m.get("t")
         try: day = datetime.fromtimestamp(t, timezone.utc).date().isoformat() if t is not None and t > 86400 * 366 else ""          # a time counted from the start of a file is not a date
         except (OverflowError, OSError, ValueError): day = ""
-        try: key = key or _key()
+        try: key = key or _key(create=False)
         except (OSError, ValueError, atrest.Locked): return {}
         out[m["n"]] = [pid, day, _code(key, "\x1f".join((pid, day, OR._norm(m.get("text")))))]
     return out
