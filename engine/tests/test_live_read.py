@@ -29,3 +29,9 @@ def test_phantom_reads_them_by_word_rules(client, monkeypatch):
 def test_an_empty_or_oversized_request_is_refused(client):
     assert ask(client, lines=[]).status_code >= 400
     assert ask(client, lines=["x"] * 121).status_code >= 400
+
+
+def test_the_situation_is_one_the_engine_knows(client):
+    msgs = [{"who": "A", "text": "You are such a stupid idiot", "t": 1790000000}]
+    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "context": "customer_service"}).status_code == 200
+    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "context": "anything"}).status_code >= 400

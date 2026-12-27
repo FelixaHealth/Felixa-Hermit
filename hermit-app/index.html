@@ -12237,26 +12237,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
-  /* a row of lamps, one per signal: dark until heard, bright for a second when it is, then lit with its count. No words */
-  var LAMPS={"Insult":"M13 2L4 14h7l-1 8 9-12h-7z","Threat":"M12 3l10 18H2zM12 10v5M12 18v.4","Heated language":"M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 4 1-2 1-5 1-8z","Louder":"M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12","Quieter":"M3 9v6h4l5 4V5L7 9zM16 12h6","Faster":"M4 5l7 7-7 7M13 5l7 7-7 7","Slower":"M20 5l-7 7 7 7M11 5l-7 7 7 7","Speaking at once":"M9 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12","Calm move":"M12 4v15M5 12l7 7 7-7","flags":"M5 21V4h13l-3 4 3 4H5","safe":"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z","vibe":"M3 12h4l3-7 4 14 3-7h4"}, SAID={flags:'Behaviour flags',safe:'Safety and conflict',vibe:'Vibe out of 10'};
-  function lamps(){
-    var row=win.querySelector('.vr-heard'); if(!row) return null;
-    if(!row.firstChild) Object.keys(LAMPS).forEach(function(k){ var i=d.createElement('i'); i.dataset.k=k; i.title=SAID[k]||k; i.setAttribute('role','img'); i.setAttribute('aria-label',i.title);
-      i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LAMPS[k]+'"/><\u002fsvg><b><\u002fb>'; row.appendChild(i); });
-    return row;
-  }
-  function lamp(k,n,flash){
-    var row=lamps(), i=row&&row.querySelector('[data-k="'+k+'"]'); if(!i) return;
-    i.querySelector('b').textContent=n===0||n?n:''; i.toggleAttribute('data-lit',!!(n||n===0));
-    if(flash){ i.setAttribute('data-now',''); clearTimeout(i.off); i.off=setTimeout(function(){ i.removeAttribute('data-now'); },1000); }
-  }
-  function heard(text,tags){
-    var row=lamps(); if(!row) return;
-    var list=[].concat(tags||[]).filter(Boolean);
-    if(list.indexOf('Error')>=0){ row.title=text; return; }
-    if(!list.length){ if(!text) [].forEach.call(row.children,function(i){ lamp(i.dataset.k,'',false); }); return; }
-    list.forEach(function(v){ v=v==='Tension'?'Heated language':v; var i=row.querySelector('[data-k="'+v+'"]'); if(i) lamp(v,(+i.querySelector('b').textContent||0)+1,true); });
-  }
+  function heard(text,tags){ if([].concat(tags||[]).indexOf('Error')>=0){ var row=win.querySelector('.vr-heard'); if(row) row.title=text; } else if([].concat(tags||[]).indexOf('Speaking at once')>=0&&window.LiveRadar) window.LiveRadar.note('Speaking at once'); }
   function palmFlash(t,k){ t.flashK=k; t.flashUntil=performance.now()+1000; }
   function moment(t,x){
     var k=x.kinds||[], hit=k.some(function(v){ return v==='Insult'||v==='Threat'||v==='Hostile words'; }), was=t.stage||0, now=performance.now(), next=was;
@@ -12290,7 +12271,6 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
     var up=window.LiveRadar&&window.LiveRadar.lift(); if(up&&take.since&&up>(take.stage||0)&&!(take.eased&&now-take.eased<4000)){ take.stage=up; take.tension=[0.4,2,3.5,8][up]; take.hitAt=now; take.eased=0; palmFlash(take,up===3?'red':'yellow'); }
-    var got=take.since&&window.LiveRadar&&window.LiveRadar.found(); if(got){ ['flags','safe','vibe'].forEach(function(k){ var v=got[k]; if(v!==null&&v!==take['was_'+k]){ take['was_'+k]=v; lamp(k,v,true); } }); }
     /* a stage nobody feeds cools by itself: escalation after half a minute, the rest a little later */
     if (take.stage && now - (take.hitAt || 0) > (take.stage === 3 ? 30000 : 25000)) { take.stage = take.stage === 3 ? 1 : 0; take.tension = [0.4, 2][take.stage]; take.eased = now; take.hitAt = now; }
     const st = take.since ? take.stage || 0 : 0, easing = !!take.eased && now - take.eased < 8000 && st < 3, label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
@@ -12319,11 +12299,11 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       if(S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
       try{
         t.live=new Worker(BASE+'live.js',{type:'module'});
-        t.live.onmessage=function(e){ if(S!==t) return; if(e.data.overlap){ t.overAt=performance.now(); if(!t.stage){ t.stage=1; t.tension=2; } t.hitAt=t.overAt; heard('',['Speaking at once']); palmFlash(t,t.stage===3?'red':'yellow'); return; } dots(e.data.count,e.data.who); };
+        t.live.onmessage=function(e){ if(S!==t) return; if(e.data.overlap){ t.overAt=performance.now(); if(!t.stage){ t.stage=1; t.tension=2; } t.hitAt=t.overAt; heard('',['Speaking at once']); palmFlash(t,t.stage===3?'red':'yellow'); } };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
         t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
         t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(e.data.kind) alarm(t,e.data.kind); if(e.data.error) heard(e.data.error,'Error');
-          if(e.data.line){ var x=e.data; x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x); heard(t.line,t.tags); if(x.eased||x.calm) palmFlash(t,'green'); else if(t.stage&&(t.tags.length||x.hit)) palmFlash(t,t.stage===3?'red':'yellow'); var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',x.line,x); } };
+          if(e.data.line){ var x=e.data; x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x); heard(t.line,t.tags); if(x.eased||x.calm) palmFlash(t,'green'); else if(t.stage&&(t.tags.length||x.hit)) palmFlash(t,t.stage===3?'red':'yellow'); var who=x.who||0; (t.people=Math.max(t.people||0,who+1)); dots(t.people,who); x.tags=t.tags; window.LiveRadar.add('Speaker '+(who+1),x.line,x); } };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -12473,7 +12453,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       t.pcm=got[0]; t.seconds=got[0].length/RATE; el('own').hidden=!got[1];
       el('time').textContent=clock(t.seconds);
       if(t.seconds<0.6){ big('The recording is empty.','Press Record again.'); return; }
-      big(t.chosen?t.name:'Recording ready',clock(t.seconds)+' long. '+(t.seconds>=MAX-1&&!t.chosen?'That is the 60 minute limit. ':'')+(t.missed?'The microphone was interrupted or the screen went off, so parts may be missing. ':'')+'Listen to it, then turn it into text.');
+      var note=(t.seconds>=MAX-1&&!t.chosen?'60 minute limit. ':'')+(t.missed?'Parts may be missing.':'');
+      big(t.chosen?t.name:'',note);
+      win.querySelector('.vr-big').hidden=!t.chosen&&!note;          /* the time and the buttons say it: no card */
       el('read').disabled=false; el('play').disabled=false;
     },function(){
       if(S!==t) return;
@@ -15442,16 +15424,16 @@ body.live-radar #radar{padding-bottom:150px}</style>
    from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
 window.LiveRadar=(function(){
   var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false,full=null,phan=null,gen=0,off=false,busy={},again={},lifted=0,lift=0;
-  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; gen++; off=false; busy={}; again={}; lifted=0; lift=0; strip(); }
+  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; started=0; noted={at:0,text:''}; gen++; off=false; busy={}; again={}; lifted=0; lift=0; strip(); }
   function mark(n,m){ marks.push({exchange_id:'mic',n:n,mark:m}); }
   function add(who,text,heard){
     var n=msgs.length+1, was=stage;
-    stage=heard.stage||0; msgs.push({n:n,who:who,text:text,at:new Date().toISOString()});
+    stage=heard.stage||0; msgs.push({n:n,who:who,text:text,at:new Date().toISOString(),tags:[].concat(heard.tags||[]),voice:heard.voice||null});
     if(heard.eased||heard.calm) mark(n,'G');
     else if(heard.hit) mark(n,stage===3?'E':'I');
     else if(stage===1&&!was) mark(n,'T');
     var k=msgs.length; if(k>3&&msgs[k-2].who===who&&msgs[k-3].who===who&&msgs[k-4].who!==who) mark(n,'Q');      /* third message in a row with no answer */
-    stages.push(stage); draw(); ask('hermit'); ask('phantom');
+    stages.push(stage); draw(); say(); ask('hermit'); ask('phantom');
   }
   /* every word-rule method of Hermit and of Phantom reads the lines on the server (POST /api/live/read): no AI, nothing stored, no analysis of the plan taken */
   function ask(engine){
@@ -15459,7 +15441,7 @@ window.LiveRadar=(function(){
     if(busy[engine]){ again[engine]=true; return; }
     busy[engine]=true;
     var mine=gen, first=Math.max(0,msgs.length-120), sent=msgs.slice(first);
-    fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:engine,messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
+    fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:engine,context:sit(),messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
       .then(function(r){ if(r.status===401||r.status===404&&engine==='hermit') off=true; return r.ok?r.json():null; })
       .then(function(j){ if(!j||mine!==gen) return; if(engine==='hermit'&&j.result){ full={res:j.result,first:first}; escalated(); draw(); } else if(j.phantom){ phan=j.phantom; } strip(); },function(){})
       .then(function(){ if(mine!==gen) return; busy[engine]=false; if(again[engine]){ again[engine]=false; setTimeout(function(){ if(mine===gen) ask(engine); },engine==='phantom'?4000:600); } });
@@ -15484,8 +15466,91 @@ window.LiveRadar=(function(){
     if(full&&!full.first){ out.patterns=r.patterns||[]; if(r.dem) out.dem=r.dem; if(r.safety) out.safety=r.safety; }
     return out;
   }
-  function strip(){}
-
+  function strip(){ say(); }
+  /* ---- the words window and the tracks: the same lines, stages and marks as the Radar, said in words and drawn against time ---- */
+  var SITS=[['customer_service','Service'],['public_institutions','Diplomacy'],['private','Dating'],['workplace','Work'],['online_community','Online']];
+  var MARKS={T:'Tension point',I:'Incident',E:'escalation point',G:'Calming move',R:'Resolved',Q:'Frozen out'}, NTH=['1st','2nd','3rd'];
+  var VOICE=['#f7a21b','#2f8f57','#8a5a00','#7a8a2a','#a0522d','#5c5142'];
+  var clock=null, started=0, noted={at:0,text:''};
+  function sit(){ try{ var v=localStorage.getItem('rec.sit'); if(SITS.some(function(x){ return x[0]===v; })) return v; }catch(e){} return 'online_community'; }
+  function voiceWord(v){ if(!v) return ''; if(v.level>1.5) return 'Raised voice'; if(v.pitch>1.12&&(v.level>1.15||v.bright>1.15)) return 'Tense voice'; if(v.pitch<0.9&&v.level<0.85) return 'Low voice'; if(v.bright>1.25) return 'Sharp voice'; if(v.level<0.65) return 'Soft voice'; return ''; }
+  function stageAt(i){ var deep=engineStages(), n=msgs[i].n; return marks.some(function(m){ return m.n===n&&m.mark==='G'; })?stages[i]:Math.max(stages[i],deep[n]||0); }
+  function allMarks(){ var seen={}, out=[]; engineMarks().concat(marks).forEach(function(m){ var k=m.n+m.mark; if(!seen[k]){ seen[k]=1; out.push(m); } }); return out.sort(function(a,b){ return a.n-b.n; }); }
+  function events(){
+    var all=allMarks(), es=0, rows=[];
+    msgs.forEach(function(m,i){
+      var parts=[];
+      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='E'){ parts.push((NTH[es]||(es+1)+'th')+' escalation point'); es++; } else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
+      parts=parts.concat((m.tags||[]).filter(function(t){ return t!=='Calm move'; }));
+      var tone=voiceWord(m.voice); if(tone) parts.push(tone);
+      if(parts.length) rows.push({m:m,i:i,text:parts.filter(function(p,j){ return parts.indexOf(p)===j; }).join(' \u00b7 ')});
+    });
+    return rows;
+  }
+  function patterns(top){
+    var r=full?full.res:{}, got=[], hard=top>=3, add=function(t,n){ if(!t) return; var had=got.filter(function(x){ return x[0]===t; })[0]; if(had) had[1]=Math.max(had[1],n||1); else got.push([t,n||1]); };
+    (r.patterns||[]).forEach(function(p){ add(p.name||p.title); });
+    (((r.candidates||{}).flags)||[]).forEach(function(f){ add((f.behaviour||{}).name,f.occurrences); if(((f.risk||{}).level||0)>=4) hard=true; });
+    ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ add(m.name); }); });
+    var f=(phan&&phan.flags)||{}; (f.high||[]).concat(f.medium||[]).forEach(function(x){ add(x[0],x[1]); });
+    return {kind:hard?'Toxic pattern':'Pre-toxic pattern',list:got};
+  }
+  function box(id){ var e=document.getElementById(id); if(!e){ e=document.createElement(id==='hm-trk'?'canvas':'div'); e.id=id; document.body.appendChild(e); } return e; }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text) e.textContent=text; return e; }
+  function say(){
+    if(!shown) return;
+    var b=box('hm-say'), now=msgs.length?stageAt(msgs.length-1):0, top=0, all=allMarks(); msgs.forEach(function(m,i){ top=Math.max(top,stageAt(i)); });
+    var eased=all.length&&all[all.length-1].mark==='G';
+    b.textContent='';
+    var sits=el('div','hs-sits'); sits.setAttribute('role','group'); sits.setAttribute('aria-label','Situation');
+    SITS.forEach(function(x){ var k=el('button','',x[1]); k.type='button'; k.setAttribute('aria-pressed',String(sit()===x[0])); k.onclick=function(){ try{ localStorage.setItem('rec.sit',x[0]); }catch(e){} full=null; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); } }; sits.appendChild(k); });
+    b.appendChild(sits);
+    var st=el('div','hs-state'); st.dataset.s=now>=3?'high':now?'mid':'calm'; st.toggleAttribute('data-eased',!!eased);
+    st.appendChild(el('strong','',!msgs.length?'Listening':eased?'Cooling down':['Calm','Tension','Incident','Escalation','Breakdown'][now]));
+    st.appendChild(el('em','',now>=3?'High risk':now?'Raised risk':'Low risk'));
+    b.appendChild(st);
+    var rows=events().slice(-3).reverse(), list=el('ul','hs-ev');
+    if(noted.text&&performance.now()-noted.at<6000) rows=[{note:noted.text}].concat(rows).slice(0,3);
+    rows.forEach(function(x){ var li=el('li'); if(x.note){ li.appendChild(el('span','',x.note)); } else { var d=el('i'); d.style.background=VOICE[(+x.m.who.split(' ')[1]-1)%6||0]; li.appendChild(d); li.appendChild(el('b','',x.m.who.replace('Speaker ','S'))); li.appendChild(el('span','',x.text)); } list.appendChild(li); });
+    b.appendChild(list);
+    var p=patterns(top), pat=el('div','hs-pat'); pat.dataset.s=p.list.length?(p.kind.charAt(0)==='T'?'high':'mid'):'calm';
+    pat.appendChild(el('span','',p.list.length?p.kind+': '+p.list.slice(0,4).map(function(x){ return x[0]+(x[1]>1?' \u00d7'+x[1]:''); }).join(' \u00b7 '):'No pattern yet'));
+    var v=phan&&phan.vibe; if(v&&typeof v.score==='number') pat.appendChild(el('em','','Vibe '+v.score+'/10'));
+    b.appendChild(pat);
+    track();
+  }
+  /* the tracks: stage with its marks, who spoke, how each voice sounded, and the time under all of them */
+  function track(){
+    if(!shown) return;
+    var c=box('hm-trk'), w=c.clientWidth, h=c.clientHeight; if(!w||!h) return;
+    var k=window.devicePixelRatio||1; if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){ c.width=Math.round(w*k); c.height=Math.round(h*k); }
+    var g=c.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h);
+    var css=getComputedStyle(c), ink=css.color, font=getComputedStyle(document.body).fontFamily;
+    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=46, X=function(ms){ return L+(w-L-8)*Math.max(0,ms-t0)/span; };
+    var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
+    var axis=16, rows=Math.min(people.length,4)*16+4, voice=Math.max(34,h*0.2), top=h-axis-rows-voice;
+    var Y=function(s){ return top-8-(top-18)*Math.min(4,s)/4; };
+    g.font='11px '+font; g.textBaseline='middle'; g.fillStyle=ink;
+    var label=function(t,y){ g.fillStyle=ink; g.globalAlpha=0.7; g.fillText(t,4,y); g.globalAlpha=1; };
+    var line=function(y,col){ g.strokeStyle=col; g.globalAlpha=0.3; g.beginPath(); g.moveTo(L,y); g.lineTo(w-8,y); g.stroke(); g.globalAlpha=1; };
+    [['Calm',0],['Tense',1],['Hot',3]].forEach(function(r){ label(r[0],Y(r[1])); line(Y(r[1]),r[1]>=3?'#c0392b':r[1]?'#e2ac00':'#2f8f57'); });
+    var pts=msgs.map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(i),n:m.n}; });
+    var tone=function(s){ return s>=3?'#c0392b':s?'#e2ac00':'#2f8f57'; };
+    g.lineWidth=3; g.lineJoin='round'; g.lineCap='round';
+    var px=L, ps=0; pts.concat([{x:X(Date.now()),s:pts.length?pts[pts.length-1].s:0}]).forEach(function(q){ g.strokeStyle=tone(ps); g.beginPath(); g.moveTo(px,Y(ps)); g.lineTo(q.x,Y(ps)); g.stroke(); g.strokeStyle=tone(q.s); g.beginPath(); g.moveTo(q.x,Y(ps)); g.lineTo(q.x,Y(q.s)); g.stroke(); px=q.x; ps=q.s; });
+    g.textAlign='center'; var used={};
+    allMarks().forEach(function(m){ var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var up=used[m.n]||0; used[m.n]=up+1; var y=Math.max(9,Y(q.s)-11-up*16);
+      g.fillStyle=m.mark==='G'||m.mark==='R'?'#2f8f57':m.mark==='E'?'#c0392b':'#f7a21b'; g.beginPath(); g.arc(q.x,y,8,0,7); g.fill(); g.fillStyle=m.mark==='T'||m.mark==='I'||m.mark==='Q'?'#241a08':'#fff'; g.font='700 10px '+font; g.fillText(m.mark,q.x,y+0.5); });
+    g.textAlign='left'; g.font='11px '+font;
+    people.slice(0,4).forEach(function(who,r){ var y=top+4+r*16+8, col=VOICE[(+who.split(' ')[1]-1)%6||0]; label(who.replace('Speaker ','S'),y); line(y,ink);
+      msgs.forEach(function(m){ if(m.who!==who) return; var x=X(Date.parse(m.at)), len=Math.max(5,(w-L-8)*Math.min(6000,m.text.split(' ').length*380)/span); g.fillStyle=col; g.fillRect(Math.max(L,x-len),y-5,Math.min(len,x-L),10); }); });
+    var mid=top+rows+voice/2; label('Voice',mid); line(mid,ink);
+    msgs.forEach(function(m){ var v=m.voice; if(!v) return; var lift=Math.max(-1,Math.min(1,((v.pitch-1)*2+(v.level-1)+(v.bright-1))/1.6)), x=X(Date.parse(m.at)), len=Math.max(2,Math.abs(lift)*(voice/2-3));
+      g.fillStyle=lift>0.45?'#c0392b':lift>0.15?'#f7a21b':'#2f8f57'; g.fillRect(x-3,lift>=0?mid-len:mid,6,len); });
+    var every=span>600000?120000:span>240000?60000:span>90000?30000:15000; g.textAlign='center'; label('',0); g.fillStyle=ink; g.globalAlpha=0.65;
+    for(var t=0;t<=span;t+=every){ var x=X(t0+t); g.fillText(Math.floor(t/60000)+':'+('0'+Math.floor(t/1000)%60).slice(-2),Math.min(w-16,x+(t?0:10)),h-axis/2); }
+    g.globalAlpha=1; g.textAlign='left';
+  }
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
@@ -15496,16 +15561,13 @@ window.LiveRadar=(function(){
     drawn=true; setStageModel(model(),msgs,'live'); rdRebuild(); RD.play=false; RD.n=Math.max(1,msgs.length); paint();
     var b=document.getElementById('rdplay'); if(b) b.textContent='Play';
   }
-  function open(){ shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); strip(); }
-  function hide(){ shown=false; document.body.classList.remove('live-radar'); }
+  function open(){ shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); if(!started) started=Date.now(); say(); if(!clock) clock=setInterval(function(){ if(shown) track(); },500); }
+  function hide(){ shown=false; document.body.classList.remove('live-radar'); clearInterval(clock); clock=null; }
   function close(){
     var had=drawn; drawn=false; hide(); reset(); if(!had) return;
     setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); RD.play=true; var b=document.getElementById('rdplay'); if(b) b.textContent='Pause'; paint();
   }
-  return {add:add,open:open,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },found:function(){
-    if(!full&&!phan) return null; var r=full?full.res:{}, v=phan&&phan.vibe;
-    return {flags:full?(((r.candidates||{}).flags)||[]).reduce(function(n,f){ return n+(f.occurrences||1); },0)||null:null,safe:full?((((r.safety||{}).matches)||[]).length+(((r.conflict||{}).matches)||[]).length)||null:null,vibe:v&&typeof v.score==='number'?v.score:null};
-  },count:function(){ return msgs.length; }};
+  return {add:add,open:open,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },count:function(){ return msgs.length; }};
 })();
 </script>
 <style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
@@ -15571,34 +15633,47 @@ html body #overview #ov-people-h::before{content:"";display:inline-block;width:2
 #vr-win .vr-calm[data-k=red]{animation:vr-flash .8s step-end infinite,vr-breathe 10s ease-in-out infinite}
 @keyframes vr-flash{50%{visibility:hidden}}
 #vr-win .vr-heard:empty{display:none}</style>
-<style>/* while listening the screen is a console: the radar alone on black, signals and icons only. Every control of the Radar page is back when the window closes */
-body.live-radar #radar{position:fixed;inset:0;z-index:900;margin:0;padding:6px 6px 190px;background:#050403;overflow:hidden;display:flex!important;flex-direction:column}
+<style>/* while listening: words on top, a smaller Radar, the tracks under it, the recording's own buttons at the foot. The app's palette and font */
+#hm-say,#hm-trk{display:none}
+body.live-radar #hm-say{display:flex;flex-direction:column;gap:4px;position:fixed;top:0;left:0;right:0;height:184px;box-sizing:border-box;padding:6px 8px;z-index:950;background:var(--card);color:var(--ink);overflow:hidden}
+#hm-say .hs-sits{display:flex;gap:4px;margin-right:64px}
+#hm-say .hs-sits button{flex:1 1 auto;min-width:0;height:28px;padding:0 4px;border:1px solid #c9a24a;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#hm-say .hs-sits button[aria-pressed=true]{background:#f7a21b;border-color:#f7a21b;color:#241a08;font-weight:700}
+#hm-say .hs-state{display:flex;align-items:baseline;gap:10px;height:32px}
+#hm-say .hs-state strong{font-size:26px;line-height:32px}
+#hm-say em{font-style:normal;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;background:#2f8f57;color:#fff;margin-left:auto;white-space:nowrap}
+#hm-say .hs-state[data-s=mid] em{background:#ffd21f;color:#2a2100}#hm-say .hs-state[data-s=high] em{background:#c0392b;color:#fff}
+#hm-say .hs-state[data-s=high] strong{color:#c0392b}#hm-say .hs-state[data-eased] strong{color:#2f8f57}
+#hm-say .hs-ev{list-style:none;margin:0;padding:0;height:60px;overflow:hidden}
+#hm-say .hs-ev li{display:flex;align-items:center;gap:6px;height:20px;font-size:14px;line-height:20px;white-space:nowrap}
+#hm-say .hs-ev li+li{opacity:.6}
+#hm-say .hs-ev i{width:9px;height:9px;border-radius:50%;flex:none}
+#hm-say .hs-ev span{overflow:hidden;text-overflow:ellipsis}
+#hm-say .hs-pat{display:flex;align-items:center;gap:8px;height:36px;font-size:13px;line-height:16px;font-weight:700;overflow:hidden;border-top:1px solid rgba(201,162,74,.45);padding-top:2px}
+#hm-say .hs-pat[data-s=high]{color:#c0392b}#hm-say .hs-pat[data-s=mid]{color:#8a5a00}html.hm #hm-say .hs-pat[data-s=mid]{color:#ffd21f}
+#hm-say .hs-pat em{background:#f7a21b;color:#241a08}
+#hm-say .hs-pat span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hm-say .hs-state em{margin-right:60px}
+body.live-radar #radar{position:fixed;top:184px;left:0;right:0;height:27dvh;z-index:900;margin:0;padding:0 8px;background:var(--card);overflow:hidden;display:flex!important;flex-direction:column}
 body.live-radar #radar>*:not(.chart){display:none!important}
 body.live-radar #radar>.chart~.chart{display:none!important}
 body.live-radar #radar>.chart{flex:1;min-height:0;margin:0;padding:0!important;border:0;background:transparent;box-shadow:none;display:flex}
-body.live-radar #radar>.chart>#rdgrid{flex:1;min-height:0;display:flex!important;flex-direction:column}
+body.live-radar #radar>.chart>#rdgrid{flex:1;min-height:0;display:flex!important;flex-direction:column;padding:0!important}
 body.live-radar #radar>.chart>#rdgrid>div:last-child{display:none!important}
 body.live-radar #radar>.chart>#rdgrid>div:first-child{flex:1;min-height:0;display:flex}
 body.live-radar #radar #rdsvg{width:100%;height:100%}
-#vr-win[data-mini][data-stage=listen]{background:#0a0804;color:#F2E2B0;border:0;border-top:1px solid rgba(226,182,73,.55);border-radius:0;box-shadow:none}
-#vr-win[data-mini][data-stage=listen] .vr-head{background:#0a0804;color:#F2E2B0;border:0;padding:4px 10px}
-#vr-win[data-mini][data-stage=listen] .vr-time{color:#F2E2B0;font-variant-numeric:tabular-nums}
-#vr-win[data-mini][data-stage=listen] .vr-big{background:transparent;border:0;padding:0 6px}
-#vr-win[data-mini][data-stage=listen] .vr-x{background:transparent;color:#F2E2B0;outline:0}
-#vr-win[data-mini][data-stage=listen] .vr-act{background:#15110a;border:1px solid rgba(226,182,73,.5);color:#F2E2B0;border-radius:6px}
-#vr-win[data-mini][data-stage=listen] .vr-act.vr-radarkey{background:#f7a21b;border-color:#f7a21b;color:#140f05}
-#vr-win[data-mini][data-stage=listen] .vr-act:has(.vr-ib.stop){background:#c0392b;border-color:#c0392b;color:#fff}
-#vr-win .vr-heat{position:relative}
-#vr-win .vr-calm{position:absolute;top:2px;right:6px;padding:5px 12px;border-radius:6px;z-index:2}
-#vr-win .vr-calm svg{width:26px;height:26px}
-#vr-win .vr-calm[data-k=red]{animation:vr-flash .34s step-end infinite}
-#vr-win .vr-heard{display:flex;justify-content:space-between;gap:2px;overflow:visible}
-#vr-win .vr-heard i{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:40px;border-radius:5px;border:1px solid rgba(226,182,73,.22);color:rgba(226,182,73,.32);font-style:normal}
-#vr-win .vr-heard i svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#vr-win .vr-heard i b{margin:0;padding:0;background:none;color:inherit;font:700 11px/1.1 inherit;font-variant-numeric:tabular-nums}
-#vr-win .vr-heard i[data-lit]{color:#FFD45A;border-color:rgba(226,182,73,.75)}
-#vr-win .vr-heard i[data-now]{background:#f7a21b;border-color:#f7a21b;color:#140f05}
-#vr-win .vr-heard i[data-k="Calm move"][data-lit]{color:#5fd08a}#vr-win .vr-heard i[data-k="Calm move"][data-now]{background:#2f8f57;border-color:#2f8f57;color:#fff}
-#vr-win .vr-heard i[data-k=Threat][data-now]{background:#c0392b;border-color:#c0392b;color:#fff}</style>
+body.live-radar #hm-trk{display:block;position:fixed;top:calc(184px + 27dvh);left:0;width:100%;height:calc(100dvh - 184px - 27dvh - 90px);z-index:900;background:var(--card);color:var(--ink)}
+#vr-win[data-mini][data-stage=listen]{border-radius:0;box-shadow:none;border:0;border-top:1px solid rgba(201,162,74,.6)}
+#vr-win[data-mini][data-stage=listen] .vr-head{padding:4px 10px}
+#vr-win[data-mini][data-stage=listen] .vr-big{background:transparent;border:0;padding:0}
+#vr-win[data-mini][data-stage=listen] .vr-heat canvas,#vr-win[data-mini][data-stage=listen] .vr-heard{display:none}
+#vr-win .vr-heat{min-height:0}
+/* the hand sits in the words window, for one second on a detection */
+#vr-win[data-mini] .vr-calm{position:fixed;top:40px;right:8px;z-index:1002;padding:4px 12px;border-radius:8px}
+#vr-win .vr-calm svg{width:24px;height:24px}
+#vr-win .vr-calm[data-k=red]{animation:vr-flash .34s step-end infinite}</style>
+<style>/* after Stop: a slim bar at the foot, the result on the Radar stays in view */
+#vr-win[data-stage=review]{margin:auto auto 0;border-radius:14px 14px 0 0}
+#vr-win[data-stage=review]::backdrop{background:transparent}</style>
 </body>
 </html>

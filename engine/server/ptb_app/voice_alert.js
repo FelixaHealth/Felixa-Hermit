@@ -2,7 +2,7 @@
 // same kind of list as rules.py: English, no context); a voice that turns much louder than it has been counts too. Nothing is sent anywhere, and the
 // text is not kept. A signal to look, not a verdict: a word can be misheard, quoted or joked.
 import { step } from './report.js?live=1';
-import { pipeline, env } from './transformers.js';
+import { pipeline, env, AutoModel, AutoProcessor } from './transformers.js';
 
 env.allowLocalModels = false;
 env.remoteHost = new URL('../../whisper-models/', import.meta.url).href;
@@ -14,6 +14,24 @@ env.backends.onnx.wasm.proxy = false;
 
 const LONGEST = 6, LEAST = 0.8, GAP = 0.6;
 
+// Who said these words: a fingerprint of the voice in the same piece of sound the words were read from, so a line never takes another person's name.
+// At least NEW alike is a voice already heard (two readers measured near 0, one reader with themself 0.5 and more); only a piece long enough to
+// judge can start a new voice.
+const VOICES = 'onnx-community/wespeaker-voxceleb-resnet34-LM', NEW = 0.25, MOST = 6, TELL = 1.5;
+const voices = [];                 // the sum of each speaker's fingerprints
+let voice = null, last = 0;
+const ears = () => voice || (voice = Promise.all([AutoProcessor.from_pretrained(VOICES), AutoModel.from_pretrained(VOICES, { dtype: 'q8', device: 'wasm' })]).catch((e) => { voice = null; throw e; }));
+const unit = (v) => { let n = 0; for (const x of v) n += x * x; n = Math.sqrt(n) || 1; return Float32Array.from(v, (x) => x / n); };
+async function whose(audio) {
+  const [processor, net] = await ears();
+  const print = unit((await net(await processor(audio))).last_hidden_state.data), long = audio.length >= TELL * 16000;
+  let best = -1, score = -2;
+  voices.forEach((v, i) => { const u = unit(v); let s = 0; for (let j = 0; j < u.length; j++) s += u[j] * print[j]; if (s > score) { score = s; best = i; } });
+  if (score >= NEW) { voices[best] = voices[best].map((x, i) => x + print[i]); return (last = best); }
+  if (long && voices.length < MOST) { voices.push(print); return (last = voices.length - 1); }
+  return last;
+}
+
 let parts = [], have = 0, quiet = 0, floor, waiting = 0, chain = Promise.resolve();
 let levels = [], loudFor = 0, loudSaid = -99, clock = 0;
 let loud = false, paces = [];      // a raised voice since the last words; how fast this conversation usually talks (words a second of voice)
@@ -23,7 +41,7 @@ function level(v) { tension = v; if (Math.abs(v - sent) >= 0.05 || (!v && sent))
 const ROOMY = !/iPhone|iPad|Android|Mobile/.test(navigator.userAgent) && navigator.hardwareConcurrency >= 8;
 const hearer = (name) => pipeline('automatic-speech-recognition', name, { dtype: 'q8', device: 'wasm' });
 let slowly = 0, asr = ROOMY ? hearer('Xenova/whisper-base').catch(() => hearer('Xenova/whisper-tiny')) : hearer('Xenova/whisper-tiny');
-asr.then(() => postMessage({ ready: true }), () => postMessage({ failed: true }));
+asr.then(() => { postMessage({ ready: true }); ears().catch(() => {}); }, () => postMessage({ failed: true }));
 
 // T and T': the mood cools or someone shows irritation, before anyone is attacked. They lift the live line to yellow and never to red.
 const EARLY = /\b(ugh|whatever|seriously|are you kidding|come on|not again|here we go again|forget it|never mind|if you say so|give me a break|you always|you never|i('m| am) (so )?(annoyed|frustrated|upset|angry|fed up|sick of))\b/i;
@@ -38,7 +56,31 @@ function quick(said, seconds) {
   return n >= 6 && pace > Math.max(3.5, usual * 1.3) ? 1 : pace < Math.min(2.2, usual * 0.7) ? -1 : 0;
 }
 
-async function words(audio, raised, hushed) {
+// How the voice sounds (not what it says): its pitch, its brightness (how often the wave crosses zero) and its level, each against what is usual for
+// the same speaker so far. A description of the sound, not a reading of a feeling.
+const usualVoice = [];
+function measure(audio, level) {
+  const size = 640, lags = [40, 213], pitches = [];
+  for (let at = 0; at + size + lags[1] < audio.length; at += 1600) {
+    let zero = 0; for (let i = 0; i < size; i++) zero += audio[at + i] * audio[at + i];
+    if (zero / size < 0.0004) continue;
+    let best = 0, lag = 0;
+    for (let l = lags[0]; l <= lags[1]; l++) { let s = 0; for (let i = 0; i < size; i++) s += audio[at + i] * audio[at + i + l]; if (s > best) { best = s; lag = l; } }
+    if (best / zero > 0.35) pitches.push(16000 / lag);
+  }
+  let cross = 0; for (let i = 1; i < audio.length; i++) if (audio[i] < 0 !== audio[i - 1] < 0) cross++;
+  pitches.sort((a, b) => a - b);
+  return { pitch: pitches.length ? pitches[pitches.length >> 1] : 0, bright: cross / audio.length, level };
+}
+function tone(who, now) {
+  const past = usualVoice[who] || (usualVoice[who] = []), mid = (k) => { const v = past.map((p) => p[k]).filter(Boolean).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : 0; };
+  const against = (k) => (past.length >= 2 && now[k] && mid(k) ? now[k] / mid(k) : 1);
+  const out = { pitch: against('pitch'), bright: against('bright'), level: against('level'), hz: Math.round(now.pitch) };
+  past.push(now); if (past.length > 30) past.shift();
+  return out;
+}
+
+async function words(audio, raised, hushed, level_) {
   const model = await asr, started = performance.now();
   const out = await model(audio, { language: 'english', task: 'transcribe' });
   // the larger model must keep up: twice slower than half the speech it reads (and over 2.5 seconds) and the small one takes over
@@ -48,7 +90,7 @@ async function words(audio, raised, hushed) {
   const speed = quick(said.trim(), audio.length / 16000), fast = speed > 0;
   level(!next.hits.length && !next.calm.length && (EARLY.test(said) || fast) ? Math.max(next.tension, Math.min(4, tension + 1)) : next.tension);
   if (fast) postMessage({ kind: 'Fast talk' });
-  if (said.trim() && !/^\s*[\[(][^\])]*[\])]\s*$/.test(said)) postMessage({ line: said.trim(), kinds: next.hits.map((h) => h[0]), calm: next.calm.length > 0, early: EARLY.test(said), loud: raised, fast, slower: speed < 0, quieter: hushed });
+  if (said.trim() && !/^\s*[\[(][^\])]*[\])]\s*$/.test(said)) { const who = await whose(audio).catch(() => last); postMessage({ who, voice: tone(who, measure(audio, level_)), line: said.trim(), kinds: next.hits.map((h) => h[0]), calm: next.calm.length > 0, early: EARLY.test(said), loud: raised, fast, slower: speed < 0, quieter: hushed }); }
   const kind = read(out.text || '');
   if (kind) postMessage({ kind });
 }
@@ -63,10 +105,10 @@ function flush(rate) {
   let top = 0; for (const v of audio) top = Math.max(top, Math.abs(v));
   if (top > 0.005 && top < 0.6) for (let i = 0; i < audio.length; i++) audio[i] *= 0.8 / top;
   let power = 0; for (const v of all) power += v * v;
-  const hushed = levels.length > 40 && Math.sqrt(power / all.length) < [...levels].sort((a, b) => a - b)[levels.length >> 1] * 0.6;
+  const heardAt = Math.sqrt(power / all.length), hushed = levels.length > 40 && heardAt < [...levels].sort((a, b) => a - b)[levels.length >> 1] * 0.6;
   waiting++;
   const raised = loud; loud = false;
-  chain = chain.then(() => words(audio, raised, hushed)).catch((e) => postMessage({ error: String((e && e.message) || e).slice(0, 80) })).then(() => { waiting--; });
+  chain = chain.then(() => words(audio, raised, hushed, heardAt)).catch((e) => postMessage({ error: String((e && e.message) || e).slice(0, 80) })).then(() => { waiting--; });
 }
 
 // much louder than this conversation has been: more than twice the middle level of the speech so far, for most of a second

@@ -236,6 +236,7 @@ class LiveReadIn(Strict):
     """What the live Radar has heard so far, to be read by the word rules of one engine (POST /api/live/read)."""
     engine: Literal["hermit", "phantom"]
     messages: list[LiveLineIn] = Field(min_length=1, max_length=120)
+    context: Literal["online_community", "customer_service", "public_institutions", "private", "workplace"] = "online_community"
 
 
 class SourceAnalyseIn(Strict):
@@ -944,7 +945,7 @@ def create_app() -> FastAPI:
         readings. No AI, no job, no upload: nothing is added to the store and no text is kept (Phantom reads in a temporary folder that is deleted with it)."""
         msgs = [{"n": i, "who": m.who, "text": m.text, "t": m.t} for i, m in enumerate(body.messages, 1)]
         req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
-               "context": {"key": "online_community", "areas": contexts.area_labels("online_community", []) or [], "banter": contexts.banter_of("online_community", None)},
+               "context": {"key": body.context, "areas": contexts.area_labels(body.context, []) or [], "banter": contexts.banter_of(body.context, None)},
                "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": ["escalation"], "fem": True}
         if body.engine == "phantom" and not phantom_family.available(): return err(404, "not_found", "Phantom is not switched on here.")
         lock = _live_busy[body.engine]
