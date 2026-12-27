@@ -164,17 +164,17 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
     await step('wizard, reader ' + key + ': there is no Engine step, the steps are numbered 1 to 4, nothing names a reader or a model, and a run starts', async () => {
       site.eng = key === 'engine';
       const p = await open(key); await gom(p); const loaded = await wizardTo(p);
-      let t = await tabsOf(p); eq(t.map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps'); eq(t.map(x => x.n), ['1', '2', '3', '4'], 'the numbering');
+      let t = await tabsOf(p); eq(t.map(x => x.label), ['Source', 'Timeframe and volume', 'Policies', 'Run'], 'the steps'); eq(t.map(x => x.n), ['1', '2', '3', '4'], 'the numbering');
       const src = await p.evaluate(() => document.getElementById('flow').innerText); clean('wizard Source step', src);
       if (!loaded) {                                      // the stand-in engine of this check is not a real one, so a file cannot be read here: only the neutral text and the tabs are checked
         ok(src.includes('Reading chats is not available in this copy of Hermit.'), 'the Source step does not carry the neutral text: ' + src.slice(0, 300));
         await p.locator('#so-x').click(); await p.waitForTimeout(200);          // the pop-up that carries the text is closed before the other steps are opened
-        for (const name of ['Timeframe and volume', 'Sensitivity', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
+        for (const name of ['Timeframe and volume', 'Policies', 'Run']) { await p.getByRole('tab', { name }).click(); await p.waitForTimeout(300); clean('wizard step ' + name, await p.evaluate(() => document.getElementById('flow').innerText)); }
         eq(p.errors, [], 'page errors'); await p.ctx.close(); site.eng = false; return;
       }
       await p.getByRole('tab', { name: 'Timeframe and volume' }).click(); await p.waitForTimeout(400);
       clean('wizard Timeframe step', await p.evaluate(() => document.getElementById('flow').innerText));
-      await p.locator('#fl-nx').click(); await p.waitForTimeout(500); eq((await selTab(p)).label, 'Sensitivity', 'Next from Timeframe');
+      await p.locator('#fl-nx').click(); await p.waitForTimeout(500); eq((await selTab(p)).label, 'Policies', 'Next from Timeframe');
       clean('wizard Sensitivity step', await p.evaluate(() => document.getElementById('flow').innerText));
       await p.locator('#fl-bk').click(); await p.waitForTimeout(400); eq((await selTab(p)).label, 'Timeframe and volume', 'Back from Sensitivity');
       await p.getByRole('tab', { name: 'Run' }).click(); await p.waitForTimeout(500);
@@ -189,7 +189,7 @@ async function analyse(p) { await p.evaluate(() => show('pmap')); await p.waitFo
   }
   await step('the owner\'s own copy (no licence layer): the wizard has no Engine step and the manual pages are all there', async () => {
     const p = await open(null, { mock: false }); await gom(p, false); await wizardTo(p);
-    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Sensitivity', 'Run'], 'the steps of an unlicensed copy');
+    eq((await tabsOf(p)).map(x => x.label), ['Source', 'Timeframe and volume', 'Policies', 'Run'], 'the steps of an unlicensed copy');
     for (const id of HIDDEN_PAGES) { await p.evaluate(i => show(i), id); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelector('main > section:not(.hide)').id) !== 'overview', 'the page ' + id + ' is hidden for the owner'); }
     eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
