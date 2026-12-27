@@ -619,7 +619,7 @@ def _may_share(org) -> bool:
 def _terms(h, method, org, actor):
     """The accept screen's two calls: what to show, and "Accept and Continue"."""
     training = True                                  # the first-run screen always has every box; whether chats can then be sent is still _may_share
-    if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout", training=training, install=True))
+    if method == "GET": return h._json(200, terms.state(h, actor, "hermit", "api/gate/logout", training=training))
     if method != "POST": return _msg(h, 404, "not_found", "Not found.")
     import licensing
     if licensing._too_many(h, "terms", 30): h.close_connection = True; return _msg(h, 429, "slow_down", "Too many tries. Try again later.")
@@ -672,7 +672,7 @@ def handle(h):
     # --- the agreement: nobody gets further than the accept screen until the current version is accepted
     if org and terms.active():
         if p == "/api/terms": return _terms(h, method, org, actor)
-        if not public and terms.needed(h, actor, install=True):
+        if not public and terms.needed(h, actor):
             if p.startswith("/api/"): h.close_connection = True; return _msg(h, 403, "terms_required", "Accept the terms to continue.")
             if method in ("GET", "HEAD") and (p == "/" or re.fullmatch(r"/[^/]+\.html", p)): return h._send(302, b"", "text/plain", headers=[("Location", "terms-accept.html")])
     if p == "/api/terms" and method == "GET": return h._json(200, {"needed": False})
