@@ -7144,15 +7144,17 @@ function rdBuild(){
 /* a pattern stays on the radar while it runs, then fades over 3 messages and goes */
 const rdLive=ex=>RD.n<EXS[ex].end+4, rdFade=ex=>{ const e=EXS[ex].end+1; return RD.n<e?1:Math.max(0,1-(RD.n-e)/3); };
 /* a pattern found so far: its code and icon sit on the radar, on the spoke of its kind of pressure */
+/* on the listening screen the Radar is small, so what stands on it is drawn larger */
+function rdBig(){ return document.body.classList.contains('live-radar')?1.7:1; }
 function rdPatBadges(ni,fl){ const cnt={}; let o='';
- RDDET.filter(d=>d.n<=ni&&rdLive(d.ex)&&d.beh>=0).forEach(d=>{ const op=rdFade(d.ex), k=cnt[d.beh]=(cnt[d.beh]||0)+1, a=rdAng(d.beh)*Math.PI/180, r=290-(k-1)*34, x=350+r*Math.cos(a), y=350+r*Math.sin(a), hot=fl&&fl.d&&fl.d.ex===d.ex;
+ RDDET.filter(d=>d.n<=ni&&rdLive(d.ex)&&d.beh>=0).forEach(d=>{ const op=rdFade(d.ex), k=cnt[d.beh]=(cnt[d.beh]||0)+1, a=rdAng(d.beh)*Math.PI/180, r=290-(k-1)*34*rdBig(), x=350+r*Math.cos(a), y=350+r*Math.sin(a), hot=fl&&fl.d&&fl.d.ex===d.ex;
   const c=(EXS[d.ex].pat&&ptbCode(EXS[d.ex].pat.key))||['PTB','',' ',38], hu=c[3];   /* the same code tile as in the Patterns list */
-  o+=`<g class="rdc" data-ex="${d.ex}" data-n="${d.n}" opacity="${op}" style="cursor:pointer"><title>${c[0]} (${c[1]}) ${exName(d.ex)}, message ${d.n}</title>${hot?`<rect x="${x-31}" y="${y-21}" width="62" height="42" rx="10" fill="none" stroke="#ff5a4d" stroke-width="3"/>`:''}<g transform="translate(${x} ${y})"><rect x="-27" y="-17" width="54" height="34" rx="7" fill="hsl(${hu},70%,92%)" fill-opacity=".74" stroke="hsl(${hu},55%,38%)" stroke-width="1.8"/><text y="3" font-size="15" font-weight="700" text-anchor="middle" style="fill:hsl(${hu},55%,26%)">${c[0]}</text><text y="14" font-size="10" text-anchor="middle" style="fill:hsl(${hu},55%,26%)">${c[1]}</text></g></g>`; });
- if(LAY.dem){ const tile=(x,y,hu,code,sub,ex,n,tt,hot)=>`<g class="rdc" data-ex="${ex}" data-n="${n}" opacity="${rdFade(ex)}" style="cursor:pointer"><title>${tt}</title>${hot?`<rect x="${x-31}" y="${y-21}" width="62" height="42" rx="10" fill="none" stroke="#7fe0a6" stroke-width="3"/>`:''}<g transform="translate(${x} ${y})"><rect x="-27" y="-17" width="54" height="34" rx="7" fill="hsl(${hu},60%,90%)" fill-opacity=".74" stroke="hsl(${hu},50%,32%)" stroke-width="1.8" stroke-dasharray="${code==='CAL'?'4 3':''}"/><text y="3" font-size="15" font-weight="700" text-anchor="middle" style="fill:hsl(${hu},55%,20%)">${code}</text><text y="14" font-size="10" text-anchor="middle" style="fill:hsl(${hu},55%,20%)">${sub}</text></g></g>`;
+  o+=`<g class="rdc" data-ex="${d.ex}" data-n="${d.n}" opacity="${op}" style="cursor:pointer"><title>${c[0]} (${c[1]}) ${exName(d.ex)}, message ${d.n}</title>${hot?`<rect x="${x-31}" y="${y-21}" width="62" height="42" rx="10" fill="none" stroke="#ff5a4d" stroke-width="3"/>`:''}<g transform="translate(${x} ${y}) scale(${rdBig()})"><rect x="-27" y="-17" width="54" height="34" rx="7" fill="hsl(${hu},70%,92%)" fill-opacity=".74" stroke="hsl(${hu},55%,38%)" stroke-width="1.8"/><text y="3" font-size="15" font-weight="700" text-anchor="middle" style="fill:hsl(${hu},55%,26%)">${c[0]}</text><text y="14" font-size="10" text-anchor="middle" style="fill:hsl(${hu},55%,26%)">${c[1]}</text></g></g>`; });
+ if(LAY.dem){ const tile=(x,y,hu,code,sub,ex,n,tt,hot)=>`<g class="rdc" data-ex="${ex}" data-n="${n}" opacity="${rdFade(ex)}" style="cursor:pointer"><title>${tt}</title>${hot?`<rect x="${x-31}" y="${y-21}" width="62" height="42" rx="10" fill="none" stroke="#7fe0a6" stroke-width="3"/>`:''}<g transform="translate(${x} ${y}) scale(${rdBig()})"><rect x="-27" y="-17" width="54" height="34" rx="7" fill="hsl(${hu},60%,90%)" fill-opacity=".74" stroke="hsl(${hu},50%,32%)" stroke-width="1.8" stroke-dasharray="${code==='CAL'?'4 3':''}"/><text y="3" font-size="15" font-weight="700" text-anchor="middle" style="fill:hsl(${hu},55%,20%)">${code}</text><text y="14" font-size="10" text-anchor="middle" style="fill:hsl(${hu},55%,20%)">${sub}</text></g></g>`;
   const dcnt={}; EXS.forEach((x,i)=>{ const g=x.marks.find(m=>m[0]==='G'), r=x.marks.find(m=>m[0]==='R'), ng=g?x.ns[g[1]-1]:0, nr=r?x.ns[r[1]-1]:0, done=nr&&nr<=ni, any=done||(ng&&ng<=ni); if(!any||!rdLive(i)) return;
-   const beh=RDPB[i]>=0?RDPB[i]:rdBehAt(x.start), a=rdAng(beh)*Math.PI/180, rr=236, px=350+rr*Math.cos(a), py=350+rr*Math.sin(a), n=done?nr:ng, hot=fl&&fl.dem&&fl.dem.n===n;
+   const beh=RDPB[i]>=0?RDPB[i]:rdBehAt(x.start), a=(rdAng(beh)+(rdBig()>1?150:0))*Math.PI/180, rr=rdBig()>1?200:236, px=350+rr*Math.cos(a), py=350+rr*Math.sin(a), n=done?nr:ng, hot=fl&&fl.dem&&fl.dem.n===n;
    o+=tile(px,py,done?125:160,done?'RES':'CAL','DEM',i,n,(done?'Resolved: the exchange has calmed down':'Calm: someone tries to calm the situation (an apology, backing down, a break)')+', message '+n,hot); });
-  RDEV.filter(e=>e.kind==='emp'&&e.n<=ni&&rdLive(e.ex)).forEach((e,k)=>{ const beh=rdBehAt(e.n), a=(rdAng(beh)+14)*Math.PI/180, rr=190-(k%2)*30, px=350+rr*Math.cos(a), py=350+rr*Math.sin(a); o+=tile(px,py,85,'EMP','DEM',e.ex,e.n,'Empathy: an empathic message, message '+e.n,fl&&fl.dem&&fl.dem.n===e.n); }); }
+  RDEV.filter(e=>e.kind==='emp'&&e.n<=ni&&rdLive(e.ex)).forEach((e,k)=>{ const beh=rdBehAt(e.n), a=(rdAng(beh)+(rdBig()>1?215:14))*Math.PI/180, rr=190-(k%2)*30*rdBig(), px=350+rr*Math.cos(a), py=350+rr*Math.sin(a); o+=tile(px,py,85,'EMP','DEM',e.ex,e.n,'Empathy: an empathic message, message '+e.n,fl&&fl.dem&&fl.dem.n===e.n); }); }
  return o; }
 function rdGlyph(e){ if(e.kind==='tox') return toxSvg(0,0,e.st,e.f,'Toxic'); if(e.kind==='emp') return empSvg(0,0,e.st); if(e.kind==='dis') return disSvg(0,0,e.st); return markSvg(e.k,0,0,false,e.k==='HR'?9:e.st,MK[e.k][3]); }
 function rdTlBuild(){
@@ -7203,8 +7205,8 @@ function rdFrame(jump){
  RDP.forEach(p=>{ const [x,y]=pos[p], cur=stg[p], h=RD.hist[p];
   for(let i=1;i<h.length;i++) tr+=`<line x1="${h[i-1][0]}" y1="${h[i-1][1]}" x2="${h[i][0]}" y2="${h[i][1]}" stroke="${RDCOL[p]}" stroke-opacity="${.6*i/h.length}" stroke-width="${1+3*i/h.length}" stroke-linecap="round"/>`;
   const diff=((sw-RD.ang[p])%360+360)%360, pulse=0, stI=Math.round(cur), col=stCol[stI]||stCol[0];
-  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="26" fill="${col}" fill-opacity=".14"/>${rdIcon(x,y,col,RDCOL[p],1,'')}<title>${escH(p)}: stage S${stI} at message ${ni}</title></g>`;
-  const rec=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=n&&e.n>n-9); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*Math.cos(a), cy=y+(rr+14)*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25), op=Math.max(.15,1-age/9);
+  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${26*rdBig()}" fill="${col}" fill-opacity=".22"/>${rdIcon(x,y,col,RDCOL[p],rdBig(),'')}<title>${escH(p)}: stage S${stI} at message ${ni}</title></g>`;
+  const rec=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=n&&e.n>n-9).slice(rdBig()>1?-2:0); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*rdBig()*Math.cos(a), cy=y+(rr+14)*rdBig()*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25)*rdBig(), op=Math.max(rdBig()>1?.55:.15,1-age/9);
    ch+=`<g class="rdc" data-ex="${e.ex}" data-n="${e.n}" opacity="${op}" transform="translate(${cx} ${cy}) scale(${sc})" style="cursor:pointer">${rdGlyph(e)}</g>`; tr+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="#FFF3C4" stroke-opacity="${op*.5}" stroke-width="1.2"/>`; }); });
  document.getElementById('rdtrail').innerHTML=tr; document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch+rdPatBadges(ni,fl);
  document.getElementById('rdbanner').innerHTML=fl?(fl.dem?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#1d5c3a" fill-opacity=".95" stroke="#7fe0a6" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${fl.dem.kind==='emp'?'EMPATHY':fl.dem.k==='R'?'CHAT CALMED':'CALMING MOVE'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#d6f5e2">${escH(fl.dem.who||"")} &middot; message ${fl.dem.n}</text></g>`:fl.d?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#7a1612" fill-opacity=".94" stroke="#ff8a80" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">PATTERN DETECTED</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#ffd9d6">${escH(exName(fl.d.ex))} &middot; ${escH(rdBehName(fl.d.beh))}</text></g>`:`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="${fl.tox.k==='HR'?'#111':'#4a2a05'}" fill-opacity=".95" stroke="${fl.tox.k==='HR'?'#fff':'#EF9F27'}" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="${fl.tox.k==='HR'?'#fff':'#FAC775'}">${fl.tox.k==='HR'?'HIGH RISK':'TOXIC WORDING DETECTED'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#f3e3c8">${escH(fl.tox.who||"")} &middot; message ${fl.tox.n}</text></g>`):'';
@@ -12256,27 +12258,8 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     osc.connect(vol); vol.connect(take.ctx.destination); osc.start(at); osc.stop(at + 0.95);
     take.deaf = performance.now() + 1000;          // the app does not listen to its own tone
   }
-  /* a row of lamps, one per signal: dark until heard, bright for a second when it is, then lit with its count. No words */
-  var LAMPS={"Insult":"M13 2L4 14h7l-1 8 9-12h-7z","Threat":"M12 3l10 18H2zM12 10v5M12 18v.4","Heated language":"M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 4 1-2 1-5 1-8z","Louder":"M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12","Quieter":"M3 9v6h4l5 4V5L7 9zM16 12h6","Faster":"M4 5l7 7-7 7M13 5l7 7-7 7","Slower":"M20 5l-7 7 7 7M11 5l-7 7 7 7","Speaking at once":"M9 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 6a6 6 0 1 0 0 12a6 6 0 1 0 0-12","Calm move":"M12 4v15M5 12l7 7 7-7","flags":"M5 21V4h13l-3 4 3 4H5","safe":"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z","vibe":"M3 12h4l3-7 4 14 3-7h4"}, SAID={flags:'Behaviour flags',safe:'Safety and conflict',vibe:'Vibe out of 10'};
-  function lamps(){
-    var row=win.querySelector('.vr-heard'); if(!row) return null;
-    if(!row.firstChild) Object.keys(LAMPS).forEach(function(k){ var i=d.createElement('i'); i.dataset.k=k; i.title=SAID[k]||k; i.setAttribute('role','img'); i.setAttribute('aria-label',i.title);
-      i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LAMPS[k]+'"/><\u002fsvg><b><\u002fb>'; row.appendChild(i); });
-    return row;
-  }
-  function lamp(k,n,flash){
-    var row=lamps(), i=row&&row.querySelector('[data-k="'+k+'"]'); if(!i) return;
-    i.querySelector('b').textContent=n===0||n?n:''; i.toggleAttribute('data-lit',!!(n||n===0));
-    if(flash){ i.setAttribute('data-now',''); clearTimeout(i.off); i.off=setTimeout(function(){ i.removeAttribute('data-now'); },1000); }
-  }
-  function heard(text,tags){
-    var row=lamps(); if(!row) return;
-    var list=[].concat(tags||[]).filter(Boolean);
-    if(list.indexOf('Error')>=0){ row.title=text; return; }
-    if(!list.length){ if(!text) [].forEach.call(row.children,function(i){ lamp(i.dataset.k,'',false); }); return; }
-    list.forEach(function(v){ v=v==='Tension'?'Heated language':v; var i=row.querySelector('[data-k="'+v+'"]'); if(i) lamp(v,(+i.querySelector('b').textContent||0)+1,true); });
-  }
-  function palmFlash(t,k){ t.flashK=k; t.flashUntil=performance.now()+1000; }
+  function heard(text,tags){ if([].concat(tags||[]).indexOf('Error')>=0){ var row=win.querySelector('.vr-heard'); if(row) row.title=text; } else if([].concat(tags||[]).indexOf('Speaking at once')>=0&&window.LiveRadar) window.LiveRadar.note('Speaking at once'); }
+  function palmFlash(t,k){ t.flashK=k; t.flashUntil=performance.now()+1000; if(window.LiveRadar) window.LiveRadar.hand(k); }
   function moment(t,x){
     var k=x.kinds||[], hit=k.some(function(v){ return v==='Insult'||v==='Threat'||v==='Hostile words'; }), was=t.stage||0, now=performance.now(), next=was;
     if(hit){ next=was>=2?3:2; }
@@ -12309,7 +12292,6 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     const now = performance.now(), v = take.tension || 0, [, word, ink] = band(v);
     if (take.since && now - (take.sampled || 0) >= 1000) { take.sampled = now; take.levels.push(v); if (take.levels.length > 120) take.levels.shift(); }
     var up=window.LiveRadar&&window.LiveRadar.lift(); if(up&&take.since&&up>(take.stage||0)&&!(take.eased&&now-take.eased<4000)){ take.stage=up; take.tension=[0.4,2,3.5,8][up]; take.hitAt=now; take.eased=0; palmFlash(take,up===3?'red':'yellow'); }
-    var got=take.since&&window.LiveRadar&&window.LiveRadar.found(); if(got){ ['flags','safe','vibe'].forEach(function(k){ var v=got[k]; if(v!==null&&v!==take['was_'+k]){ take['was_'+k]=v; lamp(k,v,true); } }); }
     /* a stage nobody feeds cools by itself: escalation after half a minute, the rest a little later */
     if (take.stage && now - (take.hitAt || 0) > (take.stage === 3 ? 30000 : 25000)) { take.stage = take.stage === 3 ? 1 : 0; take.tension = [0.4, 2][take.stage]; take.eased = now; take.hitAt = now; }
     const st = take.since ? take.stage || 0 : 0, easing = !!take.eased && now - take.eased < 8000 && st < 3, label = box.querySelector('.vr-level'), palm = box.querySelector('.vr-calm');
@@ -12338,11 +12320,11 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       if(S!==t||!t.ctx||!t.ctx.createScriptProcessor) return;
       try{
         t.live=new Worker(BASE+'live.js',{type:'module'});
-        t.live.onmessage=function(e){ if(S!==t) return; if(e.data.overlap){ t.overAt=performance.now(); if(!t.stage){ t.stage=1; t.tension=2; } t.hitAt=t.overAt; heard('',['Speaking at once']); palmFlash(t,t.stage===3?'red':'yellow'); return; } dots(e.data.count,e.data.who); };
+        t.live.onmessage=function(e){ if(S!==t) return; if(e.data.overlap){ t.overAt=performance.now(); if(!t.stage){ t.stage=1; t.tension=2; } t.hitAt=t.overAt; heard('',['Speaking at once']); palmFlash(t,t.stage===3?'red':'yellow'); } };
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
         t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
         t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(e.data.kind) alarm(t,e.data.kind); if(e.data.error) heard(e.data.error,'Error');
-          if(e.data.line){ var x=e.data; x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x); heard(t.line,t.tags); if(x.eased||x.calm) palmFlash(t,'green'); else if(t.stage&&(t.tags.length||x.hit)) palmFlash(t,t.stage===3?'red':'yellow'); var who=el('who').querySelector('span'); window.LiveRadar.add((who&&who.textContent)||'Speaker 1',x.line,x); } };
+          if(e.data.line){ var x=e.data; try{ if(localStorage.getItem('rec.sens')==='0') x.early=false; }catch(no){} x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x); heard(t.line,t.tags); if(x.eased||x.calm) palmFlash(t,'green'); else if(t.stage&&(t.tags.length||x.hit)) palmFlash(t,t.stage===3?'red':'yellow'); var who=x.who||0; (t.people=Math.max(t.people||0,who+1)); dots(t.people,who); x.tags=t.tags; window.LiveRadar.add('Speaker '+(who+1),x.line,x); } };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -12492,7 +12474,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       t.pcm=got[0]; t.seconds=got[0].length/RATE; el('own').hidden=!got[1];
       el('time').textContent=clock(t.seconds);
       if(t.seconds<0.6){ big('The recording is empty.','Press Record again.'); return; }
-      big(t.chosen?t.name:'Recording ready',clock(t.seconds)+' long. '+(t.seconds>=MAX-1&&!t.chosen?'That is the 60 minute limit. ':'')+(t.missed?'The microphone was interrupted or the screen went off, so parts may be missing. ':'')+'Listen to it, then turn it into text.');
+      var note=(t.seconds>=MAX-1&&!t.chosen?'60 minute limit. ':'')+(t.missed?'Parts may be missing.':'');
+      big(t.chosen?t.name:'',note);
+      win.querySelector('.vr-big').hidden=!t.chosen&&!note;          /* the time and the buttons say it: no card */
       el('read').disabled=false; el('play').disabled=false;
     },function(){
       if(S!==t) return;
@@ -15461,16 +15445,16 @@ body.live-radar #radar{padding-bottom:150px}</style>
    from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
 window.LiveRadar=(function(){
   var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false,full=null,phan=null,gen=0,off=false,busy={},again={},lifted=0,lift=0;
-  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; gen++; off=false; busy={}; again={}; lifted=0; lift=0; strip(); }
+  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; started=0; noted={at:0,text:''}; gen++; off=false; busy={}; again={}; lifted=0; lift=0; strip(); }
   function mark(n,m){ marks.push({exchange_id:'mic',n:n,mark:m}); }
   function add(who,text,heard){
     var n=msgs.length+1, was=stage;
-    stage=heard.stage||0; msgs.push({n:n,who:who,text:text,at:new Date().toISOString()});
+    stage=heard.stage||0; msgs.push({n:n,who:who,text:text,at:new Date().toISOString(),tags:[].concat(heard.tags||[]),voice:heard.voice||null});
     if(heard.eased||heard.calm) mark(n,'G');
     else if(heard.hit) mark(n,stage===3?'E':'I');
     else if(stage===1&&!was) mark(n,'T');
     var k=msgs.length; if(k>3&&msgs[k-2].who===who&&msgs[k-3].who===who&&msgs[k-4].who!==who) mark(n,'Q');      /* third message in a row with no answer */
-    stages.push(stage); draw(); ask('hermit'); ask('phantom');
+    stages.push(stage); draw(); say(); ask('hermit'); ask('phantom');
   }
   /* every word-rule method of Hermit and of Phantom reads the lines on the server (POST /api/live/read): no AI, nothing stored, no analysis of the plan taken */
   function ask(engine){
@@ -15478,7 +15462,7 @@ window.LiveRadar=(function(){
     if(busy[engine]){ again[engine]=true; return; }
     busy[engine]=true;
     var mine=gen, first=Math.max(0,msgs.length-120), sent=msgs.slice(first);
-    fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:engine,messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
+    fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:engine,sensitivity:SENS[sens()][0],messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
       .then(function(r){ if(r.status===401||r.status===404&&engine==='hermit') off=true; return r.ok?r.json():null; })
       .then(function(j){ if(!j||mine!==gen) return; if(engine==='hermit'&&j.result){ full={res:j.result,first:first}; escalated(); draw(); } else if(j.phantom){ phan=j.phantom; } strip(); },function(){})
       .then(function(){ if(mine!==gen) return; busy[engine]=false; if(again[engine]){ again[engine]=false; setTimeout(function(){ if(mine===gen) ask(engine); },engine==='phantom'?4000:600); } });
@@ -15503,8 +15487,147 @@ window.LiveRadar=(function(){
     if(full&&!full.first){ out.patterns=r.patterns||[]; if(r.dem) out.dem=r.dem; if(r.safety) out.safety=r.safety; }
     return out;
   }
-  function strip(){}
-
+  function strip(){ say(); }
+  /* ---- the words window and the tracks: the same lines, stages and marks as the Radar, said in words and drawn against time ---- */
+  var SENS=[['careful','Careful'],['balanced','Balanced'],['sensitive','Sensitive'],['very_sensitive','Very sensitive']];
+  var MARKS={T:'Tension starts',I:'Hurtful moment',E:'escalation point',G:'Calming words',R:'Sorted out',Q:'Being ignored'}, NTH=['1st','2nd','3rd'];
+  var VOICE=['#f7a21b','#46c279','#f2e2b0','#b7c94a','#e0764a','#c9a24a'];
+  var clock=null, started=0, noted={at:0,text:''};
+  function sens(){ try{ var v=+localStorage.getItem('rec.sens'); if(localStorage.getItem('rec.sens')!==null&&SENS[v]) return v; }catch(e){} return 1; }
+  function voiceWord(v){ if(!v) return ''; var k=[1.5,1,0.75,0.55][sens()], up=function(x,d){ return x>1+d*k; }, down=function(x,d){ return x<1-d*k; };
+    if(up(v.level,0.5)) return 'Raised voice'; if(up(v.pitch,0.12)&&(up(v.level,0.15)||up(v.bright,0.15))) return 'Tense voice'; if(down(v.pitch,0.1)&&down(v.level,0.15)) return 'Low voice'; if(up(v.bright,0.25)) return 'Sharp voice'; if(down(v.level,0.35)) return 'Soft voice'; return ''; }
+  function stageAt(i){ var deep=engineStages(), n=msgs[i].n; return marks.some(function(m){ return m.n===n&&m.mark==='G'; })?stages[i]:Math.max(stages[i],deep[n]||0); }
+  function allMarks(){ var seen={}, out=[]; engineMarks().concat(marks).forEach(function(m){ var k=m.n+m.mark; if(!seen[k]){ seen[k]=1; out.push(m); } }); return out.sort(function(a,b){ return a.n-b.n; }); }
+  function events(){
+    var all=allMarks(), es=0, rows=[];
+    msgs.forEach(function(m,i){
+      var parts=[];
+      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='E'){ parts.push((NTH[es]||(es+1)+'th')+' escalation point'); es++; } else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
+      parts=parts.concat((m.tags||[]).filter(function(t){ return t!=='Calm move'; }));
+      parts=parts.map(function(p){ return PLAIN[p]||p; }); var tone=voiceWord(m.voice); if(tone) parts.push(tone);
+      if(parts.length) rows.push({m:m,i:i,text:parts.filter(function(p,j){ return parts.indexOf(p)===j; }).join(' \u00b7 ')});
+    });
+    return rows;
+  }
+  /* what the methods found, each with its own code and the line that explains it: a named pattern (library code), a behaviour (its number), a Safety or Conflict item. Calming items are not listed as patterns */
+  var CODES=null;
+  function codes(){ if(CODES) return CODES; CODES={}; try{ JSON.parse(document.getElementById('plib-src').textContent).forEach(function(p){ CODES[p.key]=p.code; }); }catch(e){} return CODES; }
+  function patterns(top){
+    var r=full?full.res:{}, got=[], hard=top>=3;
+    var add=function(code,name,why,n){ if(!name) return; var had=got.filter(function(x){ return x.name===name; })[0]; if(had) had.n=Math.max(had.n,n||1); else got.push({code:code||'\u00b7',name:name,why:why||'',n:n||1}); };
+    (r.patterns||[]).forEach(function(p){ add(p.code||codes()[p.key],p.name||p.title,p.definition); });
+    (((r.candidates||{}).flags)||[]).forEach(function(f){ var b=f.behaviour||{}; add(b.id,b.name,b.shows,f.occurrences); if(((f.risk||{}).level||0)>=4) hard=true; });
+    ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ if(m.valence!=='constructive') add(m.id,m.name,m.basis); }); });
+    var f=(phan&&phan.flags)||{}, tones=(f.high||[]).concat(f.medium||[]).map(function(x){ return x[0]+(x[1]>1?' \u00d7'+x[1]:''); });
+    return {kind:hard?'Toxic':'Pre-toxic',list:got,tones:tones};
+  }
+  /* one console with fixed zones, so nothing lies on anything: situation, decision, radar beside the signals, pattern, tracks. The radar page is laid into its zone */
+  var PLAIN={'Insult':'Insult','Threat':'Threat','Hostile words':'Hostile words','Blaming':'Blame','Put-down':'Put-down','Frustration':'Sounds annoyed','Swearing':'Swearing','Heated language':'Heated words','Louder':'Voice louder','Quieter':'Voice quieter','Faster':'Talking faster','Slower':'Talking slower','Speaking at once':'Both talking'};
+  /* what to do, in literal words: calm, tense, hurtful, fight, cooling. Fixed suggestions, not a reading of the person */
+  var DO=['Continue. Ask a question.','Slow down. Ask: \u201cWhat do you mean?\u201d','Do not answer back. Say: \u201cLet us slow down.\u201d','Stop. Take a break. Leave if you feel unsafe.','Accept it. Stay calm.'];
+  var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Tension','Someone sounds annoyed or tense.'],['Hurtful moment','Something hurtful was said.'],['Escalation','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
+  var hand_={k:'',until:0};
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text) e.textContent=text; return e; }
+  function con(){
+    var c=document.getElementById('hm-con'); if(c) return c;
+    c=el('div'); c.id='hm-con';
+    ['hc-sits','hc-verdict','hc-mid','hc-pat'].forEach(function(n){ c.appendChild(el('div',n)); });
+    var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-sig'));
+    var t=el('canvas'); t.id='hm-trk'; c.appendChild(t);
+    var v=c.querySelector('.hc-verdict'); v.setAttribute('role','status');
+    var h=el('span','hc-hand'); h.setAttribute('aria-hidden','true'); h.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-1c-2.5 0-3.6-1-5-3l-3-4.5c-.7-1.200 1-2.300 2-1.300z"/><\u002fsvg>';
+    v.appendChild(el('strong')); v.appendChild(el('span','hc-mean')); v.appendChild(h); var bar=el('span','hc-bar'); for(var i=0;i<4;i++) bar.appendChild(el('i')); v.appendChild(bar); v.appendChild(el('em')); v.appendChild(el('p'));
+    document.body.appendChild(c); return c;
+  }
+  function place(){
+    if(!shown) return;
+    var c=con(), w=document.getElementById('vr-win'), r=w?w.getBoundingClientRect():null;
+    c.style.height=Math.round(r&&r.height?r.top:window.innerHeight)+'px';
+    var z=c.querySelector('.hc-slot').getBoundingClientRect(), sec=document.getElementById('radar');
+    ['top','left','width','height'].forEach(function(k){ sec.style[k]=Math.round(z[k])+'px'; });
+    var svg=document.getElementById('rdsvg');
+    if(svg&&!svg.dataset.crop){ var big=null; [].forEach.call(svg.querySelectorAll('circle,ellipse'),function(x){ var b=x.getBBox(); if(!big||b.width>big.width) big=b; });
+      if(big&&big.width>100){ svg.dataset.crop=svg.getAttribute('viewBox'); svg.setAttribute('viewBox',[big.x-14,big.y-14,big.width+28,big.height+28].join(' ')); } }
+  }
+  function say(){
+    if(!shown) return;
+    var c=con(), now=msgs.length?stageAt(msgs.length-1):0, top=0, all=allMarks(); msgs.forEach(function(m,i){ top=Math.max(top,stageAt(i)); });
+    var eased=all.length&&all[all.length-1].mark==='G';
+    var row=c.querySelector('.hc-sits');
+    if(!row.firstChild){ var lab=el('label','','Sensitivity'), r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; lab.htmlFor=r.id; word.textContent=SENS[sens()][1];
+      r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
+      r.onchange=function(){ full=null; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); } };
+      row.appendChild(lab); row.appendChild(r); row.appendChild(word); }
+    var at=!msgs.length?0:eased?5:now>=3?4:now===2?3:now===1?2:1, v=c.querySelector('.hc-verdict');
+    v.dataset.s=eased?'ease':now>=3?'high':now?'mid':'calm';
+    v.querySelector('strong').textContent=STATE[at][0]; v.querySelector('.hc-mean').textContent=STATE[at][1];
+    v.querySelector('em').textContent=now>=3?'High risk':now===2?'Raised risk':now?'Some risk':'Low risk';
+    [].forEach.call(v.querySelectorAll('.hc-bar i'),function(b,i){ b.toggleAttribute('data-on',i<=Math.min(3,now)&&!!msgs.length); });
+    var tip=v.querySelector('p'); tip.textContent=''; tip.appendChild(el('b','','Do now')); tip.appendChild(document.createTextNode(DO[eased?4:now>=3?3:now===2?2:now?1:0]));
+    var list=c.querySelector('.hc-sig'), rows=events().slice(-4).reverse(); list.textContent='';
+    if(noted.text&&performance.now()-noted.at<6000) rows=[{note:noted.text}].concat(rows).slice(0,4);
+    rows.forEach(function(x){ var li=el('li'), who=x.note?'Both':x.m.who.replace('Speaker ','Person '), b=el('b','',who); if(!x.note) b.style.color=VOICE[(+x.m.who.split(' ')[1]-1)%6||0]; li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); list.appendChild(li); });
+    if(!rows.length){ var li=el('li'); li.appendChild(el('span','','No signals')); list.appendChild(li); }
+    var p=patterns(top), pat=c.querySelector('.hc-pat'); pat.textContent=''; pat.dataset.s=p.list.length?(p.kind==='Toxic'?'high':'mid'):'calm';
+    var head=el('div','hc-ph'); head.appendChild(el('strong','',p.list.length?p.kind+(p.list.length>1?' patterns':' pattern'):'No pattern yet'));
+    if(p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
+    var vb=phan&&phan.vibe; if(vb&&typeof vb.score==='number') head.appendChild(el('em','','Vibe '+vb.score+'/10'));
+    pat.appendChild(head);
+    /* as many rows as fit, never a cut one: the patterns first, then the key to the letters on the tracks */
+    var key=[['T','Tension starts','Someone sounds irritated.'],['I','Hurtful moment','A hostile message was said.'],['E','Escalation','The fight got stronger.'],['G','Calming words','Someone tried to calm things.'],['Q','Being ignored','Messages got no answer.']];
+    var add=function(code,name,why,cls){ var row=el('div','hc-pr '+(cls||'')), text=el('p'); row.appendChild(el('b','',code)); text.appendChild(el('strong','',name+(why?'. ':''))); text.appendChild(document.createTextNode(why)); row.appendChild(text); pat.appendChild(row); if(pat.scrollHeight>pat.clientHeight+1){ pat.removeChild(row); return false; } return true; };
+    place();
+    var shownN=0; p.list.some(function(x){ if(!add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why)) return true; shownN++; return false; });
+    if(p.list.length>shownN) head.insertBefore(el('i','','+'+(p.list.length-shownN)),head.children[1]||null); key.some(function(k){ return !add(k[0],k[1],k[2],'hc-key'); });
+    place(); track();
+  }
+  function hand(k){ hand_={k:k,until:performance.now()+1000}; var h=con().querySelector('.hc-hand'); h.dataset.k=k; clearTimeout(hand_.off); hand_.off=setTimeout(function(){ delete h.dataset.k; },1000); }
+  var again_; window.addEventListener('resize',function(){ clearTimeout(again_); again_=setTimeout(function(){ if(shown) say(); },150); });
+  /* the tracks: the stage and the voice as round 3D lines whose colour moves gradually, who spoke between them, the time under all */
+  function curve(g,pts,dy){ g.beginPath(); g.moveTo(pts[0].x,pts[0].y+dy); for(var i=1;i<pts.length;i++){ var a=pts[i-1], b=pts[i], m=(a.x+b.x)/2; g.bezierCurveTo(m,a.y+dy,m,b.y+dy,b.x,b.y+dy); } }
+  function tube(g,pts,wide,base){
+    var x0=pts[0].x, x1=Math.max(pts[pts.length-1].x,x0+1), gr=g.createLinearGradient(x0,0,x1,0);
+    pts.forEach(function(p){ gr.addColorStop(Math.max(0,Math.min(1,(p.x-x0)/(x1-x0))),p.c); });
+    g.lineCap='round'; g.lineJoin='round';
+    if(base!==undefined){ curve(g,pts,0); g.lineTo(x1,base); g.lineTo(x0,base); g.closePath(); g.globalAlpha=0.16; g.fillStyle=gr; g.fill(); g.globalAlpha=1; }
+    g.strokeStyle='#000'; g.globalAlpha=0.55; g.lineWidth=wide; curve(g,pts,wide*0.8); g.stroke();                /* the shadow it throws */
+    g.strokeStyle=gr; g.globalAlpha=1; g.shadowColor=pts[pts.length-1].c; g.shadowBlur=9; curve(g,pts,0); g.stroke(); g.shadowBlur=0;
+    g.strokeStyle='#000'; g.globalAlpha=0.32; g.lineWidth=wide*0.38; curve(g,pts,wide*0.28); g.stroke();           /* the underside */
+    g.strokeStyle='#fff'; g.globalAlpha=0.6; g.lineWidth=wide*0.22; curve(g,pts,-wide*0.24); g.stroke(); g.globalAlpha=1;   /* the light on top */
+  }
+  function track(){
+    if(!shown) return;
+    var c=document.getElementById('hm-trk'); if(!c) return; var w=c.clientWidth, h=c.clientHeight; if(!w||!h) return;
+    var k=window.devicePixelRatio||1; if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){ c.width=Math.round(w*k); c.height=Math.round(h*k); }
+    var g=c.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h);
+    var font=getComputedStyle(document.body).fontFamily, ink='#f2e2b0';
+    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=42, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
+    var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
+    var n=Math.min(people.length,3), axis=13, rows=n*11+2, voice=26, top=h-axis-rows-voice;
+    var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
+    var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
+    var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
+    var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.16; g.lineWidth=1; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
+    [['Calm',0],['Tense',1.5],['Fight',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
+    var now=X(Date.now()), pts=[{x:L,s:0}].concat(msgs.map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(i),n:m.n}; })), lastS=pts[pts.length-1].s;
+    if(now>pts[pts.length-1].x+1) pts.push({x:now,s:lastS});
+    pts.forEach(function(p){ p.y=Y(p.s); p.c=col(p.s); });
+    if(pts.length>1) tube(g,pts,6,Y(0)+4);
+    var ball=function(x,y,color){ g.fillStyle=color; g.strokeStyle='#0e0b06'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,7.5,0,7); g.fill(); g.stroke(); };
+    /* each mark sits above its point, pushed right until it is clear of the one before */
+    var placed=[]; allMarks().forEach(function(m){ var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var x=q.x, y=Math.max(9,q.y-13);
+      placed.forEach(function(o){ if(Math.abs(o.x-x)<15&&Math.abs(o.y-y)<15) x=o.x+15.5; }); if(x>R+4) return; placed.push({x:x,y:y});
+      ball(x,y,m.mark==='G'||m.mark==='R'?'#2f9d5c':m.mark==='E'?'#d8432f':'#e99312'); g.fillStyle='#fff'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.mark,x,y+0.5); });
+    people.slice(0,n).forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%6||0]; label(who.replace('Speaker ','P'),y); rule(y);
+      msgs.forEach(function(m){ if(m.who!==who) return; var x=X(Date.parse(m.at)), from=Math.max(L,x-Math.max(5,(R-L)*Math.min(6000,m.text.split(' ').length*380)/span));
+        g.lineCap='round'; g.strokeStyle=color; g.lineWidth=7; g.beginPath(); g.moveTo(from+3,y); g.lineTo(Math.max(from+3.5,x-3),y); g.stroke(); g.strokeStyle='#fff'; g.globalAlpha=0.55; g.lineWidth=1.5; g.beginPath(); g.moveTo(from+3,y-1.8); g.lineTo(Math.max(from+3.5,x-3),y-1.8); g.stroke(); g.globalAlpha=1; }); });
+    var mid=top+rows+voice/2; label('Voice',mid); rule(mid);
+    var tone=[{x:L,y:mid,c:'#3fd07c'}]; msgs.forEach(function(m){ var v=m.voice; if(!v) return; var lift=Math.max(-1,Math.min(1,((v.pitch-1)*2+(v.level-1)+(v.bright-1))/1.6)); tone.push({x:X(Date.parse(m.at)),y:mid-lift*(voice/2-4),c:lift>0.45?'#ff4b36':lift>0.15?'#ff9d1f':'#3fd07c'}); });
+    if(tone.length>1) tube(g,tone,3.5);
+    var every=span>600000?120000:span>240000?60000:span>90000?30000:15000; g.font='10px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.6;
+    for(var t=0;t<=span;t+=every) g.fillText(Math.floor(t/60000)+':'+('0'+Math.floor(t/1000)%60).slice(-2),Math.max(L+10,Math.min(w-18,X(t0+t))),h-axis/2);
+    g.globalAlpha=1;
+  }
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
@@ -15515,16 +15638,13 @@ window.LiveRadar=(function(){
     drawn=true; setStageModel(model(),msgs,'live'); rdRebuild(); RD.play=false; RD.n=Math.max(1,msgs.length); paint();
     var b=document.getElementById('rdplay'); if(b) b.textContent='Play';
   }
-  function open(){ shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); strip(); }
-  function hide(){ shown=false; document.body.classList.remove('live-radar'); }
+  function open(){ shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); if(!started) started=Date.now(); say(); if(!clock) clock=setInterval(function(){ if(shown){ place(); track(); } },500); requestAnimationFrame(say); }
+  function hide(){ shown=false; document.body.classList.remove('live-radar'); clearInterval(clock); clock=null; var sec=document.getElementById('radar'), svg=document.getElementById('rdsvg'); if(sec){ sec.style.top=sec.style.left=sec.style.width=sec.style.height=''; } if(svg&&svg.dataset.crop){ svg.setAttribute('viewBox',svg.dataset.crop); delete svg.dataset.crop; } }
   function close(){
     var had=drawn; drawn=false; hide(); reset(); if(!had) return;
     setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); RD.play=true; var b=document.getElementById('rdplay'); if(b) b.textContent='Pause'; paint();
   }
-  return {add:add,open:open,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },found:function(){
-    if(!full&&!phan) return null; var r=full?full.res:{}, v=phan&&phan.vibe;
-    return {flags:full?(((r.candidates||{}).flags)||[]).reduce(function(n,f){ return n+(f.occurrences||1); },0)||null:null,safe:full?((((r.safety||{}).matches)||[]).length+(((r.conflict||{}).matches)||[]).length)||null:null,vibe:v&&typeof v.score==='number'?v.score:null};
-  },count:function(){ return msgs.length; }};
+  return {add:add,open:open,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; }};
 })();
 </script>
 <style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
@@ -15590,35 +15710,73 @@ html body #overview #ov-people-h::before{content:"";display:inline-block;width:2
 #vr-win .vr-calm[data-k=red]{animation:vr-flash .8s step-end infinite,vr-breathe 10s ease-in-out infinite}
 @keyframes vr-flash{50%{visibility:hidden}}
 #vr-win .vr-heard:empty{display:none}</style>
-<style>/* while listening the screen is a console: the radar alone on black, signals and icons only. Every control of the Radar page is back when the window closes */
-body.live-radar #radar{position:fixed;inset:0;z-index:900;margin:0;padding:6px 6px 190px;background:#050403;overflow:hidden;display:flex!important;flex-direction:column}
+<style>/* while listening: a command centre. Dark steel and gold, raised panels, fixed zones that never lie on each other */
+#hm-con{display:none}
+body.live-radar{overflow:hidden}
+body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixed;top:0;left:0;right:0;box-sizing:border-box;padding:6px 8px;z-index:950;overflow:hidden;color:#f2e2b0;background:radial-gradient(120% 70% at 50% 0,#2a2314,#0b0904 70%)}
+#hm-con .hc-verdict,#hm-con .hc-sig,#hm-con .hc-pat,#hm-con #hm-trk,#hm-con .hc-slot{box-sizing:border-box;border:1px solid rgba(226,182,73,.5);border-radius:10px;background:linear-gradient(165deg,#221c0f,#0e0b06 75%);box-shadow:inset 0 1px 0 rgba(255,236,170,.22),inset 0 -8px 18px rgba(0,0,0,.55),0 5px 10px rgba(0,0,0,.6)}
+#hm-con .hc-sits{display:flex;gap:10px;flex:none;align-items:center;height:30px;padding:0 10px;font-size:13px;border:1px solid rgba(226,182,73,.5);border-radius:8px;background:linear-gradient(180deg,#2c2413,#141008);box-shadow:inset 0 1px 0 rgba(255,236,170,.25),0 3px 0 #000}
+#hm-con .hc-sits label{flex:none;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+#hm-con .hc-sits input{flex:1;min-width:0;margin:0;accent-color:#f7a21b;height:28px;background:transparent}
+#hm-con .hc-sits output{flex:none;width:92px;text-align:right;font-weight:700;color:#ffc04a}
+#hm-con .hc-verdict{flex:none;display:grid;grid-template-columns:1fr auto;grid-template-areas:"name hand" "mean hand" "bar risk" "tip tip";column-gap:8px;row-gap:2px;align-items:center;padding:4px 10px 5px}
+#hm-con .hc-verdict strong{grid-area:name;font-size:27px;line-height:30px;white-space:nowrap;color:#5fd08a}
+#hm-con .hc-verdict[data-s=mid] strong{color:#ffc21f}
+#hm-con .hc-verdict[data-s=high] strong{color:#ff6a55}
+#hm-con .hc-mean{grid-area:mean;font-size:14px;line-height:18px}
+#hm-con .hc-hand{grid-area:hand;width:48px;height:40px;border-radius:10px;display:grid;place-items:center;border:1px solid rgba(226,182,73,.3);color:rgba(226,182,73,.25);background:linear-gradient(180deg,#1a150b,#0b0904)}
+#hm-con .hc-hand svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hm-con .hc-hand[data-k]{color:#241a08;background:linear-gradient(180deg,#ffe25c,#f2b705);border-color:#ffe98a;box-shadow:0 0 18px #ffc21f}
+#hm-con .hc-hand[data-k=green]{color:#fff;background:linear-gradient(180deg,#45b974,#1f7a47);border-color:#8fe0b0;box-shadow:0 0 18px #46c279}
+#hm-con .hc-hand[data-k=red]{color:#fff;background:linear-gradient(180deg,#ff6a55,#b32717);border-color:#ffa092;box-shadow:0 0 22px #ff5a45;animation:vr-flash .34s step-end infinite}
+#hm-con .hc-bar{grid-area:bar;display:flex;gap:4px;height:10px}
+#hm-con .hc-bar i{flex:1;border-radius:3px;background:#2a2416;box-shadow:inset 0 2px 3px #000}
+#hm-con .hc-bar i[data-on]:nth-child(1){background:linear-gradient(#7ee0a4,#2f9d5c)}#hm-con .hc-bar i[data-on]:nth-child(2){background:linear-gradient(#ffe27a,#e8ad00)}#hm-con .hc-bar i[data-on]:nth-child(3){background:linear-gradient(#ffc166,#e4820a)}#hm-con .hc-bar i[data-on]:nth-child(4){background:linear-gradient(#ff8a78,#c4301f)}
+#hm-con em{grid-area:risk;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;text-align:right}
+#hm-con .hc-verdict p{grid-area:tip;margin:0;min-height:22px;max-height:38px;overflow:hidden;font-size:15px;line-height:19px;font-weight:700;color:#fff6d8;display:flex;gap:8px;align-items:center}
+#hm-con .hc-verdict p b{flex:none;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:linear-gradient(180deg,#ffc04a,#e48d0a);color:#241a08}
+#hm-con .hc-mid{flex:none;height:min(56vw,27dvh);display:flex;gap:6px}
+#hm-con .hc-slot{width:min(56vw,27dvh);flex:none;border-radius:14px}
+#hm-con .hc-sig{flex:1;min-width:0;margin:0;padding:4px 8px;list-style:none;overflow:hidden;display:flex;flex-direction:column;gap:3px}
+#hm-con .hc-sig li{flex:none;overflow:hidden;font-size:12px;line-height:14px}
+#hm-con .hc-sig li+li{border-top:1px solid rgba(226,182,73,.25);opacity:.65;padding-top:2px}
+#hm-con .hc-sig b{display:block;font-size:11px;line-height:13px;text-transform:uppercase}
+#hm-con .hc-sig span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hm-con .hc-pat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:4px 8px;font-size:12px;line-height:15px}
+#hm-con .hc-ph{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+#hm-con .hc-ph strong{font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+#hm-con .hc-ph span{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#f2e2b0}
+#hm-con .hc-ph i{font-style:normal;color:#f2e2b0}
+#hm-con .hc-ph em{margin-left:auto;padding:1px 7px;border-radius:6px;background:linear-gradient(180deg,#ffc04a,#e48d0a);color:#241a08}
+#hm-con .hc-pr{display:flex;flex:none;gap:7px;align-items:flex-start}
+#hm-con .hc-key{color:#c9a24a}#hm-con .hc-key p{-webkit-line-clamp:1}
+#hm-con .hc-pr b{flex:none;min-width:34px;text-align:center;padding:1px 4px;border-radius:5px;border:1px solid currentColor;font-size:11px;line-height:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #000}
+#hm-con .hc-pr p{margin:0;min-width:0;font-size:12px;line-height:15px;color:#f2e2b0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hm-con .hc-pr p strong{color:#fff6d8}
+#hm-con .hc-pat[data-s=high]{color:#ff8a78;border-color:#c4301f}#hm-con .hc-pat[data-s=mid]{color:#ffd45a}
+#hm-con #hm-trk{display:block;flex:none;height:150px;width:100%}
+body.live-radar #radar{position:fixed;z-index:960;margin:0;padding:0;overflow:hidden;border-radius:14px;background:transparent;display:flex!important;flex-direction:column;pointer-events:none;perspective:520px}
 body.live-radar #radar>*:not(.chart){display:none!important}
 body.live-radar #radar>.chart~.chart{display:none!important}
-body.live-radar #radar>.chart{flex:1;min-height:0;margin:0;padding:0!important;border:0;background:transparent;box-shadow:none;display:flex}
-body.live-radar #radar>.chart>#rdgrid{flex:1;min-height:0;display:flex!important;flex-direction:column}
+body.live-radar #radar>.chart{flex:1;min-height:0;min-width:0;margin:0;padding:0!important;border:0;background:transparent!important;box-shadow:none;display:flex}
+body.live-radar #radar>.chart>#rdgrid{flex:1;min-height:0;min-width:0;display:flex!important;flex-direction:column;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body.live-radar #radar>.chart>#rdgrid::before,body.live-radar #radar>.chart>#rdgrid::after{display:none!important}
 body.live-radar #radar>.chart>#rdgrid>div:last-child{display:none!important}
-body.live-radar #radar>.chart>#rdgrid>div:first-child{flex:1;min-height:0;display:flex}
-body.live-radar #radar #rdsvg{width:100%;height:100%}
-#vr-win[data-mini][data-stage=listen]{background:#0a0804;color:#F2E2B0;border:0;border-top:1px solid rgba(226,182,73,.55);border-radius:0;box-shadow:none}
-#vr-win[data-mini][data-stage=listen] .vr-head{background:#0a0804;color:#F2E2B0;border:0;padding:4px 10px}
-#vr-win[data-mini][data-stage=listen] .vr-time{color:#F2E2B0;font-variant-numeric:tabular-nums}
-#vr-win[data-mini][data-stage=listen] .vr-big{background:transparent;border:0;padding:0 6px}
-#vr-win[data-mini][data-stage=listen] .vr-x{background:transparent;color:#F2E2B0;outline:0}
-#vr-win[data-mini][data-stage=listen] .vr-act{background:#15110a;border:1px solid rgba(226,182,73,.5);color:#F2E2B0;border-radius:6px}
-#vr-win[data-mini][data-stage=listen] .vr-act.vr-radarkey{background:#f7a21b;border-color:#f7a21b;color:#140f05}
-#vr-win[data-mini][data-stage=listen] .vr-act:has(.vr-ib.stop){background:#c0392b;border-color:#c0392b;color:#fff}
-#vr-win .vr-heat{position:relative}
-#vr-win .vr-calm{position:absolute;top:2px;right:6px;padding:5px 12px;border-radius:6px;z-index:2}
-#vr-win .vr-calm svg{width:26px;height:26px}
-#vr-win .vr-calm[data-k=red]{animation:vr-flash .34s step-end infinite}
-#vr-win .vr-heard{display:flex;justify-content:space-between;gap:2px;overflow:visible}
-#vr-win .vr-heard i{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:40px;border-radius:5px;border:1px solid rgba(226,182,73,.22);color:rgba(226,182,73,.32);font-style:normal}
-#vr-win .vr-heard i svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#vr-win .vr-heard i b{margin:0;padding:0;background:none;color:inherit;font:700 11px/1.1 inherit;font-variant-numeric:tabular-nums}
-#vr-win .vr-heard i[data-lit]{color:#FFD45A;border-color:rgba(226,182,73,.75)}
-#vr-win .vr-heard i[data-now]{background:#f7a21b;border-color:#f7a21b;color:#140f05}
-#vr-win .vr-heard i[data-k="Calm move"][data-lit]{color:#5fd08a}#vr-win .vr-heard i[data-k="Calm move"][data-now]{background:#2f8f57;border-color:#2f8f57;color:#fff}
-#vr-win .vr-heard i[data-k=Threat][data-now]{background:#c0392b;border-color:#c0392b;color:#fff}</style>
+body.live-radar #radar>.chart>#rdgrid>div:first-child{flex:1;min-height:0;min-width:0;display:flex}
+body.live-radar #radar #rdsvg{width:100%;height:100%;background:transparent!important;border:0;box-shadow:none;transform:rotateX(14deg) scale(1.02);transform-origin:50% 55%;filter:drop-shadow(0 9px 6px rgba(0,0,0,.75))}
+#vr-win[data-mini][data-stage=listen]{background:#0b0904;color:#f2e2b0;border:0;border-top:1px solid rgba(226,182,73,.55);border-radius:0;box-shadow:none}
+#vr-win[data-mini][data-stage=listen] .vr-head{background:#0b0904;color:#f2e2b0;border:0;padding:4px 10px}
+#vr-win[data-mini][data-stage=listen] .vr-time{color:#f2e2b0;font-variant-numeric:tabular-nums}
+#vr-win[data-mini][data-stage=listen] .vr-x{background:transparent;color:#f2e2b0;outline:0}
+#vr-win[data-mini][data-stage=listen] .vr-big,#vr-win[data-mini][data-stage=listen] .vr-heat{display:none!important}
+#vr-win[data-mini][data-stage=listen] .vr-act{background:linear-gradient(180deg,#2c2413,#141008);border:1px solid rgba(226,182,73,.55);color:#f2e2b0;border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,236,170,.25),0 3px 0 #000}
+#vr-win[data-mini][data-stage=listen] .vr-act.vr-radarkey{background:linear-gradient(180deg,#ffc04a,#e48d0a);border-color:#ffd47a;color:#140f05}
+#vr-win[data-mini][data-stage=listen] .vr-act:has(.vr-ib.stop){background:linear-gradient(180deg,#e2553f,#a8301c);border-color:#ff8a78;color:#fff}
+@media (max-height:720px){#hm-con #hm-trk{height:126px}#hm-con .hc-sig li:nth-child(n+4){display:none}}</style>
+<style>/* after Stop: a slim bar at the foot, the result on the Radar stays in view */
+#vr-win[data-stage=review]{margin:auto auto 0;border-radius:14px 14px 0 0}
+#vr-win[data-stage=review]::backdrop{background:transparent}</style>
+<style>body.live-radar #rdchips,body.live-radar #rdblips{filter:none}body.live-radar #rdchips rect{fill-opacity:1}body.live-radar #rdchips text{text-shadow:none;filter:none}body.live-radar #radar *{text-shadow:none}</style>
 <style>/* Step 3 Policies and set-up step 7: one look, every choice in sight, equal sizes, compact buttons */
 html body #flow .an-polc .an-pols{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 html body #flow .an-polc button{flex:0 0 auto!important;width:auto!important;min-width:36px;height:34px!important;min-height:34px!important;margin:0!important;padding:0 12px!important;font-size:13px!important}

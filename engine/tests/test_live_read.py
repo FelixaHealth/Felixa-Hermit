@@ -29,3 +29,10 @@ def test_phantom_reads_them_by_word_rules(client, monkeypatch):
 def test_an_empty_or_oversized_request_is_refused(client):
     assert ask(client, lines=[]).status_code >= 400
     assert ask(client, lines=["x"] * 121).status_code >= 400
+
+
+def test_the_sensitivity_is_one_of_the_four(client):
+    msgs = [{"who": "A", "text": "You are such a stupid idiot", "t": 1790000000}]
+    for level in ("careful", "very_sensitive"):
+        assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "sensitivity": level}).status_code == 200
+    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "sensitivity": "anything"}).status_code >= 400
