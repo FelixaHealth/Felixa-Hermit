@@ -36,3 +36,20 @@ def test_the_sensitivity_is_one_of_the_four(client):
     for level in ("careful", "very_sensitive"):
         assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "sensitivity": level}).status_code == 200
     assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "sensitivity": "anything"}).status_code >= 400
+
+
+def test_the_ai_reading_uses_the_named_reader_with_names_replaced(client, monkeypatch):
+    from ptb_app import callers, pipeline
+    seen = {}
+
+    class Fake:
+        pass
+
+    monkeypatch.setattr(callers, "claude_cli_available", lambda: True)
+    monkeypatch.setattr(callers, "make_caller", lambda key, chat=False: Fake())
+    monkeypatch.setattr(pipeline, "run", lambda msgs, req, caller=None, *a, **k: seen.update(engine=req["engine"], caller=caller) or {"fem": {}})
+    msgs = [{"who": "A", "text": "hello", "t": 1790000000}]
+    ai = {"key": "claude_cli", "reader": "hermit", "consent_cloud": True, "tension_layer": True}
+    r = client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "ai": ai}); assert r.status_code == 200, r.text
+    assert r.json()["ai"] == "claude_cli" and seen["engine"]["tension_layer"] and hasattr(seen["caller"], "incognito")
+    assert client.post("/api/live/read", json={"engine": "hermit", "messages": msgs, "ai": {"key": "claude_cli", "consent_cloud": True}}).status_code == 400

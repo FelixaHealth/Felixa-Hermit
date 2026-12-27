@@ -1,5 +1,6 @@
 """The Hermit app gateway: access code per organization, Pause/cap/trial, the owner's reader, only the pilot's routes, counting per organization, nothing shared between organizations."""
 import http.client, itertools, json, os, sys, tempfile, threading, time, unittest, uuid
+from unittest import mock
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import auth, config, store, server, gateway, engine_connector, onboarding, licensing as L
@@ -323,6 +324,22 @@ class T(unittest.TestCase):
         self.assertEqual(status, 200 if owned in ("hermit", "both") else 403)
         self.assertEqual(len([1 for m, p, b in SEEN if p == "/api/live/read"]), 1 if status == 200 else 0)
         self.assertEqual(self.call("POST", "/api/live/read", {"engine": "other"}, ck)[0], 403)
+
+    def test_the_live_ai_reading_is_chosen_by_the_server_never_by_the_page(self):
+        oid, code = self.org("Live Ai Co"); ck = self.signin(code); store.set_addon(oid, "hermit", True)
+        line = [{"who": "A", "text": "hello", "t": 1}]
+        def sent(ai):
+            SEEN.clear(); s, d, _ = self.call("POST", "/api/live/read", {"engine": "hermit", "messages": line, "ai": ai}, ck)
+            return s, d, [json.loads(b) for m, p, b in SEEN if p == "/api/live/read"]
+        forged = {"key": "openai", "reader": "hermit", "consent_cloud": True}
+        with mock.patch.object(gateway, "_live_reader", return_value=None):
+            s, d, got = sent(forged); self.assertEqual((s, d, got), (200, {"ai": None}, []))      # no AI for them: the engine is not asked
+        with mock.patch.object(gateway, "_live_reader", return_value={"key": "claude_cli", "reader": "hermit", "consent_cloud": True}):
+            gateway._LIVE_AI.clear()
+            s, d, got = sent(forged); self.assertEqual((s, got[0]["ai"]["key"]), (200, "claude_cli"))
+            self.assertEqual(sent(True)[0], 429)                                                  # one reading at a time, then a pause
+        with mock.patch.object(engine_connector, "tester_reader") as pick:
+            gateway._live_reader(oid); pick.assert_not_called()                                   # not a testing organization: never a login
 
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
