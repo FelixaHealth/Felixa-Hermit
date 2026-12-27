@@ -15539,11 +15539,11 @@ window.LiveRadar=(function(){
   function dynamics(){
     var all=allMarks(), out=[], after=function(m,kinds,from){ return all.some(function(k){ return k.n>=m.n+from&&k.n<=m.n+4&&kinds.indexOf(k.mark)>=0; }); };
     var t=all.filter(function(m){ return m.mark==='T'; }).map(function(m){ return tState(m,all); }).filter(function(s){ return s!=='open'; });
-    if(t.length) out.push(['Tension led to hurt',t.filter(function(s){ return s==='led'; }).length,t.length]);
+    if(t.length) out.push(['A shift led to a jab',t.filter(function(s){ return s==='led'; }).length,t.length]);
     var hurt=all.filter(function(m){ return m.mark==='I'&&(msgs.length>=m.n+4||after(m,['E'],1)); });
-    if(hurt.length) out.push(['Hurt grew into a fight',hurt.filter(function(m){ return after(m,['E'],1); }).length,hurt.length]);
+    if(hurt.length) out.push(['A jab grew into a flare-up',hurt.filter(function(m){ return after(m,['E'],1); }).length,hurt.length]);
     var calm=all.filter(function(m){ return m.mark==='G'&&msgs.length>=m.n+2; });
-    if(calm.length) out.push(['Calming words held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
+    if(calm.length) out.push(['The repair held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
     return out;
   }
   /* E is written once per flare-up: the later ones, until calming words or a drop in heat, are left off the graph */
@@ -15581,7 +15581,7 @@ window.LiveRadar=(function(){
   function strip(){ say(); }
   /* ---- the words window and the tracks: the same lines, stages and marks as the Radar, said in words and drawn against time ---- */
   var SENS=[['careful','Careful'],['balanced','Balanced'],['sensitive','Sensitive'],['very_sensitive','Very sensitive']];
-  var MARKS={T:'Tension starts','T\u2032':'Tense reply',I:'Hurtful moment',E:'escalation point',G:'Calming words',R:'Sorted out',Q:'Being ignored'}, NTH=['1st','2nd','3rd'];
+  var MARKS={T:'Shift','T\u2032':'Pushback',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted out',Q:'Being ignored'};
   var VOICE=['#f7a21b','#46c279','#f2e2b0','#b7c94a','#e0764a','#c9a24a','#ffd24a','#7ed957','#d9c3a0','#ff9f5a','#a4b06a','#e8e06a','#2fa56b','#c98b4f','#fff2cc','#d4a017','#9fe3a8','#b08d57','#ff7b39','#cddc39'];
   var clock=null, started=0, noted={at:0,text:''};
   function sens(){ try{ var v=+localStorage.getItem('rec.sens'); if(localStorage.getItem('rec.sens')!==null&&SENS[v]) return v; }catch(e){} return 1; }
@@ -15593,7 +15593,7 @@ window.LiveRadar=(function(){
     var all=allMarks(), es=0, rows=[];
     msgs.forEach(function(m,i){
       var parts=[];
-      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='T') parts.push(MARKS.T+{led:' \u2192 hurt',passed:' \u00b7 passed',open:' \u00b7 watching'}[tState(k,all)]); else if(k.mark==='T\u2032') parts.push('Tense reply: '+tense().filter(function(x){ return x.n===m.n; }).map(function(x){ return x.kind; }).join(', ')); else if(k.mark==='E'){ parts.push((NTH[es]||(es+1)+'th')+' escalation point'); es++; } else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
+      all.filter(function(k){ return k.n===m.n; }).forEach(function(k){ if(k.mark==='T') parts.push(MARKS.T+{led:' \u2192 jab',passed:' \u00b7 passed',open:' \u00b7 watching'}[tState(k,all)]); else if(k.mark==='T\u2032') parts.push('Pushback: '+tense().filter(function(x){ return x.n===m.n; }).map(function(x){ return x.kind; }).join(', ')); else if(k.mark==='E'){ parts.push(MARKS.E+' '+(es+1)); es++} else if(MARKS[k.mark]) parts.push(MARKS[k.mark]); });
       parts=parts.concat((m.tags||[]).filter(function(t){ return t!=='Calm move'; }));
       parts=parts.map(function(p){ return PLAIN[p]||p; }); var tone=voiceWord(m.voice); if(tone) parts.push(tone);
       if(parts.length) rows.push({m:m,i:i,text:parts.filter(function(p,j){ return parts.indexOf(p)===j; }).join(' \u00b7 ')});
@@ -15620,7 +15620,7 @@ window.LiveRadar=(function(){
   var PLAIN={'Insult':'Insult','Threat':'Threat','Hostile words':'Hostile words','Blaming':'Blame','Put-down':'Put-down','Frustration':'Sounds annoyed','Swearing':'Swearing','Heated language':'Heated words','Louder':'Voice louder','Quieter':'Voice quieter','Faster':'Talking faster','Slower':'Talking slower','Speaking at once':'Both talking'};
   /* what to do, in literal words: calm, tense, hurtful, fight, cooling. Fixed suggestions, not a reading of the person */
   var DO=['Continue. Ask a question.','Slow down. Ask: \u201cWhat do you mean?\u201d','Do not answer back. Say: \u201cLet us slow down.\u201d','Stop. Take a break. Leave if you feel unsafe.','Accept it. Stay calm.'];
-  var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Tension','Someone sounds annoyed or tense.'],['Hurtful moment','Something hurtful was said.'],['Escalation','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
+  var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Uneasy','Someone sounds annoyed or tense.'],['Tense','Something hurtful was said.'],['Heated','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
   var hand_={k:'',until:0}, big='';
   var BIG={now:'Now',radar:'Radar',sig:'Signals',pat:'Patterns',trk:'Timeline'};
   function zoom(k){ if(k===big) return; big=k; if(!shown) return; var c=con(); if(k) c.dataset.big=k; else delete c.dataset.big; c.querySelector('.hc-zx span').textContent=BIG[k]||''; say(); }
@@ -15700,8 +15700,8 @@ window.LiveRadar=(function(){
       var moves=dynamics(); if(moves.length){ title('Dynamics in this talk'); moves.forEach(function(d){ add(d[1]+'/'+d[2],d[0],Math.round(100*d[1]/d[2])+'%','hc-dyn'); }); }
       [['Toxic',bad,''],['Pre-toxic',early,'hc-early']].forEach(function(g){ if(!g[1].length) return; title(g[0]); g[1].forEach(function(x){ add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why+(x.sure?' \u00b7 '+Math.round(100*x.sure)+'% sure':''),g[2]); }); });
       if(p.list.some(function(x){ return x.sure; })) pat.appendChild(el('div','hc-note','% sure: how strongly the reading matches. Not tested yet, and not a forecast.'));
-      title('Letters');
-      [['T','Tension starts','Ring: watching. Solid: it led to hurt. Grey: it passed.'],['T\u2032','Tense reply','Irritation, hurt or sarcasm comes back.'],['I','Hurtful moment','A hostile message was said.'],['E','Escalation','The fight got stronger.'],['G','Calming words','Someone tried to calm things.'],['Q','Being ignored','Messages got no answer.']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
+      title('Words');
+      [['Shift','The mood cools','Ring: watching. Grey: it passed.'],['Pushback','A tense reply comes back',''],['Jab','A hurtful message was said',''],['Flare-up','The fight got stronger',''],['Repair','Someone tried to calm things',''],['Ignored','Messages got no answer','']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
     }
     if(idle){ v.querySelector('strong').textContent='Ready'; v.querySelector('.hc-mean').textContent='Tap the microphone.'; v.querySelector('em').textContent=''; v.querySelector('p').textContent=''; }
     place(); track();
@@ -15726,23 +15726,28 @@ window.LiveRadar=(function(){
     var k=window.devicePixelRatio||1; if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){ c.width=Math.round(w*k); c.height=Math.round(h*k); }
     var g=c.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h);
     var font=getComputedStyle(document.body).fontFamily, ink='#f2e2b0';
-    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=42, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
+    var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=48, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
     var n=people.length>3?0:people.length, axis=13, rows=n?n*11+2:4, voice=26, top=h-axis-rows-voice;
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
     var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.16; g.lineWidth=1; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
-    [['Calm',0],['Tense',1.5],['Fight',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
+    [['Calm',0],['Tense',1.5],['Boiling',3]].forEach(function(r){ label(r[0],Y(r[1])); rule(Y(r[1])); });
     var now=X(Date.now()), pts=[{x:L,s:0}].concat(msgs.map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(i),n:m.n}; })), lastS=pts[pts.length-1].s;
     if(now>pts[pts.length-1].x+1) pts.push({x:now,s:lastS});
     pts.forEach(function(p){ p.y=Y(p.s); p.c=col(p.s); });
     if(pts.length>1) tube(g,pts,2.5,Y(0)+2);
     var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,6.5,0,7); g.fill(); g.stroke(); };
     /* each mark sits above its point, pushed right until it is clear of the one before */
-    var placed=[], marked=allMarks(), flare=laterE(marked); marked.forEach(function(m){ if(flare.indexOf(m)>=0) return; var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var x=q.x, y=Math.max(9,q.y-13);
-      placed.forEach(function(o){ if(Math.abs(o.x-x)<15&&Math.abs(o.y-y)<15) x=o.x+15.5; }); if(x>R+4) return; placed.push({x:x,y:y});
-      var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#2f9d5c':m.mark==='E'?'#d8432f':st==='passed'?'#8d8471':'#e99312', ring=st==='open'||st==='passed'; ball(x,y,hue,ring); g.fillStyle=ring?hue:'#fff'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.mark,x,y+0.5); });
+    var placed=[], marked=allMarks(), flare=laterE(marked), WORD={T:'Shift',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted',Q:'Ignored'};
+    /* each word sits above its dot, lifted until it is clear of the others. An open Shift is a ring; one that passed turns grey */
+    marked.forEach(function(m){ if(flare.indexOf(m)>=0) return; var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!WORD[m.mark]) return;
+      var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#3fd07c':m.mark==='E'?'#ff6a55':st==='passed'?'#8d8471':'#ffb43a', word=WORD[m.mark];
+      g.font='700 10px '+font; var wd=g.measureText(word).width+6, x=Math.max(L+wd/2,Math.min(R-wd/2,q.x)), y=q.y-11;
+      for(var i=0;i<8;i++){ if(!placed.some(function(o){ return Math.abs(o.x-x)<(o.w+wd)/2&&Math.abs(o.y-y)<12; })) break; y-=12; if(y<7){ y=q.y-11; x+=wd; } }
+      placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,3.2,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1.6; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
+      g.textAlign='center'; g.textBaseline='middle'; g.strokeStyle='#0e0b06'; g.lineWidth=3; g.strokeText(word,x,y); g.fillStyle=hue; g.fillText(word,x,y); });
     /* in a larger group the Radar says who; the graph has no row for people */
     if(n) people.forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%20||0]; label(who.replace('Speaker ','P'),y); rule(y);
       msgs.forEach(function(m){ if(m.who!==who) return; var x=X(Date.parse(m.at)), from=Math.max(L,x-Math.max(5,(R-L)*Math.min(6000,m.text.split(' ').length*380)/span));
@@ -15779,10 +15784,20 @@ window.LiveRadar=(function(){
     RDP.forEach(function(p){ var no=+String(p).split(' ')[1]||1; RDCOL[p]=VOICE[(no-1)%VOICE.length]; });      /* one colour per person everywhere, never pink, blue or purple */
     if(RDP.length>6) RDP.forEach(function(p,i){ RDOFF[p]=(i/RDP.length-.5)*360; });
   }
+  var RING={S0:'Calm',S1:'Uneasy',S2:'Tense',S3:'Heated',S4:'Boiling',E:'Flare-up',G:'Repair',T:'Shift',I:'Jab',R:'Sorted'}, worded=null;
+  function words(){
+    var svg=document.getElementById('rdsvg'); if(!svg||!shown||!document.body.classList.contains('live-radar')) return;
+    [].forEach.call(svg.querySelectorAll('text'),function(t){
+      var k=t.textContent.trim(), w=RING[k]; if(!w||t.childElementCount||t.classList.contains('hc-no')) return;
+      t.textContent=w; if(k.charAt(0)==='S'&&k.length===2) return;
+      t.setAttribute('font-size','13'); var box=t.parentNode.querySelector('rect'); if(!box) return;
+      var had=+box.getAttribute('width')||0, n=Math.max(had,w.length*8+10); box.setAttribute('x',(+box.getAttribute('x')||0)-(n-had)/2); box.setAttribute('width',n); });
+    if(worded!==svg){ worded=svg; new MutationObserver(words).observe(svg,{childList:true,subtree:true}); }
+  }
   function paint(){
     var rs=document.getElementById('rdsvg'); if(rs) delete rs.dataset.built;
     var pp=document.getElementById('rdppl'); if(pp) pp.dataset.h='';
-    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); spread(); rdFrame(true); trails(); }
+    var sec=document.getElementById('radar'); if(sec&&!sec.classList.contains('hide')){ drawRadar(); spread(); rdFrame(true); trails(); words(); }
   }
   function draw(){
     if(!shown) return;
