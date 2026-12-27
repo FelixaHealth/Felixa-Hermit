@@ -16,6 +16,9 @@ DOCS = (("terms", "felixa-terms", "Felixa Software Licence and Terms of Service"
         ("acceptable-use", "felixa-acceptable-use", "Felixa Responsible AI and Acceptable Use Policy", "agreed"))
 BOX_KEYS = ("terms", "privacy", "acceptable_use")
 PAGES = tuple(d[0] for d in DOCS)
+# The optional box under the three: sharing chats for training. Never required, never ticked for anybody, and asked here only (the apps do not ask it again).
+TRAINING_TEXT = "Optional: I agree to share chats I choose, to help improve Felixa."
+TRAINING_PAGES = {"/legal/training": "hermit", "/legal/training-phantom": "phantom"}
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 COOKIE = "hg_terms"                      # a browser without an account of its own (signed in by access code or licence)
 COOKIE_LIFE = 400 * 86400
@@ -151,19 +154,33 @@ def needed(h, email, account=None):
     return active() and not accepted(account or account_of(h, email))
 
 
+def training_offer(app):
+    """What the optional box shows, or None while contributions are off."""
+    if not config.CONTRIBUTE: return None
+    import contribute
+    cur = contribute.terms(app)
+    return {"text": TRAINING_TEXT, "url": "legal/training" + ("-phantom" if app == "phantom" else ""), "version": cur["version"], "hash": cur["hash"]}
+
+
 # ---- the accept screen's two calls
-def state(h, email, app, logout="api/logout", account=None):
+def state(h, email, app, logout="api/logout", account=None, training=False):
+    """`training`: this person's plan lets them share chats, so the optional box is offered."""
     if not needed(h, email, account): return {"needed": False}
     intro, ticks, notes = boxes()
-    return {"needed": True, "email": email or "", "intro": intro, "notes": notes, "app": app, "logout": logout,
-            "boxes": [{"key": k, "text": t, "url": "legal/" + d[0]} for k, t, d in zip(BOX_KEYS, ticks, DOCS)]}
+    out = {"needed": True, "email": email or "", "intro": intro, "notes": notes, "app": app, "logout": logout,
+           "boxes": [{"key": k, "text": t, "url": "legal/" + d[0]} for k, t, d in zip(BOX_KEYS, ticks, DOCS)]}
+    offer = training_offer(app) if training else None
+    if offer: out["training"] = offer
+    return out
 
 
-def accept(h, body, email, org="", app="hermit", account=None):
-    """(status, answer, headers) for "Accept and Continue"."""
+def accept(h, body, email, org="", app="hermit", account=None, training=False):
+    """(status, answer, headers) for "Accept and Continue". A ticked optional box comes as `training`: the hash of the sharing terms that were shown."""
     if not active(): return 404, {"error": "Not found"}, []
     ticks = body.get("boxes") if isinstance(body.get("boxes"), dict) else {}
     if not all(ticks.get(k) is True for k in BOX_KEYS): return 400, {"error": "Tick all three boxes to continue."}, []
+    offer = training_offer(app) if training and body.get("training") else None
+    if offer and body["training"] != offer["hash"]: return 409, {"error": "The sharing terms changed. Load this page again."}, []
     heads = []
     if email:
         account, to = "user:" + email.strip().lower(), email.strip().lower()
@@ -177,7 +194,12 @@ def accept(h, body, email, org="", app="hermit", account=None):
     if not accepted(account):
         record(account, to, org)
         send_copy(to, app)
-    return 200, {"ok": True}, heads
+    out = {"ok": True}
+    if offer:                                                            # a "yes" to sharing, kept apart from the agreement: its own record and its own switch in Settings
+        import contribute
+        iid, token = contribute.give(app, contribute.terms(app))
+        out["training"] = {"install_id": iid, "token": token, "version": offer["version"]}
+    return 200, out, heads
 
 
 # ---- the public pages
@@ -221,10 +243,22 @@ def page(path):
                  f'<body><main class="doc">\n{to_html(got[1])}\n<p class="more">{links}</p></main></body></html>').encode("utf-8")
 
 
+def training_page(product):
+    """The sharing terms as a page, so the optional box has something to read."""
+    import contribute
+    text = "\n".join("* " + line[2:] if line.startswith("- ") else line for line in contribute.terms(product)["text"].splitlines())
+    name = "Sharing chats for training"
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{name}</title><link rel="stylesheet" href="/legal.css?v=1"></head><body><main class="doc">\n{to_html(text)}\n</main></body></html>').encode("utf-8")
+
+
 def public(h, path):
     """Answers the open pages (nobody has to be signed in to read them). True when the request was one of them."""
     if path == "/legal.css":
         with open(os.path.join(config.ROOT, "web", "legal.css"), "rb") as f: h._send(200, f.read(), "text/css")
+        return True
+    if path in TRAINING_PAGES and config.CONTRIBUTE:
+        h._send(200, training_page(TRAINING_PAGES[path]), "text/html")
         return True
     if path.startswith("/legal/"):
         status, body = page(path)

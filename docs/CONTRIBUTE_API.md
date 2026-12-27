@@ -5,7 +5,7 @@ The Hermit **master** is the owner dashboard (`owner-dashboard/`, port 8821, rea
 Both sides of this contract are built from this file. Change it only together.
 
 ## Rules that hold everywhere
-- Opt-in. Nothing leaves the app until the person has agreed (first run) AND taps "Share this chat" for that chat with the rights box ticked. The first-run agreement can be refused and changed later in Settings.
+- Opt-in. Nothing leaves the app until the person has agreed (the optional box on the terms screen, or Settings) AND taps "Share this chat" for that chat with the rights box ticked. The answer can be changed later in Settings.
 - The agreement text and its version live on the master (`owner-dashboard/contribute_terms.md`) and are served by `GET /api/contribute/terms`. The app shows what the master serves. The master logs every give and every revoke (append only).
 - Names are replaced inside the message text on receipt (shared function `namepseudo`, from PR #53), speaker labels become P1, P2 ...; contact details are masked. Stored text is the replaced text only. This is pseudonymisation, not anonymisation, and the terms say so.
 - No private chat of the owner is ever used in tests, fixtures or docs. Made-up chats only.
@@ -38,6 +38,7 @@ With no SMTP host the mailer works in **outbox mode**: each message is written t
    - Rate limit: 10 per hour per IP (the IP is not stored).
 3. `GET /api/contribute/status` (Bearer) -> `{"install_id","consented":true,"revoked":false,"shared_chats":n,"shared_windows":n,"terms_version","needs_reconsent":false}`. 401 for an unknown or revoked token.
 4. `POST /api/contribute/chat` (Bearer) body `{"messages":[{"who","text","at"}], "rights": true}` -> `202 {"accepted":true,"chat_id","position":n}` or `200 {"accepted":true,"duplicate":true}` (same content already queued).
+   - 409 when the sharing terms changed since this install agreed: nothing is taken until the person agrees again in Settings.
    - `rights` must be `true`. 4 to 20000 messages, each text at most 4000 characters, body at most 5 MB, at most 20 chats per install per day (429 after that).
    - The chat goes to an inbox table after name replacement. In `local` mode one background worker takes inbox chats one at a time through `teach_ingest.process` into pool `real:app`, with the Claude box OFF (local Ollama only); in `pull` mode the chat waits for a pull worker (see Worker modes). The route returns immediately; reading takes minutes. Each queued item is recorded in `contrib_items(install_id, item_id)`.
 5. `POST /api/contribute/revoke` (Bearer) -> `{"revoked":true,"inbox_deleted":n,"items_deleted":n}`.
@@ -61,9 +62,9 @@ The worker routes need `X-Hermit-Worker-Key: <HERMIT_WORKER_KEY>` (compared in c
 `GET /api/teach/contributors` (owner) also carries `"inbox":{"waiting","reading","failed","done","mode"}`, and a `leased` chat counts as pending.
 
 ## The app (`hermit-app/index.html`)
-- Master address: first `<meta name="hermit-master" content="...">`, then `localStorage["hermit.master.url"]` (set from a `?master=` address in the URL), then, when the page is served by an engine, `GET /api/contribute/config` on the engine -> `{"master_url"}` (from the engine variable `PTB_MASTER_URL`). No address: the whole feature is hidden and the app behaves as today.
+- Master address: first `<meta name="hermit-master" content="...">`, then `localStorage["hermit.master.url"]` (set from a `?master=` address in the URL), then, when the page is served by an engine, `GET /api/contribute/config` on the engine -> `{"master_url"}` (from the engine variable `PTB_MASTER_URL`), then, in the signed-in full app, `GET /api/gate/sharing` -> `{"master_url"}` (the server itself, or null when this organization may not share). No address: the whole feature is hidden.
 - Engine CSP: when `PTB_MASTER_URL` is set, `connect-src` of the engine's page headers also allows that one origin.
-- First run (feature on, no stored answer): a modal "Help improve Hermit?" with the terms text from the master, buttons "No thanks" and "Yes, I agree". "No thanks" is remembered and never blocks the app. "Yes" calls register and stores `install_id` and `token` in `localStorage` (`hermit.contrib`).
+- The question is asked once, as an optional box under the three on the terms screen (never ticked in advance, never required; `terms.py`). It links to the sharing terms (`/legal/training`, `/legal/training-phantom`). A tick makes the server register the install and the accept screen keeps `install_id` and `token` in `localStorage` (`hermit.contrib`). The apps show no window of their own later; Settings can change the answer. A plan without `teach`, and a VIP one, are not asked.
 - After an analysis, for a person who agreed: a card "Share this chat to improve Hermit" with the rights box and a button. States: sending, queued, already shared, master not reachable (retry button; nothing is kept in the browser after a failure).
 - Settings: "Sharing for training": agreed or not, the short install id, "Change my answer", and "Stop sharing and delete what I shared" (confirm, then revoke).
 - Phone width, keyboard use, plain language, no external requests except to the master address.

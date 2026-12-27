@@ -13180,8 +13180,8 @@ html.hm .cs-msg.bad{color:#ffb3a8}
    Kept in this browser: localStorage "hermit.contrib" = {answer, install_id, token, terms_version, master, older}. A chat is never kept here, not even after a failure. Own script: it can never stop the app from working. */
 (function(){
   'use strict';
-  var KEY='hermit.contrib', KEYM='hermit.master.url', DELAY_MS=4000, MAX_MSGS=20000, MAX_TEXT=4000, MAX_BYTES=5*1024*1024;
-  var master=null, born=Date.now(), mem=null, memUsed=false, lastFocus=null;
+  var KEY='hermit.contrib', KEYM='hermit.master.url', MAX_MSGS=20000, MAX_TEXT=4000, MAX_BYTES=5*1024*1024;
+  var master=null, mem=null, memUsed=false, lastFocus=null;
   function $(id){ return document.getElementById(id); }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
   function say(t){ var l=$('cb-live'); if(l){ l.textContent=''; setTimeout(function(){ l.textContent=t; },30); } }
@@ -13199,7 +13199,6 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function tokens(s){ var a=[]; if(typeof s.token==='string'&&s.token) a.push(s.token); (Array.isArray(s.older)?s.older:[]).forEach(function(t){ if(typeof t==='string'&&t&&a.indexOf(t)<0) a.push(t); }); return a; }
   function put(patch){ var o=Object.assign({},st(),patch,{master:master}); Object.keys(o).forEach(function(k){ if(o[k]==null||(Array.isArray(o[k])&&!o[k].length)) delete o[k]; }); if(Array.isArray(o.older)) o.older=o.older.slice(-5); save(o); }
   function dropToken(s){ put({answer:null,token:null,install_id:null,older:tokens(s).filter(function(t){ return t!==s.token; })}); }       /* the server no longer knows this token: forget the answer */
-  function unanswered(s){ return s.answer!=='no'&&!isYes(s); }
 
   /* ---- the master ---- */
   function api(method,path,body,token,ms){
@@ -13262,10 +13261,6 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     openD(d,box);
   }
 
-  /* wait until the person can use the app (the welcome screen is gone, no other window is open), then a few seconds more */
-  function whenCalm(fn){ var since=0; (function tick(){ var blocked=document.documentElement.classList.contains('wl-on')||!!document.querySelector('dialog[open]'), now=Date.now(); if(blocked) since=0; else if(!since) since=now;
-    if(!blocked&&now-born>=DELAY_MS&&now-since>=DELAY_MS-1000) return fn(); setTimeout(tick,500); })(); }
-
   /* ---- the share card, after an analysis ---- */
   var C={mode:'idle',kind:'',msgs:null,n:null};
   function haveChat(){ return typeof PTB!=='undefined'&&!!PTB&&!!PTB.meta&&PTB.meta.source==='live'&&Array.isArray(PTB.msgs)&&PTB.msgs.length>=4; }
@@ -13278,7 +13273,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     msg.className='small cs-msg'+(m==='error'?' bad':'');
     msg.textContent=m==='sending'?'Sending ...':m==='queued'?'Thank you. Your chat is queued'+(typeof C.n==='number'?' (number '+C.n+' in line)':'')+'. Reading it takes a while, so you do not need to wait or keep this page open.':m==='dup'?'You already shared this chat. Nothing was added twice.':m==='error'?errText(C.kind):'';
   }
-  function errText(k){ return k==='revoked'?'Your sharing was switched off on the server, so this chat was not sent. You can say yes again in Settings, under Sharing for training.':k==='limit'?'You have reached the daily limit for shared chats. Nothing was sent. Please try again tomorrow.':k==='big'?'This chat is too big to share in one go. Nothing was sent.':k==='net'?'Could not reach the Hermit server. Nothing was sent and nothing was kept. Check your connection and try again.':'The server could not take this chat. Nothing was sent and nothing was kept. Try again in a moment.'; }
+  function errText(k){ return k==='changed'?'The sharing terms changed, so this chat was not sent. You can read and agree again in Settings, under Sharing for training.':k==='revoked'?'Your sharing was switched off on the server, so this chat was not sent. You can say yes again in Settings, under Sharing for training.':k==='limit'?'You have reached the daily limit for shared chats. Nothing was sent. Please try again tomorrow.':k==='big'?'This chat is too big to share in one go. Nothing was sent.':k==='net'?'Could not reach the Hermit server. Nothing was sent and nothing was kept. Check your connection and try again.':'The server could not take this chat. Nothing was sent and nothing was kept. Try again in a moment.'; }
   function fail(kind){ C.mode='error'; C.kind=kind; cardSync(); }
   function share(){
     if(C.mode==='sending'||!haveChat()||!$('cs-ok').checked) return; var s=st(); if(!isYes(s)){ fail('revoked'); return; }
@@ -13290,7 +13285,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
       if(r.status===202&&j&&j.accepted){ C.mode='queued'; C.n=typeof j.position==='number'?j.position:null; cardSync(); say('Your chat is queued.'); return; }
       if(r.status===200&&j&&j.accepted&&j.duplicate){ C.mode='dup'; cardSync(); return; }
       if(r.status===401){ dropToken(s); fail('revoked'); return; }
-      fail(r.status===429?'limit':r.status===413?'big':r.status===0?'net':'server'); }); }
+      fail(r.status===409?'changed':r.status===429?'limit':r.status===413?'big':r.status===0?'net':'server'); }); }
 
   /* ---- Settings: Sharing for training ---- */
   var setD=null;
@@ -13337,9 +13332,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function start(){
     var s=st();
     if(isYes(s)){ api('GET','status',null,s.token,15000).then(function(r){
-      if(r.status===401){ dropToken(s); sync(); whenCalm(function(){ askConsent(); }); return; }
-      if(r.ok&&r.json&&r.json.needs_reconsent) whenCalm(function(){ askConsent({reconsent:true}); }); }); }
-    else if(unanswered(s)) whenCalm(function(){ if(unanswered(st())) askConsent(); });
+      if(r.status===401){ dropToken(s); sync(); } }); }          /* nothing pops up here: the question is on the terms screen, and Settings holds the switch */
   }
   function init(){
     sync();
@@ -13355,7 +13348,9 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var m=document.querySelector('meta[name="hermit-master"]'), a=m&&okUrl(m.getAttribute('content')); if(a) return Promise.resolve(a);
     a=okUrl(lsGet(KEYM)); if(a) return Promise.resolve(a);
     if(!/^https?:$/.test(location.protocol)) return Promise.resolve(null);
-    return fetch('/api/contribute/config',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return (j&&okUrl(j.master_url))||null; },function(){ return null; });
+    var ask=function(u,o){ return fetch(u,o).then(function(r){ return r.ok?r.json():null; }).then(function(j){ return (j&&okUrl(j.master_url))||null; },function(){ return null; }); };
+    /* the signed-in full app: the server it runs on says whether chats can be shared with it */
+    return ask('/api/contribute/config',{cache:'no-store'}).then(function(a){ return a||ask('/api/gate/sharing',{cache:'no-store',credentials:'same-origin'}); });
   }
   function go(){ resolve().then(function(a){ master=a; if(!master) return; init(); start(); }).catch(function(e){ console.warn('contribute',e); }); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();

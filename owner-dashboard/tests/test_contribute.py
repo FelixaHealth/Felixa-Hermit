@@ -256,6 +256,13 @@ class Chat(Base):
     def tearDown(self):
         C.start_worker = self.keep_worker; super().tearDown()
 
+    def test_a_chat_is_not_taken_under_sharing_terms_the_person_never_saw(self):
+        reg = self.register(); old = C.TERMS_PATH
+        p = os.path.join(tempfile.mkdtemp(), "t.md"); open(p, "w").write(open(old).read().replace("2026-12-26-1", "2027-01-05-1")); C.TERMS_PATH = p
+        try: status, data, _ = self.share(reg)
+        finally: C.TERMS_PATH = old
+        self.assertEqual(status, 409); self.assertIn("Sharing for training", data["error"])
+
     def test_a_chat_is_accepted_and_stored_with_names_and_contacts_replaced(self):
         C.start_worker = lambda: None                                     # look at the inbox before the worker takes it
         reg = self.register(); s, d, _ = self.share(reg)

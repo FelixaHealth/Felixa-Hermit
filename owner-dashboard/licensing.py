@@ -672,14 +672,15 @@ def _terms(h, method: str) -> None:
         return _fail(h, 401, "Not allowed")
     email, account = _terms_who(r)
     product = (_query(h).get("product") or "phantom")
+    training = ((plan_of(r["org_id"]) or {}).get("features") or {}).get("teach") is not False
     if method == "GET":
-        out = terms.state(h, email, product, "", account)
-        for box in out.get("boxes", []):
+        out = terms.state(h, email, product, "", account, training=training)
+        for box in out.get("boxes", []) + ([out["training"]] if "training" in out else []):
             box["url"] = config.PUBLIC_URL + "/" + box["url"]                    # the app is at another address than the documents
         return _reply(h, 200, out)
     if _too_many(h, "terms", 30):
         return _fail(h, 429, "Too many tries. Try again later.")
-    status, out, _ = terms.accept(h, _body(h), email, r["org_id"], product, account)
+    status, out, _ = terms.accept(h, _body(h), email, r["org_id"], product, account, training=training)
     return _reply(h, status, out)
 
 

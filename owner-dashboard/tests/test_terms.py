@@ -143,6 +143,66 @@ class TheRecord(unittest.TestCase):
 
 
 
+class TheOptionalBox(unittest.TestCase):
+    """Sharing chats for training: asked once, on the terms screen, never required and never ticked for anybody."""
+    def setUp(self):
+        import config, contribute, teach_store
+        self.config, self.C, self.T = config, contribute, teach_store
+        self.keep = (config.DB_PATH, teach_store.PATH, config.CONTRIBUTE, os.environ.get("HERMIT_LEGAL_DIR"))
+        d = tempfile.mkdtemp(prefix="termsbox-")
+        config.DB_PATH, teach_store.PATH, config.CONTRIBUTE = os.path.join(d, "t.db"), os.path.join(d, "teach.db"), True
+        os.environ["HERMIT_LEGAL_DIR"] = with_policies()
+        self.send, terms.send_copy = terms.send_copy, lambda to, app="hermit": None
+        self.tell, contribute._notify = contribute._notify, lambda *a, **k: None
+
+    def tearDown(self):
+        terms.send_copy, self.C._notify = self.send, self.tell
+        self.config.DB_PATH, self.T.PATH, self.config.CONTRIBUTE = self.keep[:3]
+        os.environ.pop("HERMIT_LEGAL_DIR", None)
+        if self.keep[3]: os.environ["HERMIT_LEGAL_DIR"] = self.keep[3]
+
+    def installs(self):
+        with self.C._db() as c: return [dict(r) for r in c.execute("SELECT product FROM contrib_installs")]
+
+    def shown(self, app="hermit", **kw):
+        return terms.state(H(), "a@example.test", app, training=True, **kw)
+
+    def test_it_is_offered_apart_from_the_three_and_only_where_it_can_be_used(self):
+        out = self.shown()
+        self.assertEqual((len(out["boxes"]), out["training"]["text"], out["training"]["url"]),
+                         (3, "Optional: I agree to share chats I choose, to help improve Felixa.", "legal/training"))
+        self.assertEqual(self.shown("phantom")["training"]["url"], "legal/training-phantom")
+        self.assertNotIn("training", terms.state(H(), "a@example.test", "hermit"))                  # Master, or a plan without sharing
+        self.config.CONTRIBUTE = False
+        self.assertNotIn("training", self.shown())
+
+    def test_left_unticked_nothing_is_recorded_and_the_app_opens(self):
+        status, out, _ = terms.accept(H(), {"boxes": ALL, "training": ""}, "a@example.test", training=True)
+        self.assertEqual((status, out, self.installs()), (200, {"ok": True}, []))
+        self.assertFalse(terms.needed(H(), "a@example.test"))
+
+    def test_a_tick_makes_the_install_that_may_share(self):
+        hash_ = self.shown("phantom")["training"]["hash"]
+        status, out, _ = terms.accept(H(), {"boxes": ALL, "training": hash_}, "a@example.test", app="phantom", training=True)
+        self.assertEqual(status, 200)
+        self.assertEqual(self.installs(), [{"product": "phantom"}])
+        self.assertTrue(out["training"]["token"] and out["training"]["install_id"].startswith("INS-"))
+
+    def test_the_tick_does_not_replace_any_of_the_three(self):
+        hash_ = self.shown()["training"]["hash"]
+        status, _, _ = terms.accept(H(), {"boxes": {**ALL, "terms": False}, "training": hash_}, "a@example.test", training=True)
+        self.assertEqual((status, self.installs()), (400, []))
+
+    def test_other_sharing_terms_than_the_ones_shown_record_nothing(self):
+        status, _, _ = terms.accept(H(), {"boxes": ALL, "training": "0" * 64}, "a@example.test", training=True)
+        self.assertEqual((status, self.installs(), terms.history("user:a@example.test")), (409, [], []))
+
+    def test_the_box_has_a_page_to_read(self):
+        for product, name in (("hermit", b"Help improve Hermit"), ("phantom", b"Help improve Felixa Phantom")):
+            body = terms.training_page(product)
+            self.assertIn(b"<h1>" + name, body); self.assertIn(b"<li>", body)
+
+
 class TheDoor(unittest.TestCase):
     """The running server: Hermit's own address and Master."""
     HOST = "app.test"
@@ -216,6 +276,19 @@ class TheDoor(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/terms", cookie=cookie)[1], {"needed": False})
         self.assertEqual(self.call("GET", "/legal/terms")[0], 200)                    # the agreement itself is readable
         self.assertEqual(self.call("GET", "/legal/privacy-policy")[0], 404)
+
+    def test_the_app_learns_where_to_share_only_when_the_plan_allows(self):
+        cookie = self.signin()
+        status, _, _, more = self.call("POST", "/api/terms", {"boxes": ALL, "email": "s@example.test"}, cookie=cookie)
+        cookie = cookie + "; " + more
+        with mock.patch.object(self.config, "CONTRIBUTE", True), mock.patch.object(self.config, "PUBLIC_URL", "https://example.test/master"):
+            self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": "https://example.test/master"})
+            with mock.patch.object(self.gateway, "_plan", lambda org: {"features": {"teach": False}}):
+                self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": None})
+            with mock.patch.object(self.gateway, "_plan", lambda org: {"brand": "vip", "features": {}}):
+                self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": None})
+        with mock.patch.object(self.config, "CONTRIBUTE", False):
+            self.assertEqual(self.call("GET", "/api/gate/sharing", cookie=cookie)[1], {"master_url": None})
 
     def test_master_holds_an_account_until_it_accepts(self):
         email = "m" + os.urandom(3).hex() + "@example.test"
