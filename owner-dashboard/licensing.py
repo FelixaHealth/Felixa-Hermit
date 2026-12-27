@@ -32,7 +32,7 @@ ASK_KINDS = ("signup", "request", "locked", "removal", "wish", "declined", "deni
 ASKED_ACTIONS = ("lic.wish", "lic.declined", "lic.request", "lic.renew_request", "lic.signup", "key.request", "product.request")   # audit lines that the same list shows in plain words
 WISH_PER_HOUR, WISH_MAX = 10, 120
 FEATURE_LABELS = {"analysis": "New analysis", "upload": "Upload chats and screenshots", "live": "Live (Radar, live sources)", "stage": "Stage chart and Profiles", "escalation": "Escalation (FEM)",
-                  "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Predictive forecast",
+                  "toxic": "Toxic (TEM)", "deescalation": "De-escalation (DEM)", "patternmap": "Pattern Map", "results": "Results and Insights", "predictive": "Forecast",
                   "tension": "Tension layer", "decipher": "Deciphier", "chat": "Felixa Chat", "teach": "Sharing chats for training",
                   "health": "Community Health", "tracks": "Track graphs", "highrisk": "High Risk", "pdf": "Report", "vibe": "Vibe Check", "sentiment": "Sentiment", "heated": "Heated language", "empathy": "Empathy", "badges": "Badges & Alerts"}
 # The options a person can ask for on a request form, per product (docs/REQUEST_OPTIONS_API.md). `teach` is never here: it is the owner's own switch, not something a customer picks.
@@ -47,7 +47,7 @@ CATALOGS = {
                ("deescalation", "De-escalation (DEM)", "See what calms a conversation down.", "function"),
                ("patternmap", "Pattern Map", "A map of the patterns across chats.", "function"),
                ("results", "Results and Insights", "Summaries of what a chat showed.", "function"),
-               ("predictive", "Predictive forecast", "A forecast of the next stretch of a chat.", "function"),
+               ("predictive", "Forecast", "A forecast of the next stretch of a chat.", "function"),
                ("tension", "Tension layer", "A view of where tension builds.", "function"),
                ("decipher", "Deciphier", "Plain-language reading of what a message means.", "function"),
                ("chat", "Felixa Chat", "Talk through a chat with Felixa.", "function"),
