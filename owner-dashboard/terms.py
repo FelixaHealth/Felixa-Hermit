@@ -108,16 +108,19 @@ def history(account):
 
 
 def send_copy(email, app="hermit"):
-    """The copy of what was accepted: the agreement in full, and where every version can be read. Never raises; a send that fails stays in the outbox."""
+    """A short mail with a button to the agreement that was accepted, and links to the two policies, each at its version, so the same
+    words can be read, printed and saved later. Never raises; a send that fails stays in the outbox."""
     try:
         import licensing, mail_html
-        version, text, _ = read("terms")
         base = config.PUBLIC_URL
-        links = "\n".join(f"{name}: {base}/legal/{page}/{read(page)[0]}" for page, _, name, _ in DOCS)
-        plain = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", text)
-        body = f"This is your copy of the terms you accepted on {time.strftime('%Y-%m-%d', time.gmtime())}.\n\n{links}\n\n----\n\n{plain}"
-        subject = f"Your copy of the Felixa terms (version {version})"
-        licensing._mail(email, subject, body, "terms_copy", mail_html.from_text(subject, body, app))
+        (first, *others) = [(name, f"{base}/legal/{page}/{read(page)[0]}", read(page)[0]) for page, _, name, _ in DOCS]
+        heading = "You accepted the Felixa terms"
+        intro = f"Version {first[2]} · {time.strftime('%B %d, %Y', time.gmtime()).replace(' 0', ' ')} (UTC)\nRead, print or save them any time."
+        button = "Read your terms"
+        links = [(label, url) for label, (_, url, _) in zip(("Privacy Policy", "Acceptable Use Policy"), others)]
+        body = mail_html.text(heading, intro, [], button, first[1]) + "".join(f"{label}: {url}\n" for label, url in links)
+        html = mail_html.render(app, heading, intro, [], button, first[1], links=links)
+        licensing._mail(email, f"Your Felixa terms (version {first[2]})", body, "terms_copy", html)
     except Exception as e:
         log.warning("copy of the terms not sent: %s", type(e).__name__)
 
