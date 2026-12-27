@@ -12321,7 +12321,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       if(lines.length===shownN) return;
       shownN=lines.length; list.textContent='';
       if(!lines.length){ var none=d.createElement('li'); none.textContent='No words yet'; list.appendChild(none); }
-      lines.forEach(function(l){ var li=d.createElement('li'); li.appendChild(window.LiveRadar.avatar(l.who)); li.appendChild(d.createTextNode(' '+l.text)); list.appendChild(li); });
+      lines.forEach(function(l){ var li=d.createElement('li'); var n=d.createElement('b'); n.textContent=String(l.who).replace(/\D+/g,'')||'1'; li.appendChild(n); li.appendChild(d.createTextNode(l.text)); list.appendChild(li); });
       list.scrollTop=list.scrollHeight;
     };
     paint(); reading=setInterval(paint,700);
@@ -16179,7 +16179,6 @@ body.live-radar #vr-win[data-mini] .vr-x{display:none!important}
 #hm-con .hc-av,#vr-win .hc-av{display:flex;align-items:center;gap:2px;height:20px;flex:none}
 #hm-con .hc-sig li:has(.hc-av){display:flex;gap:6px;align-items:flex-start}#hm-con .hc-sig li:has(.hc-av) span{min-width:0}
 #hm-con .hc-av i,#vr-win .hc-av i{font-style:normal;font-size:11px}
-#vr-win .vr-script li:has(.hc-av){display:flex;gap:6px;align-items:flex-start}
 @keyframes hc-flash{50%{opacity:.2}} #hc-signs .hc-flash{animation:hc-flash .8s steps(2,end) infinite}
 @media (prefers-reduced-motion:reduce){#hc-signs .hc-flash{animation:none}}
 html body.said-open #hm-con#hm-con:not([data-big]) :is(#hm-trk,.hc-sig,.hc-pat){display:none!important}      /* the words take their place, so nothing lies under them */
@@ -16264,9 +16263,9 @@ body.live-radar #radar #rdsvg{width:100%;height:100%;background:transparent!impo
 #vr-win[data-mini][data-stage=listen] .vr-time{color:#f2e2b0;font-variant-numeric:tabular-nums}
 #vr-win .vr-script[hidden]{display:none}
 #vr-win .vr-script{display:flex;flex-direction:column;gap:6px;width:100%;min-height:0;padding:0 8px 6px;box-sizing:border-box;text-align:left}
-#vr-win .vr-script ol{margin:0;padding:6px 10px;list-style:none;max-height:48dvh;overflow:auto;border:1px solid rgba(226,182,73,.5);border-radius:10px;font-size:14px;line-height:1.35}
-#vr-win .vr-script li+li{margin-top:5px}
-#vr-win .vr-script b{color:#f7a21b;margin-right:4px}
+#vr-win .vr-script ol{margin:0;padding:8px 10px;list-style:none;height:37dvh;overflow:auto;background:#fff;color:#000;border:1px solid #e2b649;border-radius:10px;font-size:13px;line-height:1.45}      /* a plain page that rises from the foot */
+#vr-win .vr-script li+li{margin-top:6px}
+#vr-win .vr-script li b{display:inline-block;min-width:14px;margin-right:4px;color:#000}
 #vr-win .vr-script>div{display:flex;gap:6px}
 #vr-win .vr-script>div button{flex:1;min-width:0}
 #vr-win .vr-script button{height:34px;border:0;border-radius:9px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),0 3px 0 #000;color:#140f05;font:inherit;font-weight:700}
