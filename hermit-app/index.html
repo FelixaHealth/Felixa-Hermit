@@ -12194,7 +12194,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function say(t){ var p=el('say'); p.textContent=''; p.hidden=!t; if(!t) return; var x=d.createElement('span'); x.textContent=t; p.insertAdjacentHTML('afterbegin',IC.folder); p.appendChild(x); }
   function bar(done,all){ var b=el('bar'); b.hidden=all===undefined; if(all!==undefined){ b.max=all||1; if(done===null) b.removeAttribute('value'); else b.value=done; } }
   function stage(name){
-    if(name!=='listen') mini(false);
+    if(name!=='listen'&&!(name==='review'&&win.hasAttribute('data-mini'))) mini(false);      /* after Stop the listening screen stays, with the recording's buttons under it */
     win.setAttribute('data-stage',name);
     [].forEach.call(win.querySelectorAll('[data-on]'),function(n){ n.hidden=n.getAttribute('data-on').split(' ').indexOf(name)<0; });
     [].forEach.call(win.querySelectorAll('button,select,input'),function(n){ n.disabled=false; });
@@ -15443,7 +15443,7 @@ body.live-radar #radar{padding-bottom:150px}</style>
    from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
 window.LiveRadar=(function(){
   var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false,full=null,phan=null,deep=null,ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0},idle=false,gen=0,off=false,busy={},again={},lifted=0,lift=0;
-  function reset(){ msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; deep=null; clearTimeout(ai.timer); ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0}; started=0; noted={at:0,text:''}; gen++; off=false; busy={}; again={}; lifted=0; lift=0; strip(); }
+  function reset(){ zoom(''); msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; deep=null; clearTimeout(ai.timer); ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0}; started=0; noted={at:0,text:''}; gen++; off=false; busy={}; again={}; lifted=0; lift=0; strip(); }
   function mark(n,m){ marks.push({exchange_id:'mic',n:n,mark:m}); }
   function add(who,text,heard){
     var n=msgs.length+1, was=stage;
@@ -15543,7 +15543,9 @@ window.LiveRadar=(function(){
   /* what to do, in literal words: calm, tense, hurtful, fight, cooling. Fixed suggestions, not a reading of the person */
   var DO=['Continue. Ask a question.','Slow down. Ask: \u201cWhat do you mean?\u201d','Do not answer back. Say: \u201cLet us slow down.\u201d','Stop. Take a break. Leave if you feel unsafe.','Accept it. Stay calm.'];
   var STATE=[['Listening','No words heard yet.'],['Calm','No warning signs heard.'],['Tension','Someone sounds annoyed or tense.'],['Hurtful moment','Something hurtful was said.'],['Escalation','This is a fight now.'],['Cooling down','Someone is trying to calm things.']];
-  var hand_={k:'',until:0};
+  var hand_={k:'',until:0}, big='';
+  var BIG={now:'Now',radar:'Radar',sig:'Signals',pat:'Patterns',trk:'Timeline'};
+  function zoom(k){ if(k===big) return; big=k; if(!shown) return; var c=con(); if(k) c.dataset.big=k; else delete c.dataset.big; c.querySelector('.hc-zx span').textContent=BIG[k]||''; say(); }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text) e.textContent=text; return e; }
   function con(){
     var c=document.getElementById('hm-con'); if(c) return c;
@@ -15551,14 +15553,21 @@ window.LiveRadar=(function(){
     ['hc-sits','hc-verdict','hc-mid','hc-pat'].forEach(function(n){ c.appendChild(el('div',n)); });
     var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-sig'));
     var t=el('canvas'); t.id='hm-trk'; c.appendChild(t);
-    var go=el('div','hc-go'), old=el('button','hc-old','History'), mic=el('button','hc-mic');
-    old.type=mic.type='button'; old.title='Past analyses on the Radar'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
+    var go=el('div','hc-go'), mic=el('button','hc-mic');
+    mic.type='button'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
     mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-    old.onclick=function(){ close(); }; mic.onclick=function(){ var b=document.getElementById('vr-top'); if(b) b.click(); };
-    go.appendChild(old); go.appendChild(mic); c.appendChild(go);
+    mic.onclick=function(){ var b=document.getElementById('vr-top'); if(b) b.click(); };
+    go.appendChild(mic); c.appendChild(go);
     var v=c.querySelector('.hc-verdict'); v.setAttribute('role','status');
     var h=el('span','hc-hand'); h.setAttribute('aria-hidden','true'); h.innerHTML='<svg viewBox="0 0 24 24"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-1c-2.5 0-3.6-1-5-3l-3-4.5c-.7-1.200 1-2.300 2-1.300z"/><\u002fsvg>';
     v.appendChild(el('strong')); v.appendChild(el('span','hc-mean')); v.appendChild(h); var bar=el('span','hc-bar'); for(var i=0;i<4;i++) bar.appendChild(el('i')); v.appendChild(bar); v.appendChild(el('em')); v.appendChild(el('p'));
+    var zx=el('div','hc-zx'), x=el('button','','\u00d7'); x.type='button'; x.setAttribute('aria-label','Close'); x.title='Close'; x.onclick=function(e){ e.stopPropagation(); zoom(''); }; zx.appendChild(el('span')); zx.appendChild(x); c.insertBefore(zx,c.firstChild);
+    var PARTS=[['.hc-verdict','now'],['.hc-slot','radar'],['.hc-sig','sig'],['.hc-pat','pat'],['#hm-trk','trk']];
+    PARTS.forEach(function(q){ var e=c.querySelector(q[0]); e.tabIndex=0; e.title='Enlarge'; });
+    var open=function(e){ if(big) return; PARTS.some(function(q){ if(!e.target.closest(q[0])) return false; zoom(q[1]); return true; }); };
+    c.addEventListener('click',open);
+    c.addEventListener('keydown',function(e){ if(e.key==='Enter') open(e); else if(e.key==='Escape') zoom(''); });
+    var sec=document.getElementById('radar'); if(sec) sec.addEventListener('click',function(e){ if(shown&&!big&&e.target.closest('#rdsvg')) zoom('radar'); });
     document.body.appendChild(c); return c;
   }
   function place(){
@@ -15594,22 +15603,25 @@ window.LiveRadar=(function(){
     v.querySelector('em').textContent=now>=3?'High risk':now===2?'Raised risk':now?'Some risk':'Low risk';
     [].forEach.call(v.querySelectorAll('.hc-bar i'),function(b,i){ b.toggleAttribute('data-on',i<=Math.min(3,now)&&!!msgs.length); });
     var tip=v.querySelector('p'); tip.textContent=''; tip.appendChild(el('b','','Do now')); tip.appendChild(document.createTextNode(DO[eased?4:now>=3?3:now===2?2:now?1:0]));
-    var list=c.querySelector('.hc-sig'), rows=events().slice(-4).reverse(); list.textContent='';
-    if(noted.text&&performance.now()-noted.at<6000) rows=[{note:noted.text}].concat(rows).slice(0,4);
+    var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-4).reverse(); list.textContent='';
+    if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
     rows.forEach(function(x){ var li=el('li'), who=x.note?'Both':x.m.who.replace('Speaker ','Person '), b=el('b','',who); if(!x.note) b.style.color=VOICE[(+x.m.who.split(' ')[1]-1)%6||0]; li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); list.appendChild(li); });
     if(!rows.length){ var li=el('li'); li.appendChild(el('span','','No signals')); list.appendChild(li); }
     var p=patterns(top), pat=c.querySelector('.hc-pat'); pat.textContent=''; pat.dataset.s=p.list.length?(p.kind==='Toxic'?'high':'mid'):'calm';
-    var head=el('div','hc-ph'); head.appendChild(el('strong','',p.list.length?p.kind+(p.list.length>1?' patterns':' pattern'):'No pattern yet'));
+    /* one row: the kind of pattern, the codes and the Vibe. Enlarged: every pattern explained, then the key to the letters on the tracks */
+    var wide=big==='pat', head=el('div','hc-ph');
+    head.appendChild(el('strong','',p.list.length?p.kind+(p.list.length>1?' patterns':' pattern'):'No pattern yet'));
+    if(!wide) p.list.slice(0,3).forEach(function(x){ head.appendChild(el('b','',x.code)); });
+    if(!wide&&p.list.length>3) head.appendChild(el('i','','+'+(p.list.length-3)));
     if(p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
     var vb=phan&&phan.vibe; if(vb&&typeof vb.score==='number') head.appendChild(el('em','','Vibe '+vb.score+'/10'));
     pat.appendChild(head);
-    /* as many rows as fit, never a cut one: the patterns first, then the key to the letters on the tracks */
-    var key=[['T','Tension starts','The mood cools.'],['T\u2032','Tense reply','Irritation, hurt or sarcasm comes back.'],['I','Hurtful moment','A hostile message was said.'],['E','Escalation','The fight got stronger.'],['G','Calming words','Someone tried to calm things.'],['Q','Being ignored','Messages got no answer.']];
-    var add=function(code,name,why,cls){ var row=el('div','hc-pr '+(cls||'')), text=el('p'); row.appendChild(el('b','',code)); text.appendChild(el('strong','',name+(why?'. ':''))); text.appendChild(document.createTextNode(why)); row.appendChild(text); pat.appendChild(row); if(pat.scrollHeight>pat.clientHeight+1){ pat.removeChild(row); return false; } return true; };
+    if(wide){
+      var add=function(code,name,why,cls){ var row=el('div','hc-pr '+(cls||'')), text=el('p'); row.appendChild(el('b','',code)); text.appendChild(el('strong','',name+(why?'. ':''))); text.appendChild(document.createTextNode(why)); row.appendChild(text); pat.appendChild(row); };
+      p.list.forEach(function(x){ add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why); });
+      [['T','Tension starts','The mood cools.'],['T\u2032','Tense reply','Irritation, hurt or sarcasm comes back.'],['I','Hurtful moment','A hostile message was said.'],['E','Escalation','The fight got stronger.'],['G','Calming words','Someone tried to calm things.'],['Q','Being ignored','Messages got no answer.']].forEach(function(k){ add(k[0],k[1],k[2],'hc-key'); });
+    }
     if(idle){ v.querySelector('strong').textContent='Ready'; v.querySelector('.hc-mean').textContent='Tap the microphone.'; v.querySelector('em').textContent=''; v.querySelector('p').textContent=''; }
-    place();
-    var shownN=0; p.list.some(function(x){ if(!add(x.code,x.name+(x.n>1?' \u00d7'+x.n:''),x.why)) return true; shownN++; return false; });
-    if(p.list.length>shownN) head.insertBefore(el('i','','+'+(p.list.length-shownN)),head.children[1]||null); key.some(function(k){ return !add(k[0],k[1],k[2],'hc-key'); });
     place(); track();
   }
   function hand(k){ hand_={k:k,until:performance.now()+1000}; var h=con().querySelector('.hc-hand'); h.dataset.k=k; clearTimeout(hand_.off); hand_.off=setTimeout(function(){ delete h.dataset.k; },1000); }
@@ -15677,11 +15689,13 @@ window.LiveRadar=(function(){
     if(!idle){ close(); idle=true; }
     shown=true; window.scrollTo(0,0); document.body.classList.add('live-radar','radar-idle'); draw(); say(); if(!clock) clock=setInterval(function(){ if(shown){ place(); track(); } },500); requestAnimationFrame(say);
   }
-  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.nv[data-s=radar]')) setTimeout(ready,0); });
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.nv[data-s=radar],#ov-radar-link')) setTimeout(ready,0); });
+  /* an app that opens on the Radar shows this screen too, once the welcome is gone */
+  window.addEventListener('load',function(){ var n=0, t=setInterval(function(){ if(document.documentElement.classList.contains('wl-on')) return; if(!msgs.length&&!idle) ready(); if(idle||++n>12) clearInterval(t); },500); });
   (function(){ var sec=document.getElementById('radar'); if(sec) new MutationObserver(function(){ if(idle&&sec.classList.contains('hide')) close(); }).observe(sec,{attributes:true,attributeFilter:['class']}); })();
   function open(){ idle=false; document.body.classList.remove('radar-idle'); shown=true; document.body.classList.add('live-radar'); window.show('radar'); draw(); if(!started) started=Date.now(); say(); if(!clock) clock=setInterval(function(){ if(shown){ place(); track(); } },500); requestAnimationFrame(say); }
-  function hide(){ shown=false; idle=false; document.body.classList.remove('live-radar','radar-idle'); clearInterval(clock); clock=null; var sec=document.getElementById('radar'), svg=document.getElementById('rdsvg'); if(sec){ sec.style.top=sec.style.left=sec.style.width=sec.style.height=''; } if(svg&&svg.dataset.crop){ svg.setAttribute('viewBox',svg.dataset.crop); delete svg.dataset.crop; delete svg.dataset.want; } }
-  function close(){
+  function hide(){ zoom(''); shown=false; idle=false; document.body.classList.remove('live-radar','radar-idle'); clearInterval(clock); clock=null; var sec=document.getElementById('radar'), svg=document.getElementById('rdsvg'); if(sec){ sec.style.top=sec.style.left=sec.style.width=sec.style.height=''; } if(svg&&svg.dataset.crop){ svg.setAttribute('viewBox',svg.dataset.crop); delete svg.dataset.crop; delete svg.dataset.want; } }
+  function close(){ zoom('');
     var had=drawn; drawn=false; hide(); reset(); if(!had) return;
     setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source); rdRebuild(); RD.play=true; var b=document.getElementById('rdplay'); if(b) b.textContent='Pause'; paint();
   }
@@ -15776,15 +15790,16 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con em{grid-area:risk;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;text-align:right}
 #hm-con .hc-verdict p{grid-area:tip;margin:0;min-height:22px;max-height:38px;overflow:hidden;font-size:15px;line-height:19px;font-weight:700;color:#fff6d8;display:flex;gap:8px;align-items:center}
 #hm-con .hc-verdict p b{flex:none;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:5px;background:linear-gradient(180deg,#ffc04a,#e48d0a);color:#241a08}
-#hm-con .hc-mid{flex:none;height:min(56vw,27dvh);display:flex;gap:6px}
-#hm-con .hc-slot{width:min(56vw,27dvh);flex:none;border-radius:14px}
+#hm-con .hc-mid{flex:none;height:min(64vw,34dvh);display:flex;gap:6px}
+#hm-con .hc-slot{width:min(64vw,34dvh);flex:none;border-radius:14px}
 #hm-con .hc-sig{flex:1;min-width:0;margin:0;padding:4px 8px;list-style:none;overflow:hidden;display:flex;flex-direction:column;gap:3px}
 #hm-con .hc-sig li{flex:none;overflow:hidden;font-size:12px;line-height:14px}
 #hm-con .hc-sig li+li{border-top:1px solid rgba(226,182,73,.25);opacity:.65;padding-top:2px}
 #hm-con .hc-sig b{display:block;font-size:11px;line-height:13px;text-transform:uppercase}
 #hm-con .hc-sig span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#hm-con .hc-pat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:4px 8px;font-size:12px;line-height:15px}
-#hm-con .hc-ph{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+#hm-con .hc-pat{flex:none;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:4px 8px;font-size:12px;line-height:15px}
+#hm-con .hc-ph{display:flex;flex:none;align-items:center;gap:8px;min-width:0;height:22px;white-space:nowrap}
+#hm-con .hc-ph b{flex:none;padding:0 4px;border-radius:5px;border:1px solid currentColor;font-size:11px;line-height:15px}
 #hm-con .hc-ph strong{font-size:13px;text-transform:uppercase;letter-spacing:.04em}
 #hm-con .hc-ph span{min-width:0;overflow:hidden;text-overflow:ellipsis;color:#f2e2b0}
 #hm-con .hc-ph i{font-style:normal;color:#f2e2b0}
@@ -15795,7 +15810,21 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con .hc-pr p{margin:0;min-width:0;font-size:12px;line-height:15px;color:#f2e2b0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #hm-con .hc-pr p strong{color:#fff6d8}
 #hm-con .hc-pat[data-s=high]{color:#ff8a78;border-color:#c4301f}#hm-con .hc-pat[data-s=mid]{color:#ffd45a}
-#hm-con #hm-trk{display:block;flex:none;height:150px;width:100%}
+#hm-con #hm-trk{display:block;flex:1 1 0;min-height:126px;width:100%}
+#hm-con .hc-verdict,#hm-con .hc-slot,#hm-con .hc-sig,#hm-con .hc-pat,#hm-con #hm-trk{cursor:zoom-in}
+#hm-con .hc-zx{display:none}
+#hm-con[data-big] .hc-zx{display:flex;flex:none;align-items:center;justify-content:space-between;height:36px;margin-right:var(--float,0px);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#ffc04a}
+#hm-con .hc-zx button{flex:none;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border-radius:9px!important;background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;border:0!important;color:#241a08!important;font:700 22px/1 inherit;font-size:22px!important;cursor:pointer}
+#hm-con[data-big]>:not(.hc-zx){display:none!important}
+#hm-con[data-big] *{cursor:auto}#hm-con[data-big] .hc-zx button{cursor:pointer}
+#hm-con[data-big=now]>.hc-verdict,#hm-con[data-big=radar]>.hc-mid,#hm-con[data-big=sig]>.hc-mid,#hm-con[data-big=pat]>.hc-pat,#hm-con[data-big=trk]>#hm-trk{display:flex!important;flex:1 1 0!important;min-height:0;height:auto!important}
+#hm-con[data-big=trk]>#hm-trk{display:block!important}
+#hm-con[data-big=now]>.hc-verdict{flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+#hm-con[data-big=now]>.hc-verdict>strong{font-size:52px;line-height:1.05}#hm-con[data-big=now]>.hc-verdict>.hc-mean{font-size:22px}#hm-con[data-big=now]>.hc-verdict>p{font-size:22px}#hm-con[data-big=now]>.hc-verdict>.hc-bar{width:100%}
+#hm-con[data-big=radar] .hc-sig{display:none}#hm-con[data-big=radar] .hc-slot{width:100%!important;height:100%}
+#hm-con[data-big=sig] .hc-slot{display:none}#hm-con[data-big=sig] .hc-sig{flex:1;overflow:auto}
+#hm-con[data-big=sig] .hc-sig li{flex:none;font-size:17px}#hm-con[data-big=sig] .hc-sig li span{display:block;line-height:1.35;overflow:visible;white-space:normal;-webkit-line-clamp:unset}
+#hm-con[data-big=pat]>.hc-pat{flex-direction:column;overflow:auto}#hm-con[data-big=pat] .hc-pr{flex:none;font-size:16px}
 body.live-radar #radar{position:fixed;z-index:960;margin:0;padding:0;overflow:hidden;border-radius:14px;background:transparent;display:flex!important;flex-direction:column;pointer-events:none;perspective:520px}
 body.live-radar #radar>*:not(.chart){display:none!important}
 body.live-radar #radar>.chart~.chart{display:none!important}
@@ -15818,16 +15847,20 @@ body.live-radar #radar #rdsvg{width:100%;height:100%;background:transparent!impo
 #hm-con .hc-go{display:none}
 body.radar-idle #hm-con{z-index:20}body.radar-idle #radar{z-index:21}
 body.live-radar #rdsvg #rdlabels{display:none}
-body.radar-idle #hm-con .hc-go{display:grid;flex:none;grid-template-columns:1fr auto 1fr;justify-items:start;align-items:center;height:48px}
+body.radar-idle #hm-con .hc-go{display:flex;flex:none;justify-content:center;align-items:center;height:48px}
 body.radar-idle #hm-con .hc-verdict p{display:none}
 body.radar-idle #hm-con .hc-sits:has(~ .hc-go){margin-right:var(--float,0px)}
-@media (min-width:901px){#hm-con .hc-mid{height:36dvh}#hm-con .hc-slot{width:36dvh}}
+@media (min-width:901px){#hm-con .hc-mid{height:42dvh}#hm-con .hc-slot{width:42dvh}}
 #hm-con .hc-go button{margin:0!important;cursor:pointer;font:700 13px/1 inherit;border-radius:10px;border:1px solid rgba(226,182,73,.55)!important;background:#171209!important;color:#f2e2b0!important;height:40px;padding:0 14px}
 #hm-con .hc-go button.hc-mic{width:64px;display:grid;place-items:center;padding:0;background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
 #hm-con .hc-mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media (max-height:720px){#hm-con #hm-trk{height:126px}#hm-con .hc-sig li:nth-child(n+4){display:none}}</style>
+@media (max-height:720px){#hm-con .hc-sig li:nth-child(n+4){display:none}}</style>
 <style>/* after Stop: a slim bar at the foot, the result on the Radar stays in view */
 #vr-win[data-stage=review]{margin:auto auto 0;border-radius:14px 14px 0 0}
+#vr-win[data-mini][data-stage=review]{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;margin:0;height:auto;z-index:1000;background:#0b0904;color:#f2e2b0;border:0;border-top:1px solid rgba(226,182,73,.55);border-radius:0;box-shadow:none}
+#vr-win[data-mini][data-stage=review] .vr-head{background:#0b0904;color:#f2e2b0;border:0;padding:4px 10px}
+#vr-win[data-mini][data-stage=review] .vr-time{color:#f2e2b0}
+#vr-win[data-mini][data-stage=review] .vr-x{background:transparent;color:#f2e2b0;outline:0}
 #vr-win[data-stage=review]::backdrop{background:transparent}</style>
 <style>body.live-radar #rdchips,body.live-radar #rdblips{filter:none}body.live-radar #rdchips rect{fill-opacity:1}body.live-radar #rdchips text{text-shadow:none;filter:none}body.live-radar #radar *{text-shadow:none}</style>
 <style>/* Step 3 Policies and set-up step 7: one look, every choice in sight, equal sizes, compact buttons */
