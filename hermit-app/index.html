@@ -15956,9 +15956,16 @@ window.LiveRadar=(function(){
       rows.forEach(function(x){ String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part){
         var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
         li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.setProperty('--s',t[1]); }
-        li.appendChild(el('span','',part)); li.title=part; li.className='hc-row'; tox.appendChild(li); }); });
+        li.appendChild(el('span','',part)); li.title=part; li.className='hc-row';
+        if(!x.note&&x.m.text){
+          var id=x.i+'|'+part, open_=heard===id; li.setAttribute('role','button'); li.tabIndex=0; li.setAttribute('aria-expanded',String(open_));
+          if(open_){ li.className='hc-row hc-open'; li.appendChild(el('span','hc-said','\u201c'+x.m.text+'\u201d')); }
+          var tap=function(e){ e.stopPropagation(); heard=open_?'':id; if(heard) document.body.classList.remove('tox-folded'); say(); window.dispatchEvent(new Event('resize')); };
+          li.onclick=tap; li.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tap(e); } };
+        } tox.appendChild(li); }); });
       if(!rows.length){ var none=el('li'); none.appendChild(el('span','','No signals')); tox.appendChild(none); }
-      while(tox.children.length>2&&tox.scrollHeight>tox.clientHeight+1) tox.removeChild(tox.lastChild);
+      while(tox.children.length>2&&tox.scrollHeight>tox.clientHeight+1&&!tox.lastChild.classList.contains('hc-open')) tox.removeChild(tox.lastChild);
+      var op=tox.querySelector('.hc-open'); if(op&&op.offsetTop+op.offsetHeight>tox.scrollTop+tox.clientHeight) tox.scrollTop=op.offsetTop+op.offsetHeight-tox.clientHeight;
       rows=[];
     }
     rows.forEach(function(x){ var li=el('li'), b=x.note?el('b','','Both'):avatar(x.m.who,x.i); li.appendChild(b); var words=el('span',''); String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part,n){
@@ -16084,6 +16091,7 @@ window.LiveRadar=(function(){
     'Hostile words':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM7 8l3.5 2M17 8l-3.5 2M8 17c2-2.500 6-2.500 8 0','Swearing':'M4 9h9M3 15h9M8 4l-2 16M13 4l-2 16M19 4v11M19 19v.01',
     'Put-down':'M12 3v13M6 11l6 6 6-6M4 21h16','Blaming':'M3 12h13M11 6l6 6-6 6M21 4v16','Heated language':'M12 2c1 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 2 1-2 0-4 1-7z'};
   var TOXIC=[['Threat','#ff3b30'],['Insult','#ff6a55'],['Hostile words','#ff6a55'],['Swearing','#ff8a1f'],['Put-down','#ffc21f'],['Blaming','#ffc21f'],['Heated language','#ff8a1f']];
+  var heard='';      /* which signal is open to show its words */
   function sign(t,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="'+t[1]+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="'+ICON[t[0]]+'"/></svg>'; }
   function signs(){
     var svg=document.getElementById('rdsvg'); if(!svg) return;
@@ -16446,7 +16454,7 @@ body.radar-idle #hm-con .hc-sits:has(~ .hc-go){margin-right:var(--float,0px)}
 /* instrument panels: one bevelled frame for every window on the Radar, lit from above */
 html body #hm-con#hm-con :is(.hc-verdict,.hc-slot,.hc-tox,.hc-sig,.hc-pat,#hm-trk){border:1px solid rgba(226,182,73,.38);border-top-color:rgba(255,224,150,.8);background:linear-gradient(180deg,#262012 0,#141109 24px,#0a0906);box-shadow:inset 0 1px 0 rgba(255,228,160,.16),inset 0 -10px 16px rgba(0,0,0,.55),0 3px 0 #000,0 5px 10px rgba(0,0,0,.45)}
 /* the signals window: small readouts, one lamp colour for how bad, nothing louder than that */
-html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc-tox{display:flex;flex-direction:column;gap:3px;flex:none;align-self:stretch;min-height:0;width:132px;overflow:hidden;box-sizing:border-box;margin:0;padding:3px;list-style:none;border-radius:10px;color:#e9dcb4;cursor:pointer}
+html body #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc-tox{display:flex;flex-direction:column;gap:3px;flex:none;align-self:stretch;min-height:0;width:132px;overflow:hidden auto;box-sizing:border-box;margin:0;padding:3px;list-style:none;border-radius:10px;color:#e9dcb4;cursor:pointer}
 html body.tox-folded #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc-tox{width:40px}
 #hm-con .hc-tox li{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
 #hm-con .hc-tox li.hc-row,#hm-con .hc-tox li:not(:first-child){padding:2px 3px 2px 4px;border-radius:3px;border-left:2px solid var(--s,#8c7a45);background:linear-gradient(180deg,#070604,#151109);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,224,150,.1)}
@@ -16458,6 +16466,9 @@ html body.tox-folded #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc
 #hm-con .hc-tox .hc-tf{width:100%;height:19px;padding:0;border:1px solid rgba(226,182,73,.45);border-top-color:rgba(255,224,150,.85);border-radius:5px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 9.5px/16px inherit;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 html body.tox-folded #hm-con .hc-tox li span{display:none}
 html body.tox-folded #hm-con .hc-tox li{justify-content:center}
+#hm-con .hc-tox li.hc-row[role=button]{cursor:pointer}
+#hm-con .hc-tox li.hc-open{flex-wrap:wrap}
+html body #hm-con#hm-con .hc-tox li span.hc-said{display:block;flex:0 0 100%;box-sizing:border-box;margin-top:2px;padding:3px 5px;border-radius:3px;background:#fff;color:#000;font-size:12px;line-height:15px;font-weight:400;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
 /* the fold of the voice lines sits in the corner of the graph */
 html body #hm-con#hm-con .hc-vf{position:relative;z-index:3;flex:none;align-self:flex-end;width:34px;height:22px;margin:0 6px -28px 0;padding:0;border:1px solid rgba(255,224,150,.75);border-radius:6px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 13px/18px inherit;cursor:pointer}
 html body #hm-con#hm-con .hc-vf[hidden]{display:none}
