@@ -15798,15 +15798,27 @@ window.LiveRadar=(function(){
     if(on){ if(rp.pos>=rp.all.length) seek(1); rp.timer=setInterval(function(){ if(!rp||!shown){ return; } seek(rp.pos+1); if(rp.pos>=rp.all.length) run(false); },900); }
     say();
   }
+  /* at the foot: add a chat, listen, or play the chat back */
+  /* a fold mark carries no key of its own; set on the element so no app-wide button style paints one */
+  function bare(b){ [['background','transparent'],['border','0'],['box-shadow','none'],['color','rgba(255,224,150,.45)']].forEach(function(q){ b.style.setProperty(q[0],q[1],'important'); }); }
+  function ico(d,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+  function addFile(){ close(); idle=false; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); }
   function player(c){
-    var go=c.querySelector('.hc-go'), top=c.querySelector('.hc-sits'), row=top.querySelector('.hc-rp');
-    if(!row){ row=el('div','hc-rp'); var b=el('button'), r=el('input'), o=el('output'); b.type='button'; r.type='range'; r.min=1; r.step=1; r.setAttribute('aria-label','Message in the chat');
-      b.onclick=function(){ run(!(rp&&rp.timer)); }; r.oninput=function(){ var to=+r.value; run(false); seek(to); }; row.appendChild(b); row.appendChild(r); row.appendChild(o); top.insertBefore(row,top.querySelector('.hc-out')); }
-    var mic=go.querySelector('.hc-mic'); mic.hidden=!allowed();
-    if(!rp){ row.hidden=true; delete c.dataset.play; return; }
-    row.hidden=false; c.dataset.play='1';
-    var btn=row.firstChild, sl=row.children[1]; btn.textContent=rp.timer?'\u275a\u275a':'\u25b6'; btn.title=rp.timer?'Pause':'Play'; btn.setAttribute('aria-label',btn.title);
-    sl.max=rp.all.length; sl.value=rp.pos; row.lastChild.textContent=rp.pos+' / '+rp.all.length;
+    var go=c.querySelector('.hc-go');
+    if(!go.querySelector('.hc-up')){
+      var up=el('button','hc-up'); up.type='button'; up.title='Upload'; up.setAttribute('aria-label','Upload'); up.innerHTML=ico('<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',20); up.onclick=addFile;
+      var pb=el('button','hc-play'); pb.type='button'; pb.onclick=function(){ run(!(rp&&rp.timer)); };
+      go.insertBefore(up,go.firstChild); go.appendChild(pb);
+      /* one row on top: your part, then the sensitivity and close */
+      var head=el('div','hc-head'); c.insertBefore(head,c.querySelector('.hc-sits')||c.firstChild);
+      if(c.querySelector('.hc-sits')) head.appendChild(c.querySelector('.hc-sits'));
+      c.querySelector('.hc-slot').appendChild(c.querySelector('.hc-verdict'));
+    }
+    var play=go.querySelector('.hc-play');
+    c.dataset.from=rp?'up':'mic'; go.querySelector('.hc-mic').hidden=!allowed(); play.hidden=!rp;      /* no chat to play: the sensitivity stands on top */
+    if(!rp){ delete c.dataset.play; return; }
+    c.dataset.play='1';
+    var word=rp.timer?'Pause':'Play'; if(play.title!==word){ play.title=word; play.setAttribute('aria-label',word); play.innerHTML=ico(rp.timer?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',24); }
   }
   function tint(who){ var i=rp?RDALL.indexOf(who):(+String(who).split(' ')[1]||1)-1; return VOICE[Math.max(0,i)%VOICE.length]; }
   /* ---- the words window and the tracks: the same lines, stages and marks as the Radar, said in words and drawn against time ---- */
@@ -15822,7 +15834,7 @@ window.LiveRadar=(function(){
     ['Nothing to do.','Watch. Do not step in yet.','Remind them of the rules, in private.','Separate them. Follow your rules.']];
   var WORDS=['CALM','WATCH','SLOW DOWN','STOP'], WHY=['No warning signs heard.','One early sign. It may pass.','The signs repeat, or the AI agrees.','This is a fight now.'];
   var dismissed=0, hush=false;
-  function place(){ try{ var v=localStorage.getItem('rec.who'); if(v!==null&&PLACES[+v]) return +v; }catch(e){} return 0; }
+  function place(){ try{ var v=localStorage.getItem('rec.who'); if(v!==null&&+v<3&&PLACES[+v]) return +v; }catch(e){} return 0; }
   function danger(){ return msgs.slice(Math.max(dismissed,msgs.length-4)).some(function(m){ return (m.tags||[]).some(function(t){ return t==='Threat'||t==='High Risk'||t==='Self-harm'; }); }); }
   /* two steps: one sign only asks the person to watch. The alarm needs the sign to repeat (how often depends on the sensitivity, and banter-heavy places need one more) or the AI to agree. A threat does not wait */
   function level(){
@@ -15879,9 +15891,15 @@ window.LiveRadar=(function(){
     c=el('div'); c.id='hm-con';
     ['hc-sits','hc-verdict','hc-mid','hc-pat'].forEach(function(n){ c.appendChild(el('div',n)); });
     var mid=c.querySelector('.hc-mid'); mid.appendChild(el('div','hc-slot')); mid.appendChild(el('ul','hc-tox')); mid.appendChild(el('ul','hc-sig'));
-    var vf=el('button','hc-vf','\u25be'); vf.type='button'; vf.hidden=true; vf.setAttribute('aria-label','Hide the voice lines'); vf.title=vf.getAttribute('aria-label'); c.appendChild(vf);
-    vf.onclick=function(){ var off=document.body.classList.toggle('graph-off'), t_=off?'Show the voice lines':'Hide the voice lines'; vf.textContent=off?'\u25b4':'\u25be'; vf.setAttribute('aria-label',t_); vf.title=t_; window.dispatchEvent(new Event('resize')); say(); };
+    var vf=el('button','hc-vf'); bare(vf); vf.innerHTML=FOLD; vf.type='button'; vf.setAttribute('aria-label','Fold the graph'); vf.title=vf.getAttribute('aria-label'); c.appendChild(vf);
+    vf.onclick=function(){ var off=document.body.classList.toggle('graph-off'), t_=off?'Unfold the graph':'Fold the graph'; vf.setAttribute('aria-expanded',String(!off)); vf.setAttribute('aria-label',t_); vf.title=t_; window.dispatchEvent(new Event('resize')); say(); };
     var t=el('canvas'); t.id='hm-trk'; c.appendChild(t);
+    var from=null, dragged=false;
+    t.addEventListener('pointerdown',function(e){ from=rp?e.clientX:null; dragged=false; });
+    t.addEventListener('pointermove',function(e){ if(from===null||!rp) return; if(!dragged){ if(Math.abs(e.clientX-from)<8) return; dragged=true; run(false); try{ t.setPointerCapture(e.pointerId); }catch(x){} }
+      var r=t.getBoundingClientRect(); seek(Math.round(rp.all.length*(e.clientX-r.left-28)/Math.max(1,r.width-40))); });
+    ['pointerup','pointercancel'].forEach(function(n){ t.addEventListener(n,function(){ from=null; }); });
+    t.addEventListener('click',function(e){ if(dragged){ dragged=false; e.stopPropagation(); } });
     var go=el('div','hc-go'), mic=el('button','hc-mic');
     mic.type='button'; mic.title='Start listening'; mic.setAttribute('aria-label',mic.title);
     mic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -15911,8 +15929,10 @@ window.LiveRadar=(function(){
     c.style.left=x+'px'; c.style.top=Math.round(y)+'px';
     var f=idle&&document.getElementById('vr-top'); c.style.setProperty('--float',f&&f.classList.contains('vr-float')?'130px':'0px');      /* room for the two round buttons at the top right */
     c.style.height=Math.round(!idle&&r&&r.height?r.top:window.innerHeight-y)+'px';
-    var z=c.querySelector('.hc-slot').getBoundingClientRect(), sec=document.getElementById('radar');
-    ['top','left','width','height'].forEach(function(k){ sec.style[k]=Math.round(z[k])+'px'; });
+    var slot=c.querySelector('.hc-slot'); if(slot.offsetWidth) c.style.setProperty('--slot',slot.offsetWidth+'px');
+    var z=slot.getBoundingClientRect(), sec=document.getElementById('radar');
+    var drop=c.dataset.big?0:34;
+    if(!c.dataset.big&&c.dataset.more) [].forEach.call(slot.querySelectorAll('.hc-mean,p'),function(t){ if(t.offsetHeight) drop=Math.max(drop,Math.ceil(t.getBoundingClientRect().bottom-z.top)+4); });      /* the advice stands clear above the circle */ sec.style.top=Math.round(z.top+drop)+'px'; sec.style.height=Math.round(z.height-drop)+'px'; ['left','width'].forEach(function(k){ sec.style[k]=Math.round(z[k])+'px'; });
     var svg=document.getElementById('rdsvg');
     if(svg&&(!svg.dataset.crop||svg.getAttribute('viewBox')!==svg.dataset.want)){ var big=null; [].forEach.call(svg.querySelectorAll('circle,ellipse'),function(x){ var b=x.getBBox(); if(!big||b.width>big.width) big=b; });
       if(big&&big.width>100){ if(!svg.dataset.crop) svg.dataset.crop=svg.getAttribute('viewBox'); svg.dataset.want=[big.x-14,big.y-14,big.width+28,big.height+28].join(' '); svg.setAttribute('viewBox',svg.dataset.want); } }
@@ -15923,18 +15943,16 @@ window.LiveRadar=(function(){
     var moves=all.filter(function(m){ return m.mark!=='T\u2032'; }), eased=moves.length&&moves[moves.length-1].mark==='G';
     var row=c.querySelector('.hc-sits');
     if(!row.firstChild){ var r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; r.title='Sensitivity'; r.setAttribute('aria-label','Sensitivity'); word.textContent=SENS[sens()][1];
-      r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
-      r.onchange=reread;
+      var fill=function(){ r.style.setProperty('--v',(+r.value/3*100)+'%'); }; fill(); r.oninput=function(){ fill(); try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; r.title=SENS[+r.value][1]; };
+      r.onchange=function(){ if(rp) say(); else reread(); };
       row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=function(){ var x=!idle&&document.querySelector('#vr-win [data-vr=x]'); if(x) x.click(); else leave(); }; row.appendChild(out); }      /* one place to close, in every state; a recording still asks before it is lost */
-    /* two tabs: inside the conversation, or watching others. Under "Personal" the kind of talk (private, work, customer) is picked once, with the detail open, and remembered */
-    var pl=c.querySelector('.hc-place'), kd=c.querySelector('.hc-kind');
+    /* the kind of talk (private, work, customer) is picked once, with the detail open, and remembered */
+    var pl=c.pl||c.querySelector('.hc-place:not(.hc-kind)'), kd=c.querySelector('.hc-kind');
     if(!pl){
       var keep=function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, mine=function(){ try{ var v=+localStorage.getItem('rec.mine'); if(v>=0&&v<3) return v; }catch(e){} return 0; };
       var chip_=function(word,tap){ var b=el('button','',word); b.type='button'; b.onclick=function(){ tap(); if(rp){ say(); return; } reread(); }; return b; };
-      pl=el('div','hc-place'); pl.setAttribute('role','group'); pl.setAttribute('aria-label','Your part');
-      /* each tab carries a small drawing: a person for your own talk, an eye for watching others */
-      var tab=function(word,draw,tap){ var b=chip_(word,tap); b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px">'+draw+'</svg>'); return b; };
-      pl.appendChild(tab('Personal','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-6 8-6s7 1 8 6"/>',function(){ keep('rec.who',mine()); })); pl.appendChild(tab('Monitor','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',function(){ keep('rec.who',3); })); c.insertBefore(pl,row);
+      pl=el('div','hc-place'); c.pl=pl; pl.setAttribute('role','group'); pl.setAttribute('aria-label','Your part');
+
       kd=el('div','hc-place hc-kind'); kd.setAttribute('role','group'); kd.setAttribute('aria-label','Kind of talk');
       ['Private','Work','Customer'].forEach(function(word,i){ kd.appendChild(chip_(word,function(){ keep('rec.mine',i); keep('rec.who',i); })); }); c.insertBefore(kd,c.querySelector('.hc-verdict').nextSibling); }
     var mod=place()===3;
@@ -15956,8 +15974,8 @@ window.LiveRadar=(function(){
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
     var side=!c.dataset.big&&!c.dataset.more, tox=c.querySelector('.hc-tox'); tox.textContent='';
     if(side){      /* on a phone the signals stand in their own narrow window beside the Radar: who, the sign, and what it was. Folded, the words go and the signs stay */
-      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf',folded?'\u2039':'Signals \u203a'), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.setAttribute('aria-expanded',String(!folded));
-      key.onclick=function(){ document.body.classList.toggle('tox-folded'); say(); window.dispatchEvent(new Event('resize')); }; head_.appendChild(key); tox.appendChild(head_);
+      var folded=document.body.classList.contains('tox-folded'), key=el('button','hc-tf'); bare(key), head_=el('li'); key.type='button'; key.setAttribute('aria-label',folded?'Unfold the signals':'Fold the signals'); key.title=folded?'Unfold the signals':'Fold the signals'; key.setAttribute('aria-expanded',String(!folded));
+      key.insertAdjacentHTML('beforeend',FOLD); key.onclick=function(){ document.body.classList.toggle('tox-folded'); say(); window.dispatchEvent(new Event('resize')); }; head_.appendChild(key); tox.appendChild(head_);
       rows.forEach(function(x){ String(x.note?PLAIN[x.note]||x.note:x.text).split(' \u00b7 ').forEach(function(part){
         var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
         li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.setProperty('--s',t[1]); }
@@ -15992,7 +16010,7 @@ window.LiveRadar=(function(){
     if(!p.list.length) head.appendChild(el('strong','','No pattern yet'));
     else [['Toxic',bad,'hc-t'],['Pre-toxic',early,'hc-pre']].forEach(function(g){ head.appendChild(el('strong',g[2],g[0]+' '+g[1].length)); });
     if(wide&&p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
-    var vb=phan&&phan.vibe; c.querySelector('.hc-vibe').textContent=vb&&typeof vb.score==='number'?'Vibe '+vb.score+'/10':'Vibe \u2013';
+    var vb=phan&&phan.vibe; var vn=c.querySelector('.hc-vibe'); vn.textContent=vb&&typeof vb.score==='number'?vb.score+'/10':'\u2013'; vn.title='Vibe';
     pat.appendChild(head);
     /* every pattern found, by its code and name; a tap on the window explains them */
     if(!wide&&p.list.length){ var all=el('div','hc-all'); p.list.forEach(function(x){ var one=el('span',x.toxic?'hc-t':'hc-pre'); one.appendChild(el('b','',x.code)); one.appendChild(document.createTextNode(x.name)); all.appendChild(one); }); pat.appendChild(all); }
@@ -16017,11 +16035,8 @@ window.LiveRadar=(function(){
     var x0=pts[0].x, x1=Math.max(pts[pts.length-1].x,x0+1), gr=g.createLinearGradient(x0,0,x1,0);
     pts.forEach(function(p){ gr.addColorStop(Math.max(0,Math.min(1,(p.x-x0)/(x1-x0))),p.c); });
     g.lineCap='round'; g.lineJoin='round';
-    if(base!==undefined){ curve(g,pts,0); g.lineTo(x1,base); g.lineTo(x0,base); g.closePath(); g.globalAlpha=0.16; g.fillStyle=gr; g.fill(); g.globalAlpha=1; }
-    g.strokeStyle='#000'; g.globalAlpha=0.55; g.lineWidth=wide; curve(g,pts,wide*0.8); g.stroke();                /* the shadow it throws */
-    g.strokeStyle=gr; g.globalAlpha=1; g.shadowColor=pts[pts.length-1].c; g.shadowBlur=4; curve(g,pts,0); g.stroke(); g.shadowBlur=0;
-    g.strokeStyle='#000'; g.globalAlpha=0.32; g.lineWidth=wide*0.38; curve(g,pts,wide*0.28); g.stroke();           /* the underside */
-    g.strokeStyle='#fff'; g.globalAlpha=0.6; g.lineWidth=wide*0.22; curve(g,pts,-wide*0.24); g.stroke(); g.globalAlpha=1;   /* the light on top */
+    if(base!==undefined){ curve(g,pts,0); g.lineTo(x1,base); g.lineTo(x0,base); g.closePath(); g.globalAlpha=0.08; g.fillStyle=gr; g.fill(); g.globalAlpha=1; }
+    g.strokeStyle=gr; g.lineWidth=Math.min(1.4,wide*0.6); curve(g,pts,0); g.stroke();      /* one fine line, like a telemetry trace */
   }
   function track(){
     if(!shown) return;
@@ -16030,23 +16045,26 @@ window.LiveRadar=(function(){
     var g=c.getContext('2d'); g.setTransform(k,0,0,k,0,0); g.clearRect(0,0,w,h);
     var font=getComputedStyle(document.body).fontFamily, ink='#f2e2b0';
     var from0=0,      /* the whole conversation */
-         clockNow=rp?msgs.length*STEP:Date.now(), t0=rp?(from0+1)*STEP:started||Date.now(), span=rp?Math.max(8*STEP,clockNow-t0):Math.max(60000,clockNow-t0), L=28, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
+         clockNow=rp?msgs.length*STEP:Date.now(), t0=rp?(from0+1)*STEP:started||Date.now(), span=rp?Math.max(8*STEP,(Math.min(300,rp.all.length)-1)*STEP):Math.max(60000,clockNow-t0), L=28, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
-    var sounded=msgs.some(function(m){ return m.voice; }), vfk=(document.querySelector('#hm-con .hc-vf')||{}).hidden=!sounded||!!big, lane=h<176?14:20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=136, axis=13, rows=4, voice=sounded&&more&&!(document.body.classList.contains('graph-off')&&!big)?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
+    var sounded=msgs.some(function(m){ return m.voice; }), vfk=(document.querySelector('#hm-con .hc-vf')||{}).hidden=!!big,      /* the fold is there with or without voice lines */
+         lane=h<176?14:20, more=!!document.getElementById('hm-con').dataset.more||big==='trk'||h>=136, axis=13, rows=4, voice=sounded&&more&&!(document.body.classList.contains('graph-off')&&!big)?lane*4+2:0, top=h-axis-rows-voice;      /* a typed chat has no sound to draw */
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
     /* no words on the graph: a level is a coloured dot, a voice line a tiny drawing, a change a small triangle (up or down) */
-    var dot=function(color,y){ g.fillStyle=color; g.beginPath(); g.arc(14,y,3.5,0,7); g.fill(); };
+    var dot=function(color,y){ g.fillStyle=color; g.beginPath(); g.arc(14,y,2.5,0,7); g.fill(); };
     var icon=function(d,y){ g.save(); g.translate(8,y-6); g.scale(0.5,0.5); g.strokeStyle=ink; g.globalAlpha=0.8; g.lineWidth=2.2; g.lineCap=g.lineJoin='round'; g.stroke(new Path2D(d)); g.restore(); };
     var tri=function(x,y,up,color){ g.fillStyle=color; g.strokeStyle='#0e0b06'; g.lineWidth=2; g.beginPath(); g.moveTo(x,y+(up?-4:4)); g.lineTo(x-4,y+(up?3:-3)); g.lineTo(x+4,y+(up?3:-3)); g.closePath(); g.stroke(); g.fill(); };
-    var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.16; g.lineWidth=1; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
+    var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.14; g.lineWidth=0.5; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
+    /* a fine time grid with a tick at each line, as on a control room screen */
+    g.strokeStyle='#e2b649'; g.lineWidth=0.5; for(var gx=0;gx<=12;gx++){ var vx=L+(R-L)*gx/12; g.globalAlpha=0.08; g.beginPath(); g.moveTo(vx,6); g.lineTo(vx,h-axis); g.stroke(); g.globalAlpha=0.4; g.beginPath(); g.moveTo(vx,h-axis-3); g.lineTo(vx,h-axis); g.stroke(); } g.globalAlpha=1;
     [['#3fd07c',0],['#ffc21f',2],['#ff5a45',3]].forEach(function(r){ dot(r[0],Y(r[1])); rule(Y(r[1])); });
     var now=X(clockNow), pts=(rp?[]:[{x:L,s:0}]).concat(msgs.slice(from0).map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(from0+i),n:m.n}; })), lastS=pts.length?pts[pts.length-1].s:0; if(!pts.length) pts=[{x:L,s:0}];
     if(now>pts[pts.length-1].x+1) pts.push({x:now,s:lastS});
     pts.forEach(function(p){ p.y=Y(p.s); p.c=col(p.s); });
     if(pts.length>1) tube(g,pts,2.5,Y(0)+2);
-    var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,6.5,0,7); g.fill(); g.stroke(); };
+    var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1; g.beginPath(); g.arc(x,y,4,0,7); g.fill(); g.stroke(); };
     /* each mark sits above its point, pushed right until it is clear of the one before */
     var placed=[], marked=allMarks(), flare=laterE(marked), WORD={T:'Shift',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted',Q:'Ignored'};
     /* each word sits above its dot, lifted until it is clear of the others. An open Shift is a ring; one that passed turns grey */
@@ -16054,7 +16072,7 @@ window.LiveRadar=(function(){
       var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#3fd07c':m.mark==='E'?'#ff6a55':st==='passed'?'#8d8471':'#ffb43a', word=WORD[m.mark];
       g.font='700 10px '+font; var wd=g.measureText(word).width+6, x=Math.max(L+wd/2,Math.min(R-wd/2,q.x)), y=q.y-11;
       for(var i=0;i<8;i++){ if(!placed.some(function(o){ return Math.abs(o.x-x)<(o.w+wd)/2&&Math.abs(o.y-y)<12; })) break; y-=12; if(y<7){ y=q.y-11; x+=wd; } }
-      placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,3.2,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1.6; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
+      placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,2.3,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
       });
     if(voice){
       var k2=[1.5,1,0.75,0.55][sens()], has=function(m,t){ return (m.tags||[]).indexOf(t)>=0; };
@@ -16075,7 +16093,7 @@ window.LiveRadar=(function(){
       });
     }
     var every=span>600000?120000:span>240000?60000:span>90000?30000:15000; g.font='10px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.6;
-    if(rp) msgs.slice(from0).forEach(function(m,i){ if(i%(5*Math.ceil(msgs.length/(5*Math.max(1,(R-L)/28))))===0) g.fillText(m.no,Math.max(L+10,Math.min(w-18,X(Date.parse(m.at)))),h-axis/2); });
+    if(rp) msgs.slice(from0).forEach(function(m,i){ if(i%(5*Math.ceil((span/STEP+1)/(5*Math.max(1,(R-L)/28))))===0) g.fillText(m.no,Math.max(L+10,Math.min(w-18,X(Date.parse(m.at)))),h-axis/2); });
     else for(var t=0;t<=span;t+=every) g.fillText(Math.floor(t/60000)+':'+('0'+Math.floor(t/1000)%60).slice(-2),Math.max(L+10,Math.min(w-18,X(t0+t))),h-axis/2);
     g.globalAlpha=1;
   }
@@ -16097,6 +16115,7 @@ window.LiveRadar=(function(){
     'Put-down':'M12 3v13M6 11l6 6 6-6M4 21h16','Blaming':'M3 12h13M11 6l6 6-6 6M21 4v16','Heated language':'M12 2c1 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 2 1-2 0-4 1-7z'};
   var TOXIC=[['Threat','#ff3b30'],['Insult','#ff6a55'],['Hostile words','#ff6a55'],['Swearing','#ff8a1f'],['Put-down','#ffc21f'],['Blaming','#ffc21f'],['Heated language','#ff8a1f']];
   var heard='';      /* which signal is open to show its words */
+  var FOLD='<svg viewBox="0 0 24 24" width="14" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l-7 7 7 7M15 5l7 7-7 7"/></svg>';
   function sign(t,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="'+t[1]+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><path d="'+ICON[t[0]]+'"/></svg>'; }
   function signs(){
     var svg=document.getElementById('rdsvg'); if(!svg) return;
@@ -16433,10 +16452,9 @@ body.radar-idle #hm-con{z-index:20}body.radar-idle #radar{z-index:21}
 body.live-radar #rdsvg #rdlabels{display:none}
 body.radar-idle #hm-con .hc-go{display:flex;flex:none;justify-content:center;align-items:center;height:48px}
 body.radar-idle #hm-con .hc-verdict p{display:none}
-body.radar-idle #hm-con .hc-sits:has(~ .hc-go){margin-right:var(--float,0px)}
 @media (min-width:901px){#hm-con .hc-mid{height:42dvh}#hm-con .hc-slot{width:42dvh}}
 #hm-con .hc-go button{margin:0!important;cursor:pointer;font:700 13px/1 inherit;border-radius:10px;border:1px solid rgba(226,182,73,.55)!important;background:#171209!important;color:#f2e2b0!important;height:40px;padding:0 14px}
-#hm-con .hc-go button.hc-mic{width:64px;display:grid;place-items:center;padding:0;background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
+#hm-con .hc-go button.hc-mic{width:42px;height:42px!important;border-radius:50%!important;display:grid;place-items:center;padding:0;background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
 #hm-con .hc-mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media (max-height:720px){#hm-con .hc-sig li:not(.hc-pl):nth-child(n+4){display:none}}
 /* main screen on a phone: the radar, the words under it, the graph at the foot */
@@ -16468,15 +16486,87 @@ html body.tox-folded #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc
 #hm-con .hc-tox .hc-av svg{width:13px;height:13px}#hm-con .hc-tox .hc-av svg circle:first-child{stroke-width:2}#hm-con .hc-tox .hc-av svg circle+circle,#hm-con .hc-tox .hc-av svg path{fill:#cdbb82}
 #hm-con .hc-tox .hc-av i{display:none}
 #hm-con .hc-tox i{line-height:0;flex:none}#hm-con .hc-tox i.hc-ic svg{width:11px;height:11px;margin:0}
-#hm-con .hc-tox .hc-tf{width:100%;height:19px;padding:0;border:1px solid rgba(226,182,73,.45);border-top-color:rgba(255,224,150,.85);border-radius:5px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 9.5px/16px inherit;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#hm-con .hc-tox .hc-tf{width:100%;height:28px;display:flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:0;border:0;border-radius:7px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),0 2px 0 #000;color:#140f05;font:800 11px/17px inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 html body.tox-folded #hm-con .hc-tox li span{display:none}
 html body.tox-folded #hm-con .hc-tox li{justify-content:center}
 #hm-con .hc-tox li.hc-row[role=button]{cursor:pointer}
 #hm-con .hc-tox li.hc-open{flex-wrap:wrap}
 html body #hm-con#hm-con .hc-tox li span.hc-said{display:block;flex:0 0 100%;box-sizing:border-box;margin-top:2px;padding:3px 5px;border-radius:3px;background:#fff;color:#000;font-size:12px;line-height:15px;font-weight:400;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
-/* the fold of the voice lines sits in the corner of the graph */
-html body #hm-con#hm-con .hc-vf{position:relative;z-index:3;flex:none;align-self:flex-end;width:34px;height:22px;margin:0 6px -28px 0;padding:0;border:1px solid rgba(255,224,150,.75);border-radius:6px;background:linear-gradient(180deg,#3a2f17,#19140a);box-shadow:inset 0 1px 0 rgba(255,228,160,.22),0 2px 0 #000;color:#ffc04a;font:700 13px/18px inherit;cursor:pointer}
+/* the fold keys: gold, with a pair of arrows. The signals fold sideways, the graph up and down */
+html body #hm-con#hm-con .hc-vf{position:relative;z-index:3;flex:none;align-self:flex-end;width:30px;height:30px;margin:0 6px -36px 0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:7px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),0 2px 0 #000;color:#140f05;font:700 19px/24px inherit;letter-spacing:-.02em;transform:rotate(90deg);cursor:pointer}
 html body #hm-con#hm-con .hc-vf[hidden]{display:none}
+html body.graph-off #hm-con#hm-con:not([data-big]) #hm-trk{flex:none;height:84px;min-height:60px}
+/* wide screens: the two round buttons stand beside the tabs and the chat button below the graph, never on them */
+@media (min-width:901px){
+  html body.radar-idle #hm-con#hm-con .hc-head{margin-right:var(--float,0px)}
+  html body.radar-idle #hm-con#hm-con{padding-bottom:30px}
+}
+/* one row on top, groups parted by a thin line; drawings only */
+html body #hm-con#hm-con .hc-head{display:flex;align-items:center;gap:6px;flex:none;padding:3px 4px;border:1px solid rgba(226,182,73,.45);border-radius:10px;background:linear-gradient(180deg,#262012,#0e0b06)}
+html body #hm-con#hm-con .hc-head .hc-place{display:flex;gap:4px;flex:none;margin:0}
+html body #hm-con#hm-con .hc-head .hc-place button{flex:none;width:38px;height:32px;margin:0;padding:0;display:grid;place-items:center;border:1px solid rgba(226,182,73,.55);border-radius:8px;background:#171209;color:#f2e2b0;box-shadow:0 2px 0 #000;cursor:pointer}
+html body #hm-con#hm-con .hc-head .hc-place button[aria-pressed=true]{background:linear-gradient(180deg,#ffc04a,#e48d0a)!important;border-color:#ffd47a!important;color:#140f05!important}
+html body #hm-con#hm-con .hc-head .hc-sits{flex:1;min-width:0;height:32px;margin:0;padding:0 0 0 6px;gap:6px;border:0;border-left:1px solid rgba(226,182,73,.45);border-radius:0;background:none;box-shadow:none}
+html body #hm-con#hm-con .hc-head .hc-sits output{display:none}
+html body #hm-con#hm-con .hc-head .hc-sits .hc-out{margin-left:auto}
+body.radar-idle #hm-con#hm-con .hc-head .hc-sits>input{display:block!important}
+/* the hand alone tells the level: no second meter beside it */
+html body #hm-con#hm-con .hc-verdict .hc-bar{display:none}
+/* the hand sits in the Radar's top right corner, the score under it: no row, no box */
+html body #hm-con#hm-con .hc-slot{position:relative}
+html body #hm-con#hm-con .hc-slot .hc-verdict{position:absolute;top:5px;right:5px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important}
+html body #hm-con#hm-con .hc-slot .hc-verdict strong{display:none}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-hand{order:1;width:34px!important;height:34px!important;margin:0;padding:0;border-radius:50%;border-width:1px}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-hand svg{width:22px;height:22px;stroke-width:1.8}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-vibe{order:2;margin:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none;color:#ffc04a;font-size:9.5px;line-height:11px;letter-spacing:.08em;white-space:nowrap;text-shadow:0 1px 2px #000}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-no2{order:3;padding:2px 4px;font-size:7.5px!important;line-height:9px;height:auto;min-height:0}
+html body #hm-con#hm-con .hc-slot .hc-verdict :is(.hc-mean,p,em){order:4;max-width:120px;text-align:right;font-size:10px;line-height:13px}
+html body.live-radar #radar #rdsvg{pointer-events:none}
+html body.live-radar #radar #rdsvg *{pointer-events:visiblePainted}
+body.radar-idle #hm-con#hm-con .hc-go{gap:12px}
+/* three keys of one size */
+html body #hm-con#hm-con .hc-go button:is(.hc-up,.hc-mic,.hc-play){flex:none;width:52px!important;height:40px!important;margin:0;padding:0;display:grid;place-items:center;border-radius:10px!important;box-shadow:inset 0 1px 0 rgba(255,228,160,.2),0 3px 0 #000!important}
+html body #hm-con#hm-con .hc-go button.hc-up,html body #hm-con#hm-con[data-from=up] .hc-go button.hc-mic{background:linear-gradient(180deg,#262012,#0e0b06)!important;border:1px solid rgba(226,182,73,.55)!important;color:#f2e2b0!important}
+html body #hm-con#hm-con .hc-go button.hc-play{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
+html body #hm-con#hm-con .hc-go button[hidden]{display:none!important}
+#hm-trk{touch-action:pan-y}
+html body #hm-con#hm-con :is(button.hc-vf,button.hc-tf){background:none!important;border:0!important;box-shadow:none!important;color:rgba(255,224,150,.42)!important}
+html body #hm-con#hm-con button.hc-tf{height:18px}
+html body #hm-con#hm-con :is(button.hc-vf,button.hc-tf):is(:hover,:focus-visible){color:#ffc04a!important}
+@media (max-width:900px){
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:1 1 0;grid-template-rows:minmax(186px,calc(var(--slot,220px) + 38px)) minmax(0,1fr)!important;min-height:250px}
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-sig{max-height:none!important;height:auto}
+  html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:0 1 auto!important}
+  html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:1 0 max(140px,20dvh)!important;height:auto!important;min-height:0}
+}
+/* the list: the coloured code says which kind, no side bar as well */
+html body #hm-con#hm-con .hc-sig li.hc-pl{border-left:0!important}
+/* a small key under the score */
+html body #hm-con#hm-con .hc-slot .hc-verdict{position:static}
+html body #hm-con#hm-con .hc-slot .hc-verdict>.hc-hand{position:absolute;top:5px;right:5px}
+html body #hm-con#hm-con .hc-slot .hc-verdict>.hc-vibe{position:absolute;top:42px;right:5px;width:34px;text-align:center}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-no2{position:absolute;bottom:4px;right:4px;white-space:nowrap}
+/* the top line: a thin sensitivity slider and close */
+html body #hm-con#hm-con .hc-head{padding:0 3px;gap:6px}
+html body #hm-con#hm-con .hc-head .hc-sits{height:24px;padding:0;border:0}
+html body #hm-con#hm-con .hc-head .hc-sits>input{-webkit-appearance:none;appearance:none;height:20px;background:transparent}
+#hm-con .hc-sits>input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#f7a21b var(--v,33%),#4a4538 var(--v,33%))}
+#hm-con .hc-sits>input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4.5px;border:0;border-radius:50%;background:#ffc04a;box-shadow:0 1px 2px #000}
+#hm-con .hc-sits>input::-moz-range-track{height:3px;background:#4a4538}
+#hm-con .hc-sits>input::-moz-range-progress{height:3px;background:#f7a21b}
+#hm-con .hc-sits>input::-moz-range-thumb{width:12px;height:12px;border:0;background:#ffc04a}
+html body #hm-con#hm-con .hc-head .hc-sits .hc-out{width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;padding:0;font-size:13px;line-height:18px;border-radius:6px}
+html body #hm-con#hm-con .hc-go button:is(.hc-up,.hc-mic,.hc-play){width:48px!important}
+/* tapped for detail: the advice reads left of the hand, never under it */
+html body #hm-con#hm-con .hc-slot .hc-verdict{position:absolute;top:4px;right:4px;bottom:4px;left:6px;align-items:flex-start;justify-content:flex-start;gap:1px;pointer-events:none}
+html body #hm-con#hm-con .hc-slot .hc-verdict>*{pointer-events:auto}
+html body #hm-con#hm-con .hc-slot .hc-verdict>.hc-hand{top:1px;right:1px}
+html body #hm-con#hm-con .hc-slot .hc-verdict>.hc-vibe{top:38px;right:1px}
+html body #hm-con#hm-con .hc-slot .hc-verdict :is(.hc-mean,p){max-width:calc(100% - 42px);margin:0;max-height:none;min-height:0;text-align:left;font-size:10px;line-height:12px}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-no2{bottom:0;right:0}
+/* the keys after Stop match the listening keys */
+html body.live-radar #vr-win#vr-win[data-stage=review] .vr-acts .vr-act{width:48px!important;height:40px!important;min-width:0;border:1px solid rgba(226,182,73,.55)!important;border-radius:10px!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;color:#f2e2b0!important;box-shadow:0 3px 0 #000}
+html body.live-radar #vr-win#vr-win[data-stage=review] .vr-acts .vr-act:has(.vr-ib.pri){background:#f7a21b!important;border-color:#ffd47a!important;color:#140f05!important}
 /* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
 @media (max-width:900px){
   html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}
