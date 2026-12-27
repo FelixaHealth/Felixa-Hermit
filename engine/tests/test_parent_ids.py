@@ -99,3 +99,26 @@ def test_a_record_is_sealed_opens_only_for_its_organization_and_expires(app, mon
 def test_a_record_has_no_place_for_words_or_names(app):
     assert app.post("/api/parents/record", json=rec(text="hello"), headers=A).status_code == 422
     assert app.post("/api/parents/record", json=rec(pid="Jane"), headers=A).status_code == 422
+
+
+def test_writers_counts_only_what_was_read_and_never_guesses_an_id():
+    msgs = [{"n": n, "who": who} for n, who in enumerate(["Ann", "Bo", "Ann", "Bo", "Cy", "Cy"], 1)]
+    people = {1: ["P-AAAAAAAAAAAA", "", "x"], 3: ["P-AAAAAAAAAAAA", "", "x"], 2: ["P-BBBBBBBBBBBB", "", "x"], 4: ["P-CCCCCCCCCCCC", "", "x"]}
+    got = parents.writers(msgs, [msgs[1], msgs[2], msgs[4], msgs[5]], people)
+    assert got["read"] == [[2, 3], [5, 6]]
+    assert got["ids"] == {"Ann": "P-AAAAAAAAAAAA"}          # Bo's messages carry two IDs, Cy's carry none
+
+
+def test_a_run_of_part_of_a_chat_says_which_messages_it_read(app, monkeypatch):
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "fem")
+    demo = app.post("/api/demo?chat=gaming", headers=A).json()
+    msgs = app.get(f"/api/uploads/{demo['upload_id']}/messages", headers=A).json()["messages"]
+    def run(**more):
+        r = app.post("/api/analyse", json=analyse_body(demo["upload_id"], tracks=["escalation"], **more), headers=A); assert r.status_code == 200, r.text
+        return wait_job(app, r.json()["job_id"])["result"]
+    whole, part = run(), run(volume={"mode": "last", "n": 12})
+    assert whole["writers"]["read"] == [[1, len(msgs)]]
+    assert part["writers"]["read"] == [[len(msgs) - 11, len(msgs)]]
+    assert part["summary"]["messages_in_scope"] == 12 == sum(b - a + 1 for a, b in part["writers"]["read"])
+    parents.ORG.set("org_a"); make = parents.maker()
+    assert whole["writers"]["ids"] == {m["who"]: make(m["who"]) for m in msgs}
