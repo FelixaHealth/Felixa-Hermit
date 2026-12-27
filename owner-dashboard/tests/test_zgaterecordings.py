@@ -1,4 +1,5 @@
-"""Voice recordings saved in the Hermit app are kept on the server (recordings.py): there on every device, private to the account, and within fixed room."""
+"""Voice recordings are kept on the person's own device: the server takes no new one. What was saved before stays readable and deletable, and with HERMIT_KEEP_RECORDINGS=1 the server keeps them again
+(recordings.py): there on every device, private to the account, and within fixed room."""
 import json, os, sys, unittest
 from unittest import mock
 
@@ -21,7 +22,11 @@ def meta(name="Monday talk", **more):
 
 class T(unittest.TestCase):
     setUpClass = G.T.__dict__["setUpClass"]; tearDownClass = G.T.__dict__["tearDownClass"]
-    setUp = G.T.setUp; call = G.T.call; org = G.T.org; signin = G.T.signin
+    call = G.T.call; org = G.T.org; signin = G.T.signin
+
+    def setUp(self):
+        G.T.setUp(self)
+        keep = mock.patch.dict(os.environ, {"HERMIT_KEEP_RECORDINGS": "1"}); keep.start(); self.addCleanup(keep.stop)
 
     def save(self, cookie, m=None, sound=SOUND):
         return self.call("POST", "/api/gate/recordings", headers={**cookie, **RAW}, raw=upload(m or meta(), sound))[:2]
@@ -44,6 +49,16 @@ class T(unittest.TestCase):
         self.assertTrue(os.path.exists(recordings._file(rec["id"])))
         s, d, _ = self.call("POST", f"/api/gate/recordings/{rec['id']}/delete", {}, phone); self.assertEqual(s, 200, d)
         self.assertEqual(self.names(computer), []); self.assertFalse(os.path.exists(recordings._file(rec["id"])))
+
+    def test_by_default_the_server_takes_no_new_recording_but_an_old_one_can_be_read_and_deleted(self):
+        oid, code = self.org("Own Device Co"); ck = self.signin(code)
+        rid = self.save(ck)[1]["recording"]["id"]
+        with mock.patch.dict(os.environ, {"HERMIT_KEEP_RECORDINGS": ""}):
+            s, d = self.save(ck, meta("New one"), SOUND + b"2"); self.assertEqual((s, d["code"]), (410, "device_only"), d)
+            self.assertEqual(self.names(ck), ["Monday talk"])
+            self.assertEqual(self.call("GET", f"/api/gate/recordings/{rid}/sound", headers=ck)[1], SOUND)
+            self.assertEqual(self.call("POST", f"/api/gate/recordings/{rid}/delete", {}, ck)[0], 200)
+            self.assertEqual(self.names(ck), [])
 
     def test_nobody_else_sees_it(self):
         oid, code = self.org("Mine Co"); mine = self.signin(code)
