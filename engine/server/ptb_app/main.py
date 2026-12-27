@@ -237,6 +237,7 @@ class LiveReadIn(Strict):
     engine: Literal["hermit", "phantom"]
     messages: list[LiveLineIn] = Field(min_length=1, max_length=120)
     sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"] = "balanced"
+    context: Literal["private", "workplace", "customer_service", "online_community"] = "online_community"      # the situation picked on the Radar
     ai: Optional[EngineIn] = None
 
 
@@ -953,7 +954,7 @@ def create_app() -> FastAPI:
         (Phantom reads in a temporary folder that is deleted with it)."""
         msgs = [{"n": i, "who": m.who, "text": m.text, "t": m.t} for i, m in enumerate(body.messages, 1)]
         req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": body.sensitivity, "engine": {"key": "rules", "model": None, "mode": None},
-               "context": {"key": "online_community", "areas": contexts.area_labels("online_community", []) or [], "banter": contexts.banter_of("online_community", None)},
+               "context": {"key": body.context, "areas": contexts.area_labels(body.context, []) or [], "banter": contexts.banter_of(body.context, None)},
                "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": ["escalation"], "fem": True}
         if body.engine == "phantom" and not phantom_family.available(): return err(404, "not_found", "Phantom is not switched on here.")
         eng = None
