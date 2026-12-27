@@ -15702,7 +15702,7 @@ window.LiveRadar=(function(){
   var VOICE=['#f7a21b','#46c279','#f2e2b0','#b7c94a','#e0764a','#c9a24a','#ffd24a','#7ed957','#d9c3a0','#ff9f5a','#a4b06a','#e8e06a','#2fa56b','#c98b4f','#fff2cc','#d4a017','#9fe3a8','#b08d57','#ff7b39','#cddc39'];
   var clock=null, started=0, noted={at:0,text:''};
   /* the situation: what the reading is told, and what the person is advised to do (calm, watch, slow down, stop). Every line of advice is meant to lower the heat */
-  var PLACES=[['Personal','private'],['Work','workplace'],['Customer','customer_service'],['Moderate','online_community']];
+  var PLACES=[['Private','private'],['Work','workplace'],['Customer','customer_service'],['Moderate','online_community']];
   var ADVICE=[['Keep going.','Ask what they mean.','Say: \u201cLet us slow down.\u201d','Take a break. Leave if unsafe.'],
     ['Keep going.','Ask what they need.','Say: \u201cHelp me understand.\u201d','Pause. Agree a time to continue.'],
     ['Keep going.','Name the problem back to them.','Say: \u201cI hear you. Let us fix this.\u201d','Stay polite. Get a supervisor.'],
@@ -15810,11 +15810,19 @@ window.LiveRadar=(function(){
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
       r.onchange=reread;
       row.appendChild(r); row.appendChild(word); var out=el('button','hc-out','\u00d7'); out.type='button'; out.title='Close'; out.setAttribute('aria-label','Close'); out.onclick=function(){ var x=!idle&&document.querySelector('#vr-win [data-vr=x]'); if(x) x.click(); else leave(); }; row.appendChild(out); }      /* one place to close, in every state; a recording still asks before it is lost */
-    var pl=c.querySelector('.hc-place');
-    if(!pl){ pl=el('div','hc-place'); pl.setAttribute('role','group'); pl.setAttribute('aria-label','Situation');
-      PLACES.forEach(function(q,i){ var b=el('button','hc-b',q[0]); b.type='button'; b.style.setProperty('box-shadow','none','important');      /* flat: the app-wide raised button look outranks any stylesheet rule here */ b.onclick=function(){ try{ localStorage.setItem('rec.who',i); }catch(e){} if(rp){ say(); return; } reread(); }; pl.appendChild(b); });
-      c.insertBefore(pl,row); }
-    [].forEach.call(pl.children,function(b,i){ b.setAttribute('aria-pressed',i===place()?'true':'false'); });
+    /* two tabs: inside the conversation, or watching others. Under "My talk" the kind of talk (private, work, customer) is picked once, with the detail open, and remembered */
+    var pl=c.querySelector('.hc-place'), kd=c.querySelector('.hc-kind');
+    if(!pl){
+      var keep=function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, mine=function(){ try{ var v=+localStorage.getItem('rec.mine'); if(v>=0&&v<3) return v; }catch(e){} return 0; };
+      var chip_=function(word,tap){ var b=el('button','',word); b.type='button'; b.style.setProperty('box-shadow','none','important'); b.onclick=function(){ tap(); if(rp){ say(); return; } reread(); }; return b; };      /* flat: the app-wide raised button look outranks a stylesheet rule here */
+      pl=el('div','hc-place'); pl.setAttribute('role','group'); pl.setAttribute('aria-label','Your part');
+      pl.appendChild(chip_('My talk',function(){ keep('rec.who',mine()); })); pl.appendChild(chip_('Moderate',function(){ keep('rec.who',3); })); c.insertBefore(pl,row);
+      kd=el('div','hc-place hc-kind'); kd.setAttribute('role','group'); kd.setAttribute('aria-label','Kind of talk');
+      ['Private','Work','Customer'].forEach(function(word,i){ kd.appendChild(chip_(word,function(){ keep('rec.mine',i); keep('rec.who',i); })); }); c.insertBefore(kd,c.querySelector('.hc-verdict').nextSibling); }
+    var mod=place()===3;
+    [].forEach.call(pl.children,function(b,i){ b.setAttribute('aria-pressed',(i===1)===mod?'true':'false'); });
+    [].forEach.call(kd.children,function(b,i){ b.setAttribute('aria-pressed',i===place()?'true':'false'); });
+    kd.hidden=mod||!c.dataset.more;
     var chip=row.querySelector('.hc-ai'); if(!chip){ chip=el('span','hc-ai'); chip.title='AI reading'; row.appendChild(chip); }
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     player(c);
@@ -16066,6 +16074,7 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con .hc-sits output{flex:none;width:92px;text-align:right;font-weight:700;color:#ffc04a}
 #hm-con .hc-out{display:none}
 #hm-con .hc-place{display:flex;gap:4px;flex:none}
+#hm-con .hc-kind[hidden],#hm-con[data-big] .hc-kind{display:none!important}
 #hm-con .hc-place button{flex:1;min-width:0!important;width:auto!important;height:30px!important;min-height:30px!important;margin:0!important;padding:0 2px!important;border:1px solid rgba(226,182,73,.5)!important;border-radius:8px!important;background:#120e06!important;color:#f2e2b0!important;font-size:13px!important;font-weight:700;box-shadow:none!important;background-image:none!important;text-shadow:none!important}
 #hm-con .hc-place button[aria-pressed=true]{background:#f7a21b!important;background-image:none!important;border-color:#f7a21b!important;color:#1a1204!important}
 #hm-con .hc-no2{grid-area:risk;justify-self:end;width:auto!important;min-height:26px!important;height:26px!important;margin:0!important;padding:0 8px!important;border:1px solid rgba(226,182,73,.5)!important;border-radius:7px!important;background:#120e06!important;color:#f2e2b0!important;font-size:12px!important;font-weight:700;white-space:nowrap}
