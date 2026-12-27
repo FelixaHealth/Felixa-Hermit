@@ -16002,6 +16002,10 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con:not([data-more]):not([data-big]) .hc-verdict strong{font-size:36px;line-height:44px}
 #hm-con:not([data-more]):not([data-big]) .hc-mid{height:min(78vw,40dvh);justify-content:center}
 #hm-con:not([data-more]):not([data-big]) .hc-slot{width:100%}
+/* a shorter graph; the room it gives up goes to the radar and the signals, so nothing is left empty */
+#hm-con:not([data-big]) #hm-trk{flex:0 0 auto;height:24dvh;min-height:126px}
+#hm-con[data-more]:not([data-big]) #hm-trk{height:30dvh;min-height:200px}
+#hm-con:not([data-big]) .hc-mid{flex:1 1 0;height:auto;min-height:150px}
 body.live-radar #rdsvg :is(#rdchips,#rdbanner){display:none}
 #hm-con .hc-verdict em:empty{display:none}
 #hm-con .hc-rp{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:#f2e2b0;font-size:12.5px}
