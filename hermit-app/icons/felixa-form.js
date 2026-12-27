@@ -22,9 +22,9 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
 ['Pre-toxic Patterns','Review early signals that may precede harmful exchanges.','toxic'],
 ['Toxicity \u00b7 Toxic Patterns','Review harmful language and repeated hostile exchanges.','toxic'],
 ['De-escalation','Identify replies that helped calm an exchange.','deescalation'],
-['Individual Profiles','Review communication patterns by participant.','stage'],
+['Profiles','Review communication patterns by participant.','stage'],
 ['Insights','See key findings across the conversations reviewed.','results'],
-['Predictive forecast','Explore how an exchange might develop.','predictive']], 'hermit'],
+['Forecast','Explore how an exchange might develop.','predictive']], 'hermit'],
 ['Community Health', [
 ['Community Health','View the community overview and trends.','health'],
 ['Vibe Check','See the overall tone of community conversations.','health'],
