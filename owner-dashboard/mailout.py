@@ -33,14 +33,15 @@ def _to_outbox(to: str, subject: str, body: str, kind: str, status: str, html: s
 
 
 def _smtp_send(to: str, subject: str, body: str, html: str | None = None, sender: str | None = None) -> None:
-    sender = config.branded(sender or config.MASTER_MAIL_FROM)
+    named = sender or config.MASTER_MAIL_FROM                                        # as the settings name it: tells Phantom's mails apart
+    sender = config.branded(named)
     m = EmailMessage()
     m["From"], m["To"], m["Subject"] = sender, to, subject
     m["Date"] = email.utils.formatdate(localtime=False)
     m["Message-ID"] = email.utils.make_msgid(domain=(email.utils.parseaddr(sender)[1].rsplit("@", 1)[-1] or "localhost"))     # "Name <a@b>" gives b
     m.set_content(body)
     if not html:                                               # every mail has the Felixa look, also one written as plain text only
-        phantom = "phantom" in subject.lower() or bool(config.PHANTOM_MAIL_FROM and config.PHANTOM_MAIL_FROM in sender)
+        phantom = "phantom" in subject.lower() or bool(config.PHANTOM_MAIL_FROM and config.PHANTOM_MAIL_FROM in named)
         html = mail_html.from_text(subject, body, "phantom" if phantom else "hermit")
     m.add_alternative(html, subtype="html")
     if resend_api.applies(config.SMTP_HOST):
