@@ -7541,7 +7541,8 @@ function renderOv(){
  if(!EXS.length||!NMSG){ main.innerHTML=`<p class="hm-sub" style="margin:8px 0">${escH(noExchangeText())}</p>`; const w=host.querySelector('#ovtxt'); if(w) w.textContent=''; return; }
  if(OVB>NMSG||OVA<1||OVA>OVB){ OVA=1; OVB=NMSG; }
  const A=OVA,B=OVB,N=B-A+1;
- const W=1000,H=404,L=56,R=988,top=112,U=54,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+44, bandH=qy+16-6;
+ const tall=EXS.some(x=>x.peak>=4), quietRow=LAY.fem&&EXS.some(x=>x.quiet); /* the chart is only as tall as what it draws */
+ const W=1000,L=56,R=988,top=tall?112:80,U=54,base=top+4*U, bw=(R-L)/N, xm=n=>L+(n-A+.5)*bw, ym=v=>base-v*U, qy=base+(quietRow?44:6), H=qy+32, bandH=qy+16-6;
  let o=`<defs><clipPath id="ovclip"><rect x="${L}" y="0" width="${R-L}" height="${H}"/></clipPath></defs>`, g='';
  EXS.forEach((x,i)=>{ const x0=L+(x.start-A)*bw, w=x.len*bw; if(x.end<A||x.start>B) return; g+=`<g class="ovband" data-ex="${i}" style="cursor:pointer"><rect x="${x0}" y="6" width="${w}" height="${bandH}" rx="4" fill="currentColor" fill-opacity="${i%2?.04:.09}"><title>${escH(exName(i))}, ${exRangeText(i)}. Open in the Stage chart (FEM)</title></rect>${w>=46?patBadge(i,x0+w/2,28,{scale:.85}):''}</g>`; });
  for(let v=0;v<=4;v++){ g+=`<line x1="${L}" x2="${R}" y1="${ym(v)}" y2="${ym(v)}" stroke="currentColor" stroke-opacity="${v?'.25':'.5'}" ${v?'stroke-dasharray="5 5"':''} pointer-events="none"/>`; o+=`<text x="10" y="${ym(v)+5}" font-size="14" style="fill:var(--ink)">S${v}</text>`; }
@@ -10321,23 +10322,26 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
   const se=s.sensitivity; set('ov-sens',se&&se.title?E(se.title):nr); set('ov-sens-s',se&&se.shows?E(se.shows):''); }
  /* ---- Insights ---- */
  const cards=new Map(); document.querySelectorAll('#pn-insights .st-card').forEach(c=>{ const k=c.dataset.cat, f=c.querySelector('.st-found'); if(f) f.remove(); cards.set(k,c); });
+ const IC={flag:'M5 21V4h11l-2 4 2 4H5',q:'M9 9a3 3 0 1 1 4 2.8V14M13 18h.01',pat:'M4 12h4l2-6 4 12 2-6h4',aim:'M12 3a9 9 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0',stage:'M4 20h4v-4h4v-4h4V8h4',calm:'M20 6 9 17l-5-5',pol:'M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z',track:'M3 17l6-6 4 4 8-8M15 7h6v6'};
+ const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[k]+'"/></svg>';
+ const one=(k,label,val,text,g)=>'<details class="in-one" name="'+(g||'in-note')+'"><summary>'+svg(k)+'<span class="in-k">'+label+'</span><span class="in-v">'+val+'</span></summary><p>'+text+'</p></details>';
  function lists(){ const r=PTB.res||{}, s=r.summary||{}, out=[], flags=Array.isArray(r.flags)?r.flags:[], pats=Array.isArray(r.patterns)?r.patterns:[], ec=r.escalation_core||{}, es=ec.summary||{};
   const NM=['Low','Mild','Moderate','High','Very high'], sens=s.sensitivity&&s.sensitivity.title;
   if(flags.length){ const top=flags.reduce((a,f)=>(f.risk.level>a.risk.level||(f.risk.level===a.risk.level&&f.risk.value>a.risk.value))?f:a);
-    out.push(plural(flags.length,'flag')+' show'+(flags.length===1?'s':'')+(sens?' at '+E(sens):'')+'. The strongest has strength '+top.risk.level+' ('+E(top.risk.level_name||NM[top.risk.level-1])+'), '+E(top.behaviour.name)+', '+(top.first_n===top.last_n?'message '+top.first_n:'messages '+top.first_n+' to '+top.last_n)+'.'+(flags.some(f=>f.in_context===false)?' '+plural(flags.filter(f=>f.in_context===false).length,'flag is','flags are')+' less usual for the context chosen.':'')); }
-  else out.push('No flag reached this level of the meter'+(sens?' ('+E(sens)+')':'')+'. Felixa can miss hints, so this does not mean all is well.');
+    out.push(one('flag','Flags',flags.length+' · strongest '+top.risk.level,plural(flags.length,'flag')+' show'+(flags.length===1?'s':'')+(sens?' at '+E(sens):'')+'. The strongest has strength '+top.risk.level+' ('+E(top.risk.level_name||NM[top.risk.level-1])+'), '+E(top.behaviour.name)+', '+(top.first_n===top.last_n?'message '+top.first_n:'messages '+top.first_n+' to '+top.last_n)+'.'+(flags.some(f=>f.in_context===false)?' '+plural(flags.filter(f=>f.in_context===false).length,'flag is','flags are')+' less usual for the context chosen.':''))); }
+  else out.push(one('flag','Flags','0','No flag reached this level of the meter'+(sens?' ('+E(sens)+')':'')+'. Felixa can miss hints, so this does not mean all is well.'));
   const cnt={}; flags.forEach(f=>(f.categories||[]).forEach(c=>{ (cnt[c]=cnt[c]||{n:0,max:0}).n++; cnt[c].max=Math.max(cnt[c].max,f.risk.value); }));
   const top3=Object.keys(cnt).filter(c=>cat(c)).sort((a,b)=>cnt[b].max-cnt[a].max||cnt[b].n-cnt[a].n||qn(a)-qn(b)).slice(0,3);
-  if(top3.length) out.push('The questions with the most to look at: '+top3.map(c=>E(cat(c))+' ('+plural(cnt[c].n,'flag')+')').join(', ')+'.');
+  if(top3.length) out.push(one('q','Look at first',E(cat(top3[0])),'The questions with the most to look at: '+top3.map(c=>E(cat(c))+' ('+plural(cnt[c].n,'flag')+')').join(', ')+'.'));
   const pf=s.patterns&&s.patterns.found, ps=s.patterns&&s.patterns.shown;
   if(pf!=null){ const by={clear:0,likely:0,possible:0}; pats.forEach(p=>{ if(by[p.confidence]!=null) by[p.confidence]++; });
-    out.push(plural(pf,'pattern')+' found in how the messages answer each other'+(ps!=null?', '+ps+' shown'+(sens?' at '+E(sens):''):'')+(pats.length?' ('+by.clear+' clear, '+by.likely+' likely, '+by.possible+' weak signs)':'')+'.'+(s.patterns.hidden_possible?' '+plural(s.patterns.hidden_possible,'weaker one is','weaker ones are')+' hidden at this level.':'')); }
+    out.push(one('pat','Patterns',ps!=null?ps+' of '+pf:String(pf),plural(pf,'pattern')+' found in how the messages answer each other'+(ps!=null?', '+ps+' shown'+(sens?' at '+E(sens):''):'')+(pats.length?' ('+by.clear+' clear, '+by.likely+' likely, '+by.possible+' weak signs)':'')+'.'+(s.patterns.hidden_possible?' '+plural(s.patterns.hidden_possible,'weaker one is','weaker ones are')+' hidden at this level.':''))); }
   const st=Array.isArray(ec.escalation_starts)?ec.escalation_starts:[];
-  if(st.length) out.push('Wording first aimed at a person at message '+st[0].n+'. '+plural(st.length,'exchange')+' began that way, at message'+(st.length===1?' ':'s ')+st.map(x=>x.n).join(', ')+'.');
-  if(es.highest_stage){ const nm=(r.talk_flow&&r.talk_flow.stages&&r.talk_flow.stages[es.highest_stage])||''; out.push('Of '+plural(es.episodes||0,'exchange')+' read, the strongest reached stage '+E(es.highest_stage)+(nm?' ('+E(nm)+')':'')+'.'); }
-  if(es.episodes!=null&&(es.cooling||es.resolved||es.green_flags)) out.push(plural(es.cooling||0,'exchange')+' cooled down and '+(es.resolved||0)+' '+((es.resolved||0)===1?'was':'were')+' resolved. '+plural(es.green_flags||0,'repair message')+' (green flag'+((es.green_flags||0)===1?'':'s')+') '+((es.green_flags||0)===1?'was':'were')+' seen.');
-  try{ const pol=window.HPOL&&window.HPOL.insightLine(); if(pol) out.push(pol); }catch(e){}
-  (Array.isArray(r.tracks)?r.tracks:[]).forEach(t=>{ if(t.read>0) out.push('The '+E(t.name)+' track marks '+t.hits+' of '+t.read+' messages read. '+E(t.about||'')); });
+  if(st.length) out.push(one('aim','Aimed at a person','#'+st[0].n,'Wording first aimed at a person at message '+st[0].n+'. '+plural(st.length,'exchange')+' began that way, at message'+(st.length===1?' ':'s ')+st.map(x=>x.n).join(', ')+'.'));
+  if(es.highest_stage){ const nm=(r.talk_flow&&r.talk_flow.stages&&r.talk_flow.stages[es.highest_stage])||''; out.push(one('stage','Highest stage',E(es.highest_stage)+(nm?'<span class="in-x"> · '+E(nm)+'</span>':''),'Of '+plural(es.episodes||0,'exchange')+' read, the strongest reached stage '+E(es.highest_stage)+(nm?' ('+E(nm)+')':'')+'.')); }
+  if(es.episodes!=null&&(es.cooling||es.resolved||es.green_flags)) out.push(one('calm','Cooled · resolved',(es.cooling||0)+' · '+(es.resolved||0),plural(es.cooling||0,'exchange')+' cooled down and '+(es.resolved||0)+' '+((es.resolved||0)===1?'was':'were')+' resolved. '+plural(es.green_flags||0,'repair message')+' (green flag'+((es.green_flags||0)===1?'':'s')+') '+((es.green_flags||0)===1?'was':'were')+' seen.'));
+  try{ const pol=window.HPOL&&window.HPOL.insightLine(); if(pol){ const m=String(pol).match(/(\d+) of (\d+)/); out.push(one('pol','Policies',m?m[1]+' of '+m[2]:'',pol)); } }catch(e){}
+  (Array.isArray(r.tracks)?r.tracks:[]).forEach(t=>{ if(t.read>0) out.push(one('track',E(t.name),t.hits+' of '+t.read,'The '+E(t.name)+' track marks '+t.hits+' of '+t.read+' messages read. '+E(t.about||''))); });
   return out; }
  /* The level and kind rows keep the same words and numbers. Each number sits in its own tag so the page can draw the levels as tiles and the strength as a bar. */
  const cnt=(n,w)=>'<span class="in-cnt"><b>'+E(n)+'</b> '+(n===1?w:w+'s')+'</span>';
@@ -10346,14 +10350,14 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    return {cls:'in-lv in-lv-'+n, cur:cur!=null&&+l.level===+cur, html:'<span class="in-lv-name">'+(m?'<span class="in-lv-n">'+E(m[1])+'</span> <span class="in-lv-t">'+E(m[2])+'</span>':'<span class="in-lv-t">'+E(t)+'</span>')+'</span>'+cnt(l.flags,'flag')+cnt(l.patterns,'pattern')+(l.hints?cnt(l.hints,'hint'):'')}; }):[]; }
  function fams(){ const F=(PTB.res||{}).families;
   return Array.isArray(F)?F.map(f=>{ const m=Math.min(5,Math.max(0,Math.round(+f.max_level)||0));
-   return {cls:'in-fam', html:'<span class="in-fam-name">'+E(f.name)+'</span>'+cnt(f.count,'flag')+(m?'<span class="in-fam-s lv-'+m+'"><span class="meter-bands" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(i<=m?' class="on"':'')+'></i>').join('')+'</span>strongest <b>'+m+'</b></span>':'')}; }):[]; }
+   return {cls:'in-fam', html:'<span class="in-fam-name" title="'+E(f.name)+'">'+E(f.name)+'</span>'+cnt(f.count,'flag')+(m?'<span class="in-fam-s lv-'+m+'"><span class="meter-bands" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(i<=m?' class="on"':'')+'></i>').join('')+'</span><em class="in-w">strongest </em><b>'+m+'</b></span>':'')}; }):[]; }
  function ul(id,items,head){ const e=$(id); if(!e) return; const h=$(id+'-h'), card=e.closest('.in-card'), on=items.length>0;
   e.innerHTML=items.map(t=>typeof t==='string'?'<li>'+t+'</li>':'<li class="'+t.cls+'"'+(t.cur?' aria-current="true"':'')+'>'+t.html+'</li>').join('');
   e.hidden=!on; if(h&&head) h.textContent=head; if(card) card.hidden=!on; }
  function insights(){ const r=PTB.res;
   document.querySelectorAll('#pn-insights ul').forEach(u=>u.setAttribute('role','list'));
   if(!r){ $('in-noticed').innerHTML='<li>There is no engine result yet. Choose a chat file on the Pattern Map page.</li>'; return; }
-  const bp=r.big_picture; const big=$('in-big'); big.innerHTML=bp&&bp.headline?'<div class="in-bp"><p class="in-head"><b>'+E(bp.headline)+'</b></p><p class="in-para muted">'+E(bp.paragraph||'')+'</p>'+((bp.what_to_check||[]).length?'<p class="in-check small"><b>What to check: </b>'+bp.what_to_check.map(E).join(' ')+'</p>':'')+'</div>':'';
+  const bp=r.big_picture; const big=$('in-big'); big.innerHTML=bp&&bp.headline?'<div class="in-bp"><p class="in-head"><b>'+E(bp.headline)+'</b></p>'+(bp.paragraph?one('pat','The story','','<span class="in-para">'+E(bp.paragraph)+'</span>','in-story'):'')+((bp.what_to_check||[]).length?'<ul class="in-check" role="list" aria-label="What to check">'+bp.what_to_check.join(' ').split(/(?<=\?)\s+/).map(q=>'<li>'+svg('q')+'<span>'+E(q)+'</span></li>').join('')+'</ul>':'')+'</div>':'';
   $('in-noticed').innerHTML=lists().map(t=>'<li>'+t+'</li>').join('');
   ul('in-levels',levels(),'At each level of the meter'); ul('in-fams',fams(),'Flags by kind of behaviour'); ul('in-notes',((r.summary||{}).notes||[]).map(E),'Limits of this reading');
   /* one card for each of the engine's 12 questions: the ones that have a flag or a pattern in this chat first, marked, the others under "The other behaviours" */
@@ -16247,6 +16251,103 @@ html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;to
       const on=!!cur&&(src===cur||!!(box&&box.contains(cur))); if(b.classList.contains('on')!==on) b.classList.toggle('on',on); }); };
   new MutationObserver(mark).observe(sb,{subtree:true,attributes:true,attributeFilter:['class']}); setTimeout(mark,700);
 })();
+</script>
+<style>
+/* Insights: one thing, one row; one tap opens the sentence behind it */
+html body #resbox #pn-insights #in-big:not(:empty){padding:12px 14px 12px 20px;margin:0 0 8px}
+html body #resbox #pn-insights #in-big .in-bp{display:block}
+html body #resbox #pn-insights #in-big .in-head{max-width:980px;font-size:clamp(1.05rem,.9rem + .7vw,1.35rem);line-height:1.3;margin:0 0 4px}
+html body #resbox #pn-insights #in-big .in-check{list-style:none;margin:0;padding:0;border:0;background:none;max-width:none}
+html body #resbox #pn-insights #in-big .in-check li{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid var(--in-line);font-size:14.5px}
+html body #resbox #pn-insights #in-big .in-check svg{flex:none;width:16px;height:16px;color:#b06f00}
+html body #resbox #pn-insights .in-one summary{display:flex;align-items:center;gap:9px;min-height:36px;cursor:pointer;list-style:none;white-space:nowrap}
+html body #resbox #pn-insights .in-one summary::-webkit-details-marker{display:none}
+html body #resbox #pn-insights .in-one summary svg{flex:none;width:17px;height:17px;color:#b06f00}
+html body #resbox #pn-insights .in-k{font-weight:650;font-size:14.5px}
+html body #resbox #pn-insights .in-v{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+html body #resbox #pn-insights .in-one summary::after{content:'\203A';flex:none;font-size:19px;line-height:1;opacity:.6}
+html body #resbox #pn-insights .in-one[open] summary::after{transform:rotate(90deg)}
+html body #resbox #pn-insights .in-one p{margin:0 0 8px 26px;font-size:14px;line-height:1.5;max-width:70ch}
+html body #resbox #pn-insights #in-big .in-one{border-top:1px solid var(--in-line)}
+html body #resbox #pn-insights #in-noticed>li{display:block;margin:0;padding:0;border-top:1px solid var(--in-line)}
+html body #resbox #pn-insights #in-noticed>li:first-child{border-top:0}
+html body #resbox #pn-insights #in-noticed>li::before{content:none}
+html body #resbox #pn-insights .in-cols{gap:8px;align-items:start}
+@media(min-width:1200px){html body #resbox #pn-insights .in-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+html body #resbox #pn-insights .in-side{display:grid;gap:8px;align-content:start}
+html body #resbox #pn-insights .in-card{padding:10px 14px;margin:0;box-shadow:none}
+html body #resbox #pn-insights .in-card h3{margin:0 0 4px;font-size:15px}
+html body #resbox #pn-insights #in-levels-card li.in-lv{flex-wrap:nowrap;min-height:34px;padding:4px 10px;white-space:nowrap;border-left:5px solid var(--lvc)}
+html body #resbox #pn-insights #in-levels-card li.in-lv::before,html body #resbox #pn-insights #in-levels-card li.in-lv::after{content:none}
+html body #resbox #pn-insights #in-levels-card li.in-lv-4{--lvc:#c4472f}
+html body #resbox #pn-insights #in-levels-card li.in-lv[aria-current="true"]{background:#f7a21b;border-color:#c97f00}
+html body #resbox #pn-insights #in-levels-card li.in-lv[aria-current="true"] *{color:#241a05}
+html body #resbox #pn-insights #in-levels .in-lv-name{margin:0;min-width:0;overflow:hidden}
+html body #resbox #pn-insights .in-fam{flex-wrap:nowrap;gap:10px;padding:0;min-height:36px;white-space:nowrap}
+html body #resbox #pn-insights .in-fam:first-child{padding:0}
+html body #resbox #pn-insights .in-fam-name{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+html body #resbox #pn-insights .in-w{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html body #resbox #pn-insights .in-fam-s .meter-bands{width:58px}
+@media(max-width:520px){html body #resbox #pn-insights .in-x{display:none}html body #resbox #pn-insights #in-levels-card li.in-lv .in-lv-n{display:none}html body #resbox #pn-insights #in-levels-card li.in-lv{box-sizing:border-box;width:100%;min-width:0;gap:6px}html body #resbox #pn-insights .in-fam .in-cnt{font-size:0}html body #resbox #pn-insights .in-fam .in-cnt b{font-size:14px}html body #resbox #pn-insights .in-fam{gap:7px}html body #resbox #pn-insights #in-levels-card li.in-lv :is(.in-lv-n,.in-lv-t,b,span){font-size:12.5px}html body #resbox #pn-insights .in-fam-s .meter-bands{width:40px}html body #resbox #pn-insights .in-k,html body #resbox #pn-insights .in-fam-name{font-size:13.5px}html body #resbox #pn-insights .in-v{font-size:13px}}
+</style>
+<style>
+/* Results: a margin inside the card, the four facts in one row, the chart controls in one row */
+@media screen{
+html body main:has(>#results:not(.hide)){padding-top:16px;padding-left:20px;padding-right:20px}
+html body #results:not(.hide){padding:12px 16px 16px;border-radius:16px}
+}
+html body #results>.top{margin:0 0 6px}
+html body #results#results>.top{padding-left:0!important}   /* the title starts on the same edge as what is under it */
+html body #results #resbox#resbox{padding:0!important}
+html body #resbox #ov-top{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;margin:0 0 8px}
+html body #resbox #ov-top>div{flex:1 1 0;width:auto;min-width:0}
+html body #resbox #ov-strip{display:grid!important;grid-template-columns:repeat(4,auto)!important;gap:6px;margin:0;padding:0;border:0;background:none;box-shadow:none}
+html body #resbox #ov-strip .stat{display:block;text-align:left;margin:0;padding:6px 10px;min-width:0;border:1px solid rgba(160,125,50,.28);border-radius:10px;align-self:stretch}
+html body #resbox #ov-strip .stat>*{display:block;margin:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+html body #resbox #ov-strip .k{font-size:11px}
+html body #resbox #ov-strip .v{font-size:15px}
+html body #resbox #ov-strip .sub{font-size:11.5px}
+html body #resbox #ov-strip .sub:empty{display:none}
+html body #resbox #ov-radar{width:58px!important;margin:0}
+html body #resbox #ov-radar-svg{width:58px;height:58px}
+html body #resbox #ov-chart{margin:0 0 8px;padding:8px 10px}
+html body #resbox #ov-chart-body{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+html body #resbox #ov-chart-body>*{flex:0 0 100%;min-width:0}
+html body #resbox #ov-chart-body>.layb{flex:0 0 auto;margin-top:6px!important}
+html body #resbox #ov-chart-body>.ov-leg{flex:1 1 220px;margin-top:6px}
+html body #resbox #ov-chart-body>.ov-leg[open]{flex-basis:100%}
+@media screen and (max-width:640px){
+html body #resbox #ov-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body #resbox #ov-strip>.stat.stat{grid-column:auto!important;grid-row:auto!important;width:auto!important;text-align:left!important}
+html body #resbox #ov-chart :is(#ovin,#ovout,#ovall){flex:1 1 0;min-width:0;height:30px;padding:0 4px;font-size:12.5px}
+html body #resbox #ov-chart-body>.layb{flex:1 1 100%;display:flex;flex-wrap:nowrap;gap:4px}
+html body #resbox #ov-chart .layt{flex:1 1 0;justify-content:center;min-width:0;padding:0 2px;gap:4px;font-size:12px}
+html body #resbox #ov-radar{display:none}   /* the Radar has its own button in the side strip */
+html body #results:not(.hide){padding:10px 8px 12px}
+html body #resbox #ov-strip .stat.stat :is(.k,.v,.sub){text-align:left!important}
+}
+@media print{
+@page{margin:12mm}
+html,html body{background:#fff!important;color:#1c1a17!important;height:auto!important;overflow:visible!important}
+html body .app.app,html body div.app{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;position:static!important}
+html body main{padding:0!important;margin:0!important;max-width:none!important;background:#fff!important}
+html body :is(#mbar,#fc-open,#fchat,#sbar,#rail,#vr-top,#vr-win,#felixa-chat,.fc-btn,.fold-btn,.info-btn,.rtabs){display:none!important}
+html body #results{padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+html body #results>.top{padding:0!important}
+html body #results>.top :is(button,.i){display:none!important}
+html body #resbox section#ov-chart,html body #resbox section#ov-chart *{--ink:#1c1a17;--ink2:#4a443a;--fx3:#1c1a17;--fx2:#4a443a;--fx-ink:#1c1a17}
+html body #resbox section#ov-chart{background:#fff!important;color:#1c1a17!important;border:1px solid #cfc3a8!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html body #resbox #ov-chart-body>.layb,html body #resbox #ov-chart-body>div:not(#ovmain):not(.layb){display:none!important}
+html body #resbox #ov-chart-body>.ov-leg{flex-basis:100%;background:#fff;color:#1c1a17;border-color:#cfc3a8}
+html body #resbox #ov-chart .ov-leg summary{color:#1c1a17;background:#fff}
+html body #resbox .ov-leg div{font-size:11px!important;gap:4px 10px!important}
+html body #resbox input[type=range]{display:none!important}
+html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-inside:avoid;box-shadow:none!important}
+}
+</style>
+<script>/* on paper every folded row and the legend print open, then fold back */
+(()=>{ let was=[]; addEventListener('beforeprint',()=>{ was=[...document.querySelectorAll('#results details:not([open])')].map(d=>[d,d.getAttribute('name')]); was.forEach(([d])=>{ d.removeAttribute('name'); d.open=true; }); });
+ addEventListener('afterprint',()=>{ was.forEach(([d,n])=>{ d.open=false; if(n) d.setAttribute('name',n); }); was=[]; }); })();
 </script>
 </body>
 </html>
