@@ -36,6 +36,7 @@ def conn():
         workplace_id INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(key_id, org_id, workplace_id));
     CREATE INDEX IF NOT EXISTS ix_stats ON stats(workplace_id, ts);
     CREATE INDEX IF NOT EXISTS ix_usage ON usage(workplace_id, ts);
+    CREATE TABLE IF NOT EXISTS live_reads(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE, service TEXT NOT NULL, messages INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, kind TEXT NOT NULL, install TEXT NOT NULL DEFAULT '', channel TEXT NOT NULL DEFAULT '',
         app_version TEXT NOT NULL DEFAULT '', org_id TEXT, workplace_id INTEGER);
     CREATE INDEX IF NOT EXISTS ix_events ON events(kind, ts);
@@ -413,6 +414,27 @@ def record_stats(org_id, workplace, chats, low, medium, high, held, people=None,
         c.execute("INSERT INTO stats(ts,workplace_id,chats,low,medium,high,held,conflict,disagreement,peak_stage,resolved,mode,app) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (ts or int(time.time()), wid, *vals, *ex, mode, app))
         if people is not None:
             c.execute("UPDATE workplaces SET people=? WHERE id=?", (_n(people, "people"), wid))
+
+def record_live_read(org_id, service, messages):
+    """One AI reading of the live screen: when, who read and how many lines. No text."""
+    with db() as c:
+        c.execute("INSERT INTO live_reads(ts,org_id,service,messages) VALUES(?,?,?,?)", (int(time.time()), org_id, service, int(messages)))
+
+def org_usage(org_id, days=30, rows=50):
+    """What the app's Usage page shows one organization: each finished analysis (newest first) and the live AI readings, over `days`. Numbers only."""
+    since = int(time.time()) - days * DAY; pr = pricing()
+    name = lambda s: SERVICES.get(s, {"label": s})["label"]
+    with db() as c:
+        got = c.execute("SELECT u.ts, u.service, u.model, u.calls, u.tokens_in, u.tokens_out FROM usage u JOIN workplaces w ON w.id=u.workplace_id WHERE w.org_id=? AND u.ts>=? ORDER BY u.ts DESC, u.id DESC",
+                        (org_id, since)).fetchall()
+        live = c.execute("SELECT service, COUNT(*) n, SUM(messages) m, MAX(ts) last FROM live_reads WHERE org_id=? AND ts>=? GROUP BY service ORDER BY last DESC", (org_id, since)).fetchall()
+    runs = []
+    for r in got:
+        ai = bool(SERVICES.get(r["service"], {}).get("ai"))          # a paid engine's line carries its AI calls and tokens; any other the messages it read
+        runs.append({"ts": r["ts"], "service": r["service"], "label": name(r["service"]), "paid": ai, "messages": None if ai else r["calls"], "calls": r["calls"] if ai else None,
+                     "tokens_in": r["tokens_in"] if ai else None, "tokens_out": r["tokens_out"] if ai else None, "cost": _cost(r["model"], r["tokens_in"], r["tokens_out"], pr) if ai else 0.0})
+    return {"days": days, "currency": pr["currency"], "analyses": len(runs), "tokens_in": sum(x["tokens_in"] or 0 for x in runs), "tokens_out": sum(x["tokens_out"] or 0 for x in runs),
+            "cost": round(sum(x["cost"] for x in runs), 2), "runs": runs[:rows], "live": [{"service": r["service"], "label": name(r["service"]), "readings": r["n"], "messages": r["m"], "ts": r["last"]} for r in live]}
 
 # ---- numbers out
 def _cost(model, ti, to, pr):

@@ -4187,8 +4187,8 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 <section id="usage" class="hide">
   <div class="top"><h1>Usage</h1><div class="vsw wptabs" role="group" aria-label="Workplace tabs"><button type="button" data-v="overview" class="">Overview</button><button type="button" data-v="usage" class="on">Usage</button></div><span class="badge">Admin only</span></div>
   <div class="card">
-    <h2>Analyses in this visit</h2>
-    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px"><div><div class="k">Analyses</div><b id="us-n"></b></div><div><div class="k">Tokens in / out</div><b id="us-t"></b></div><div><div class="k">Total cost</div><b id="us-c"></b></div></div>
+    <h2 id="us-h">Analyses in this visit</h2>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:8px"><div><div class="k">Analyses</div><b id="us-n"></b></div><div hidden><div class="k">Live AI readings</div><b id="us-l"></b></div><div><div class="k">Tokens in / out</div><b id="us-t"></b></div><div><div class="k">Total cost</div><b id="us-c"></b></div></div>
     <table id="us-tab" style="width:100%;border-collapse:collapse;font-size:15px"></table>
     <div class="note" style="margin-top:8px" id="us-note"></div>
   </div>
@@ -5807,16 +5807,40 @@ function engPick(){ const c=e=>e[2]*60+e[3]*8, paid=ENG.map((e,i)=>i).filter(i=>
 const ENGPICK=engPick(), ENGREPICK=()=>Object.assign(ENGPICK,engPick()), ENGTAG={cheap:'Least expensive',best:'Best',bal:'Most balanced'};
 function engTags(i){ return Object.keys(ENGTAG).filter(k=>ENGPICK[k]===i).map(k=>ENGTAG[k]); }
 let usHide=new Set();
+/* the server keeps each finished analysis and each live AI reading of the organization: the page shows those, and only without a server the runs of this visit */
+let usSrv=null, usAsked=0;
+function usLoad(){
+ if(Date.now()-usAsked<15000) return; usAsked=Date.now();
+ fetch('/api/gate/usage',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&Array.isArray(j.runs)){ usSrv=j; usServer(); } },()=>{});
+}
+function usServer(){
+ const d=usSrv, money='tokens_in' in d, when=t=>new Date(t*1000).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const sum=(d.live||[]).reduce((a,x)=>a+x.readings,0), sym={USD:'$',EUR:'\u20ac',GBP:'\u00a3'}[d.currency]||'', paid=d.runs.some(r=>r.paid), login=s=>/_login$/.test(s);
+ $('#us-h').textContent='Last '+d.days+' days';
+ $('#us-n').textContent=d.analyses; $('#us-l').textContent=sum; $('#us-l').parentNode.hidden=false;
+ $('#us-t').parentNode.hidden=$('#us-c').parentNode.hidden=!money;
+ if(money){ $('#us-t').textContent=d.tokens_in.toLocaleString()+' / '+d.tokens_out.toLocaleString(); $('#us-c').textContent=sym+d.cost.toFixed(2); }
+ const cost=r=>r.paid?sym+(r.cost||0).toFixed(2):login(r.service)?'Subscription':sym+'0';
+ const rows=d.runs.map(r=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${when(r.ts)}</td><td>${escH(r.label)}</td><td>${r.messages==null?'\u2014':r.messages}</td><td>${r.calls==null?'\u2014':r.calls}</td>${money?`<td>${r.paid?(r.tokens_in||0).toLocaleString()+' / '+(r.tokens_out||0).toLocaleString():'\u2014'}</td><td>${cost(r)}</td>`:''}</tr>`)
+  .concat((d.live||[]).map(x=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${when(x.ts)} \u00b7 live</td><td>${escH(x.label)}</td><td>${x.messages}</td><td>${x.readings}</td>${money?`<td>\u2014</td><td>${login(x.service)?'Subscription':sym+'0'}</td>`:''}</tr>`));
+ $('#us-tab').setAttribute('data-srv','');
+ $('#us-tab').innerHTML=rows.length?`<tr class="k"><td>When</td><td>Engine</td><td>Messages</td><td>AI calls</td>${money?'<td>Tokens in / out</td><td>Cost</td>':''}</tr>`+rows.join(''):'';
+ $('#us-note').textContent=rows.length?(money&&!paid?'Subscription logins and word rules report no tokens and add no per-use bill.':''):'Nothing analysed in the last '+d.days+' days. The demo chat is not counted.';
+}
 function usDraw(){
+ usLoad();
  const R=(typeof RUNS!=='undefined'?RUNS:[]).filter(r=>r.live), ai=r=>{ const e=r.res&&r.res.summary&&r.res.summary.engine_used; return e&&e.key&&e.key!=='rules'; };
  $('#us-n').textContent=R.length; $('#us-t').textContent='not read'; $('#us-c').textContent=R.length&&!R.some(ai)?(window.__canPick?'$0 (word rules, no AI)':'$0'):'not read';
  $('#us-note').textContent=R.length?(window.__canPick?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'Read from each run. The app keeps no usage history between visits.'):'No analysis of yours yet. The demo chat is not counted.';
  const rows=R.map((r,i)=>[r,i+1]).reverse().map(([r,no])=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}, file=r.res.meta&&r.res.meta.file, d=new Date(r.at), name='Run '+no+(file?': '+file:'')+(isNaN(d)?'':' ('+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+')'); return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(name)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
  $('#us-tab').innerHTML='<tr class="k"><td>Run</td><td>Messages read</td><td>Engine</td><td>AI calls</td><td>Time</td></tr>'+rows.join('');
+ if(usSrv) usServer();
  $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:12.5px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
  $$('#us-eng .pr-in').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); if(!(v>=0)){ i.value=ENG[+i.dataset.e][+i.dataset.f]; return; } ENG[+i.dataset.e][+i.dataset.f]=v; ENGREPICK(); usDraw(); });
   }
 document.addEventListener('ptb-runs',()=>{ try{ usDraw(); }catch(e){} });
+/* opening the page asks the server again */
+new MutationObserver(()=>{ if(!$('#usage').classList.contains('hide')){ usAsked=0; usLoad(); } }).observe($('#usage'),{attributes:true,attributeFilter:['class']});
 /* ---- price check: reads each provider's pricing page through the viewer's Parallel Search connector, the viewer's Claude login pulls out the numbers, every number must appear in the page text, the admin confirms before anything changes ---- */
 let PRICE_DATE='2026-11-20';
 const PRICEPAGES=[['Anthropic','https://platform.claude.com/docs/en/about-claude/pricing'],['OpenAI','https://developers.openai.com/api/docs/pricing'],['Google','https://ai.google.dev/gemini-api/docs/pricing'],['Mistral','https://docs.mistral.ai/inference/pricing'],['DeepSeek','https://api-docs.deepseek.com/quick_start/pricing'],['xAI','https://docs.x.ai/developers/pricing']];
@@ -11755,6 +11779,7 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 @media screen{html.hm #vr-top,html.hm #mbar #vr-top{color:#e6c878}}
 #mbar #vr-top{margin-left:auto}
 #vr-top.vr-float{position:fixed;top:12px;right:16px;z-index:31}
+@media (min-width:901px){body:has(#vr-top.vr-float) section>.top{padding-right:120px}}      /* the two round buttons cover nothing in a page's heading row */
 html.wl-on #vr-top{display:none!important}
 /* Felixa VIP: velvet gold and orange */
 #vip-win{box-sizing:border-box;width:min(340px,calc(100vw - 24px));margin:auto;padding:26px 22px 20px;border:1px solid rgba(255,196,107,.55);border-radius:26px;color:#FFF3DF;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,226,170,.25);
@@ -15422,7 +15447,7 @@ A tap on the pill removes it, through the row's own remove button. The handle an
 #eng-set .eng-row[aria-checked=true]{background:#f7a21b;border-color:#f7a21b;color:#1d1203}
 #eng-set .eng-row:disabled{opacity:.5;cursor:default}
 </style>
-<style>html:not(.eng-on) #usage .grid.g2,html:not(.eng-on) #us-tab tr>:nth-child(3){display:none!important}</style>
+<style>html:not(.eng-on) #usage .grid.g2,html:not(.eng-on) #us-tab:not([data-srv]) tr>:nth-child(3),html:not(.eng-on) #us-tab[data-srv] tr>:nth-child(2){display:none!important}@media(max-width:700px){#us-tab[data-srv]{font-size:12px!important}#us-tab[data-srv] td{padding-right:5px!important;vertical-align:top}#us-tab[data-srv] tr>:nth-child(5):not(:last-child){display:none}}</style>
 <style>#vr-win .vr-radarkey{display:inline-flex;align-items:center;justify-content:center;width:46px;height:36px;padding:0;border:1px solid #d8b64a;border-radius:999px;background:#fff;color:#16251d;cursor:pointer}#vr-win .vr-radarkey[hidden]{display:none}#vr-win .vr-radarkey[aria-pressed=true]{background:#f7a21b;border-color:#f7a21b;color:#241a08}
 /* with the Radar open the recording window is a strip at the foot: time, the level or the palm, and the buttons */
 #vr-win[data-mini][data-stage=listen]{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;margin:0;height:auto;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px -12px rgba(0,0,0,.55);z-index:1000}
