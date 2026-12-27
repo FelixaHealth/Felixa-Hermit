@@ -714,6 +714,7 @@ def handle(h):
         except ValueError: return _msg(h, 413, "too_large", "That is too large.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
     if method == "POST" and p == "/api/analyse": return _analyse(h, org, target)
+    if method == "POST" and p == "/api/live/read": return _live_read(h, org, target)
     m = re.fullmatch(rf"/api/jobs/({ID})/alongside", p)                                # what only Ollama marked (a testing organization's run)
     if m and method == "GET":
         if not _owns(org, m.group(1)): return _msg(h, 404, "not_found", "There is no such job.")
@@ -755,6 +756,19 @@ def handle(h):
     # --- the app's own files
     if method in ("GET", "HEAD") and not p.startswith("/api/"): return _proxy(h, method, target)
     return _msg(h, 403, "not_in_pilot", next((why for start, why in NOT_YET if p == start or p.startswith(start + "/")), "This part of Hermit is not part of the pilot yet."))
+
+
+def _live_read(h, org, target):
+    """The live Radar of a recording: word rules only, so nothing is billed and no analysis of the plan is taken. It is part of recording (Felixa VIP), and an organization gets only the engines it has."""
+    why = _reads_blocked(org)
+    if why: return _msg(h, 403, "not_allowed", why + ". Please contact Felixa.")
+    if (_plan(org) or {}).get("features", {}).get("record") is False or _not_in_plan(org, "analysis"): return _msg(h, 403, "not_in_plan", NOT_IN_PLAN)
+    try: req = json.loads(_body(h) or b"{}")
+    except Exception: return _msg(h, 400, "bad_request", "That request could not be read.")
+    owned = store.family_for(org)
+    if not isinstance(req, dict) or req.get("engine") not in ("hermit", "phantom") or owned not in (req.get("engine"), "both"):
+        return _msg(h, 403, "not_entitled", "That engine is not switched on for your organization.")
+    return _proxy(h, "POST", target, json.dumps(req).encode())
 
 
 def _analyse(h, org, target):

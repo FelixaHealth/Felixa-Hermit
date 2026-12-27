@@ -315,6 +315,15 @@ class T(unittest.TestCase):
         finally:
             with store.db() as c: c.execute("UPDATE orgs SET status='Active' WHERE id=?", (oid,))
 
+    def test_the_live_radar_reading_is_open_to_a_signed_in_organization_and_takes_no_analysis(self):
+        oid, code = self.org("Live Co"); body = {"engine": "hermit", "messages": [{"who": "A", "text": "hello", "t": 1}]}
+        self.assertEqual(self.call("POST", "/api/live/read", body)[0], 401)
+        ck = self.signin(code); owned = store.family_for(oid)
+        status = self.call("POST", "/api/live/read", body, ck)[0]
+        self.assertEqual(status, 200 if owned in ("hermit", "both") else 403)
+        self.assertEqual(len([1 for m, p, b in SEEN if p == "/api/live/read"]), 1 if status == 200 else 0)
+        self.assertEqual(self.call("POST", "/api/live/read", {"engine": "other"}, ck)[0], 403)
+
     # ---- Master assigns the engines (the client never chooses): everything the organization owns, where the engine computer can run it
     def start(self, code, ask=None):
         ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")
