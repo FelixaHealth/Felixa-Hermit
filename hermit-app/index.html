@@ -15939,19 +15939,6 @@ window.LiveRadar=(function(){
       for(var i=0;i<8;i++){ if(!placed.some(function(o){ return Math.abs(o.x-x)<(o.w+wd)/2&&Math.abs(o.y-y)<12; })) break; y-=12; if(y<7){ y=q.y-11; x+=wd; } }
       placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,3.2,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1.6; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
       });
-    /* an avatar stands on the line only where something went wrong: a jab, a flare-up or a threat. The same figure as on the Radar */
-    var faces=[];
-    msgs.slice(from0).forEach(function(m){
-      var bad=(m.tags||[]).indexOf('Threat')>=0||marked.some(function(k){ return k.n===m.n&&(k.mark==='I'||k.mark==='E'); }); if(!bad) return;
-      var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q) return;
-      var x=Math.max(L+9,Math.min(R-9,q.x)), y=Math.max(10,q.y-13);
-      for(var i=0;i<4&&faces.some(function(o){ return Math.abs(o.x-x)<17&&Math.abs(o.y-y)<17; });i++) x=Math.min(R-9,x+17);
-      if(faces.some(function(o){ return Math.abs(o.x-x)<15&&Math.abs(o.y-y)<15; })) return;
-      faces.push({x:x,y:y});
-      var heat=['#f2d27a','#ffd24a','#ff9d1f','#ff6a55','#ff3b30'][stageAt(msgs.indexOf(m))]||'#ff6a55';
-      g.beginPath(); g.arc(x,y,8.5,0,7); g.fillStyle='#0e0b06'; g.fill(); g.lineWidth=2; g.strokeStyle=tint(m.who); g.stroke();
-      g.fillStyle=heat; g.beginPath(); g.arc(x,y-2.2,2.6,0,7); g.fill(); g.beginPath(); g.moveTo(x-5,y+5); g.quadraticCurveTo(x,y-3,x+5,y+5); g.closePath(); g.fill();
-    });
     if(sounded&&more){
       var k2=[1.5,1,0.75,0.55][sens()], has=function(m,t){ return (m.tags||[]).indexOf(t)>=0; };
       /* each line: its name, then for one message how far it moved from usual (-1 to 1) and the word for it */
