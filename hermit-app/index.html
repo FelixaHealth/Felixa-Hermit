@@ -15834,7 +15834,7 @@ window.LiveRadar=(function(){
     [].forEach.call(v.querySelectorAll('.hc-bar i'),function(b,i){ b.toggleAttribute('data-on',i<=lv&&!!msgs.length); });
     v.querySelector('p').textContent=eased?'Accept it. Stay calm.':danger()?'Get help now. Call emergency services if anyone is in danger.':ADVICE[place()][lv];
     var no=v.querySelector('.hc-no2'); no.hidden=!(lv&&!rp&&!idle);
-    var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-4).reverse(); list.textContent='';
+    var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-8).reverse(); list.textContent='';
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
     rows.forEach(function(x){ var li=el('li'), who=x.note?'Both':x.m.who.replace('Speaker ','Person '), b=el('b','',who); if(!x.note) b.style.color=tint(x.m.who); li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); if(rp&&big==='sig'&&!x.note&&x.m.text) li.appendChild(el('span','hc-q','\u201c'+x.m.text+'\u201d')); list.appendChild(li); });
     if(!rows.length){ var li=el('li'); li.appendChild(el('span','','No signals')); list.appendChild(li); }
@@ -16079,14 +16079,13 @@ body.live-radar #hm-con{display:flex;flex-direction:column;gap:6px;position:fixe
 #hm-con .hc-place button[aria-pressed=true]{background:#f7a21b!important;background-image:none!important;border-color:#f7a21b!important;color:#1a1204!important}
 #hm-con .hc-no2{grid-area:risk;justify-self:end;width:auto!important;min-height:26px!important;height:26px!important;margin:0!important;padding:0 8px!important;border:1px solid rgba(226,182,73,.5)!important;border-radius:7px!important;background:#120e06!important;color:#f2e2b0!important;font-size:12px!important;font-weight:700;white-space:nowrap}
 #hm-con .hc-no2[hidden]{display:none!important}
-#hm-con:not([data-more]):not([data-big]) :is(.hc-sig,.hc-pat,.hc-mean,.hc-verdict p){display:none}
+#hm-con:not([data-more]):not([data-big]) :is(.hc-pat,.hc-mean,.hc-verdict p){display:none}
 #hm-con:not([data-more]):not([data-big]) .hc-verdict strong{font-size:36px;line-height:44px}
-#hm-con:not([data-more]):not([data-big]) .hc-mid{height:min(78vw,40dvh);justify-content:center}
-#hm-con:not([data-more]):not([data-big]) .hc-slot{width:100%}
 /* a shorter graph; the room it gives up goes to the radar and the signals, so nothing is left empty */
 #hm-con:not([data-big]) #hm-trk{flex:0 0 auto;height:24dvh;min-height:126px}
 #hm-con[data-more]:not([data-big]) #hm-trk{height:30dvh;min-height:200px}
 #hm-con:not([data-big]) .hc-mid{flex:1 1 0;height:auto;min-height:150px}
+@media (max-width:900px){#hm-con:not([data-more]):not([data-big]) .hc-slot{width:54vw}}
 body.live-radar #rdsvg :is(#rdchips,#rdbanner){display:none}
 #hm-con .hc-verdict em:empty{display:none}
 #hm-con .hc-rp{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:#f2e2b0;font-size:12.5px}
