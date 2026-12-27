@@ -10118,15 +10118,20 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
     menu=document.createElement('div'); menu.className='sbm'; menu.setAttribute('role','menu'); menu.setAttribute('aria-label','Settings');
     const canInst=inst&&!inst.classList.contains('hide');
     const eng=()=>item('Engine',I('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),()=>window.ANENGSET()), m=menu;
-    if(window.__canPick&&window.ANENGSET) menu.append(eng()); else if(window.ANENGLOAD) window.ANENGLOAD().then(()=>{ if(menu===m&&window.__canPick) m.prepend(eng()); });
-    menu.append(item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
-      item('Decipher',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ goTo('deciphier'); }),
-      item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
-      ...((window.HermitContrib&&window.HermitContrib.on())?[item('Sharing for training',I('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),()=>window.HermitContrib.openSettings())]:[]),
-      ...((window.HermitLicense&&window.HermitLicense.on())?[item('Licence',I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),()=>window.HermitLicense.openSettings())]:[]),
+    const dz=item('Danger zone',I('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'),()=>{ if(window.HermitLicense&&window.HermitLicense.openDanger) window.HermitLicense.openDanger(); }); dz.classList.add('sbm-dz');
+    /* Decipher is a Mac app: on a Mac one tap downloads it; other devices get its page */
+    const mac=/Macintosh/i.test(navigator.userAgent||'')&&!(navigator.maxTouchPoints>1);
+    const decipher=()=>{ if(!mac){ window.open('https://www.felixahealth.com/hermit/deciphier/','_blank','noopener'); return; } const a=document.createElement('a'); a.href='https://www.felixahealth.com/assets/Felixa-Decipher.dmg?v=2.2.1'; a.download='Felixa-Decipher.dmg'; document.body.appendChild(a); a.click(); a.remove(); };
+    /* the owner's order: About, Install app, Decipher, Backup, Training, then what only some accounts have, and Danger zone last */
+    menu.append(item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
       item(canInst?'Install app':'Install app (not offered by this browser)',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ if(inst) inst.click(); },!canInst),
+      item(mac?'Install Decipher':'Decipher',I('<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20M12 7v5M10 10l2 2 2-2"/>'),decipher),
       item('Backup',I('<path d="M12 3v10M8 9l4 4 4-4M5 17v3h14v-3"/>'),()=>{ if(window.HmBackup) window.HmBackup.open(); }),
-      (function(b){ b.classList.add('sbm-dz'); return b; })(item('Danger zone',I('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'),()=>{ if(window.HermitLicense&&window.HermitLicense.openDanger) window.HermitLicense.openDanger(); })));
+      ...((window.HermitContrib&&window.HermitContrib.on())?[item('Training',I('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),()=>window.HermitContrib.openSettings())]:[]),
+      item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
+      ...((window.HermitLicense&&window.HermitLicense.on())?[item('Licence',I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),()=>window.HermitLicense.openSettings())]:[]),
+      dz);
+    if(window.__canPick&&window.ANENGSET) m.insertBefore(eng(),dz); else if(window.ANENGLOAD) window.ANENGLOAD().then(()=>{ if(menu===m&&window.__canPick) m.insertBefore(eng(),dz); });
     foot.parentNode.insertBefore(menu,foot); set.setAttribute('aria-expanded','true'); const f=menu.querySelector('button'); if(f) f.focus({preventScroll:true}); menu.scrollIntoView({block:'nearest'}); });
   document.addEventListener('click',e=>{ if(menu&&!menu.contains(e.target)) close(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&menu){ close(); set.focus(); } });
@@ -16289,7 +16294,7 @@ setTimeout(()=>wpFold(true),0);</script>
   const rail=document.createElement('nav'); rail.id='rail'; rail.setAttribute('aria-label','Side bar');
   const btn=(label,html,fn)=>{ const b=document.createElement('button'); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=html; b.addEventListener('click',fn); rail.append(b); return b; };
   setTimeout(()=>{ const last=rail.querySelector('.x');
-  const items=[['Organization','#wp-fold'],['Radar','.nv[data-s=radar]'],['Analysis','.nv[data-s=flow]'],['Interactions','#cm-fold'],['Escalation','#rp-fold'],['Patterns','#pt-fold'],['Insights','.nv[data-s=insights]'],['Reports','.nv[data-s=reports]'],['Live','#lv-fold'],['Settings','.sx2-set']];
+  const items=[['Organization','#wp-fold'],['Radar','.nv[data-s=radar]'],['Analysis','.nv[data-s=flow]'],['Interactions','#cm-fold'],['Escalation','#rp-fold'],['Patterns','#pt-fold'],['Reports','.nv[data-s=reports]'],['Live','#lv-fold'],['Settings','.sx2-set']];
   items.forEach(([label,sel])=>{ const src=sb.querySelector(sel); if(!src) return; const ic=src.querySelector('svg,img');
     const b=btn(label,ic?ic.outerHTML.replace(/ id="[^"]*"/g,''):label[0],()=>{ if(/-fold$/.test(src.id)&&src.id!=='wp-fold'){ document.getElementById('menubtn').click(); if(src.getAttribute('aria-expanded')!=='true') src.click(); } else src.click(); }); if(last) rail.insertBefore(b,last); });
   },400);
@@ -16449,10 +16454,10 @@ html.rail body #rail button.on::before{content:"";position:absolute;left:-3px;to
 </style>
 <script>/* the slim strip marks where you are: the gold tick on the guide line */
 (()=>{ const sb=document.getElementById('sbar'); if(!sb) return;
-  const PICK={Organization:'#wp-fold',Radar:'.nv[data-s=radar]',Analysis:'.nv[data-s=flow]',Interactions:'#cm-fold',Escalation:'#rp-fold',Patterns:'#pt-fold',Insights:'.nv[data-s=insights]',Reports:'.nv[data-s=reports]',Live:'#lv-fold',Settings:'.sx2-set'};
+  const PICK={Organization:'#wp-fold',Radar:'.nv[data-s=radar]',Analysis:'.nv[data-s=flow]',Interactions:'#cm-fold',Escalation:'#rp-fold',Patterns:'#pt-fold',Reports:'.nv[data-s=reports]',Live:'#lv-fold',Settings:'.sx2-set'};
   const mark=()=>{ const cur=sb.querySelector('.nv.on'); document.querySelectorAll('#rail button[aria-label]').forEach(b=>{ const src=PICK[b.getAttribute('aria-label')]&&sb.querySelector(PICK[b.getAttribute('aria-label')]); if(!src) return;
       const box=src.getAttribute('aria-controls')&&document.getElementById(src.getAttribute('aria-controls'));
-      const on=!!cur&&(src===cur||!!(box&&box.contains(cur))); if(b.classList.contains('on')!==on) b.classList.toggle('on',on); }); };
+      const on=!!cur&&(src===cur||!!(box&&box.contains(cur))||(b.getAttribute('aria-label')==='Reports'&&cur.dataset.s==='insights')); if(b.classList.contains('on')!==on) b.classList.toggle('on',on); }); };
   new MutationObserver(mark).observe(sb,{subtree:true,attributes:true,attributeFilter:['class']}); setTimeout(mark,700);
 })();
 </script>
@@ -16900,6 +16905,30 @@ html body #results.pred-only #resbox #pr-grid .pr-card:has(.pr-test b) .pr-top::
  chev.addEventListener('click',e=>{ e.stopPropagation(); open(head.getAttribute('aria-expanded')!=='true'); });
  /* a pattern page opens this group, and leaves Escalation as it was */
  const show0=window.show; window.show=function(id){ const mine=['pmap','patterns','fem','traction','tem','temtrac'].includes(id), was=rf.getAttribute('aria-expanded')==='true'; const r=show0.apply(this,arguments); if(mine){ open(true); if(typeof rpFold==='function') rpFold(was); } return r; };
+})();
+</script>
+<style>/* Insights lives inside Reports: one menu item, and one row to choose between the two */
+html body #sbar .nv[data-s="insights"]{display:none!important}
+html body .rpin{display:flex;gap:6px;margin:0 0 10px;width:100%}
+html body .rpin button{flex:1 1 0;max-width:180px;min-height:36px;padding:0 10px;border:1px solid #d7ccb4;border-radius:10px;background:#fffdf8;color:#2a2116;font:600 14px inherit;cursor:pointer}
+html body .rpin button[aria-pressed="true"]{background:#f7a21b!important;border-color:#c97f00!important;color:#241a05!important}
+html.hm body .rpin button{background:#1b1822;border-color:#4a3d22;color:#f3e6c8}
+html body .rpin[hidden]{display:none!important}
+html body .rpin .rp-btns{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 0 auto;width:auto}
+@media print{.rpin{display:none!important}}
+</style>
+<script id="rp-insights">
+(()=>{ const rep=document.getElementById('reports'), res=document.getElementById('results'); if(!rep||!res) return;
+ const bar=()=>{ const d=document.createElement('div'); d.className='rpin'; d.setAttribute('role','group'); d.setAttribute('aria-label','Reports'); d.innerHTML='<button type="button" data-to="reports">Report</button><button type="button" data-to="insights">Insights</button>'; d.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) window.show(b.dataset.to); }); return d; };
+ const a=bar(), b=bar(); b.classList.add('rpin-in'); rep.querySelector(':scope>.top').after(a); res.querySelector(':scope>.top').after(b); b.hidden=true;
+ const tools=rep.querySelector('#rp-tools .rp-btns'); if(tools) a.append(tools);          /* download and add stand in the same row */
+ const title=res.querySelector(':scope>.top h1'), show0=window.show;
+ window.show=function(id){ const r=show0.apply(this,arguments);
+  if(['reports','insights','results','predict','flags','overview'].includes(id)){ const ins=id==='insights'; b.hidden=!ins; if(ins) title.textContent='Reports'; else if(id==='results') title.textContent='Results';
+   a.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.to==='reports'))); b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.to==='insights')));
+   if(ins){ const m=document.getElementById('mtitle'); if(m) m.textContent='Reports'; } }
+  return r; };
+ document.querySelectorAll('#sbar .nv[data-s="reports"]').forEach(n=>n.addEventListener('click',()=>window.show('reports')));
 })();
 </script>
 </body>
