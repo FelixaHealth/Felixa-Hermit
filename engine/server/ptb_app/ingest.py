@@ -29,7 +29,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from . import atrest
+from . import atrest, parents
 
 FILE_NAME = "live_sources.json"
 KEY_PREFIX = "rk_live_"
@@ -345,10 +345,12 @@ def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: 
     with _lock:
         _load()
         if keeping() and len(_uploads) >= KEPT_MOST: return None
-        names: dict[str, str] = {}; out = []
+        names: dict[str, str] = {}; out = []; pid_of = parents.maker(); pids: dict[str, str] = {}
         for m in messages:
+            if m["who"] not in pids: pids[m["who"]] = "" if needs_speakers else pid_of(m["who"])
+            pid = pids[m["who"]]
             who = "Unassigned" if needs_speakers else names.setdefault(m["who"], label_of(len(names)))
-            out.append({"who": who, "text": m["text"], "t": m.get("t"), **({"channel": m["channel"]} if m.get("channel") else {})})
+            out.append({"who": who, "text": m["text"], "t": m.get("t"), **({"channel": m["channel"]} if m.get("channel") else {}), **({"pid": pid} if pid else {})})
         ts = [m["t"] for m in out if m["t"] is not None]
         iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds")
         uid = "up_" + secrets.token_hex(6)
@@ -368,6 +370,7 @@ class KeptMessage(Strict):
     text: str = Field(max_length=2_000_000)
     t: Optional[float] = None
     channel: Optional[str] = Field(None, max_length=200)
+    pid: Optional[str] = Field(None, pattern=parents.PID)          # the writer's Parent ID (parents.py); never the name
 
 
 class KeptIn(Strict):
@@ -405,6 +408,7 @@ def restore_upload(body: KeptIn):
             u = body.model_dump(exclude={"id"})
             for m in u["messages"]:
                 if m["channel"] is None: del m["channel"]
+                if m["pid"] is None: del m["pid"]
             _uploads[body.id] = u; _held[body.id] = time.monotonic(); _trim(body.id)
         else: _touch(body.id)
         return _public_upload(body.id)

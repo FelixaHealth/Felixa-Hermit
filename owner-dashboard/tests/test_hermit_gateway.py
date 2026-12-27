@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PW = "correct horse battery"; HOST = "app.test"
 SEEN = []                          # what the fake engine was asked: (method, path, body)
+ORGS = []                          # the organization the gateway named to it, per request
 FAMILIES = ["hermit", "phantom"]   # the engines the fake engine says it can run (/api/options)
 RESULT = {"summary": {"messages_in_scope": 12, "messages_handoff": 1, "participants": ["A", "B", "C"]}, "levels": [{"level": 1, "count": 2}, {"level": 3, "count": 1}, {"level": 4, "count": 1}],
           "talk_flow": {"exchanges": []}, "escalation": {"summary": {"highest_stage": "S2", "resolved": 1}}, "fem": {"exchange_results": []}}
@@ -19,7 +20,8 @@ class FakeEngine(BaseHTTPRequestHandler):
         b = obj if isinstance(obj, bytes) else json.dumps(obj).encode()
         self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def _go(self, method):
-        n = int(self.headers.get("Content-Length") or 0); body = self.rfile.read(n) if n else b""; SEEN.append((method, self.path, body)); p = self.path.split("?")[0]
+        n = int(self.headers.get("Content-Length") or 0); body = self.rfile.read(n) if n else b""; SEEN.append((method, self.path, body)); p = self.path.split("?")[0]; ORGS.append(self.headers.get("X-Hermit-Org"))
+        if p in ("/api/parents/record", "/api/parents/read"): return self._out({"records": []})
         if p == "/api/options": return self._out({"engines": [{"key": "rules", "available": True}, {"key": "ollama", "available": False}, {"key": "claude_cli", "available": True}], "patterns": [1], "families": FAMILIES})
         if p == "/api/upload": return self._out({"upload_id": "up_user0001", "messages": 12})
         if p == "/api/analyse": return self._out({"job_id": "job_user0001"})
@@ -82,6 +84,15 @@ class T(unittest.TestCase):
     def signin(self, code):
         s, d, h = self.call("POST", "/api/gate/login", {"code": code}); self.assertEqual(s, 200, d)
         return {"Cookie": h["set-cookie"].split(";")[0]}
+
+    def test_parent_id_records_go_to_the_engine_with_the_organization_the_session_names(self):
+        oid, code = self.org(); me = self.signin(code)
+        for path in ("/api/parents/record", "/api/parents/read"):
+            ORGS.clear(); s, d, _ = self.call("POST", path, {"sealed": []}, {**me, "X-Hermit-Org": "somebody-else"}); self.assertEqual(s, 200, d)
+            self.assertEqual(ORGS, [oid])                                # what the browser sends under that name is not passed on
+        ORGS.clear(); s, _, _ = self.call("POST", "/api/parents/read", {"sealed": []}); self.assertEqual((s, ORGS), (401, []))
+        with mock.patch.object(store, "member_role", return_value="viewer"), mock.patch.object(gateway, "who", return_value=(oid, "v@example.com")), mock.patch.object(gateway.terms, "active", return_value=False):
+            SEEN.clear(); s, d, _ = self.call("POST", "/api/parents/record", {}, me); self.assertEqual((s, d["code"], SEEN), (403, "admins_only", []))
 
     # ---- the door
     def test_login_wrong_code_right_code_and_lockout(self):
