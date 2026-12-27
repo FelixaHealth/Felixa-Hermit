@@ -8671,7 +8671,7 @@ show('radar');
       L.forEach(x=>r.append(h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':cur()[key]===x[0],onclick:()=>{ V[key]=x[0]; V.confirm=false; V.msg=''; paint(); }},x[1],X.get()[key]===x[0]?h('span',{style:'color:var(--ink3);font-size:12.5px',text:'\u00A0\u25CF'}):null)));
       return r; }
 
-    /* ---- Research with AI (phase 1: the built-in sample AI reads text the admin pastes; the server version searches by itself) ---- */
+    /* ---- Check with AI (phase 1: the built-in sample AI reads text the admin pastes; the server version searches by itself) ---- */
     const FAM=['Rating page','Official page','Store reviews','Video description','Comments','Forum or Reddit','News or report'];
     const ITEMFAM=['Store reviews','Comments','Forum or Reddit'];
     const LABELS={Environment:['Platform','Genre and type','Audience','Pace'],Content:['Violence rating','Mature themes','Speech and language'],Social:['Audience sentiment','Community behaviour','Interaction norms','Creator communication'],Risk:['Documented incidents','Content warnings','Exposure risk']};
@@ -8772,9 +8772,9 @@ show('radar');
     function matchRows(w){
       (RS.cands||[]).forEach((c,i)=>w.append(rrow(i?'':'Is this it?',h('button',{type:'button',class:'se2-c',role:'radio','aria-checked':RS.pickIdx===i,style:'max-width:100%',onclick:()=>{ RS.pickIdx=i; paint(); }},h('span',{class:'se2-t',style:'max-width:360px',text:c.title})),h('span',{class:'se2-t se2-d',style:'flex:1',title:c.url,text:(c.why?c.why+' · ':'')+hostOf(c.url)}))));
       w.append(rrow('',h('button',{type:'button',class:'btn pri',onclick:()=>{ if(RS.matchRes) RS.matchRes(true); }},'Yes, continue'),h('button',{type:'button',class:'btn',onclick:()=>{ if(RS.matchRes) RS.matchRes(false); }},'None of these'),h('span',{class:'note',text:'Hermit reads pages only after you confirm the match.'}))); }
-    /* ---- environments: each has its own setup, the same steps as Setup. Research with AI is the last step. ---- */
+    /* ---- environments: each has its own setup, the same steps as Setup. Check with AI is the last step. ---- */
     const ENVL={list:[]};
-    const WK=[['ws','Name','name'],['ws','Connect','connect'],['ag','Age group','Age group'],['fr','The Frame','The Frame'],['ru','Policies','policies'],['ru','Languages','Languages'],['lv','Level','Level'],['fr','Research','research'],['rv','Review and confirm','review']];
+    const WK=[['ws','Name','name'],['ws','Connect','connect'],['ag','Age group','Age group'],['fr','The Frame','The Frame'],['ru','Policies','policies'],['ru','Languages','Languages'],['lv','Audience','Level'],['fr','Check','research'],['rv','Save','review']];
     const W={open:false,step:0,tmp:null,err:'',main:null,poll:0,cf:'',go:false}, VV={open:{},src:false,msg:'',hb:{},del:false,edit:null,rm:null,addf:null,rule:null,src2:null};
     const PRESETS=[
       {id:'gaming',label:'Gaming',types:['games'],rules:null},
@@ -8818,18 +8818,19 @@ show('radar');
     function eload(i){ VV.goals=false; VV.owner=false; SUM.edit=false; SUM.draft=null; SUM.confirm=''; SUM.msg=''; VV.edit=null; VV.rm=null; VV.addf=null; VV.rule=null; VV.src2=null; const e=ENVL.list[i]; ENVL.cur=i; ENVP.name=e.name; ENVP.collected=e.collected; ENVP.sections=e.sections; ENVP.sources=e.sources; resetResearch(); }
     const strictType=(age,types)=>{ let best=types[0]||'other', bl=-1; (types.length?types:['other']).forEach(t=>{ const l=X.recommend(age,t).lvl; if(l>bl){ bl=l; best=t; } }); return best; };
     function eswitch(i){ SUM.edit=false; SUM.draft=null; SUM.confirm=''; SUM.msg=''; esync(); dataSave(); eload(i); W.open=false; VV.msg=''; const e=rec(); dataLoad(e); lookOf(e); X.set(e.age,strictType(e.age,e.types)); }
-    function openWiz(step){ VV.hb={}; VV.edit=null; VV.rm=null; VV.addf=null; VV.rule=null; VV.src2=null; W.cf=''; W.go=false; const e=rec(), t=clone(Object.fromEntries(SETUPK.map(k=>[k,e[k]]))); t.name=ENVP.name; W.tmp=t; W.open=true; W.step=step; W.err=''; paint(); }
+    function openWiz(step){ step=step===1?0:step===2||step===5?6:step; VV.hb={}; VV.edit=null; VV.rm=null; VV.addf=null; VV.rule=null; VV.src2=null; W.cf=''; W.go=false; const e=rec(), t=clone(Object.fromEntries(SETUPK.map(k=>[k,e[k]]))); t.name=ENVP.name; W.tmp=t; W.open=true; W.step=step; W.err=''; paint(); }
     function startNew(){ esync(); dataSave(); const prev=ENVL.cur; ENVL.list.push(Object.assign({name:'',collected:'Not researched yet',sections:blank(),sources:[],age:X.get().age,pending:true,prev,data:window.ENVDATA?ENVDATA.blank():null,color:null,icon:null,open:false,uid:'e'+(++ENVL.n)},newSetup())); eload(ENVL.list.length-1); ENVP.name=''; dataLoad(rec()); openWiz(0); }
     function removeEnv(){ const live=ENVL.list.filter(e=>!e.pending); if(W.open){ VV.msg='You are in the middle of a setup. Press Save or Cancel first.'; VV.del=false; paint(); return; }
       if(live.length<2){ const old0=ENVP.name||'this environment', e0=rec(); Object.assign(e0,{name:'New environment',collected:'Not researched yet',sections:blank(),sources:[],age:X.get().age,pending:false,data:window.ENVDATA?ENVDATA.blank():null,color:null,icon:null,open:false},newSetup()); eload(ENVL.cur); dataLoad(e0); lookOf(e0); X.set(e0.age,strictType(e0.age,e0.types)); VV.del=false; show('environment'); openWiz(0); VV.msg='Removed "'+old0+'". A new empty environment is open: give it a name.'; paint(); return; }
       const nameOld=ENVP.name||'this environment'; esync(); dataSave(); const i=ENVL.cur; ENVL.list.splice(i,1);
       eload(Math.max(0,Math.min(i,ENVL.list.length-1))); const r=rec(); dataLoad(r); lookOf(r); X.set(r.age,strictType(r.age,r.types)); VV.del=false; VV.msg='Removed "'+nameOld+'".'; paint(); }
     function cancelWiz(){ W.cf=''; W.go=false; const e=rec(); if(e.pending){ const p=e.prev; ENVL.list.splice(ENVL.cur,1); eload(Math.min(p,ENVL.list.length-1)); dataLoad(rec()); lookOf(rec()); } clearInterval(W.poll); W.open=false; W.err=''; paint(); }
+    const SHOWN=[0,3,4,6,7,8], near=d=>{ const i=SHOWN.indexOf(W.step); return SHOWN[Math.max(0,Math.min(SHOWN.length-1,i+d))]; };
     const needOther=(t,k)=>{ const m=W.main; if(!m||WK[W.step][2]!==k) return false; return [...m.querySelectorAll('.chip.on')].some(c=>/^Other/i.test(c.textContent.trim())); };
-    function otherMissing(){ const t=W.tmp, k=WK[W.step][2], key=k==='policies'?'Policies':k; if(!t||!['Age group','The Frame','policies','Languages'].includes(k)) return false; const m=W.main; if(!m) return false; return [...m.querySelectorAll('.chip.on')].some(c=>/^Other/i.test(c.textContent.trim()))&&!((t.other[key]||'').trim()); }
+    function otherMissing(){ const t=W.tmp, k=WK[W.step][2], key=k==='policies'?'Policies':k; if(t&&k==='Level') return t.age==='unk'&&!!(t.otherOn&&t.otherOn['Age group'])&&!((t.other['Age group']||'').trim()); if(!t||!['Age group','The Frame','policies','Languages'].includes(k)) return false; const m=W.main; if(!m) return false; return [...m.querySelectorAll('.chip.on')].some(c=>/^Other/i.test(c.textContent.trim()))&&!((t.other[key]||'').trim()); }
     function wdirty(){ const t=W.tmp, e=rec(); if(!t||!e) return false; if((t.name||'')!==(ENVP.name||'')) return true; return JSON.stringify(SETUPK.map(k=>t[k]))!==JSON.stringify(SETUPK.map(k=>e[k])); }
     function commit(){ const t=W.tmp; if((t.name||'').trim().length<2){ W.err='Name the environment first.'; W.step=0; paint(); return; }
-      for(const k of ['Age group','The Frame','Policies','Languages']){ const used=k==='Age group'?t.age==='unk'&&t.otherOn&&t.otherOn[k]:t.otherOn&&t.otherOn[k]; if(used&&!((t.other[k]||'').trim())){ W.err='Say what "Other" is in '+k+'.'; W.step=WK.findIndex(x=>x[2]===(k==='Policies'?'policies':k)); paint(); return; } }
+      for(const k of ['Age group','The Frame','Policies','Languages']){ const used=k==='Age group'?t.age==='unk'&&t.otherOn&&t.otherOn[k]:t.otherOn&&t.otherOn[k]; if(used&&!((t.other[k]||'').trim())){ W.err='Say what "Other" is in '+k+'.'; W.step=k==='Age group'?6:WK.findIndex(x=>x[2]===(k==='Policies'?'policies':k)); paint(); return; } }
       if(!W.go){ W.cf='save'; paint(); setTimeout(()=>{ const y=document.getElementById('se2-cf-yes'); if(y){ y.focus(); if(y.scrollIntoView) y.scrollIntoView({block:'nearest'}); } },0); return; } W.go=false; W.cf=''; const e=rec(); SETUPK.forEach(k=>{ e[k]=t[k]; }); e.pending=false; ENVP.name=t.name.trim(); esync(); lookOf(e); if(t.rulesOk&&window.ENVDATA) ENVDATA.setPolicies(t.rules); clearInterval(W.poll); W.open=false; W.err=''; VV.msg='Saved "'+ENVP.name+'". Sensitivity now follows its age group and the strictest frame.'; X.set(e.age,strictType(e.age,e.types)); paint(); }
     const aiIcon=()=>{ const i=h('span',{class:'se2-ic','aria-hidden':'true'}); i.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l2.2 6.3L20.5 10l-6.3 1.7L12 18l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>'; return i; };
     const lvOf=t=>t.level||X.LVN[X.recommend(t.age,strictType(t.age,t.types)).lvl];
@@ -8860,11 +8861,11 @@ show('radar');
       }catch(e){ p.msg=e&&e.code==='no_ai'?((e.hermit&&e.message)||'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.'):((e&&e.hermit&&e.message)||'The AI answer could not be read. Try again.'); }
       p.busy=false; paint(); }
 
-    /* ---- Romantic frame: the history of the relationship, written once in the Rules step. Hermit uses it as context, and Research with AI summarises it. ---- */
+    /* ---- Romantic frame: the history of the relationship, written once in the Rules step. Hermit uses it as context, and Check with AI summarises it. ---- */
     const RELF=[['how','How long you have known each other, and how you met','Example: together three years, met at university'],['status','Where the relationship is now','Example: living together, engaged, separated, ex-partners'],['history','Important history','Past conflicts, breaks, trust problems, big events. Only what helps Hermit read the messages in context.'],['shared','Shared life and commitments','Children, home, money, family, work'],['bounds','Agreed boundaries and promises','What you both said is fine, and what is not'],['wants','What each of you hopes for in these conversations','Example: to feel heard, to plan the week']];
     const isRom=t=>!!(t&&Array.isArray(t.types)&&t.types.indexOf('romantic')>=0);
     const relText=t=>{ const r=t&&t.policy&&t.policy.rel; if(!isRom(t)||!r) return ''; return RELF.map(f=>r[f[0]]&&String(r[f[0]]).trim()?f[1]+': '+String(r[f[0]]).trim():'').filter(Boolean).join('\n'); };
-    function relPane(main){ const t=W.tmp, p=t.policy; p.rel=p.rel||{}; const box=h('div',{class:'se2-box se2-rel'}); box.append(h('div',{class:'se2-s',text:'Relationship context'}),h('div',{class:'note',text:'Write what helps Hermit read these messages in context. Only the parts you fill in are used. Research with AI (the last step) summarises it.'}));
+    function relPane(main){ const t=W.tmp, p=t.policy; p.rel=p.rel||{}; const box=h('div',{class:'se2-box se2-rel'}); box.append(h('div',{class:'se2-s',text:'Relationship context'}),h('div',{class:'note',text:'Write what helps Hermit read these messages in context. Only the parts you fill in are used. Check with AI (the last step) summarises it.'}));
       RELF.forEach(f=>{ const id='se2-rel-'+f[0], ta=h('textarea',{class:'se2-ta se2-rta',id,rows:'3','aria-label':f[1],placeholder:f[2]}); ta.value=p.rel[f[0]]||''; ta.addEventListener('input',()=>{ p.rel[f[0]]=ta.value; });
         box.append(h('label',{class:'se2-rl2',for:id},h('span',{class:'se2-k',text:f[1]}),ta)); }); main.append(box); }
     function policyPane(main){ const t=W.tmp, p=t.policy; const box=h('div',{class:'se2-box'}); const cr=h('div',{class:'chips',role:'radiogroup','aria-label':'Written policy'}); ['Upload a file','Paste text','No written policy','Other'].forEach(m=>cr.append(h('span',{class:'chip'+(p.mode===m?' on':''),role:'radio','aria-checked':p.mode===m,tabindex:'0',onclick:()=>{ p.mode=m; paint(); }},m))); box.append(cr);
@@ -8898,7 +8899,7 @@ show('radar');
         main.append(h('div',{id:hostId,class:'se2-inl'})); });
       const cnt=all.length; clearInterval(W.poll); W.poll=setInterval(()=>{ if(!W.open||WK[W.step][2]!=='connect'||!document.getElementById('se2-cx-'+PLATS[0][0])){ clearInterval(W.poll); return; } const now=((window.SRC&&SRC.all)?SRC.all():[]).map(x=>x.id+x.st+(x.label||'')).join('|'); if(now!==W.seen&&W.seen!==undefined){ const open=PLATS.some(p=>{ const hh=document.getElementById('se2-cx-'+p[0]); return hh&&hh.dataset.on&&hh.innerHTML; }); W.seen=now; if(!open) paint(); } W.seen=now; },1200); W.seen=all.map(x=>x.id+x.st+(x.label||'')).join('|'); }
     function stepPane(main){ const t=W.tmp, k=WK[W.step][2], cls=WK[W.step][0];
-      main.append(h('span',{class:'wtag',text:k==='research'?'Research':k==='name'?'Environment':k==='connect'?'Connect':k==='policies'?'The rules':(typeof GN!=='undefined'&&GN[cls])||''}));
+      main.append(h('span',{class:'wtag',text:k==='research'?'Check':k==='name'?'Environment':k==='connect'?'Connect':k==='policies'?'The rules':(typeof GN!=='undefined'&&GN[cls])||''}));
       if(k==='name'){ const i=h('input',{class:'se2-in',id:'se2-wn',value:t.name,placeholder:'Name of a game, channel or community, not a person','aria-label':'Environment name',style:'width:100%'}); i.addEventListener('input',()=>{ t.name=i.value; }); main.append(i);
         if(rec().pending){ const pr=h('div',{class:'hb-pre',role:'group','aria-label':'Start from a kind of place'},h('span',{class:'k',text:'Start from'}));
           PRESETS.forEach(p=>pr.append(h('button',{type:'button',class:'se2-c','aria-pressed':String(t.preset===p.id),onclick:()=>{ const el=document.getElementById('se2-wn'); if(el) t.name=el.value; t.preset=p.id; t.types=p.types.slice(); t.ans['The Frame']=[]; t.level=null; t.rules=p.rules?p.rules.map((r,n)=>({id:'p'+n,rule:r[0],stance:r[1],src:'Culture'})):defRules(); t.rulesOk=false; paint(); }},p.label)));
@@ -8907,15 +8908,17 @@ show('radar');
       if(k==='connect'){ connectPane(main); return; }
       if(k==='policies'){ policyPane(main); return; }
       if(k==='research'){ if(!RS.subject&&t.name) RS.subject=t.name.trim(); main.append(researchPanel()); return; }
-      if(k==='review'){ const pol=t.policy.mode+(t.policy.mode==='Other'&&t.other.Policies?': '+t.other.Policies:''), cn=connList(t).length;
+      if(k==='review'){ const pol=t.policy.mode+(t.policy.mode==='Other'&&t.other.Policies?': '+t.other.Policies:'');
         const fr=t.types.map(x=>nm(X.ENV,x)).join(', ')+(t.otherOn&&t.otherOn['The Frame']&&t.other['The Frame']?' ('+t.other['The Frame']+')':'');
-        const rows=[['Name',t.name||'Not named',0],['Connect',cn?cn+' connected':'None',1],['Age group',nm(X.AGE,t.age)+(t.age==='unk'&&t.other['Age group']?' ('+t.other['Age group']+')':''),2],['The Frame',fr,3],['Policies',pol+', '+t.rules.length+' rules, '+(t.rulesOk?'confirmed':'not confirmed'),4],['Languages',((t.ans.Languages||['English']).join(', '))+(t.other.Languages?' ('+t.other.Languages+')':''),5],['Level',lvOf(t)+(t.level?'':' (recommended)'),6],['Research',ENVP.sources.length?ENVP.sources.length+' sources, '+ENVP.collected:'Not run',7]];
+        const rows=[['Name',t.name||'Not named',0],['Audience',nm(X.AGE,t.age)+(t.age==='unk'&&t.other['Age group']?' ('+t.other['Age group']+')':''),6],['The Frame',fr,3],['Policies',pol+', '+t.rules.length+' rules, '+(t.rulesOk?'confirmed':'not confirmed'),4],['Level',lvOf(t)+(t.level?'':' ★'),6],['Check',ENVP.sources.length?ENVP.sources.length+' sources, '+ENVP.collected:'Not run',7]];
         const tb=h('table'); rows.forEach(r=>tb.append(h('tr',null,h('td',{style:'color:var(--ink2);width:120px',text:r[0]}),h('td',{text:r[1]}),h('td',null,h('button',{type:'button',class:'btn',onclick:()=>{ capture(); W.step=r[2]; paint(); }},'Edit'))))); main.append(h('div',{class:'se2-rv'},tb),h('div',{class:'note',text:'Confirm saves this environment. Sensitivity then follows its age group and its strictest frame.'})); return; }
       const st=STEPS.find(x=>x[1]===k); const box=h('div',{class:'se2-box'}); box.innerHTML=st[3]; main.append(box);
       if(k==='Level'){ const set=fn=>{ capture(); fn(); t.level=null; paint(); };
         const ch=(on,text,fn)=>h('button',{type:'button',class:'chip'+(on?' on':''),'aria-pressed':String(on),onclick:fn},text);
-        box.before(h('div',{class:'se2-aud'},h('span',{class:'an-lab',text:'Audience'}),
-          h('div',{class:'se2-ag',role:'group','aria-label':'Age group'},X.AGE.map(a=>ch(t.age===a[0],a[1],()=>set(()=>{ t.age=a[0]; })))),
+        const oth=t.age==='unk'&&!!(t.otherOn&&t.otherOn['Age group']), age=(v,o)=>set(()=>{ t.otherOn=t.otherOn||{}; t.otherOn['Age group']=o; t.age=v; });
+        const say=oth?h('input',{class:'se2-in',id:'se2-ageo',maxlength:'120',value:t.other['Age group']||'',placeholder:'Say what','aria-label':'Other age group'}):null; if(say) say.addEventListener('input',()=>{ t.other['Age group']=say.value; syncNext(); });
+        box.before(h('div',{class:'se2-aud'},
+          h('div',{class:'se2-ag',role:'group','aria-label':'Age group'},X.AGE.map(a=>ch(!oth&&t.age===a[0],a[1],()=>age(a[0],false))),ch(oth,'Other',()=>age('unk',true))),say,
           h('div',{class:'se2-fr',role:'group','aria-label':'Type of environment'},X.ENV.map(x=>ch(t.types.includes(x[0]),({games:'Games',tech:'Tech',learn:'Learning',talk:'Talk',sec:'Security'})[x[0]]||x[1].replace(/ forces$/,''),()=>set(()=>{ const v=t.types.filter(y=>y!==x[0]); if(v.length===t.types.length) v.push(x[0]); if(v.length) t.types=v; })))))); }
       if(k==='Level'){ const sc=box.querySelector('.scale'), names=['Strict','Normal','Relaxed'], r=h('input',{type:'range',class:'lv-range',min:'0',max:'2',step:'1','aria-label':'Sensitivity, from Strict to Relaxed'});
         const sync=()=>{ const i=Math.max(0,[...sc.children].findIndex(b=>b.classList.contains('on'))); r.value=i; r.setAttribute('aria-valuetext',names[i]); box.dataset.lv=names[i]; };
@@ -8934,9 +8937,9 @@ show('radar');
         else if(c.classList.contains('opt')){ c.classList.toggle('on'); }
         else c.parentElement.querySelectorAll(c.tagName.toLowerCase()).forEach(x=>x.classList.toggle('on',x===c));
         W.main=main; capture(); if(k==='Age group'||k==='The Frame') W.tmp.level=null; if(k==='The Frame') syncCards(); showOther(main,okey,k); syncNext(); }); }
-    const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Policies','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['How sensitive?','Hermit suggests a level from the age and the frame. You can change it.'],['Let AI learn about this place','Research comes last. Give Hermit something to read, then press Research with AI. You keep the draft rows you want. Places only, never individual people.'],['Check and save','Check the summary, then press Save.']];
+    const STEPT=[['Name the place','A game, channel, server, company or community. Not a person.'],['Where does it live?','Optional. Connect Discord, Twitch, YouTube or Reddit so Hermit can find the right pages.'],['Who is in the chat?','The age group makes Hermit more careful when younger people are there.'],['What kind of place is it?','Pick one or more. Each one shows the kinds of place it covers.'],['Policies','Add them if you have them. Hermit drafts a checklist and you confirm it.'],['Which languages are used?','Pick every language people write in.'],['Audience','Who is in the chat. Hermit suggests how strict to be from the age and the frame. You can change it.'],['Let AI learn about this place','This comes last. Give Hermit something to read, then press Check with AI. You keep the draft rows you want. Places only, never individual people.'],['Save','Look over the summary, then press Save.']];
     function stepHead(){ const t=STEPT[W.step]||['',''], open=VV.info===W.step; W.main.classList.toggle('hb-open',open); const d=W.step===0?t[1]+' Each environment has its own setup, profile and research.':t[1];
-      return h('div',{class:'hb-step'},h('div',{class:'hb-t'},h('b',{text:t[0]}),h('button',{type:'button',class:'hb-i',text:'i','aria-label':'About this step','aria-expanded':String(open),onclick:()=>{ capture(); VV.info=open?null:W.step; paint(); }}),h('span',{class:'n','aria-label':'Step '+(W.step+1)+' of '+WK.length,text:(W.step+1)+'/'+WK.length})),open?h('span',{class:'d',text:d}):null); }
+      return h('div',{class:'hb-step'},h('div',{class:'hb-t'},h('b',{text:t[0]}),h('button',{type:'button',class:'hb-i',text:'i','aria-label':'About this step','aria-expanded':String(open),onclick:()=>{ capture(); VV.info=open?null:W.step; paint(); }}),h('span',{class:'n','aria-label':'Step '+(SHOWN.indexOf(W.step)+1)+' of '+SHOWN.length,text:(SHOWN.indexOf(W.step)+1)+'/'+SHOWN.length})),open?h('span',{class:'d',text:d}):null); }
     function wizard(){
       const wrap=h('div',{class:'wiz se2-w se2-bands'}); const main=h('div',{class:'wmain '+WK[W.step][0],role:'group','aria-label':WK[W.step][1]}); W.main=main;
       main.append(stepHead()); stepPane(main);
@@ -8944,18 +8947,18 @@ show('radar');
       const fb=(k,label,cls,fn,o)=>h('button',Object.assign({type:'button',class:'btn se2-sq '+cls,title:label,'aria-label':label,onclick:fn},o||{}),ico(k,22),(k==='back'||k==='next')?h('span',{class:'se2-l',text:label}):null);
       const note=h('span',{class:'note '+(W.err?'se2-bad':''),role:'status',text:W.err||('')});
       if(W.cf){ const dis=W.cf==='cancel'; main.append(h('div',{class:'wfoot wcf',role:'alert'},h('span',{class:'q',text:dis?'Discard what you changed?':'Save this environment?'}),fb('check',dis?'Yes, discard':'Yes, save','pri',()=>{ if(dis){ cancelWiz(); } else { W.go=true; commit(); } },{id:'se2-cf-yes'}),fb('x','No, keep editing','',()=>{ W.cf=''; paint(); }))); setTimeout(()=>{ const y=document.getElementById('se2-cf-yes'); if(y) y.focus(); },0); }
-      else main.append(h('div',{class:'wfoot'},fb('back','Back','',()=>{ capture(); W.step--; W.err=''; paint(); },{disabled:(W.step===0||busy)?true:false}),
-        last?fb('check','Confirm and save','pri',()=>{ capture(); commit(); }):fb('next','Next','pri',()=>{ capture(); if(W.step===0&&(W.tmp.name||'').trim().length<2){ W.err='Name the environment first.'; paint(); return; } if(otherMissing()){ W.err='Say what "Other" is first.'; paint(); return; } W.step++; W.err=''; paint(); },{id:'se2-next'}),
+      else main.append(h('div',{class:'wfoot'},fb('back','Back','',()=>{ capture(); W.step=near(-1); W.err=''; paint(); },{disabled:(W.step===0||busy)?true:false}),
+        last?fb('check','Confirm and save','pri',()=>{ capture(); commit(); }):fb('next','Next','pri',()=>{ capture(); if(W.step===0&&(W.tmp.name||'').trim().length<2){ W.err='Name the environment first.'; paint(); return; } if(otherMissing()){ W.err='Say what "Other" is first.'; paint(); return; } W.step=near(1); W.err=''; paint(); },{id:'se2-next'}),
         last?null:fb('save','Save','',()=>{ capture(); commit(); }),fb('x','Cancel','',()=>{ capture(); if(wdirty()){ W.cf='cancel'; paint(); } else cancelWiz(); }),note));
       wrap.append(stepsEl(),main); setTimeout(syncNext,0); return wrap; }
-    function stepsEl(){ const T=W.tmp, KI=['tag','link','users','layers','doc','globe','sliders','flask','check'], L=['Name','Connect','Age group','Frame','Policies','Languages','Level','Research','Review'];
+    function stepsEl(){ const T=W.tmp, KI=['tag','link','users','layers','doc','globe','sliders','flask','check'], L=['Name','Connect','Age group','Frame','Policies','Languages','Audience','Check','Save'];
       const V=[T.name||'Not named',connList(T).length?connList(T).length+' connected':'None',nm(X.AGE,T.age),(T.types||[]).map(x=>nm(X.ENV,x)).join(', ')||'Not set',(T.policy&&T.policy.mode)||'No written policy',((T.ans&&T.ans.Languages)||['English']).join(', '),lvOf(T),ENVP.sources.length?'Read '+ENVP.collected:'Not read yet','Check and save'];
-      return h('div',{class:'hsteps',role:'group','aria-label':'Steps'},L.map((l,i)=>h('button',{type:'button',class:'hst'+(W.step===i?' on':''),'aria-current':W.step===i?'step':null,title:l+': '+V[i],'aria-label':l+': '+V[i],onclick:()=>{ capture(); W.step=i; W.err=''; paint(); }},ico(KI[i],18),h('span',{class:'hst-l','aria-hidden':'true'},['Name','Connect','Age','Place','Policies','Language','Level','Research','Check'][i])))); }
+      return h('div',{class:'hsteps',role:'group','aria-label':'Steps'},SHOWN.map(i=>{ const l=L[i]; return h('button',{type:'button',class:'hst'+(W.step===i?' on':''),'aria-current':W.step===i?'step':null,title:l+': '+V[i],'aria-label':l+': '+V[i],onclick:()=>{ capture(); W.step=i; W.err=''; paint(); }},ico(KI[i],18),h('span',{class:'hst-l','aria-hidden':'true'},['Name','Connect','Age','Place','Policies','Language','Audience','Check','Save'][i])); })); }
     function bandsEl(edit){
       const T=edit?W.tmp:rec(), name=edit?(T.name||''):ENVP.name, fr=(T.types||[]).map(x=>nm(X.ENV,x)).join(', ')||'Not set', ag=nm(X.AGE,T.age), lv=lvOf(T), cn=connList(T).length, researched=ENVP.sources.length>0;
       const V={0:name||'Not named',1:cn?cn+' connected':'None',2:ag,3:fr,4:(T.policy&&T.policy.mode)||'No written policy',5:((T.ans&&T.ans.Languages)||['English']).join(', '),6:lv,7:researched?'Read '+ENVP.collected:'Not read yet',8:'Check and save'};
-      const L={0:'Name',1:'Connect',2:'Age group',3:'Frame',4:'Policies',5:'Languages',6:'Level',7:'Research',8:'Review'}, KI={0:'tag',1:'link',2:'users',3:'layers',4:'doc',5:'globe',6:'sliders',7:'flask',8:'check'};
-      const B=[['setup','Setup','Age: '+ag+' · Frame: '+fr,[0,1,2,3,4,5]],['env','Environment',researched?'Profile of '+(name||'this environment')+' · read '+ENVP.collected:'Not researched yet',[7]],['sens','Sensitivity',lv+' · '+ag+' · '+fr,edit?[6,8]:[6]]];
+      const L={0:'Name',1:'Connect',2:'Age group',3:'Frame',4:'Policies',5:'Languages',6:'Audience',7:'Check',8:'Save'}, KI={0:'tag',1:'link',2:'users',3:'layers',4:'doc',5:'globe',6:'sliders',7:'flask',8:'check'};
+      const B=[['setup','Setup','Age: '+ag+' · Frame: '+fr,[0,3,4]],['env','Environment',researched?'Profile of '+(name||'this environment')+' · read '+ENVP.collected:'Not researched yet',[7]],['sens','Sensitivity',lv+' · '+ag+' · '+fr,edit?[6,8]:[6]]];
       const w=h('div',{class:'hbands',role:'group','aria-label':'Setup, Environment and Sensitivity'});
       B.forEach(([id,title,sum,steps])=>{ const open=edit?(steps.includes(W.step)||VV.hb[id]===true):VV.hb[id]!==false, sec=h('section',{class:'hb hb-'+id});
         sec.append(h('button',{type:'button',class:'hb-h','aria-expanded':String(open),onclick:()=>{ if(edit){ if(!steps.includes(W.step)){ capture(); W.step=steps[0]; W.err=''; paint(); } return; } VV.hb[id]=!open; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('b',{text:title}),h('span',{class:'hb-s',text:sum})));
@@ -8998,9 +9001,9 @@ show('radar');
       const line=(k,l,v,step)=>h('button',{type:'button',class:'ev-line',title:l+': '+v,'aria-label':l+': '+v,onclick:()=>openWiz(step)},ico(k,18),h('b',{text:l}),h('span',{text:v}));
       const rb=(k,l,fn,id)=>h('button',{type:'button',class:'ev-rb',id:id||null,title:l,'aria-label':l,onclick:fn},ico(k,18));
       const left=h('section',{class:'ev-card ev-org'},
-        line('link','Connect',cn.length?cn.length+' connected':'None',1),line('users','Age group',ag,2),line('layers','Frame',fr,3),line('doc','Policies',(e.policy&&e.policy.mode)||'No written policy',4),line('globe','Languages',((e.ans&&e.ans.Languages)||['English']).join(', '),5),
+        line('users','Audience',ag,6),line('layers','Frame',fr,3),line('doc','Policies',(e.policy&&e.policy.mode)||'No written policy',4),
         ownerLine(e),
-        h('div',{class:'ev-acts'},rb('pen','Edit this environment',()=>{ VV.del=false; openWiz(1); }),rb('folder','Open folder',()=>{ VV.del=false; show('folders'); paint(); },'ev-folder'),rb('minus','Remove this environment',()=>{ VV.del=!VV.del; paint(); })));
+        h('div',{class:'ev-acts'},rb('pen','Edit this environment',()=>{ VV.del=false; openWiz(0); }),rb('folder','Open folder',()=>{ VV.del=false; show('folders'); paint(); },'ev-folder'),rb('minus','Remove this environment',()=>{ VV.del=!VV.del; paint(); })));
       if(VV.del) left.append(h('div',{class:'envdel',role:'alert'},h('span',{text:'Remove "'+name+'"? Its setup, profile and research notes go with it.'}),ibtn('check','Yes, remove it',removeEnv,'pri'),ibtn('x','No, keep it',()=>{ VV.del=false; paint(); })));
       const tile=(k,title,sub,chip,warn,step)=>h('button',{type:'button',class:'ev-card ev-side',title:sub?title+': '+sub:title,onclick:()=>openWiz(step)},ico(k,26),h('span',{class:'ev-t'},h('b',{text:title}),sub?h('small',{text:sub}):null),h('span',{class:'ev-chip'+(warn?' warn':''),text:chip}));
       return h('div',{class:'ev-panel'},left,h('div',{class:'ev-right'},
@@ -9045,7 +9048,7 @@ show('radar');
       const head=h('div',{class:'sh'},h('span',{class:'sl',title:'AI summary','aria-label':'AI summary'},aiIcon()));
       const needsConfirm=!!(s&&s.by==='you');
       const genBtn=()=>h('button',{type:'button',class:'ib se2-ib',disabled:SUM.busy||!canGen,title:canGen?(s?'Update the summary':'Write the summary'):'Research first','aria-label':s?'Update the summary':'Write the summary',onclick:()=>{ if(needsConfirm&&SUM.confirm!=='regen'){ SUM.confirm='regen'; paint(); return; } genSummary(); }},s?ico('refresh',16):aiIcon());
-      if(!s&&!SUM.edit){ head.append(h('span',{style:'flex:1'}),genBtn()); w.append(head,h('p',{class:'so',style:'color:var(--ink2)',text:canGen?'No summary yet. Hermit writes one from the profile rows, and you can edit it.':'No summary yet. Research with AI first, then write the summary here.'}));
+      if(!s&&!SUM.edit){ head.append(h('span',{style:'flex:1'}),genBtn()); w.append(head,h('p',{class:'so',style:'color:var(--ink2)',text:canGen?'No summary yet. Hermit writes one from the profile rows, and you can edit it.':'No summary yet. Check with AI first, then write the summary here.'}));
         if(SUM.msg) w.append(h('div',{class:'sf',role:'status',text:SUM.msg})); return w; }
       if(SUM.edit){ const d=SUM.draft; w.append(head);
         const f=(k,label,ta)=>{ const el=ta?h('textarea',{'aria-label':label}):h('input',{class:'t','aria-label':label}); el.value=d[k]||''; el.addEventListener('input',()=>{ d[k]=el.value; }); return el; };
@@ -9082,7 +9085,7 @@ show('radar');
       if(done){ body.append(h('button',{type:'button',class:'se2-f','aria-expanded':String(VV.src),onclick:()=>{ VV.src=!VV.src; paint(); }},h('span',{class:'chev','aria-hidden':'true',text:'▸'}),h('span',{class:'gi','aria-hidden':'true'},ico('link',20)),h('b',{text:'Sources'}),h('span',{class:'sum',text:ENVP.sources.length+' read · '+ENVP.collected})));
         if(VV.src){ const tb=h('table',{class:'se2-tb'}); ENVP.sources.forEach(q=>tb.append(h('tr',null,h('td',{class:'d',text:q[0]}),h('td',{class:'v',text:q[1]}),h('td',{class:'d se2-x',text:q[2]}),h('td',{class:'d',text:q[3]}),h('td',{class:'d se2-x',text:q[4]})))); body.append(tb); } }
       if(VV.addf) body.append(addForm());
-      body.append(h('div',{class:'se2-r se2-bot'},ibtn('spark','Research with AI',()=>openWiz(WK.length-2),'pri big',false,'se2-ai'),ibtn('plus','Write a row yourself',()=>{ VV.addf=VV.addf||{sec:'Environment',label:'',value:'',err:'',cf:''}; VV.edit=null; VV.rm=null; paint(); later('se2-nl'); },'big',false,'se2-self'),h('span',{class:'note',role:'status',text:VV.msg||(done?'AI searches again from the last setup step.':'')})));
+      body.append(h('div',{class:'se2-r se2-bot'},ibtn('spark','Check with AI',()=>openWiz(WK.length-2),'pri big',false,'se2-ai'),ibtn('plus','Write a row yourself',()=>{ VV.addf=VV.addf||{sec:'Environment',label:'',value:'',err:'',cf:''}; VV.edit=null; VV.rm=null; paint(); later('se2-nl'); },'big',false,'se2-self'),h('span',{class:'note',role:'status',text:VV.msg||(done?'AI searches again from the last setup step.':'')})));
       return rest(); }
     /* the groups show up when there is something to show: rows AI wrote, or rows the person wrote. Every row has a pencil and a minus; saving and removing ask first. */
     function emptyCard(){
@@ -9090,7 +9093,7 @@ show('radar');
       c.append(h('span',{class:'ei','aria-hidden':'true'},ico('spark',18)),h('b',{text:'Nothing to show yet'}),h('button',{type:'button',class:'se2-why',title:'Why is this empty?','aria-label':'Why is this empty?','aria-expanded':String(!!VV.why),onclick:()=>{ VV.why=!VV.why; paint(); }},'i'));
       if(VV.why) c.append(h('p',{class:'why',text:'The profile appears after AI has researched this place, or after you write a row yourself.'}));
       if(f) c.append(addForm());
-      else c.append(h('div',{class:'ea'},ibtn('spark','Research with AI',()=>openWiz(WK.length-2),'pri big',false,'se2-ai'),ibtn('pen','Write a row yourself',()=>{ VV.addf={sec:'Environment',label:'',value:'',err:'',cf:''}; paint(); later('se2-nl'); },'big',false,'se2-self')));
+      else c.append(h('div',{class:'ea'},ibtn('spark','Check with AI',()=>openWiz(WK.length-2),'pri big',false,'se2-ai'),ibtn('pen','Write a row yourself',()=>{ VV.addf={sec:'Environment',label:'',value:'',err:'',cf:''}; paint(); later('se2-nl'); },'big',false,'se2-self')));
       if(VV.msg) c.append(h('p',{class:'note',role:'status',text:VV.msg}));
       return c; }
     function addForm(){
@@ -9154,7 +9157,7 @@ show('radar');
       }
       if(RS.phase==='match') matchRows(w); else if(RS.phase==='running') w.append(rrow('Progress',h('span',{role:'status',text:'◌ '+RS.msg}),ibtn('x','Cancel',()=>{ if(RS.ctl) RS.ctl.abort(); })));
       else if(RS.phase==='confirm') w.append(rrow('Confirm',h('span',{text:RS.mode==='web'?'Search the web and read up to '+plan().pages+' pages. You confirm the matched page first. Start?':'Research '+RS.srcs.length+' sources. Start?'}),ibtn('check','Start',runResearch,'pri'),ibtn('x','Cancel',()=>{ RS.phase='idle'; paint(); })));
-      else if(RS.phase==='idle'){ const named=RS.subject.trim().length>1, ok=named&&(RS.srcs.length>0||!!relText(W.open&&W.tmp?W.tmp:rec())||(RS.mode==='web'&&RS.webOk==='ok'&&plan().q>0)); w.append(rrow('',h('button',{type:'button',class:'btn pri',disabled:!ok,onclick:()=>{ RS.phase='confirm'; RS.msg=''; paint(); }},aiIcon(),'Research with AI'),h('span',{class:'note',text:ok?'':(named?'Add something to read first.':'Name what to research first.')}))); }
+      else if(RS.phase==='idle'){ const named=RS.subject.trim().length>1, ok=named&&(RS.srcs.length>0||!!relText(W.open&&W.tmp?W.tmp:rec())||(RS.mode==='web'&&RS.webOk==='ok'&&plan().q>0)); w.append(rrow('',h('button',{type:'button',class:'btn pri',disabled:!ok,onclick:()=>{ RS.phase='confirm'; RS.msg=''; paint(); }},aiIcon(),'Check with AI'),h('span',{class:'note',text:ok?'':(named?'Add something to read first.':'Name what to research first.')}))); }
       if(RS.phase==='done'||RS.drafts.length){
         w.append(h('div',{class:'se2-s',text:'Draft rows'}));
         { const tb=h('table',{class:'se2-tb se2-dt',role:'table','aria-label':'Draft rows'}); RS.drafts.forEach(d=>{ const on=RS.keep[d.label]; tb.append(h('tr',{class:on?'':'off',role:'row'},h('th',{scope:'row',role:'rowheader',text:d.label}),h('td',{class:'kd',role:'cell'},kindIc(d.kind)),h('td',{class:'v',role:'cell',title:d.note?d.note:'',text:d.value}),h('td',{class:'ac',role:'cell'},h('button',{type:'button',class:'ib'+(on?' on':''),'aria-pressed':String(!!on),title:on?'Keep this row':'Drop this row','aria-label':on?'Keep this row':'Drop this row',onclick:()=>{ RS.keep[d.label]=!on; RS.saveC=false; paint(); }},ico(on?'check':'x',20))))); }); w.append(tb); }
@@ -9166,8 +9169,8 @@ show('radar');
       w.append(h('div',{class:'se2-r'},h('span',{class:'note',role:'status',text:(RS.phase==='running'?'':RS.msg)||'Places only, never individual people. Keys for the YouTube, Twitch and Reddit APIs are optional and come with the server version.'})));
       { const opts=[...w.querySelectorAll(':scope>.rs-opt')];
         if(opts.length){ const d=h('details',{class:'rs-more'},h('summary',{text:'More options: what to look at and depth'})); const adds=[...w.querySelectorAll(':scope>.se2-add')], last=adds[adds.length-1]; if(last) last.after(d); else opts[0].before(d); opts.forEach(o=>d.append(o)); d.open=!!VV.rsMore; d.addEventListener('toggle',()=>{ VV.rsMore=d.open; }); }
-        if(!busy&&!RS.srcs.length&&RS.phase==='idle'){ const first=w.querySelector(':scope>.se2-add'); if(first) first.before(h('div',{class:'rs-need',role:'note',text:'Hermit has nothing to read yet. Paste the text of this place below (its website, store page, reviews, comments or rules), then press Research with AI.'})); }
-        w.prepend(h('div',{class:'rs-intro'},h('b',{text:'How it works'}),h('ol',null,h('li',{text:'Name the place.'}),h('li',{text:'Give Hermit something to read: paste text about it, or let AI search the web when that is switched on.'}),h('li',{text:'Press Research with AI. Hermit writes draft rows and you keep the ones you want.'})))); }
+        if(!busy&&!RS.srcs.length&&RS.phase==='idle'){ const first=w.querySelector(':scope>.se2-add'); if(first) first.before(h('div',{class:'rs-need',role:'note',text:'Hermit has nothing to read yet. Paste the text of this place below (its website, store page, reviews, comments or rules), then press Check with AI.'})); }
+        w.prepend(h('div',{class:'rs-intro'},h('b',{text:'How it works'}),h('ol',null,h('li',{text:'Name the place.'}),h('li',{text:'Give Hermit something to read: paste text about it, or let AI search the web when that is switched on.'}),h('li',{text:'Press Check with AI. Hermit writes draft rows and you keep the ones you want.'})))); }
       return w; }
     function navList(){ const box=document.getElementById('env-nav'); if(!box) return; box.textContent='';
       { const sig=ENVAPI.list().map(e=>e.uid+':'+e.name+':'+e.sig).join('|'); if(sig!==ENVL.sig){ ENVL.sig=sig; ENVAPI.subs.forEach(f=>{ try{ f(); }catch(err){} }); } }
@@ -15926,6 +15929,20 @@ html body section>.top>.vsw.wptabs>button{height:32px!important;min-height:32px!
 html body section>.top>.vsw.wptabs>button:not(.on){box-shadow:none!important;background:transparent!important}}
 html:not(.hm) body #overview>.top .vsw.wptabs>button:nth-child(n),html:not(.hm) body section>.top>.vsw.wptabs>button:nth-child(n){box-shadow:none!important;transform:none}
 html:not(.hm) body section>.top>.vsw.wptabs>button.on:nth-child(n){box-shadow:inset 0 11px 10px -9px rgba(255,255,255,.6),inset 0 -9px 10px -9px rgba(90,60,0,.35)!important}
+</style>
+<style id="setup-seven">/* set-up: seven steps, audience chips that fit, one row of actions */
+html body #environment .se2-w .hsteps{grid-template-columns:repeat(3,1fr)!important}
+html body .se2-aud .se2-ag{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px}
+html body .se2-aud .se2-ag .chip{font-size:11px!important;padding:0!important;white-space:nowrap;min-width:0}
+html body .se2-aud .se2-fr .chip{font-size:12.5px!important;min-width:0}
+html body #environment .se2-w .wfoot:not(.wcf){flex-wrap:nowrap!important;gap:6px!important}
+html body #environment .se2-w .wfoot:not(.wcf) button.se2-sq{min-width:0!important;padding:0 9px!important;flex:0 0 auto!important}
+html body #environment .se2-w .wfoot:not(.wcf) button[aria-label=Cancel],html body #environment .se2-w .wfoot:not(.wcf) button[aria-label=Save]{width:38px!important}
+</style>
+<style id="age-frame">/* age sits in its own frame and colour inside Audience */
+html body .se2-aud .se2-ag,html body #flow .an-audsel>.pick:first-of-type{border:2px solid #5d7a2e;border-radius:13px;background:#e6edcf;padding:5px;box-sizing:border-box;gap:4px}
+html body #flow .an-audsel>.pick:first-of-type{flex:1 0 100%;width:100%;grid-column:1/-1}
+html.hm body .se2-aud .se2-ag,html.hm body #flow .an-audsel>.pick:first-of-type{background:#232b12;border-color:#8aa84a}
 </style>
 </body>
 </html>
