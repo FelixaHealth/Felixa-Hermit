@@ -15491,6 +15491,16 @@ window.LiveRadar=(function(){
     if(calm.length) out.push(['Calming words held',calm.filter(function(m){ return !all.some(function(k){ return k.n>m.n&&k.n<=m.n+2&&(k.mark==='I'||k.mark==='E'); }); }).length,calm.length]);
     return out;
   }
+  /* E is written once per flare-up: the later ones, until calming words or a drop in heat, are left off the graph */
+  function laterE(all){
+    var at=0, out=[];
+    all.filter(function(m){ return m.mark==='E'; }).sort(function(a,b){ return a.n-b.n; }).forEach(function(m){
+      var same=at&&!all.some(function(k){ return (k.mark==='G'||k.mark==='R')&&k.n>at&&k.n<=m.n; });
+      for(var n=at+1;same&&n<m.n;n++) if(stageAt(n-1)<3) same=false;
+      if(same) out.push(m); at=m.n;
+    });
+    return out;
+  }
   function engineStages(){
     var out={};
     [full,deep].forEach(function(f){ if(f) (((f.res.fem||{}).exchange_results)||[]).forEach(function(e){ (((e.loud||{}).by_message)||[]).forEach(function(b){ var n=+b.n+f.first; out[n]=Math.max(out[n]||0,+b.stage); }); }); });
@@ -15604,10 +15614,10 @@ window.LiveRadar=(function(){
     var c=con(), now=msgs.length?stageAt(msgs.length-1):0, top=0, all=allMarks(); msgs.forEach(function(m,i){ top=Math.max(top,stageAt(i)); });
     var moves=all.filter(function(m){ return m.mark!=='T\u2032'; }), eased=moves.length&&moves[moves.length-1].mark==='G';
     var row=c.querySelector('.hc-sits');
-    if(!row.firstChild){ var lab=el('label','','Sensitivity'), r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; lab.htmlFor=r.id; word.textContent=SENS[sens()][1];
+    if(!row.firstChild){ var r=el('input'), word=el('output'); r.type='range'; r.min=0; r.max=3; r.step=1; r.value=sens(); r.id='hm-sens'; r.title='Sensitivity'; r.setAttribute('aria-label','Sensitivity'); word.textContent=SENS[sens()][1];
       r.oninput=function(){ try{ localStorage.setItem('rec.sens',r.value); }catch(e){} word.textContent=SENS[+r.value][1]; };
       r.onchange=function(){ full=null; deep=null; ai.seen=0; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); askAI(); } };
-      row.appendChild(lab); row.appendChild(r); row.appendChild(word); }
+      row.appendChild(r); row.appendChild(word); }
     var chip=row.querySelector('.hc-ai'); if(!chip){ chip=el('span','hc-ai'); chip.title='AI reading'; row.appendChild(chip); }
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     var at=!msgs.length?0:eased?5:now>=3?4:now===2?3:now===1?2:1, v=c.querySelector('.hc-verdict');
@@ -15615,7 +15625,7 @@ window.LiveRadar=(function(){
     v.querySelector('strong').textContent=STATE[at][0]; v.querySelector('.hc-mean').textContent=STATE[at][1];
     v.querySelector('em').textContent=now>=3?'High risk':now===2?'Raised risk':now?'Some risk':'Low risk';
     [].forEach.call(v.querySelectorAll('.hc-bar i'),function(b,i){ b.toggleAttribute('data-on',i<=Math.min(3,now)&&!!msgs.length); });
-    var tip=v.querySelector('p'); tip.textContent=''; tip.appendChild(el('b','','Do now')); tip.appendChild(document.createTextNode(DO[eased?4:now>=3?3:now===2?2:now?1:0]));
+    v.querySelector('p').textContent=DO[eased?4:now>=3?3:now===2?2:now?1:0];
     var list=c.querySelector('.hc-sig'), rows=events().slice(big==='sig'?0:-4).reverse(); list.textContent='';
     if(noted.text&&performance.now()-noted.at<6000){ rows=[{note:noted.text}].concat(rows); if(big!=='sig') rows=rows.slice(0,4); }
     rows.forEach(function(x){ var li=el('li'), who=x.note?'Both':x.m.who.replace('Speaker ','Person '), b=el('b','',who); if(!x.note) b.style.color=VOICE[(+x.m.who.split(' ')[1]-1)%20||0]; li.appendChild(b); li.appendChild(el('span','',x.note?PLAIN[x.note]||x.note:x.text)); list.appendChild(li); });
@@ -15663,7 +15673,7 @@ window.LiveRadar=(function(){
     var font=getComputedStyle(document.body).fontFamily, ink='#f2e2b0';
     var t0=started||Date.now(), span=Math.max(60000,Date.now()-t0), L=42, R=w-12, X=function(ms){ return L+(R-L)*Math.max(0,ms-t0)/span; };
     var people=[]; msgs.forEach(function(m){ if(people.indexOf(m.who)<0) people.push(m.who); }); people.sort(); if(!people.length) people=['Speaker 1'];
-    var crowd=people.length>3, n=crowd?1:people.length, axis=13, rows=crowd?18:n*11+2, voice=26, top=h-axis-rows-voice;
+    var n=people.length>3?0:people.length, axis=13, rows=n?n*11+2:4, voice=26, top=h-axis-rows-voice;
     var Y=function(s){ return top-8-(top-28)*Math.min(3,s)/3; };
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
@@ -15675,11 +15685,11 @@ window.LiveRadar=(function(){
     if(pts.length>1) tube(g,pts,2.5,Y(0)+2);
     var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,6.5,0,7); g.fill(); g.stroke(); };
     /* each mark sits above its point, pushed right until it is clear of the one before */
-    var placed=[], marked=allMarks(); marked.forEach(function(m){ var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var x=q.x, y=Math.max(9,q.y-13);
+    var placed=[], marked=allMarks(), flare=laterE(marked); marked.forEach(function(m){ if(flare.indexOf(m)>=0) return; var q=pts.filter(function(p){ return p.n===m.n; })[0]; if(!q||!MARKS[m.mark]) return; var x=q.x, y=Math.max(9,q.y-13);
       placed.forEach(function(o){ if(Math.abs(o.x-x)<15&&Math.abs(o.y-y)<15) x=o.x+15.5; }); if(x>R+4) return; placed.push({x:x,y:y});
       var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#2f9d5c':m.mark==='E'?'#d8432f':st==='passed'?'#8d8471':'#e99312', ring=st==='open'||st==='passed'; ball(x,y,hue,ring); g.fillStyle=ring?hue:'#fff'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.mark,x,y+0.5); });
-    if(crowd){ var cy=top+10; label(people.length+' ppl',cy); rule(cy); msgs.forEach(function(m){ var no=+m.who.split(' ')[1]||1, x=X(Date.parse(m.at)); g.fillStyle=VOICE[(no-1)%VOICE.length]; g.beginPath(); g.arc(x,cy,7,0,7); g.fill(); g.fillStyle='#14100a'; g.font='700 9px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillText(no,x,cy+0.5); }); }
-    else people.forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%20||0]; label(who.replace('Speaker ','P'),y); rule(y);
+    /* in a larger group the Radar says who; the graph has no row for people */
+    if(n) people.forEach(function(who,r){ var y=top+2+r*11+5, color=VOICE[(+who.split(' ')[1]-1)%20||0]; label(who.replace('Speaker ','P'),y); rule(y);
       msgs.forEach(function(m){ if(m.who!==who) return; var x=X(Date.parse(m.at)), from=Math.max(L,x-Math.max(5,(R-L)*Math.min(6000,m.text.split(' ').length*380)/span));
         g.lineCap='round'; g.strokeStyle=color; g.lineWidth=4; g.beginPath(); g.moveTo(from+3,y); g.lineTo(Math.max(from+3.5,x-3),y); g.stroke(); g.strokeStyle='#fff'; g.globalAlpha=0.55; g.lineWidth=1; g.beginPath(); g.moveTo(from+3,y-1); g.lineTo(Math.max(from+3.5,x-3),y-1); g.stroke(); g.globalAlpha=1; }); });
     var mid=top+rows+voice/2; label('Voice',mid); rule(mid);
