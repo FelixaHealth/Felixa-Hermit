@@ -13352,7 +13352,8 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* ---- first run, and "Change my answer": the consent window ---- */
   var asking=false;
   function askConsent(opts){ opts=opts||{}; if(asking||!master||(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('teach'))) return Promise.resolve(); asking=true;
-    return getTerms().then(function(terms){ if(!terms){ asking=false; if(opts.fromSettings){ settingsNote('The agreement could not be loaded right now. Nothing was changed. Try again in a moment.',true); } return; } consentWindow(terms,opts); },function(){ asking=false; }); }
+    return getTerms().then(function(terms){ if(!terms){ asking=false; if(opts.fromSettings) notLoaded(); return; } consentWindow(terms,opts); },function(){ asking=false; if(opts.fromSettings) notLoaded(); }); }
+  function notLoaded(){ openSettings(); settingsNote('The agreement could not be loaded right now. Nothing was changed. Try again in a moment.',true); }
   function consentWindow(terms,opts){
     asking=true;
     var d=mkDialog('cb-consent'), inn=el('div','cb-in'), h=el('h2',null,opts.reconsent?'Please read the agreement again':'Help improve Hermit?'); h.id='cb-consent-t'; h.tabIndex=-1;
@@ -13391,7 +13392,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     msg.className='small cs-msg'+(m==='error'?' bad':'');
     msg.textContent=m==='sending'?'Sending ...':m==='queued'?'Thank you. Your chat is queued'+(typeof C.n==='number'?' (number '+C.n+' in line)':'')+'. Reading it takes a while, so you do not need to wait or keep this page open.':m==='dup'?'You already shared this chat. Nothing was added twice.':m==='error'?errText(C.kind):'';
   }
-  function errText(k){ return k==='changed'?'The sharing terms changed, so this chat was not sent. You can read and agree again in Settings, under Sharing for training.':k==='revoked'?'Your sharing was switched off on the server, so this chat was not sent. You can say yes again in Settings, under Sharing for training.':k==='limit'?'You have reached the daily limit for shared chats. Nothing was sent. Please try again tomorrow.':k==='big'?'This chat is too big to share in one go. Nothing was sent.':k==='net'?'Could not reach the Hermit server. Nothing was sent and nothing was kept. Check your connection and try again.':'The server could not take this chat. Nothing was sent and nothing was kept. Try again in a moment.'; }
+  function errText(k){ return k==='changed'?'The sharing terms changed, so this chat was not sent. You can read and agree again in Settings, under Training.':k==='revoked'?'Your sharing was switched off on the server, so this chat was not sent. You can say yes again in Settings, under Training.':k==='limit'?'You have reached the daily limit for shared chats. Nothing was sent. Please try again tomorrow.':k==='big'?'This chat is too big to share in one go. Nothing was sent.':k==='net'?'Could not reach the Hermit server. Nothing was sent and nothing was kept. Check your connection and try again.':'The server could not take this chat. Nothing was sent and nothing was kept. Try again in a moment.'; }
   function fail(kind){ C.mode='error'; C.kind=kind; cardSync(); }
   function share(){
     if(C.mode==='sending'||!haveChat()||!$('cs-ok').checked) return; var s=st(); if(!isYes(s)){ fail('revoked'); return; }
@@ -13410,7 +13411,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function openSettings(){ if(!master) return; if(setD) { closeD(setD); setD.remove(); setD=null; } setD=mkDialog('cb-set'); drawSettings(); if(!lastFocus) lastFocus=$('sbf-set')||document.activeElement; openD(setD,setD.querySelector('h2')); }
   function settingsNote(t,bad){ var n=$('cb-set-msg'); if(n){ n.className='cb-msg'+(bad?' bad':''); n.textContent=t; } }
   function drawSettings(note){
-    var d=setD; if(!d) return; d.textContent=''; var s=st(), yes=isYes(s), has=tokens(s).length>0, inn=el('div','cb-in'), h=el('h2','', 'Sharing for training'); h.id='cb-set-t'; h.tabIndex=-1;
+    var d=setD; if(!d) return; d.textContent=''; var s=st(), yes=isYes(s), has=tokens(s).length>0, inn=el('div','cb-in'), h=el('h2','', 'Training'); h.id='cb-set-t'; h.tabIndex=-1;
     var kv=el('dl','cb-kv'); function row(k,v){ var dt=el('dt',null,k), dd=el('dd',null,v); kv.append(dt,dd); return dd; }
     row('Your answer',yes?'Yes. You can share chats you choose.':s.answer==='no'?'No. Nothing is shared.':'Not answered yet. Nothing is shared.');
     if(s.install_id) { var dd=row('Install ID',''); dd.appendChild(el('code',null,String(s.install_id))); dd.appendChild(document.createTextNode(' (a short number for this browser. It is not your name)')); }
@@ -16931,5 +16932,8 @@ html body .rpin .rp-btns{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 0 auto
  document.querySelectorAll('#sbar .nv[data-s="reports"]').forEach(n=>n.addEventListener('click',()=>window.show('reports')));
 })();
 </script>
+<style>/* a finger needs 44px: the Training window's buttons */
+html body #cb-set#cb-set .cb-btn,html body #cb-consent#cb-consent .cb-btn{min-height:44px!important}
+</style>
 </body>
 </html>
