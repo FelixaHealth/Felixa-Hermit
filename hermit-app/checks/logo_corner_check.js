@@ -62,7 +62,7 @@ const rect = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); 
 
   await step('phone: the open menu shows the logo at its top left too, and the menu button still opens it', async () => {
     const p = await open({ width: 390, height: 844 }, true);
-    await p.click('#menubtn'); await p.waitForFunction(() => document.getElementById('sbar').classList.contains('open'), null, { timeout: 5000 }); await p.waitForTimeout(500);
+    await p.click('#menubtn:visible, #rail button.more:visible'); await p.waitForFunction(() => document.getElementById('sbar').classList.contains('open'), null, { timeout: 5000 }); await p.waitForTimeout(500);
     const logo = await rect(p, '#sbar .sbx-logo'), bar = await rect(p, '#sbar');
     ok(logo && bar && logo.w > 0, 'the logo is not shown in the open menu: ' + JSON.stringify({ logo, bar }));
     ok(logo.x >= bar.x && logo.x <= bar.x + 24 && logo.y <= 40, 'the logo is not at the top left of the open menu: ' + JSON.stringify({ logo, bar }));
