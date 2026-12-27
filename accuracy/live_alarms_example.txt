@@ -1,0 +1,21 @@
+# Made-up examples, to show the format and that the test runs. They say nothing about accuracy.
+Ana: Can we go over the plan for Friday
+Ben: Sure, what time works
+Ana: After lunch is good for me
+Ben: Great, see you then
+
+Ana: You said you would send it yesterday
+Ben: Whatever.
+!Ana: You never do what you promise
+Ben: You are such an idiot
+Ana: Shut up, you useless loser
+
+Ana: That was a stupid move, you idiot, I loved it
+Ben: Ha, you are just jealous
+Ana: Maybe. Same again tonight?
+
+Ana: I waited an hour for you
+Ben: I know, I am sorry
+!Ana: I guess your time matters more than mine
+Ben: Here we go again
+Ana: Must be nice to never care

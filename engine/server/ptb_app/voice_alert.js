@@ -12,12 +12,13 @@ env.backends.onnx.wasm.wasmPaths = { mjs: new URL('./ort-wasm-simd-threaded.mjs'
 env.backends.onnx.wasm.numThreads = 1;
 env.backends.onnx.wasm.proxy = false;
 
-const LONGEST = 6, LEAST = 0.8, GAP = 0.6;
+// a short pause ends a piece: in a quick exchange a longer one held two people, and the whole piece took one person's name
+const LONGEST = 4, LEAST = 0.8, GAP = 0.3;
 
 // Who said these words: a fingerprint of the voice in the same piece of sound the words were read from, so a line never takes another person's name.
 // At least NEW alike is a voice already heard (two readers measured near 0, one reader with themself 0.5 and more); only a piece long enough to
 // judge can start a new voice.
-const VOICES = 'onnx-community/wespeaker-voxceleb-resnet34-LM', NEW = 0.25, MOST = 20, TELL = 1.5;
+const VOICES = 'onnx-community/wespeaker-voxceleb-resnet34-LM', NEW = 0.25, MOST = 20, TELL = 1.2;
 const voices = [];                 // the sum of each speaker's fingerprints
 let voice = null, last = 0;
 const ears = () => voice || (voice = Promise.all([AutoProcessor.from_pretrained(VOICES), AutoModel.from_pretrained(VOICES, { dtype: 'q8', device: 'wasm' })]).catch((e) => { voice = null; throw e; }));
