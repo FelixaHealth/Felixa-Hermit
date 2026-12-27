@@ -15771,7 +15771,11 @@ window.LiveRadar=(function(){
   function strip(){ say(); }
   /* ---- a chat that has been read plays back on this same screen: the lines up to the chosen message, with the marks and stages of that analysis. Nothing is read again and nothing is sent ---- */
   var rp=null, STEP=4000;
-  function chatThere(){ return !!(STM&&STM.source!=='live'&&STM.msgs&&STM.msgs.size) || !!(window.PTB&&PTB.msgs&&PTB.msgs.length); }
+  function chatThere(){
+    var p=typeof PTB!=='undefined'?PTB:null;      /* a top-level const: it is not on window */
+    if(p&&p.meta&&p.meta.source==='snapshot') return false;      /* the built-in sample is not the person's talk */
+    return !!(STM&&STM.source!=='live'&&STM.msgs&&STM.msgs.size) || !!(p&&p.msgs&&p.msgs.length);
+  }
   function chatLines(){
     var marked={}, said={}, at=function(o,n){ return o[n]||(o[n]=[]); };
     EXS.forEach(function(x){ x.marks.forEach(function(q){ if('TIEGRQ'.indexOf(q[0])>=0) at(marked,x.ns[q[1]-1]).push(q[0]); }); });
@@ -15815,7 +15819,7 @@ window.LiveRadar=(function(){
       c.querySelector('.hc-slot').appendChild(c.querySelector('.hc-verdict'));
     }
     var play=go.querySelector('.hc-play');
-    c.dataset.from=rp?'up':'mic'; go.querySelector('.hc-mic').hidden=!allowed(); play.hidden=!rp;      /* no chat to play: the sensitivity stands on top */
+    c.dataset.from=rp?'up':'mic'; if(idle&&!rp&&!msgs.length) c.dataset.empty='1'; else delete c.dataset.empty; go.querySelector('.hc-mic').hidden=!allowed(); play.hidden=!rp;      /* no chat to play: the sensitivity stands on top */
     if(!rp){ delete c.dataset.play; return; }
     c.dataset.play='1';
     var word=rp.timer?'Pause':'Play'; if(play.title!==word){ play.title=word; play.setAttribute('aria-label',word); play.innerHTML=ico(rp.timer?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',24); }
@@ -15871,7 +15875,7 @@ window.LiveRadar=(function(){
     var got=[], hard=top>=3;
     var add=function(code,name,why,n,toxic,sure){ if(!name) return; var had=got.filter(function(x){ return x.name===name; })[0];
       if(had){ had.n=Math.max(had.n,n||1); had.toxic=had.toxic||!!toxic; had.sure=Math.max(had.sure,sure||0); } else got.push({code:code||'\u00b7',name:name,why:why||'',n:n||1,toxic:!!toxic,sure:sure||0}); };
-    [full,deep,rp?{res:(window.PTB&&PTB.res)||STM.res||{}}:null].forEach(function(src){ var r=src?src.res:{};
+    [full,deep,rp?{res:(typeof PTB!=='undefined'&&PTB.res)||STM.res||{}}:null].forEach(function(src){ var r=src?src.res:{};
     (r.patterns||[]).forEach(function(p){ add(p.code||codes()[p.key],p.name||p.title,p.definition,1,p.tier==='toxic',typeof p.confidence==='number'?p.confidence:0); });
     (((r.candidates||{}).flags)||[]).forEach(function(f){ var b=f.behaviour||{}; add(b.id,b.name,b.shows,f.occurrences,((f.risk||{}).level||0)>=4,(f.confidence||{}).value); });
     ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ if(m.valence!=='constructive') add(m.id,m.name,m.basis,1,g==='safety'); }); });
@@ -16569,6 +16573,10 @@ html body.live-radar #vr-win#vr-win[data-stage=review] .vr-acts .vr-act{width:48
 html body.live-radar #vr-win#vr-win[data-stage=review] .vr-acts .vr-act:has(.vr-ib.pri){background:#f7a21b!important;border-color:#ffd47a!important;color:#140f05!important}
 /* the hand and the score are all the corner says */
 html body #hm-con#hm-con .hc-no2{display:none!important}
+/* nothing said and nothing uploaded: the Radar alone, with the keys to begin */
+html body #hm-con#hm-con#hm-con[data-empty] :is(.hc-tox,.hc-sig,.hc-pat,.hc-verdict,#hm-trk,.hc-vf){display:none!important}
+html body #hm-con#hm-con#hm-con#hm-con[data-empty]:not([data-big]) .hc-mid{display:flex!important;flex:1 1 0!important;height:auto!important;min-height:0}
+html body #hm-con#hm-con#hm-con[data-empty] .hc-slot{flex:1 1 0;width:100%;height:auto}
 /* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
 @media (max-width:900px){
   html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}
