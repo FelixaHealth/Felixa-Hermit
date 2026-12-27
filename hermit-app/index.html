@@ -9751,7 +9751,7 @@ show('radar');
   }
   function folderRow(){
     const names=window.FOLH.names(); if(st.fold&&!names.includes(st.fold)) st.fold='';
-    const fs=h('select',{class:'an-in','aria-label':'Folder for this run','data-fk':'fold'},h('option',{value:'',text:'A new folder for this run'}),names.map(n=>h('option',{value:n,text:n,selected:st.fold===n})));
+    const fs=h('select',{class:'an-in','aria-label':'Folder for this run','data-fk':'fold'},h('option',{value:'',text:'This run'}),names.map(n=>h('option',{value:n,text:n,selected:st.fold===n})));
     fs.addEventListener('change',()=>{ st.fold=fs.value; paintPanel(); focusFk('fold'); });
     const O=window.OVH, plus=O.ib('plus','New folder: choose its name'); plus.setAttribute('data-fk','fold-plus'); plus.addEventListener('click',()=>{ st.fadd=true; st.fnm=''; st.fcf=false; st.ferr=''; paintPanel(); focusFk('foldname'); });
     const mk=(k,l,c,fn)=>{ const b=O.ib(k,l,c); b.addEventListener('click',fn); return b; };
@@ -15462,11 +15462,14 @@ window.LiveRadar=(function(){
  html body #so-v9 .v9-acts>[data-v=a]{grid-column:3;grid-row:1}
  html body #so-v9 .v9-acts>[data-v=l]{grid-column:4;grid-row:1}
  html body #so-v9 .v9-acts>[data-v=c]{grid-column:5;grid-row:1}
- html body #so-v9 :has(>#v9-choose){justify-content:center!important;gap:8px}
- html body #so-v9 :has(>#v9-choose)>button{flex:0 0 auto!important;width:auto!important;min-width:0;padding-left:16px;padding-right:16px}
+ html body #flow #source #so-v9>.v9-quick{flex:2 1 0!important;min-width:0;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+ html body #flow #source #so-v9>#v9-dz{flex:1 1 0!important;min-width:0;width:auto!important;margin:0!important;padding:0!important;display:flex!important}
+ html body #flow #source #so-v9 :is(.v9-quick button.v9-big,button#v9-choose){width:100%!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 4px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:14px!important}
+ html body #flow #source #so-v9 button#v9-choose::before{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat}
  html body #flow #so-v9 .v9-more .v9-line:is(.v9-live,.v9-linkb){justify-content:center}
  html body #flow #so-v9 .v9-more .v9-line:is(.v9-live,.v9-linkb)>button{flex:0 0 auto!important;width:auto!important;min-width:128px;justify-content:center;padding:0 18px!important}
- html body #flow .an-fold .pick{flex:1 1 0;min-width:0}
+ html body #flow .an-fold .pick{flex:0 1 auto!important;width:auto!important;min-width:0;margin-right:auto!important}
+ html body #flow .an-fold .pick button{flex:0 0 auto!important;width:auto!important;padding:0 14px!important}
  html body #flow .an-fold .pick button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13px}
 }
 </style>
