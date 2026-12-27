@@ -15896,7 +15896,8 @@ window.LiveRadar=(function(){
     c.addEventListener('click',open);
     c.addEventListener('keydown',function(e){ if(e.key==='Enter') open(e); else if(e.key==='Escape') zoom(''); });
     var sec=document.getElementById('radar'); if(sec) sec.addEventListener('click',function(e){ if(shown&&!big&&e.target.closest('#rdsvg')) zoom('radar'); });
-    document.body.appendChild(c); return c;
+    /* beside the Radar's own page, not at the end of the body: the two then share one stack, so the frame can never be painted over the Radar (an iPhone did) */
+    var page=document.getElementById('radar'); if(page) page.parentNode.insertBefore(c,page); else document.body.appendChild(c); return c;
   }
   function lay(){
     if(!shown) return;
