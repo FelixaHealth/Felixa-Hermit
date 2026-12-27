@@ -5,7 +5,7 @@ from collections import Counter, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal, Optional
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -26,6 +26,7 @@ from . import fem_as_core                                 # FEM's stages in the 
 from . import hermit_reader, safety_ai
 from . import predict_ai
 from . import offence_policy, policy_match                 # community policies: the list in the request, the `policy` block of the result
+from . import parents                                       # Parent IDs: one anonymous ID per writer; sealed records the device keeps
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
 from . import linkfetch                                   # POST /api/sources/link: the messages of a public page
 from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
@@ -545,6 +546,7 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
+        parents.ORG.set(unquote(request.headers.get("x-hermit-org", ""))[:200])          # the gateway names the organization of the session; a copy without a gateway has none
         resp = await call_next(request)
         if request.url.path.startswith("/api"): resp.headers["Cache-Control"] = "no-store"
         else: resp.headers.setdefault("Cache-Control", "no-cache")           # the page files are checked again each time, so an update shows at once
@@ -879,7 +881,7 @@ def create_app() -> FastAPI:
             scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
             store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer"))))))
         read_alongside(jid, body.alongside, up["messages"], dict(req))
-        threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
+        threading.Thread(target=_work, args=(jid, up["messages"], req, caller, parents.of_messages(up["messages"])), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
     def make_upload_source(name: str, raw: bytes, label: str = ""):
@@ -1012,7 +1014,7 @@ def create_app() -> FastAPI:
         if hasattr(caller, "tokens_in"): _meters[jid] = (caller, eng["model"])
         if caller is not None: caller.incognito = incognito.build(pipeline.scope(msgs, timeframe, volume)[0])          # names are replaced before any text goes to a model
         read_alongside(jid, body.alongside if body else None, msgs, dict(req))
-        threading.Thread(target=_work, args=(jid, msgs, req, caller), daemon=True, name="ptb-job").start()
+        threading.Thread(target=_work, args=(jid, msgs, req, caller, parents.of_messages([{**m, "n": i} for i, m in enumerate(snap, 1)])), daemon=True, name="ptb-job").start()
         return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
 
     @app.get("/api/jobs/{job_id}/phantom/{page:path}")
@@ -1411,6 +1413,7 @@ def create_app() -> FastAPI:
         return {"text": text, "consent_needed": None, "used": {"engine": eng["key"], "model": eng["model"]}}
 
     from . import review_routes
+    app.include_router(parents.router)
     app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
     from . import teach_routes
@@ -1616,7 +1619,7 @@ def _partial(jid: str):
     return cb
 
 
-def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
+def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict | None = None) -> None:
     with _slots:
         try:
             if store.job(jid) is None: return                       # stopped while it waited for its turn: nothing is read and nothing is sent, and the place is free again at once
@@ -1630,6 +1633,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
                 pages = ph.pop("pages")
                 if pages: store.set_pages(jid, pages); ph["pages_base"] = f"/api/jobs/{jid}/phantom/"; ph["page_keys"] = sorted(pages)
             result["policy"] = policy_match.block(result, req.get("policy_list"))          # which findings break which policy (candidates only, nothing is stored)
+            parents.mark(result, people or {})                                             # each writer's Parent ID, for a finding a person may confirm
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
         except _JobGone:

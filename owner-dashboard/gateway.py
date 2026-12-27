@@ -307,6 +307,7 @@ def _upstream(h, method, target, body=None, timeout=120):
         for k in ("Range", "If-Range"):
             if h.headers.get(k): hdrs[k] = h.headers[k]
     if body and "Content-Type" not in hdrs: hdrs["Content-Type"] = "application/json"      # a request the page sent with no body, filled in here: the engine refuses a body that does not say what it is
+    if getattr(h, "_org", None): hdrs["X-Hermit-Org"] = urllib.parse.quote(str(h._org), safe="")      # set here only: whatever a browser sends under this name is not passed on
     conn.request(method, target, body=body, headers=hdrs)
     return conn, conn.getresponse()
 
@@ -652,6 +653,7 @@ def handle(h):
         return h._json(200, {"ok": True}, headers=[_cookie_header("", 0, MCOOKIE), _cookie_header("", 0), _signed_out_mark()])
     if method in ("GET", "HEAD") and p in GATE_FILES: return _file(h, *GATE_FILES[p])
     got = who(h); org, actor = got if got else (None, None)
+    h._org = org
     if method == "GET" and p == "/api/gate/session":              # is this browser signed in? Asked before the organization's state, so a paused organization or an ended trial is still "signed in" (the Login/Logout row of the app)
         if not org: return _msg(h, 401, "locked", "Enter your access code first.")
         return h._json(200, {"in": True, "you": actor, "blocked": store.access(org), "space": hashlib.sha256(("hermit-space:" + str(org)).encode()).hexdigest()[:16]})          # `space`: the app keeps one organization's folders apart from another's in a browser
@@ -765,6 +767,11 @@ def handle(h):
         if not (isinstance(ident, str) and re.fullmatch(r"up_[0-9a-f]{12}", ident)) or _anothers(org, ident): return _msg(h, 409, "not_yours", "That file could not be added again.")
         return _proxy(h, "POST", target, body, lambda st, d: (_add(org, d) if st < 300 else None))
     if method == "POST" and p == "/api/analyse": return _analyse(h, org, target)
+    if method == "POST" and p in ("/api/parents/record", "/api/parents/read"):        # Parent ID records: the engine seals and opens them, the device keeps them (engine parents.py)
+        if actor and store.member_role(org, actor) == "viewer": h.close_connection = True; return _msg(h, 403, "admins_only", "Only an admin can work with these records.")
+        try: body = _body(h)
+        except ValueError: return _msg(h, 413, "too_large", "That is too large.")
+        return _proxy(h, "POST", target, body)
     if method == "POST" and p == "/api/live/read": return _live_read(h, org, target)
     if method == "POST" and p == "/api/ai/read": return _ai_read(h, org, target)
     m = re.fullmatch(rf"/api/jobs/({ID})/alongside", p)                                # what only Ollama marked (a testing organization's run)

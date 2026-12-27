@@ -149,7 +149,7 @@ main{padding:18px 22px 40px;min-width:0}
 .rw-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .rw input.rw-n{width:auto;padding:4px 8px}
 .rw-m{color:var(--ink2);font-size:14px;white-space:nowrap}
-.pol-cw{display:flex;gap:4px;flex-wrap:wrap}.pol-on{display:inline-flex;gap:6px;align-items:center;font-size:15px}.pol-f{display:block;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 2px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}.pol-f:hover,.pol-f:focus-visible{background:var(--s2,#f1efe9)}.pol-form{display:flex;flex-direction:column;gap:6px}.pol-cats{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.pol-c{display:flex;gap:8px;align-items:flex-start;font-size:15px}.pol-hr{background:var(--s1)}
+.pol-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:4px}html body #policies .pol-row .pol-f.pol-f{border:0!important;background:none!important;box-shadow:none!important;transform:none!important;white-space:normal!important;overflow-wrap:anywhere;height:auto!important;min-height:0!important;min-width:0;width:100%!important;padding:6px 2px!important;text-align:left!important}.pol-row .par-ok{grid-column:2;grid-row:1}html body .ib.par-ok.par-ok[aria-pressed=true]{background:#1e8a44!important;border-color:#1e8a44!important;color:#fff!important}html body .ib.par-ok.par-ok[aria-pressed=true] svg{stroke:#fff!important}.par-id{grid-column:1/-1;font-size:13px;font-weight:650;color:var(--accent,#8a6206);overflow-wrap:anywhere}.par-err{grid-column:1/-1}.par-err:empty{display:none}#par-list:empty{display:none}#par-list{margin-top:8px}html body #policies #par-list li.rw.rw{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px 8px;height:auto!important;min-height:0!important;padding:8px 0}html body #policies #par-list li.rw>.rw-n{flex:1 1 0!important;display:block!important;font-size:16px;font-weight:700}html body #policies #par-list li.rw>.rw-m{flex:none}html body #policies #par-list li.rw>.pol-cw{flex:1 1 100%;order:3}.par-n{font-variant-numeric:tabular-nums}.pol-cw{display:flex;gap:4px;flex-wrap:wrap}.pol-on{display:inline-flex;gap:6px;align-items:center;font-size:15px}.pol-f{display:block;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:6px 2px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}.pol-f:hover,.pol-f:focus-visible{background:var(--s2,#f1efe9)}.pol-form{display:flex;flex-direction:column;gap:6px}.pol-cats{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.pol-c{display:flex;gap:8px;align-items:flex-start;font-size:15px}.pol-hr{background:var(--s1)}
 .rw-empty{padding:10px;color:var(--ink2);font-size:15px}
 .ib{width:30px;height:30px;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer}
 .ib:hover,.ib[aria-pressed=true]{background:var(--s1)}
@@ -4122,15 +4122,16 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
     </div>
   </section>
   <section id="policies" class="ovsec ovf" data-oc="ru" aria-labelledby="ov-policies-h">
-    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your environment treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it.">i</span></button></h2>
+    <h2 id="ov-policies-h"><button type="button" class="ovf-h" aria-expanded="false" aria-controls="ov-policies-b"><i class="chev" aria-hidden="true">&#9656;</i>Policies<span class="fo-i" role="button" tabindex="0" aria-label="About Policies" data-tip="Which kinds of behaviour your environment treats as a breach. Felixa matches what it found in a chat against them. A match is a candidate: nobody has confirmed it. A match you confirm keeps a record: the writer's Parent ID, the day and the policy, never a name or the words. It is deleted after 180 days.">i</span></button></h2>
     <button type="button" class="ib pri ovf-act" id="pol-add" aria-controls="pol-list" aria-label="Add a policy" title="Add a policy"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="ovf-b" id="ov-policies-b" hidden>
       <div class="card">
         <p class="small muted" id="pol-ver"></p>
         <ul class="rows" id="pol-list" aria-label="Policies"></ul>
+        <ul class="rows" id="par-list" aria-label="Parent ID records"></ul>
       </div>
       <div style="margin-top:10px"><div class="card"><h3>What the last analysis found</h3><p class="small" id="pol-sum" role="status"></p>
-        <p class="muted small">The list is sent with every analysis, and the engine does the matching. A policy only lists what the engine found. Describing marks, such as ghosting or a warmth drop, are never a breach by themselves. Only the policy code and the list version would go into a record, never the words of a policy.</p></div></div>
+        <p class="muted small">The list is sent with every analysis, and the engine does the matching. A policy only lists what the engine found. Describing marks, such as ghosting or a warmth drop, are never a breach by themselves. A record holds the Parent ID, the day, the policy code and the kind of behaviour, never a name or the words.</p></div></div>
     </div>
   </section>
 </section>
@@ -4156,7 +4157,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
       <div class="legend"><span><i style="background:#5DAA8A"></i>DEM level</span><span class="muted">D0 none, D1 attempt, D2 easing, D3 calmed, D4 resolved</span></div></div>
     <div class="card"><h2>Behavioural patterns</h2><ul class="prl" id="rep2" aria-label="Behavioural patterns found, by count"></ul></div>
     <div class="card"><h2>Stage reached, share of checks</h2><svg id="rep3" viewBox="0 0 400 90" width="100%" role="img" aria-label="Share of checks by highest stage"></svg></div>
-    <div class="card"><h2>High Risk</h2><div class="chips" id="rep-hr"></div><div class="note" style="margin-top:8px">The count is read from the latest check. Offence records and review decisions are not kept in this app.</div></div>
+    <div class="card"><h2>High Risk</h2><div class="chips" id="rep-hr"></div><div class="note" style="margin-top:8px">The count is read from the latest check.</div></div>
   </div>
   <div class="note" style="margin-top:10px">Checks are the analyses made in this visit, plus any earlier report you add. After a reload only the last result in this tab is shown again. Download a report to keep the numbers.</div>
 </section>
@@ -4752,6 +4753,63 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
     out:function(){ return rows().then(function(all){ return all.map(function(r){ return {pub:r.pub,rec:r.rec}; }); }); },
     back:function(x){ return put(x.pub,x.rec); },
     /* Delete workplace: every added file in this browser */
+    wipe:function(){ if(db){ db.close(); db=null; } if(!window.indexedDB) return Promise.resolve(); return new Promise(function(res){ var q=indexedDB.deleteDatabase(NAME); q.onsuccess=q.onerror=q.onblocked=function(){ res(); }; }); }
+  };
+})();
+</script>
+<script id="hm-parents">/* Parent ID records: made when an admin confirms a "breaks policy" finding. The server seals each one (/api/parents/record) and this browser keeps
+   only the sealed text (IndexedDB `hermit-parents`); to show them it sends the sealed texts back (/api/parents/read). A record holds a Parent ID, the day,
+   the policy code and the kind of behaviour: no name and no words. */
+(function(){
+  'use strict';
+  var NAME='hermit-parents', db=null, owner=null, list=[], failed=false, ready=null;
+  function ask(req){ return new Promise(function(res,rej){ req.onsuccess=function(){ res(req.result); }; req.onerror=function(){ rej(req.error); }; }); }
+  function done(tx){ return new Promise(function(res,rej){ tx.oncomplete=function(){ res(); }; tx.onerror=tx.onabort=function(){ rej(tx.error); }; }); }
+  function open(){
+    if(db) return Promise.resolve(db);
+    if(!window.indexedDB) return Promise.reject(new Error('this browser cannot keep records'));
+    var req=indexedDB.open(NAME,1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore('rec',{keyPath:'key'}); };
+    return ask(req).then(function(d){ db=d; d.onversionchange=function(){ d.close(); db=null; }; return d; });
+  }
+  function who(){
+    if(owner) return Promise.resolve(owner);
+    if(!/^https?:$/.test(location.protocol)) return Promise.reject(new Error('Records need the server.'));
+    return fetch('/api/gate/session',{credentials:'same-origin',cache:'no-store'}).then(function(r){
+      if(r.status===404) return 'local';
+      if(!r.ok) throw new Error('Your account could not be reached.');
+      return r.json().then(function(j){ return j&&typeof j.space==='string'?j.space:'local'; });
+    }).then(function(o){ owner=o; return o; });
+  }
+  function rows(){ return who().then(open).then(function(d){ return ask(d.transaction('rec').objectStore('rec').getAll()); }).then(function(all){ return all.filter(function(r){ return r.owner===owner; }); }); }
+  function put(k,sealed){ return who().then(open).then(function(d){ var tx=d.transaction('rec','readwrite'); tx.objectStore('rec').put({key:owner+'\n'+k,owner:owner,k:k,sealed:sealed}); return done(tx); }); }
+  function drop(keys){ if(!keys.length) return Promise.resolve(); return who().then(open).then(function(d){ var tx=d.transaction('rec','readwrite'); keys.forEach(function(k){ tx.objectStore('rec').delete(owner+'\n'+k); }); return done(tx); }); }
+  function post(path,body){ return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store'}).then(function(r){
+    return r.json().catch(function(){ return null; }).then(function(j){ if(!r.ok||!j) throw new Error((j&&j.message)||'That did not work. Try again.'); return j; }); }); }
+  function changed(){ dispatchEvent(new Event('hermit-parents')); }
+  /* the records on show: what the server can open of what is kept here; one past its time is deleted */
+  function load(){
+    return rows().then(function(kept){
+      if(!kept.length){ list=[]; failed=false; return; }
+      return post('/api/parents/read',{sealed:kept.map(function(r){ return r.sealed; })}).then(function(j){
+        var old=[]; list=[];
+        (j.records||[]).forEach(function(x){ var r=kept[x.i]; if(!r) return; if(x.expired) old.push(r.k); else list.push({k:r.k,pid:x.pid,day:x.day,policy:x.policy,kind:x.kind,ref:x.ref}); });
+        failed=false; return drop(old);
+      });
+    }).catch(function(e){ failed=true; console.warn('parent records',e); }).then(changed);
+  }
+  window.HmPar={
+    load:load,
+    all:function(){ return list.slice(); },
+    failed:function(){ return failed; },
+    has:function(ref,policy){ return list.some(function(r){ return r.k===ref+'\n'+policy; }); },
+    count:function(pid){ return list.filter(function(r){ return r.pid===pid; }).length; },
+    add:function(f,policy){ return post('/api/parents/record',{pid:f.pid,day:f.day||'',policy:policy,kind:f.category,ref:f.ref}).then(function(j){ return put(f.ref+'\n'+policy,j.sealed); }).then(load); },
+    remove:function(keys){ return drop(keys).then(load); },
+    /* for the Backup window */
+    out:function(){ return rows().then(function(all){ return all.map(function(r){ return {k:r.k,sealed:r.sealed}; }); }).catch(function(){ return []; }); },
+    back:function(x){ return put(x.k,x.sealed); },
+    /* Delete workplace: every record in this browser */
     wipe:function(){ if(db){ db.close(); db=null; } if(!window.indexedDB) return Promise.resolve(); return new Promise(function(res){ var q=indexedDB.deleteDatabase(NAME); q.onsuccess=q.onerror=q.onblocked=function(){ res(); }; }); }
   };
 })();
@@ -5595,6 +5653,19 @@ window.FOLFORGET=()=>{ keepKey=null; };
  function findingBtn(f){ const b=mk('button','pol-f'); b.type='button'; b.setAttribute('aria-label','Open message '+f.n);
   b.append(mk('b',null,'Message '+f.n),document.createTextNode(' · '+who(f)+' · '+(CATN[f.category]||f.category)+' · '+(SRCN[f.source]||f.source)+' '+(f.source==='pattern'?ptbName(f.mark):f.mark)+(f.strength!=null?' · strength '+f.strength:'')+(f.marks.length>1?' (also '+f.marks.slice(1).join(', ')+')':'')));
   b.addEventListener('click',()=>{ if(window.whOpenG) window.whOpenG(f.n,false,'policies'); }); return b; }
+ /* one finding: the message, the writer's Parent ID, and the button that confirms it (and takes that back) */
+ function findingRow(f,policy){ const P=window.HmPar, row=mk('div','pol-row'); row.append(findingBtn(f)); if(!P||!f.pid||!f.ref) return row;
+  const on=P.has(f.ref,policy), n=P.count(f.pid), b=ib('check',on?'Confirmed. Take it back':'Confirm','par-ok'), note=mk('span','note par-err'); b.setAttribute('aria-pressed',String(on)); note.setAttribute('role','alert');
+  b.addEventListener('click',()=>{ b.disabled=true; note.textContent=''; (on?P.remove([f.ref+'\n'+policy]):P.add(f,policy)).catch(e=>{ b.disabled=false; note.textContent=e.message||'That did not work. Try again.'; }); });
+  row.append(b,mk('span','par-id',f.pid+(n?' · '+n+'×':'')),note); return row; }
+ /* the confirmed records, one row for each Parent ID */
+ function paintRecords(){ const P=window.HmPar, box=$('#par-list'); if(!P||!box) return; box.textContent='';
+  if(P.failed()){ box.append(mk('li','rw-empty','Records cannot be opened right now.')); return; }
+  const by=new Map(); P.all().forEach(r=>{ if(!by.has(r.pid)) by.set(r.pid,[]); by.get(r.pid).push(r); });
+  [...by].sort((a,b)=>b[1].length-a[1].length).forEach(([pid,rs])=>{ const li=mk('li','rw'), pills=mk('span','pol-cw'); li.append(mk('span','rw-n par-n',pid));
+   [...new Set(rs.map(r=>r.policy))].forEach(c=>pills.append(pill(c))); pills.append(pill(rs.map(r=>r.day).sort().pop())); li.append(pills,mk('span','rw-m',rs.length+'×'));
+   const del=ib('minus','Delete the records of '+pid,'dng'); del.addEventListener('click',()=>ask(li,'after','Delete the records of '+pid+'?','Delete',()=>P.remove(rs.map(r=>r.k)).then(()=>say('Deleted.')),{focus:del})); li.append(del); box.append(li); }); }
+ addEventListener('hermit-parents',()=>{ paintRecords(); renderPol(); });
  function form(cur,li){ const f=mk('form','rwf pol-form'), err=mk('span','note'); f.noValidate=true; err.setAttribute('role','alert'); err.style.color='var(--bad)';
   const id=mk('input','t'); id.type='text'; id.value=cur?cur.id:''; id.autocomplete='off'; id.id='pol-id'+(++uid); id.maxLength=40; if(cur){ id.disabled=true; } const il=mk('label','k',cur?'Policy code (it cannot change)':'Policy code (required)'); il.htmlFor=id.id;
   const hint=mk('div','note','A short code with no spaces, for example NO-THREATS. Letters, numbers and - _ . : are allowed.'); f.append(il,id,hint);
@@ -5624,7 +5695,7 @@ window.FOLFORGET=()=>{ keepKey=null; };
    const del=ib('minus','Remove '+p.id,'dng'); del.addEventListener('click',()=>ask(li,'after','Remove "'+p.id+'" from the policies?','Remove',()=>{ POL.splice(POL.indexOf(p),1); open.delete(p.id); say(p.id+' removed.'); changed(); },{focus:del}));
    li.append(pen,del); pl.appendChild(li); if(open.has(p.id)&&st.s==='ok') blocks.push([p.id,li]); });
   if(!POL.length) pl.appendChild(mk('li','rw-empty','No policies of your own yet. Use + Policy. Until then only HR-SAFETY applies.'));
-  blocks.forEach(([id,li])=>{ const p=st.b.policies.find(x=>x.id===id); if(!p||!p.findings.length) return; const d=mk('li','rwd'); d.append(mk('div','muted small','Candidates: nobody has confirmed them. Pick one to read the message.')); p.findings.forEach(f=>d.append(findingBtn(f))); li.after(d); });
+  blocks.forEach(([id,li])=>{ const p=st.b.policies.find(x=>x.id===id); if(!p||!p.findings.length) return; const d=mk('li','rwd'); d.append(mk('div','muted small','Candidates. Pick one to read the message.')); p.findings.forEach(f=>d.append(findingRow(f,id))); li.after(d); });
   if(verEl) verEl.textContent='List version: '+verLabel()+'. It goes up by one each time you change the list. Every analysis says which version it was matched with.';
   paintSum(st); }
  function paintSum(st){ if(!sum) return; st=st||stateNow(); sum.textContent='';
@@ -5637,9 +5708,10 @@ window.FOLFORGET=()=>{ keepKey=null; };
   return ids.length?'<div class="flag-pats"><span class="muted small">Breaks policy: </span>'+ids.map(i=>'<span class="pill p-bad" title="Matched with list version '+ptbEsc(st.b.version)+'. A candidate, not confirmed.">'+ptbEsc(i)+'</span>').join(' ')+'</div>':''; };
  function refreshBadges(){ try{ const t=summaryLine(); ['fl-pol','in-pol'].forEach(id=>{ const e=document.getElementById(id); if(e){ e.textContent=t+' '; const a=mk('button','an-link','Open Policies'); a.type='button'; a.addEventListener('click',()=>show('policies')); e.append(a); } });
    if(window.FLPQ) window.FLPQ(); if(window.INSREF) window.INSREF(); }catch(e){} }
- document.addEventListener('ptb-result',()=>{ renderPol(); refreshBadges(); });
+ document.addEventListener('ptb-result',()=>{ renderPol(); refreshBadges(); if(window.HmPar) window.HmPar.load(); });
  window.HPOL={request,summaryLine,flagBadge,insightLine:()=>{ const st=stateNow(); return st.s==='ok'?ptbEsc(summaryLine()):null; },state:()=>stateNow(),version:verLabel,items:()=>POL.map(p=>({...p}))};
  $('#pol-add').addEventListener('click',()=>{ const w=form(null); closePanels(); pl.prepend(w); const i=w.querySelector('input'); if(i) i.focus(); });
+ if(window.HmPar) window.HmPar.load();
  /* per-environment data: each environment keeps its own folders, events and policies. Nothing is copied from another environment. */
  window.ENVDATA={snap:()=>({fol:FOL.slice(),evt:EVT.slice(),pol:POL.map(p=>({...p})),pv:PVER}),
   load:d=>{ FOL.splice(0,FOL.length,...d.fol); EVT.splice(0,EVT.length,...d.evt); POL=(d.pol||[]).map(p=>({...p})); PVER=d.pv||0; save(); render(); renderEv(); drawCal(); renderPol(); refreshBadges(); },
@@ -13743,13 +13815,13 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* ---- Settings: Danger zone (docs/OWNER_ENGINE_AND_DANGER_API.md). Delete this workplace from this device; ask the Felixa team to remove the organisation (only they can). ---- */
   var WSKEYS=['felixa.look','hermit.policies.v1'];
   function wipeWorkplace(){ try{ if(window.ENVFORGET) window.ENVFORGET(); var ks=[], i, k; for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&(WSKEYS.indexOf(k)>=0||k.indexOf('felixa.man.')===0||k.indexOf('hermit.folders.')===0||k.indexOf('hermit.envs.')===0)) ks.push(k); } ks.forEach(function(x){ localStorage.removeItem(x); }); window.HKEEP.forget(); }catch(e){}
-    try{ sessionStorage.setItem('hermit-ws-deleted','1'); }catch(e){} Promise.all([window.HmRecs&&window.HmRecs.wipe(),window.HmSrc&&window.HmSrc.wipe()]).then(function(){ location.reload(); }); }
+    try{ sessionStorage.setItem('hermit-ws-deleted','1'); }catch(e){} Promise.all([window.HmRecs&&window.HmRecs.wipe(),window.HmSrc&&window.HmSrc.wipe(),window.HmPar&&window.HmPar.wipe()]).then(function(){ location.reload(); }); }
   function openDanger(){ if(dlg) closeD(dlg); var d=mk('lc-dz','',true); dlg=d; dlgKind='danger'; drawDanger(); if(!lastFocus) lastFocus=$('sbf-set')||document.activeElement; openD(d,d.querySelector('h2')); if(enabled&&st().token) fetchStatus(); }
   function dzBox(inn,title,text){ var b=el('div','lc-dz'); b.appendChild(el('h3','',title)); if(text) b.appendChild(el('p','cb-small',text)); inn.appendChild(b); return b; }
   function drawDanger(){ var d=dlg; if(!d||dlgKind!=='danger') return; var keep=document.activeElement&&d.contains(document.activeElement)&&document.activeElement.tagName==='BUTTON'?document.activeElement.textContent:''; d.textContent='';
     var s=st(), j=s.status||{}, f=frame(d,'Danger zone'), inn=f.inn, m=null;
     inn.appendChild(el('p','cb-small','These actions cannot be undone from here.'));
-    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, rules and policies, your uploaded manual pages, your added files and your recordings.');
+    var a=dzBox(inn,'Delete workplace','Takes this workplace off this device: its name, colour and icon, the environments, rules and policies, your uploaded manual pages, your added files, your recordings and your Parent ID records.');
     var ar=el('div','cb-row'); a.appendChild(ar);
     ar.appendChild(btn('Delete workplace','danger',function(){ if(a.querySelector('.lc-ask')) return; var nm=wsName()||'this workplace', q=el('div','lc-ask'); q.setAttribute('role','alert');
       q.appendChild(el('span','','Delete “'+nm+'” from this device? This removes its name, colour and icon, its environments, rules and policies, your uploaded manual pages, your added files'+', your recordings and the results on this page. Your licence and your organisation stay as they are. To keep your recordings, save a backup first (Settings, Backup).'));
@@ -16729,10 +16801,14 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     var status=r.status==='Add who spoke'?'Add who spoke':'Ready', k=String(r.k||'text').replace(/[^a-z0-9]/g,'').slice(0,20)||'text';
     var rec={id:r.id,k:k,label:str(r.label,200),format:str(r.format,200),relative:!!r.relative,incomplete:Math.max(0,num(r.incomplete)|0),partial:!!r.partial,status:status,
       first_at:r.first_at?str(r.first_at,40):null,last_at:r.last_at?str(r.last_at,40):null,created_at:str(r.created_at,40),
-      messages:r.messages.map(function(m){ m=m||{}; var o={who:str(m.who,200),text:str(m.text,2000000),t:typeof m.t==='number'&&isFinite(m.t)?m.t:null}; if(typeof m.channel==='string') o.channel=str(m.channel,200); return o; })};
+      messages:r.messages.map(function(m){ m=m||{}; var o={who:str(m.who,200),text:str(m.text,2000000),t:typeof m.t==='number'&&isFinite(m.t)?m.t:null}; if(typeof m.channel==='string') o.channel=str(m.channel,200); if(/^P-[A-Z2-7]{12}$/.test(m.pid)) o.pid=m.pid; return o; })};
     var pub={id:r.id,kind:'upload',k:k,label:rec.label,format:rec.format,messages:rec.messages.length,people:Math.max(0,num(p.people)|0),first_at:rec.first_at,last_at:rec.last_at,
       relative_times:rec.relative,incomplete:rec.incomplete,partial:rec.partial,status:status,created_at:rec.created_at};
     return {pub:pub,rec:rec};
+  }
+  /* one sealed Parent ID record of the backup: the server opens it, the page never reads it */
+  function parent(x){
+    return x&&typeof x.k==='string'&&/^[A-Z2-7]{12}\n[A-Za-z0-9_.:-]{1,40}$/.test(x.k)&&typeof x.sealed==='string'&&x.sealed.length<=2000?{k:x.k,sealed:x.sealed}:null;
   }
   function check(text){
     var f; try{ f=JSON.parse(text); }catch(e){ return null; }
@@ -16741,6 +16817,8 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     if(recs.indexOf(null)>=0) return null;
     var files=(Array.isArray(f.sources)?f.sources:[]).map(source);
     if(files.indexOf(null)>=0) return null;
+    var parents=(Array.isArray(f.parents)?f.parents:[]).map(parent);
+    if(parents.indexOf(null)>=0) return null;
     if(it.folders&&Array.isArray(it.folders.f)) out.folders=plain(it.folders,0);
     if(it.environments&&Array.isArray(it.environments.list)){
       var e=plain(it.environments,0);
@@ -16753,7 +16831,7 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     if(it.policies&&typeof it.policies==='object') out.policies=plain(it.policies,0);
     if(it.manuals&&typeof it.manuals==='object') Object.keys(it.manuals).forEach(function(id){ var m=it.manuals[id];
       if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&m&&typeof m.kind==='string'&&m.body){ (out.manuals||(out.manuals={}))[id]=m; } });
-    return {saved:String(f.saved||'').slice(0,10),items:out,recordings:recs,sources:files};
+    return {saved:String(f.saved||'').slice(0,10),items:out,recordings:recs,sources:files,parents:parents};
   }
   /* the first line of the file, and where the sound starts */
   function head(file){
@@ -16769,8 +16847,8 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
   function download(){
     say('Preparing the backup ...');
     space().then(function(sp){ if(!sp) throw new Error('Your account could not be reached. Try again.');
-      return Promise.all([window.HmRecs?window.HmRecs.out():[],window.HmSrc?window.HmSrc.out():[]]).then(function(got){
-        var recs=got[0], all=collect(sp), sounds=[]; all.sources=got[1];
+      return Promise.all([window.HmRecs?window.HmRecs.out():[],window.HmSrc?window.HmSrc.out():[],window.HmPar?window.HmPar.out():[]]).then(function(got){
+        var recs=got[0], all=collect(sp), sounds=[]; all.sources=got[1]; all.parents=got[2];
         all.recordings=recs.map(function(x){ var r=Object.assign({},x.row,{bytes:x.bytes?x.bytes.byteLength:0}); delete r.id; delete r.owner; delete r.server; if(x.bytes) sounds.push(x.bytes); return r; });
         var a=el('a'), url=URL.createObjectURL(new Blob([JSON.stringify(all)+'\n'].concat(sounds),{type:'application/octet-stream'}));
         a.href=url; a.download='hermit-backup-'+all.saved.slice(0,10)+'.hmbackup'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },60000);
@@ -16786,6 +16864,8 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     },Promise.resolve()).then(function(){
       return got.sources.reduce(function(before,x){ return before.then(function(){ return window.HmSrc.back(x); }); },Promise.resolve());
     }).then(function(){
+      return got.parents.reduce(function(before,x){ return before.then(function(){ return window.HmPar.back(x); }); },Promise.resolve());
+    }).then(function(){
       if(window.ENVFORGET) window.ENVFORGET(); if(window.FOLFORGET) window.FOLFORGET();     /* the open page must not write its own over the restored ones */
       var it=got.items;
       Object.keys(NAMES).forEach(function(n){ if(it[n]) localStorage.setItem(NAMES[n]+sp,JSON.stringify(it[n])); });
@@ -16799,7 +16879,7 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     var no=function(){ say('That is not a Hermit backup file.',true); };
     if(file.size>MOST){ no(); return; }
     head(file).then(function(h){
-      var got=h&&check(h.text); if(!got||!(Object.keys(got.items).length||got.recordings.length||got.sources.length)||got.recordings.reduce(function(n,x){ return n+x.bytes; },h.start)!==file.size){ no(); return; }
+      var got=h&&check(h.text); if(!got||!(Object.keys(got.items).length||got.recordings.length||got.sources.length||got.parents.length)||got.recordings.reduce(function(n,x){ return n+x.bytes; },h.start)!==file.size){ no(); return; }
       say(''); var old=d.querySelector('.lc-ask'); if(old) old.remove();
       var q=el('div','lc-ask'), row=el('div','cb-row'), n=got.recordings.length, m=got.sources.length; q.setAttribute('role','alert');
       q.appendChild(el('span','','Restore the backup'+(got.saved?' of '+got.saved:'')+'? '+(n?n+(n===1?' recording is':' recordings are')+' added. ':'')+(m?m+(m===1?' file is':' files are')+' added. ':'')+'Folders, environments and policies here are replaced by the ones in the file.'));
@@ -16813,7 +16893,7 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     d=el('dialog','abt cb-d'); d.id='hm-bk'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','hm-bk-t');
     var inn=el('div','cb-in'), top=el('div','hm-bk-top'), h=el('h2','','Backup'), i=el('button','hm-bk-i','i'), more=el('p','cb-small'), file=el('input'), row=el('div','cb-row'), msg=el('div','cb-msg');
     h.id='hm-bk-t'; h.tabIndex=-1; i.type='button'; i.setAttribute('aria-label','About backups'); i.setAttribute('aria-expanded','false');
-    more.textContent='Your recordings, added files, folders, environments, policies and manual pages are kept only in this browser. Save a backup to keep them safe or move them to another device. Anyone with the file can read it.'; more.hidden=true;
+    more.textContent='Your recordings, added files, folders, environments, policies, Parent ID records and manual pages are kept only in this browser. Save a backup to keep them safe or move them to another device. Anyone with the file can read it.'; more.hidden=true;
     i.addEventListener('click',function(){ more.hidden=!more.hidden; i.setAttribute('aria-expanded',String(!more.hidden)); });
     file.type='file'; file.hidden=true; file.addEventListener('change',function(){ choose(file.files[0]); file.value=''; });
     msg.setAttribute('role','status'); top.append(h,i,btn('Close','hm-bk-x',close));

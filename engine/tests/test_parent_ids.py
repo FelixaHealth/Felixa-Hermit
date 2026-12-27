@@ -1,0 +1,93 @@
+"""Parent IDs: one person, one ID; a record only when it is confirmed; nothing kept on the server; no name anywhere."""
+from __future__ import annotations
+import json, sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+from conftest import analyse_body, wait_job
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[1] / "server"
+sys.path.insert(0, str(ROOT))
+from ptb_app import atrest, ingest, offence_record as OR, parents          # noqa: E402
+from ptb_app.main import create_app                                       # noqa: E402
+
+A, B = {"X-Hermit-Org": "org_a"}, {"X-Hermit-Org": "org_b"}
+CHAT = "".join(f"[2026-03-0{1 + i // 3}, 10:0{i}:00] {who}: {text}\n" for i, (who, text) in enumerate(
+    [("Jane Doe", "are we playing tonight"), ("Bob", "yes at eight"), ("Jane Doe", "I will kill you after the match"),
+     ("Bob", "calm down"), ("Jane Doe", "you are dead if you quit again"), ("Bob", "stop it")]))
+
+
+@pytest.fixture()
+def app(monkeypatch, tmp_path):
+    monkeypatch.setenv("HERMIT_DATA_KEY", "k" * 43); monkeypatch.setenv("HERMIT_DATA", str(tmp_path)); monkeypatch.setenv("PTB_DATA_DIR", str(tmp_path))
+    ingest._uploads.clear(); ingest._held.clear()
+    with TestClient(create_app(), base_url="http://localhost") as c: yield c
+
+
+def add(c, org):
+    r = c.post("/api/sources/upload", files={"file": ("chat.txt", CHAT.encode())}, headers=org)
+    assert r.status_code == 200, r.text
+    return c.get(f"/api/sources/{r.json()['id']}/copy", headers=org).json()
+
+
+def test_one_person_one_id_per_organization_and_no_name_is_kept(app):
+    first, again, other = add(app, A), add(app, A), add(app, B)
+    ids = lambda copy: [m.get("pid") for m in copy["messages"]]
+    assert ids(first) == ids(again) and ids(first)[0] == ids(first)[2] != ids(first)[1]
+    assert set(ids(first)).isdisjoint(ids(other))
+    assert "Jane Doe" not in json.dumps(first) and [m["who"] for m in first["messages"]][:2] == ["Person A", "Person B"]
+    assert all(p.startswith("P-") and len(p) == 14 for p in ids(first))
+
+
+def test_a_label_is_not_a_person():
+    make = parents.maker()
+    assert make("") == make("Person A") == make("Speaker 2") == make("Unknown") == make("zzspk0001") == ""
+    assert make("@Jane Doe") == make("jane doe") != ""
+
+
+def test_a_device_can_send_a_file_back_with_its_ids(app):
+    copy = add(app, A); ingest._uploads.clear()
+    assert app.post("/api/sources/restore", json=copy, headers=A).status_code == 200
+    assert app.get(f"/api/sources/{copy['id']}/copy", headers=A).json()["messages"][0]["pid"] == copy["messages"][0]["pid"]
+
+
+def test_findings_carry_the_same_id_on_both_ways_in(app, monkeypatch):
+    monkeypatch.setenv("PTB_ESCALATION_ENGINE", "fem")
+    demo = app.post("/api/demo?chat=gaming", headers=A).json()
+    body = analyse_body(demo["upload_id"], sensitivity="very_sensitive", tracks=["escalation"])
+    body["policies"] = {"version": "v1", "items": [{"id": "ALL", "categories": ["threats", "harassment", "pressure", "provocation", "retaliation", "spam", "toxic_wording"], "enabled": True}]}
+    r = app.post("/api/analyse", json=body, headers=A); assert r.status_code == 200, r.text
+    result = wait_job(app, r.json()["job_id"])["result"]
+    found = [f for p in result["policy"]["policies"] for f in p["findings"]]
+    msgs = app.get(f"/api/uploads/{demo['upload_id']}/messages", headers=A).json()["messages"]
+    monkeypatch.setattr(parents, "ORG", parents.ORG); parents.ORG.set("org_a"); make = parents.maker()
+    assert found and all(f["pid"] == make(next(m["who"] for m in msgs if m["n"] == f["n"])) and f["ref"] for f in found)
+    # the same chat added as a file: the names are replaced, the IDs are the same, and the findings carry them
+    text = "\n".join(f"12/03/2024, {10 + i // 60:02d}:{i % 60:02d} - {m['who']}: {' '.join(m['text'].split())}" for i, m in enumerate(msgs))
+    sid = app.post("/api/sources/upload", files={"file": ("chat.txt", text.encode())}, headers=A).json()["id"]
+    copy = app.get(f"/api/sources/{sid}/copy", headers=A).json()
+    assert {m["pid"] for m in copy["messages"]} == {make(m["who"]) for m in msgs}
+    r = app.post(f"/api/sources/{sid}/analyse", json={"policies": body["policies"]}, headers=A); assert r.status_code == 200, r.text
+    again = [f for p in wait_job(app, r.json()["job_id"])["result"]["policy"]["policies"] for f in p["findings"]]
+    assert again and all(f["pid"] == copy["messages"][f["n"] - 1]["pid"] for f in again)
+
+
+def rec(**kw):
+    return {"pid": "P-ABCDEFGHIJKL", "day": "2026-03-01", "policy": "NO-THREATS", "kind": "threats", "ref": "ABCDEFGHIJKL", **kw}
+
+
+def test_a_record_is_sealed_opens_only_for_its_organization_and_expires(app, monkeypatch):
+    r = app.post("/api/parents/record", json=rec(), headers=A).json()
+    assert r["sealed"].startswith(atrest.TEXT) and "P-ABCDEFGHIJKL" not in r["sealed"] and "org" not in r["record"]
+    assert app.post("/api/parents/read", json={"sealed": [r["sealed"]]}, headers=A).json()["records"][0]["pid"] == "P-ABCDEFGHIJKL"
+    assert app.post("/api/parents/read", json={"sealed": [r["sealed"]]}, headers=B).json()["records"] == []
+    assert app.post("/api/parents/read", json={"sealed": [r["sealed"][:-8] + "AAAAAAAA", "junk"]}, headers=A).json()["records"] == []
+    monkeypatch.setattr(parents, "_today", lambda: date.today() + timedelta(days=OR.RETENTION_DAYS + 1))
+    assert app.post("/api/parents/read", json={"sealed": [r["sealed"]]}, headers=A).json()["records"] == [{"i": 0, "expired": True}]
+
+
+def test_a_record_has_no_place_for_words_or_names(app):
+    assert app.post("/api/parents/record", json=rec(text="hello"), headers=A).status_code == 422
+    assert app.post("/api/parents/record", json=rec(pid="Jane"), headers=A).status_code == 422
