@@ -15818,6 +15818,7 @@ window.LiveRadar=(function(){
       [bar,c.querySelector('.hc-place:not(.hc-kind)'),c.querySelector('.hc-sits')].forEach(function(e){ if(e) head.appendChild(e); });
       var pb=el('button','hc-play'); pb.type='button'; pb.onclick=function(){ run(!(rp&&rp.timer)); };
       go.appendChild(pb);
+      c.querySelector('.hc-slot').appendChild(c.querySelector('.hc-verdict'));
     }
     [].forEach.call(bar.querySelectorAll('.hc-from'),function(b){ var on=b.dataset.from===src; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
     var up=src==='up', play=go.querySelector('.hc-play');
@@ -15935,8 +15936,9 @@ window.LiveRadar=(function(){
     c.style.left=x+'px'; c.style.top=Math.round(y)+'px';
     var f=idle&&document.getElementById('vr-top'); c.style.setProperty('--float',f&&f.classList.contains('vr-float')?'130px':'0px');      /* room for the two round buttons at the top right */
     c.style.height=Math.round(!idle&&r&&r.height?r.top:window.innerHeight-y)+'px';
-    var z=c.querySelector('.hc-slot').getBoundingClientRect(), sec=document.getElementById('radar');
-    ['top','left','width','height'].forEach(function(k){ sec.style[k]=Math.round(z[k])+'px'; });
+    var slot=c.querySelector('.hc-slot'); if(slot.offsetWidth) c.style.setProperty('--slot',slot.offsetWidth+'px');
+    var z=slot.getBoundingClientRect(), sec=document.getElementById('radar');
+    var drop=c.dataset.big?0:34; sec.style.top=Math.round(z.top+drop)+'px'; sec.style.height=Math.round(z.height-drop)+'px'; ['left','width'].forEach(function(k){ sec.style[k]=Math.round(z[k])+'px'; });
     var svg=document.getElementById('rdsvg');
     if(svg&&(!svg.dataset.crop||svg.getAttribute('viewBox')!==svg.dataset.want)){ var big=null; [].forEach.call(svg.querySelectorAll('circle,ellipse'),function(x){ var b=x.getBBox(); if(!big||b.width>big.width) big=b; });
       if(big&&big.width>100){ if(!svg.dataset.crop) svg.dataset.crop=svg.getAttribute('viewBox'); svg.dataset.want=[big.x-14,big.y-14,big.width+28,big.height+28].join(' '); svg.setAttribute('viewBox',svg.dataset.want); } }
@@ -16016,7 +16018,7 @@ window.LiveRadar=(function(){
     if(!p.list.length) head.appendChild(el('strong','','No pattern yet'));
     else [['Toxic',bad,'hc-t'],['Pre-toxic',early,'hc-pre']].forEach(function(g){ head.appendChild(el('strong',g[2],g[0]+' '+g[1].length)); });
     if(wide&&p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
-    var vb=phan&&phan.vibe; c.querySelector('.hc-vibe').textContent=vb&&typeof vb.score==='number'?'Vibe '+vb.score+'/10':'Vibe \u2013';
+    var vb=phan&&phan.vibe; var vn=c.querySelector('.hc-vibe'); vn.textContent=vb&&typeof vb.score==='number'?vb.score+'/10':'\u2013'; vn.title='Vibe';
     pat.appendChild(head);
     /* every pattern found, by its code and name; a tap on the window explains them */
     if(!wide&&p.list.length){ var all=el('div','hc-all'); p.list.forEach(function(x){ var one=el('span',x.toxic?'hc-t':'hc-pre'); one.appendChild(el('b','',x.code)); one.appendChild(document.createTextNode(x.name)); all.appendChild(one); }); pat.appendChild(all); }
@@ -16041,11 +16043,8 @@ window.LiveRadar=(function(){
     var x0=pts[0].x, x1=Math.max(pts[pts.length-1].x,x0+1), gr=g.createLinearGradient(x0,0,x1,0);
     pts.forEach(function(p){ gr.addColorStop(Math.max(0,Math.min(1,(p.x-x0)/(x1-x0))),p.c); });
     g.lineCap='round'; g.lineJoin='round';
-    if(base!==undefined){ curve(g,pts,0); g.lineTo(x1,base); g.lineTo(x0,base); g.closePath(); g.globalAlpha=0.16; g.fillStyle=gr; g.fill(); g.globalAlpha=1; }
-    g.strokeStyle='#000'; g.globalAlpha=0.55; g.lineWidth=wide; curve(g,pts,wide*0.8); g.stroke();                /* the shadow it throws */
-    g.strokeStyle=gr; g.globalAlpha=1; g.shadowColor=pts[pts.length-1].c; g.shadowBlur=4; curve(g,pts,0); g.stroke(); g.shadowBlur=0;
-    g.strokeStyle='#000'; g.globalAlpha=0.32; g.lineWidth=wide*0.38; curve(g,pts,wide*0.28); g.stroke();           /* the underside */
-    g.strokeStyle='#fff'; g.globalAlpha=0.6; g.lineWidth=wide*0.22; curve(g,pts,-wide*0.24); g.stroke(); g.globalAlpha=1;   /* the light on top */
+    if(base!==undefined){ curve(g,pts,0); g.lineTo(x1,base); g.lineTo(x0,base); g.closePath(); g.globalAlpha=0.08; g.fillStyle=gr; g.fill(); g.globalAlpha=1; }
+    g.strokeStyle=gr; g.lineWidth=Math.min(1.4,wide*0.6); curve(g,pts,0); g.stroke();      /* one fine line, like a telemetry trace */
   }
   function track(){
     if(!shown) return;
@@ -16062,16 +16061,18 @@ window.LiveRadar=(function(){
     var col=function(s){ return s>=3?'#ff4b36':s===2?'#ff8a1f':s?'#ffc81f':'#3fd07c'; };
     var label=function(t,y){ g.font='10px '+font; g.textAlign='left'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.75; g.fillText(t,6,y); g.globalAlpha=1; };
     /* no words on the graph: a level is a coloured dot, a voice line a tiny drawing, a change a small triangle (up or down) */
-    var dot=function(color,y){ g.fillStyle=color; g.beginPath(); g.arc(14,y,3.5,0,7); g.fill(); };
+    var dot=function(color,y){ g.fillStyle=color; g.beginPath(); g.arc(14,y,2.5,0,7); g.fill(); };
     var icon=function(d,y){ g.save(); g.translate(8,y-6); g.scale(0.5,0.5); g.strokeStyle=ink; g.globalAlpha=0.8; g.lineWidth=2.2; g.lineCap=g.lineJoin='round'; g.stroke(new Path2D(d)); g.restore(); };
     var tri=function(x,y,up,color){ g.fillStyle=color; g.strokeStyle='#0e0b06'; g.lineWidth=2; g.beginPath(); g.moveTo(x,y+(up?-4:4)); g.lineTo(x-4,y+(up?3:-3)); g.lineTo(x+4,y+(up?3:-3)); g.closePath(); g.stroke(); g.fill(); };
-    var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.16; g.lineWidth=1; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
+    var rule=function(y){ g.strokeStyle='#e2b649'; g.globalAlpha=0.14; g.lineWidth=0.5; g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke(); g.globalAlpha=1; };
+    /* a fine time grid with a tick at each line, as on a control room screen */
+    g.strokeStyle='#e2b649'; g.lineWidth=0.5; for(var gx=0;gx<=12;gx++){ var vx=L+(R-L)*gx/12; g.globalAlpha=0.08; g.beginPath(); g.moveTo(vx,6); g.lineTo(vx,h-axis); g.stroke(); g.globalAlpha=0.4; g.beginPath(); g.moveTo(vx,h-axis-3); g.lineTo(vx,h-axis); g.stroke(); } g.globalAlpha=1;
     [['#3fd07c',0],['#ffc21f',2],['#ff5a45',3]].forEach(function(r){ dot(r[0],Y(r[1])); rule(Y(r[1])); });
     var now=X(clockNow), pts=(rp?[]:[{x:L,s:0}]).concat(msgs.slice(from0).map(function(m,i){ return {x:X(Date.parse(m.at)),s:stageAt(from0+i),n:m.n}; })), lastS=pts.length?pts[pts.length-1].s:0; if(!pts.length) pts=[{x:L,s:0}];
     if(now>pts[pts.length-1].x+1) pts.push({x:now,s:lastS});
     pts.forEach(function(p){ p.y=Y(p.s); p.c=col(p.s); });
     if(pts.length>1) tube(g,pts,2.5,Y(0)+2);
-    var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1.5; g.beginPath(); g.arc(x,y,6.5,0,7); g.fill(); g.stroke(); };
+    var ball=function(x,y,color,ring){ g.fillStyle=ring?'#0e0b06':color; g.strokeStyle=ring?color:'#0e0b06'; g.lineWidth=1; g.beginPath(); g.arc(x,y,4,0,7); g.fill(); g.stroke(); };
     /* each mark sits above its point, pushed right until it is clear of the one before */
     var placed=[], marked=allMarks(), flare=laterE(marked), WORD={T:'Shift',I:'Jab',E:'Flare-up',G:'Repair',R:'Sorted',Q:'Ignored'};
     /* each word sits above its dot, lifted until it is clear of the others. An open Shift is a ring; one that passed turns grey */
@@ -16079,7 +16080,7 @@ window.LiveRadar=(function(){
       var st=m.mark==='T'?tState(m,marked):'', hue=m.mark==='G'||m.mark==='R'?'#3fd07c':m.mark==='E'?'#ff6a55':st==='passed'?'#8d8471':'#ffb43a', word=WORD[m.mark];
       g.font='700 10px '+font; var wd=g.measureText(word).width+6, x=Math.max(L+wd/2,Math.min(R-wd/2,q.x)), y=q.y-11;
       for(var i=0;i<8;i++){ if(!placed.some(function(o){ return Math.abs(o.x-x)<(o.w+wd)/2&&Math.abs(o.y-y)<12; })) break; y-=12; if(y<7){ y=q.y-11; x+=wd; } }
-      placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,3.2,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1.6; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
+      placed.push({x:x,y:y,w:wd}); g.beginPath(); g.arc(q.x,q.y,2.3,0,7); if(st==='open'){ g.strokeStyle=hue; g.lineWidth=1; g.stroke(); } else { g.fillStyle=hue; g.fill(); }
       });
     if(voice){
       var k2=[1.5,1,0.75,0.55][sens()], has=function(m,t){ return (m.tags||[]).indexOf(t)>=0; };
@@ -16461,7 +16462,7 @@ body.radar-idle #hm-con .hc-go{display:flex;flex:none;justify-content:center;ali
 body.radar-idle #hm-con .hc-verdict p{display:none}
 @media (min-width:901px){#hm-con .hc-mid{height:42dvh}#hm-con .hc-slot{width:42dvh}}
 #hm-con .hc-go button{margin:0!important;cursor:pointer;font:700 13px/1 inherit;border-radius:10px;border:1px solid rgba(226,182,73,.55)!important;background:#171209!important;color:#f2e2b0!important;height:40px;padding:0 14px}
-#hm-con .hc-go button.hc-mic{width:64px;display:grid;place-items:center;padding:0;background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
+#hm-con .hc-go button.hc-mic{width:42px;height:42px!important;border-radius:50%!important;display:grid;place-items:center;padding:0;background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
 #hm-con .hc-mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media (max-height:720px){#hm-con .hc-sig li:not(.hc-pl):nth-child(n+4){display:none}}
 /* main screen on a phone: the radar, the words under it, the graph at the foot */
@@ -16519,21 +16520,42 @@ html body #hm-con#hm-con .hc-head .hc-sits{flex:1;min-width:0;height:32px;margin
 html body #hm-con#hm-con .hc-head .hc-sits output{display:none}
 html body #hm-con#hm-con .hc-head .hc-sits .hc-out{margin-left:auto}
 body.radar-idle #hm-con#hm-con[data-from=up] .hc-head .hc-sits>input{display:none}
-body.radar-idle #hm-con#hm-con[data-from=up] .hc-head .hc-sits{flex:none;margin-left:auto}
-body.radar-idle #hm-con#hm-con[data-from=up] .hc-head :is(.hc-src,.hc-place){flex:1}
-body.radar-idle #hm-con#hm-con[data-from=up] .hc-head :is(.hc-src,.hc-place) button{flex:1}
+body.radar-idle #hm-con#hm-con[data-from=up] .hc-head{align-self:center}
+body.radar-idle #hm-con#hm-con[data-from=up] .hc-head .hc-sits{flex:none}
 /* the hand alone tells the level: no second meter beside it */
 html body #hm-con#hm-con .hc-verdict .hc-bar{display:none}
-html body #hm-con#hm-con:not([data-big]) .hc-verdict{grid-template-columns:auto auto 1fr;grid-template-areas:"name risk hand" "mean mean mean" "tip tip tip"}
-html body #hm-con#hm-con .hc-verdict .hc-hand{justify-self:stretch;width:auto!important;margin:0}
+/* the hand sits in the Radar's top right corner, the score under it: no row, no box */
+html body #hm-con#hm-con .hc-slot{position:relative}
+html body #hm-con#hm-con .hc-slot .hc-verdict{position:absolute;top:5px;right:5px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important}
+html body #hm-con#hm-con .hc-slot .hc-verdict strong{display:none}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-hand{order:1;width:34px!important;height:34px!important;margin:0;padding:0;border-radius:50%;border-width:1px}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-hand svg{width:22px;height:22px;stroke-width:1.8}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-vibe{order:2;margin:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none;color:#ffc04a;font-size:9.5px;line-height:11px;letter-spacing:.08em;white-space:nowrap;text-shadow:0 1px 2px #000}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-no2{order:3;padding:2px 4px;font-size:7.5px!important;line-height:9px;height:auto;min-height:0}
+html body #hm-con#hm-con .hc-slot .hc-verdict :is(.hc-mean,p,em){order:4;max-width:120px;text-align:right;font-size:10px;line-height:13px}
+html body.live-radar #radar #rdsvg{pointer-events:none}
+html body.live-radar #radar #rdsvg *{pointer-events:visiblePainted}
 body.radar-idle #hm-con#hm-con .hc-go{gap:10px}
-html body #hm-con#hm-con .hc-go button.hc-play{width:64px;height:40px;padding:0;display:grid;place-items:center}
+html body #hm-con#hm-con .hc-go button.hc-play{width:42px;height:42px;border-radius:50%;padding:0;display:grid;place-items:center}
 html body #hm-con#hm-con .hc-go button.hc-play{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
 html body #hm-con#hm-con .hc-go button[hidden]{display:none!important}
 #hm-trk{touch-action:pan-y}
 html body #hm-con#hm-con :is(button.hc-vf,button.hc-tf){background:none!important;border:0!important;box-shadow:none!important;color:rgba(255,224,150,.42)!important}
 html body #hm-con#hm-con button.hc-tf{height:18px}
 html body #hm-con#hm-con :is(button.hc-vf,button.hc-tf):is(:hover,:focus-visible){color:#ffc04a!important}
+@media (max-width:900px){
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:1 1 0;grid-template-rows:minmax(186px,calc(var(--slot,220px) + 38px)) minmax(0,1fr)!important;min-height:250px}
+  html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-sig{max-height:none!important;height:auto}
+  html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:0 1 auto!important}
+  html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:1 0 max(140px,20dvh)!important;height:auto!important;min-height:0}
+}
+/* the list: the coloured code says which kind, no side bar as well */
+html body #hm-con#hm-con .hc-sig li.hc-pl{border-left:0!important}
+/* a small key under the score */
+html body #hm-con#hm-con .hc-slot .hc-verdict{position:static}
+html body #hm-con#hm-con .hc-slot .hc-verdict>.hc-hand{position:absolute;top:5px;right:5px}
+html body #hm-con#hm-con .hc-slot .hc-verdict>.hc-vibe{position:absolute;top:42px;right:5px;width:34px;text-align:center}
+html body #hm-con#hm-con .hc-slot .hc-verdict .hc-no2{position:absolute;bottom:4px;right:4px;white-space:nowrap}
 /* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
 @media (max-width:900px){
   html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}
