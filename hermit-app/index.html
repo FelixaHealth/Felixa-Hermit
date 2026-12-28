@@ -3899,7 +3899,7 @@ html.hm #bpt button[aria-selected=false]{color:var(--ink)}
 html.hm #bpt{--ink:#F6F1E6;--ink2:#C9C2AE;--ink3:#A8A190;--line:rgba(255,200,58,.16);--line2:rgba(255,200,58,.34);--card:#15131A;--paper:#15131A;--surface:#15131A}
 html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 </style>
-<script>/* the light look (light page, black menu) is the default; the Dark mode button in the menu and Settings, Appearance (Same as my computer, Light, Dark) switch it and the choice is remembered */var __g=false;try{var __l=localStorage.getItem("hermit.look");if(__l==="gold"||(__l==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))__g=true}catch(e){}if(__g)document.documentElement.classList.add("hm")</script>
+<script>/* the dark look (velvet black) is the default; the Dark mode button in the menu and Settings, Appearance (Same as my computer, Light, Dark) switch it and the choice is remembered */var __g=false;try{var __l=localStorage.getItem("hermit.look");if(__l==="gold"||!__l||(__l==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))__g=true}catch(e){}if(__g)document.documentElement.classList.add("hm")</script>
 </head>
 <body>
 <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" hidden>
@@ -5708,7 +5708,7 @@ window.FOLFORGET=()=>{ keepKey=null; };
   setTimeout(()=>{ const el=has?document.querySelector('#par-list li[data-pid="'+pid+'"]'):document.querySelector('#pol-list .pid-go[data-pid="'+pid+'"]'); if(el) reveal(has?el:el.closest('.pol-row')); },120); return true; }
  document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('button.pid-go'); if(!t) return; const pid=t.dataset.pid;
   if(t.dataset.go==='profile'){ if(!toProfile(pid)) tell(t,'Not in the chat that is open.'); }
-  else if(!toRecords(pid)) tell(t,'No records or matches yet.'); });
+  else if(!toRecords(pid)) tell(t,'No records yet'); });
  /* Back on the Policies screen returns to the profile the ID was tapped on; any tap elsewhere forgets that */
  document.addEventListener('click',e=>{ const pid=window.__pidBack; if(!pid) return; const inside=e.target.closest&&e.target.closest('#policies'); if(!inside){ window.__pidBack=null; return; }
   const b=e.target.closest('button'); if(!b||b.classList.contains('pid-go')||!/^\s*(\u2039|back)/i.test(b.getAttribute('aria-label')||b.textContent)) return; e.preventDefault(); e.stopImmediatePropagation(); window.__pidBack=null; toProfile(pid); },true);
@@ -10239,7 +10239,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
 
  b.addEventListener('click',()=>{ h.classList.toggle('hm'); try{ localStorage.setItem('hermit.look',h.classList.contains('hm')?'gold':'plain'); }catch(e){} sync(); later(); });
  /* Settings, Appearance: 'system' follows the computer (and its change while the page is open), 'plain' is light, 'gold' is dark */
- const pref=()=>{ try{ const v=localStorage.getItem('hermit.look'); return v==='gold'||v==='plain'||v==='system'?v:'plain'; }catch(e){ return 'plain'; } };
+ const pref=()=>{ try{ const v=localStorage.getItem('hermit.look'); return v==='gold'||v==='plain'||v==='system'?v:'gold'; }catch(e){ return 'gold'; } };
  const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
  const apply=()=>{ const p=pref(); h.classList.toggle('hm',p==='gold'||(p==='system'&&!!mq&&mq.matches)); sync(); later(); };
  window.HermitLook={ get:pref, set(v){ if(v!=='gold'&&v!=='plain'&&v!=='system') return; try{ localStorage.setItem('hermit.look',v); }catch(e){} apply(); } };
@@ -17438,7 +17438,7 @@ html body .mx .mxstrip button{background:none!important;box-shadow:none!importan
   const rows=EXS.map((x,i)=>{ const ev=events(i), hr=ev.some(e=>e.k==='HR'), p=Math.max(femPeak(x),temPeak(x)); return {x,i,ev,hr,p:Math.min(4,p),hot:p>0||hr||ev.some(e=>e.k==='TOX')}; });
   const hot=rows.filter(r=>r.hot), calm=rows.filter(r=>!r.hot), top=Math.max(0,...rows.map(r=>r.p)), tox=rows.reduce((a,r)=>a+r.ev.filter(e=>e.k==='TOX').length,0), hrn=rows.filter(r=>r.hr).length;
   let h='<div class="mxhead">'+badge(hrn?9:top,hrn?'HR':'')+'<b>'+(hrn?'High Risk':NAME[top])+'</b><em>'+hot.length+' of '+rows.length+' rose'+(tox?' · '+tox+' toxic':'')+'</em></div>';
-  h+='<div class="mxstrip">'+rows.map(r=>'<button type="button" data-jump="'+r.i+'" style="flex:'+r.x.len+' 1 0" aria-label="Messages '+r.x.start+' to '+r.x.end+', '+NAME[r.p]+'"><i class="s'+(r.hr?9:r.p)+' mxc" style="height:'+(r.hr?100:8+r.p*23)+'%;--c:'+['#8d836b','#e9b949','#ee8f2a','#d9593a','#a62c1c'][r.p]+(r.hr?';background:#000;outline:1px solid #fff':'')+'"></i></button>').join('')+'</div><div class="mxaxis"><span>Message 1</span><span>'+NMSG+'</span></div>';
+  h+='<div class="mxstrip">'+rows.map(r=>'<button type="button" data-jump="'+r.i+'" style="flex:'+r.x.len+' 1 0" aria-label="Messages '+r.x.start+' to '+r.x.end+', '+NAME[r.p]+'"><i class="s'+(r.hr?9:r.p)+(r.hr?' mxhr':'')+' mxc" style="height:'+(r.hr?100:8+r.p*23)+'%;--c:'+['#8d836b','#e9b949','#ee8f2a','#d9593a','#a62c1c'][r.p]+'">'+(r.hr?'<b>HR</b>':'')+'</i></button>').join('')+'</div><div class="mxaxis"><span>Message 1</span><span>'+NMSG+'</span></div>';
   const line=r=>{ const on=open.has(r.i), done=r.ev.some(e=>e.k==='R'), eased=r.ev.some(e=>e.k==='G');
    return '<button type="button" class="mxrow" data-ex="'+r.i+'" aria-expanded="'+on+'">'+badge(r.hr?9:r.p,r.hr?'HR':'')+'<span class="n">'+r.x.start+'–'+r.x.end+'</span><span class="t">'+E(r.x.pat?r.x.pat.name:NAME[r.p])+'</span>'+(done?'<span class="f ok">resolved</span>':eased?'<span class="f ok">eased</span>':'')+'</button>'
     +(on?'<div class="mxin">'+(r.ev.length?r.ev.map(e=>'<button type="button" class="mxrow'+(e.s<FROM&&e.s!==9?' fade':'')+'" data-msg="'+e.j+'" data-in="'+r.i+'" data-tem="'+(e.tem?1:0)+'">'+badge(e.s,e.k==='TOX'?'!':e.k)+'<span class="n">#'+r.x.ns[e.j-1]+'</span><span class="t">'+E(e.text)+'</span></button>').join(''):'<p>No mark in this exchange.</p>')+'<button type="button" class="mxgo" data-chart="'+r.i+'">Open this exchange</button></div>':''); };
@@ -17810,5 +17810,59 @@ html body #overview #ov-envs .ovx-h #env-new.ib.pri{width:32px!important;height:
 html body #overview #ov-envs .ovx-h #env-new.ib.pri svg{width:15px;height:15px}
 html body #overview #ov-envs .ovx-h #env-new.ib.pri svg *{fill:none!important;stroke:currentColor!important}
 </style>
+<style id="velvet">/* one flat velvet black behind the app and behind every chart: no glow */
+:root{--velvet:#0B0A0C}
+html.hm body,html.vip.hm body,html #welcome,html:not(.hm) #welcome{background:var(--velvet)!important}
+#welcome::before{display:none}
+[data-bg=gold]{--rdb1:#0B0A0C;--rdb2:#0B0A0C}
+html body :is(#ov-chart,#fem>.chart,#tem>.chart,#dem>.chart,#hermit>.chart,#svg.fx-stage,#svg2.fx-stage,#svg3.fx-stage,#resbox2 .pie-fx,#resbox3 .pie-fx,#resbox2 .bar-fx,#resbox3 .bar-fx){--fx-bg:#0B0A0C;--fx-bg2:#0B0A0C;--fx-bg3:#0B0A0C;background:var(--velvet)!important;box-shadow:none!important}
+html body #radar>.chart>#rdgrid{box-shadow:inset 0 0 0 1px rgba(226,182,73,.38)!important;background:linear-gradient(rgba(226,182,73,.06) 1px,transparent 1px) 0 0/30px 30px,linear-gradient(90deg,rgba(226,182,73,.06) 1px,transparent 1px) 0 0/30px 30px,var(--rdb2,#0B0A0C)!important}
+html body .mx .mxstrip i.mxhr{display:flex;align-items:center;justify-content:center;height:100%!important;background:linear-gradient(180deg,#4a444f 0,#242127 38%,#131115 100%)!important;border:1px solid rgba(255,255,255,.34);border-bottom:3px solid #000;border-radius:6px 6px 2px 2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.mx .mxstrip i.mxhr b{font-size:13px;font-weight:800;letter-spacing:.06em;color:#fff}
+html.hm main,html.hm body #mbar#mbar,html body #hm-con,html body #hm-con .hc-slot{background:var(--velvet)!important;box-shadow:none!important}
+[filter*=rdblur],[fill*=rdsheen],[fill*=rdwall]{display:none}
+[fill*=rdbg]{fill:var(--velvet)}
+[filter*=rdglow]{filter:none}
+html.hm body :is(.dg-host,[id^=pattern-p]){background:var(--velvet)!important}
+</style>
+<style id="no-overlap">/* a note beside a Parent ID stays in its own space; top-row buttons keep their shape */
+html body .prof-name:has(>.pid-note){display:flex;align-items:center;gap:8px;flex:1 1 0;min-width:0}
+html body .prof-name>.pid-go{flex:none}
+html body .prof-name>.pid-note.pid-note{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+html body #mbar:has(>#smp){gap:6px}
+html body #mbar:has(>#smp) #mtitle{display:none}
+html body #mbar #mhome#mhome{flex:0 0 40px;width:40px;min-width:40px;height:40px}
+@media (max-width:400px){html body #smp#smp>span{display:none}}
+html body :is(#fem,#tem,#dem) .chart .fx-wrap:has(>.fx-i){padding-right:36px}
+html body :is(#fem,#tem,#dem) .chart .fx-wrap>.fx-i.fx-i{top:0!important;bottom:auto!important;right:0!important;width:32px;min-width:32px;height:32px;min-height:32px!important}
+</style>
+<style id="folded-filters">/* the stage filter and line switches sit in one closed row on every graph */
+.flt{flex:1 1 100%;margin:2px 0 6px;min-width:0}
+.flt>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;border:1px solid rgba(232,190,90,.32);border-radius:10px;background:linear-gradient(180deg,#1b191e,#121114);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 #050506;color:#f3e6c8;font-size:12.5px;font-weight:700;letter-spacing:.02em;cursor:pointer}
+.flt>summary::-webkit-details-marker{display:none}
+.flt>summary svg{width:15px;height:15px;flex:none;fill:none;stroke:#e8be5a;stroke-width:2;stroke-linecap:round}
+.flt>summary em{margin-left:auto;font-style:normal;font-weight:600;color:#bdb29a;font-size:12px}
+.flt>summary::after{content:"";width:6px;height:6px;border:solid #e8be5a;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.flt[open]>summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+.flt>.fltb{display:grid;gap:8px;padding:10px 2px 4px}
+.flt>.fltb>*{margin:0!important}
+html body .flt .layb{display:flex!important}
+html body .flt.flt .fltb button{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 #050506!important;background:linear-gradient(180deg,#201e24,#141316)!important;border:1px solid rgba(232,190,90,.2)!important;border-radius:8px!important;color:#cfc6b0!important;text-shadow:none!important;filter:none!important;transform:none!important}
+html body .flt.flt .fltb button:is(.on,[aria-pressed=true]){border-color:#e8be5a!important;background:linear-gradient(180deg,#4a3a15,#2b210c)!important;color:#fff!important}
+html body .flt .rk-lay{display:none!important}
+</style>
+<script>
+(()=>{ const d=document, ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
+ function note(f){ const on=f.querySelector('#sflt button.on,#sflt2 button.on,#sflt4 button.on'), all=[...f.querySelectorAll('.layt')], lit=all.filter(b=>b.classList.contains('on'));
+  const t=[on?'from '+on.textContent.trim():'', all.length&&lit.length<all.length?lit.length+' of '+all.length+' lines':''].filter(Boolean).join(' · '), em=f.querySelector('summary em'); if(em.textContent!==t) em.textContent=t; }
+ function fold(items){ items=items.filter(Boolean); if(!items.length||items[0].closest('.flt')) return;
+  const f=d.createElement('details'); f.className='flt'; f.innerHTML='<summary>'+ICON+'<span>Filters</span><em></em></summary><div class="fltb"></div>';
+  items[0].before(f); items.forEach(x=>f.lastElementChild.append(x));
+  note(f); new MutationObserver(()=>note(f)).observe(f.lastElementChild,{subtree:true,childList:true,attributes:true,attributeFilter:['class']}); }
+ [['fem','sflt'],['tem','sflt2'],['hermit','sflt4']].forEach(([sec,id])=>{ const c=d.querySelector('#'+sec+'>.chart'), from=d.getElementById(id); if(!c||!from) return;
+  const lay=c.querySelector('.layb'); fold([d.getElementById(sec==='tem'?'tem-setting':''),from,lay&&(lay.closest('.sflt')||lay)]); });
+ /* the Results card gets its line switches after the page loads */
+ const body=d.getElementById('ov-chart-body'); if(body){ const ov=()=>fold([body.querySelector(':scope>.layb')]); ov(); new MutationObserver(ov).observe(body,{childList:true}); } })();
+</script>
 </body>
 </html>
