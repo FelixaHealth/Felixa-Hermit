@@ -16421,6 +16421,9 @@ body.live-radar #rdsvg .hc-no{font:800 22px/1 sans-serif;fill:#fff2cc;stroke:#0b
 body.live-radar #radar{position:fixed;z-index:960;margin:0;padding:0;overflow:hidden;border-radius:14px;background:transparent;display:flex!important;flex-direction:column;pointer-events:none;perspective:520px}
 /* the Radar page is this screen only: its bare charts and controls never stand on their own */
 html:not(.vip) body:not(.live-radar) #radar{visibility:hidden}
+/* the screen starts with the radar: no row above it, and on a phone it stands beside the side icons */
+html body #hm-con#hm-con .hc-head{display:none!important}
+@media screen and (max-width:700px){ html.rail:not(.sbo) body.radar-idle #hm-con#hm-con{left:48px!important} }
 html.vip body:not(.live-radar) #radar>:is(.top,.chart){display:none!important}
 body.live-radar #radar>*:not(.chart){display:none!important}
 body.live-radar #radar>.chart~.chart{display:none!important}
