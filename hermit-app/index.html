@@ -5590,6 +5590,7 @@ window.FOLFORGET=()=>{ keepKey=null; };
 
  /* the Analytics window stores every run here: its settings and, later, its results. Never chat text. */
  window.FOLH={names:()=>FOL.map(f=>f.name),
+   rows:()=>FOL.flatMap(f=>f.rows),
    lastRun:()=>FOL.reduce((n,f)=>f.rows.reduce((m,r)=>{ const x=/^(?:Run|Result) (\d+)\b/.exec(r[0]); return x?Math.max(m,+x[1]):m; },n),0),
    drop:(name,row)=>{ const f=FOL.find(x=>x.name===name), i=f?f.rows.indexOf(row):-1; if(i<0) return; f.rows.splice(i,1); f.n=Math.max(0,f.n-1); SEL.delete(row); if(f.auto&&!f.rows.length&&!recsOf(f).length) FOL.splice(FOL.indexOf(f),1); render(); },   /* a run that did not finish leaves nothing behind */
   add:(folder,row,o)=>{ let f=folder&&FOL.find(x=>x.name===folder);
@@ -9050,6 +9051,9 @@ show('radar');
       edit:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur){ VV.del=false; eswitch(i); } show('environment'); openWiz(0); },
       use:uid=>{ const i=envIdx(uid); if(i<0||W.open) return false; if(i!==ENVL.cur){ eswitch(i); paint(); } return true; },
       add:()=>{ VV.del=false; wpFold(true); show('environment'); startNew(); },
+      /* a new environment from its name alone: the rest is set up later, on its own page */
+      quick:name=>{ name=String(name||'').trim().slice(0,40); if(!name) return 'Write a name.'; if(W.open) return 'Save or cancel the setup first.'; if(ENVL.list.some(e=>String(e.name).toLowerCase()===name.toLowerCase())) return 'That name exists.';
+        esync(); dataSave(); ENVL.list.push(Object.assign({name,collected:'Not researched yet',sections:blank(),sources:[],age:X.get().age,pending:false,data:window.ENVDATA?ENVDATA.blank():null,color:null,icon:null,open:false,uid:'e'+(++ENVL.n)},newSetup())); eload(ENVL.list.length-1); dataLoad(rec()); lookOf(rec()); VV.del=false; paint(); keepEnvs(); return ''; },
       remove:uid=>{ const i=envIdx(uid); if(i<0) return 'gone'; if(W.open) return 'busy'; const wasLast=ENVL.list.filter(e=>!e.pending).length<2; if(i!==ENVL.cur) eswitch(i); removeEnv(); return wasLast?'reset':'ok'; }};
     (function(){ const L=window.LOOKX&&LOOKX.get(); if(L){ if(L.name&&L.name!=='Environment'&&L.name!=='Sample raid guild chat'&&L.name!=='Sample chats'){ ENVP.name=L.name; ENVL.list[0].name=L.name; } else LOOKX.set({name:ENVP.name}); ENVL.list[0].color=L.color; ENVL.list[0].icon=L.icon; ENVL.list[0].logo=L.logo||''; } })();
     if(window.LOOKX) LOOKX.onsave=L=>{ const e=rec(); if(!e) return; if(L.name){ e.name=L.name; ENVP.name=L.name; } e.color=L.color; e.icon=L.icon; e.logo=L.logo||''; try{ paint(); }catch(err){} };   /* the look picked in the pencil window is kept on that environment, so its card and its menu row follow */
@@ -12057,7 +12061,7 @@ html.hm .prd .pr-tone{background:rgba(255,200,58,.14);color:var(--ink)}
 
 <style id="hm-rec-css">
 /* the Record button at the top of the app, and its window */
-#vr-top,#mbar #vr-top{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;min-height:46px;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--card);color:#14572b;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.6);transition:border-color .2s,box-shadow .2s}
+#vr-top,#mbar #vr-top{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;min-height:46px;padding:0;border:1px solid var(--line2);border-radius:50%;background:var(--card);color:#8a5a00;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.6);transition:border-color .2s,box-shadow .2s}
 #vr-top svg.vr-radar{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 #vr-top .vr-radar .other{stroke:#f7a21b}
 #vr-top .vr-radar .near{opacity:.35}
@@ -12111,7 +12115,7 @@ html.vip #mpick,html.vip #sbf-set,html.vip #sx2-set,html.vip #sb-scroll>*:not(.s
 #vr-win[open],#vr-page[open]{display:flex;flex-direction:column}
 #vr-win::backdrop,#vr-page::backdrop{background:rgba(0,0,0,.66)}
 #vr-win [hidden],#vr-page [hidden]{display:none!important}
-.vr-head{display:flex;align-items:center;gap:10px;flex:none;padding:10px 14px;background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+.vr-head{display:flex;align-items:center;gap:10px;flex:none;padding:10px 14px;background:linear-gradient(180deg,#2a2313,#0e0b06);color:#ffc94a}
 .vr-dot{width:11px;height:11px;flex:none;border-radius:50%;background:#7a7a6a}.vr-dot.on{background:#e23b2e;box-shadow:0 0 0 4px rgba(226,59,46,.3)}
 .vr-head h2{flex:1;min-width:0;margin:0;color:inherit;font-size:18px;overflow-wrap:anywhere}
 #vr-win .vr-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -12139,7 +12143,7 @@ html.hm .vr-mic{color:#e6c878}
 .vr-tr li:last-child{border-bottom:0}.vr-tr li>span:last-child{padding-top:5px;overflow-wrap:anywhere}
 .vr-ts{min-width:44px;min-height:30px;padding:0 6px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:inherit;font:700 12px var(--font,system-ui);font-variant-numeric:tabular-nums;cursor:pointer}
 span.vr-ts{display:grid;place-items:center;border:0;cursor:default}
-.vr-ts.on{background:#14572b;border-color:#14572b;color:#fff}
+.vr-ts.on{background:#f7a21b;border-color:#f7a21b;color:#140f05}
 .vr-who{-webkit-appearance:none;appearance:none;min-height:30px;padding:0 12px;border:0;border-radius:999px;color:#fff;font:800 12px var(--font,system-ui);text-align:center;cursor:pointer}
 .vr-who:disabled{opacity:1;cursor:default}
 .vr-av{display:inline-grid;place-items:center;width:24px;height:24px;margin-top:3px;border-radius:50%;color:#fff;font-size:11px;font-weight:800}
@@ -12153,17 +12157,17 @@ html.hm .vr-dd select{background:transparent}
 .vr-keep label{display:flex;align-items:center;gap:6px;min-width:0;margin:0;font-size:13px;font-weight:700}
 .vr-keep input,.vr-keep select{box-sizing:border-box;flex:1;min-width:0;width:100%;min-height:40px;padding:4px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);font:600 16px var(--font,system-ui)}
 .vr-path svg{width:16px;height:16px;flex:none}
-.vr-path{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border:1px solid rgba(20,87,43,.3);border-radius:12px;background:rgba(20,87,43,.09);font-size:13px;line-height:1.45}
+.vr-path{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;border:1px solid rgba(138,90,0,.3);border-radius:12px;background:rgba(138,90,0,.08);font-size:13px;line-height:1.45}
 .vr-acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px 12px}
 .vr-act{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:700 12px var(--font,system-ui);text-align:center;cursor:pointer}
 .vr-act:disabled{opacity:.45;cursor:default}
 .vr-ib{box-sizing:border-box;display:grid;place-items:center;width:48px;height:48px;border:1px solid #c9a24a;border-radius:50%;background:var(--card);color:var(--ink)}
 .vr-ib svg{width:22px;height:22px}
-.vr-ib.stop{background:#b3392a;border-color:#b3392a;color:#fff}.vr-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+.vr-ib.stop{background:#b3392a;border-color:#b3392a;color:#fff}.vr-ib.pri{background:linear-gradient(180deg,#ffb83d,#f7a21b);color:#140f05}
 .vr-act.on .vr-ib{background:rgba(201,162,74,.25)}
 .vr-more{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .vr-b{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:inherit;font:700 13px var(--font,system-ui);cursor:pointer}
-.vr-b.pri{border-color:transparent;background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+.vr-b.pri{border-color:transparent;background:linear-gradient(180deg,#ffb83d,#f7a21b);color:#140f05}
 .vr-b.dng{border-color:#b3392a;color:#b3392a}html.hm .vr-b.dng{color:#ff8d7d}
 .vr-meta{margin:0;font-size:14px;color:var(--ink2)}
 #vr-page audio{width:100%}
@@ -12172,8 +12176,8 @@ html.hm .vr-dd select{background:transparent}
 #vr-page .vr-tr{max-height:min(320px,38vh)}
 #vr-win button:focus-visible,#vr-page button:focus-visible,#vr-top:focus-visible,.fo-rec button:focus-visible{outline:3px solid #ff9a1f;outline-offset:2px}
 /* The recording window looks exactly as Felixa Phantom's does (its static/style.css, .rec-*). */
-dialog#vr-win{border-color:#e3d9bd;background:linear-gradient(180deg,#fffdf6,#f7f0dd);color:#16251d;font-family:"Felixa Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
-#vr-win::backdrop{background:rgba(20,28,20,.55)}
+dialog#vr-win{border-color:#e3d9bd;background:linear-gradient(180deg,#fffdf6,#f7f0dd);color:#1f1a0e;font-family:"Felixa Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+#vr-win::backdrop{background:rgba(12,9,3,.6)}
 #vr-win button,#vr-win input,#vr-win select,#vr-win textarea{font-family:inherit}
 #vr-win .vr-x{width:28px;height:28px;min-height:28px;font-size:18px}
 #vr-win .vr-body{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
@@ -12187,27 +12191,27 @@ dialog#vr-win{border-color:#e3d9bd;background:linear-gradient(180deg,#fffdf6,#f7
 #vr-win .vr-people select{border-color:#d9d0b4;background:#fff;color:#2f2a1a}
 #vr-win .vr-tr{padding:2px 12px;background:#fff;border-color:#e8dfc4}
 #vr-win .vr-tr li{font-size:14px;line-height:1.35;border-color:#f0e8d0}#vr-win .vr-tr li:last-child{border:0}#vr-win .vr-tr li>span:last-child{padding-top:3px}
-#vr-win .vr-ts{min-width:46px;min-height:24px;height:24px;border-color:#e1d6b8;color:#6b5a1f}#vr-win .vr-ts.on{background:#14572b;border-color:#14572b;color:#fff}
+#vr-win .vr-ts{min-width:46px;min-height:24px;height:24px;border-color:#e1d6b8;color:#6b5a1f}#vr-win .vr-ts.on{background:#f7a21b;border-color:#f7a21b;color:#140f05}
 #vr-win .vr-who{min-height:24px;height:24px;padding:0 10px}
-#vr-win .vr-dd{background:#f3ead2;border-color:#e1d6b8;color:#16251d}#vr-win .vr-dd svg{color:#8a5a00}#vr-win .vr-dd select{color:#16251d}
-#vr-win .vr-keep input,#vr-win .vr-keep select{height:34px;min-height:34px;padding:0 8px;border-color:#e1d6b8;background:#fff;color:#16251d;font-weight:600;font-size:13px}
+#vr-win .vr-dd{background:#f3ead2;border-color:#e1d6b8;color:#1f1a0e}#vr-win .vr-dd svg{color:#8a5a00}#vr-win .vr-dd select{color:#1f1a0e}
+#vr-win .vr-keep input,#vr-win .vr-keep select{height:34px;min-height:34px;padding:0 8px;border-color:#e1d6b8;background:#fff;color:#1f1a0e;font-weight:600;font-size:13px}
 @media(pointer:coarse){#vr-win .vr-keep input,#vr-win .vr-keep select{font-size:16px}}
 @media(max-width:560px){#vr-win .vr-keep{grid-template-columns:1fr}}
-#vr-win .vr-path{gap:6px;padding:6px 10px;border-color:#cfe3c7;background:#eef6ea;color:#4d6a45;font-size:12px}
+#vr-win .vr-path{gap:6px;padding:6px 10px;border-color:#e1d6b8;background:#f9f4e6;color:#6b5a1f;font-size:12px}
 #vr-win .vr-acts{gap:8px 10px}
-#vr-win .vr-act{min-width:68px;color:#16251d}
-#vr-win .vr-ib{width:46px;height:46px;border-color:#d8b64a;background:#fff;color:#16251d}
-#vr-win .vr-ib.stop{background:#b3392a;border-color:#b3392a;color:#fff}#vr-win .vr-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
-html.hm dialog#vr-win{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f;color:#f1ede2}
-html.hm #vr-win .vr-big,html.hm #vr-win .vr-tr{background:#1f271f;border-color:#34402f}
+#vr-win .vr-act{min-width:68px;color:#1f1a0e}
+#vr-win .vr-ib{width:46px;height:46px;border-color:#d8b64a;background:#fff;color:#1f1a0e}
+#vr-win .vr-ib.stop{background:#b3392a;border-color:#b3392a;color:#fff}#vr-win .vr-ib.pri{background:linear-gradient(180deg,#ffb83d,#f7a21b);color:#140f05}
+html.hm dialog#vr-win{background:linear-gradient(180deg,#1c170c,#0e0b06);border-color:#4a3d1c;color:#f1ede2}
+html.hm #vr-win .vr-big,html.hm #vr-win .vr-tr{background:#171209;border-color:#4a3d1c}
 html.hm #vr-win .vr-help{color:#c2bda9}
-html.hm #vr-win .vr-tr li{border-color:#2d382d}
-html.hm #vr-win .vr-ts{color:#c9b57a;border-color:#3b4a38}html.hm #vr-win .vr-ts.on{color:#fff}
-html.hm #vr-win .vr-people select,html.hm #vr-win .vr-dd,html.hm #vr-win .vr-keep input,html.hm #vr-win .vr-keep select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}
+html.hm #vr-win .vr-tr li{border-color:#3a3018}
+html.hm #vr-win .vr-ts{color:#c9b57a;border-color:#4a3d1c}html.hm #vr-win .vr-ts.on{color:#140f05}
+html.hm #vr-win .vr-people select,html.hm #vr-win .vr-dd,html.hm #vr-win .vr-keep input,html.hm #vr-win .vr-keep select{background:#262012;border-color:#4a3d1c;color:#f1ede2}
 html.hm #vr-win .vr-dd select{background:transparent;color:#f1ede2}
 html.hm #vr-win .vr-act{color:#f1ede2}
-html.hm #vr-win .vr-ib{background:#2a342b;color:#f1ede2}
-html.hm #vr-win .vr-ib.stop{background:#b3392a;color:#fff}html.hm #vr-win .vr-ib.pri{background:linear-gradient(180deg,#14572b,#0a3a1a);color:#fff}
+html.hm #vr-win .vr-ib{background:#262012;color:#f1ede2}
+html.hm #vr-win .vr-ib.stop{background:#b3392a;color:#fff}html.hm #vr-win .vr-ib.pri{background:linear-gradient(180deg,#ffb83d,#f7a21b);color:#140f05}
 /* the recording window at its smallest: one row for what it hears, one row of small buttons, no empty space; a main button is gold-orange */
 #vr-win .vr-head{padding:6px 10px;gap:8px}#vr-win .vr-body{padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:6px}
 #vr-win .vr-big{flex-direction:row;flex-wrap:wrap;gap:6px 10px;padding:8px 10px;border-radius:12px;min-height:0}
@@ -12216,11 +12220,11 @@ html.hm #vr-win .vr-ib.stop{background:#b3392a;color:#fff}html.hm #vr-win .vr-ib
 #vr-win.voice[data-stage=listen] .vr-mic{box-shadow:0 0 0 3px rgba(247,162,27,.3)}
 #vr-win .vr-who-now{min-height:0;gap:6px;font-size:13px}#vr-win .vr-who-now i{width:10px;height:10px}
 #vr-win .vr-acts{gap:6px}
-#vr-win .vr-act{flex-direction:row;gap:6px;min-width:0;height:32px;padding:0 12px;border:1px solid #d8b64a;border-radius:999px;background:#fff;color:#16251d;font-size:13px}
+#vr-win .vr-act{flex-direction:row;gap:6px;min-width:0;height:32px;padding:0 12px;border:1px solid #d8b64a;border-radius:999px;background:#fff;color:#1f1a0e;font-size:13px}
 #vr-win .vr-act[hidden]{display:none}
 #vr-win .vr-ib,#vr-win .vr-ib.stop,#vr-win .vr-ib.pri,#vr-win .vr-act.on .vr-ib{width:16px;height:16px;border:0;background:none;color:inherit}#vr-win .vr-ib svg{width:16px;height:16px}
 #vr-win .vr-act:has(.vr-ib.stop){background:#b3392a;border-color:#b3392a;color:#fff}#vr-win .vr-act:has(.vr-ib.pri){background:#f7a21b;border-color:#f7a21b;color:#2b1a12}#vr-win .vr-act.on{background:#f3ead2}
-html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:#2a342b;color:#f1ede2}
+html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:#262012;color:#f1ede2}
 /* while listening the status card is a radar: each voice is a point in its own colour, and it flashes while that person talks */
 #vr-win[data-stage=listen] .vr-mic{display:none}
 #vr-win[data-stage=listen] .vr-who-now{display:block;position:relative;order:-1;flex:none;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,transparent 0 21%,#f7a21b55 22% 23%,transparent 24% 45%,#f7a21b55 46% 47%,transparent 48% 69%,#f7a21b88 70% 72%,#1a1206 73%),#1a1206;overflow:hidden}
@@ -12242,7 +12246,7 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 #vr-win[data-stage=listen].alert .vr-who-now::before{background:conic-gradient(from 0deg,#e5392bcc,transparent 90deg)}
 #vr-win[data-stage=listen].alert .vr-state{color:#c02418;font-weight:800}
 @keyframes vr-alarm{to{transform:scale(1.05)}}
-#vr-win .vr-act.beeping{background:#f3ead2;color:#16251d}
+#vr-win .vr-act.beeping{background:#f3ead2;color:#1f1a0e}
 @media(prefers-reduced-motion:reduce){#vr-win[data-stage=listen].alert .vr-who-now{animation:none}}
 /* recordings under Live: one line each */
 #an-recs .rw{flex-wrap:nowrap}#an-recs .rw-n{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#an-recs .rw-m,#an-recs .ib{flex:none}
@@ -12253,9 +12257,9 @@ html.hm #vr-win .vr-act:not(:has(.vr-ib.pri)):not(:has(.vr-ib.stop)){background:
 #vr-win .vr-act{justify-content:center;width:46px;height:36px;padding:0}
 #vr-win .vr-ib,#vr-win .vr-ib svg{width:18px;height:18px}
 
-html.hm #vr-win .vr-path{background:#223024;border-color:#34502f;color:#b9d6b0}
+html.hm #vr-win .vr-path{background:#262012;border-color:#4a3d1c;color:#d9c58a}
 /* The saved recording looks as Felixa Phantom's recording page does (its static/style.css, .rcd-*). */
-dialog#vr-page{gap:12px;width:100vw;max-width:760px;height:100vh;height:100dvh;max-height:100dvh;margin:auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:0;background:#f7f1e3;color:#16251d;overflow:auto;font-family:"Felixa Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+dialog#vr-page{gap:12px;width:100vw;max-width:760px;height:100vh;height:100dvh;max-height:100dvh;margin:auto;padding:14px 14px calc(20px + env(safe-area-inset-bottom));border:0;border-radius:0;background:#f7f1e3;color:#1f1a0e;overflow:auto;font-family:"Felixa Inter",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #vr-page>*{flex:none}
 #vr-page button,#vr-page input,#vr-page select{font-family:inherit}
 #vr-page .rcd-back{margin:0}
@@ -12268,19 +12272,19 @@ dialog#vr-page{gap:12px;width:100vw;max-width:760px;height:100vh;height:100dvh;m
 #vr-page .rcd-card .vr-tr{max-height:none;padding:0;border:0;border-radius:0}
 #vr-page .rcd-edit{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
 #vr-page .rcd-edit label{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;min-width:0;margin:0;font-size:13px;font-weight:700}
-#vr-page .rcd-edit input,#vr-page .rcd-edit select{box-sizing:border-box;width:100%;min-height:40px;margin:0;padding:4px 10px;border:1px solid #e1d6b8;border-radius:10px;background:#fff;color:#16251d;font-size:16px}
-html.hm dialog#vr-page{background:#161c17;color:#f1ede2}
-html.hm #vr-page .rcd-card{background:linear-gradient(180deg,#232c24,#1b231c);border-color:#34402f}
-html.hm #vr-page .vr-tr li{border-color:#34402f}
+#vr-page .rcd-edit input,#vr-page .rcd-edit select{box-sizing:border-box;width:100%;min-height:40px;margin:0;padding:4px 10px;border:1px solid #e1d6b8;border-radius:10px;background:#fff;color:#1f1a0e;font-size:16px}
+html.hm dialog#vr-page{background:#0e0b06;color:#f1ede2}
+html.hm #vr-page .rcd-card{background:linear-gradient(180deg,#1c170c,#0e0b06);border-color:#4a3d1c}
+html.hm #vr-page .vr-tr li{border-color:#4a3d1c}
 html.hm #vr-page .vr-ts{color:#8d8256}
-html.hm #vr-page .rcd-edit input,html.hm #vr-page .rcd-edit select{background:#2a342b;border-color:#3b4a38;color:#f1ede2}
+html.hm #vr-page .rcd-edit input,html.hm #vr-page .rcd-edit select{background:#262012;border-color:#4a3d1c;color:#f1ede2}
 #vr-page .rcd-ic{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;min-height:30px;padding:0;border:1px solid #e1d6b8;border-radius:50%;background:#fff;color:inherit;cursor:pointer}
 #vr-page .rcd-ic.gold{border-color:#d9a441;background:radial-gradient(circle at 30% 30%,#ffe89a,#d9a441);color:#3a2a00}
 #vr-page .rcd-ic.red{border-color:#e88a7d;background:#e88a7d;color:#5a150c}
 #vr-page .rcd-ic[hidden]{display:none}
 #vr-page .rcd-edit label:first-child{flex-basis:100%}#vr-page .rcd-edit .rcd-ic{margin-bottom:5px}
 #vr-page .vr-ts,#vr-page span.vr-ts{min-width:0;height:22px;min-height:22px;padding:0;border:0;color:#8a7a4a}
-html.hm #vr-page .rcd-ic{background:#2a342b;border-color:#3b4a38}html.hm #vr-page .rcd-ic.gold{background:radial-gradient(circle at 30% 30%,#ffe89a,#d9a441);border-color:#d9a441}html.hm #vr-page .rcd-ic.red{background:#e88a7d;border-color:#e88a7d}
+html.hm #vr-page .rcd-ic{background:#262012;border-color:#4a3d1c}html.hm #vr-page .rcd-ic.gold{background:radial-gradient(circle at 30% 30%,#ffe89a,#d9a441);border-color:#d9a441}html.hm #vr-page .rcd-ic.red{background:#e88a7d;border-color:#e88a7d}
 #vr-flash{margin:0 0 12px;padding:16px 20px;border:1px solid #d8c278;border-radius:16px;background:#fbf0cf;color:#4a3b06;line-height:1.55}
 html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 .fo-d .fo-rec{display:flex;align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line)}
@@ -12459,7 +12463,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 (function(){
   'use strict';
   var MAX=60*60, RATE=16000, PEOPLE=6, BASE='voice/static/whisper/', AC=window.AudioContext||window.webkitAudioContext,
-      COLORS=['#14572b','#8a5a08','#5c3a12','#6b6a1f','#a8360a','#55514a'], d=document;
+      COLORS=['#b9770a','#8a5a08','#5c3a12','#6b6a1f','#a8360a','#55514a'], d=document;
   var win=null, page=null, P=null, S=null, lock=null, speaker=null, sounding=null, worker=null, served=null, seq=1, from='';
   var MIC='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   var LANGS=['english','spanish','french','german','portuguese','italian','dutch','polish','turkish','russian','arabic','hindi','chinese','japanese','korean'];
@@ -13981,7 +13985,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
 
   /* ---- Settings: Danger zone (docs/OWNER_ENGINE_AND_DANGER_API.md). Delete this workplace from this device; ask the Felixa team to remove the organisation (only they can). ---- */
   var WSKEYS=['felixa.look','hermit.policies.v1'];
-  function wipeWorkplace(){ try{ if(window.ENVFORGET) window.ENVFORGET(); var ks=[], i, k; for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&(WSKEYS.indexOf(k)>=0||k.indexOf('felixa.man.')===0||k.indexOf('hermit.folders.')===0||k.indexOf('hermit.envs.')===0)) ks.push(k); } ks.forEach(function(x){ localStorage.removeItem(x); }); window.HKEEP.forget(); }catch(e){}
+  function wipeWorkplace(){ try{ if(window.ENVFORGET) window.ENVFORGET(); var ks=[], i, k; for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(k&&(WSKEYS.indexOf(k)>=0||k.indexOf('felixa.man.')===0||k.indexOf('hermit.folders.')===0||k.indexOf('hermit.envs.')===0||k.indexOf('hermit.fileenv.')===0)) ks.push(k); } ks.forEach(function(x){ localStorage.removeItem(x); }); window.HKEEP.forget(); }catch(e){}
     try{ sessionStorage.setItem('hermit-ws-deleted','1'); }catch(e){} Promise.all([window.HmRecs&&window.HmRecs.wipe(),window.HmSrc&&window.HmSrc.wipe(),window.HmPar&&window.HmPar.wipe()]).then(function(){ location.reload(); }); }
   function openDanger(){ if(dlg) closeD(dlg); var d=mk('lc-dz','',true); dlg=d; dlgKind='danger'; drawDanger(); if(!lastFocus) lastFocus=$('sbf-set')||document.activeElement; openD(d,d.querySelector('h2')); if(enabled&&st().token) fetchStatus(); }
   function dzBox(inn,title,text){ var b=el('div','lc-dz'); b.appendChild(el('h3','',title)); if(text) b.appendChild(el('p','cb-small',text)); inn.appendChild(b); return b; }
@@ -18229,6 +18233,141 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
   const r=show0.apply(this,arguments);
   if(id==='empathy'&&row){ if(typeof rpFold==='function') rpFold(was); setTimeout(()=>{ const f=document.getElementById('cm-fold'), l=document.getElementById('cm-items'); f.setAttribute('aria-expanded','true'); l.classList.remove('hide'); },0); }
   return r; }; })();
+</script>
+<style id="dbx-style">
+#dbx{display:flex;flex-direction:column;gap:6px;max-width:720px}
+#dbx .dbx-bar,#dbx .dbx-seg,#dbx .dbx-row{display:flex;align-items:center;gap:6px;min-width:0}
+#dbx .dbx-bar i{flex:1}
+html body #dbx button.dbx-k{flex:none;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:10px!important;border:1px solid rgba(226,182,73,.55)!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;color:#f2e2b0!important;box-shadow:inset 0 1px 0 rgba(255,228,160,.2),0 3px 0 #000!important;cursor:pointer}
+html body #dbx .dbx-row button.dbx-k{width:30px!important;height:30px!important}
+html body #dbx .dbx-bar button[aria-pressed=true],html body #dbx .dbx-seg button[aria-pressed=true],html body #dbx button.dbx-ok{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
+#dbx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body #dbx select,html body #dbx input[type=text]{min-width:0;flex:0 1 150px;height:34px!important;min-height:0!important;margin:0!important;border-radius:10px;border:1px solid rgba(226,182,73,.55);background:#171209;color:#ffc94a;font:800 15px var(--font,system-ui);padding:0 8px}
+html body #dbx .dbx-seg button{flex:1;min-width:0;height:36px!important;min-height:0!important;margin:0!important;padding:0 4px!important;font:700 13px/1 var(--font,system-ui);white-space:nowrap;border-radius:10px!important;border:1px solid rgba(226,182,73,.55)!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;color:#f2e2b0!important;box-shadow:inset 0 1px 0 rgba(255,228,160,.2),0 3px 0 #000!important;cursor:pointer}
+#dbx .dbx-day{font-size:11px;font-weight:800;color:#c9a24a;padding:6px 2px 0}
+#dbx .dbx-row{height:42px;padding:0 6px;border-radius:10px;background:#1a150b;color:#f4ecd8}
+#dbx .dbx-row>svg{flex:none;color:#ffc04a}
+#dbx .dbx-row b{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#dbx .dbx-row small{flex:1 0 auto;color:#a99a72;font-size:12px}
+#dbx .dbx-say{color:#c9a24a;font-size:13px;padding:2px}
+#dbx .dbx-say:empty{display:none}
+body.dbx-list #events>:not(#dbx),body.dbx-list #folders{display:none!important}
+html body #events>.top .orgback,html body #events>.top .env-badge{display:none!important}
+</style>
+<script id="dbx-code">
+/* The Database: one environment, filtered by Text, Voice or Results, one row each. Upload and record go straight in.
+   Each row uses the actions its file, recording or result already has; the folders and the calendar stay one tap away. */
+(function(){
+  var sec=document.getElementById('events'); if(!sec) return;
+  var ICON={back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 13l4 4L19 7"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',
+    fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',up:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    txt:'<path d="M6 3h9l3 3v15H6zM9 11h6M9 15h6"/>',rep:'<path d="M6 3h12v18H6zM3 7h3M3 12h3M3 17h3M10 8h5M10 12h5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    rad:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',bars:'<path d="M5 20v-6M12 20V9M19 20V4"/>'};
+  var view='All', naming=false, note='', space=null, box=null, timer=0;
+  var svg=function(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'; };
+  var el=function(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
+  var key=function(n,label,tap,cls){ var b=el('button','dbx-k'+(cls?' '+cls:'')); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=svg(n); b.onclick=tap; return b; };
+  var envs=function(){ return window.ENVAPI?window.ENVAPI.list():[]; }, cur=function(){ return window.ENVAPI?window.ENVAPI.cur():'e1'; };
+  /* an added file belongs to the environment it was added in; one whose environment is gone shows everywhere */
+  var store=function(){ return 'hermit.fileenv.v1.'+(space||'local'); };
+  var owners=function(){ try{ return JSON.parse(localStorage.getItem(store())||'{}')||{}; }catch(e){ return {}; } };
+  var born=Date.now();
+  function claim(){
+    if(!space) return; var all=window.SRC&&window.SRC.all?window.SRC.all():[], map=owners(), more=false;
+    all.forEach(function(x){ var id=x.real||x.id; if(map[id]===undefined){ map[id]=stamp(x.at)&&stamp(x.at)<born-60000?'e1':cur(); more=true; } });
+    if(more) try{ localStorage.setItem(store(),JSON.stringify(map)); }catch(e){}
+  }
+  var own=function(map,src){ var at=map[src.real||src.id]; return at&&at.e!==undefined?at:{e:at,n:''}; };
+  function mine(at){ return at===undefined||at===cur()||!envs().some(function(e){ return e.uid===at; }); }
+  var plain=function(t){ return String(t).toLowerCase().replace(/\.(csv|txt)$/,'').replace(/[^a-z0-9]+/g,''); };
+  var stamp=function(t){ var d=new Date(t); return isNaN(d)?0:d.getTime(); };
+  function texts(recs){
+    var all=window.SRC&&window.SRC.all?window.SRC.all():[], map=owners(), named={}; recs.forEach(function(r){ named[plain(r.name)]=1; });
+    return [].map.call(document.querySelectorAll('#db-files li.db-f'),function(li){
+      var fn=li.querySelector('.db-fn'), src=all.filter(function(x){ return x.id===+fn.dataset.id; })[0]; if(!src) return null;
+      var name=li.querySelector('.db-fn b').textContent; var has=own(map,src); if(named[plain(name)]||!mine(has.e)) return null;      /* a recording's own text is the recording's row */
+      var press=function(q){ return function(){ var b=li.querySelector(q); if(b) b.click(); }; }, day=li.dataset.day;
+      if(has.n) name=has.n;
+      var keys=[['eye','View',press('.db-eye')]]; if(li.querySelector('.db-radar')) keys.push(['rad','Show on the Radar',press('.db-radar')]); if(li.querySelector('.db-go:not([disabled])')) keys.push(['bars','Analyze',press('.db-go')]);
+      var meta=li.querySelector('.rw-m'); meta=meta?(meta.firstChild?meta.firstChild.textContent:''):'';
+      return {kind:'Text',icon:'txt',name:name,meta:meta,at:stamp(day?day+'T12:00:00':src.at),keys:keys};
+    }).filter(Boolean);
+  }
+  function recordings(){ return window.HmRecs?window.HmRecs.all().filter(function(r){ return window.HmRecs.mine(r); }):[]; }
+  function voices(recs){
+    return recs.map(function(r){ var s=Math.floor(r.seconds||0), two=function(n){ return String(n).padStart(2,'0'); }, R=function(){ return window.HermitRec; };
+      return {kind:'Voice',icon:'mic',name:r.name,meta:two(Math.floor(s/60))+':'+two(s%60),at:stamp(r.recorded),keys:[['eye','Open',function(){ R().show(r.id); }],['rad','Show on the Radar',function(){ R().radar(r.id); }],['bars','Analyze',function(){ R().send(r.id,this); }]]};
+    });
+  }
+  function results(){
+    return (window.FOLH&&window.FOLH.rows?window.FOLH.rows():[]).filter(function(r){ return /^(Result|Run) \d+/.test(r[0])&&r[2]!=='not read'; }).map(function(r){
+      var src=r[8]&&window.ANSRC&&window.ANSRC(r[8]);
+      var keys=src?[['eye','Open',function(){ window.ANRESULT(r,src); }],['rad','Show on the Radar',function(){ window.ANRADAR(src.id,src.real||src.id); }],['bars','Analyze',function(){ window.show('source'); window.ANUSE(src.id); window.ANOPEN(1); window.scrollTo(0,0); }]]:[];
+      var said=src&&own(owners(),src).n, title=r[0].replace(': ',' \u00b7 '); if(said) title=title.replace(/\u00b7 .*/,'\u00b7 '+said);
+      return {kind:'Results',icon:'rep',name:title,meta:r[2],at:stamp(r[1]+'T12:00:00'),keys:keys};
+    });
+  }
+  function seconds(file){ return new Promise(function(done){ var a=new Audio(), url=URL.createObjectURL(file), end=function(n){ URL.revokeObjectURL(url); done(isFinite(n)?n:0); }; a.preload='metadata'; a.onloadedmetadata=function(){ end(a.duration); }; a.onerror=function(){ end(0); }; a.src=url; }); }
+  async function voiceFile(file){
+    var bytes=await file.arrayBuffer(), sum=window.crypto&&crypto.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(function(b){ return b.toString(16).padStart(2,'0'); }).join(''):file.name+':'+file.size;
+    var env=envs().filter(function(e){ return e.uid===cur(); })[0];
+    await window.HmRecs.add({name:file.name.replace(/\.[^.]+$/,''),folder:'Recordings',recorded:file.lastModified||Date.now(),digest:sum,seconds:await seconds(file),env:cur(),envName:env?env.name:''},file);
+  }
+  async function add(files){
+    var bad='';
+    for(var f of files){
+      try{
+        if(/^(audio|video)\//.test(f.type)) await voiceFile(f);
+        else { await window.HermitSource.add(f); var all=window.SRC.all(), last=all[all.length-1], map=owners(); if(last){ map[last.real||last.id]={e:cur(),n:f.name.replace(/\.[^.]+$/,'')}; try{ localStorage.setItem(store(),JSON.stringify(map)); }catch(e){} } }
+      }catch(e){ bad=(e&&e.message)||'That did not work. Try again.'; }
+    }
+    note=bad; if(!document.querySelector('#so-pop:not([hidden]) #v9-who')){ window.show('events'); } draw();
+  }
+  function bar(){
+    var row=el('div','dbx-bar');
+    if(naming){
+      var inp=el('input'); inp.type='text'; inp.placeholder='Environment name'; inp.setAttribute('aria-label','Environment name'); inp.maxLength=40; inp.style.flex='1';
+      var save=function(){ var err=window.ENVAPI.quick(inp.value); note=err; if(!err) naming=false; draw(); };
+      inp.onkeydown=function(e){ if(e.key==='Enter') save(); if(e.key==='Escape'){ naming=false; note=''; draw(); } };
+      row.append(inp,key('ok','Create',save,'dbx-ok'),key('no','Cancel',function(){ naming=false; note=''; draw(); }));
+      setTimeout(function(){ inp.focus(); },0); return row;
+    }
+    var pick=el('select'); pick.setAttribute('aria-label','Environment'); envs().forEach(function(e){ var o=el('option','',e.name); o.value=e.uid; o.selected=e.uid===cur(); pick.append(o); });
+    pick.onchange=function(){ window.ENVAPI.use(pick.value); note=''; draw(); };
+    var file=el('input'); file.type='file'; file.multiple=true; file.hidden=true; file.id='dbx-file'; file.accept='.txt,.csv,.json,.zip,.pdf,.docx,.doc,.eml,.mbox,.html,.xlsx,text/*,audio/*,video/*';
+    file.onchange=function(){ var got=Array.from(file.files||[]); file.value=''; if(got.length) add(got); };
+    var classic=key('fold','Folders and calendar',function(){ document.body.dataset.dbxOld=document.body.dataset.dbxOld?'':'1'; sync(); draw(); }); classic.setAttribute('aria-pressed',String(!!document.body.dataset.dbxOld));
+    row.append(key('back','Organization',function(){ var h=document.getElementById('mhome'); if(h) h.click(); else window.show('overview'); }),pick,key('plus','New environment',function(){ naming=true; note=''; draw(); }),el('i'),classic,
+      key('up','Upload',function(){ file.click(); }),key('mic','Record',function(){ window.HermitRec.open(); }),file);
+    return row;
+  }
+  function draw(){
+    if(!box){ box=el('div'); box.id='dbx'; sec.insertBefore(box,sec.firstChild); }
+    if(naming&&box.querySelector('input[type=text]')&&!note) return;      /* a name being typed is left alone */
+    var recs=recordings(), all=texts(recs).concat(voices(recs),results()).sort(function(a,b){ return b.at-a.at; });
+    box.textContent=''; box.append(bar(),el('p','dbx-say',note));
+    if(document.body.dataset.dbxOld) return;
+    var seg=el('div','dbx-seg'); ['All','Text','Voice','Results'].forEach(function(k){ var n=k==='All'?all.length:all.filter(function(x){ return x.kind===k; }).length, b=el('button','',k+' '+n); b.type='button'; b.setAttribute('aria-pressed',String(view===k)); b.onclick=function(){ view=k; draw(); }; seg.append(b); });
+    box.append(seg);
+    var day='';
+    all.filter(function(x){ return view==='All'||x.kind===view; }).forEach(function(x){
+      var d=x.at?new Date(x.at):null, said=d?d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+(d.getFullYear()===new Date().getFullYear()?'':' '+d.getFullYear()):'No date';
+      if(said!==day){ day=said; box.append(el('div','dbx-day',said)); }
+      var row=el('div','dbx-row'); row.insertAdjacentHTML('beforeend',svg(x.icon)); var nm=el('b','',x.name); nm.title=x.name; row.append(nm,el('small','',x.meta));
+      x.keys.forEach(function(k){ row.append(key(k[0],k[1],k[2])); }); box.append(row);
+    });
+  }
+  function sync(){ var shown=!sec.classList.contains('hide'); document.body.classList.toggle('dbx-list',shown&&!document.body.dataset.dbxOld); if(shown&&box) box.hidden=false; }
+  function later(){ clearTimeout(timer); timer=setTimeout(function(){ if(!sec.classList.contains('hide')) draw(); },80); }
+  function start(){
+    new MutationObserver(function(){ sync(); later(); }).observe(sec,{attributes:true,attributeFilter:['class']});
+    ['db-files','fo-list'].forEach(function(id){ var n=document.getElementById(id); if(n) new MutationObserver(function(){ claim(); later(); }).observe(n,{childList:true,subtree:true}); });
+    if(window.ENVAPI) window.ENVAPI.on(later);
+    if(window.HKEEP) window.HKEEP.space.then(function(sp){ space=sp; claim(); later(); });
+    sync(); later();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
 </script>
 </body>
 </html>
