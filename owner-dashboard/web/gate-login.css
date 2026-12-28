@@ -60,3 +60,23 @@ button.ic{cursor:pointer;border-radius:12px}button.ic:hover{color:#ffc21a}
 #gol:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
 .mk .tl{display:none}.mk video.logo{width:130px}
 .ck.all{padding:6px 12px;font-weight:600;border-color:rgba(255,194,26,.45)}
+
+/* Sign in */
+h1#lead{font-size:17px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#fff0a0;-webkit-text-fill-color:#fff0a0;background:none}
+input.in{box-sizing:border-box;width:100%;height:46px;font-size:15px;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+button.go{height:46px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 22px rgba(255,170,30,.30)}
+button.go:active{transform:translateY(1px)}
+#fa{display:flex;flex-direction:column;gap:10px}#fa .fx{position:relative}#fa .fx .in{padding-right:44px}
+#fa .opts{order:3}#fa .go{order:4}#fa .face{order:5}#fa .or{order:6}#fa .alt{order:7}
+#fa.back .face{order:1}#fa.back .go{order:2;background:transparent;color:#F6F1E6;box-shadow:none;border:1px solid rgba(255,194,26,.7);height:44px;font-size:14px}
+#fa.back .opts{order:3}#fa.back #who{order:0}
+#fa .face{height:46px;border-radius:999px;margin:0;border:1px solid rgba(255,194,26,.7);background:transparent;font-size:14px;font-weight:600}
+#fa.back .face{border:0;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 48%,#ff9a1f 100%);color:#1a1203;font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 22px rgba(255,170,30,.30)}
+#fa.back .face svg g{stroke:#1a1203}
+#fa .or{display:flex;align-items:center;gap:12px;color:#A69A84;font-size:13px}#fa .or:before,#fa .or:after{content:"";flex:1;height:1px;background:rgba(255,194,26,.35)}
+#fa .alt{height:44px;border-radius:999px;border:1px solid rgba(255,194,26,.7);background:transparent;color:#F6F1E6;font:600 14px system-ui;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+#fa .alt svg{stroke:#ffc21a}#fa.back .or{display:none}
+#who{margin:-2px 0 2px;display:flex;align-items:center;justify-content:center;gap:8px;color:#A69A84;font-size:13px}#who i{width:8px;height:8px;border-radius:50%;background:#7fd68a;box-shadow:0 0 8px #7fd68a}
+#fa .ic{position:absolute;right:0;top:0;width:44px;height:46px;display:grid;place-items:center;padding:0;background:none;border:0;color:#A69A84;cursor:pointer;border-radius:12px}#fa .ic:hover{color:#ffc21a}
+
+img.flogo{display:block;width:auto;height:150px;margin:0 auto 6px;object-fit:contain;animation:flo 5s ease-in-out infinite}.mk img.flogo{height:120px}@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@media (prefers-reduced-motion:reduce){img.flogo{animation:none}}

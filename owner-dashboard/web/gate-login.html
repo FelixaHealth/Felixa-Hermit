@@ -11,26 +11,28 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Felixa Hermit">
-<link rel="stylesheet" href="/gate-login.css?v=14">
+<link rel="stylesheet" href="/gate-login.css?v=16">
 </head>
 <body>
 <main>
-  <video class="logo sil" muted loop autoplay playsinline disablepictureinpicture preload="auto" poster="/felixa-infinity-poster.webp" aria-label="Felixa" width="480" height="480"></video>
-  <h1 id="lead">Welcome</h1>
-  <form id="f" autocomplete="off">
+  <img class="logo flogo" src="/felixa-logo.webp" alt="Felixa" width="99" height="150">
+  <h1 id="lead">Sign in</h1>
+  <form id="f" hidden autocomplete="off">
     <input id="code" class="in" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" aria-label="Access code" placeholder="Access code">
-    <div class="opts"><label class="keep"><input type="checkbox" id="keep" checked> Keep me signed in</label><button type="button" class="lnk" id="toAccount">Have an account?</button></div>
+    <div class="opts"><label class="keep"><input type="checkbox" id="keep" checked> Keep me signed in</label><button type="button" class="lnk" id="toAccount">Sign in with e-mail</button></div>
     <button id="go" class="go" type="submit">Sign in</button>
     <button type="button" class="lnk" id="bylic" hidden>Continue on this device</button>
     <button type="button" class="face" hidden><svg class="kicon" viewBox="0 0 76 36" width="30" height="14" aria-hidden="true" focusable="false"><g fill="none" stroke="#ffc21a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="18" r="11"/><circle cx="14" cy="12.4" r="3"/><circle cx="9.1" cy="20.8" r="3"/><circle cx="18.9" cy="20.8" r="3"/><path d="M25 18H71M30 12v12M71 18v10M63 18v8M55 18v11M47 18v7"/></g></svg> Sign in with a passkey</button>
   </form>
-  <form id="fa" hidden autocomplete="on" novalidate>
+  <form id="fa" autocomplete="on" novalidate>
+    <p id="who" hidden><i></i><span id="whoMail"></span><button type="button" class="lnk" id="notyou">Not you?</button></p>
     <input id="email" class="in" name="username" type="email" placeholder="Email" aria-label="Email" autocomplete="username webauthn" autocapitalize="none">
-    <input id="pw" class="in" name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+    <div class="fx"><input id="pw" class="in" name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><button type="button" class="ic" id="eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div class="opts"><label class="keep"><input type="checkbox" id="keep2" checked> Keep me signed in</label><button type="button" class="lnk" id="forgot">Forgot password?</button></div>
     <button id="goa" class="go" type="submit">Sign in</button>
     <button type="button" class="face" hidden><svg class="kicon" viewBox="0 0 76 36" width="30" height="14" aria-hidden="true" focusable="false"><g fill="none" stroke="#ffc21a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="18" r="11"/><circle cx="14" cy="12.4" r="3"/><circle cx="9.1" cy="20.8" r="3"/><circle cx="18.9" cy="20.8" r="3"/><path d="M25 18H71M30 12v12M71 18v10M63 18v8M55 18v11M47 18v7"/></g></svg> Sign in with a passkey</button>
-    <button type="button" class="lnk" id="toCode">Use an access code instead</button>
+    <div class="or" id="orline">or</div>
+    <button type="button" class="alt" id="toCode"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg> Use an access code</button>
   </form>
   <form id="fc" hidden autocomplete="off" novalidate>
     <p class="hint">Type the 6-digit passcode from your authenticator app.</p>
@@ -74,6 +76,6 @@
   <p class="tl"><a href="legal/terms" target="_blank" rel="noopener">Terms</a></p>
   <div id="inst" hidden><button type="button" class="lnk" id="install">Install the app on this device</button><p id="iosHint" hidden>To install: tap the Share button, then Add to Home Screen. It opens here and asks for your code.</p></div>
 </main>
-<script src="/gate-login.js?v=12"></script>
-<script src="/felixa-infinity.js?v=1" defer></script></body>
+<script src="/gate-login.js?v=13"></script>
+</body>
 </html>
