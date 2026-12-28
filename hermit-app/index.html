@@ -5535,7 +5535,12 @@ const FOROWS={};
    lb.append(c,mk('span','fo-en',r[0]));
    const meta=mk('span','fo-em',[fdate(r[1]),r[6],r[4],r[5]].filter(Boolean).join(' · ')), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[3]==='0'?' zero':''),r[3]==='0'?'No High Risk':''); if(r[3]!=='0') hr.append(mk('span','db-w','High Risk: '),mk('span','db-n','HR '),document.createTextNode(String(r[3]).replace(/\s*HR$/,''))); st.append(mk('span','db-w','Stage '),document.createTextNode(r[2]||'S0'));
    const b=ib('minus','Remove '+r[0]+' from '+f.name,'dng'); b.addEventListener('click',()=>ask(d,'prepend','Remove "'+r[0]+'" from "'+f.name+'"?','Remove',()=>{ f.rows.splice(f.rows.indexOf(r),1); f.n=Math.max(0,f.n-1); SEL.delete(r); render(); focusF(f,'View'); say(r[0]+' removed from '+f.name+'.'); },{tag:'div',focus:b}));
-   ev.append(lb,meta,st,hr,b); d.appendChild(ev); });
+   ev.append(lb,meta,st); if(!(r[2]==='not read'&&r[3]==='not read')) ev.append(hr);      /* one "not read" says it */
+   const src=r[8]&&window.ANSRC&&window.ANSRC(r[8]); if(src){ ev.classList.add('fo-file');
+     const key=(cls,name,icon,tap)=>{ const k=mk('button','ib fo-radar '+cls); k.type='button'; k.title=name; k.setAttribute('aria-label',name+': '+r[0]); k.innerHTML=sv(icon); k.addEventListener('click',e=>{ e.stopPropagation(); tap(); }); ev.append(k); };
+     key('fo-to','Show on the Radar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',()=>{ window.HMTORADAR=false; if(window.ANRADAR) window.ANRADAR(src.id,src.real||src.id); });
+     key('fo-an','Analyze','<path d="M5 20v-6M12 20V9M19 20V4"/>',()=>{ window.HMTORADAR=false; window.show('source'); if(window.ANUSE) window.ANUSE(src.id); if(window.ANOPEN) window.ANOPEN(1); window.scrollTo(0,0); }); }
+   ev.append(b); d.appendChild(ev); });
   recList(d,f,recs); return tools(d,f); }
  /* a phone has no buttons on a folder's row: adding an event and renaming sit inside the opened folder */
  function tools(d,f){ const t=mk('div','fo-tools'), tap=w=>{ const li=rowOf(f), b=li&&li.querySelector('[aria-label^="'+w+'"]'); if(b) b.click(); }, a=mk('button','fo-tl','+ Event'), r=mk('button','fo-tl','Rename'); a.type=r.type='button'; a.addEventListener('click',()=>tap('Add an event')); r.addEventListener('click',()=>tap('Rename')); t.append(a,r); d.appendChild(t); return d; }
@@ -9691,6 +9696,8 @@ show('radar');
   window.ANUSE=id=>{ choose(id); const s=document.getElementById('source'); if(window.HMTORADAR&&s&&!s.classList.contains('hide')&&window.HermitRec&&window.HermitRec.land){ window.HMTORADAR=false; window.HermitRec.land(()=>quick(id)); } };
   /* leaving by the menu ends the trip that started on the Radar */
   document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.nv')) window.HMTORADAR=false; },true);
+  /* the file a run read, while the Database still holds it */
+  window.ANSRC=ref=>{ const all=getSrc().filter(x=>String(x.label||'')===String(ref.label||'')); return all.find(x=>x.id===ref.id)||all.pop()||null; };
   window.ANHAS=name=>getSrc().some(r=>String(r.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name);
 
   /* ---- 2. Timeframe and volume ---- */
@@ -10053,7 +10060,7 @@ show('radar');
     const when=d.getDate()+' '+MON[d.getMonth()]+', '+pad2(d.getHours())+':'+pad2(d.getMinutes());
     const src=r?window.SRC.name(r.k):'Source', lv=st.saved?st.saved.lv:st.lv, frame='';   /* the frame and level are filled in from the engine result when the run finishes */
     const info={'Run at':when,Type:live?'Live':'Uploaded',Source:src,Period:perText(),Messages:fmtN(v),Sensitivity:lv+(st.saved&&st.saved.reason?' (reason saved)':''),'Looks for':anList().join(', '),Status:sched()?'Not scheduled (scheduling is not connected)':'Started'};
-    const row=['Run '+runNo+': '+src,todayIso(),'not read','not read',live?'Live':'Uploaded',PLATK[r&&r.k]||'Other',frame,info]; lastRow=row;
+    const row=['Run '+runNo+': '+src,todayIso(),'not read','not read',live?'Live':'Uploaded',PLATK[r&&r.k]||'Other',frame,info,r?{id:r.id,label:r.label}:null]; lastRow=row;
     return window.FOLH.add(st.fold||'',row,{name:('Run '+runNo+': '+src+' ('+when+')').slice(0,60),tag:''});
   }
   function folderRow(){
@@ -12991,9 +12998,10 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   /* a saved recording, straight to the Radar: added as a source, read, then shown */
   var going=false, hide=0, turn=0;
   function toast(t,stays){ var p=d.getElementById('vr-toast'); if(!p){ p=d.createElement('p'); p.id='vr-toast'; p.setAttribute('role','status'); d.body.appendChild(p); } clearTimeout(hide); p.textContent=t; p.hidden=!t; if(t&&!stays) hide=setTimeout(function(){ p.hidden=true; },8000); }
+  function busy(){ if(!going) return false; window.LiveRadar.wait(); window.scrollTo(0,0); toast('Still reading the last one.'); return true; }
   /* a chat added from the Radar: read it, then show it there */
   function land(read,kept){
-    if(going) return; going=true; onRadar(); var mine=++turn;
+    if(busy()) return; going=true; onRadar(); var mine=++turn;
     read().then(function(err){
       if(mine!==turn) return; going=false; if(err){ failed(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 messages.':err); return; }
       if(kept) kept(); landed();
@@ -13006,7 +13014,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function landed(){ window.HermitBusy.close('analyse'); window.LiveRadar.done(); var sec=d.getElementById('radar'); if(sec.classList.contains('hide')){ toast('Your reading is on the Radar'); return; } toast(''); window.scrollTo(0,0); window.LiveRadar.ready(); }
   function toRadar(id){
     var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return x.id===id; })[0];
-    if(!r||going) return; going=true;
+    if(!r||busy()) return; going=true;
     var name=safeName(r.name), show=function(){ window.LiveRadar.done(); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); };
     if(r.radar&&r.radar.res){ going=false; setPatternResult(r.radar.res,r.radar.meta,r.radar.msgs); show(); return; }
     onRadar();
@@ -16785,6 +16793,8 @@ html body #vr-win#vr-win .vr-acts .vr-act:disabled{opacity:.35;cursor:default}
 html body #source #so-v9 .v9-db{flex:none;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:1px solid var(--v9l2)!important;background:var(--v9f)!important;color:var(--v9i)!important;box-shadow:0 3px 0 var(--v9l2)!important}
 @media screen and (max-width:700px){#source #so-v9 .v9-pair{flex:1 1 100%;gap:6px}html body #source #so-v9 .v9-db{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
 /* the Radar beside every file: small and plain */
+html body #events .fo-ev.fo-file .db-tile{display:none}
+html body #events .fo-ev .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
 html body :is(#events :is(.fo-rec,.db-f),#an-live li.rw) .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
 html body #an-live li.rw .ib.fo-radar:disabled{opacity:.3}
 /* a connection is one row on a phone: its name, a dot for its state, and its keys. The kind and the state's words are in the opened row */
