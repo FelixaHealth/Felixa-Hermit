@@ -6651,7 +6651,7 @@ function ptbCode(key){ try{ const c=PCODE[key]||PCODE[PKEY_ALIAS[key]]; if(c) re
 function ptbName(key){ const l=plib(key); return l?l.name:key; }
 /* Community: Phantom's own result pages inside the Hermit app. The engine draws them with Phantom's own app (engine/phantom, unchanged) and serves them beside the job (result.phantom.pages_base). They sit in one more folded group of the side menu, "Community", directly under Analysis; every Hermit item stays where it was. Master says what the organization has (GET /api/gate/products): without Phantom the group is pale and asks for access; with it, the group opens the pages as soon as a result has them. The standalone demo page (no Master) shows nothing of it. */
 (function(){
-  const MENU=[['Overview','results'],['Vibe Check','results/vibe'],['Sentiment','results/sentiment'],['Badges & Alerts','results/alerts'],['High Risk','safety'],['Heated Language','track/escalation'],['Empathy','track/empathy']];
+  const MENU=[['Overview','results'],['Vibe Check','results/vibe'],['Sentiment','results/sentiment'],['Badges & Alerts','results/alerts'],['High Risk','safety'],['Heated Language','track/escalation']];
   const HERMIT_GROUPS=['lv-fold','hm-fold','rp-fold','ap-fold'];
   let P=null, PROD=null, lastRes=null, fold=null, list=null, sec=null, frame=null, gate=null, key='results', built=false, open=false;
   const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null&&text!=='') e.textContent=String(text); return e; };
@@ -6683,6 +6683,7 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
     fold.onclick=()=>fl(fold.getAttribute('aria-expanded')!=='true');
     sec=el('section'); sec.id='phantom'; sec.className='hide'; gate=el('div'); gate.id='ph-gate'; gate.classList.add('ph-off');
     frame=document.createElement('iframe'); frame.id='ph-frame'; frame.title='Interactions'; sec.append(gate,frame); main.append(sec);
+    frame.addEventListener('load',()=>{ try{ oneEmpathy(frame.contentDocument); }catch(e){} });      /* Empathy has one window, the Empathy page: these pages show no figure of their own for it and lead there */
     frame.addEventListener('load',()=>{ try{ const d=frame.contentDocument; if(!d||!d.documentElement) return; if(!d.getElementById('hm-narrow')){ const st=d.createElement('style'); st.id='hm-narrow'; st.textContent=PH_NARROW; (d.head||d.documentElement).appendChild(st); } const fit=()=>{ const m=d.querySelector('main')||d.body; if(!m) return; const h=Math.ceil(m.getBoundingClientRect().bottom+(d.defaultView.scrollY||0))+8; frame.style.height=Math.max(240,h)+'px'; }; fit(); if(window.ResizeObserver) new ResizeObserver(fit).observe(d.querySelector('main')||d.body||d.documentElement); const at=frame.contentWindow.location.pathname.split('/phantom/')[1]; if(at!=null){ key=at.replace(/\/$/,'')||'results'; mark(); } window.scrollTo(0,0); }catch(e){} });
     frame.addEventListener('load',()=>{ try{ if(!(P&&P.demo)) return; const d=frame.contentDocument; if(!d||d.__phd) return; d.__phd=1;
       d.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href^="#ph:"]'); if(!a) return; e.preventDefault(); e.stopPropagation(); const k=a.getAttribute('href').slice(4);
@@ -6691,11 +6692,14 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
     new MutationObserver(()=>{ if(sec.classList.contains('hide')){ mark(true); if(open) fl(false); } }).observe(sec,{attributes:true,attributeFilter:['class']});   /* the person went to a Hermit page: Community folds and the Hermit menu is as it always was */
     built=true; return true;
   }
+  function oneEmpathy(d){ if(!d||!d.defaultView||d.__ew) return; d.__ew=1;
+    d.querySelectorAll('a.hcard[href*="track/empathy"]').forEach(a=>{ const row=a.parentElement; a.remove(); if(row&&row.children.length&&row.children.length<3) row.style.gridTemplateColumns='repeat('+row.children.length+',minmax(0,1fr))'; });
+    d.defaultView.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href*="track/empathy"]'); if(!a) return; e.preventDefault(); e.stopPropagation(); window.show('empathy'); window.scrollTo(0,0); },true); }
   function fl(o){ open=o; fold.setAttribute('aria-expanded',String(o)); list.classList.toggle('hide',!o); }
   function mark(clear){ list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',!clear&&b.dataset.pk===key)); }
   function missing(){ return !!(P&&!P.demo&&Array.isArray(P.page_keys)&&P.page_keys.indexOf(key)<0); }          /* this run has no such page */
   let goneBase=null;          /* the pages of a run are held for an hour; after that the server no longer has them */
-  function go(k,label){ key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; if(window.hmHideFrame) window.hmHideFrame(frame); frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
+  function go(k,label){ if(k.split('?')[0]==='track/empathy'){ window.show('empathy'); return; } key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; if(window.hmHideFrame) window.hmHideFrame(frame); frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
     const mt=document.getElementById('mtitle'); if(mt) mt.textContent='Interactions'+(label?' \u00b7 '+label:'');
     if(window.innerWidth<=900){ const sb=document.getElementById('sbar'); if(sb){ sb.classList.remove('open'); sb.classList.remove('hm-force'); } } }   /* the menu stays open on a computer, so Community pages are one click apart; a phone closes its drawer */
   function panel(){
