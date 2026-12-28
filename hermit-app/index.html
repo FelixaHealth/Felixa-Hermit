@@ -17864,5 +17864,15 @@ html body .flt .rk-lay{display:none!important}
  /* the Results card gets its line switches after the page loads */
  const body=d.getElementById('ov-chart-body'); if(body){ const ov=()=>fold([body.querySelector(':scope>.layb')]); ov(); new MutationObserver(ov).observe(body,{childList:true}); } })();
 </script>
+<style id="number-rows">/* phones: each number is one row, its name on the left, in one card */
+@media(max-width:700px){
+html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums.esc-sums{display:block!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;padding:0!important;margin:0 0 10px!important;overflow:hidden;min-height:0!important;height:auto!important}
+html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums>.esc-sum.esc-sum{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;text-align:left!important;padding:6px 12px!important;margin:0!important;min-height:36px!important;height:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums>.esc-sum.esc-sum+.esc-sum{border-top:1px solid var(--line)!important}
+html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums>.esc-sum>.hm-l{flex:1 1 0;min-width:0;text-align:left!important;margin:0!important;font-size:14px!important;color:var(--ink)!important}
+html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums>.esc-sum>.hm-big{flex:none;text-align:right!important;margin:0!important;font-size:17px!important}
+html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums>.esc-sum.red>.hm-l{color:var(--bad,#b3261e)}
+}
+</style>
 </body>
 </html>
