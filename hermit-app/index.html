@@ -4238,7 +4238,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <div id="resbox">
     <div class="res-head"><p class="res-eyebrow">RESULTS</p><h2 class="res-title">What we noticed</h2><p class="res-lead">These messages may come before an argument. A flag is a nudge to take a look and read the messages around it. It is not proof.</p></div>
     <div class="rtab-panels"><div id="pn-overview"><p class="small muted res-src" id="ov-src" role="status"></p><p class="small muted res-src" id="ov-demo">The small radar, the stage chart below and the forecast are drawn from the same engine result. The forecast is a model; its inputs (the stage of each message and the empathy marks) come from that result.</p><div id="ov-top" style="display:flex;gap:14px;align-items:center;margin-bottom:6px"><div style="flex:1;min-width:0"><div class="summary-strip" id="ov-strip"><div class="stat"><div class="k">Messages read</div><div class="v " id="ov-read">not read</div><div class="sub" id="ov-read-s"></div></div><div class="stat"><div class="k">People</div><div class="v sm" id="ov-ppl">not read</div><div class="sub" id="ov-ppl-s"></div></div><div class="stat"><div class="k">Context</div><div class="v sm" id="ov-ctx">not read</div><div class="sub" id="ov-ctx-s"></div></div><div class="stat"><div class="k">Sensitivity</div><div class="v sm" id="ov-sens">not read</div><div class="sub" id="ov-sens-s"></div></div></div></div><section id="ov-radar" style="flex:none;width:112px"><a id="ov-radar-link" href="#radar" role="link" title="Open the Radar" aria-label="Open the Radar" style="display:block;border-radius:50%;cursor:pointer"><svg id="ov-radar-svg" viewBox="0 0 700 700" width="112" height="112" aria-hidden="true"></svg></a></section></div><section class="res-block" id="ov-chart" aria-label="Escalation and toxic stages over the whole chat"><div id="ov-chart-body"></div></section>
-<div><section class="res-block" aria-labelledby="h-pred"><div class="section-title"><h2 id="h-pred">Forecast</h2><p>A forecast of the next 20 messages, redone after every 5 messages. Each one is a chance with a range, never a promise.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="pr-scrub no-print"><label for="pr-k">Forecast after message <b id="pr-n">180</b></label><input type="range" id="pr-k" min="20" max="180" step="5" value="180" aria-label="Show the forecast after this message"></div><div class="pr-grid" id="pr-grid"></div><p class="small muted pr-foot">It only knows what the chat shows, and it is read in 5-message stretches. Less likely never means safe: High Risk matches stay as they are, whatever the forecast says. Treat a forecast as a prompt to read the messages.</p></section></div></div><div id="pn-flags" class="hide">
+<div><section class="res-block" aria-labelledby="h-pred"><div class="section-title"><h2 id="h-pred">Forecast</h2><p>The next 20 messages, redone after every 5. Each one is a chance with a range, never a promise.</p><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="pr-scrub no-print"><label for="pr-k">After message <b id="pr-n">180</b></label><input type="range" id="pr-k" min="20" max="180" step="5" value="180" aria-label="Show the forecast after this message"></div><div class="pr-grid" id="pr-grid"></div><p class="small muted pr-foot">It only knows what the chat shows, and it is read in 5-message stretches. Less likely never means safe: High Risk matches stay as they are, whatever the forecast says. Treat a forecast as a prompt to read the messages.</p></section></div></div><div id="pn-flags" class="hide">
   <p class="small muted res-src" id="fl-src" role="status"></p>
   <p class="small muted res-src" id="fl-pol" role="status"></p>
   <section class="res-block" aria-labelledby="h-dist"><div class="section-title"><h2 id="h-dist">Flags</h2><button type="button" class="pm-ti fl-i" id="fl-i" aria-label="How strong is each flag? 1 is Low and 5 is Very high.">i</button><button class="pg-upd no-print" id="fl-upd" type="button" aria-label="Update" title="Update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></button><button class="fold-btn no-print" type="button" aria-expanded="true" aria-label="Hide Flags by strength"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></button></div><div class="dist" role="list" aria-label="Flags per strength" id="fl-dist"></div></section>
@@ -7516,13 +7516,13 @@ function BPT_JS(){
  const cur=document.querySelector('#sbar .nv.on'); if(cur) t.textContent=cur.textContent.trim(); })();
 const ovr=document.getElementById('ov-radar-link'); ovr.addEventListener('click',e=>{ e.preventDefault(); show('radar'); }); ovr.addEventListener('keydown',e=>{ if(e.key===' '){ e.preventDefault(); ovr.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); } });   /* the same as a click, so it opens the same Radar */
 
-/* Forecast (from PTB): the forecast is redone after every 5-message stretch, so each graph shows how it moved as the chat went on */
+/* Predictive analytics (from PTB): the forecast is redone after every 5-message stretch, so each graph shows how it moved as the chat went on */
 function renderPred(){
  const host=document.getElementById('pr-grid'); if(!host) return; PRD=null;
  if(PTB.meta&&PTB.meta.engine==='claude'&&!(PTB.res&&PTB.res.fem&&PTB.res.fem.status==='read')){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">There is no forecast for this chat. The forecast needs the stage of every message. Contact us if you need help.</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=PTB.res&&PTB.res.summary?PTB.res.summary.messages_read:''; return; }
  if(PTB.res&&!EXS.length&&!(PTB.res.fem&&PTB.res.fem.status==='read')){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">There is no forecast for this run: the stage of each message was not read, so nothing can be said about what comes next. This does not mean the chat is calm. Analyse the chat again.</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=NMSG; return; }
  const WIN=Math.max(5,Math.ceil(NMSG/60)),HOR=4,MINW=4,DISC=.95,PRI_S=1,PRI_STAY=.9,PRI_CA=.2,PRI_CB=3.8,nW=Math.floor(NMSG/WIN), empOK=!!(STM&&STM.dem&&(STM.dem.rungs_read!==false||EXS.some(x=>x.emp.length)));
- const hp=document.querySelector('#h-pred'), hpp=hp&&hp.closest('.section-title')&&hp.closest('.section-title').querySelector('p'); if(hpp) hpp.textContent='A forecast of the next '+(HOR*WIN)+' messages, redone after every '+WIN+' messages. It is a Bayesian model. Each chance starts from a low prior (a calm chat is expected to stay calm) and is updated only by what this chat shows, stretch by stretch: the stage of each message and the empathy marks of this engine result. A chat with no sign of conflict keeps a low chance. Each one is a chance with a range (the middle 80% of what the evidence allows), never a promise.';
+ const hp=document.querySelector('#h-pred'), hpp=hp&&hp.closest('.section-title')&&hp.closest('.section-title').querySelector('p'); if(hpp) hpp.textContent='The next '+(HOR*WIN)+' messages, redone after every '+WIN+'. It is a Bayesian model. Each chance starts from a low prior (a calm chat is expected to stay calm) and is updated only by what this chat shows, stretch by stretch: the stage of each message and the empathy marks of this engine result. A chat with no sign of conflict keeps a low chance. Each one is a chance with a range (the middle 80% of what the evidence allows), never a promise.';
  if(nW<MINW+2){ host.innerHTML='<p class="hm-sub" style="grid-column:1/-1">Too few messages for a forecast: it needs at least '+((MINW+2)*WIN)+' messages in exchanges and this result has '+NREAD+'.'+(EXS.length?'':' '+noExchangeText())+'</p>'; const pn=document.getElementById('pr-n'); if(pn) pn.textContent=NMSG; return; }
  let seed=12345; const rng=()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
  const nrm=()=>{ let u=0; while(!u) u=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng()); };
@@ -7572,7 +7572,7 @@ function renderPred(){
    const fr=card.querySelector('.pr-fr'); fr.setAttribute('y1',yp(f.hi)); fr.setAttribute('y2',yp(f.lo)); }); };
  const sl=document.getElementById('pr-k'); sl.min=MINW*WIN; sl.max=nW*WIN; sl.step=WIN; sl.oninput=()=>upd(+sl.value/WIN); upd(nW);
 }
-/* Forecast: each card opens a window with the dynamics behind its number. What it means, why the number is what it is, who wrote what (counts of messages, never a score for a person),
+/* Predictive analytics: each card opens a window with the dynamics behind its number. What it means, why the number is what it is, who wrote what (counts of messages, never a score for a person),
    the chat stretch by stretch, and the signs to look at (first half against second half). Everything is counted from the engine result and the messages; nothing here calls a model. */
 const prPl=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
 const prPc=(a,b)=>b?Math.round(100*a/b):0;
@@ -11143,7 +11143,7 @@ html body .pt-title .pt-i[aria-expanded=true]{background:#f7a21b;border-color:#f
  html body #environment .se2-rl .seg button,html body #se2-host .se2-rl .seg button{flex:1 1 0;min-height:40px;padding:6px 4px;font-size:15px}
 }
 </style>
-<style>/* Forecast: the cards open a window with the dynamics */
+<style>/* Predictive analytics: the cards open a window with the dynamics */
 #resbox .pr-card{cursor:pointer}#resbox .pr-card:hover{border-color:var(--line2)}#resbox .pr-card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pr-open{align-self:flex-end;margin-top:6px;font-size:14.5px;font-weight:650;color:var(--ink)}
 dialog.prd{width:min(900px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);padding:0;border:1px solid var(--line2,#999);border-radius:18px;background:var(--card,#fff);color:var(--ink,#1f1e1d);box-shadow:0 24px 70px -10px rgba(0,0,0,.5);overflow:hidden}
@@ -12585,7 +12585,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   }
   function drop(){
     if(win){ heard('',''); script(false); }
-    stopPlay(); awake(false); mini(false); if(win) window.LiveRadar.close();
+    stopPlay(); awake(false); mini(false); if(win){ window.LiveRadar.close(); setTimeout(function(){ window.LiveRadar.ready(); },0); }      /* on the Radar page the quiet screen stays behind the window, whatever the microphone does */
     var old=S; S=null;                               /* first, so a recording or a reading that ends now is ignored */
     if(!old) return;
     old.ctl.stop=true;
@@ -16203,7 +16203,7 @@ window.LiveRadar=(function(){
   function allowed(){ var b=document.getElementById('vr-top'); return !!b&&getComputedStyle(b).display!=='none'; }
   function ready(){
     var sec=document.getElementById('radar'), w=document.getElementById('vr-win');
-    if(!sec||sec.classList.contains('hide')||(w&&w.open)||(!allowed()&&!chatThere())) return;
+    if(!sec||sec.classList.contains('hide')||(w&&w.open&&w.hasAttribute('data-mini'))) return;
     if(!idle){ close(); idle=true; }
     shown=true; window.scrollTo(0,0); document.body.classList.add('live-radar','radar-idle'); if(!chatThere()||!load()) draw(); say(); if(!clock) clock=setInterval(function(){ if(shown){ lay(); track(); } },500); requestAnimationFrame(say);
   }
@@ -16421,6 +16421,12 @@ body.live-radar #rdsvg .hc-no{font:800 22px/1 sans-serif;fill:#fff2cc;stroke:#0b
 #hm-con[data-big=sig] .hc-sig li{flex:none;font-size:17px}#hm-con[data-big=sig] .hc-sig li span{display:block;line-height:1.35;overflow:visible;white-space:normal;-webkit-line-clamp:unset}
 #hm-con[data-big=pat]>.hc-pat{flex-direction:column;overflow:auto}#hm-con[data-big=pat] .hc-pr{flex:none;font-size:16px}
 body.live-radar #radar{position:fixed;z-index:960;margin:0;padding:0;overflow:hidden;border-radius:14px;background:transparent;display:flex!important;flex-direction:column;pointer-events:none;perspective:520px}
+/* the Radar page is this screen only: its bare charts and controls never stand on their own */
+html:not(.vip) body:not(.live-radar) #radar{visibility:hidden}
+/* the screen starts with the radar: no row above it, and on a phone it stands beside the side icons */
+html body #hm-con#hm-con .hc-head{display:none!important}
+@media screen and (max-width:700px){ html.rail:not(.sbo) body.radar-idle #hm-con#hm-con{left:48px!important} }
+html.vip body:not(.live-radar) #radar>:is(.top,.chart){display:none!important}
 body.live-radar #radar>*:not(.chart){display:none!important}
 body.live-radar #radar>.chart~.chart{display:none!important}
 body.live-radar #radar>.chart{flex:1;min-height:0;min-width:0;margin:0;padding:0!important;border:0;background:transparent!important;box-shadow:none;display:flex}
@@ -16578,7 +16584,7 @@ html body #hm-con#hm-con .hc-no2{display:none!important}
 /* nothing said and nothing uploaded: the Radar alone, with the keys to begin */
 html body #hm-con#hm-con#hm-con[data-empty] :is(.hc-tox,.hc-sig,.hc-pat,.hc-verdict,#hm-trk,.hc-vf){display:none!important}
 html body #hm-con#hm-con#hm-con#hm-con[data-empty]:not([data-big]) .hc-mid{display:flex!important;flex:1 1 0!important;height:auto!important;min-height:0}
-html body #hm-con#hm-con#hm-con[data-empty] .hc-slot{flex:1 1 0;width:100%;height:auto}
+html body #hm-con#hm-con#hm-con[data-empty] .hc-slot{flex:1 1 0;width:auto;height:auto;margin:0 10px}
 /* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
 @media (max-width:900px){
   html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}
@@ -16712,51 +16718,8 @@ html body #flow#flow .an-tabs .an-tab{text-align:center!important}html body #flo
 <script>/* the side menu opens with its environments listed */
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#menubtn')) setTimeout(()=>wpFold(innerWidth>700),30); });
 setTimeout(()=>wpFold(innerWidth>700),0);</script>
-<script id="slim-rail">/* phones: a slim strip of the side bar stays open until someone hides it */
-(function(){
-  const sb=document.getElementById('sbar'); if(!sb) return;
-  const PIN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
-  const X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  const off=()=>{ try{ return localStorage.getItem('rail')==='off'; }catch(e){ return false; } };
-  const set=on=>{ try{ localStorage.setItem('rail',on?'on':'off'); }catch(e){} document.documentElement.classList.toggle('rail',on); };
-  const rail=document.createElement('nav'); rail.id='rail'; rail.setAttribute('aria-label','Side bar');
-  const btn=(label,html,fn)=>{ const b=document.createElement('button'); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=html; b.addEventListener('click',fn); rail.append(b); return b; };
-  setTimeout(()=>{ const last=rail.querySelector('.x');
-  const items=[['Organization','#wp-fold'],['Analysis','.nv[data-s=flow]'],['Interactions','#cm-fold'],['Hermit','#hm-fold'],['Escalation','#rp-fold'],['Patterns','#pt-fold'],['Insights','#sb-scroll>.nv[data-s=insights]'],['Reports','.nv[data-s=reports]'],['Live','#lv-fold'],['Settings','.sx2-set']];
-  items.forEach(([label,sel])=>{ const src=sb.querySelector(sel); if(!src) return; const ic=src.querySelector('svg,img');
-    const b=btn(label,ic?ic.outerHTML.replace(/ id="[^"]*"/g,''):label[0],()=>{ if(/-fold$/.test(src.id)){ document.getElementById('menubtn').click(); setTimeout(()=>{ if(src.getAttribute('aria-expanded')!=='true') src.click(); },60); } else src.click(); }); if(last) rail.insertBefore(b,last); });
-  },400);
-  const chev=d=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
-  btn('Open the menu',chev('M9 5l7 7-7 7'),()=>document.getElementById('menubtn').click()).className='more';
-  const close=document.getElementById('sbclose'); if(close&&innerWidth<=700){ close.innerHTML=chev('M15 5l-7 7 7 7'); close.title='Show icons only'; close.setAttribute('aria-label',close.title); }
-  const x=btn('Hide the side bar',X,()=>set(false)); x.className='x';
-  const pin=document.createElement('button'); pin.type='button'; pin.id='sbx-rail'; pin.className='sbx-all'; pin.title='Keep the side bar open'; pin.setAttribute('aria-label',pin.title); pin.innerHTML=PIN;
-  pin.addEventListener('click',()=>{ set(true); const c=document.getElementById('sbclose'); if(c) c.click(); });
-  const all=document.getElementById('sbx-all'); if(all) all.before(pin);
-  document.body.append(rail); document.documentElement.classList.toggle('rail',!off());
-})();
-</script>
-<style>
-#rail{display:none}
-@media screen and (max-width:700px){
-html.rail body{padding-left:48px!important}
-html.rail #rail{display:flex;position:fixed;left:0;top:0;bottom:0;width:48px;z-index:40;flex-direction:column;align-items:center;gap:4px;padding:8px 0;background:#0f0d12;box-sizing:border-box;overflow-y:auto}
-html body #rail button{flex:none;width:40px!important;height:40px!important;min-height:40px!important;min-width:0!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:0!important;border-radius:11px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:#efc884!important;cursor:pointer}
-html body #rail button:active,html body #rail button.on{background:rgba(255,255,255,.12)!important}
-html body #rail button :is(svg,img){width:22px;height:22px;object-fit:contain}
-html body #rail button.x{margin-top:auto!important;color:#b9bcae!important}
-}
-@media screen and (max-width:700px){html.rail body{padding-left:44px!important}html.rail #rail{width:44px}html body #rail button{width:36px!important}
-html.rail body #overview .envc .envc-act{column-gap:3px!important}html.rail body #overview .envc .envc-act .ib{width:28px!important;height:28px!important;min-height:28px!important}
-html.rail body #overview .envc-h{min-width:0;overflow:hidden}html.rail body #overview .envc-t{min-width:0;overflow:hidden}html.rail body #overview .envc-t :is(b,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.rail body #overview h2{white-space:nowrap;font-size:17px!important}}
-@media screen and (max-width:560px){html.rail body section>.top>.vsw.wptabs{left:50px;width:136px}
-html.rail body section>.top>.vsw.wptabs>button{padding:0 3px!important;font-size:12px!important}
-html.rail body .mhead{flex-wrap:nowrap;gap:5px}html.rail body .mhead .badge{flex:none;padding:0 8px!important;width:auto;overflow:visible;font-size:11px}html.rail body #mem-count{font-size:12px;white-space:nowrap;min-width:0;overflow:hidden}}
-/* the full side bar is slimmer */
-@media screen and (max-width:700px){html body #sbar{width:min(248px,74vw)!important;min-width:0!important}}
-@media screen and (min-width:701px){#sbx-rail{display:none!important}}
-</style>
+<style>/* the full side bar is slim */
+@media screen and (max-width:700px){html body #sbar{width:min(248px,74vw)!important;min-width:0!important}}</style>
 <style id="top-row">/* one top row: every control the same size, height, shape and lift */
 @media screen and (max-width:700px){
 html:not(.hm) body #mbar :is(#menubtn,#mbar-look,#vr-top){width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;padding:0!important;border-radius:12px!important;border:1px solid #d7ccb4!important;background:#fffdf8!important;box-shadow:inset 0 11px 10px -9px rgba(255,255,255,.75),inset 0 -9px 10px -9px rgba(90,60,0,.3),0 3px 0 rgba(150,105,30,.38),0 6px 11px -3px rgba(80,55,10,.28)!important;box-sizing:border-box}
@@ -17309,7 +17272,7 @@ html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-sub{display:none}
 @media(max-width:640px){html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-big span{display:block;font-size:10.5px}html body :is(#temtrac,#demtrac,#traction) .esc-sum>.hm-l{font-size:11px!important}}
 </style>
 <style>
-/* Forecast is its own page: the same block, shown alone, and no longer under Results */
+/* Predictive analytics is its own page: the same block, shown alone, and no longer under Results */
 @media screen{html body #results:not(.pred-only) .pred-keep{display:none!important}}
 html body #results#results#results.pred-only .pred-path>:not(.pred-path):not(.pred-keep):not(.top){display:none!important}
 html body #results.pred-only .pred-keep>.section-title{display:none!important}
@@ -17499,10 +17462,10 @@ html body #profiles .prof-rec{gap:4px;font-size:12px}
 }
 </style>
 <script>
-/* A writer is a small figure and a short code, never "Person A" or "Speaker 1". The code is four characters of the writer's Parent ID (the same person, the same code,
+/* A writer is a small figure and a short code, never "Person A", "P A" or "Speaker 1". The code is four characters of the writer's Parent ID (the same person, the same code,
    in every chat); with no ID, such as a voice on a recording, it is P1, P2 ... Only what is shown changes: the values the app works with stay as they are. */
 (function(){ 'use strict';
- var RE=/\b(?:Person ([A-Z]{1,2}(?![A-Za-z])|\d{1,3})|Speaker (\d{1,2}))\b/g, COL=['#b8750a','#2f7d46','#a8432a','#6b5a1e','#8a4b12','#3f6b2a','#7a2f22','#545454'];
+ var RE=/\b(?:Person ([A-Z]{1,2}(?![A-Za-z])|\d{1,3})|Speaker (\d{1,2})|P ([A-Z])(?![A-Za-z0-9'’]))\b/g, COL=['#b8750a','#2f7d46','#a8432a','#6b5a1e','#8a4b12','#3f6b2a','#7a2f22','#545454'];
  var SVG='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="4.2"/><path d="M4 21c.9-4.6 4-7 8-7s7.1 2.4 8 7z"/></svg>';
  function info(label){ var pid=null; try{ pid=typeof STM!=='undefined'&&STM&&STM.ids?STM.ids[label]:null; }catch(e){}
   var n=label.replace(/^\S+ /,''), k=/^\d/.test(n)?+n:n.split('').reduce(function(a,c){ return a*26+c.charCodeAt(0)-64; },0); return {code:pid?pid.slice(2,6):'P'+k,pid:pid||''}; }
@@ -17543,34 +17506,17 @@ html body #sbar#sbar#sbar.open :is(#sb-scroll .grpbtn,#sb-scroll>button.nv,#sb-s
 html body #sbar#sbar#sbar.open :is(.grpbtn,button.nv) .chev{margin-left:auto!important;flex:none;width:12px;text-align:center;opacity:.55}
 }
 </style>
-<style id="menu-whole">/* Safari clips the open menu at the edge of the page area, so that area reaches the screen edge while the menu is open */
-@media screen and (max-width:700px){
-html.rail.sbo body{padding-left:0!important}
-html.rail.sbo body>.app{padding-left:44px!important;box-sizing:border-box}
+<style id="menu-whole">@media screen and (max-width:700px){
 html.sbo body #fc-open.fc-launch.fc-launch{display:none!important}
-}
-@media screen and (max-width:700px){
 html body #sbar#sbar#sbar.open :is(#sx2-set,#sbf-login){gap:8px!important;font-size:13.5px!important;font-weight:500!important}
 html body #sbar#sbar#sbar.open #sbf-login *{font-weight:500!important}
 }
-@media screen and (max-width:700px){
-html.rail body #menubtn#menubtn{display:none!important}
-}
 </style>
-<style id="radar-beside-strip">
+<style id="radar-graph">
 @media screen and (max-width:700px){
-/* the Radar starts beside the icon strip */
-html.rail body.live-radar #hm-con#hm-con{left:44px!important}
 /* a short graph; the patterns list takes the rest */
 html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:1 1 0!important}
 html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:0 0 176px!important;height:176px!important}
-}
-</style>
-<style id="nothing-cut">
-/* Safari cuts off sheets and windows at the edge of the page area, so on phones that area reaches the screen edge and the icon strip lies over its margin */
-@media screen and (max-width:700px){
-html.rail body{padding-left:0!important}
-html.rail body>.app{padding-left:44px!important;box-sizing:border-box}
 }
 </style>
 </body>

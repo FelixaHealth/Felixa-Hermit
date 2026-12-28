@@ -189,7 +189,7 @@ It is valid for 14 days.
 Open the app: https://www.example.com/hermit/
 Then choose "I have a code" and enter it.
 
-Functions: all except Live (Radar, live sources), Predictive forecast.
+Functions: all except Live (Radar, live sources), Forecast.
 Analyses per 7 / 30 / 365 days: 3 / 12 / 120.
 {trial}
 Price: 49.00 EUR per month.
