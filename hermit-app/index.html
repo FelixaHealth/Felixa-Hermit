@@ -6651,7 +6651,7 @@ function ptbCode(key){ try{ const c=PCODE[key]||PCODE[PKEY_ALIAS[key]]; if(c) re
 function ptbName(key){ const l=plib(key); return l?l.name:key; }
 /* Community: Phantom's own result pages inside the Hermit app. The engine draws them with Phantom's own app (engine/phantom, unchanged) and serves them beside the job (result.phantom.pages_base). They sit in one more folded group of the side menu, "Community", directly under Analysis; every Hermit item stays where it was. Master says what the organization has (GET /api/gate/products): without Phantom the group is pale and asks for access; with it, the group opens the pages as soon as a result has them. The standalone demo page (no Master) shows nothing of it. */
 (function(){
-  const MENU=[['Overview','results'],['Vibe Check','results/vibe'],['Sentiment','results/sentiment'],['Badges & Alerts','results/alerts'],['High Risk','safety'],['Heated Language','track/escalation'],['Empathy','track/empathy']];
+  const MENU=[['Overview','results'],['Vibe Check','results/vibe'],['Sentiment','results/sentiment'],['Badges & Alerts','results/alerts'],['High Risk','safety'],['Heated Language','track/escalation']];
   const HERMIT_GROUPS=['lv-fold','hm-fold','rp-fold','ap-fold'];
   let P=null, PROD=null, lastRes=null, fold=null, list=null, sec=null, frame=null, gate=null, key='results', built=false, open=false;
   const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null&&text!=='') e.textContent=String(text); return e; };
@@ -6662,7 +6662,12 @@ const PH_NARROW='@media(max-width:600px){html body main.page,html body main.page
  'html body .results-hub .home-row{gap:7px!important}html body .results-hub .home-row.r4{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body .results-hub .hcard{min-width:0;padding:10px 7px!important}'+
  'html body .results-hub .hcard .hc-top{display:flex;flex-direction:column;align-items:flex-start;gap:4px}html body .results-hub .hcard h2{font-size:13px!important;line-height:1.2!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;margin:0}'+
  'html body .results-hub .hc-big{display:flex;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}html body .results-hub .hc-big strong{font-size:28px!important}html body .results-hub .hc-big span{font-size:11px!important}'+
- 'html body .results-hub .rnav{gap:7px}html body .results-hub .rnav a{min-width:0;padding:9px 6px!important;gap:5px!important;font-size:13px!important;white-space:nowrap;justify-content:center}}';
+ 'html body .results-hub .rnav{gap:7px}html body .results-hub .rnav a{min-width:0;padding:9px 6px!important;gap:5px!important;font-size:13px!important;white-space:nowrap;justify-content:center}}'+
+ /* the overview's buttons never break a word: one row of them when there is room, else two to a row */
+ 'html body .home-row.links>a{min-width:0;padding-left:14px!important;padding-right:14px!important;gap:10px!important}html body .home-row.links .bd-count{height:auto!important;line-height:1.5}html body .home-row.links strong{font-size:16px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}'+
+ '@media(max-width:340px){html body .home-row.links>a{padding-left:10px!important;padding-right:10px!important;gap:6px!important}html body .home-row.links strong{font-size:14.5px!important}}'+
+ '@media(min-width:601px){html body .home-row.links{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body .home-row.links>a:last-child:nth-child(odd){grid-column:1/-1}}'+
+ '@media(min-width:1200px){html body .home-row.links{grid-template-columns:repeat(4,minmax(0,1fr))!important}html body .home-row.links>a:last-child:nth-child(odd){grid-column:auto}}';
 let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({status:'complete',pages_base:'demo:'+sampleNo(),page_keys:null,demo:true});
   const isDemo=()=>typeof PTB!=='undefined'&&PTB&&PTB.meta&&PTB.meta.source==='snapshot';
   async function demoLoad(){ const k=sampleNo(); if(DEMOS[k]) return DEMO=DEMOS[k]; if(document.readyState==='loading') await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));      /* the packed pages sit at the end of the file */
@@ -6683,6 +6688,7 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
     fold.onclick=()=>fl(fold.getAttribute('aria-expanded')!=='true');
     sec=el('section'); sec.id='phantom'; sec.className='hide'; gate=el('div'); gate.id='ph-gate'; gate.classList.add('ph-off');
     frame=document.createElement('iframe'); frame.id='ph-frame'; frame.title='Interactions'; sec.append(gate,frame); main.append(sec);
+    frame.addEventListener('load',()=>{ try{ oneEmpathy(frame.contentDocument); }catch(e){} });      /* Empathy has one window, the Empathy page: these pages show no figure of their own for it and lead there */
     frame.addEventListener('load',()=>{ try{ const d=frame.contentDocument; if(!d||!d.documentElement) return; if(!d.getElementById('hm-narrow')){ const st=d.createElement('style'); st.id='hm-narrow'; st.textContent=PH_NARROW; (d.head||d.documentElement).appendChild(st); } const fit=()=>{ const m=d.querySelector('main')||d.body; if(!m) return; const h=Math.ceil(m.getBoundingClientRect().bottom+(d.defaultView.scrollY||0))+8; frame.style.height=Math.max(240,h)+'px'; }; fit(); if(window.ResizeObserver) new ResizeObserver(fit).observe(d.querySelector('main')||d.body||d.documentElement); const at=frame.contentWindow.location.pathname.split('/phantom/')[1]; if(at!=null){ key=at.replace(/\/$/,'')||'results'; mark(); } window.scrollTo(0,0); }catch(e){} });
     frame.addEventListener('load',()=>{ try{ if(!(P&&P.demo)) return; const d=frame.contentDocument; if(!d||d.__phd) return; d.__phd=1;
       d.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href^="#ph:"]'); if(!a) return; e.preventDefault(); e.stopPropagation(); const k=a.getAttribute('href').slice(4);
@@ -6691,11 +6697,14 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
     new MutationObserver(()=>{ if(sec.classList.contains('hide')){ mark(true); if(open) fl(false); } }).observe(sec,{attributes:true,attributeFilter:['class']});   /* the person went to a Hermit page: Community folds and the Hermit menu is as it always was */
     built=true; return true;
   }
+  function oneEmpathy(d){ if(!d||!d.defaultView||d.__ew) return; d.__ew=1;
+    d.querySelectorAll('a.hcard[href*="track/empathy"]').forEach(a=>{ const row=a.parentElement; a.remove(); if(row&&row.children.length&&row.children.length<3) row.style.gridTemplateColumns='repeat('+row.children.length+',minmax(0,1fr))'; });
+    d.defaultView.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href*="track/empathy"]'); if(!a) return; e.preventDefault(); e.stopPropagation(); window.show('empathy'); window.scrollTo(0,0); },true); }
   function fl(o){ open=o; fold.setAttribute('aria-expanded',String(o)); list.classList.toggle('hide',!o); }
   function mark(clear){ list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',!clear&&b.dataset.pk===key)); }
   function missing(){ return !!(P&&!P.demo&&Array.isArray(P.page_keys)&&P.page_keys.indexOf(key)<0); }          /* this run has no such page */
   let goneBase=null;          /* the pages of a run are held for an hour; after that the server no longer has them */
-  function go(k,label){ key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; if(window.hmHideFrame) window.hmHideFrame(frame); frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
+  function go(k,label){ if(k.split('?')[0]==='track/empathy'){ window.show('empathy'); return; } key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; if(window.hmHideFrame) window.hmHideFrame(frame); frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
     const mt=document.getElementById('mtitle'); if(mt) mt.textContent='Interactions'+(label?' \u00b7 '+label:'');
     if(window.innerWidth<=900){ const sb=document.getElementById('sbar'); if(sb){ sb.classList.remove('open'); sb.classList.remove('hm-force'); } } }   /* the menu stays open on a computer, so Community pages are one click apart; a phone closes its drawer */
   function panel(){
@@ -6735,6 +6744,9 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
   async function products(){ try{ const r=await fetch('/api/gate/products',{cache:'no-store',credentials:'same-origin'}); if(r.ok){ const j=await r.json(); if(j&&typeof j.phantom==='boolean'){ PROD=j; update(lastRes); return; } } }catch(e){}
     try{ const L=window.HermitLicense; if(L&&L.products&&L.signedIn()){ const r=await L.products('GET',''), j=r&&r.ok?r.json:null; if(j&&typeof j.phantom==='boolean'){ PROD=Object.assign({},j,{viaLicense:true}); update(lastRes); } } }catch(e){} }      /* an installed copy has no gateway: the licence of the device says which products the organization has */
   window.addEventListener('hermit-license-change',()=>{ if(!PROD) products(); }); setTimeout(()=>{ if(!PROD) products(); },2500); setTimeout(()=>{ if(!PROD) products(); },9000);
+  window.hmPage=async function(k){ try{
+      if((P&&P.demo)||(!P&&isDemo()&&(!PROD||PROD.phantom))){ const D=await demoLoad(); return (D&&D.pages[k])||null; }
+      if(P&&P.pages_base){ const r=await fetch(P.pages_base+k,{cache:'no-store',credentials:'same-origin'}); return r.ok?await r.text():null; } }catch(e){} return null; };
   const prev=window.setPatternResult; products();
   if(typeof prev==='function') window.setPatternResult=function(res){ const r=prev.apply(this,arguments); try{ update(res); }catch(e){ console.warn('community pages',e); } return r; };
 })();
@@ -18063,11 +18075,23 @@ html body .prd-r>.prd-w{overflow:visible;text-overflow:clip;min-width:0}
 <style id="ew-style">/* the Empathy window: one row for each thing counted; a row with ">" opens who wrote it and the examples */
 #empathy .ew-note{display:none;margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--ink2,#5A5240)}
 #empathy.hx-on .ew-note{display:block}
-#empathy .ew-words{position:relative;margin:12px 0 6px;padding:18px 16px 14px;border:1px solid rgba(201,154,46,.45);border-radius:16px;background:linear-gradient(160deg,rgba(255,214,120,.16),rgba(255,214,120,.04) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 26px -20px rgba(120,80,0,.6)}
+#empathy .ew-sec{margin:6px 2px 1px;font-size:18px;font-weight:800;color:var(--ink,#1f1e1d)}
+#empathy .ew-tone:not(:empty){margin-bottom:16px}
+#empathy .ew-def{margin:0 2px 7px;font-size:13.5px;line-height:1.4;color:var(--ink2,#5A5240)}
+#empathy .ew-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){#empathy .ew-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#empathy .ew-tile{padding:8px 10px;border:1px solid var(--line2,rgba(120,100,60,.28));border-left:4px solid #d99a2b;border-radius:12px;background:var(--card,#fff);box-shadow:0 10px 22px -16px rgba(60,40,0,.55)}
+#empathy .ew-tile small{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2,#5A5240)}
+#empathy .ew-tile strong{display:block;font-size:26px;line-height:1.15;color:var(--ink,#1f1e1d);font-variant-numeric:tabular-nums}
+#empathy .ew-tile span{display:block;font-size:12.5px;line-height:1.3;color:var(--ink2,#5A5240)}
+#empathy .ew-chart{padding:8px;border:1px solid var(--line2,rgba(120,100,60,.28));border-radius:12px;background:var(--card,#fff);box-shadow:0 10px 22px -16px rgba(60,40,0,.55);--vc-axis:rgba(120,100,60,.45);--vc-grid:rgba(120,100,60,.18);--vc-ink:var(--ink,#1f1e1d);--vc-ink2:var(--ink2,#5A5240);--vc-cat1:#d99a2b;--vc-surface:var(--card,#fff)}
+#empathy .ew-chart svg{display:block;width:100%;height:auto}
+#empathy .ew-words{position:relative;margin:12px 0 16px;padding:18px 16px 14px;border:1px solid rgba(201,154,46,.45);border-radius:16px;background:linear-gradient(160deg,rgba(255,214,120,.16),rgba(255,214,120,.04) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 26px -20px rgba(120,80,0,.6)}
 #empathy .ew-words .ew-tag{position:absolute;top:-9px;left:14px;padding:1px 9px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#3a2600;background:linear-gradient(180deg,#ffe2a1,#e8b04a);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px -1px rgba(80,45,0,.4)}
-#empathy .ew-words h3{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--ink2,#5A5240)}
+#empathy .ew-words.ew-empty{display:none}
 #empathy .ew-words p{margin:0;font-size:15px;line-height:1.5;color:var(--ink,#1f1e1d)}
-#empathy .ew-words div+div{margin-top:10px;padding-top:10px;border-top:1px solid rgba(201,154,46,.25)}
+#empathy .ew-words p.ew-def{font-size:13.5px;color:var(--ink2,#5A5240)}
+#empathy .ew-words p+p{margin-top:9px}
 #empathy #ew-root{max-width:760px}
 #empathy .ew-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 2px 4px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#5A5240)}
 #empathy .ew-h b{font-size:15px;letter-spacing:0;color:var(--ink,#1f1e1d);font-variant-numeric:tabular-nums}
@@ -18135,17 +18159,33 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
   if(!ns) return;
   row(set,'during','During conflicts',ns.length,max,function(box){ var by={}, ex=[]; ns.forEach(function(n){ var m=msg(n); if(!m) return; by[m.who]=(by[m.who]||0)+1; ex.push({n:n,who:m.who,text:m.text}); }); people(box,by,ex.slice(0,8)); });
  }
- function explain(root,w){
-  if(!w||!w.meaning||!w.impact) return; var box=el('div','ew-words'), tag=el('span','ew-tag','Insights'); box.append(tag);
-  [['What it means',w.meaning],['Possible impact',w.impact]].forEach(function(p){ var part=el('div'); part.append(el('h3','',p[0]),el('p','',p[1])); box.append(part); });
-  root.append(box);
+ var DEF={'FAS':'Felixa Aggregate Score: strength, 0 to 100','Messages showing it':'With this tone','Detection rate':'Share of messages with it','Strength when present':'How strong in those, 0 to 100'};
+ /* the Empathetic tone (one of the 13): its numbers and its graph, read from the run's own page of that tone. Without the page there is no block. */
+ function tone(box,frame,cared){
+  if(!window.hmPage) return;
+  window.hmPage('tone/Empathetic').then(function(html){
+   if(!html||!box.isConnected) return; var d=new DOMParser().parseFromString(html,'text/html');
+   var kpis=[].slice.call(d.querySelectorAll('.dash-kpi')); if(!kpis.length) return;
+   box.append(el('h2','ew-sec','Empathetic tone'),el('p','ew-def','How empathetic the messages sound.'));
+   var rate=null; kpis.forEach(function(k){ if(k.querySelector('small')&&k.querySelector('small').textContent.trim()==='Detection rate') rate=parseFloat(k.querySelector('strong').textContent); });
+   if(frame&&frame.isConnected&&isFinite(rate)){ frame.append(el('p','',rate>0?(rate<15?'In tone, only a few messages sounded empathetic.':rate<40?'In tone, a fair part of the messages sounded empathetic.':'In tone, many of the messages sounded empathetic.')
+     :(cared?'In tone, no message stood out as empathetic, so the care showed more in what people did than in how they sounded.':'In tone, no message stood out as empathetic.'))); frame.classList.remove('ew-empty'); }
+   var tiles=el('div','ew-tiles'); kpis.forEach(function(k){ var q=function(t){ var e=k.querySelector(t); return e?e.textContent.trim():''; }, name=q('small'), of=/^of \d+/.exec(q('span')); var t=el('div','ew-tile'); t.append(el('small','',name),el('strong','',q('strong')),el('span','',(DEF[name]||q('span'))+(name==='Messages showing it'&&of?', '+of[0]:''))); tiles.append(t); }); box.append(tiles);
+   var svg=d.querySelector(window.innerWidth<=640?'.vc-narrow svg':'.vc-wide svg')||d.querySelector('svg.vc-svg'); if(!svg) return;
+   svg.querySelectorAll('.vc-cross,.vc-hit').forEach(function(n){ n.remove(); });
+   box.append(el('h2','ew-h','How often it shows up'),el('p','ew-def','Messages with this tone per 100, day by day.'));
+   var c=el('div','ew-chart'); c.append(document.importNode(svg,true)); box.append(c);
+  });
  }
  function draw(){
   var root=document.getElementById('ew-root'); if(!root) return; root.textContent='';
   root.append(el('p','ew-note','Counts wording that shows empathy, someone struggling, or a brush-off. It describes messages, never people, and can miss or misread some. “During conflicts” counts replies that acknowledge a feeling while a conflict is going on. Insights are written by AI from these results. They are a general guide, not a judgement of anyone.'));
   var rd=reading(), ns=replies();
+  var sum=el('div','ew-words ew-empty'); sum.append(el('span','ew-tag','Insights')); root.append(sum);
+  if(rd&&rd.indicators){ sum.classList.remove('ew-empty'); sum.append(el('p','ew-def','Caring replies, people struggling and brush-offs, message by message.'));
+   if(rd.words&&rd.words.meaning&&rd.words.impact) sum.append(el('p','',rd.words.meaning),el('p','',rd.words.impact)); }
+  var top=el('div','ew-tone'); root.append(top); tone(top,sum,!!(rd&&num(rd.care_messages)));
   if(!rd||!rd.indicators){ var s=el('div','ew-set'), r=el('div','ew-row'); r.style.cssText='grid-template-columns:1fr'; r.append(el('span','','The full empathy reading is not available for this chat.')); s.append(r); root.append(s); conflicts(s,ns,ns?ns.length:1); return; }
-  explain(root,rd.words);
   var care=CARE.map(function(c){ return rd.indicators[c[0]]||{count:0}; }), max=Math.max.apply(null,[1,ns?ns.length:0].concat(care.map(function(d){ return num(d.count); })));
   var set=head(root,'Shows empathy',num(rd.care_messages)||!(ns&&ns.length)?num(rd.care_messages)+' of '+num(rd.read):null);
   CARE.forEach(function(c,i){ var d=care[i]; row(set,c[0],c[1],num(d.count),max,function(box){ people(box,d.by,d.examples); }); });
