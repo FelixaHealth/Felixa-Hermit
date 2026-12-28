@@ -5535,8 +5535,9 @@ const FOROWS={};
    const meta=mk('span','fo-em',[fdate(r[1]),r[6],r[4],r[5]].filter(Boolean).join(' · ')), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[3]==='0'?' zero':''),r[3]==='0'?'No High Risk':''); if(r[3]!=='0') hr.append(mk('span','db-w','High Risk: '),mk('span','db-n','HR '),document.createTextNode(String(r[3]).replace(/\s*HR$/,''))); st.append(mk('span','db-w','Stage '),document.createTextNode(r[2]||'S0'));
    const b=ib('minus','Remove '+r[0]+' from '+f.name,'dng'); b.addEventListener('click',()=>ask(d,'prepend','Remove "'+r[0]+'" from "'+f.name+'"?','Remove',()=>{ f.rows.splice(f.rows.indexOf(r),1); f.n=Math.max(0,f.n-1); SEL.delete(r); render(); focusF(f,'View'); say(r[0]+' removed from '+f.name+'.'); },{tag:'div',focus:b}));
    ev.append(lb,meta,st); if(!(r[2]==='not read'&&r[3]==='not read')) ev.append(hr);      /* one "not read" says it */
-   const src=r[8]&&window.ANSRC&&window.ANSRC(r[8]); if(src){ ev.classList.add('fo-file');
+   const src=r[2]!=='not read'&&r[8]&&window.ANSRC&&window.ANSRC(r[8]); if(src){ ev.classList.add('fo-file');
      const key=(cls,name,icon,tap)=>{ const k=mk('button','ib fo-radar '+cls); k.type='button'; k.title=name; k.setAttribute('aria-label',name+': '+r[0]); k.innerHTML=sv(icon); k.addEventListener('click',e=>{ e.stopPropagation(); tap(); }); ev.append(k); };
+     key('fo-open','Open','<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',()=>{ window.HMTORADAR=false; if(window.ANRESULT) window.ANRESULT(r,src); });
      key('fo-to','Show on the Radar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',()=>{ window.HMTORADAR=false; if(window.ANRADAR) window.ANRADAR(src.id,src.real||src.id); });
      key('fo-an','Analyze','<path d="M5 20v-6M12 20V9M19 20V4"/>',()=>{ window.HMTORADAR=false; window.show('source'); if(window.ANUSE) window.ANUSE(src.id); if(window.ANOPEN) window.ANOPEN(1); window.scrollTo(0,0); }); }
    ev.append(b); d.appendChild(ev); });
@@ -5606,13 +5607,14 @@ const FOROWS={};
         if(!same){ all.push(x); return; } const have=new Set(same.rows.map(r=>JSON.stringify(r))), more=x.rows.filter(r=>!have.has(JSON.stringify(r))); same.rows=same.rows.concat(more); same.n=(+same.n||0)+more.length; });
       d={f:all}; localStorage.setItem(key,JSON.stringify(d)); localStorage.removeItem(was); } }catch(e){}
   if(d&&Array.isArray(d.f)){ const old=d.f.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).map(x=>({id:++fid,name:x.name,n:+x.n||0,tag:x.tag||'',auto:!!x.auto,open:false,rows:x.rows.filter(Array.isArray)}));
+   const named=t=>String(t).replace(/^Run (\d+):/,'Result $1:'); old.forEach(f=>{ f.name=named(f.name); f.rows.forEach(r=>{ r[0]=named(r[0]); }); });
    old.forEach(f=>f.rows.forEach(r=>{ if(r[7]&&r[7].Status==='Started') r[7].Status='Not finished: the page was closed'; })); const made=FOL.splice(0,FOL.length); FOL.push(...old,...made); }
   keepKey=key; render(); });
 window.FOLFORGET=()=>{ keepKey=null; };
 
  /* the Analytics window stores every run here: its settings and, later, its results. Never chat text. */
  window.FOLH={names:()=>FOL.map(f=>f.name),
-   lastRun:()=>FOL.reduce((n,f)=>f.rows.reduce((m,r)=>{ const x=/^Run (\d+)\b/.exec(r[0]); return x?Math.max(m,+x[1]):m; },n),0),
+   lastRun:()=>FOL.reduce((n,f)=>f.rows.reduce((m,r)=>{ const x=/^(?:Run|Result) (\d+)\b/.exec(r[0]); return x?Math.max(m,+x[1]):m; },n),0),
    drop:(name,row)=>{ const f=FOL.find(x=>x.name===name), i=f?f.rows.indexOf(row):-1; if(i<0) return; f.rows.splice(i,1); f.n=Math.max(0,f.n-1); SEL.delete(row); if(f.auto&&!f.rows.length&&!recsOf(f).length) FOL.splice(FOL.indexOf(f),1); render(); },   /* a run that did not finish leaves nothing behind */
   add:(folder,row,o)=>{ let f=folder&&FOL.find(x=>x.name===folder);
    if(!f){ let nm=o.name, k=1; while(FOL.some(x=>x.name===nm)) nm=o.name+' ('+(++k)+')'; f={id:++fid,name:nm,n:0,tag:o.tag||'',auto:true,open:false,rows:[]}; FOL.push(f); }
@@ -6045,7 +6047,7 @@ function usDraw(){
  const R=(typeof RUNS!=='undefined'?RUNS:[]).filter(r=>r.live), ai=r=>{ const e=r.res&&r.res.summary&&r.res.summary.engine_used; return e&&e.key&&e.key!=='rules'; };
  $('#us-n').textContent=R.length; $('#us-t').textContent='not read'; $('#us-c').textContent=R.length&&!R.some(ai)?(window.__canPick?'$0 (word rules, no AI)':'$0'):'not read';
  $('#us-note').textContent=R.length?(window.__canPick?'Read from each run\u2019s engine result. The engine reports no token counts, so tokens and cost are not read for runs that used an AI model. The app keeps no usage history between visits.':'Read from each run. The app keeps no usage history between visits.'):'No analysis of yours yet. The demo chat is not counted.';
- const rows=R.map((r,i)=>[r,i+1]).reverse().map(([r,no])=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}, file=r.res.meta&&r.res.meta.file, d=new Date(r.at), name='Run '+no+(file?': '+file:'')+(isNaN(d)?'':' ('+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+')'); return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(name)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
+ const rows=R.map((r,i)=>[r,i+1]).reverse().map(([r,no])=>{ const s=(r.res&&r.res.summary)||{}, e=s.engine_used||{}, sp=s.speed||{}, file=r.res.meta&&r.res.meta.file, d=new Date(r.at), name='Result '+no+(file?': '+file:'')+(isNaN(d)?'':' ('+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+')'); return `<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${escH(name)}</td><td>${s.messages_read==null?'not read':s.messages_read+' of '+(s.messages_total==null?'?':s.messages_total)}</td><td>${escH(e.key?((window.__readerHidden&&window.__readerHidden())?'Hermit':((typeof ENGINE_NAMES!=='undefined'&&ENGINE_NAMES[e.key])||e.key)+(e.model?', '+e.model:'')):'not read')}</td><td>${sp.ai_calls==null?'not read':sp.ai_calls}</td><td>${sp.seconds==null?'not read':(+sp.seconds).toFixed(2)+' s'}</td></tr>`; });
  $('#us-tab').innerHTML='<tr class="k"><td>Run</td><td>Messages read</td><td>Engine</td><td>AI calls</td><td>Time</td></tr>'+rows.join('');
  if(usSrv) usServer();
  $('#us-eng').innerHTML='<tr class="k"><td>Engine</td><td>In / 1M</td><td>Out / 1M</td><td>Typical analysis</td></tr>'+ENG.map((e,ei)=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${e[0]}${engTags(ei).map(t=>` <span class="pill" style="font-size:12.5px;padding:0 6px;height:auto;line-height:18px;white-space:nowrap;display:inline-block">${t}</span>`).join('')}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="2" value="${e[2]}" aria-label="${e[0]} input price per 1M tokens">`:'$0'}</td><td>${(e[2]||e[3])?`<input class="pr-in" type="number" min="0" step="0.01" data-e="${ei}" data-f="3" value="${e[3]}" aria-label="${e[0]} output price per 1M tokens">`:'$0'}</td><td>${e[2]||e[3]?'$'+((11000*e[2]+1300*e[3])/1e6).toFixed(3):'$0.000'}</td></tr>`).join('');
@@ -9700,6 +9702,11 @@ show('radar');
   document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.nv')) window.HMTORADAR=false; },true);
   /* the file a run read, while the Database still holds it */
   window.ANSRC=ref=>{ const all=getSrc().filter(x=>String(x.label||'')===String(ref.label||'')); return all.find(x=>x.id===ref.id)||all.pop()||null; };
+  /* open a result: the one just made is at hand, an earlier one is read from its file */
+  window.ANRESULT=(row,src)=>{ const key=src.real||src.id, c=FREAD.get(key), R=window.HermitRec, open=()=>{ window.show('results'); window.scrollTo(0,0); };
+    if(row===lastRow&&st&&st.prog&&st.prog.done){ open(); return; }
+    if(c){ setPatternResult(c.res,c.meta,c.msgs); open(); return; }
+    if(R&&R.land) R.land(()=>quick(src.id),()=>{ if(PTB.res) FREAD.set(key,{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}); setTimeout(open,0); }); };
   window.ANHAS=name=>getSrc().some(r=>String(r.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name);
 
   /* ---- 2. Timeframe and volume ---- */
@@ -10062,12 +10069,12 @@ show('radar');
     const when=d.getDate()+' '+MON[d.getMonth()]+', '+pad2(d.getHours())+':'+pad2(d.getMinutes());
     const src=r?window.SRC.name(r.k):'Source', lv=st.saved?st.saved.lv:st.lv, frame='';   /* the frame and level are filled in from the engine result when the run finishes */
     const info={'Run at':when,Type:live?'Live':'Uploaded',Source:src,Period:perText(),Messages:fmtN(v),Sensitivity:lv+(st.saved&&st.saved.reason?' (reason saved)':''),'Looks for':anList().join(', '),Status:sched()?'Not scheduled (scheduling is not connected)':'Started'};
-    const row=['Run '+runNo+': '+src,todayIso(),'not read','not read',live?'Live':'Uploaded',PLATK[r&&r.k]||'Other',frame,info,r?{id:r.id,label:r.label}:null]; lastRow=row;
-    return window.FOLH.add(st.fold||'',row,{name:('Run '+runNo+': '+src+' ('+when+')').slice(0,60),tag:''});
+    const row=['Result '+runNo+': '+src,todayIso(),'not read','not read',live?'Live':'Uploaded',PLATK[r&&r.k]||'Other',frame,info,r?{id:r.id,label:r.label}:null]; lastRow=row;
+    return window.FOLH.add(st.fold||'',row,{name:'Result '+runNo+' ('+when+')',tag:''});
   }
   function folderRow(){
     const names=window.FOLH.names(); if(st.fold&&!names.includes(st.fold)) st.fold='';
-    const fs=h('select',{class:'an-in','aria-label':'Folder for this run','data-fk':'fold'},h('option',{value:'',text:'This run'}),names.map(n=>h('option',{value:n,text:n,selected:st.fold===n})));
+    const fs=h('select',{class:'an-in','aria-label':'Folder for this run','data-fk':'fold'},h('option',{value:'',text:'This result'}),names.map(n=>h('option',{value:n,text:n,selected:st.fold===n})));
     fs.addEventListener('change',()=>{ st.fold=fs.value; paintPanel(); focusFk('fold'); });
     const O=window.OVH, plus=O.ib('plus','New folder: choose its name'); plus.setAttribute('data-fk','fold-plus'); plus.addEventListener('click',()=>{ st.fadd=true; st.fnm=''; st.fcf=false; st.ferr=''; paintPanel(); focusFk('foldname'); });
     const mk=(k,l,c,fn)=>{ const b=O.ib(k,l,c); b.addEventListener('click',fn); return b; };
@@ -16022,7 +16029,7 @@ window.LiveRadar=(function(){
     var marked={}, said={}, at=function(o,n){ return o[n]||(o[n]=[]); };
     EXS.forEach(function(x){ x.marks.forEach(function(q){ if('TIEGRQ'.indexOf(q[0])>=0) at(marked,x.ns[q[1]-1]).push(q[0]); }); });
     var tv=temCur(); if(tv) tv.items.forEach(function(t){ if(t.counted||t.hr) at(said,t.g).push(t.hr?'High Risk':t.name); });
-    return Array.from(STM.msgs.keys()).map(Number).sort(function(a,b){ return a-b; }).map(function(n){ var m=STM.msgs.get(n)||{}; return {n:n,who:String(m.who||''),text:String(m.text==null?'':m.text),marks:marked[n]||[],tags:said[n]||[],stage:GSTG[n]||0}; });
+    return Array.from(STM.msgs.keys()).map(Number).sort(function(a,b){ return a-b; }).map(function(n){ var m=STM.msgs.get(n)||{}; return {n:n,who:String(m.who||''),text:String(m.text==null?'':m.text),marks:marked[n]||[],tags:said[n]||[],stage:GSTG[n]||0,at:m.at||null}; });
   }
   var blank=false;      /* start new: an empty Radar, ready for the next talk */
   var waiting=false;      /* a talk is being read: the screen stays empty, so an earlier talk is never taken for it */
@@ -16030,13 +16037,14 @@ window.LiveRadar=(function(){
     if(waiting||blank) return false;
     if(!(STM&&STM.source!=='live'&&STM.msgs.size)) setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source);
     var all=chatLines(); if(!all.length) return false;
-    reset(); rdRebuild(); rp={all:all,pos:1,timer:0}; drawn=false; paint(); seek(all.length); return true;
+    reset(); rdRebuild(); var box=con(); if(all.filter(function(x){ return x.at; }).length*2>=all.length) box.dataset.words='1'; else delete box.dataset.words;
+    rp={all:all,pos:1,timer:0}; drawn=false; paint(); seek(all.length); return true;
   }
   function seek(pos){
     if(!rp) return;
     rp.pos=Math.max(1,Math.min(rp.all.length,pos));
     var cut=rp.all.slice(Math.max(0,rp.pos-300),rp.pos);      /* the last 300 lines are enough for the screen, however long the chat is */
-    msgs=cut.map(function(m,i){ return {n:i+1,no:m.n,who:m.who,text:m.text,at:new Date((i+1)*STEP).toISOString(),tags:m.tags,voice:null}; });
+    msgs=cut.map(function(m,i){ return {n:i+1,no:m.n,who:m.who,text:m.text,at:new Date((i+1)*STEP).toISOString(),clock:String(m.at||'').slice(11,16),tags:m.tags,voice:null}; });
     stages=cut.map(function(m){ return m.stage; }); stage=stages[stages.length-1]||0;
     marks=[]; cut.forEach(function(m,i){ m.marks.forEach(function(k){ mark(i+1,k); }); });
     RD.play=false; RD.n=cut[cut.length-1].n; RD.hist=null; rdFrame(true); trails(); words(); say();
@@ -16079,7 +16087,7 @@ window.LiveRadar=(function(){
     if(!rp){ delete c.dataset.play; delete c.dataset.words; delete list.dataset.n; list.textContent=''; return; }
     c.dataset.play='1';
     q('txt').setAttribute('aria-pressed',c.dataset.words?'true':'false');
-    if(c.dataset.words&&list.dataset.n!==rp.pos+':'+rp.all.length){ list.dataset.n=rp.pos+':'+rp.all.length; list.textContent=''; msgs.forEach(function(m){ var li=el('li'); li.appendChild(el('b','',String(m.who))); li.appendChild(document.createTextNode(m.text)); list.appendChild(li); }); list.scrollTop=list.scrollHeight; }
+    if(c.dataset.words&&list.dataset.n!==rp.pos+':'+rp.all.length){ list.dataset.n=rp.pos+':'+rp.all.length; list.textContent=''; msgs.forEach(function(m){ var li=el('li'); if(m.clock) li.appendChild(el('time','',m.clock)); li.appendChild(el('b','',String(m.who))); li.appendChild(document.createTextNode(m.text)); list.appendChild(li); }); list.scrollTop=list.scrollHeight; }
     var word=rp.timer?'Pause':'Play'; if(play.title!==word){ play.title=word; play.setAttribute('aria-label',word); play.innerHTML=ico(rp.timer?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',24); }
   }
   function tint(who){ var i=rp?RDALL.indexOf(who):(+String(who).split(' ')[1]||1)-1; return VOICE[Math.max(0,i)%VOICE.length]; }
@@ -16359,7 +16367,7 @@ window.LiveRadar=(function(){
       });
     }
     var every=span>600000?120000:span>240000?60000:span>90000?30000:15000; g.font='10px '+font; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=ink; g.globalAlpha=0.6;
-    if(rp) msgs.slice(from0).forEach(function(m,i){ if(i%(5*Math.ceil((span/STEP+1)/(5*Math.max(1,(R-L)/28))))===0) g.fillText(m.no,Math.max(L+10,Math.min(w-18,X(Date.parse(m.at)))),h-axis/2); });
+    if(rp) msgs.slice(from0).forEach(function(m,i){ if(i%(5*Math.ceil((span/STEP+1)/(5*Math.max(1,(R-L)/(m.clock?40:28)))))===0) g.fillText(m.clock||m.no,Math.max(L+10,Math.min(w-18,X(Date.parse(m.at)))),h-axis/2); });
     else for(var t=0;t<=span;t+=every) g.fillText(Math.floor(t/60000)+':'+('0'+Math.floor(t/1000)%60).slice(-2),Math.max(L+10,Math.min(w-18,X(t0+t))),h-axis/2);
     g.globalAlpha=1;
   }
@@ -16782,7 +16790,7 @@ html body #hm-con#hm-con .hc-go button[hidden]{display:none!important}
 html body #hm-con#hm-con[data-from=up] .hc-go :is(.hc-up,.hc-mic){display:none!important}
 html body #hm-con#hm-con[data-from=up] .hc-go .hc-play{order:-1}
 #hm-con .hc-words{display:none;list-style:none;margin:0;padding:6px 8px;overflow:auto;border:1px solid rgba(226,182,73,.45);border-radius:10px;font-size:12px;line-height:17px;text-align:left}
-#hm-con .hc-words li{margin:0 0 3px}#hm-con .hc-words b{display:inline-block;min-width:16px;margin-right:6px;color:#ffc04a}
+#hm-con .hc-words li{margin:0 0 3px}#hm-con .hc-words time{margin-right:6px;opacity:.65;font-variant-numeric:tabular-nums}#hm-con .hc-words b{display:inline-block;min-width:16px;margin-right:6px;color:#ffc04a}
 html body #hm-con#hm-con#hm-con#hm-con[data-words] .hc-pat{display:none!important}
 html body #hm-con#hm-con#hm-con#hm-con[data-words] .hc-words{display:block!important;flex:1 1 0!important;min-height:140px!important}
 /* analyse is always the last key */
@@ -16846,6 +16854,10 @@ html body.live-radar #vr-win#vr-win[data-stage=listen] .vr-acts .vr-ib{width:100
 #vr-win[data-mini][data-stage=listen] .vr-act:has(.vr-ib.stop){background:linear-gradient(180deg,#e2553f,#a8301c);border-color:#ff8a78;color:#fff}
 #hm-con .hc-ai{flex:none;font-size:11px;font-weight:700;line-height:14px;padding:1px 6px;border-radius:5px;border:1px solid #f7a21b;color:#ffc04a}
 #hm-con .hc-ai[hidden]{display:none}
+html body #hm-con#hm-con#hm-con#hm-con[data-words]:not([data-big]):not([data-more]) .hc-sig{flex:0 0 68px!important;min-height:68px!important;height:68px!important;overflow:auto}
+html body #hm-con#hm-con#hm-con#hm-con[data-words] ul.hc-attr{max-height:36px}
+html body #hm-con#hm-con#hm-con#hm-con[data-words]:not([data-big]):not([data-more]) .hc-mid{flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important}
+html body #hm-con#hm-con#hm-con#hm-con[data-words] .hc-words{min-height:100px!important}
 html body #hm-con#hm-con ul.hc-attr{list-style:none;margin:0;padding:3px;flex:none;width:100%;box-sizing:border-box;align-self:stretch;grid-column:1/-1;max-height:112px;overflow:auto;display:flex;flex-direction:column;gap:3px;border:1px solid rgba(226,182,73,.35);border-radius:8px}
 html body #hm-con#hm-con ul.hc-attr[hidden]{display:none}
 html body #hm-con#hm-con ul.hc-attr li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:none;padding:2px 4px;border-radius:5px;background:linear-gradient(180deg,#070604,#151109)}
