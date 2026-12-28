@@ -88,3 +88,21 @@ body{place-items:start center;padding:12px 0}
 main>img.flogo{margin-bottom:12px}
 #fa.back .fx{order:2}#fa.back .opts{order:3}
 .links{gap:4px 14px}.links .lnk{font-size:12px}
+
+/* velvet black, no glow */
+html{background:#09080B}body{background:linear-gradient(180deg,#100F13 0%,#09080B 100%)!important}
+:root{--glow:0,0,0}
+button.go,#fl button.go,#fa.back .face{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.45)}
+#fa .face svg{stroke:var(--acc)}#fa.back .face svg{stroke:var(--ink)}
+.opts .lnk,.links .lnk,button.lnk{font-weight:400;font-size:12.5px}
+main>img.flogo{margin-bottom:12px}h1#lead{margin:0 0 6px}
+p.tl{display:none}
+
+img.flogo,main>.logo{animation:none!important}
+/* natural width */
+#fa button.go,#fa .face,#fa .alt{width:auto;align-self:center;padding:0 28px}
+#fa{width:min(280px,100%);margin:0 auto}
+#fa .lnk,#fa button.lnk{padding:0;line-height:1.2}#who{line-height:1.2}#fa .opts{align-items:center}
+#fa .opts{height:16px;line-height:16px}#fa .opts .lnk{line-height:16px}#fa .links .lnk,#fa #toCode{line-height:1.2}
+#fa .or{height:16px;line-height:16px}#fa .links{margin-top:10px}
+#fa .links{margin-top:11px}
