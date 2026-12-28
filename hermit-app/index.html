@@ -3976,7 +3976,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   var done=false;
   function start(){ if(done) return; done=true; try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){}
     w.classList.add('wl-out'); document.documentElement.classList.remove('wl-on');
-    var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); else if(typeof window.show==='function') window.show('flow');
+    if(typeof window.show==='function') window.show('overview'); else { var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); }
     setTimeout(function(){ if(done){ w.hidden=true; if(F) F.pause(); } },460); }
   go.addEventListener('click',start);
   /* the Hermit logo in the sidebar opens the Welcome screen again, without reloading the page */
@@ -14067,8 +14067,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function startWhereAllowed(){ var v=visId(); if(typeof window.show!=='function') return; if(oneRadar()){ cur=null; window.show('radar'); return; } if(v&&!pageOn(v)){ cur=null; window.show('overview'); } }
   /* a notice waits until the welcome screen has gone, so it never lies across Start */
   function afterWelcome(t){ var w=document.getElementById('welcome'); if(w&&!w.hidden&&w.getClientRects().length){ setTimeout(function(){ afterWelcome(t); },600); return; } toast(t); }
-  function underServerPlan(p){ srv=p; decide(false); startWhereAllowed(); featInstall(); featApply(); vipLook();
-    var d=/^Trial: (\d+) /.exec(p.message||''); if(p.state==='trial'&&d&&+d[1]<=30){ var seen=false;      /* said only when the end is near: the owner's own organisation is kept a year ahead */ try{ seen=sessionStorage.getItem('hermit.trial.said')==='1'; sessionStorage.setItem('hermit.trial.said','1'); }catch(e){} if(!seen) afterWelcome(p.message); } }
+  function underServerPlan(p){ srv=p; decide(false); startWhereAllowed(); featInstall(); featApply(); vipLook(); }
   function go(){ serverPlan().then(function(p){ if(p){ underServerPlan(p); return; } ownLicence(); }); }
   function ownLicence(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
       return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
