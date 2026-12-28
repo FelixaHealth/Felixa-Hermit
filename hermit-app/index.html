@@ -5884,11 +5884,12 @@ window.FOLFORGET=()=>{ keepKey=null; };
  const bar=$('#mbar'), title=$('#mtitle'); if(!bar||!title) return; const mk=window.OVH.mk;
  const pick=mk('label'); pick.id='mpick';
  pick.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18M8 7h4M8 11h4M8 15h4"/></svg><span aria-hidden="true">&#9662;</span>';
+ const home=mk('button'); home.type='button'; home.id='mhome'; home.setAttribute('aria-label','Organization'); home.title='Organization'; home.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18M8 7h4M8 11h4M8 15h4"/></svg>'; home.addEventListener('click',()=>show('overview')); $('#menubtn').after(home);
  const sel=mk('select'); sel.setAttribute('aria-label','Organization or environment'); pick.append(sel); $('#menubtn').after(pick);
  function fill(){ sel.textContent=''; const add=(v,t)=>{ const o=mk('option',null,t); o.value=v; sel.append(o); }; add('',$('#ov-h1').textContent);
   if(window.ENVAPI) ENVAPI.info().forEach(e=>{ add(e.uid,e.name); if(e.current&&!$('#environment').classList.contains('hide')) sel.value=e.uid; }); }
  sel.addEventListener('change',()=>{ const v=sel.value; if(!v) show('overview'); else { const e=ENVAPI.info().find(x=>String(x.uid)===v); if(e) ENVAPI.open(e.uid); } });
- function quiet(){ const sec=[...document.querySelectorAll('main section[id]')].find(x=>!x.classList.contains('hide')&&x.offsetParent);
+ function quiet(){ const _o=$('#overview'); home.hidden=!!_o&&!_o.classList.contains('hide')&&!!_o.offsetParent; const sec=[...document.querySelectorAll('main section[id]')].find(x=>!x.classList.contains('hide')&&x.offsetParent);
   bar.classList.toggle('quiet',!!sec&&(sec.id==='overview'||sec.id==='environment'||[...sec.querySelectorAll('h1,h2')].some(h=>h.offsetParent&&h.textContent.trim().toLowerCase()===title.textContent.trim().toLowerCase()))); }
  const later=()=>setTimeout(()=>{ fill(); quiet(); },0);
  { const _s=show; show=function(){ const r=_s.apply(this,arguments); later(); return r; }; }
@@ -13251,6 +13252,11 @@ a.ib{text-decoration:none}
 .envc-act .ib{width:44px;height:44px;flex:none}
 .ovx-h .ib.pri,.mhead .ib.pri,.envact.ib{width:46px;height:46px;min-height:0;padding:0}
 @media(max-width:700px){.ovx-h .ib.pri,.mhead .ib.pri{width:100%;border-radius:12px}}
+
+/* the Add button of the environments: small, flat, one colour */
+/* back to the organization from any other page */
+#mhome{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0!important;border-radius:50%!important}
+#mhome[hidden]{display:none}
 /* chips of the Setup band: an icon, then the value */
 .hb-chip{flex-direction:row;align-items:center;gap:11px}
 .hb-chip .k{display:inline-flex;align-items:center;opacity:.9;text-transform:none;letter-spacing:0;flex:none}
@@ -17781,6 +17787,10 @@ html body #mbar #fc-open#fc-open~#mbar-look{margin-left:0!important}
 html:not(.hm) body #mbar #fc-open#fc-open.fc-launch{background:#fffdf8!important;border:1px solid #d7ccb4!important;color:#1a1204!important;box-shadow:0 3px 0 rgba(150,105,30,.38),0 6px 11px -3px rgba(80,55,10,.28)!important}
 html body #mbar #fc-open#fc-open .bi{background:none!important;box-shadow:none!important;color:inherit}
 }
+/* the Add button of the environments: small, flat, one colour */
+html body #overview #ov-envs .ovx-h #env-new.ib.pri{width:32px!important;height:32px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;background-image:none!important;border:1px solid var(--line2)!important;color:var(--ink)!important;box-shadow:none!important;filter:none!important}
+html body #overview #ov-envs .ovx-h #env-new.ib.pri svg{width:15px;height:15px}
+html body #overview #ov-envs .ovx-h #env-new.ib.pri svg *{fill:none!important;stroke:currentColor!important}
 </style>
 </body>
 </html>
