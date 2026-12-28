@@ -7800,7 +7800,7 @@ function drawOvChart(){
   <svg id="ovmini" viewBox="0 0 1000 90" width="100%" role="group" aria-label="Timeline of the whole chat. Drag the window or its edges to zoom the chart above." style="touch-action:none;cursor:grab;display:block">${q}<rect id="ovwin" x="${L}" y="2" width="${R-L}" height="72" rx="4" fill="#d19343" fill-opacity=".14" stroke="#9a6623" stroke-width="2"/><rect id="ovha" x="${L-4}" y="22" width="8" height="32" rx="3" fill="#9a6623" style="cursor:ew-resize"/><rect id="ovhb" x="${R-4}" y="22" width="8" height="32" rx="3" fill="#9a6623" style="cursor:ew-resize"/></svg>
   <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:15px"><label>From message <input type="range" id="ovfrom" min="1" max="${NMSG}" value="1" style="vertical-align:middle"></label><label>To message <input type="range" id="ovto" min="1" max="${NMSG}" value="${NMSG}" style="vertical-align:middle"></label></div></div>
   <div class="layb" style="margin-top:10px"></div>
-  <details class="ov-leg"><summary>Legend: lines and marks</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:12px 0 0;font-size:15px">${items.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>
+  <details class="ov-leg"><summary>Legend</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:12px 0 0;font-size:15px">${items.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div>
   <div id="ovdemleg" style="display:none;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 24px;margin:8px 0 0;font-size:15px;opacity:.7"><div style="grid-column:1/-1;font-weight:600">De-escalation (DEM)</div>${demItemsLeg.map(([a,t])=>`<div style="display:flex;gap:8px;align-items:center">${a}<span>${t}</span></div>`).join('')}</div></details>`;
   const set=(a,b)=>{ OVA=a; OVB=b; renderOv(); };
   host.querySelector('#ovall').onclick=()=>set(1,NMSG);
@@ -17873,6 +17873,14 @@ html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#
 html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums>.esc-sum>.hm-big{flex:none;text-align:right!important;margin:0!important;font-size:17px!important}
 html body :is(#fem,#tem,#dem,#hr,#results,#temtrac,#traction,#demtrac,#resbox2,#resbox3) .esc-sums>.esc-sum.red>.hm-l{color:var(--bad,#b3261e)}
 }
+</style>
+<style id="slim-keys">/* Legend is a small slim key; Legend and Filters are in plain weight */
+html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(details.ov-leg,details.legd){border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important}
+html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(.ov-leg,.legd)>summary{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-height:0!important;height:26px;padding:0 10px!important;margin:0!important;border:1px solid rgba(232,190,90,.28)!important;border-radius:999px!important;background:linear-gradient(180deg,#1b191e,#121114)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 #050506!important;color:#cfc6b0!important;font-size:12px!important;font-weight:400!important;letter-spacing:.02em;line-height:1;list-style:none;cursor:pointer}
+html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(.ov-leg,.legd)>summary::-webkit-details-marker{display:none}
+html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(.ov-leg,.legd)>summary::before{content:""!important;width:5px;height:5px;border:solid #e8be5a;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);font-size:0}
+html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(.ov-leg,.legd)[open]>summary::before{transform:rotate(135deg)}
+html body .flt>summary,html body .flt>summary em{font-weight:400!important}
 </style>
 </body>
 </html>
