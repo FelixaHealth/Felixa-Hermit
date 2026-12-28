@@ -1248,6 +1248,16 @@ def hermit_check_notes(look: Mapping) -> list[str]:
     return [f"The AI checked {' and '.join(x for x, n in ((nf, f), (npat, p), (nh, h)) if n)} (up to Level 3) once against the 3 messages before and after each message they rest on."]
 
 
+def hermit_empathy(st: dict, req: Mapping, caller, ai: "ai_run.Outcome", say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None]) -> None:
+    """The Empathy pass (empathy_ai) of a Hermit run, when the track Empathy was ticked: every message is read again with the empathy codebook, by the model the Tracks read with (on the local engine the
+    strongest installed one). What it found goes into `ai`, so `tracks_result` builds the Empathy row and its reading. Nothing else of the run changes: a window that fails leaves the word-count row."""
+    engine_key, model = st["engine_key"], st["model"]
+    by = (req.get("engine") or {}).get("tracks_model") or callers.tracks_model(engine_key, model)
+    got = asyncio.run(ai_run.run_ai(st["prepared"], Reading([], st["cap"], "screening"), caller, model, engine_key, st["label_short"], second_look=False, say=say, meter=lambda pct, left: tell(97 + pct * 2 // 100, left),
+                                    depth="screening", meter_top=99, empathy=True, tracks_model=by))
+    ai.empathy_found, ai.empathy_info, ai.track_model = got.empathy_found, got.empathy_info, got.track_model
+
+
 def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
     """The run with the Hermit AI reader (hermit_reader) in place of the old AI reading: every message is read by the AI (no word-rule selection, no hand-off screen for the reader), for the cues, escalation and High Risk.
     The cues go to the engine through `Reading` exactly as the old reading's did; a message the AI did not read is not in `read_ok`, so it is never counted as calm. The word rules of `start` still run (the first result and the word-rule screen
@@ -1276,6 +1286,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     ai, look = hermit_second_look(st, res, reading, caller, say, tell); checks = check_plan = None
     cand = candidates(st, "final", ai, reading)
     checks, check_plan, look = hermit_checks(st, cand, ai, checks, check_plan, look, caller, say, tell)
+    if "empathy" in (st["req"].get("tracks") or ()): hermit_empathy(st, req, caller, ai, say, tell)
     say("Writing the result", 0, 1)
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=cand, checks=checks, check_plan=check_plan)
     drop = ("Screening: the AI checked",)                                                                              # only the patterns the AI named are checked in this mode, not every flag: the note below says what was done
