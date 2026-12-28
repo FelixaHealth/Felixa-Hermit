@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock_claude.js'), 'utf8');
-const SAMPLE = path.join(ROOT, 'demo', 'sample_chat.txt');
+const SAMPLE = path.join(ROOT, 'demo', 'sample_raid_night.txt');
 const LOADER_DIR = path.join(ROOT, 'loader');
 const SHOTS = process.env.LICENSE_SHOTS || path.join(os.tmpdir(), 'hermit-license-shots');
 fs.mkdirSync(SHOTS, { recursive: true });

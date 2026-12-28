@@ -91,8 +91,8 @@ A voice or video recording is turned into text **on the device that opens the pa
 
 ## Pattern Map: where its data comes from
 
-1. `demo/sample_chat.txt`: a made-up 180-message gaming guild chat (P A, P B, P C). It is only input.
-2. `python3 hermit-app/build_demo_snapshot.py` runs the engine on it in-process (word rules, tracks `["escalation"]`, no AI, no network) and writes the result between `<!-- DEMO:start -->` and `<!-- DEMO:end -->` in `index.html` (`demo-result`, `demo-chat`). Run it again whenever the engine's patterns or the chat change.
+1. `demo/sample_raid_night.txt`, `demo/sample_officers.txt`, `demo/sample_open_channel.txt`: three made-up chats of 10 to 59 messages from at most 10 invented people. They are only input.
+2. `python3 hermit-app/build_demo_snapshot.py` replaces the names with Person A, B, C, gives each invented person a Parent ID, runs the engine (word rules, tracks `["escalation"]`, no AI, no network) and writes the three results between `<!-- DEMO:start -->` and `<!-- DEMO:end -->` in `index.html` (`demo-result`, `demo-chat`, then `-2` and `-3`). Then `build_phantom_demo.py` rebuilds the Interactions pages of each. Run both whenever the engine's patterns or a chat change. The 1 · 2 · 3 switch at the top picks the sample.
 3. The page reads patterns by `tier` (`pre_toxic`, `toxic`; a result without `tier` counts as `pre_toxic`) into the two tabs.
 4. "Analyse a chat" (Pattern Map page): when the page is served by the engine, the file goes to `/api/upload`, `/api/analyse` runs, the job is polled and the map is drawn from the live result. The uploaded chat is deleted afterwards. Otherwise the page says live analysis needs the engine and keeps the snapshot.
 

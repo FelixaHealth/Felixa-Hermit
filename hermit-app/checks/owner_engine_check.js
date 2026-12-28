@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock_claude.js'), 'utf8');
-const SAMPLE = path.join(ROOT, 'demo', 'sample_chat.txt');
+const SAMPLE = path.join(ROOT, 'demo', 'sample_raid_night.txt');
 const SHOTS = process.env.OWNER_ENGINE_SHOTS || path.join(os.tmpdir(), 'hermit-owner-engine-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const READER_WORDS = /claude|anthropic|ollama|openai|gpt|gemini|\bengine\b|reader|\bmaster\b/i;
