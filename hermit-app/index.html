@@ -4068,13 +4068,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
 </section>
 
 <!-- SET UP -->
-<section id="setup" class="hide">
-  <div class="top"><h1>Set up your workspace</h1><span class="badge">9 steps, same window every step</span><button type="button" class="ib sp" id="setup-back" aria-label="Back to the overview" title="Back to the overview"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></div>
-  <div class="wiz">
-    <div class="steps" id="steps"></div>
-    <div class="wmain" id="wmain"></div>
-  </div>
-</section>
+<section id="setup" class="hide"></section>
 
 <!-- OVERVIEW -->
 <section id="overview">
@@ -5035,42 +5029,23 @@ $$('#overview .ovf').forEach(blk=>blk.querySelector(':scope>h2>.ovf-h').addEvent
  const ov=document.getElementById('overview'); if(ov){ const mo=new MutationObserver(()=>{ clearTimeout(mo.t); mo.t=setTimeout(upd,120); }); mo.observe(ov,{childList:true,subtree:true}); }
 })();
 
-$$('#overview [data-step]').forEach(b=>b.addEventListener('click',()=>{ cur=+b.dataset.step; drawWiz(); show('setup'); }));   /* the pencil opens the set-up wizard at that step (Events and Folders have no step yet) */
+$$('#overview [data-step]').forEach(b=>b.addEventListener('click',()=>window.ENVWIZ(+b.dataset.step)));   /* the pencil opens the set-up wizard at that step (Events and Folders have no step yet) */
 /* placeholder buttons answer with a short note; the Setup page leads back to the Overview */
 let ovT=0; document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#overview [data-todo]'); if(!b) return; let t=document.getElementById('ovtoast'); if(!t){ t=document.createElement('div'); t.id='ovtoast'; t.className='ovtoast'; t.setAttribute('role','status'); document.body.appendChild(t); } t.textContent=b.dataset.todo; t.hidden=false; clearTimeout(ovT); ovT=setTimeout(()=>{t.hidden=true;},2800); });
-document.getElementById('setup-back').addEventListener('click',()=>show('overview'));
 $$('.nv[data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
 $$('.nv[data-rp]').forEach(b=>b.onclick=()=>{ window.__rpNav=true; show(b.dataset.s); });   /* Reports lists the same pages as Hermit: from here Reports stays open and lit */          /* the fold header has no page of its own */
 /* calendar */
 /* onboarding */
 const STEPS=[
- ['ws','Workspace name','Name your workspace','<input class="t" value="Guild leadership" aria-label="Workspace name"><div class="note">Shown in the sidebar. You can rename it later.</div>'],
- ['ws','People and roles','Add the people','<table><tr><th>Name</th><th>Email</th><th>Role</th></tr><tr><td>Name one</td><td>name1@example.org</td><td><span class="seg"><button class="on">Admin</button><button>Collaborator</button></span></td></tr><tr><td>Name two</td><td>name2@example.org</td><td><span class="seg"><button>Admin</button><button class="on">Collaborator</button></span></td></tr></table><div class="note">Invitations go out by email. Each person sets their own password. Admins have full access. Collaborators get the privileges you choose.</div>'],
  ['ag','Age group','Who is in the chat?','<div class="chips"><span class="chip">Under 13</span><span class="chip">13 to 17</span><span class="chip on">18+</span><span class="chip">Unknown</span><span class="chip">Other</span></div><div class="note">The strictest group you pick sets the defaults. Unknown always means Strict.</div>'],
  ['fr','The Frame','','<div style="display:grid;grid-template-columns:170px 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:3px"><span class="chip on">Games and play</span><span class="chip">Tech and business</span><span class="chip">Workplace</span><span class="chip">Research</span><span class="chip">Learning and care</span><span class="chip">Talk and ideas</span><span class="chip">Creative</span><span class="chip">Social</span><span class="chip">Romantic</span><span class="chip">Security forces</span><span class="chip">Other</span></div><div class="frcards"><div class="cards" data-f="games" hidden><button class="opt"><b>Gaming</b><span>Shooter, team, casual</span></button><button class="opt"><b>Esports</b><span>Competitive play</span></button><button class="opt"><b>Gambling</b><span>Betting, casino</span></button><button class="opt"><b>Sports and fan talk</b><span>Clubs, matches</span></button><button class="opt"><b>Streaming and live chat</b><span>Channels</span></button></div><div class="cards" data-f="tech" hidden><button class="opt"><b>Company chat</b><span>Teams, projects</span></button><button class="opt"><b>Customer care</b><span>Support and help desks</span></button><button class="opt"><b>Developer community</b><span>Open source, tools</span></button><button class="opt"><b>Start-up team</b><span>Small and fast</span></button></div><div class="cards" data-f="work" hidden><button class="opt"><b>Team chat</b><span>Day-to-day talk</span></button><button class="opt"><b>Remote and hybrid teams</b><span>Spread over places</span></button><button class="opt"><b>Customer-facing teams</b><span>Sales, service</span></button><button class="opt"><b>Leadership and HR</b><span>Sensitive topics</span></button></div><div class="cards" data-f="research" hidden><button class="opt"><b>Online communities</b><span>Forums, servers, groups</span></button><button class="opt"><b>Social media</b><span>Posts and replies</span></button><button class="opt"><b>Games and streaming</b><span>Players and viewers</span></button><button class="opt"><b>Comments and reviews</b><span>Under videos, stores, news</span></button></div><div class="cards" data-f="learn" hidden><button class="opt"><b>School or class</b><span>Pupils, students</span></button><button class="opt"><b>Youth club</b><span>Under-18 groups</span></button><button class="opt"><b>Care and support</b><span>Help and wellbeing</span></button><button class="opt"><b>Tutoring</b><span>One to one or small groups</span></button></div><div class="cards" data-f="talk" hidden><button class="opt"><b>Debate and politics</b><span>Heated by nature</span></button><button class="opt"><b>Hobby forums</b><span>Shared interests</span></button><button class="opt"><b>Questions and answers</b><span>Help each other</span></button><button class="opt"><b>Fan communities</b><span>Shows, music, books</span></button></div><div class="cards" data-f="creative" hidden><button class="opt"><b>Art and writing</b><span>Sharing work</span></button><button class="opt"><b>Role play</b><span>Stories and characters</span></button><button class="opt"><b>Music and mods</b><span>Makers</span></button></div><div class="cards" data-f="social" hidden><button class="opt"><b>Friends and family</b><span>Group chats</span></button><button class="opt"><b>Neighbours</b><span>Local groups</span></button><button class="opt"><b>Interest groups</b><span>Clubs and societies</span></button></div><div class="cards" data-f="romantic" hidden><button class="opt"><b>Dating</b><span>Getting to know each other</span></button><button class="opt"><b>Partners</b><span>Together, maybe living together</span></button><button class="opt"><b>Married or engaged</b><span>A long commitment</span></button><button class="opt"><b>Ex-partners</b><span>After a break-up, shared children</span></button><button class="opt"><b>Long distance</b><span>Mostly by messages</span></button></div><div class="cards" data-f="sec" hidden><button class="opt"><b>Emergency services</b><span>Police, fire, medical</span></button><button class="opt"><b>Defence</b><span>Teams and units</span></button></div><div class="fr-none note" hidden>Pick a frame on the left to see its kinds of place. For Other, say what it is below.</div></div></div><div class="note">Pick the Frame that fits the talk. You can change it later.</div>'],
  ['ru','Policies','Do you have written rules?','<div class="chips"><span class="chip on">Upload a file</span><span class="chip">Paste text</span><span class="chip">No written policy</span><span class="chip">Other</span></div><div class="card" style="margin-top:4px"><div class="k">The AI drafts a checklist. You confirm it. Only the confirmed checklist is used.</div><table><tr><td>Threats and intimidation</td><td>Not allowed</td></tr><tr><td>Kill-talk as play</td><td>Allowed</td></tr></table></div>'],
  ['ru','Languages','Which languages are in the chat?','<div class="chips"><span class="chip on">English</span><span class="chip">German</span><span class="chip">Polish</span><span class="chip">Spanish</span><span class="chip">Other</span></div><div class="note">English is trained. Any other language shows Not trained yet, with Allow training or Not now. Until trained, matches in that language count in full.</div>'],
  ['ru','Culture','What is normal here?','<table><tr><td>Swearing</td><td><span class="seg"><button class="on">Allowed</button><button>Note only</button><button>Not allowed</button></span></td></tr><tr><td>Insults and trash talk</td><td><span class="seg"><button>Allowed</button><button class="on">Note only</button><button>Not allowed</button></span></td></tr><tr><td>Kill-talk as play</td><td><span class="seg"><button class="on">Allowed</button><button>Note only</button><button>Not allowed</button></span></td></tr><tr><td>Friendly teasing</td><td><span class="seg"><button>Allowed</button><button class="on">Note only</button><button>Not allowed</button></span></td></tr></table>'],
  ['lv','Level','How sensitive should it be?','<div class="scale"><button class="sc1">Strict</button><button class="sc2 on">Normal ★</button><button class="sc3">Relaxed</button></div><table><tr><th>Example line</th><th>Flagged as</th></tr><tr><td>"I will kill you" in game banter, all play along</td><td><span class="pill p-warn">S3, with a note</span></td></tr><tr><td>"You are trash, uninstall"</td><td><span class="pill p-warn">S1, with a note</span></td></tr><tr><td>"I know where you live, I will kill you"</td><td><span class="pill p-hr">S4 and HR</span></td></tr></table><div class="note">Illustrative stages. TEM confirms the real ones.</div>'],
- ['rv','Review and confirm','Check and confirm','<table><tr><td>Workspace</td><td>Guild leadership</td><td><a href="#">Edit</a></td></tr><tr><td>People</td><td>2 people</td><td><a href="#">Edit</a></td></tr><tr><td>Age</td><td>18+</td><td><a href="#">Edit</a></td></tr><tr><td>Frame</td><td>Gaming</td><td><a href="#">Edit</a></td></tr><tr><td>Policies</td><td>Policy v1, confirmed</td><td><a href="#">Edit</a></td></tr><tr><td>Languages</td><td>English</td><td><a href="#">Edit</a></td></tr><tr><td>Culture</td><td>Card v1</td><td><a href="#">Edit</a></td></tr><tr><td>Level</td><td>Normal</td><td><a href="#">Edit</a></td></tr></table><div class="note">The analysis runs after you confirm.</div>']
 ];
 const GN={ws:'Workspace',ag:'Age',fr:'The Frame',ru:'The rules',lv:'Level',rv:'Review'};
 let cur=0;
-function syncOther(){ const m=$('#wmain'), nx=$('#nx'); if(!m||!nx) return; let box=$('#othbox'); const on=[...m.querySelectorAll('.chip.on,.opt.on')].filter(x=>/^Other/i.test(x.textContent.trim()));
-  if(!on.length){ if(box) box.remove(); nx.disabled=false; return; }
-  if(!box){ box=document.createElement('div'); box.id='othbox'; box.style.marginTop='10px'; box.innerHTML='<label class="k" for="othin">Other: say what (required)</label><input class="t" id="othin" required aria-required="true" aria-describedby="othmsg"><div class="note" id="othmsg" style="color:var(--bad)"></div>'; m.querySelector('.wfoot').before(box); box.querySelector('input').addEventListener('input',syncOther); }
-  const inp=box.querySelector('input'), v=inp.value.trim(); box.querySelector('#othmsg').textContent=v?'':'Required before you can continue.'; inp.setAttribute('aria-invalid',String(!v)); nx.disabled=!v; }
-function drawWiz(){
-  $('#steps').innerHTML=STEPS.map((s,i)=>`<button class="sbtn ${s[0]} ${i===cur?'on':''}" data-i="${i}"><span class="n">${i+1}</span>${s[1]}</button>`).join('');
-  $$('#steps .sbtn').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;drawWiz();});
-  const s=STEPS[cur];
-  $('#wmain').className='wmain '+s[0]; $('#wmain').setAttribute('role','group'); $('#wmain').setAttribute('aria-label',s[1]);
-  $('#wmain').innerHTML=`<span class="wtag">${GN[s[0]]}</span>${s[3]}<div class="wfoot"><button class="btn" ${cur?'':'disabled'} id="bk">Back</button><button class="btn pri" id="nx">${cur===STEPS.length-1?'Confirm':'Next'}</button><span class="sp k">Step ${cur+1} of ${STEPS.length}</span></div>`;
-  $('#bk').onclick=()=>{if(cur){cur--;drawWiz();}}; $('#nx').onclick=()=>{ if(cur<STEPS.length-1){cur++;drawWiz();} else show('overview'); };
-  $$('#wmain .chip, #wmain .opt, #wmain .seg button, #wmain .scale button').forEach(b=>b.addEventListener('click',()=>{ setTimeout(syncOther,0); const p=b.parentElement; if(b.classList.contains('opt')){ if(b.closest('.cards'))$$('.opt',b.closest('.cards')).forEach(x=>x.classList.toggle('on',x===b)); } else { $$(':scope > *',p).forEach(x=>x.classList.toggle('on',x===b)); } }));
-  syncOther();
-}
-drawWiz();
 /* stage chart in the approved design (see the owner's image): stage line, marks with dashed stems, quiet track, two-column legend */
 const SC=['#d3d1c7','#FAC775','#F0997B','#E24B4A','#791F1F'], SL=['S0','S1','S2','S3','S4'];
 const MK={T:['#FBEBD8','#D9A55B','#6B3F0A','S1 Tension: first sign of tension'],I:['#F9C77A','#D49A33','#5A3A06','S2 Incident: a hostile message (the first one marks I)'],E:['#EE9A7E','#C46C4F','#5A1F10','S3 Escalation: the hostility feeds itself'],
@@ -10328,7 +10303,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
       item(mac?'Install Decipher':'Decipher',I('<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20M12 7v5M10 10l2 2 2-2"/>'),decipher),
       item('Backup',I('<path d="M12 3v10M8 9l4 4 4-4M5 17v3h14v-3"/>'),()=>{ if(window.HmBackup) window.HmBackup.open(); }),
       ...((window.HermitContrib&&window.HermitContrib.on())?[item('Training',I('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),()=>window.HermitContrib.openSettings())]:[]),
-      item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); show('setup'); window.scrollTo(0,0); }),
+      item('Environment',I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),()=>{ sb.classList.remove('open'); window.ENVWIZ(0); window.scrollTo(0,0); }),
       ...((window.HermitLicense&&window.HermitLicense.on())?[item('Licence',I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'),()=>window.HermitLicense.openSettings())]:[]),
       dz);
     if(window.__canPick&&window.ANENGSET) m.insertBefore(eng(),dz); else if(window.ANENGLOAD) window.ANENGLOAD().then(()=>{ if(menu===m&&window.__canPick) m.insertBefore(eng(),dz); });
@@ -14116,9 +14091,6 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     FKEYS.forEach(function(k){ var li=el('li',all[k]?'':'off'), b=el('b','',all[k]?'✓':'–'); b.setAttribute('aria-hidden','true'); li.appendChild(b); li.appendChild(document.createTextNode(FLAB[k]+(all[k]?'':' (not included)'))); ul.appendChild(li); });
     box.appendChild(ul); inn.appendChild(box); }
 
-  /* ---- finishing the Set up your workspace wizard: when there is no licence yet, the sign-up form opens with the workspace name ---- */
-  function wizardHook(){ document.addEventListener('click',function(e){ if(!enabled) return; var b=e.target&&e.target.closest&&e.target.closest('#nx'); if(!b||!/^confirm/i.test((b.textContent||'').trim())) return; if(st().token||dlg||lockD) return; noCal(function(){ openSetup('trial',{org:wsName()==='Demo Org'?'':wsName()}); }); },true); }
-
   /* ---- start ---- */
   function start(){ var s=st();
     if(!s.token){ noCal(function(){ openSetup('choose'); }); return; }
@@ -14150,8 +14122,8 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function underServerPlan(p){ srv=p; decide(false); startWhereAllowed(); featInstall(); featApply(); vipLook(); }
   function go(){ serverPlan().then(function(p){ if(p){ underServerPlan(p); return; } ownLicence(); }); }
   function ownLicence(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
-      return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
-        else if((r.status===0||r.status>=500)&&st().token){ cfg={}; decide(true); wizardHook(); featInstall(); start(); }      /* the master cannot be reached, but this device holds a licence: it stays under the licence (the last answer is trusted for 72 hours) */
+      return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); featInstall(); start(); }
+        else if((r.status===0||r.status>=500)&&st().token){ cfg={}; decide(true); featInstall(); start(); }      /* the master cannot be reached, but this device holds a licence: it stays under the licence (the last answer is trusted for 72 hours) */
         else decide(false); }); }).catch(function(e){ console.warn('licence',e); decide(false); }); }
   /* ---- the workplace, told to the Felixa team's Master: the workplace name, the kinds of environment, their names, the people count and the time zone. Labels and numbers only, never chat text.
      Sent after a start, when the licence answers and when the environments change; only when it differs from what was last sent. A failure is ignored: it never blocks anything. (docs/LICENSE_API.md, "Workplace") ---- */
@@ -18222,49 +18194,6 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
  const show0=window.show; window.show=function(id){ const to=id==='hermit', r=show0.call(this,to?'results':id);
    const here=to||id==='results'; sc.classList.toggle('hide',!here); if(here){ drawHermit(); if(to) sc.scrollIntoView({block:'start'}); } return r; };
 })();
-</script>
-<style>
-/* set-up steps on a phone: one person or one rule per row, nothing past the edge, every step in one strip */
-#setup .rl-i,#setup .cu-s{display:none}
-@media(max-width:700px){
- #setup .wiz .steps{overflow:hidden;gap:2px;padding:6px 4px;align-items:center}
- #setup .wiz .steps .sbtn{flex:none;width:auto;min-width:0;gap:5px;padding:4px 2px;font-size:0}
- #setup .wiz .steps .sbtn .n{font-size:12px}
- #setup .wiz .steps .sbtn.on{flex:1;padding:4px 6px;font-size:13px;white-space:nowrap;overflow:hidden}
- #setup .rows table,#setup .rows tbody{display:block;width:100%}
- #setup .rows tr{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}
- #setup .rows td{display:block;border:0;padding:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #setup .rows td:last-child{flex:none;margin-left:auto;overflow:visible}
- #setup .rows td .seg{display:flex;flex-wrap:nowrap}
- #setup .people tr:first-child{display:none}
- #setup .people td:first-child{flex:none;font-weight:600}
- #setup .people td:nth-child(2){flex:1;font-size:13px}
- #setup .people .seg button{width:36px;height:34px;padding:0;display:grid;place-items:center}
- #setup .culture td:first-child{flex:1;font-size:13px}
- #setup .culture .seg button{min-width:44px;height:34px;padding:0 8px;font-size:13px}
- #setup .rl-i{display:inline-block;vertical-align:-3px}
- html body #setup .wiz .steps .sbtn:not(.on){flex:0 0 26px!important;width:26px!important;min-width:0!important;padding:4px 0!important;justify-content:center}
- html body #setup .wiz .steps .sbtn.on{padding:4px 5px!important;letter-spacing:-.01em}
- #setup .rows tr:last-child{border-bottom:0}
- html body #setup>.top{flex-wrap:nowrap!important;gap:8px}
- #setup>.top .badge{display:none}
- #setup>.top h1{white-space:nowrap;font-size:22px;margin:0}
- #setup .rl-t,#setup .cu-l{display:none}
- #setup .cu-s{display:inline}
-}
-</style>
-<script>/* the set-up steps name each choice with an icon or a short word on a phone */
-(()=>{ if(typeof drawWiz!=='function') return;
- const svg=d=>'<svg class="rl-i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
- const ROLE={Admin:svg('M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6zM9 12l2 2 4-4'),Collaborator:svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6')};
- const SHORT={Allowed:'Yes','Note only':'Note','Not allowed':'No'};
- function fit(){ const m=document.getElementById('wmain'); if(!m) return; const t=m.querySelector('table'), b=t&&t.querySelector('.seg button'); if(!b) return;
-   const kind=ROLE[b.textContent]?'people':SHORT[b.textContent]?'culture':null; if(!kind) return; m.classList.add('rows',kind);
-   t.querySelectorAll('.seg button').forEach(x=>{ const w=x.textContent; x.title=w; x.setAttribute('aria-label',w);
-     x.innerHTML=kind==='people'?ROLE[w]+'<span class="rl-t">'+w+'</span>':'<span class="cu-l">'+w+'</span><span class="cu-s">'+SHORT[w]+'</span>'; });
-   if(kind==='people'){ const n=m.querySelector('.note'); if(n) n.innerHTML=n.innerHTML.replace('Admins have',ROLE.Admin+' Admins have').replace('Collaborators get',ROLE.Collaborator+' Collaborators get'); } }
- const draw0=drawWiz; window.drawWiz=function(){ draw0.apply(this,arguments); fit(); };
- window.drawWiz(); })();
 </script>
 <script>/* opening Empathy keeps Interactions unfolded and leaves Escalation as it was */
 (()=>{ const show0=window.show; window.show=function(id){ const row=document.querySelector('#cm-items > .nv[data-s="empathy"]'), rp=document.getElementById('rp-fold'), was=rp&&rp.getAttribute('aria-expanded')==='true';
