@@ -47,6 +47,16 @@ def test_a_label_is_not_a_person():
     assert make("@Jane Doe") == make("jane doe") != ""
 
 
+def test_an_unnamed_writer_gets_an_id_for_one_chat_only():
+    chat = lambda first: [{"who": w, "text": t, "t": None} for w, t in (("Speaker 1", first), ("Speaker 2", "yes"), ("You", "ok"), ("Unknown", "?"))]
+    one, more, other = (parents.maker(chat=c) for c in (chat("hello"), chat("hello") + chat("later") * 2, chat("good evening")))
+    assert one("Speaker 1").startswith("T-") and len(one("Speaker 1")) == 14
+    assert one("Speaker 1") != one("Speaker 2") != one("You")
+    assert one("Speaker 1") != other("Speaker 1")          # two chats are never linked
+    assert one("Unknown") == one("Deleted User") == ""     # a label that may cover several people gets none
+    assert parents.RecordIn(pid=one("You"), policy="A", kind="threats", ref="ABCDEFGHIJKL")
+
+
 def test_a_device_can_send_a_file_back_with_its_ids(app):
     copy = add(app, A); ingest._uploads.clear()
     assert app.post("/api/sources/restore", json=copy, headers=A).status_code == 200
