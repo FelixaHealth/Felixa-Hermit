@@ -19,7 +19,7 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   // names and order
   await openAll(); await pg.waitForTimeout(300);
   const groups = await pg.evaluate(() => [...document.querySelectorAll('#sbar .nvplus,#sbar .grpbtn')].filter(e => e.offsetParent).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains('sx2-al'))).map(n => n.textContent).join('').replace(/[▸+]/g, '').trim()));
-  ok(groups.join('|') === 'Raid Night Guild|Analysis|Community|Escalation|Insights|Live', 'the rows: workspace, Analysis, Community, Escalation, Insights, Live: ' + groups.join('|'));
+  ok(groups.join('|') === 'Demo Org|Analysis|Community|Escalation|Insights|Live', 'the rows: workspace, Analysis, Community, Escalation, Insights, Live: ' + groups.join('|'));
   const reports = await pg.evaluate(() => [...document.querySelectorAll('#rp-items > .nv:not([hidden])')].map(e => e.textContent.replace(/[▸›]/g, '').trim()));
   ok(reports.join('|') === 'Stage Chart|Pattern Map|Pre-toxic Patterns|Toxic Patterns|De-escalation|Profiles', 'Escalation (no Review row): ' + reports.join('|'));
   ok((await pg.evaluate(() => [...document.querySelectorAll('#lv-items > .nv:not([hidden])')].map(e => e.textContent.trim()).join('|'))) === 'Connect|Radar', 'Live: Connect, Radar (Moderation is not listed)');
