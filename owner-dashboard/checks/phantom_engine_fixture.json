@@ -261,7 +261,7 @@
    },
    {
     "key": "predictive",
-    "label": "Predictive forecast",
+    "label": "Forecast",
     "description": "A forecast of the next stretch of a chat.",
     "kind": "function",
     "offered": true,

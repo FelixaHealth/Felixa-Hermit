@@ -22,7 +22,7 @@ function drawEngines(product, value, models) {
 const ticked = () => [...$('sd-engines').querySelectorAll('input:checked')].map(i => i.dataset.k);
 const readEngine = () => { const t = ticked(); if (SETUP && SETUP.product === 'phantom') return t.join(',') || 'claude'; const a = t.includes('engine'), b = t.includes('claude_login'); return a && b ? 'engine_claude' : a ? 'engine' : b ? 'claude_login' : pk('hermit').default_engine; };
 const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots', live: 'Live (Radar, live sources)', stage: 'Stage chart and Profiles', escalation: 'Escalation (FEM)', toxic: 'Toxic (TEM)',
-  deescalation: 'De-escalation (DEM)', patternmap: 'Pattern Map', results: 'Results and Insights', predictive: 'Predictive forecast', tension: 'Tension layer', decipher: 'Deciphier', chat: 'Felixa Chat',
+  deescalation: 'De-escalation (DEM)', patternmap: 'Pattern Map', results: 'Results and Insights', predictive: 'Forecast', tension: 'Tension layer', decipher: 'Deciphier', chat: 'Felixa Chat',
   teach: 'Sharing chats for training', tracks: 'Track graphs', highrisk: 'High Risk', pdf: 'Report', vibe: 'Vibe Check', sentiment: 'Sentiment', heated: 'Heated language', empathy: 'Empathy', badges: 'Badges & Alerts' };
 const feats = p => pk(p).feature_keys.map(k => [k, FLABEL[k] || k]);      // the switches of one product
 const isOn = (f, k) => f[k] !== false;                                // every switch is on unless it says false

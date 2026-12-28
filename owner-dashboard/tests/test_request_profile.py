@@ -25,7 +25,7 @@ class Profile(unittest.TestCase):
 
 
 ALL = {"goals": ["Trust & Safety", "Gaming", "Online community", "Research", "Relationships", "Other"], "detail": "Moderate a large server", "size": "101+", "estimate": 1000, "admins": 2, "devices": 3,
-       "features": ["Escalation", "De-escalation", "Toxicity", "Behavioral Patterns Map", "Individual Profiles", "Predictive forecast", "Decipher", "Felixa Chat", "Community Health"]}
+       "features": ["Escalation", "De-escalation", "Toxicity", "Behavioral Patterns Map", "Profiles", "Forecast", "Decipher", "Felixa Chat", "Community Health"]}
 
 
 class Recorded(Base):
