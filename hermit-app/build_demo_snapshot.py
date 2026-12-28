@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Runs the Hermit engine on the sample chat and embeds what it finds in the app, so the app shows a computed result even when it is opened from disk.
+"""Runs the Hermit engine on the three sample chats and embeds what it finds in the app, so the app shows computed results even when it is opened from disk.
 
-Input : hermit-app/demo/sample_chat.txt (a made-up gaming guild chat, 180 messages, P A, P B, P C). The chat is INPUT: no number in the snapshot is typed by hand.
-How   : the engine runs IN-PROCESS: ptb_app.main.create_app() is called and its own routes are used with an in-process client (POST /api/upload, POST /api/analyse, GET /api/jobs/{id}),
-        so the snapshot comes from exactly the code a live /api/analyse job runs. The word rules only (engine "rules", tracks ["escalation"]): no AI model, no network.
-Output: the block between <!-- DEMO:start --> and <!-- DEMO:end --> in hermit-app/index.html: two <script type="application/json"> elements, id="demo-result" (the job's result plus a "meta" note)
-        and id="demo-chat" (the messages: n, who, text, at). Nothing else in the page is changed.
+Input : hermit-app/demo/sample_*.txt: made-up chats of 10 to 59 messages from at most 10 invented people. The chats are INPUT: no number in a snapshot is typed by hand.
+How   : names are replaced by Person A, B, C in order of first appearance and each invented name gets a Parent ID, as when a person adds a chat. The engine then runs
+        IN-PROCESS: ptb_app.main.create_app() is called and its own routes are used with an in-process client (POST /api/upload, POST /api/analyse, GET /api/jobs/{id}),
+        so a snapshot comes from exactly the code a live /api/analyse job runs. The word rules only (engine "rules", tracks ["escalation"]): no AI model, no network.
+Output: the block between <!-- DEMO:start --> and <!-- DEMO:end --> in hermit-app/index.html: for each sample two <script type="application/json"> elements,
+        demo-result (the job's result, the writers' Parent IDs and a "meta" note) and demo-chat (the messages: n, who, text, at); the second and third end in -2 and -3.
 Run from anywhere:  python3 hermit-app/build_demo_snapshot.py [--sensitivity very_sensitive] [--context online_community]
-Run it again whenever the engine's patterns or the sample chat change. Needs: fastapi, httpx, pydantic (the engine's requirements)."""
-import argparse, datetime, json, os, pathlib, re, sys, tempfile, time
+Run it again whenever the engine's patterns or a sample chat change, then build_phantom_demo.py. Needs: fastapi, httpx, pydantic (the engine's requirements)."""
+import argparse, datetime, hashlib, json, os, pathlib, re, sys, tempfile, time
 
 here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent / "engine" / "server"))
@@ -16,7 +17,6 @@ os.environ.setdefault("PTB_DATA_DIR", tempfile.mkdtemp(prefix="hermit-snapshot-"
 os.environ.pop("ANTHROPIC_API_KEY", None)                                                    # word rules only
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--chat", default=str(here / "demo" / "sample_chat.txt"))
 ap.add_argument("--sensitivity", default="very_sensitive", choices=["careful", "balanced", "sensitive", "very_sensitive"], help="very_sensitive shows every pattern the rules found, weak ones labelled Possible")
 ap.add_argument("--context", default="online_community")
 ap.add_argument("--page", default=str(here / "index.html"))
@@ -29,9 +29,22 @@ from ptb_app.main import create_app                  # noqa: E402
 callers.ollama_models = lambda: None                 # no local model is looked for
 config.claude_cli_path = lambda: None                # no cloud engine is looked for
 
-chat = pathlib.Path(a.chat)
-with TestClient(create_app()) as c:
-    r = c.post("/api/upload", files={"file": (chat.name, chat.read_bytes(), "text/plain")})
+from ptb_app import offence_record as OR          # noqa: E402
+
+CHATS = [here / "demo" / n for n in ("sample_raid_night.txt", "sample_officers.txt", "sample_open_channel.txt")]
+ID_KEY = hashlib.sha256(b"felixa sample chats").digest()          # not a secret: it only makes the invented people's IDs the same at every build
+LINE = re.compile(r"^(\S+ \S+) \| ([^:]+): (.*)$")
+
+
+def snapshot(c, chat):
+    names, ids, lines = {}, {}, []
+    for line in chat.read_text(encoding="utf-8").splitlines():
+        at, name, text = LINE.match(line).groups()
+        if name not in names:
+            names[name] = "Person " + chr(ord("A") + len(names))
+            ids[names[name]] = OR.parent_id(OR._norm(name), ID_KEY)
+        lines.append(f"{at} | {names[name]}: {text}")
+    r = c.post("/api/upload", files={"file": (chat.name, ("\n".join(lines) + "\n").encode("utf-8"), "text/plain")})
     if r.status_code != 200: sys.exit(f"upload refused: {r.status_code} {r.text}")
     up = r.json()
     body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": a.sensitivity, "engine": {"key": "rules"},
@@ -46,17 +59,27 @@ with TestClient(create_app()) as c:
     if job.get("state") != "done": sys.exit(f"the engine did not finish: {job}")
     msgs = c.get(f"/api/uploads/{up['upload_id']}/messages").json()["messages"]
     result = job["result"]
+    result["writers"] = {"read": [[1, len(msgs)]], "ids": ids}
     from ptb_app import patterns as P, categories as CAT
-    result["meta"] = {"source": "snapshot", "file": chat.name, "messages": len(msgs), "engine": "rules", "sensitivity": a.sensitivity, "context": a.context, "tracks": ["escalation"],
+    result["meta"] = {"source": "snapshot", "file": f"sample {CHATS.index(chat) + 1}", "messages": len(msgs), "engine": "rules", "sensitivity": a.sensitivity, "context": a.context, "tracks": ["escalation"],
                       "pattern_library": len(P.KEYS),
                       "categories": [{"id": c["id"], "name": c["name"], "question": c["question"], "short_name": c["short_name"]} for c in CAT.options()],          # the engine's 12 questions (categories.py): the Flags page and the question picker read them from here
                       "built_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_by": "hermit-app/build_demo_snapshot.py"}
+    return result, msgs
+
+
+with TestClient(create_app()) as c:
+    built = [snapshot(c, chat) for chat in CHATS]
 
 def js(o):          # JSON that cannot end its <script> element or open a comment: every < is escaped
     return json.dumps(o, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
 
-block = ('<!-- DEMO:start -->\n<script type="application/json" id="demo-result">' + js(result) + '</script>\n'
-         '<script type="application/json" id="demo-chat">' + js(msgs) + '</script>\n<!-- DEMO:end -->')
+parts = []
+for k, (result, msgs) in enumerate(built, 1):
+    end = "" if k == 1 else f"-{k}"
+    parts.append(f'<script type="application/json" id="demo-result{end}">' + js(result) + '</script>')
+    parts.append(f'<script type="application/json" id="demo-chat{end}">' + js(msgs) + '</script>')
+block = "<!-- DEMO:start -->\n" + "\n".join(parts) + "\n<!-- DEMO:end -->"
 page = pathlib.Path(a.page); html = page.read_text(encoding="utf-8")
 if "<!-- DEMO:start -->" in html:
     new = re.sub(r"<!-- DEMO:start -->.*?<!-- DEMO:end -->", lambda m: block, html, count=1, flags=re.S)
@@ -65,5 +88,7 @@ else:               # first run: the block goes just before the page's main scri
     if html.count(anchor) != 1: sys.exit("could not find where the main script starts")
     new = html.replace(anchor, block + "\n" + anchor, 1)
 page.write_text(new, encoding="utf-8")
-pats = result.get("patterns", [])
-print(f"{chat.name}: {len(msgs)} messages, {len(pats)} patterns at {a.sensitivity} (found {result['summary']['patterns']['found']}): " + ", ".join(f"{p['key']}[{p.get('tier', 'pre_toxic')}]" for p in pats))
+for chat, (result, msgs) in zip(CHATS, built):
+    pats = result.get("patterns", [])
+    tem = ((result.get("safety") or {}).get("tem") or {}).get("matches") or []
+    print(f"{chat.name}: {len(msgs)} messages, {len(result['writers']['ids'])} people, {len(pats)} patterns, {len(tem)} toxic matches: " + ", ".join(f"{p['key']}" for p in pats))
