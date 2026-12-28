@@ -106,3 +106,16 @@ img.flogo,main>.logo{animation:none!important}
 #fa .opts{height:16px;line-height:16px}#fa .opts .lnk{line-height:16px}#fa .links .lnk,#fa #toCode{line-height:1.2}
 #fa .or{height:16px;line-height:16px}#fa .links{margin-top:10px}
 #fa .links{margin-top:11px}
+
+/* welcome: the chats arrive from the cosmos, then Start opens the sign-in */
+#wl{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;box-sizing:border-box;text-align:center;background:#000;transition:opacity .45s,transform .45s}
+#wl[hidden]{display:none}#wl.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#wl .wl-show{position:relative;flex:none;width:min(100vw,430px,calc((100dvh - 270px) * .793));aspect-ratio:720/908}
+#wl .wl-show img,#wl .wl-show video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}#wl video{opacity:0}#wl.moving video{opacity:1}#wl.moving #wl-still{visibility:hidden}
+#wl .wl-h{margin:0;line-height:0}#wl .wl-h img{width:min(52vw,220px);height:auto}
+#wl .wl-p{margin:0;max-width:26em;font-size:15px;line-height:1.5;color:#cec6bb}
+#wl-go{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 50%,#ff9a1f 100%);color:#1a1203;font:700 17px system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.45)}
+#wl-go:active{transform:translateY(1px)}
+body{place-items:center}main{padding-top:0}
+main{padding-bottom:30px}
+main{padding-bottom:0;padding-top:30px}

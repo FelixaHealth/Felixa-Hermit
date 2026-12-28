@@ -362,3 +362,22 @@
     if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) { $('inst').hidden = false; $('install').hidden = true; $('iosHint').hidden = false; }
   }
 })();
+
+/* welcome: shown once per visit before the sign-in */
+(function () {
+  var w = document.getElementById('wl'), go = document.getElementById('wl-go'), F = document.getElementById('wl-film'); if (!w || !go) return;
+  var seen = false; try { seen = sessionStorage.getItem('hermit-welcomed') === '1'; } catch (e) { /* private mode */ }
+  if (seen || /[#?&](code|join)\b/.test(location.href)) return;
+  w.hidden = false; document.documentElement.style.overflow = 'hidden';
+  var A = 5, B = 19;
+  function roll() { try { F.muted = true; if (F.preload !== 'auto') { F.preload = 'auto'; F.load(); } var q = F.play(); if (q && q.catch) q.catch(function () {}); } catch (e) { /* no film: the picture stays */ } }
+  F.addEventListener('playing', function () { w.classList.add('moving'); });
+  F.addEventListener('timeupdate', function () { if (F.currentTime >= B - 0.05) { F.currentTime = A; } });
+  F.addEventListener('ended', function () { F.currentTime = A; roll(); });
+  roll();
+  go.addEventListener('click', function () {
+    try { sessionStorage.setItem('hermit-welcomed', '1'); } catch (e) { /* private mode */ }
+    w.classList.add('out'); document.documentElement.style.overflow = '';
+    setTimeout(function () { w.hidden = true; try { F.pause(); } catch (e) { /* ignore */ } }, 460);
+  });
+})();

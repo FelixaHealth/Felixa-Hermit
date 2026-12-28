@@ -2,6 +2,9 @@
 
 A Parent ID is `offence_record.parent_id` of the name the messages were written under: the same person gets the same ID in every chat of one organization, and a
 different organization gets another. The name is read once, where the chat is added (`ingest.add_upload` replaces it with Person A, B, C), and is never kept.
+A writer the chat gives only as a label (Person A, Speaker 1, You) gets a one-chat ID, T-XXXXXXXXXXXX: made from the label and the chat's opening messages, so it
+holds that person together inside one chat and never links two chats.
+
 The key comes from HERMIT_DATA_KEY when storage is encrypted (nothing new to keep or to lose), else from the private key file of `offence_record.load_key`.
 That file is made only when a chat is added as a source; reading an uploaded chat for analysis never writes anything.
 
@@ -25,9 +28,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import atrest, offence_record as OR
 
 ORG: contextvars.ContextVar[str] = contextvars.ContextVar("hermit_org", default="")          # set from the gateway's X-Hermit-Org header for each request
-PID = r"^P-[A-Z2-7]{%d}$" % OR.ID_CHARS
-# A label an app or an export puts in place of a name. It stands for a different person in every chat, so it never gets an ID.
+PID = r"^[PT]-[A-Z2-7]{%d}$" % OR.ID_CHARS
+# A label an app or an export puts in place of a name. It stands for a different person in every chat, so it never gets a Parent ID.
 NOT_A_NAME = re.compile(r"^(?:p ?\d+|p [a-z]|person [a-z]+|speaker(?: ?\d+)?|zzspk\d+|you|me|unknown|unassigned|member|someone|deleted user|deleted account)$")
+# The labels that mean one person throughout a chat. The others (unknown, member, a deleted account ...) may cover several people and get no ID at all.
+ONE_PERSON = re.compile(r"^(?:p ?\d+|p [a-z]|person [a-z]+|speaker ?\d+|zzspk\d+|you|me)$")
+OPENING = 5          # the messages that tell one chat from another; a chat that grows keeps them, and so keeps its IDs
 router = APIRouter()
 
 
@@ -46,32 +52,40 @@ def _code(key: bytes, text: str) -> str:
     return base64.b32encode(hmac.new(key, text.encode("utf-8"), hashlib.sha256).digest()).decode("ascii").rstrip("=")[:OR.ID_CHARS]
 
 
-def maker(create: bool = True) -> Callable[[object], str]:
-    """name -> 'P-XXXXXXXXXXXX', or '' for something that is not a person's name. The key is read once for a whole file."""
+def _chat_key(messages) -> bytes:
+    opening = "\x1e".join("\x1f".join((str(m.get("t")), OR._norm(m.get("who")), OR._norm(m.get("text")))) for m in messages[:OPENING])
+    return hashlib.sha256(b"one-chat\x1f" + ORG.get().encode("utf-8") + b"\x1f" + opening.encode("utf-8")).digest()
+
+
+def maker(create: bool = True, chat: Optional[list] = None) -> Callable[[object], str]:
+    """name -> 'P-XXXXXXXXXXXX'. With `chat` (its messages), a label that stands for one person there -> 'T-XXXXXXXXXXXX'. Anything else -> ''. The key is read once for a whole file."""
     try: key = _key(create)
-    except (OSError, ValueError, atrest.Locked): return lambda name: ""          # no key: the chat is still read, its writers simply have no ID
+    except (OSError, ValueError, atrest.Locked): key = None          # no key: the chat is still read, its named writers simply have no ID
+    chat_key = _chat_key(chat) if chat else None
 
     def make(name) -> str:
         h = OR._norm(name).lstrip("@")
-        return "" if not h or NOT_A_NAME.match(h) else OR.parent_id(h, key)
+        if chat_key and ONE_PERSON.match(h): return "T-" + _code(chat_key, h)
+        return "" if not h or not key or NOT_A_NAME.match(h) else OR.parent_id(h, key)
 
     return make
 
 
 def of_messages(messages) -> dict:
-    """{message number: [Parent ID, day or '', reference]} for the messages whose writer has one. `m["pid"]` (made when the chat was added) wins over the name."""
+    """{message number: [ID, day or '', reference]} for the messages whose writer has one. `m["pid"]` (made when the chat was added) wins over the name."""
     make, key, out = None, None, {}
     for m in messages:
         pid = m.get("pid")
         if not pid:
-            make = make or maker(create=False); pid = make(m.get("who"))
+            make = make or maker(create=False, chat=messages); pid = make(m.get("who"))
         if not pid: continue
         t = m.get("t")
         try: day = datetime.fromtimestamp(t, timezone.utc).date().isoformat() if t is not None and t > 86400 * 366 else ""          # a time counted from the start of a file is not a date
         except (OverflowError, OSError, ValueError): day = ""
         try: key = key or _key(create=False)
-        except (OSError, ValueError, atrest.Locked): return {}
-        out[m["n"]] = [pid, day, _code(key, "\x1f".join((pid, day, OR._norm(m.get("text")))))]
+        except (OSError, ValueError, atrest.Locked):
+            if not pid.startswith("T-"): continue
+        out[m["n"]] = [pid, day, _code(key or pid.encode("utf-8"), "\x1f".join((pid, day, OR._norm(m.get("text")))))]
     return out
 
 

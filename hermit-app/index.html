@@ -3976,7 +3976,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   var done=false;
   function start(){ if(done) return; done=true; try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){}
     w.classList.add('wl-out'); document.documentElement.classList.remove('wl-on');
-    var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); else if(typeof window.show==='function') window.show('flow');
+    if(typeof window.show==='function') window.show('overview'); else { var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); }
     setTimeout(function(){ if(done){ w.hidden=true; if(F) F.pause(); } },460); }
   go.addEventListener('click',start);
   /* the Hermit logo in the sidebar opens the Welcome screen again, without reloading the page */
@@ -5298,7 +5298,7 @@ function drawProfiles(){
   const tox=d.tox.reduce((a,c)=>a+c,0);
   const chips=(tv?`<span class="pill">Toxic ${tox+d.hr}</span>${d.hr?`<span class="pill p-hr">High Risk ${d.hr}</span>`:''}`:'<span class="pill">Toxic not read</span>')+Object.keys(d.marks).map(k=>`<span class="pill p-good">${k} ${d.marks[k]}</span>`).join('');
   const pats=d.pats.map(x=>{ const c=ptbCode(x.p.key)||['-','','',210], h=c[3], at=x.p.span?x.p.span.from_n+'–'+x.p.span.to_n:''; return `<button type="button" class="prof-pat x3d" data-pat="${escH(x.p.key)}" title="${escH(x.p.name+', as '+x.role+(at?', messages '+at:''))}"><b style="background:hsl(${h},70%,92%);border-color:hsl(${h},55%,38%);color:hsl(${h},55%,30%)">${escH(c[0])}</b><span>${escH(x.p.name)} <small>${escH(x.role)}</small></span><em>${at}</em></button>`; }).join('');
-  const id=STM.ids[w]; return `<div class="card prof-card" data-who="${escH(w)}"${id?` data-pid="${escH(id)}"`:''}><h2><span class="prof-name">${id?`<button type="button" class="pid-go x3d" data-go="records" data-pid="${escH(id)}" title="${escH(id)}" aria-label="Open the records of ${escH(id)}"><small class="pid-l">PID</small>${escH(w)} ›</button>`:escH(w)}</span><span class="pill" title="Messages, and their share of the chat">${d.n} · ${Math.round(d.n/Math.max(1,total)*100)}%</span></h2>${profRecords(w)}${d.first!=null?`<div class="prof-time" title="First and last message">${profWhen(d.first,d)} – ${profWhen(d.last,d)}</div>`:''}${bar}<div class="prof-chips">${chips}</div>${pats}</div>`; }).join('')+'</div>'+(names.length?'':'<p class="hm-sub">No writer was read in this chat.</p>');
+  const id=STM.ids[w]; return `<div class="card prof-card" data-who="${escH(w)}"${id?` data-pid="${escH(id)}"`:''}><h2><span class="prof-name">${id?`<button type="button" class="pid-go x3d" data-go="records" data-pid="${escH(id)}" title="${escH(id)}" aria-label="Open the records of ${escH(id)}"><small class="pid-l">${id.startsWith('T-')?'1 chat':'PID'}</small>${escH(w)} ›</button>`:escH(w)}</span><span class="pill" title="Messages, and their share of the chat">${d.n} · ${Math.round(d.n/Math.max(1,total)*100)}%</span></h2>${profRecords(w)}${d.first!=null?`<div class="prof-time" title="First and last message">${profWhen(d.first,d)} – ${profWhen(d.last,d)}</div>`:''}${bar}<div class="prof-chips">${chips}</div>${pats}</div>`; }).join('')+'</div>'+(names.length?'':'<p class="hm-sub">No writer was read in this chat.</p>');
 }
 document.addEventListener('ptb-runs',()=>{ const ps=document.getElementById('profiles'); if(ps&&!ps.classList.contains('hide')) drawProfiles(); });
 addEventListener('hermit-parents',()=>{ const ps=document.getElementById('profiles'); if(ps&&!ps.classList.contains('hide')) drawProfiles(); });
@@ -5697,7 +5697,7 @@ window.FOLFORGET=()=>{ keepKey=null; };
   b.addEventListener('click',()=>{ if(window.whOpenG) window.whOpenG(f.n,false,'policies'); }); return b; }
  /* The Parent ID is a button, both ways: from a finding or a record to that writer's profile card, and from the card back to their records (or, with none yet, to their first finding).
     A profile exists only for a writer of the chat that is open; for any other ID the button says so. */
- function idBtn(pid,go,cls,text){ const b=mk('button',cls+' pid-go x3d',text+' ›'); b.type='button'; if(text===pid&&window.WHO){ b.textContent=''; b.append(WHO.chip(pid.slice(2,6),pid),' ›'); b.title=pid; } b.dataset.pid=pid; b.dataset.go=go; b.setAttribute('aria-label',(go==='profile'?'Open the profile of ':'Open the records of ')+pid); return b; }
+ function idBtn(pid,go,cls,text){ const b=mk('button',cls+' pid-go x3d',text+' ›'); b.type='button'; if(text===pid&&window.WHO){ b.textContent=''; b.append(WHO.chip(pid.slice(2,6),pid),' ›'); b.title=pid; if(pid.startsWith('T-')) b.prepend(mk('small','pid-l','1 chat')); } b.dataset.pid=pid; b.dataset.go=go; b.setAttribute('aria-label',(go==='profile'?'Open the profile of ':'Open the records of ')+pid); return b; }
  const cardOf=pid=>document.querySelector('#prof-body .card[data-pid="'+pid+'"]');
  function reveal(el){ document.documentElement.style.scrollBehavior='auto'; el.style.scrollMarginTop='84px'; el.scrollIntoView({block:'start'}); el.classList.add('pid-hit'); setTimeout(()=>{ el.classList.remove('pid-hit'); document.documentElement.style.scrollBehavior=''; },1800); }
  function tell(b,text){ let n=b.parentNode.querySelector(':scope>.pid-note'); if(!n){ n=mk('span','note pid-note'); n.setAttribute('role','status'); b.parentNode.append(n); } n.textContent=text; }
@@ -14073,8 +14073,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   function startWhereAllowed(){ var v=visId(); if(typeof window.show!=='function') return; if(oneRadar()){ cur=null; window.show('radar'); return; } if(v&&!pageOn(v)){ cur=null; window.show('overview'); } }
   /* a notice waits until the welcome screen has gone, so it never lies across Start */
   function afterWelcome(t){ var w=document.getElementById('welcome'); if(w&&!w.hidden&&w.getClientRects().length){ setTimeout(function(){ afterWelcome(t); },600); return; } toast(t); }
-  function underServerPlan(p){ srv=p; decide(false); startWhereAllowed(); featInstall(); featApply(); vipLook();
-    var d=/^Trial: (\d+) /.exec(p.message||''); if(p.state==='trial'&&d&&+d[1]<=30){ var seen=false;      /* said only when the end is near: the owner's own organisation is kept a year ahead */ try{ seen=sessionStorage.getItem('hermit.trial.said')==='1'; sessionStorage.setItem('hermit.trial.said','1'); }catch(e){} if(!seen) afterWelcome(p.message); } }
+  function underServerPlan(p){ srv=p; decide(false); startWhereAllowed(); featInstall(); featApply(); vipLook(); }
   function go(){ serverPlan().then(function(p){ if(p){ underServerPlan(p); return; } ownLicence(); }); }
   function ownLicence(){ resolve().then(function(a){ master=a; if(!master){ decide(false); return; }
       return api('GET','config',null,null,8000).then(function(r){ if(r.ok&&r.json&&r.json.enabled===true){ cfg=r.json; decide(true); wizardHook(); featInstall(); start(); }
@@ -17214,7 +17213,7 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     var status=r.status==='Add who spoke'?'Add who spoke':'Ready', k=String(r.k||'text').replace(/[^a-z0-9]/g,'').slice(0,20)||'text';
     var rec={id:r.id,k:k,label:str(r.label,200),format:str(r.format,200),relative:!!r.relative,incomplete:Math.max(0,num(r.incomplete)|0),partial:!!r.partial,status:status,
       first_at:r.first_at?str(r.first_at,40):null,last_at:r.last_at?str(r.last_at,40):null,created_at:str(r.created_at,40),
-      messages:r.messages.map(function(m){ m=m||{}; var o={who:str(m.who,200),text:str(m.text,2000000),t:typeof m.t==='number'&&isFinite(m.t)?m.t:null}; if(typeof m.channel==='string') o.channel=str(m.channel,200); if(/^P-[A-Z2-7]{12}$/.test(m.pid)) o.pid=m.pid; return o; })};
+      messages:r.messages.map(function(m){ m=m||{}; var o={who:str(m.who,200),text:str(m.text,2000000),t:typeof m.t==='number'&&isFinite(m.t)?m.t:null}; if(typeof m.channel==='string') o.channel=str(m.channel,200); if(/^[PT]-[A-Z2-7]{12}$/.test(m.pid)) o.pid=m.pid; return o; })};
     var pub={id:r.id,kind:'upload',k:k,label:rec.label,format:rec.format,messages:rec.messages.length,people:Math.max(0,num(p.people)|0),first_at:rec.first_at,last_at:rec.last_at,
       relative_times:rec.relative,incomplete:rec.incomplete,partial:rec.partial,status:status,created_at:rec.created_at};
     return {pub:pub,rec:rec};

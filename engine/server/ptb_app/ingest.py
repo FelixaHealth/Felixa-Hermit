@@ -345,7 +345,7 @@ def add_upload(label: str, k: str, fmt: str, messages: list[dict], *, relative: 
     with _lock:
         _load()
         if keeping() and len(_uploads) >= KEPT_MOST: return None
-        names: dict[str, str] = {}; out = []; pid_of = parents.maker(); pids: dict[str, str] = {}
+        names: dict[str, str] = {}; out = []; pid_of = parents.maker(chat=messages); pids: dict[str, str] = {}
         for m in messages:
             if m["who"] not in pids: pids[m["who"]] = "" if needs_speakers else pid_of(m["who"])
             pid = pids[m["who"]]
@@ -440,6 +440,8 @@ def speakers(sid: str, body: SpeakersIn):
         if u is None or u["status"] != "Add who spoke": return err(404, "not_found", "There is nothing to mark in that source.")
         if len(body.persons) != len(u["messages"]): return err(422, "invalid_request", "That did not work. Mark every part.")
         for m, x in zip(u["messages"], body.persons): m["who"] = "Person " + x
+        pid_of = parents.maker(create=False, chat=u["messages"])
+        for m in u["messages"]: m["pid"] = pid_of(m["who"])
         u["status"] = "Ready"
         _keep(sid); _touch(sid)
         return _public_upload(sid)
