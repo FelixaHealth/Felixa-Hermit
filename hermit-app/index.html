@@ -5473,7 +5473,9 @@ const FOROWS={};
  const diff=rows=>rows.filter(r=>r[1]!==r[2]).map(r=>r[0]+': '+r[1]+' → '+r[2]).join('; ');
  const pill=(t,c)=>mk('span','pill '+(c||''),t);
  const rowLine=(k,v)=>{ const d=mk('div'); d.append(mk('b',null,k+': '),document.createTextNode(v)); return d; };
- window.OVH={mk,ib,mini,ask,panel,panelTop,say,pill,rowLine,diff};   /* the Source tab builds its lists with these */
+ const go=()=>{ const x=mk('span','row-go'); x.setAttribute('aria-hidden','true'); x.innerHTML=sv('<path d="M9 6l6 6-6 6"/>'); return x; };
+ const narrow=()=>window.matchMedia('(max-width:700px)').matches;
+ window.OVH={mk,ib,mini,ask,panel,panelTop,say,pill,rowLine,diff,go,narrow};   /* the Source tab builds its lists with these */
 
  /* ---------------- Folders */
  /* What stays after a reload. The folders stay in this browser (settings and numbers only). The last result stays in this tab only, until the tab is closed or the person signs out. `space` keeps one organisation's things from another's; with no gateway there is one. */
@@ -5495,7 +5497,7 @@ const FOROWS={};
    const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"?','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
    row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60)));
    const rad=mk('button','ib fo-radar'); rad.type='button'; rad.title='Show on the Radar'; rad.setAttribute('aria-label','Show '+r.name+' on the Radar'); rad.innerHTML=sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>'); rad.addEventListener('click',()=>{ if(window.HermitRec&&window.HermitRec.radar) window.HermitRec.radar(r.id); });
-   row.append(art('db-tile',MIC),nm,when,rad,del); d.appendChild(row); }); }
+   row.append(art('db-tile',MIC),nm,when,rad,del,go()); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
  const KEYF={ date:f=>{ const d=latest(f); return d?FMF[+d.slice(5,7)-1]+' '+d.slice(0,4):'No events listed'; }, frame:f=>only(f,6,'Mixed'), kind:f=>only(f,4,'Mixed'), plat:f=>only(f,5,'Several') };
@@ -5516,7 +5518,7 @@ const FOROWS={};
   fl.querySelectorAll('.fo-all').forEach(c=>{ const f=c.fo, k=f.rows.filter(r=>SEL.has(r)).length; c.checked=k>0&&k===f.rows.length; c.indeterminate=k>0&&k<f.rows.length; }); }
  function detail(f){
   const d=mk('li','rwd fo-d'); d.id='fo-d'+f.id; const recs=recsOf(f);
-  if(!f.rows.length){ if(!recs.length) d.appendChild(mk('span','k','No events listed in this folder. Use + on the folder to add one.')); recList(d,f,recs); return d; }
+  if(!f.rows.length){ if(!recs.length) d.appendChild(mk('span','k','No events listed in this folder.')); recList(d,f,recs); return tools(d,f); }
   const hd=mk('label','fo-selall'), all=mk('input','fo-all'); all.type='checkbox'; all.fo=f; all.addEventListener('change',()=>{ f.rows.forEach(r=>all.checked?SEL.add(r):SEL.delete(r)); fl.querySelectorAll('.fo-d input.fo-c').forEach(c=>{ if(c.row&&f.rows.includes(c.row)) c.checked=all.checked; }); syncSel(); });
   hd.append(all,mk('span',null,'Select all in '+f.name)); d.appendChild(hd);
   f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('label','fo-ck'), c=mk('input','fo-c'); ev.dataset.day=r[1]||''; if(r[7]) ev.title=Object.keys(r[7]).map(k=>k+': '+r[7][k]).join(' \u00B7 '); ev.appendChild(art('db-tile',BARS)); c.type='checkbox'; c.row=r; c.checked=SEL.has(r); c.addEventListener('change',()=>{ c.checked?SEL.add(r):SEL.delete(r); syncSel(); });
@@ -5524,7 +5526,9 @@ const FOROWS={};
    const meta=mk('span','fo-em',[fdate(r[1]),r[6],r[4],r[5]].filter(Boolean).join(' · ')), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[3]==='0'?' zero':''),r[3]==='0'?'No High Risk':''); if(r[3]!=='0') hr.append(mk('span','db-w','High Risk: '),mk('span','db-n','HR '),document.createTextNode(String(r[3]).replace(/\s*HR$/,''))); st.append(mk('span','db-w','Stage '),document.createTextNode(r[2]||'S0'));
    const b=ib('minus','Remove '+r[0]+' from '+f.name,'dng'); b.addEventListener('click',()=>ask(d,'prepend','Remove "'+r[0]+'" from "'+f.name+'"?','Remove',()=>{ f.rows.splice(f.rows.indexOf(r),1); f.n=Math.max(0,f.n-1); SEL.delete(r); render(); focusF(f,'View'); say(r[0]+' removed from '+f.name+'.'); },{tag:'div',focus:b}));
    ev.append(lb,meta,st,hr,b); d.appendChild(ev); });
-  recList(d,f,recs); return d; }
+  recList(d,f,recs); return tools(d,f); }
+ /* a phone has no buttons on a folder's row: adding an event and renaming sit inside the opened folder */
+ function tools(d,f){ const t=mk('div','fo-tools'), tap=w=>{ const li=rowOf(f), b=li&&li.querySelector('[aria-label^="'+w+'"]'); if(b) b.click(); }, a=mk('button','fo-tl','+ Event'), r=mk('button','fo-tl','Rename'); a.type=r.type='button'; a.addEventListener('click',()=>tap('Add an event')); r.addEventListener('click',()=>tap('Rename')); t.append(a,r); d.appendChild(t); return d; }
  function rename(li,f){ const nm=li.querySelector('.rw-n'), inp=mk('input','t rw-n'); inp.value=f.name; inp.setAttribute('aria-label','Folder name'); nm.replaceWith(inp); inp.focus(); inp.select(); let done=false;
   const fin=save=>{ if(done) return; done=true; const v=inp.value.trim(); render(); const row=rowOf(f);
    if(!save||v===f.name){ focusF(f,'Rename'); return; } if(!v){ say('A folder needs a name.'); focusF(f,'Rename'); return; }
@@ -5543,7 +5547,7 @@ const FOROWS={};
     if(k&&f.name===HOME){ say('Move or delete its recordings first.'); return; }
     ask(li,'after','Delete the folder "'+f.name+'"? Its events keep their data; only the grouping goes.'+(k?' Its '+(k===1?'recording moves':k+' recordings move')+' to the folder '+HOME+'.':''),'Delete',()=>{ f.rows.forEach(r=>SEL.delete(r)); FOL.splice(FOL.indexOf(f),1); if(k) window.HmRecs.renameFolder(f.name,HOME); render(); say(f.name+' deleted.'); },{focus:del}); });
   const pen=ib('pen','Rename '+f.name); pen.addEventListener('click',()=>rename(li,f));
-  li.append(eye,add,del,pen); return li; }
+  li.append(eye,add,del,pen,go()); return li; }
  /* a recording whose folder this device does not have (saved on another one, or gone) gets it made: nothing is ever out of reach, and nothing is moved in the account */
  const folder=name=>({id:++fid,name:name,n:0,tag:'',open:false,rows:[]});
  function home(){ if(!keepKey||!window.HmRecs) return; const here=new Set(FOL.map(x=>x.name)), away=new Set((window.ENVFOLDERS?window.ENVFOLDERS():[]).map(x=>x.name));
@@ -5561,16 +5565,16 @@ const FOROWS={};
   const eye=ib(f.open?'x':'folder',(f.open?'Close ':'Open ')+f.name,'fo-tg'); eye.setAttribute('aria-expanded',String(f.open)); eye.setAttribute('aria-controls','fo-d'+f.id); eye.addEventListener('click',()=>{ f.open=!f.open; render(); focusF(f,'View'); });
   const del=ib('minus','Delete '+f.name,'dng'); del.addEventListener('click',()=>ask(li,'after','Delete the folder "'+f.name+'"?','Delete',()=>{ try{ localStorage.setItem(demoKey(),JSON.stringify(demoGone().concat(f.id))); }catch(e){} render(); say(f.name+' deleted.'); },{focus:del}));
   li.addEventListener('click',e=>{ if(!e.target.closest('button,input,select,a')) eye.click(); });
-  li.append(eye,del); return li; }
+  li.append(eye,del,go()); return li; }
  function demoDetail(f){
   const d=mk('li','rwd fo-d fo-demo'); d.id='fo-d'+f.id;
   if(f.voice){ const v=f.voice, x=new Date(v.recorded), pad=n=>String(n).padStart(2,'0'), row=mk('div','fo-rec'), nm=mk('button','fo-rn',v.name), when=mk('span','fo-rm'); nm.type='button'; nm.title='Open '+v.name; nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(v.id); });
-   row.dataset.day=isoDay(x); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+' \u00B7 '),document.createTextNode(pad(Math.floor(v.seconds/60))+':'+pad(v.seconds%60))); row.append(art('db-tile',MIC),nm,when); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); return d; }
-  f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('span','fo-ck'), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[4]?'':' zero'),r[4]?'':'No High Risk'), go=ib('eye','Open '+r[0]); ev.dataset.day=r[1]; lb.appendChild(mk('span','fo-en',r[0]));
+   row.dataset.day=isoDay(x); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+' \u00B7 '),document.createTextNode(pad(Math.floor(v.seconds/60))+':'+pad(v.seconds%60))); row.append(art('db-tile',MIC),nm,when,go()); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); return d; }
+  f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('span','fo-ck'), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[4]?'':' zero'),r[4]?'':'No High Risk'), see=ib('eye','Open '+r[0]); ev.dataset.day=r[1]; lb.appendChild(mk('span','fo-en',r[0]));
    st.append(mk('span','db-w','Stage '),document.createTextNode(r[3])); if(r[4]) hr.append(mk('span','db-w','High Risk: '),mk('span','db-n','HR '),document.createTextNode(String(r[4])));
-   const open=()=>{ const src=(PTB.meta||{}).source; if(src&&src!=='snapshot'&&src!=='none') ask(d,'prepend','Show this sample in place of your result?','Show',()=>sample(r[5]),{tag:'div',focus:go}); else sample(r[5]); };
-   go.addEventListener('click',open); ev.addEventListener('click',e=>{ if(!e.target.closest('button')) open(); });
-   ev.append(art('db-tile',BARS),lb,mk('span','fo-em',fdate(r[1])+' \u00B7 '+r[2]+' messages'),st,hr,go); d.appendChild(ev); });
+   const open=()=>{ const src=(PTB.meta||{}).source; if(src&&src!=='snapshot'&&src!=='none') ask(d,'prepend','Show this sample in place of your result?','Show',()=>sample(r[5]),{tag:'div',focus:see}); else sample(r[5]); };
+   see.addEventListener('click',open); ev.addEventListener('click',e=>{ if(!e.target.closest('button')) open(); });
+   ev.append(art('db-tile',BARS),lb,mk('span','fo-em',fdate(r[1])+' \u00B7 '+r[2]+' messages'),st,hr,see,window.OVH.go()); d.appendChild(ev); });
   return d; }
  function render(){ fl.textContent=''; home();
   groups().forEach(g=>{ if(g[0]!==null){ const h=mk('li','rwg'); h.append(mk('b',null,g[0]),mk('span','rw-m',g[1].length+(g[1].length===1?' folder':' folders'))); fl.appendChild(h); }
@@ -5830,8 +5834,8 @@ window.FOLFORGET=()=>{ keepKey=null; };
    const acc=accessPills(m); sub.textContent=[m.status==='invited'?'Invited':(m.last?ago(m.last):'Not signed in')].concat([...acc.children].map(c=>c.textContent)).join(' · '); n.title=[m.n,lastText(m)].concat([...acc.children].map(c=>c.textContent)).join(' · ');
    const x=mk('div','mx'); if(mine){ const pen=ib('pen','Edit environments for '+m.n); pen.addEventListener('click',()=>{ editing=editing===m.email?null:m.email; render(); });
     const del=ib('minus','Remove '+m.n,'dng'); del.addEventListener('click',()=>{ if(m.role==='Admin'&&m.status==='active'&&admins()<2){ say('At least one admin must stay.'); return; } ask(li,'after',m.email===YOU?'Remove yourself from Members? You lose access to this workplace at once.':'Remove "'+m.n+'" from Members?','Remove',async()=>{ const r=await api('POST','/remove',{email:m.email}); if(editing===m.email) editing=null; if(invite&&invite.email===m.email) invite=null; await load(); say(r.ok?m.n+' removed.':why(r)); },{focus:del}); });
-    x.append(...(iv?[iv]:[]),pen,del); }
-   li.append(avatarOf(m),n,sel,acc,x); list.appendChild(li);
+    x.append(...(iv?[iv]:[]),pen,del); li.addEventListener('click',ev=>{ if(window.OVH.narrow()&&!ev.target.closest('button,a,input,select')) pen.click(); }); }
+   li.append(avatarOf(m),n,sel,acc,x); if(mine) li.append(window.OVH.go()); list.appendChild(li);
    if(mine&&editing===m.email) list.appendChild(accessEditor(m)); });
   if(!MEM.length&&!adding){ const em=mk('li','rw-empty'); em.append(mk('b',null,'No members yet'),mk('span',null,'Add the people who should see this workplace, then choose what each of them can do.')); if(CAN){ const eb=ib('plus','Add the first member','pri'); eb.type='button'; eb.addEventListener('click',()=>{ adding=true; render(); }); em.append(eb); } list.appendChild(em); } }
  /* a new link for somebody who has not accepted: the old one stops working */
@@ -5933,7 +5937,8 @@ window.FOLFORGET=()=>{ keepKey=null; };
      no.addEventListener('click',()=>{ askUid=null; render(); }); row.append(yes,no); q.append(row); li.append(q); }
    else { const act=mk('div','envc-act'), open=O.ib('folder','Open '+e.name,'pri'), edit=O.ib('pen','Edit '+e.name), rm=O.ib('minus','Remove '+e.name,'dng'); [open,edit,rm].forEach(b=>{ b.type='button'; });
      open.addEventListener('click',()=>ENVAPI.open(e.uid)); edit.addEventListener('click',()=>ENVAPI.edit(e.uid)); rm.addEventListener('click',()=>{ askUid=e.uid; render(); });
-     act.append(open,edit,rm); li.append(act); }
+     act.append(open,edit,rm); li.append(act);
+      li.append(O.go()); li.addEventListener('click',ev=>{ if(O.narrow()&&!ev.target.closest('button,a,input,select')) ENVAPI.open(e.uid); }); }
    list.appendChild(li); });
   paintSub(); }
  setTimeout(()=>{ if(!window.ENVAPI) return; ENVAPI.on(render); document.addEventListener('ptb-result',render); const nb=$('#env-new'); if(nb) nb.addEventListener('click',()=>ENVAPI.add());
@@ -15266,7 +15271,7 @@ html body #ov-strip#ov-strip .v.sm{white-space:normal;overflow:visible;text-over
 <script>
 /* Three sample chats: one tap picks one. The switch shows only while a sample is on screen, on the screens that show its numbers. */
 (function(){ 'use strict';
- var d=document, $=function(id){ return d.getElementById(id); }, DATA=['overview','profiles','results','hermit','pmap','patterns','fem','traction','tem','temtrac','dem','demtrac','reports','phantom'];
+ var d=document, $=function(id){ return d.getElementById(id); }, DATA=['profiles','results','hermit','pmap','patterns','fem','traction','tem','temtrac','dem','demtrac','reports','phantom'];
  window.hmSample=window.hmSample||1;
  var box=d.createElement('div'); box.id='smp'; box.hidden=true; box.setAttribute('role','group'); box.setAttribute('aria-label','Sample chat');
  var word=d.createElement('span'); word.textContent='Sample'; box.append(word);
@@ -15656,11 +15661,11 @@ html body .hm-swiped>.hm-cue{display:none!important}
 .hm-sw svg{width:15px!important;height:15px!important;flex:none}
 html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,.ev-n,.ev-go,.mx,.pill,.fo-hr,.fo-rm){visibility:hidden!important}
 #an-recs .sw-rm{display:none}
-@media screen and (pointer:coarse){html body :is(.envc-act .ib.dng,.db-f .so-del,.fo-rec .ib.dng,.fo-ev .ib.dng,.mrow .mx .ib.dng){display:none!important}}</style>
+@media screen and (pointer:coarse){html body :is(.envc-act .ib.dng,.db-f .so-del,.fo-rec .ib.dng,.fo-ev .ib.dng,.fo-card>.ib.dng,.mrow .mx .ib.dng){display:none!important}}</style>
 <script>/* Each row that can be removed has a small red "<" handle: a tap on it, or a swipe to the left anywhere on the row, shows the red pill.
 A tap on the pill removes it, through the row's own remove button. The handle and the swipe alone remove nothing. */
 (function(){
-  var x=0,y=0,row=null,ROWS='.envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li';
+  var x=0,y=0,row=null,ROWS='.envc,.ev-row,.mrow,.db-f,.fo-card,.fo-ev,.fo-rec,#an-recs li';
   var TRASH='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
   function yes(){ var y=document.querySelector('.rwp .pri'); if(y) y.click(); }
   /* what removing this row means: the same button the row already has, confirmed once */
@@ -17653,6 +17658,25 @@ html body #sbar#sbar#sbar.open #sbf-login *{font-weight:500!important}
 /* a short graph; the patterns list takes the rest */
 html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:1 1 0!important}
 html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:0 0 176px!important;height:176px!important}
+}
+</style>
+<style id="rows-phone">
+.row-go,.fo-tools{display:none}
+@media screen and (max-width:700px){
+/* a row: ">" goes deeper, a swipe to the left removes */
+html body .hm-has>.hm-cue.hm-cue.hm-cue{display:none!important}
+html body .hm-has.hm-has:not(.hm-swiped){padding-right:12px!important}
+html body .row-go{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;color:inherit;margin-left:auto}
+html body .row-go svg{width:22px!important;height:22px!important}
+html body .hm-swiped .row-go{visibility:hidden}
+html body #overview #env-cards li.envc .envc-act,html body #fo-list li.fo-card>.ib,html body #fo-list .fo-demo .fo-ev>.ib,html body #fo-list .fo-rec>.ib.dng,html body #overview .mrow .mx .ib[aria-label^="Edit"]{display:none!important}
+html body #overview #env-cards li.envc{cursor:pointer}
+html body #overview #env-cards li.envc>.row-go{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}
+html body #fo-list li.fo-card.open>.row-go{transform:rotate(90deg)}
+html body #fo-list li.fo-card>.row-go{grid-column:-2/-1;justify-self:end}
+html body #fo-list .fo-rec,html body #fo-list .fo-demo .fo-ev{cursor:pointer}
+html body #fo-list .fo-tools{display:flex;gap:8px;padding:6px 8px}
+html body #fo-list .fo-tl{flex:1;min-height:34px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 }
 </style>
 <script id="chat-in-bar">/* phones: the chat button sits in the top bar with the other controls, never over a row */
