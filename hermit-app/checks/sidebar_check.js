@@ -21,7 +21,7 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   const groups = await pg.evaluate(() => [...document.querySelectorAll('#sbar .nvplus,#sbar .grpbtn')].filter(e => e.offsetParent).map(e => [...e.childNodes].filter(n => !(n.classList && n.classList.contains('sx2-al'))).map(n => n.textContent).join('').replace(/[▸+]/g, '').trim()));
   ok(groups.join('|') === 'Demo Org|Analysis|Community|Escalation|Insights|Live', 'the rows: workspace, Analysis, Community, Escalation, Insights, Live: ' + groups.join('|'));
   const reports = await pg.evaluate(() => [...document.querySelectorAll('#rp-items > .nv:not([hidden])')].map(e => e.textContent.replace(/[▸›]/g, '').trim()));
-  ok(reports.join('|') === 'Stage Chart|Pattern Map|Pre-toxic Patterns|Toxic Patterns|De-escalation|Profiles', 'Escalation (no Review row): ' + reports.join('|'));
+  ok(reports.join('|') === 'Heated Language|High Risk|De-escalation|Forecast|Empathy', 'Escalation (no Review row): ' + reports.join('|'));
   ok((await pg.evaluate(() => [...document.querySelectorAll('#lv-items > .nv:not([hidden])')].map(e => e.textContent.trim()).join('|'))) === 'Connect|Radar', 'Live: Connect, Radar (Moderation is not listed)');
   ok((await pg.evaluate(() => [...document.querySelectorAll('#ap-items > .nv')].map(e => e.textContent.replace(/[▸›]/g, '').trim()).join('|')))=== 'Decipher|Running an Analysis|Felixa Chat|Behaviour Patterns|Manuals', 'Help: Decipher, Running an Analysis, Felixa Chat, Behaviour Patterns, Manuals');
   await pg.evaluate(() => document.querySelector('#lv-items [data-s="moderation"]').click()); await pg.waitForTimeout(300);
@@ -32,7 +32,7 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   // Collapse all / Expand all
   await openAll(); await pg.waitForTimeout(200); ok(await pg.getAttribute('#sbx-all', 'aria-label') === 'Collapse all', 'with groups open the button is named Collapse all');
   await pg.click('#sbx-all'); await pg.waitForTimeout(250); ok(await pg.evaluate(() => [...document.querySelectorAll('#sbar .grpbtn[aria-controls]')].filter(b => b.id !== 'wp-fold' && b.id !== 'hm-fold' && b.offsetParent).every(b => b.getAttribute('aria-expanded') === 'false')) && await pg.textContent('#sbx-all') === 'Expand all', 'Collapse all folds every group and the button then says Expand all');
-  await pg.click('#sbx-all'); await pg.waitForTimeout(250); ok(await pg.getAttribute('#sbx-all', 'aria-label') === 'Collapse all' && (await seen()).includes('Stage Chart'), 'Expand all opens them again');
+  await pg.click('#sbx-all'); await pg.waitForTimeout(250); ok(await pg.getAttribute('#sbx-all', 'aria-label') === 'Collapse all' && (await seen()).includes('De-escalation'), 'Expand all opens them again');
   // the footer: Settings, Dark mode, Help and Logout
   ok((await pg.evaluate(() => [...document.querySelectorAll('.sbf-in .sbf-l')].filter(e => e.offsetParent).map(e => e.textContent).join())) === 'Logout', 'the footer: Logout');
   ok(await pg.evaluate(() => !document.getElementById('ap-fold').offsetParent && !document.getElementById('sbf-look').offsetParent && !!document.getElementById('sbf-login').offsetParent), 'Help and the Dark mode row have left the menu; Logout stays');
@@ -54,7 +54,7 @@ const APP = path.join(__dirname, '..'), PORT = 19550 + Math.floor(Math.random() 
   await pg.click('#cm-fold ~ .sx2-chev'); await pg.waitForTimeout(250); ok(await open('cm-fold') && await sec() === 'results', 'the Community arrow only opens its group (the page stays)');
   await pg.click('#cm-fold ~ .sx2-chev'); await pg.waitForTimeout(250); ok(!(await open('cm-fold')), 'and closes it again');
   await pg.click('#cm-fold'); await pg.waitForTimeout(800); ok(await open('cm-fold') && await sec() === 'phantom', 'the Community title opens the group and the Community overview');
-  ok(await pg.evaluate(() => [...document.querySelectorAll('#cm-items > .nv:not([hidden])')].map(e => e.textContent.trim()).join('|')) === 'Vibe Check|Sentiment|Badges & Alerts|Heated Language|Empathy', 'Community lists Vibe Check, Sentiment, Badges & Alerts, Heated Language, Empathy (no Overview, no High Risk)');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('#cm-items > .nv:not([hidden])')].map(e => e.textContent.trim()).join('|')) === 'Vibe Check|Sentiment|Badges & Alerts', 'Community lists Vibe Check, Sentiment, Badges & Alerts, Heated Language, Empathy (no Overview, no High Risk)');
   // Settings opens the Settings menu under its own row; Help children open their pages
   await pg.click('#sx2-set'); await pg.waitForTimeout(300); ok(await pg.evaluate(() => { const m = document.querySelector('#sbar .sbm'); return !!m && m.previousElementSibling && m.previousElementSibling.id === 'sx2-set' && [...m.querySelectorAll('.sbm-i')].some(b => /Environment/.test(b.textContent)); }), 'Settings opens the Settings menu right under its row');
   await pg.click('#sx2-set'); await pg.waitForTimeout(200); ok(await pg.evaluate(() => !document.querySelector('#sbar .sbm')), 'and a second press closes it');

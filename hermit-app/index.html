@@ -4006,7 +4006,6 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   <button class="grp grpbtn" id="rp-fold" type="button" aria-expanded="true" aria-controls="rp-items"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l5 5v15H5ZM14 2v6h6M9 17v-3M13 17V10M17 17v-5"/></svg>Reports<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="rp-items">
   <button class="nv" data-s="results" data-title="Results overview"><i class="dot d-s1"></i>Review</button>
-  <button class="nv" data-s="hermit" data-title="Hermit stage chart"><i class="dot d-s2"></i>Stage Chart</button>
   <button class="nv" data-s="pmap" data-title="Pattern Map"><i class="dot d-s1"></i>Pattern Map</button>
   <button class="nv nvfold" id="rf-fold" type="button" aria-expanded="false" aria-controls="rf-items"><i class="dot d-s1"></i>Pre-toxic Patterns<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="rf-items" class="nvsub hide">
@@ -6653,7 +6652,7 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
 (function(){
   const MENU=[['Overview','results'],['Vibe Check','results/vibe'],['Sentiment','results/sentiment'],['Badges & Alerts','results/alerts'],['High Risk','safety'],['Heated Language','track/escalation']];
   const HERMIT_GROUPS=['lv-fold','hm-fold','rp-fold','ap-fold'];
-  let P=null, PROD=null, lastRes=null, fold=null, list=null, sec=null, frame=null, gate=null, key='results', built=false, open=false;
+  let items=[], heated=null, P=null, PROD=null, lastRes=null, fold=null, list=null, sec=null, frame=null, gate=null, key='results', built=false, open=false;
   const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null&&text!=='') e.textContent=String(text); return e; };
   const st=document.createElement('style'); st.textContent='.ph-off{display:none!important}#cm-fold.ph-pale{opacity:.5}#cm-items.ph-dim{opacity:.62}#cm-items .nv.on{font-weight:700}.sb #cm-fold{--gc:#3fbf6b}#ph-gate{max-width:560px;margin:96px auto;padding:0 24px;text-align:center;color:var(--ink,#e9e6df);font:16px/1.5 system-ui}#ph-gate .ph-title{margin:0 0 8px;font:700 22px system-ui;text-transform:none;letter-spacing:0;color:inherit}#ph-gate p{margin:0 0 18px;color:var(--ink3,#9a9486)}#ph-gate button{padding:10px 26px;border-radius:999px;border:1.5px solid #ffb800;background:rgba(255,184,0,.12);color:inherit;font:700 15px system-ui;cursor:pointer}#ph-gate button[disabled]{opacity:.6;cursor:default}#ph-frame{width:100%;border:0;display:block;min-height:480px;background:transparent}'; document.head.appendChild(st);
   /* the demo: Phantom's own pages for each sample chat, packed inside this file (build_phantom_demo.py). They show while the app shows its demo chat, so the whole Community side can be tried without an engine. */
@@ -6683,7 +6682,8 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
     fold=el('button','grp grpbtn'); fold.id='cm-fold'; fold.type='button'; fold.setAttribute('aria-expanded','false'); fold.setAttribute('aria-controls','cm-items');
     fold.innerHTML='<svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2q0-5 8-5t8 5v2M17 5q6 3 0 6M19 15q4 1 3 6"/></svg>Interactions<span class="chev" aria-hidden="true">&#9656;</span>';
     list=el('div','hide'); list.id='cm-items';
-    MENU.forEach(([label,k])=>{ const b=el('button','nv'); b.type='button'; b.dataset.pk=k; b.append(el('i','dot d-s1'),document.createTextNode(label)); b.onclick=e=>{ e.stopPropagation(); go(k,b.textContent); }; list.append(b); });
+    MENU.forEach(([label,k])=>{ const b=el('button','nv'); b.type='button'; b.dataset.pk=k; b.append(el('i','dot d-s1'),document.createTextNode(label)); b.onclick=e=>{ e.stopPropagation(); go(k,b.textContent); }; list.append(b); items.push(b); });
+    heated=items.find(b=>b.dataset.pk==='track/escalation'); seat(false);
     anchor.parentNode.insertBefore(fold,anchor); anchor.parentNode.insertBefore(list,anchor);
     fold.onclick=()=>fl(fold.getAttribute('aria-expanded')!=='true');
     sec=el('section'); sec.id='phantom'; sec.className='hide'; gate=el('div'); gate.id='ph-gate'; gate.classList.add('ph-off');
@@ -6697,15 +6697,17 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
     new MutationObserver(()=>{ if(sec.classList.contains('hide')){ mark(true); if(open) fl(false); } }).observe(sec,{attributes:true,attributeFilter:['class']});   /* the person went to a Hermit page: Community folds and the Hermit menu is as it always was */
     built=true; return true;
   }
+  /* Heated Language is read with Escalation, just before High Risk; a client without Hermit's pages keeps it under Interactions */
+  function seat(only){ const hr=document.querySelector('#rp-items > .nv[data-s="hr"]'); if(!heated) return; if(!only&&hr) hr.before(heated); else list.append(heated); }
   function oneEmpathy(d){ if(!d||!d.defaultView||d.__ew) return; d.__ew=1;
     d.querySelectorAll('a.hcard[href*="track/empathy"]').forEach(a=>{ const row=a.parentElement; a.remove(); if(row&&row.children.length&&row.children.length<3) row.style.gridTemplateColumns='repeat('+row.children.length+',minmax(0,1fr))'; });
     d.defaultView.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href*="track/empathy"]'); if(!a) return; e.preventDefault(); e.stopPropagation(); window.show('empathy'); window.scrollTo(0,0); },true); }
   function fl(o){ open=o; fold.setAttribute('aria-expanded',String(o)); list.classList.toggle('hide',!o); }
-  function mark(clear){ list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',!clear&&b.dataset.pk===key)); }
+  function mark(clear){ items.forEach(b=>b.classList.toggle('on',!clear&&b.dataset.pk===key)); }
   function missing(){ return !!(P&&!P.demo&&Array.isArray(P.page_keys)&&P.page_keys.indexOf(key)<0); }          /* this run has no such page */
   let goneBase=null;          /* the pages of a run are held for an hour; after that the server no longer has them */
-  function go(k,label){ if(k.split('?')[0]==='track/empathy'){ window.show('empathy'); return; } key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; if(window.hmHideFrame) window.hmHideFrame(frame); frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
-    const mt=document.getElementById('mtitle'); if(mt) mt.textContent='Interactions'+(label?' \u00b7 '+label:'');
+  function go(k,label){ if(k.split('?')[0]==='track/empathy'){ window.show('empathy'); return; } key=k.split('?')[0]; const esc=key==='track/escalation'&&heated&&heated.parentNode!==list; fl(!esc); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; if(window.hmHideFrame) window.hmHideFrame(frame); frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
+    const mt=document.getElementById('mtitle'); if(mt) mt.textContent=(esc?'Escalation':'Interactions')+(label?' \u00b7 '+label:'');
     if(window.innerWidth<=900){ const sb=document.getElementById('sbar'); if(sb){ sb.classList.remove('open'); sb.classList.remove('hm-force'); } } }   /* the menu stays open on a computer, so Community pages are one click apart; a phone closes its drawer */
   function panel(){
     const gone=!!(P&&goneBase===P.pages_base), absent=!!P&&!gone&&missing(), showFrame=!!P&&!gone&&!absent; frame.classList.toggle('ph-off',!showFrame); gate.classList.toggle('ph-off',showFrame);
@@ -6730,12 +6732,12 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
   function update(res){
     lastRes=res; let p=res&&res.phantom&&res.phantom.pages_base?res.phantom:null;
     if(!p&&isDemo()&&(!PROD||PROD.phantom)){ if(DEMOS[sampleNo()]){ DEMO=DEMOS[sampleNo()]; p=demoP(); } else { demoLoad().then(d=>{ if(d) update(lastRes); }); if(DEMO) return; } }      /* the demo chat: Community shows its demo pages */
-    if(!p&&!PROD){ P=null; if(built){ fold.classList.add('ph-off'); list.classList.add('ph-off'); HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.remove('ph-off'); if(c) c.classList.remove('ph-off'); }); if(!sec.classList.contains('hide')) show('overview'); frame.removeAttribute('src'); delete frame.dataset.base; } return; }
+    if(!p&&!PROD){ P=null; if(built){ fold.classList.add('ph-off'); list.classList.add('ph-off'); if(heated) heated.classList.add('ph-off'); HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.remove('ph-off'); if(c) c.classList.remove('ph-off'); }); if(!sec.classList.contains('hide')) show('overview'); frame.removeAttribute('src'); delete frame.dataset.base; } return; }
     if(!build()) return;
-    const was=P&&P.pages_base; P=p; fold.classList.remove('ph-off'); list.classList.remove('ph-off');
+    const was=P&&P.pages_base; P=p; fold.classList.remove('ph-off'); list.classList.remove('ph-off'); if(heated) heated.classList.remove('ph-off');
     const only=(res&&res.family==='phantom')||(PROD&&PROD.hermit===false);                    /* a client without Hermit sees only Community */
     HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.toggle('ph-off',only); if(c) c.classList.toggle('ph-off',only); });
-    const have=p&&Array.isArray(p.page_keys)?new Set(p.page_keys):null; list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('ph-off',!!have&&!have.has(b.dataset.pk)&&b.dataset.pk.indexOf('track/')!==0));          /* the two views over time stay in the menu: a short chat is told why they are empty */
+    seat(only); const have=p&&Array.isArray(p.page_keys)?new Set(p.page_keys):null; items.forEach(b=>b.classList.toggle('ph-off',!!have&&!have.has(b.dataset.pk)&&b.dataset.pk.indexOf('track/')!==0));          /* the two views over time stay in the menu: a short chat is told why they are empty */
     if(!p){ frame.removeAttribute('src'); frame.removeAttribute('srcdoc'); delete frame.dataset.base; panel(); return; }
     if(!sec.classList.contains('hide')&&was!==p.pages_base) go(key);                          /* a new run while Community is open: show its pages */
     else if(only&&was!==p.pages_base){ key='results'; go('results'); }                         /* a Community-only client lands on its overview */
@@ -14062,6 +14064,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     [['rf-fold','rf-items'],['rm-fold','rm-items'],['rd-fold','rd-items'],['mn-fold','mn-items'],['lv-fold','lv-items'],['hm-fold','hm-items'],['rp-fold','rp-items'],['pt-fold','pt-items'],['ap-fold','ap-items']].forEach(function(p){ var h=$(p[0]), c=$(p[1]); if(!h||!c) return; var off=allOff(c); mark(h,off); mark(c,off); }); }
   function sweepControls(){
     var hp=$('h-pred'); if(hp) mark(hp.closest('.res-block'),!featOn('predictive'));
+    mark($('hermit'),!featOn('stage'));
     var al=$('an-live'); if(al) mark(al.closest('.so-sec'),!featOn('live'));
     var pl=$('pm-live'), note=$('lc-pm-off'), up=featOn('upload');
     if(pl&&!up&&!note){ note=el('div','lc-note',FMSG); note.id='lc-pm-off'; note.setAttribute('role','note'); var dr=$('pm-drop'); if(dr&&dr.parentNode) dr.parentNode.insertBefore(note,dr); else pl.appendChild(note); }
@@ -17709,13 +17712,13 @@ html body #results.pred-only #resbox #pr-grid .pr-card:has(.pr-test b) .pr-top::
  const wrap=el('div','sx2-gr'), head=el('button','grp grpbtn','pt-fold'), chev=el('button','sx2-chev'), box=el('div',null,'pt-items');
  head.type=chev.type='button'; head.innerHTML='<img class="sx2-ic" alt="" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgMTEyIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImciPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzRhMzYwNiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE3MTAwMiIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxjaXJjbGUgY3g9IjU2IiBjeT0iNTYiIHI9IjUyIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9IiNkOWE2MmMiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0zNCA3MCA0NiA0MGwyMCAzMiAxMi0zMk0zNCA3MGgzMk00NiA0MGgzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjdjNDVhIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZyBmaWxsPSIjMTcxMDAyIiBzdHJva2U9IiNmZmUwOWEiIHN0cm9rZS13aWR0aD0iNCI+PGNpcmNsZSBjeD0iMzQiIGN5PSI3MCIgcj0iNyIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNDAiIHI9IjciLz48Y2lyY2xlIGN4PSI2NiIgY3k9IjcyIiByPSI3Ii8+PGNpcmNsZSBjeD0iNzgiIGN5PSI0MCIgcj0iNyIvPjwvZz48L3N2Zz4=">Patterns<span class="chev" aria-hidden="true">&#9656;</span>';
  head.setAttribute('aria-controls','pt-items'); chev.setAttribute('aria-controls','pt-items'); wrap.append(head,chev); rp.after(wrap,box);
- [sb.querySelector('.nv[data-s="pmap"]'),'rf-fold','rf-items','rm-fold','rm-items'].forEach(x=>{ const n=typeof x==='string'?document.getElementById(x):x; if(n) box.append(n); });
+ [sb.querySelector('.nv[data-s="pmap"]'),sb.querySelector('.nv[data-s="profiles"]'),'rf-fold','rf-items','rm-fold','rm-items'].forEach(x=>{ const n=typeof x==='string'?document.getElementById(x):x; if(n) box.append(n); });
  const open=o=>{ head.setAttribute('aria-expanded',String(o)); box.classList.toggle('hide',!o); chev.setAttribute('aria-expanded',String(o)); chev.setAttribute('aria-label',(o?'Collapse':'Expand')+' Patterns'); chev.title=chev.getAttribute('aria-label'); };
  open(false);
  head.addEventListener('click',()=>{ open(true); const m=box.querySelector('.nv[data-s="pmap"]'); if(m) m.click(); });
  chev.addEventListener('click',e=>{ e.stopPropagation(); open(head.getAttribute('aria-expanded')!=='true'); });
  /* a pattern page opens this group, and leaves Escalation as it was */
- const show0=window.show; window.show=function(id){ const mine=['pmap','patterns','fem','traction','tem','temtrac'].includes(id), was=rf.getAttribute('aria-expanded')==='true'; const r=show0.apply(this,arguments); if(mine){ open(true); if(typeof rpFold==='function') rpFold(was); } return r; };
+ const show0=window.show; window.show=function(id){ const mine=['pmap','profiles','patterns','fem','traction','tem','temtrac'].includes(id), was=rf.getAttribute('aria-expanded')==='true'; const r=show0.apply(this,arguments); if(mine){ open(true); if(typeof rpFold==='function') rpFold(was); } return r; };
 })();
 </script>
 <style>/* Insights lives inside Reports: one menu item, and one row to choose between the two */
@@ -18206,6 +18209,14 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
   if(miss.length) root.append(el('p','small muted',miss.join(' ')));
  }
  var orig=window.show; window.show=function(id){ var r=orig.apply(this,arguments); if(id==='empathy') draw(); return r; };
+})();
+</script>
+<script>/* The stage chart is read on the Results page, directly under the whole-chat graph */
+(()=>{ const res=document.getElementById('results'), sc=document.getElementById('hermit'); if(!res||!sc) return;
+ const h=sc.querySelector('.top h1'); if(h) h.textContent='Stage chart';
+ res.append(sc); sc.style.marginTop='10px';
+ const show0=window.show; window.show=function(id){ const to=id==='hermit', r=show0.call(this,to?'results':id);
+   const here=to||id==='results'; sc.classList.toggle('hide',!here); if(here){ drawHermit(); if(to) sc.scrollIntoView({block:'start'}); } return r; };
 })();
 </script>
 </body>
