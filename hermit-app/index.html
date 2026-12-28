@@ -18043,11 +18043,12 @@ html body .prd-r>.prd-w{overflow:visible;text-overflow:clip;min-width:0}
 #empathy .ew-tile span{display:block;font-size:12.5px;line-height:1.3;color:var(--ink2,#5A5240)}
 #empathy .ew-chart{padding:8px;border:1px solid var(--line2,rgba(120,100,60,.28));border-radius:12px;background:var(--card,#fff);box-shadow:0 10px 22px -16px rgba(60,40,0,.55);--vc-axis:rgba(120,100,60,.45);--vc-grid:rgba(120,100,60,.18);--vc-ink:var(--ink,#1f1e1d);--vc-ink2:var(--ink2,#5A5240);--vc-cat1:#d99a2b;--vc-surface:var(--card,#fff)}
 #empathy .ew-chart svg{display:block;width:100%;height:auto}
-#empathy .ew-words{position:relative;margin:12px 0 6px;padding:18px 16px 14px;border:1px solid rgba(201,154,46,.45);border-radius:16px;background:linear-gradient(160deg,rgba(255,214,120,.16),rgba(255,214,120,.04) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 26px -20px rgba(120,80,0,.6)}
+#empathy .ew-words{position:relative;margin:12px 0 16px;padding:18px 16px 14px;border:1px solid rgba(201,154,46,.45);border-radius:16px;background:linear-gradient(160deg,rgba(255,214,120,.16),rgba(255,214,120,.04) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 26px -20px rgba(120,80,0,.6)}
 #empathy .ew-words .ew-tag{position:absolute;top:-9px;left:14px;padding:1px 9px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#3a2600;background:linear-gradient(180deg,#ffe2a1,#e8b04a);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px -1px rgba(80,45,0,.4)}
-#empathy .ew-words h3{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--ink2,#5A5240)}
+#empathy .ew-words.ew-empty{display:none}
 #empathy .ew-words p{margin:0;font-size:15px;line-height:1.5;color:var(--ink,#1f1e1d)}
-#empathy .ew-words div+div{margin-top:10px;padding-top:10px;border-top:1px solid rgba(201,154,46,.25)}
+#empathy .ew-words p.ew-def{font-size:13.5px;color:var(--ink2,#5A5240)}
+#empathy .ew-words p+p{margin-top:9px}
 #empathy #ew-root{max-width:760px}
 #empathy .ew-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 2px 4px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2,#5A5240)}
 #empathy .ew-h b{font-size:15px;letter-spacing:0;color:var(--ink,#1f1e1d);font-variant-numeric:tabular-nums}
@@ -18115,19 +18116,17 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
   if(!ns) return;
   row(set,'during','During conflicts',ns.length,max,function(box){ var by={}, ex=[]; ns.forEach(function(n){ var m=msg(n); if(!m) return; by[m.who]=(by[m.who]||0)+1; ex.push({n:n,who:m.who,text:m.text}); }); people(box,by,ex.slice(0,8)); });
  }
- function explain(root,w){
-  if(!w||!w.meaning||!w.impact) return; var box=el('div','ew-words'), tag=el('span','ew-tag','Insights'); box.append(tag);
-  [['What it means',w.meaning],['Possible impact',w.impact]].forEach(function(p){ var part=el('div'); part.append(el('h3','',p[0]),el('p','',p[1])); box.append(part); });
-  root.append(box);
- }
  var DEF={'FAS':'Felixa Aggregate Score: strength, 0 to 100','Messages showing it':'With this tone','Detection rate':'Share of messages with it','Strength when present':'How strong in those, 0 to 100'};
  /* the Empathetic tone (one of the 13): its numbers and its graph, read from the run's own page of that tone. Without the page there is no block. */
- function tone(box){
+ function tone(box,frame,cared){
   if(!window.hmPage) return;
   window.hmPage('tone/Empathetic').then(function(html){
    if(!html||!box.isConnected) return; var d=new DOMParser().parseFromString(html,'text/html');
    var kpis=[].slice.call(d.querySelectorAll('.dash-kpi')); if(!kpis.length) return;
-   box.append(el('h2','ew-sec','Empathetic tone'),el('p','ew-def','How empathetic the messages sound. One of the 13 tones.'));
+   box.append(el('h2','ew-sec','Empathetic tone'),el('p','ew-def','How empathetic the messages sound.'));
+   var rate=null; kpis.forEach(function(k){ if(k.querySelector('small')&&k.querySelector('small').textContent.trim()==='Detection rate') rate=parseFloat(k.querySelector('strong').textContent); });
+   if(frame&&frame.isConnected&&isFinite(rate)){ frame.append(el('p','',rate>0?(rate<15?'In tone, only a few messages sounded empathetic.':rate<40?'In tone, a fair part of the messages sounded empathetic.':'In tone, many of the messages sounded empathetic.')
+     :(cared?'In tone, no message stood out as empathetic, so the care showed more in what people did than in how they sounded.':'In tone, no message stood out as empathetic.'))); frame.classList.remove('ew-empty'); }
    var tiles=el('div','ew-tiles'); kpis.forEach(function(k){ var q=function(t){ var e=k.querySelector(t); return e?e.textContent.trim():''; }, name=q('small'), of=/^of \d+/.exec(q('span')); var t=el('div','ew-tile'); t.append(el('small','',name),el('strong','',q('strong')),el('span','',(DEF[name]||q('span'))+(name==='Messages showing it'&&of?', '+of[0]:''))); tiles.append(t); }); box.append(tiles);
    var svg=d.querySelector(window.innerWidth<=640?'.vc-narrow svg':'.vc-wide svg')||d.querySelector('svg.vc-svg'); if(!svg) return;
    svg.querySelectorAll('.vc-cross,.vc-hit').forEach(function(n){ n.remove(); });
@@ -18138,11 +18137,12 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
  function draw(){
   var root=document.getElementById('ew-root'); if(!root) return; root.textContent='';
   root.append(el('p','ew-note','Counts wording that shows empathy, someone struggling, or a brush-off. It describes messages, never people, and can miss or misread some. “During conflicts” counts replies that acknowledge a feeling while a conflict is going on. Insights are written by AI from these results. They are a general guide, not a judgement of anyone.'));
-  var top=el('div','ew-tone'); root.append(top); tone(top);
-  root.append(el('h2','ew-sec','What people did'),el('p','ew-def','Caring replies, people struggling and brush-offs, message by message.'));
   var rd=reading(), ns=replies();
+  var sum=el('div','ew-words ew-empty'); sum.append(el('span','ew-tag','Insights')); root.append(sum);
+  if(rd&&rd.indicators){ sum.classList.remove('ew-empty'); sum.append(el('p','ew-def','Caring replies, people struggling and brush-offs, message by message.'));
+   if(rd.words&&rd.words.meaning&&rd.words.impact) sum.append(el('p','',rd.words.meaning),el('p','',rd.words.impact)); }
+  var top=el('div','ew-tone'); root.append(top); tone(top,sum,!!(rd&&num(rd.care_messages)));
   if(!rd||!rd.indicators){ var s=el('div','ew-set'), r=el('div','ew-row'); r.style.cssText='grid-template-columns:1fr'; r.append(el('span','','The full empathy reading is not available for this chat.')); s.append(r); root.append(s); conflicts(s,ns,ns?ns.length:1); return; }
-  explain(root,rd.words);
   var care=CARE.map(function(c){ return rd.indicators[c[0]]||{count:0}; }), max=Math.max.apply(null,[1,ns?ns.length:0].concat(care.map(function(d){ return num(d.count); })));
   var set=head(root,'Shows empathy',num(rd.care_messages)||!(ns&&ns.length)?num(rd.care_messages)+' of '+num(rd.read):null);
   CARE.forEach(function(c,i){ var d=care[i]; row(set,c[0],c[1],num(d.count),max,function(box){ people(box,d.by,d.examples); }); });
