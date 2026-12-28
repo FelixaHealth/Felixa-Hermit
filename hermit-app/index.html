@@ -7449,7 +7449,7 @@ function rdFrame(jump){
  document.getElementById('rdbanner').innerHTML=fl?(fl.dem?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#1d5c3a" fill-opacity=".95" stroke="#7fe0a6" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${fl.dem.kind==='emp'?'EMPATHY':fl.dem.k==='R'?'CHAT CALMED':'CALMING MOVE'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#d6f5e2">${escH(fl.dem.who||"")} &middot; message ${fl.dem.n}</text></g>`:fl.d?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#7a1612" fill-opacity=".94" stroke="#ff8a80" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">PATTERN DETECTED</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#ffd9d6">${escH(exName(fl.d.ex))} &middot; ${escH(rdBehName(fl.d.beh))}</text></g>`:`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="${fl.tox.k==='HR'?'#111':'#4a2a05'}" fill-opacity=".95" stroke="${fl.tox.k==='HR'?'#fff':'#EF9F27'}" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="${fl.tox.k==='HR'?'#fff':'#FAC775'}">${fl.tox.k==='HR'?'HIGH RISK':'TOXIC WORDING DETECTED'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#f3e3c8">${escH(fl.tox.who||"")} &middot; message ${fl.tox.n}</text></g>`):'';
  { const ct=document.getElementById('rdclktxt'); if(ct) ct.textContent=rdFmt(rdSecAt(n),true); }
  if(RD.tl){ const hx=RD.tl.L+(n-1)*RD.tl.bw+RD.tl.bw/2; const h=document.getElementById('rdtlhead'); h.setAttribute('x1',hx); h.setAttribute('x2',hx); document.getElementById('rdtlclipr').setAttribute('width',hx); const cx=Math.min(RD.tl.R-31,Math.max(RD.tl.L+31,hx)); document.getElementById('rdtlclkbg').setAttribute('x',cx-31); document.getElementById('rdtlclktxt').setAttribute('x',cx); document.getElementById('rdtlclktxt').textContent=rdFmt(rdSecAt(n),true); const kl=document.getElementById('rdtlclkline'); kl.setAttribute('x1',hx); kl.setAttribute('x2',hx); }
- document.querySelectorAll('#rdblips .rdb').forEach(g=>g.onclick=()=>{ EXI=ei0<0?0:ei0; show('dem'); });
+ document.querySelectorAll('#rdblips .rdb').forEach(g=>g.onclick=()=>{ if(document.body.classList.contains('live-radar')){ if(window.HmRadarPerson) window.HmRadarPerson(g.dataset.p); return; } EXI=ei0<0?0:ei0; show('dem'); });
  document.querySelectorAll('#rdchips .rdc').forEach(g=>g.onclick=()=>{ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpenG(+g.dataset.n,false,'overview'); });
   if(ni!==RD.lastInt||jump){ RD.lastInt=ni;
   rdHistory(ni); document.getElementById('rdnow').textContent=`${rdFmt(RDT[ni],true)} · Message ${ni} of ${NMSG}${ei0>=0?' · '+exName(ei0)+(rdHasBeh(ni)?' · '+rdBehName(beh):''):' · between exchanges'}`; document.getElementById('rdscr').value=ni;
@@ -16344,7 +16344,58 @@ window.LiveRadar=(function(){
   var back='overview';
   document.addEventListener('click',function(){ var s=document.querySelector('main>section[id]:not(.hide)'); if(s&&s.id!=='radar') back=s.id; },true);
   function leave(){ var s=document.getElementById('radar'); if(!s||s.classList.contains('hide')) return; close(); window.show(back); window.scrollTo(0,0); }
-  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
+  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,saved:function(){ return !!rp; },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
+})();
+</script>
+<style>/* the Radar's keys on a person's pages: one row at the foot, the way back first */
+#rk{position:fixed;right:0;bottom:0;z-index:60;display:flex;justify-content:center;gap:8px;padding:6px 0 calc(9px + env(safe-area-inset-bottom));pointer-events:none}
+#rk[hidden]{display:none}
+html body #rk button{pointer-events:auto;width:52px;height:48px;min-width:0;margin:0;padding:0;border-radius:12px;border:1px solid #8a6a1f!important;display:grid;place-items:center;font-size:13px;font-weight:800;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.4),0 3px 0 #3a2c08!important}
+html body #rk button:is([data-k=radar],[aria-current=page]){color:#140f05!important;background:linear-gradient(180deg,#ffc04a,#f7a21b)!important}
+body.rk main{padding-bottom:84px}
+/* the chart's line switches fold behind one small key, so no name shows twice */
+.rk-lay{display:none}
+html body.rk .rk-lay{display:inline-grid;place-items:center;width:34px;height:30px;min-width:0;margin:4px 0 0;padding:0;border-radius:8px;border:1px solid #8a6a1f!important;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important}
+.rk-lay svg{width:20px;height:20px;fill:none!important;stroke:#3a2c08!important}
+html body.rk .layb:not([data-open]){display:none!important}
+</style>
+<script>
+(function(){
+  var d=document, KEYS=[['radar','Radar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/>'],['profiles','Profile','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'],['fem','FEM'],['tem','TEM'],['hr','HR'],['dem','DEM']];
+  var on=false, at='', bar=null, only=d.createElement('style'); d.head.appendChild(only);
+  function svg(p){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+p+'</svg>'; }
+  function build(){
+    if(bar) return; bar=d.createElement('nav'); bar.id='rk'; bar.setAttribute('aria-label','Radar keys'); bar.hidden=true;
+    KEYS.forEach(function(k){ var b=d.createElement('button'); b.type='button'; b.dataset.k=k[0]; b.title=k[1]; b.setAttribute('aria-label',k[1]); if(k[2]) b.innerHTML=svg(k[2]); else b.textContent=k[1]; b.onclick=function(){ go(k[0]); }; bar.appendChild(b); });
+    d.body.appendChild(bar);
+    [].forEach.call(d.querySelectorAll('main>section .layb'),function(l){ var b=d.createElement('button'); b.type='button'; b.className='rk-lay x3d'; b.title='Chart lines'; b.setAttribute('aria-label','Chart lines'); b.setAttribute('aria-expanded','false'); b.innerHTML=svg('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'); b.onclick=function(){ var open=l.toggleAttribute('data-open'); b.setAttribute('aria-expanded',String(open)); }; l.parentNode.insertBefore(b,l); });
+    var m=d.querySelector('main'); new MutationObserver(function(){ if(on) setTimeout(paint,0); }).observe(m,{subtree:true,attributes:true,attributeFilter:['class']});
+    addEventListener('resize',function(){ if(on) paint(); });
+  }
+  function end(){ on=false; only.textContent=''; d.body.classList.remove('rk'); if(bar) bar.hidden=true; }
+  /* which of the row's pages is on the screen; anywhere else the row goes away */
+  function paint(){
+    if(!on) return;
+    var has=function(id){ var e=d.getElementById(id); return !!e&&!e.classList.contains('hide'); };
+    var page=has('profiles')||has('policies')?'profiles':has('fem')?'fem':has('tem')?'tem':has('temtrac')?'hr':has('dem')?'dem':'';
+    if(!page){ end(); return; }
+    d.body.classList.add('rk'); bar.hidden=false; var bg=getComputedStyle(d.body).backgroundColor; bar.style.background=/rgba\(.*, 0\)/.test(bg)?'':bg; bar.style.left=Math.max(0,d.querySelector('main').getBoundingClientRect().left)+'px';
+    [].forEach.call(bar.children,function(b){ if(b.dataset.k===page) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  }
+  function go(k){
+    if(k==='radar'){ end(); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); return; }
+    window.show(k); window.scrollTo(0,0); paint();
+  }
+  /* a tap on a figure: that person alone, while a saved talk is on the Radar */
+  window.HmRadarPerson=function(who){
+    if(!window.LiveRadar.saved()) return;
+    build(); at=String(who); on=true; window.show('profiles');
+    var sel='#prof-body .prof-card[data-who="'+CSS.escape(at)+'"]';
+    only.textContent=d.querySelector(sel)?'#prof-body .prof-card:not([data-who="'+CSS.escape(at)+'"]){display:none!important}':'';
+    window.scrollTo(0,0); paint();
+  };
+  /* leaving by the menu shows every page in full again */
+  d.addEventListener('click',function(e){ if(on&&e.target.closest&&e.target.closest('.nv')) end(); },true);
 })();
 </script>
 <style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
