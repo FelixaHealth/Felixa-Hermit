@@ -10832,7 +10832,7 @@ html.hm #hm-busy{--hba:#dc9a4a}
 #hm-busy .hb-log div{overflow:hidden;text-overflow:ellipsis;animation:hbIn .4s ease both}
 #hm-busy .hb-log b{font-weight:400;color:#2f9e63;margin-right:6px}
 html.hm #hm-busy .hb-log b{color:#6fcf97}
-#hm-busy .hb-code{margin-top:2px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:1.2;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2,#5b5a56);opacity:.65}
+#hm-busy .hb-code{margin-top:3px;min-height:1.3em;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2,#5b5a56);font-variant-numeric:tabular-nums}
 #hm-busy .hb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes hbSpin{to{transform:rotate(360deg)}}
 @keyframes hbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
@@ -10861,23 +10861,23 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
   var GL='01<>/\\|[]{}#$%&*+=?~ΛΣΔΩ', gEls=[1,2,3,4].map(function(i){ return document.getElementById('hb-g'+i); }), n=0, shown=false, shownAt=0, tShow=0, tHide=0, tDraw=0, tStep=0, tPct=0, tSite=0, pct=0, realPct=-1, realAtP=0, realSpan=3, jobT0=0, kindNow='work', lastClick=null;
   /* what the app is doing, in plain steps. The engine reports its own steps while it analyses; the other waits go through a short list of steps. */
   var LISTS={
-    add:['Adding your chat','Reading the messages','Finding who is speaking','Putting messages in order','Still working'],
+    add:['Opening the conversation','Reading what was said','Finding who is speaking','Lining up the moments','Still working'],
+    voice:['Transcribing the voices','Telling the speakers apart','Putting the words in order','Still working'],
     scrape:['Reaching the link','Reading the comments','Adding them to your sources','Still working'],
     ai:['Thinking it through','Reading the text closely','Weighing the wording','Writing it up','Still working'],
     ocr:['Reading your screenshots','Finding the messages','Working out who said what','Putting the chat together','Still working'],
-    analyse:['Getting ready'],
+    analyse:['Warming up'],
     save:['Saving'],
     result:['Saving the result'],
     work:['Working on it','Still working']
   };
   var MAPO={reading:'Reading your screenshots',preparing:'Getting the text reader ready',arranging:'Working out who said what'};
-  var MAP={'Waiting to start':'Getting ready','Choosing the messages':'Choosing the messages','Checking for words about danger':'Analyzing conversations','Looking for named patterns':'Analyzing patterns','Looking for patterns':'Analyzing patterns','Reading with Hermit':'Analyzing escalation points','Writing the big picture':'Weighing the big picture','Writing the result':'Saving the result','Finding out how the chat is written':'Recognizing the chat format','Putting the messages in order':'Putting messages in order'};
+  var MAP={'Waiting to start':'Warming up','Choosing the messages':'Gathering the moments','Checking for words about danger':'Listening for danger words','Looking for named patterns':'Spotting behaviour patterns','Looking for patterns':'Spotting behaviour patterns','Reading with Hermit':'Tracing escalation points','Writing the big picture':'Piecing together the story','Writing the result':'Almost ready to show you','Finding out how the chat is written':'Recognising the chat','Putting the messages in order':'Lining up the moments'};
   var active=[], kind='work', li=0, cur='', done=[], detail='', realAt=0, t0=0, hold=0, pending='', lastGlitch=0, pinned=false;
   function rnd(){ return GL.charAt(Math.floor(Math.random()*GL.length)); }
   function esc(c){ return c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c; }
   function paintLog(){ logEl.textContent=''; for(var i=Math.max(0,done.length-2);i<done.length;i++){ var d=document.createElement('div'), t=document.createElement('b'); t.textContent='✓'; d.appendChild(t); d.appendChild(document.createTextNode(done[i])); logEl.appendChild(d); } }
-  var codeBuf='';
-  function paintCode(){ gEls.forEach(function(g){ if(g) g.textContent=rnd(); }); if(detail){ code.textContent=detail; return; } while(codeBuf.length<36) codeBuf+=rnd(); codeBuf=codeBuf.slice(2)+rnd()+rnd(); code.textContent=codeBuf; }
+  function paintCode(){ gEls.forEach(function(g){ if(g) g.textContent=rnd(); }); var e=/^(add|voice|analyse|result|ocr|work)$/.test(kindNow)?eta():''; code.textContent=[detail,e].filter(Boolean).join(' \u00b7 '); }
   function draw(){
     if(!cur) return; var now=Date.now()-t0, html='<span class="ar">›</span>', all=true, i, c, glitch=false;
     now=now<3000?now:(now-3000)%3400;
@@ -10891,24 +10891,33 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
   function nextTimed(){ if(pinned||Date.now()-realAt<2600) return; var L=LISTS[kind]||LISTS.work; if(li<L.length-1){ li++; setStep(L[li]); } }
   function setKind(k){ if(k===kind&&cur) return; kind=k; li=0; if(!pinned) detail=''; if(!pinned&&(Date.now()-realAt>=2600||!cur)) setStep((LISTS[k]||LISTS.work)[0]); }
   function feed(j){ try{ var pr=j&&j.progress; if(!pr||!pr.stage||/^done$/i.test(pr.stage)) return; var st=String(pr.stage), head=st.split(/[:.]/)[0].trim(), rest=st.slice(head.length).replace(/^[:.\s]+|[.\s]+$/g,'');
-      realAt=Date.now(); stageReal(head,pr); detail=(pr.total>1&&pr.done>=0)?(Number(pr.done).toLocaleString('en-US')+' of '+Number(pr.total).toLocaleString('en-US')):rest; setStep(MAPO[head]||MAP[head]||head); }catch(e){} }
+      realAt=Date.now(); stageReal(head,pr); count(head,pr); detail=(pr.total>1&&pr.done>=0)?(Number(pr.done).toLocaleString('en-US')+' of '+Number(pr.total).toLocaleString('en-US')):rest; setStep(MAPO[head]||MAP[head]||head); }catch(e){} }
   /* ---- progress in percent: real when the engine or the reader reports it; otherwise an estimate that never reaches the end by itself ---- */
   var TAU={add:3500,scrape:16000,ai:24000,ocr:18000,analyse:45000,save:1200,result:3000,work:12000};
-  var RNG={'Waiting to start':[0,3],'Finding out how the chat is written':[3,8],'Putting the messages in order':[8,12],'Choosing the messages':[12,18],'Checking for words about danger':[18,45],'Looking for named patterns':[45,70],'Looking for patterns':[45,70],'Reading with Hermit':[70,88],'Writing the big picture':[88,95],'Writing the result':[95,99],preparing:[0,5],reading:[5,85],arranging:[85,98]};
+  var RNG={'Waiting to start':[0,3],'Finding out how the chat is written':[3,5],'Putting the messages in order':[5,7],'Choosing the messages':[7,9],'Checking for words about danger':[9,14],'Looking for named patterns':[14,20],'Looking for patterns':[14,20],'Reading with Hermit':[20,90],'Writing the big picture':[90,96],'Writing the result':[96,99],preparing:[0,5],reading:[5,85],arranging:[85,98]};
   function setReal(p,span){ p=Math.max(0,Math.min(99,p)); if(p>=realPct){ realPct=p; realAtP=Date.now(); realSpan=span==null?3:Math.max(0,span); } }
   function stageReal(head,pr){ var r=RNG[head]; if(!r) return; var has=pr&&pr.total>0&&pr.done>=0, f=has?Math.min(1,pr.done/pr.total):0; setReal(r[0]+(r[1]-r[0])*f,(r[1]-r[0])*(has?1/pr.total:0.5)); }
   function progress(f,label,span,step){ try{ if(typeof f!=='number'||isNaN(f)) return; setReal(f*100,span==null?null:span*100); if(label) detail=String(label).slice(0,60); if(step){ pinned=true; setStep(String(step).slice(0,60)); } }catch(e){} }
+  /* time left: from how fast the counted parts are read; else from the percent the engine has reached */
+  var cnt=null;
+  function count(head,pr){ if(!(pr.total>1&&pr.done>=0)){ if(cnt&&cnt.head!==head) cnt=null; return; } var t=Date.now(); if(!cnt||cnt.head!==head||cnt.total!==pr.total) cnt={head:head,total:pr.total,d0:pr.done,t0:t,d:pr.done,t:t}; else if(pr.done>cnt.d){ cnt.d=pr.done; cnt.t=t; } }
+  function eta(){ var t=Date.now(), sec=-1;
+    if(pct>=97) return 'almost done';
+    if(cnt&&cnt.d>cnt.d0){ var per=(cnt.t-cnt.t0)/(cnt.d-cnt.d0); sec=(Math.max(per,per*(cnt.total-cnt.d)-(t-cnt.t))+6000)/1000; }
+    else if(!cnt&&realPct>=12&&t-jobT0>5000&&pct<99) sec=(t-jobT0)*(100-pct)/pct/1000;
+    if(sec<0) return 'estimating time left';
+    return sec<55?'about '+Math.max(5,Math.ceil(sec/5)*5)+' sec left':'about '+Math.max(1,Math.round(sec/60))+' min left'; }
   function paintPct(){ var v=Math.round(pct); if(pctEl) pctEl.textContent=v+'%'; if(fill) fill.style.width=v+'%'; box.setAttribute('data-pct',v); }
   function tickPct(){ if(pct>=100) return; var t=Date.now(), tgt; if(realPct>=0) tgt=realPct+realSpan*(1-Math.exp(-(t-realAtP)/20000)); else tgt=92*(1-Math.exp(-(t-jobT0)/(TAU[kindNow]||12000))); if(tgt>pct) pct=Math.min(tgt,99.4); paintPct(); }
   /* ---- where it sits: in the place where the work is happening, never over the page ---- */
   function vis(e){ return !!(e&&e.isConnected&&e.getClientRects().length); }
-  function slot(){ var e=document.getElementById('fz'); if(vis(e)) return [e,'afterend'];
+  function slot(){ if(document.body.classList.contains('radar-wait')&&document.body.classList.contains('live-radar')) return [document.body,'beforeend']; var e=document.getElementById('fz'); if(vis(e)) return [e,'afterend'];
     e=document.getElementById('fl-rt'); if(vis(e)) return [e.closest('.an-done')||e,'beforebegin'];
     e=document.getElementById('pm-src'); if(vis(e)) return [e,'afterend'];
     e=lastClick; if(vis(e)){ var a=e, i, p, d; for(i=0;i<8&&a.parentElement;i++){ p=a.parentElement; d=getComputedStyle(p).display; if((d==='block'||d==='flow-root')&&p!==document.body&&p!==document.documentElement&&p.tagName!=='MAIN'&&p.id!=='hm-busy') return [a,'afterend']; a=p; } }
     var s=[].slice.call(document.querySelectorAll('main > section')).filter(vis)[0]; return s?[s,'afterbegin']:null; }
   function place(first){ if(!shown&&first!==true) return; var s=slot(); if(!s) return; var ref=s[0], pos=s[1];
-    var ok=box.isConnected&&((pos==='afterend'&&box.previousElementSibling===ref)||(pos==='beforebegin'&&box.nextElementSibling===ref)||(pos==='afterbegin'&&box.parentElement===ref&&ref.firstElementChild===box));
+    var ok=box.isConnected&&((pos==='afterend'&&box.previousElementSibling===ref)||(pos==='beforebegin'&&box.nextElementSibling===ref)||(pos==='afterbegin'&&box.parentElement===ref&&ref.firstElementChild===box)||(pos==='beforeend'&&box.parentElement===ref));
     if(!ok){ try{ ref.insertAdjacentElement(pos,box); }catch(e){ return; } }
     if(first===true){ try{ var r=box.getBoundingClientRect(); if(r.bottom<0||r.top>(window.innerHeight||800)) box.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'}); }catch(e){} } }
   try{ document.addEventListener('click',function(e){ var t=e.target&&e.target.closest?e.target.closest('button,[role=button],input,label,a,select'):null; if(t&&!box.contains(t)) lastClick=t; },true); document.addEventListener('change',function(e){ if(e.target&&e.target.closest&&!box.contains(e.target)) lastClick=e.target; },true); }catch(e){}
@@ -10916,14 +10925,16 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
     try{ var src=document.querySelector('.mbar-logo'); if(src&&src.src&&logo.src!==src.src) logo.src=src.src; }catch(e){}
     shown=true; shownAt=Date.now(); box.hidden=false; paintPct(); place(true); paintLog(); sr.textContent='Hermit is working: '+(cur||'getting ready')+'.'; startDraw();
     if(!tStep) tStep=setInterval(nextTimed,2000); if(!tPct) tPct=setInterval(tickPct,250); if(!tSite) tSite=setInterval(place,200); setTimeout(function(){ if(shown) box.classList.add('hb-on'); },20); }
-  function reset(){ cur=''; done=[]; detail=''; li=0; kind='work'; realAt=0; pinned=false; pct=0; realPct=-1; paintPct(); logEl.innerHTML=''; line.innerHTML=''; code.textContent=''; }
+  function reset(){ cur=''; done=[]; detail=''; li=0; kind='work'; realAt=0; pinned=false; pct=0; realPct=-1; cnt=null; paintPct(); logEl.innerHTML=''; line.innerHTML=''; code.textContent=''; }
   function hide(){ tHide=0; if(!shown||n>0) return; var wait=shownAt+1600-Date.now(); if(wait>0){ tHide=setTimeout(hide,wait); return; }
     if(pct<100){ pct=100; realPct=100; paintPct(); tHide=setTimeout(hide,550); return; }
     shown=false; box.classList.remove('hb-on'); sr.textContent='';
     setTimeout(function(){ if(!shown){ box.hidden=true; stopDraw(); if(tStep){ clearInterval(tStep); tStep=0; } if(tPct){ clearInterval(tPct); tPct=0; } if(tSite){ clearInterval(tSite); tSite=0; } try{ document.body.appendChild(box); }catch(e){} reset(); } },380); }
   function begin(k){ k=k||'work'; n++; active.push(k); kindNow=k; if(n===1&&!shown){ jobT0=Date.now(); pct=0; realPct=-1; } else if(pct>=100){ pct=0; realPct=-1; jobT0=Date.now(); } if(tHide){ clearTimeout(tHide); tHide=0; } setKind(k); if(!shown&&!tShow) tShow=setTimeout(show,350); }
   function end(k){ k=k||'work'; n=Math.max(0,n-1); var i=active.lastIndexOf(k); if(i>=0) active.splice(i,1); if(n===0){ if(tShow){ clearTimeout(tShow); tShow=0; if(!shown) reset(); } if(shown&&!tHide) tHide=setTimeout(hide,1200); } }
-  window.HermitBusy={begin:begin,end:end,progress:progress};
+  /* a reading shown elsewhere: the card goes at once when its work ends */
+  function close(k){ end(k); if(n) return; if(tHide){ clearTimeout(tHide); tHide=0; } shown=false; box.classList.remove('hb-on'); box.hidden=true; stopDraw(); if(tStep){ clearInterval(tStep); tStep=0; } if(tPct){ clearInterval(tPct); tPct=0; } if(tSite){ clearInterval(tSite); tSite=0; } try{ document.body.appendChild(box); }catch(e){} reset(); }
+  window.HermitBusy={begin:begin,end:end,progress:progress,close:close};
   /* the engine's slow calls: adding a file, starting an analysis, waiting for its result, reading a link, saving */
   function kindOf(u,m){ try{ if(/\/api\/upload(?:[?#]|$)/.test(u)||/\/api\/sources\/upload(?:[?#]|$)/.test(u)) return 'add';
       if(/\/api\/sources\/scrape(?:[?#]|$)/.test(u)) return 'scrape';
@@ -10934,6 +10945,7 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
   try{ var of=window.fetch; if(typeof of==='function'){ window.fetch=function(input,init){
       var u='', m='GET'; try{ u=typeof input==='string'?input:(input&&input.url)||String(input||''); m=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase(); }catch(e){}
       var p=of.apply(this,arguments), k=kindOf(u,m), jb=/\/api\/jobs\//.test(u)||/\/api\/ocr\/[^\/?#]+\/status/.test(u);
+      if(k==='add'){ try{ init.body.forEach(function(v){ if(v&&(/^(audio|video)\//.test(v.type)||/\.(mp3|m4a|wav|ogg|aac|flac|webm|mp4)$/i.test(v.name||''))) k='voice'; }); }catch(e){} }
       if(k){ begin(k); p.then(function(r){ try{ if(jb&&r&&r.clone) r.clone().json().then(feed,function(){}); }catch(e){} end(k); },function(){ end(k); }); } return p; }; } }catch(e){}
   /* the AI's calls (reading a policy, research, summaries) */
   function wrapClaude(){ try{ var c=window.claude; if(!c||typeof c.use!=='function'||c.use.__hb) return !!(c&&c.use&&c.use.__hb);
@@ -12947,10 +12959,9 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     },function(e){ going=false; failed((e&&e.message)||'That did not work. Try again.'); });
   }
   /* the tap goes to the Radar at once; the reading fills it when it is ready */
-  var tick=0;
-  function onRadar(){ window.LiveRadar.wait(); window.scrollTo(0,0); var from=Date.now(), show_=function(){ var n=Math.floor((Date.now()-from)/1000); toast('Reading\u2026 '+Math.floor(n/60)+':'+('0'+n%60).slice(-2),true); }; clearInterval(tick); tick=setInterval(show_,1000); show_(); }
-  function failed(t){ clearInterval(tick); window.LiveRadar.done(); toast(t); }
-  function landed(){ clearInterval(tick); window.LiveRadar.done(); var sec=d.getElementById('radar'); if(sec.classList.contains('hide')){ toast('Your reading is on the Radar'); return; } toast(''); window.scrollTo(0,0); window.LiveRadar.ready(); }
+  function onRadar(){ toast(''); window.LiveRadar.wait(); window.scrollTo(0,0); window.HermitBusy.begin('analyse'); }
+  function failed(t){ window.HermitBusy.close('analyse'); window.LiveRadar.done(); toast(t); }
+  function landed(){ window.HermitBusy.close('analyse'); window.LiveRadar.done(); var sec=d.getElementById('radar'); if(sec.classList.contains('hide')){ toast('Your reading is on the Radar'); return; } toast(''); window.scrollTo(0,0); window.LiveRadar.ready(); }
   function toRadar(id){
     var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return x.id===id; })[0];
     if(!r||going) return; going=true;
@@ -16390,7 +16401,12 @@ body.rk main{padding-bottom:84px}
 #hm-con .hc-who::after{content:"";position:absolute;inset:-7px -3px}
 html body.radar-wait.live-radar :is(#rdblips,#rdedges,#rdchips,#rdtrail,#rdbanner,#hc-signs,#hc-trail){visibility:hidden!important}
 html body.radar-wait.live-radar #hm-con#hm-con .hc-go{visibility:hidden!important}
-html body.radar-wait.live-radar #vr-toast{top:50%;bottom:auto}
+html body.radar-wait.live-radar #hm-busy{--hba:#f7a21b;--ink:#f2e2b0;--ink2:#cdbb86;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2000;width:min(94vw,460px);gap:12px;margin:0;padding:16px 12px;background:#171209;border:1px solid rgba(226,182,73,.6);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+html body.radar-wait.live-radar #hm-busy .hb-mark{width:44px;height:44px}
+html body.radar-wait.live-radar #hm-busy .hb-logo{width:36px;height:36px}
+html body.radar-wait.live-radar #hm-busy .hb-gl{display:none}
+html body.radar-wait.live-radar #hm-busy .hb-top{gap:8px}
+html body.radar-wait.live-radar #hm-busy .hb-line{font-family:inherit;font-weight:600}
 /* the chart's line switches fold behind one small key, so no name shows twice */
 .rk-lay{display:none}
 html body.rk .rk-lay{display:inline-grid;place-items:center;width:34px;height:30px;min-width:0;margin:4px 0 0;padding:0;border-radius:8px;border:1px solid #8a6a1f!important;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important}
