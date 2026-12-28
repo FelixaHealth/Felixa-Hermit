@@ -8,6 +8,7 @@
   var LEAD = { fo: 'Forgot password', fc: 'Passcode', ft: 'Enter your code', fl: 'Create your login', fw: 'Request access' }, canTrial = false, canAsk = false, poll = 0;
   function show(which) {
     ['f', 'fa', 'fo', 'fc', 'ft', 'fl', 'fw'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = LEAD[which] || 'Welcome';
+    document.documentElement.classList.toggle('mk', which === 'fl'); $('lead').title = which === 'fl' ? 'Use at least 12 characters.' : '';
     if (which !== 'fw') { clearInterval(poll); poll = 0; }
     extras();
   }
@@ -40,6 +41,9 @@
 
   $('toAccount').onclick = function () { show('fa'); $('email').focus(); };
   $('toCode').onclick = function () { show('f'); $('code').focus(); };
+  $('lead').onclick = function () { if (!$('fl').hidden) say('Use at least 12 characters.', true); };
+  $('teye').onclick = function () { var t = $('tpw').type === 'password'; $('tpw').type = t ? 'text' : 'password'; this.setAttribute('aria-label', t ? 'Hide password' : 'Show password'); this.title = t ? 'Hide password' : 'Show password'; };
+  $('tpw').addEventListener('input', function () { $('tbar').style.setProperty('--w', Math.min(100, this.value.length / 12 * 100) + '%'); });
   $('forgot').onclick = function () { show('fo'); $('femail').value = $('email').value; $('femail').focus(); };
   $('back').onclick = function () { show('fa'); };
 

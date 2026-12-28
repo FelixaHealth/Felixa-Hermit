@@ -36,3 +36,16 @@ video.logo.sil{width:220px;max-width:70vw;height:auto;aspect-ratio:1/1;object-fi
 .vipmark{width:max-content;margin:0 auto 10px;padding:5px 16px;border-radius:999px;background:linear-gradient(135deg,#ffe0a3,#f5a11f 50%,#d9720c);color:#2b1400;font-weight:800}
 #f:not([hidden])~#getvip,#fa:not([hidden])~#getvip{display:block}           /* only where somebody is signing in */
 .tl{margin:14px 0 0;font-size:13px}.tl a{color:#ffd75e;text-underline-offset:3px}
+
+/* Create your login */
+.mk h1{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;font-size:17px;letter-spacing:.14em;cursor:help;background:none;-webkit-text-fill-color:#fff0a0;color:#fff0a0}
+.mk h1:after{content:"i";display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid rgba(215,210,201,.35);color:#A69A84;-webkit-text-fill-color:#A69A84;font:600 11px/1 system-ui;letter-spacing:0;text-transform:none}
+#fl{gap:10px}.fx{position:relative}
+#fl .in{box-sizing:border-box;width:100%;height:46px;padding:0 44px 0 14px;font-size:15px;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+#fl .in[readonly]{color:#A69A84}
+.fx .ic{position:absolute;right:0;top:0;width:44px;height:46px;display:grid;place-items:center;padding:0;background:none;border:0;color:#A69A84}
+button.ic{cursor:pointer;border-radius:12px}button.ic:hover{color:#ffc21a}
+.fx u{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none;pointer-events:none}
+.fx u:after{content:"";display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,#ff9a1f,#fff0a0);border-radius:2px;transition:width .15s}
+#fl button.go{height:46px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 22px rgba(255,170,30,.30)}
+#fl button.go:active{transform:translateY(1px)}
