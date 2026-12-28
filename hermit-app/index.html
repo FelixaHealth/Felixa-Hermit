@@ -6662,7 +6662,12 @@ const PH_NARROW='@media(max-width:600px){html body main.page,html body main.page
  'html body .results-hub .home-row{gap:7px!important}html body .results-hub .home-row.r4{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body .results-hub .hcard{min-width:0;padding:10px 7px!important}'+
  'html body .results-hub .hcard .hc-top{display:flex;flex-direction:column;align-items:flex-start;gap:4px}html body .results-hub .hcard h2{font-size:13px!important;line-height:1.2!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;margin:0}'+
  'html body .results-hub .hc-big{display:flex;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}html body .results-hub .hc-big strong{font-size:28px!important}html body .results-hub .hc-big span{font-size:11px!important}'+
- 'html body .results-hub .rnav{gap:7px}html body .results-hub .rnav a{min-width:0;padding:9px 6px!important;gap:5px!important;font-size:13px!important;white-space:nowrap;justify-content:center}}';
+ 'html body .results-hub .rnav{gap:7px}html body .results-hub .rnav a{min-width:0;padding:9px 6px!important;gap:5px!important;font-size:13px!important;white-space:nowrap;justify-content:center}}'+
+ /* the overview's buttons never break a word: one row of them when there is room, else two to a row */
+ 'html body .home-row.links>a{min-width:0;padding-left:14px!important;padding-right:14px!important;gap:10px!important}html body .home-row.links .bd-count{height:auto!important;line-height:1.5}html body .home-row.links strong{font-size:16px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}'+
+ '@media(max-width:340px){html body .home-row.links>a{padding-left:10px!important;padding-right:10px!important;gap:6px!important}html body .home-row.links strong{font-size:14.5px!important}}'+
+ '@media(min-width:601px){html body .home-row.links{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body .home-row.links>a:last-child:nth-child(odd){grid-column:1/-1}}'+
+ '@media(min-width:1200px){html body .home-row.links{grid-template-columns:repeat(4,minmax(0,1fr))!important}html body .home-row.links>a:last-child:nth-child(odd){grid-column:auto}}';
 let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({status:'complete',pages_base:'demo:'+sampleNo(),page_keys:null,demo:true});
   const isDemo=()=>typeof PTB!=='undefined'&&PTB&&PTB.meta&&PTB.meta.source==='snapshot';
   async function demoLoad(){ const k=sampleNo(); if(DEMOS[k]) return DEMO=DEMOS[k]; if(document.readyState==='loading') await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));      /* the packed pages sit at the end of the file */
