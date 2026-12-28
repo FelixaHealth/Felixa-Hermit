@@ -8320,7 +8320,7 @@ show('radar');
     const L='123456'.split('');
     push({title:'Who spoke',html:()=>`<div style="margin-bottom:10px">The voice is now text and the sound is gone. Mark who said each part.</div>`+seg.map((g,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><select class="so-sel" data-i="${i}" aria-label="Who spoke part ${g.n}">${L.map(l=>`<option value="${l}">P${l}</option>`).join('')}</select><span style="flex:1">${g.text.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</span></div>`).join('')+`<div class="so-act"><button class="so-btn pri" id="sp-ok">Done</button><button class="so-btn" id="sp-no">Later</button></div>`,
       bind:()=>{ $('sp-no').onclick=pop; $('sp-ok').onclick=async()=>{ const persons=[...document.querySelectorAll('#so-mb select[data-i]')].map(x=>x.value);
-        try{ const x=await window.HmSrc.fetch(r.real,'/api/sources/'+r.real+'/speakers',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({persons})}); if(x.ok){ const pub=await x.json(), y=fromServer(pub); Object.assign(r,y,{id:r.id}); await window.HmSrc.keep(pub); } }catch(e){} list(); closeAll(); }; }});
+        try{ const x=await window.HmSrc.fetch(r.real,'/api/sources/'+r.real+'/speakers',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({persons})}); if(x.ok){ const pub=await x.json(), y=fromServer(pub); Object.assign(r,y,{id:r.id}); await window.HmSrc.keep(pub); } }catch(e){} list(); closeAll(); if(window.HMTORADAR&&r.st==='Ready'&&window.ANUSE) window.ANUSE(r.id); }; }});
   }
   async function sync(){
     if(!S.some(x=>x.real)) return;
