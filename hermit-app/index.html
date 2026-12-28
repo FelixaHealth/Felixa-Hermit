@@ -9588,6 +9588,7 @@ show('radar');
   function go(i,focusPanel){
     if(idx===1) st.seen[1]=true;
     if(i===3) i=idx===4?2:4;
+    if(st&&st.prog&&st.prog.err&&i!==idx) st.prog=null;
     idx=i; paintPanel(); if(focusPanel) panel.focus();
   }
   window.ANOPEN=i=>{ if(!tablist) return; go(i); };
@@ -9601,8 +9602,13 @@ show('radar');
   window.ANRADAR=(id,key)=>{ const c=FREAD.get(key), R=window.HermitRec; if(!R) return;
     if(c&&key){ setPatternResult(c.res,c.meta,c.msgs); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); return; }
     R.land(()=>quick(id),()=>{ if(key&&PTB.res) FREAD.set(key,{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}); }); };
-  function quick(id){ return new Promise(done=>{ reset(); choose(id); run();
-    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>7200){ clearInterval(t); done('The reading takes too long. Try again.'); } },500); }); }      /* as long as the reading itself may take: an hour */
+  function quick(id){ reset(); choose(id); run(); return ran(); }
+  /* how the reading that was just started ends: '' when it is ready, else what went wrong */
+  function ran(){ return new Promise(done=>{ let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); }
+      else if(!p&&!licRun){ clearInterval(t); window.show('source'); done('The reading did not start.'); }
+      else if(++n>7200){ clearInterval(t); done('The reading takes too long. Try again.'); } },500); }); }      /* as long as the reading itself may take: an hour */
+  /* Go: the reading starts and the Radar opens on it; an event that is only being scheduled stays here */
+  function goRadar(){ const R=window.HermitRec; if(sched()||!R||!R.land){ run(); return; } R.land(()=>{ run(); return ran(); }); }
   function paintPanel(){
     loadReaders();
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
@@ -9625,7 +9631,7 @@ show('radar');
     if(idx===4&&st.prog){ foot.append(h('button',{type:'button',class:'so-btn an-b',onclick:()=>reset()},'Start another analysis')); return; }
     foot.append(h('button',{type:'button',class:'fl-back an-b',id:'fl-bk',disabled:idx===0,onclick:()=>go(idx-1,true)},'Back'));
     if(idx<4){ foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:()=>go(idx+1,true)},'Next')); if(ready()) foot.append(h('button',{type:'button',class:'an-link',id:'fl-skip','data-fk':'skip',title:'Everything is set. Go straight to Run.',onclick:()=>go(4,true)},'Skip to Run')); }
-    else foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:run,'aria-label':runLabel(),title:runLabel()},goMark(),'Go'));
+    else foot.append(h('button',{type:'button',class:'so-btn pri wz-go an-b',id:'fl-nx',disabled:!ok,onclick:goRadar,'aria-label':runLabel(),title:runLabel()},goMark(),'Go'));
     foot.append(h('span',{class:'note an-hint',role:'status',text:ok?'':hint}));
   }
 
@@ -10928,7 +10934,8 @@ html.hm #hm-busy .hb-log b{color:#6fcf97}
     e=document.getElementById('pm-src'); if(vis(e)) return [e,'afterend'];
     e=lastClick; if(vis(e)){ var a=e, i, p, d; for(i=0;i<8&&a.parentElement;i++){ p=a.parentElement; d=getComputedStyle(p).display; if((d==='block'||d==='flow-root')&&p!==document.body&&p!==document.documentElement&&p.tagName!=='MAIN'&&p.id!=='hm-busy') return [a,'afterend']; a=p; } }
     var s=[].slice.call(document.querySelectorAll('main > section')).filter(vis)[0]; return s?[s,'afterbegin']:null; }
-  function place(first){ if(!shown&&first!==true) return; var s=slot(); if(!s) return; var ref=s[0], pos=s[1];
+  /* a talk is read on the Radar: its progress shows there and nowhere else */
+  function place(first){ if(!shown&&first!==true) return; var off=!document.body.classList.contains('live-radar')&&(document.body.classList.contains('radar-wait')||kindNow==='analyse'||kindNow==='result'); box.style.display=off?'none':''; if(off) return; var s=slot(); if(!s) return; var ref=s[0], pos=s[1];
     var ok=box.isConnected&&((pos==='afterend'&&box.previousElementSibling===ref)||(pos==='beforebegin'&&box.nextElementSibling===ref)||(pos==='afterbegin'&&box.parentElement===ref&&ref.firstElementChild===box)||(pos==='beforeend'&&box.parentElement===ref));
     if(!ok){ try{ ref.insertAdjacentElement(pos,box); }catch(e){ return; } }
     if(first===true){ try{ var r=box.getBoundingClientRect(); if(r.bottom<0||r.top>(window.innerHeight||800)) box.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'}); }catch(e){} } }
