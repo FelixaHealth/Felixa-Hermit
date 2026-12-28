@@ -18063,13 +18063,13 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
   row(set,'during','During conflicts',ns.length,max,function(box){ var by={}, ex=[]; ns.forEach(function(n){ var m=msg(n); if(!m) return; by[m.who]=(by[m.who]||0)+1; ex.push({n:n,who:m.who,text:m.text}); }); people(box,by,ex.slice(0,8)); });
  }
  function explain(root,w){
-  if(!w||!w.meaning||!w.impact) return; var box=el('div','ew-words'), tag=el('span','ew-tag','AI summary'); box.append(tag);
+  if(!w||!w.meaning||!w.impact) return; var box=el('div','ew-words'), tag=el('span','ew-tag','Insights'); box.append(tag);
   [['What it means',w.meaning],['Possible impact',w.impact]].forEach(function(p){ var part=el('div'); part.append(el('h3','',p[0]),el('p','',p[1])); box.append(part); });
   root.append(box);
  }
  function draw(){
   var root=document.getElementById('ew-root'); if(!root) return; root.textContent='';
-  root.append(el('p','ew-note','Counts wording that shows empathy, someone struggling, or a brush-off. It describes messages, never people, and can miss or misread some. “During conflicts” counts replies that acknowledge a feeling while a conflict is going on. The summary is written by AI from these results. It is a general guide, not a judgement of anyone.'));
+  root.append(el('p','ew-note','Counts wording that shows empathy, someone struggling, or a brush-off. It describes messages, never people, and can miss or misread some. “During conflicts” counts replies that acknowledge a feeling while a conflict is going on. Insights are written by AI from these results. They are a general guide, not a judgement of anyone.'));
   var rd=reading(), ns=replies();
   if(!rd||!rd.indicators){ var s=el('div','ew-set'), r=el('div','ew-row'); r.style.cssText='grid-template-columns:1fr'; r.append(el('span','','The full empathy reading is not available for this chat.')); s.append(r); root.append(s); conflicts(s,ns,ns?ns.length:1); return; }
   explain(root,rd.words);
