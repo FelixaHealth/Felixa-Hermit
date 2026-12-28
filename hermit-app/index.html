@@ -12585,7 +12585,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   }
   function drop(){
     if(win){ heard('',''); script(false); }
-    stopPlay(); awake(false); mini(false); if(win) window.LiveRadar.close();
+    stopPlay(); awake(false); mini(false); if(win){ window.LiveRadar.close(); setTimeout(function(){ window.LiveRadar.ready(); },0); }      /* on the Radar page the quiet screen stays behind the window, whatever the microphone does */
     var old=S; S=null;                               /* first, so a recording or a reading that ends now is ignored */
     if(!old) return;
     old.ctl.stop=true;
@@ -16201,7 +16201,7 @@ window.LiveRadar=(function(){
   function allowed(){ var b=document.getElementById('vr-top'); return !!b&&getComputedStyle(b).display!=='none'; }
   function ready(){
     var sec=document.getElementById('radar'), w=document.getElementById('vr-win');
-    if(!sec||sec.classList.contains('hide')||(w&&w.open)||(!allowed()&&!chatThere())) return;
+    if(!sec||sec.classList.contains('hide')||(w&&w.open&&w.hasAttribute('data-mini'))) return;
     if(!idle){ close(); idle=true; }
     shown=true; window.scrollTo(0,0); document.body.classList.add('live-radar','radar-idle'); if(!chatThere()||!load()) draw(); say(); if(!clock) clock=setInterval(function(){ if(shown){ lay(); track(); } },500); requestAnimationFrame(say);
   }
@@ -16419,6 +16419,12 @@ body.live-radar #rdsvg .hc-no{font:800 22px/1 sans-serif;fill:#fff2cc;stroke:#0b
 #hm-con[data-big=sig] .hc-sig li{flex:none;font-size:17px}#hm-con[data-big=sig] .hc-sig li span{display:block;line-height:1.35;overflow:visible;white-space:normal;-webkit-line-clamp:unset}
 #hm-con[data-big=pat]>.hc-pat{flex-direction:column;overflow:auto}#hm-con[data-big=pat] .hc-pr{flex:none;font-size:16px}
 body.live-radar #radar{position:fixed;z-index:960;margin:0;padding:0;overflow:hidden;border-radius:14px;background:transparent;display:flex!important;flex-direction:column;pointer-events:none;perspective:520px}
+/* the Radar page is this screen only: its bare charts and controls never stand on their own */
+html:not(.vip) body:not(.live-radar) #radar{visibility:hidden}
+/* the screen starts with the radar: no row above it, and on a phone it stands beside the side icons */
+html body #hm-con#hm-con .hc-head{display:none!important}
+@media screen and (max-width:700px){ html.rail:not(.sbo) body.radar-idle #hm-con#hm-con{left:48px!important} }
+html.vip body:not(.live-radar) #radar>:is(.top,.chart){display:none!important}
 body.live-radar #radar>*:not(.chart){display:none!important}
 body.live-radar #radar>.chart~.chart{display:none!important}
 body.live-radar #radar>.chart{flex:1;min-height:0;min-width:0;margin:0;padding:0!important;border:0;background:transparent!important;box-shadow:none;display:flex}
@@ -16576,7 +16582,7 @@ html body #hm-con#hm-con .hc-no2{display:none!important}
 /* nothing said and nothing uploaded: the Radar alone, with the keys to begin */
 html body #hm-con#hm-con#hm-con[data-empty] :is(.hc-tox,.hc-sig,.hc-pat,.hc-verdict,#hm-trk,.hc-vf){display:none!important}
 html body #hm-con#hm-con#hm-con#hm-con[data-empty]:not([data-big]) .hc-mid{display:flex!important;flex:1 1 0!important;height:auto!important;min-height:0}
-html body #hm-con#hm-con#hm-con[data-empty] .hc-slot{flex:1 1 0;width:100%;height:auto}
+html body #hm-con#hm-con#hm-con[data-empty] .hc-slot{flex:1 1 0;width:auto;height:auto;margin:0 10px}
 /* on a phone the Radar keeps its room first; the patterns scroll and the graph gives way */
 @media (max-width:900px){
   html body #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(186px,1fr) minmax(0,auto);min-height:250px}
