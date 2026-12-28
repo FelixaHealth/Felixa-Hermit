@@ -12924,11 +12924,14 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function toRadar(id){
     var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return x.id===id; })[0];
     if(!r||going) return; going=true;
-    var name=safeName(r.name); toast('Reading your recording\u2026',true);
+    var name=safeName(r.name), show=function(){ window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); };
+    if(r.radar&&r.radar.res){ going=false; setPatternResult(r.radar.res,r.radar.meta,r.radar.msgs); show(); return; }
+    toast('Reading your recording\u2026',true);
     var added=window.ANHAS&&window.ANHAS(name)?Promise.resolve():window.HermitSource.add(sourceFile(r));
     added.then(function(){ return window.ANQUICK(name); }).then(function(err){
       going=false; if(err){ toast(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 spoken turns.':err); return; }
-      window.show('radar'); window.scrollTo(0,0); toast(''); window.LiveRadar.ready();
+      toast(''); if(PTB.res) window.HmRecs.update(r.id,{radar:{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}}).catch(function(e){ console.warn('reading not kept',e); });
+      show();
     },function(e){ going=false; toast((e&&e.message)||'That did not work. Try again.'); });
   }
   function flash(note){
@@ -16083,7 +16086,8 @@ window.LiveRadar=(function(){
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     player(c);
     var v=c.querySelector('.hc-verdict');
-    var lv=eased?0:level(); v.dataset.l=msgs.length?lv:''; v.dataset.s=eased?'ease':lv>=2?'high':lv?'mid':'calm';
+    var whole=rp&&!rp.timer&&rp.pos>=rp.all.length; if(whole) eased=false;      /* the whole talk on screen: its highest point speaks */
+    var lv=whole?Math.min(3,top):eased?0:level(); v.dataset.l=msgs.length?lv:''; v.dataset.s=eased?'ease':lv>=2?'high':lv?'mid':'calm';
     v.querySelector('strong').textContent=eased?'CALMING':WORDS[lv]; v.querySelector('.hc-mean').textContent=eased?'Someone is trying to calm things.':msgs.length?WHY[lv]:'No words heard yet.';
     v.querySelector('em').textContent='';      /* the headline and the bar already say the level */
     v.querySelector('.hc-bar').setAttribute('aria-label',['Low risk','Watch','Raised risk','High risk'][lv]);
@@ -16130,7 +16134,7 @@ window.LiveRadar=(function(){
     if(!p.list.length) head.appendChild(el('strong','','No pattern yet'));
     else [['Toxic',bad,'hc-t'],['Pre-toxic',early,'hc-pre']].forEach(function(g){ head.appendChild(el('strong',g[2],g[0]+' '+g[1].length)); });
     if(wide&&p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
-    var vb=phan&&phan.vibe; var vn=c.querySelector('.hc-vibe'); vn.textContent=vb&&typeof vb.score==='number'?vb.score+'/10':'\u2013'; vn.title='Vibe';
+    var vb=phan&&phan.vibe; var vn=c.querySelector('.hc-vibe'); vn.textContent=vb&&typeof vb.score==='number'?vb.score+'/10':''; vn.hidden=!vn.textContent; vn.title='Vibe';
     pat.appendChild(head);
     /* every pattern found, by its code and name; a tap on the window explains them */
     if(!wide&&p.list.length){ var all=el('div','hc-all'); p.list.forEach(function(x){ var one=el('span',x.toxic?'hc-t':'hc-pre'); one.appendChild(el('b','',x.code)); one.appendChild(document.createTextNode(x.name)); all.appendChild(one); }); pat.appendChild(all); }
