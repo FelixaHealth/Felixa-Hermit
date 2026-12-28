@@ -12425,7 +12425,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     el('name').readOnly=false; el('text').readOnly=false; el('more').hidden=true; el('dot').classList.remove('on');
     if(name==='listen') el('tosend').hidden=!canRead();
     var file=name==='review'&&!!(S&&S.chosen); win.toggleAttribute('data-file',file);
-    if(file){ el('again').hidden=true; el('stop').hidden=false; el('stop').disabled=true; }
+    if(file) el('again').hidden=true;
     bar(); say('');
   }
 
@@ -12434,7 +12434,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(sounding){ sounding.onended=null; try{ sounding.stop(); }catch(e){} sounding=null; }
     if(!win) return;
     if(name==='review') el('send').hidden=!canRead();      /* sending needs the signed-in app */
-    label('play','Play'); el('play').classList.remove('on'); if(win.hasAttribute('data-file')) el('stop').disabled=true;
+    label('play','Play'); el('play').classList.remove('on');
     [].forEach.call(win.querySelectorAll('.vr-ts.on'),function(b){ b.classList.remove('on'); });
   }
   function floats(t,a,b){ var part=t.pcm.subarray(a,b), out=new Float32Array(part.length); for(var i=0;i<part.length;i++) out[i]=part[i]/32768; return out; }
@@ -13004,7 +13004,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
       +'<p class="vr-path" data-vr="say" role="status" hidden></p>'
       +'<div class="vr-script" data-vr="words" hidden><ol data-vr="said" aria-label="Words heard so far" aria-live="polite"></ol></div>'
       +'<input type="file" data-vr="file" accept="audio/*,video/*" aria-label="Choose a recording file" hidden>'
-      +'<div class="vr-acts"><button type="button" class="vr-act vr-radarkey" data-vr="radar" data-on="listen" aria-pressed="false" aria-label="Show the Radar" title="Show the Radar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+'<button type="button" class="vr-act" data-vr="script" data-on="listen" aria-pressed="false" aria-label="Transcript" title="Transcript"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="vr-cap">Transcript</span></button>'+'<button type="button" class="vr-act" data-vr="tosave" data-on="listen" aria-label="Save" title="Save"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg></span><span class="vr-cap">Save</span></button><button type="button" class="vr-act" data-vr="tosend" data-on="listen" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('stop','listen','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
+      +'<div class="vr-acts"><button type="button" class="vr-act vr-radarkey" data-vr="radar" data-on="listen" aria-pressed="false" aria-label="Show the Radar" title="Show the Radar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>'+act('pause','listen','Pause')+'<button type="button" class="vr-act" data-vr="beep" data-on="listen" aria-pressed="false"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="vr-cap">Beep off</span></button>'+'<button type="button" class="vr-act" data-vr="script" data-on="listen" aria-pressed="false" aria-label="Transcript" title="Transcript"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="vr-cap">Transcript</span></button>'+'<button type="button" class="vr-act" data-vr="tosave" data-on="listen" aria-label="Save" title="Save"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7"/></svg></span><span class="vr-cap">Save</span></button><button type="button" class="vr-act" data-vr="tosend" data-on="listen" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('stop','none','Stop and review','stop')+act('retry','blocked','Try again','pri')+act('again','review words','Record again')+act('pick','blocked','Choose file')
       +act('play','review','Play')+act('read','review','Turn into text','pri')+'<button type="button" class="vr-act" data-vr="send" data-on="review" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('save','words','Save','pri')+'<button type="button" class="vr-act" data-vr="go" data-on="words" aria-label="Send to analytics" title="Send to analytics"><span class="vr-ib pri"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V9M19 20V4"/></svg></span><span class="vr-cap">Send to analytics</span></button>'+act('cancel','working','Cancel')+'</div>'
       +'<div class="vr-more" data-vr="more" hidden><button type="button" class="vr-b" data-vr="dltext">Download text</button><button type="button" class="vr-b" data-vr="dlsound">Download sound</button></div></div>';
     d.body.appendChild(win);
@@ -13012,7 +13012,8 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     beepShow(); on('beep',function(){ beeping=!beeping; try{ localStorage.setItem('rec.beep',beeping?'1':'0'); }catch(e){} beepShow(); if(S) beep(S); });
     on('x',close); on('radar',function(){ mini(!win.hasAttribute('data-mini')); }); on('script',function(){ script(el('words').hidden); }); on('tosend',function(){ if(!S) return; S.send=true; script(false); stopRecording(); }); on('tosave',function(){ if(!S) return; S.keep=true; script(false); stopRecording(); }); on('stop',function(){ if(sounding){ stopPlay(); return; } stopRecording(); }); on('pause',pause); on('retry',start); on('again',again); on('read',function(){ if(S) S.send=false; read(); }); on('send',function(){ if(!S) return; S.send=true; read(); }); on('save',save); on('go',goOn);
     label('pause','Pause'); label('play','Play'); el('stop').querySelector('.vr-ib').innerHTML=SHOWN.Stop;
-    on('play',function(){ var t=S; if(!t) return; if(sounding){ stopPlay(); return; } if(play(t,0,t.seconds)){ el('play').classList.add('on'); if(t.chosen) el('stop').disabled=false; else label('play','Stop'); } });
+    on('play',function(){ var t=S; if(!t) return; if(sounding){ t.at=t.from+speaker.currentTime-t.t0; stopPlay(); return; }      /* pause keeps the place */
+      var from=t.at<t.seconds-0.2?t.at:0; if(!play(t,from||0,t.seconds)) return; t.from=from||0; t.t0=speaker.currentTime; t.at=0; var end=sounding.onended; sounding.onended=function(){ t.at=0; end(); }; label('play','Pause'); el('play').classList.add('on'); });
     on('cancel',function(){ var t=S; if(!t) return; t.ctl.stop=true; if(worker){ worker.terminate(); worker=null; } t.busy=false; awake(false); review(t); });
     on('dltext',function(){ if(S){ var r=asKept(S); download(new Blob([asText(r)],{type:'text/plain'}),safeName(r.name)+'.txt'); } });
     on('dlsound',function(){ if(S&&S.blob) download(S.blob,safeName(el('name').value||S.name)+'.'+S.ext); });
@@ -15821,21 +15822,20 @@ window.LiveRadar=(function(){
       if(c.querySelector('.hc-sits')) head.appendChild(c.querySelector('.hc-sits'));
       c.querySelector('.hc-slot').appendChild(c.querySelector('.hc-verdict'));
     }
-    if(!go.querySelector('.hc-stop')){
+    if(!go.querySelector('.hc-txt')){
       var key=function(cls,name,icon,tap){ var b=el('button',cls); b.type='button'; b.title=name; b.setAttribute('aria-label',name); b.innerHTML=ico(icon,20); b.onclick=tap; go.appendChild(b); };
       key('hc-txt','Transcribe','<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.7.7l3.6 3.6A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"/>',function(){ if(c.dataset.words) delete c.dataset.words; else c.dataset.words='1'; say(); });
-      key('hc-stop','Stop','<rect width="12" height="12" x="6" y="6" rx="2" fill="currentColor"/>',function(){ run(false); if(rp) seek(rp.all.length); });
       key('hc-an','Analyse','<path d="M5 20v-6M12 20V9M19 20V4"/>',function(){ window.show('overview'); window.scrollTo(0,0); });
       c.insertBefore(el('ul','hc-words'),c.querySelector('.hc-pat').nextSibling);
     }
     var play=go.querySelector('.hc-play');
     c.dataset.from=rp?'up':'mic'; if(idle&&!rp&&!msgs.length) c.dataset.empty='1'; else delete c.dataset.empty; go.querySelector('.hc-mic').hidden=!allowed(); play.hidden=!rp;      /* no chat to play: the sensitivity stands on top */
     var list=c.querySelector('.hc-words'), q=function(k){ return go.querySelector('.hc-'+k); };
-    ['txt','stop','an'].forEach(function(k){ q(k).hidden=!rp; });
+    ['txt','an'].forEach(function(k){ q(k).hidden=!rp; });
     if(!rp){ delete c.dataset.play; delete c.dataset.words; delete list.dataset.n; list.textContent=''; return; }
     c.dataset.play='1';
-    q('stop').disabled=!rp.timer&&rp.pos>=rp.all.length; q('txt').setAttribute('aria-pressed',c.dataset.words?'true':'false');
-    if(c.dataset.words&&list.dataset.n!==rp.pos+':'+rp.all.length){ list.dataset.n=rp.pos+':'+rp.all.length; list.textContent=''; msgs.forEach(function(m){ var li=el('li'); li.appendChild(el('b','',String(m.who).replace(/\D+/g,'')||String(m.who).slice(0,1).toUpperCase())); li.appendChild(document.createTextNode(m.text)); list.appendChild(li); }); list.scrollTop=list.scrollHeight; }
+    q('txt').setAttribute('aria-pressed',c.dataset.words?'true':'false');
+    if(c.dataset.words&&list.dataset.n!==rp.pos+':'+rp.all.length){ list.dataset.n=rp.pos+':'+rp.all.length; list.textContent=''; msgs.forEach(function(m){ var li=el('li'); li.appendChild(el('b','',String(m.who))); li.appendChild(document.createTextNode(m.text)); list.appendChild(li); }); list.scrollTop=list.scrollHeight; }
     var word=rp.timer?'Pause':'Play'; if(play.title!==word){ play.title=word; play.setAttribute('aria-label',word); play.innerHTML=ico(rp.timer?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',24); }
   }
   function tint(who){ var i=rp?RDALL.indexOf(who):(+String(who).split(' ')[1]||1)-1; return VOICE[Math.max(0,i)%VOICE.length]; }
@@ -16435,8 +16435,7 @@ body.live-radar #rdsvg .hc-no{font:800 22px/1 sans-serif;fill:#fff2cc;stroke:#0b
 body.live-radar #radar{position:fixed;z-index:960;margin:0;padding:0;overflow:hidden;border-radius:14px;background:transparent;display:flex!important;flex-direction:column;pointer-events:none;perspective:520px}
 /* the Radar page is this screen only: its bare charts and controls never stand on their own */
 /* one row for the talk at hand: folder or mic; a file has its own four keys */
-html body #hm-con#hm-con .hc-go button:is(.hc-txt,.hc-stop,.hc-an){flex:none;width:48px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:10px!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;border:1px solid rgba(226,182,73,.55)!important;color:#f2e2b0!important;box-shadow:inset 0 1px 0 rgba(255,228,160,.2),0 3px 0 #000!important}
-html body #hm-con#hm-con .hc-go button.hc-stop{background:linear-gradient(180deg,#e0583f,#a52b1b)!important;color:#fff!important}
+html body #hm-con#hm-con .hc-go button:is(.hc-txt,.hc-an){flex:none;width:48px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:10px!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;border:1px solid rgba(226,182,73,.55)!important;color:#f2e2b0!important;box-shadow:inset 0 1px 0 rgba(255,228,160,.2),0 3px 0 #000!important}
 html body #hm-con#hm-con .hc-go button[aria-pressed=true]{background:#f7a21b!important;color:#140f05!important}
 html body #hm-con#hm-con .hc-go button:disabled{opacity:.35;cursor:default}
 html body #hm-con#hm-con .hc-go button[hidden]{display:none!important}
@@ -16444,11 +16443,10 @@ html body #hm-con#hm-con[data-from=up] .hc-go :is(.hc-up,.hc-mic){display:none!i
 html body #hm-con#hm-con[data-from=up] .hc-go .hc-play{order:-1}
 #hm-con .hc-words{display:none;list-style:none;margin:0;padding:6px 8px;overflow:auto;border:1px solid rgba(226,182,73,.45);border-radius:10px;font-size:12px;line-height:17px;text-align:left}
 #hm-con .hc-words li{margin:0 0 3px}#hm-con .hc-words b{display:inline-block;min-width:16px;margin-right:6px;color:#ffc04a}
-html body #hm-con#hm-con[data-words] .hc-pat{display:none!important}
-html body #hm-con#hm-con[data-words] .hc-words{display:block;flex:1 1 0;min-height:0}
-/* listening: transcript, stop, analyse, then save */
-html body #vr-win#vr-win[data-stage=listen] .vr-acts>[data-vr=stop]{order:1}html body #vr-win#vr-win[data-stage=listen] .vr-acts>[data-vr=tosend]{order:2}html body #vr-win#vr-win[data-stage=listen] .vr-acts>[data-vr=tosave]{order:3}
-html body #vr-win#vr-win[data-file] .vr-acts>[data-vr=stop]{order:1}html body #vr-win#vr-win[data-file] .vr-acts>[data-vr=send]{order:2}
+html body #hm-con#hm-con#hm-con#hm-con[data-words] .hc-pat{display:none!important}
+html body #hm-con#hm-con#hm-con#hm-con[data-words] .hc-words{display:block!important;flex:1 1 0!important;min-height:140px!important}
+/* analyse is always the last key */
+html body #vr-win#vr-win[data-stage=listen] .vr-acts>[data-vr=tosave]{order:1}html body #vr-win#vr-win[data-stage=listen] .vr-acts>[data-vr=tosend]{order:2}
 html body #vr-win#vr-win .vr-acts .vr-act:disabled{opacity:.35;cursor:default}
 html:not(.vip) body:not(.live-radar) #radar{visibility:hidden}
 /* the screen starts with the radar: no row above it, and on a phone it stands beside the side icons */
