@@ -217,11 +217,11 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
 
   /* ===== Danger zone ===== */
   await step('Danger zone: Delete workplace needs the typed name, clears the workplace keys, keeps the licence, sends nothing to the Master', async () => {
-    reset(); const o = newOrg('Night Owls'); const p = await open({ org: o, seed: { 'felixa.look': JSON.stringify({ ws: { name: 'Raid Night Guild', color: null, icon: null }, env: { name: 'Environment', color: null, icon: null } }), 'hermit.policies.v1': '{"n":1,"items":[]}', 'felixa.man.man-fem': JSON.stringify({ kind: 'text', body: 'x', at: Date.now() }), 'hermit.look': 'gold' } }); await gom(p);
+    reset(); const o = newOrg('Night Owls'); const p = await open({ org: o, seed: { 'felixa.look': JSON.stringify({ ws: { name: 'Demo Org', color: null, icon: null }, env: { name: 'Environment', color: null, icon: null } }), 'hermit.policies.v1': '{"n":1,"items":[]}', 'felixa.man.man-fem': JSON.stringify({ kind: 'text', body: 'x', at: Date.now() }), 'hermit.look': 'gold' } }); await gom(p);
     await clickMenu(p, 'Danger zone'); await p.locator('dialog#lc-dz[open]').waitFor(); await shot(p, 'danger-zone');
     const calls0 = M.log.length; await p.getByRole('button', { name: 'Delete workplace' }).click(); await p.waitForTimeout(300);
     const go = p.getByRole('button', { name: 'Delete', exact: true }); ok(await go.isDisabled(), 'Delete enabled without the name'); await p.getByLabel(/Type the workplace name/).fill('wrong name'); ok(await go.isDisabled(), 'Delete enabled for a wrong name');
-    await shot(p, 'danger-delete'); await p.getByLabel(/Type the workplace name/).fill('raid night guild'); ok(!(await go.isDisabled()), 'Delete disabled for the right name');
+    await shot(p, 'danger-delete'); await p.getByLabel(/Type the workplace name/).fill('demo org'); ok(!(await go.isDisabled()), 'Delete disabled for the right name');
     const core = j => { const x = JSON.parse(j); return [x.master, x.org_id, x.token]; }; const lic = await p.evaluate(() => localStorage.getItem('hermit.license')); const nav = p.waitForNavigation(); await go.click(); await nav; await p.waitForTimeout(1200);
     const left = await p.evaluate(() => ({ look: localStorage.getItem('felixa.look'), pol: localStorage.getItem('hermit.policies.v1'), man: localStorage.getItem('felixa.man.man-fem'), lic: localStorage.getItem('hermit.license'), hl: localStorage.getItem('hermit.look') }));
     eq([left.look, left.pol, left.man], [null, null, null], 'workplace keys left'); eq(core(left.lic), core(lic), 'the licence changed'); eq(left.hl, 'gold', 'a setting was cleared');
