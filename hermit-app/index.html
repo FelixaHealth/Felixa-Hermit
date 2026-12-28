@@ -9051,9 +9051,6 @@ show('radar');
       edit:uid=>{ const i=envIdx(uid); if(i<0) return; if(W.open&&i!==ENVL.cur){ show('environment'); W.err='You are in the middle of a setup. Press Save or Cancel first.'; paint(); return; } if(i!==ENVL.cur){ VV.del=false; eswitch(i); } show('environment'); openWiz(0); },
       use:uid=>{ const i=envIdx(uid); if(i<0||W.open) return false; if(i!==ENVL.cur){ eswitch(i); paint(); } return true; },
       add:()=>{ VV.del=false; wpFold(true); show('environment'); startNew(); },
-      /* a new environment from its name alone: the rest is set up later, on its own page */
-      quick:name=>{ name=String(name||'').trim().slice(0,40); if(!name) return 'Write a name.'; if(W.open) return 'Save or cancel the setup first.'; if(ENVL.list.some(e=>String(e.name).toLowerCase()===name.toLowerCase())) return 'That name exists.';
-        esync(); dataSave(); ENVL.list.push(Object.assign({name,collected:'Not researched yet',sections:blank(),sources:[],age:X.get().age,pending:false,data:window.ENVDATA?ENVDATA.blank():null,color:null,icon:null,open:false,uid:'e'+(++ENVL.n)},newSetup())); eload(ENVL.list.length-1); dataLoad(rec()); lookOf(rec()); VV.del=false; paint(); keepEnvs(); return ''; },
       remove:uid=>{ const i=envIdx(uid); if(i<0) return 'gone'; if(W.open) return 'busy'; const wasLast=ENVL.list.filter(e=>!e.pending).length<2; if(i!==ENVL.cur) eswitch(i); removeEnv(); return wasLast?'reset':'ok'; }};
     (function(){ const L=window.LOOKX&&LOOKX.get(); if(L){ if(L.name&&L.name!=='Environment'&&L.name!=='Sample raid guild chat'&&L.name!=='Sample chats'){ ENVP.name=L.name; ENVL.list[0].name=L.name; } else LOOKX.set({name:ENVP.name}); ENVL.list[0].color=L.color; ENVL.list[0].icon=L.icon; ENVL.list[0].logo=L.logo||''; } })();
     if(window.LOOKX) LOOKX.onsave=L=>{ const e=rec(); if(!e) return; if(L.name){ e.name=L.name; ENVP.name=L.name; } e.color=L.color; e.icon=L.icon; e.logo=L.logo||''; try{ paint(); }catch(err){} };   /* the look picked in the pencil window is kept on that environment, so its card and its menu row follow */
@@ -18254,6 +18251,9 @@ html body #dbx .dbx-seg button{flex:1;min-width:0;height:36px!important;min-heig
 html body #dbx button.dbx-tick{flex:none;width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:5px!important;border:1px solid rgba(226,182,73,.55)!important;background:transparent!important;color:#140f05!important;font:800 13px/1 system-ui;box-shadow:none!important;cursor:pointer}
 html body #dbx button.dbx-tick[aria-pressed=true],html body #dbx button.dbx-go,html body #dbx button.dbx-run{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
 #dbx .dbx-gap{flex:none;width:20px}
+html body #dbx button.dbx-choose{width:100%;margin:0!important;min-height:0!important;border:0!important;box-shadow:none!important;font:inherit;text-align:left;cursor:pointer;background:#1a150b!important;color:#f4ecd8!important}
+#dbx .dbx-choose i{flex:none;width:20px;height:20px;border-radius:5px;border:1px solid rgba(226,182,73,.55);display:grid;place-items:center;font:800 13px/1 system-ui;font-style:normal}
+#dbx .dbx-choose[aria-pressed=true] i{background:#f7a21b;border-color:#ffd47a;color:#140f05}
 html body #dbx button.dbx-go,html body #dbx button.dbx-run{height:40px!important;margin:4px 0 0!important;border-radius:12px!important;border:1px solid!important;font:800 15px var(--font,system-ui);box-shadow:0 3px 0 #8a5a00!important;cursor:pointer}
 html body #dbx button.dbx-run{flex:none;margin:0!important;height:34px!important;padding:0 18px!important}
 #dbx .dbx-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;color:#ffc94a}
@@ -18276,63 +18276,66 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
   var ICON={back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 13l4 4L19 7"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>',
     fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',up:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     txt:'<path d="M6 3h9l3 3v15H6zM9 11h6M9 15h6"/>',rep:'<path d="M6 3h12v18H6zM3 7h3M3 12h3M3 17h3M10 8h5M10 12h5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    rad:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',bars:'<path d="M5 20v-6M12 20V9M19 20V4"/>'};
+    rad:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',pickin:'<path d="M4 6h10M4 12h7M4 18h7M17 12v8M13 16h8"/>',pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',bars:'<path d="M5 20v-6M12 20V9M19 20V4"/>'};
   var view='All', naming=false, note='', space=null, box=null, timer=0;
   var svg=function(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'; };
   var el=function(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
   var key=function(n,label,tap,cls){ var b=el('button','dbx-k'+(cls?' '+cls:'')); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML=svg(n); b.onclick=tap; return b; };
-  var envs=function(){ return window.ENVAPI?window.ENVAPI.list():[]; }, cur=function(){ return window.ENVAPI?window.ENVAPI.cur():'e1'; };
-  /* an added file belongs to the environment it was added in; one whose environment is gone shows everywhere */
   var store=function(){ return 'hermit.fileenv.v1.'+(space||'local'); };
   var owners=function(){ try{ return JSON.parse(localStorage.getItem(store())||'{}')||{}; }catch(e){ return {}; } };
-  var born=Date.now();
-  function claim(){
-    if(!space) return; var all=window.SRC&&window.SRC.all?window.SRC.all():[], map=owners(), more=false;
-    all.forEach(function(x){ var id=x.real||x.id; if(map[id]===undefined){ map[id]=stamp(x.at)&&stamp(x.at)<born-60000?'e1':cur(); more=true; } });
-    if(more) try{ localStorage.setItem(store(),JSON.stringify(map)); }catch(e){}
+  var own=function(map,src){ var at=map[src.real||src.id]; return at&&at.n||''; };
+  function rename(id,n){ var map=owners(); map[id]={n:n}; try{ localStorage.setItem(store(),JSON.stringify(map)); }catch(e){} }
+  /* projects: a name and the files in it. A file can be in several; it is never copied or moved */
+  var projKey=function(){ return 'hermit.fileenv.projects.v1.'+(space||'local'); };
+  function kept(){ try{ var k=JSON.parse(localStorage.getItem(projKey())||'null'); if(k&&Array.isArray(k.list)) return k; }catch(e){} return {cur:'',list:[]}; }
+  function keepP(k){ try{ localStorage.setItem(projKey(),JSON.stringify(k)); }catch(e){} }
+  function project(){ var k=kept(); return k.list.filter(function(p){ return p.id===k.cur; })[0]||null; }
+  function into(pid,ids){ var k=kept(); k.list.forEach(function(p){ if(p.id===pid) ids.forEach(function(i){ if(p.items.indexOf(i)<0) p.items.push(i); }); }); keepP(k); }
+  function create(name){
+    name=String(name||'').trim().slice(0,40); if(!name) return 'Write a name.'; var k=kept();
+    if(k.list.some(function(p){ return p.name.toLowerCase()===name.toLowerCase(); })) return 'That name exists.';
+    var p={id:'p'+Date.now().toString(36),name:name,items:[]}; k.list.push(p); k.cur=p.id; keepP(k); return '';
   }
-  var own=function(map,src){ var at=map[src.real||src.id]; return at&&at.e!==undefined?at:{e:at,n:''}; };
-  function mine(at){ return at===undefined||at===cur()||!envs().some(function(e){ return e.uid===at; }); }
   var plain=function(t){ return String(t).toLowerCase().replace(/\.(csv|txt)$/,'').replace(/[^a-z0-9]+/g,''); };
   var stamp=function(t){ var d=new Date(t); return isNaN(d)?0:d.getTime(); };
   function texts(recs){
     var all=window.SRC&&window.SRC.all?window.SRC.all():[], map=owners(), named={}; recs.forEach(function(r){ named[plain(r.name)]=1; });
     return [].map.call(document.querySelectorAll('#db-files li.db-f'),function(li){
       var fn=li.querySelector('.db-fn'), src=all.filter(function(x){ return x.id===+fn.dataset.id; })[0]; if(!src) return null;
-      var name=li.querySelector('.db-fn b').textContent; var has=own(map,src); if(named[plain(name)]||!mine(has.e)) return null;      /* a recording's own text is the recording's row */
+      var name=li.querySelector('.db-fn b').textContent; var has=own(map,src); if(named[plain(name)]) return null;      /* a recording's own text is the recording's row */
       var press=function(q){ return function(){ var b=li.querySelector(q); if(b) b.click(); }; }, day=li.dataset.day;
-      if(has.n) name=has.n;
+      if(has) name=has;
       var keys=[['eye','View',press('.db-eye')]]; if(li.querySelector('.db-radar')) keys.push(['rad','Show on the Radar',press('.db-radar')]); if(li.querySelector('.db-go:not([disabled])')) keys.push(['bars','Analyze',press('.db-go')]);
       var meta=li.querySelector('.rw-m'); meta=meta?(meta.firstChild?meta.firstChild.textContent:''):'';
-      return {kind:'Text',icon:'txt',pick:src.real&&src.st==='Ready'&&!/^Document /.test(name)?{id:'t:'+src.real,type:'text',real:src.real,name:name}:null,name:name,meta:meta,at:stamp(day?day+'T12:00:00':src.at),keys:keys};
+      return {id:'t:'+(src.real||src.id),kind:'Text',icon:'txt',pick:src.real&&src.st==='Ready'&&!/^Document /.test(name)?{id:'t:'+src.real,type:'text',real:src.real,name:name}:null,name:name,meta:meta,at:stamp(day?day+'T12:00:00':src.at),keys:keys};
     }).filter(Boolean);
   }
-  function recordings(){ return window.HmRecs?window.HmRecs.all().filter(function(r){ return window.HmRecs.mine(r); }):[]; }
+  function recordings(){ return window.HmRecs?window.HmRecs.all():[]; }
   function voices(recs){
     return recs.map(function(r){ var s=Math.floor(r.seconds||0), two=function(n){ return String(n).padStart(2,'0'); }, R=function(){ return window.HermitRec; };
-      return {kind:'Voice',icon:'mic',pick:{id:'v:'+r.id,type:'voice',rec:r.id,name:r.name},name:r.name,meta:two(Math.floor(s/60))+':'+two(s%60),at:stamp(r.recorded),keys:[['eye','Open',function(){ R().show(r.id); }],['rad','Show on the Radar',function(){ R().radar(r.id); }],['bars','Analyze',function(){ R().send(r.id,this); }]]};
+      return {id:'v:'+r.id,kind:'Voice',icon:'mic',pick:{id:'v:'+r.id,type:'voice',rec:r.id,name:r.name},name:r.name,meta:two(Math.floor(s/60))+':'+two(s%60),at:stamp(r.recorded),keys:[['eye','Open',function(){ R().show(r.id); }],['rad','Show on the Radar',function(){ R().radar(r.id); }],['bars','Analyze',function(){ R().send(r.id,this); }]]};
     });
   }
   function results(){
     return (window.FOLH&&window.FOLH.rows?window.FOLH.rows():[]).filter(function(r){ return /^(Result|Run) \d+/.test(r[0])&&r[2]!=='not read'; }).map(function(r){
       var src=r[8]&&window.ANSRC&&window.ANSRC(r[8]);
       var keys=src?[['eye','Open',function(){ window.ANRESULT(r,src); }],['rad','Show on the Radar',function(){ window.ANRADAR(src.id,src.real||src.id); }],['bars','Analyze',function(){ window.show('source'); window.ANUSE(src.id); window.ANOPEN(1); window.scrollTo(0,0); }]]:[];
-      var said=src&&own(owners(),src).n, title=r[0].replace(': ',' \u00b7 '); if(said) title=title.replace(/\u00b7 .*/,'\u00b7 '+said);
-      return {kind:'Results',icon:'rep',name:title,meta:r[2],at:stamp(r[1]+'T12:00:00'),keys:keys};
+      var said=src&&own(owners(),src), title=r[0].replace(': ',' \u00b7 '); if(said) title=title.replace(/\u00b7 .*/,'\u00b7 '+said);
+      return {id:src?'t:'+(src.real||src.id):'',kind:'Results',icon:'rep',name:title,meta:r[2],at:stamp(r[1]+'T12:00:00'),keys:keys};
     });
   }
   function seconds(file){ return new Promise(function(done){ var a=new Audio(), url=URL.createObjectURL(file), end=function(n){ URL.revokeObjectURL(url); done(isFinite(n)?n:0); }; a.preload='metadata'; a.onloadedmetadata=function(){ end(a.duration); }; a.onerror=function(){ end(0); }; a.src=url; }); }
   async function voiceFile(file){
     var bytes=await file.arrayBuffer(), sum=window.crypto&&crypto.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(function(b){ return b.toString(16).padStart(2,'0'); }).join(''):file.name+':'+file.size;
-    var env=envs().filter(function(e){ return e.uid===cur(); })[0];
-    await window.HmRecs.add({name:file.name.replace(/\.[^.]+$/,''),folder:'Recordings',recorded:file.lastModified||Date.now(),digest:sum,seconds:await seconds(file),env:cur(),envName:env?env.name:''},file);
+    var out=await window.HmRecs.add({name:file.name.replace(/\.[^.]+$/,''),folder:'Recordings',recorded:file.lastModified||Date.now(),digest:sum,seconds:await seconds(file)},file);
+    return 'v:'+out.rec.id;
   }
   async function add(files){
-    var bad='';
+    var bad='', to=project();
     for(var f of files){
       try{
-        if(/^(audio|video)\//.test(f.type)) await voiceFile(f);
-        else { await window.HermitSource.add(f); var all=window.SRC.all(), last=all[all.length-1], map=owners(); if(last){ map[last.real||last.id]={e:cur(),n:f.name.replace(/\.[^.]+$/,'')}; try{ localStorage.setItem(store(),JSON.stringify(map)); }catch(e){} } }
+        if(/^(audio|video)\//.test(f.type)){ var vid=await voiceFile(f); if(to) into(to.id,[vid]); }
+        else { await window.HermitSource.add(f); var all=window.SRC.all(), last=all[all.length-1]; if(last){ rename(last.real||last.id,f.name.replace(/\.[^.]+$/,'')); if(to) into(to.id,['t:'+(last.real||last.id)]); } }
       }catch(e){ bad=(e&&e.message)||'That did not work. Try again.'; }
     }
     note=bad; if(!document.querySelector('#so-pop:not([hidden]) #v9-who')){ window.show('events'); } draw();
@@ -18340,19 +18343,22 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
   function bar(){
     var row=el('div','dbx-bar');
     if(naming){
-      var inp=el('input'); inp.type='text'; inp.placeholder='Environment name'; inp.setAttribute('aria-label','Environment name'); inp.maxLength=40; inp.style.flex='1';
-      var save=function(){ var err=window.ENVAPI.quick(inp.value); note=err; if(!err) naming=false; draw(); };
+      var inp=el('input'); inp.type='text'; inp.placeholder='Project name'; inp.setAttribute('aria-label','Project name'); inp.maxLength=40; inp.style.flex='1';
+      var save=function(){ var err=create(inp.value); note=err; if(!err){ naming=false; picked={}; choosing=ticksOf(); } draw(); };
       inp.onkeydown=function(e){ if(e.key==='Enter') save(); if(e.key==='Escape'){ naming=false; note=''; draw(); } };
       row.append(inp,key('ok','Create',save,'dbx-ok'),key('no','Cancel',function(){ naming=false; note=''; draw(); }));
       setTimeout(function(){ inp.focus(); },0); return row;
     }
-    var pick=el('select'); pick.setAttribute('aria-label','Environment'); envs().forEach(function(e){ var o=el('option','',e.name); o.value=e.uid; o.selected=e.uid===cur(); pick.append(o); });
-    pick.onchange=function(){ window.ENVAPI.use(pick.value); note=''; picked={}; draw(); };
+    var k=kept(), pick=el('select'); pick.setAttribute('aria-label','Project'); pick.style.flex='1 1 0';
+    [{id:'',name:'All files'}].concat(k.list).forEach(function(p){ var o=el('option','',p.name); o.value=p.id; o.selected=p.id===(k.cur||''); pick.append(o); });
+    pick.onchange=function(){ var now=kept(); now.cur=pick.value; keepP(now); note=''; picked={}; draw(); };
     var file=el('input'); file.type='file'; file.multiple=true; file.hidden=true; file.id='dbx-file'; file.accept='.txt,.csv,.json,.zip,.pdf,.docx,.doc,.eml,.mbox,.html,.xlsx,text/*,audio/*,video/*';
     file.onchange=function(){ var got=Array.from(file.files||[]); file.value=''; if(got.length) add(got); };
     var classic=key('fold','Folders and calendar',function(){ document.body.dataset.dbxOld=document.body.dataset.dbxOld?'':'1'; sync(); draw(); }); classic.setAttribute('aria-pressed',String(!!document.body.dataset.dbxOld));
-    row.append(key('back','Organization',function(){ var h=document.getElementById('mhome'); if(h) h.click(); else window.show('overview'); }),pick,key('plus','New environment',function(){ naming=true; note=''; draw(); }),el('i'),classic,
-      key('up','Upload',function(){ file.click(); }),key('mic','Record',function(){ window.HermitRec.open(); }),file);
+    row.append(pick,key('plus','New project',function(){ naming=true; note=''; draw(); }));
+    if(project()) row.append(key('pickin','Add from the Database',function(){ choosing=ticksOf(); note=''; draw(); }));
+    row.append(classic,
+      key('up','Upload',function(){ file.click(); }),key('mic','Record',function(){ var to=project(), had={}; recordings().forEach(function(r){ had[r.id]=1; }); watch=to?{pid:to.id,had:had}:null; window.HermitRec.open(); }),file);
     return row;
   }
   function draw(){
@@ -18360,7 +18366,9 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
     if(naming&&box.querySelector('input[type=text]')&&!note) return;      /* a name being typed is left alone */
     if(busy){ box.textContent=''; box.append(working()); return; }
     if(doc){ drawDoc(); return; }
-    var recs=recordings(), all=texts(recs).concat(voices(recs),results()).sort(function(a,b){ return b.at-a.at; });
+    if(watch) into(watch.pid,recordings().filter(function(r){ return !watch.had[r.id]; }).map(function(r){ return 'v:'+r.id; }));
+    if(choosing&&project()){ drawPick(); return; }
+    var all=every(), pro=project(); if(pro) all=all.filter(function(x){ return pro.items.indexOf(x.id)>=0; });
     box.textContent=''; box.append(bar(),el('p','dbx-say',note));
     if(document.body.dataset.dbxOld) return;
     var seg=el('div','dbx-seg'); ['All','Text','Voice','Results'].forEach(function(k){ var n=k==='All'?all.length:all.filter(function(x){ return x.kind===k; }).length, b=el('button','',k+' '+n); b.type='button'; b.setAttribute('aria-pressed',String(view===k)); b.onclick=function(){ view=k; draw(); }; seg.append(b); });
@@ -18376,10 +18384,30 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
       x.keys.forEach(function(k){ row.append(key(k[0],k[1],k[2])); }); box.append(row);
     });
     var chosen=all.filter(function(x){ return x.pick&&picked[x.pick.id]; });
+    if(!chosen.length&&pro) chosen=all.filter(function(x){ return x.pick&&(view==='All'||x.kind===view); });      /* in a project, nothing ticked means all of it */
     if(chosen.length){ var go=el('button','dbx-go','Analyze '+chosen.length); go.type='button'; go.onclick=function(){ prepare(chosen.map(function(x){ return x.pick; }).reverse()); }; box.append(go); }
+    else if(pro&&!all.length){ var more=el('button','dbx-go','Add from the Database'); more.type='button'; more.onclick=function(){ choosing=ticksOf(); draw(); }; box.append(more); }
+  }
+  function every(){ var recs=recordings(); return texts(recs).concat(voices(recs),results()).sort(function(a,b){ return b.at-a.at; }); }
+  function ticksOf(){ var p=project(), t={}; (p?p.items:[]).forEach(function(i){ t[i]=1; }); return t; }
+  /* every text and voice file on this device: ticked means it is in the project */
+  function drawPick(){
+    var p=project(), list=every().filter(function(x){ return x.kind!=='Results'; }); box.textContent='';
+    var bar=el('div','dbx-bar'); bar.append(key('back','Back',function(){ choosing=null; draw(); }),el('span','dbx-title',p.name)); box.append(bar);
+    list.forEach(function(x){
+      var row=el('button','dbx-row dbx-choose'); row.type='button'; row.setAttribute('aria-pressed',String(!!choosing[x.id]));
+      row.append(el('i','',choosing[x.id]?'\u2713':'')); row.insertAdjacentHTML('beforeend',svg(x.icon)); row.append(el('b','',x.name),el('small','',x.meta));
+      row.onclick=function(){ if(choosing[x.id]) delete choosing[x.id]; else choosing[x.id]=1; draw(); }; box.append(row);
+    });
+    if(!list.length) box.append(el('p','dbx-say','No files yet.'));
+    var n=list.filter(function(x){ return choosing[x.id]; }).length, save=el('button','dbx-go','Save '+n); save.type='button';
+    save.onclick=function(){ var k=kept(), listed={}; list.forEach(function(x){ listed[x.id]=1; });
+      k.list.forEach(function(q){ if(q.id===p.id) q.items=q.items.filter(function(i){ return !listed[i]||choosing[i]; }).concat(Object.keys(choosing).filter(function(i){ return q.items.indexOf(i)<0; })); });
+      keepP(k); choosing=null; picked={}; draw(); };
+    box.append(save);
   }
   /* ---- the document: every chosen file and recording as one list of messages, on this device ---------------------------------------------------------- */
-  var picked={}, doc=null, busy=null, by='Date', span=0, renaming='';
+  var choosing=null, watch=null, picked={}, doc=null, busy=null, by='Date', span=0, renaming='';
   var clockNow=function(){ return Date.now(); }, two=function(n){ return String(n).padStart(2,'0'); }, MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var said=function(t){ var d=new Date(t*1000); return d.getUTCDate()+' '+MON[d.getUTCMonth()]; }, at=function(t){ var d=new Date(t*1000); return two(d.getUTCHours())+':'+two(d.getUTCMinutes()); };
   var REAL=86400*366;      /* a smaller time is counted from the start of a file, so it is not a date */
@@ -18437,7 +18465,7 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
       if(!rows.length) throw new Error('There are no messages in what you chose.');
       /* timed messages in time order; untimed ones keep their own order after them */
       var timed=rows.filter(function(x){ return x.t!=null; }).sort(function(a,b){ return a.t-b.t; });
-      doc={rows:timed.concat(rows.filter(function(x){ return x.t==null; })),env:(envs().filter(function(e){ return e.uid===cur(); })[0]||{}).name||''}; by='Date'; span=0; busy=null;
+      doc={rows:timed.concat(rows.filter(function(x){ return x.t==null; })),env:(project()||{}).name||'All files'}; by='Date'; span=0; busy=null;
     }catch(e){ if(busy!==job) return; busy=null; note=(e&&e.message)||'That did not work. Try again.'; }
     draw();
   }
@@ -18446,7 +18474,7 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
     var line=el('div','dbx-row'); line.append(el('b','',busy.what),el('small','',p+'%'+(left?' \u00b7 '+(left>90?Math.round(left/60)+' min':left+' s')+' left':'')),key('no','Stop',function(){ busy.ctl.stop=true; busy=null; draw(); }));
     var bar=el('div','dbx-track'), fill=el('i'); fill.style.width=p+'%'; bar.append(fill); w.append(line,bar); return w;
   }
-  var namesKey=function(){ return 'hermit.fileenv.names.'+(space||'local')+'.'+cur(); };
+  var namesKey=function(){ return 'hermit.fileenv.names.'+(space||'local')+'.'+((project()||{}).id||'all'); };
   var names=function(){ try{ return JSON.parse(localStorage.getItem(namesKey())||'{}')||{}; }catch(e){ return {}; } };
   /* who is who: a name you gave, else Person A, B, C by Parent ID. Two people given one name are one person, under the first ID */
   function people(){
@@ -18496,7 +18524,7 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
     try{
       var r=await fetch('/api/sources/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});
       if(!r.ok) throw 0; var pub=await r.json(); await window.HmSrc.keep(pub); var e=window.SRC.adopt(pub);
-      var map=owners(); map[id]={e:cur(),n:rec.label}; try{ localStorage.setItem(store(),JSON.stringify(map)); }catch(err){}
+      rename(id,rec.label); if(project()) into(project().id,['t:'+id]);
       doc=null; picked={}; window.show('source'); window.ANUSE(e.id); window.ANOPEN(4); window.scrollTo(0,0); draw();
     }catch(err){ note='The document could not be sent to Run. Try again.'; draw(); }
   }
@@ -18515,9 +18543,8 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
   function later(){ clearTimeout(timer); timer=setTimeout(function(){ if(!sec.classList.contains('hide')) draw(); },80); }
   function start(){
     new MutationObserver(function(){ sync(); later(); }).observe(sec,{attributes:true,attributeFilter:['class']});
-    ['db-files','fo-list'].forEach(function(id){ var n=document.getElementById(id); if(n) new MutationObserver(function(){ claim(); later(); }).observe(n,{childList:true,subtree:true}); });
-    if(window.ENVAPI) window.ENVAPI.on(later);
-    if(window.HKEEP) window.HKEEP.space.then(function(sp){ space=sp; claim(); later(); });
+    ['db-files','fo-list'].forEach(function(id){ var n=document.getElementById(id); if(n) new MutationObserver(later).observe(n,{childList:true,subtree:true}); });
+    if(window.HKEEP) window.HKEEP.space.then(function(sp){ space=sp; later(); });
     sync(); later();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
