@@ -7446,7 +7446,7 @@ function rdFrame(jump){
   bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${26*rdBig()}" fill="${col}" fill-opacity=".22"/>${rdIcon(x,y,col,RDCOL[p],rdBig(),'')}${rdNo(p,x,y)}<title>${escH(p)}: stage S${stI} at message ${ni}</title></g>`;
   const rec=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=n&&e.n>n-9).slice(rdBig()>1?-2:0); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*rdBig()*Math.cos(a), cy=y+(rr+14)*rdBig()*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25)*rdBig(), op=Math.max(rdBig()>1?.55:.15,1-age/9);
    ch+=`<g class="rdc" data-ex="${e.ex}" data-n="${e.n}" opacity="${op}" transform="translate(${cx} ${cy}) scale(${sc})" style="cursor:pointer">${rdGlyph(e)}</g>`; tr+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="#FFF3C4" stroke-opacity="${op*.5}" stroke-width="1.2"/>`; }); });
- document.getElementById('rdtrail').innerHTML=tr; document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch+rdPatBadges(ni,fl);
+ document.getElementById('rdtrail').innerHTML=tr; if(!RD.hold) document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch+rdPatBadges(ni,fl);
  document.getElementById('rdbanner').innerHTML=fl?(fl.dem?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#1d5c3a" fill-opacity=".95" stroke="#7fe0a6" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${fl.dem.kind==='emp'?'EMPATHY':fl.dem.k==='R'?'CHAT CALMED':'CALMING MOVE'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#d6f5e2">${escH(fl.dem.who||"")} &middot; message ${fl.dem.n}</text></g>`:fl.d?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#7a1612" fill-opacity=".94" stroke="#ff8a80" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">PATTERN DETECTED</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#ffd9d6">${escH(exName(fl.d.ex))} &middot; ${escH(rdBehName(fl.d.beh))}</text></g>`:`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="${fl.tox.k==='HR'?'#111':'#4a2a05'}" fill-opacity=".95" stroke="${fl.tox.k==='HR'?'#fff':'#EF9F27'}" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="${fl.tox.k==='HR'?'#fff':'#FAC775'}">${fl.tox.k==='HR'?'HIGH RISK':'TOXIC WORDING DETECTED'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#f3e3c8">${escH(fl.tox.who||"")} &middot; message ${fl.tox.n}</text></g>`):'';
  { const ct=document.getElementById('rdclktxt'); if(ct) ct.textContent=rdFmt(rdSecAt(n),true); }
  if(RD.tl){ const hx=RD.tl.L+(n-1)*RD.tl.bw+RD.tl.bw/2; const h=document.getElementById('rdtlhead'); h.setAttribute('x1',hx); h.setAttribute('x2',hx); document.getElementById('rdtlclipr').setAttribute('width',hx); const cx=Math.min(RD.tl.R-31,Math.max(RD.tl.L+31,hx)); document.getElementById('rdtlclkbg').setAttribute('x',cx-31); document.getElementById('rdtlclktxt').setAttribute('x',cx); document.getElementById('rdtlclktxt').textContent=rdFmt(rdSecAt(n),true); const kl=document.getElementById('rdtlclkline'); kl.setAttribute('x1',hx); kl.setAttribute('x2',hx); }
@@ -16133,6 +16133,8 @@ window.LiveRadar=(function(){
         var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
         li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.setProperty('--s',t[1]); }
         li.appendChild(el('span','',part)); li.title=part; li.className='hc-row';
+        /* the icons open that person's profile; the words show what was said */
+        if(rp&&!x.note) [li.firstChild,t?ic:null].forEach(function(i){ if(!i) return; i.classList.add('hc-who'); i.title='Profile'; i.onclick=function(e){ e.stopPropagation(); window.HmRadarPerson(x.m.who); }; });
         if(!x.note&&x.m.text){
           var id=x.i+'|'+part, open_=heard===id; li.setAttribute('role','button'); li.tabIndex=0; li.setAttribute('aria-expanded',String(open_));
           if(open_){ li.className='hc-row hc-open'; li.appendChild(el('span','hc-said','\u201c'+x.m.text+'\u201d')); }
@@ -16377,6 +16379,8 @@ window.LiveRadar=(function(){
 html body #rk button{pointer-events:auto;width:52px;height:48px;min-width:0;margin:0;padding:0;border-radius:12px;border:1px solid #8a6a1f!important;display:grid;place-items:center;font-size:13px;font-weight:800;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.4),0 3px 0 #3a2c08!important}
 html body #rk button:is([data-k=radar],[aria-current=page]){color:#140f05!important;background:linear-gradient(180deg,#ffc04a,#f7a21b)!important}
 body.rk main{padding-bottom:84px}
+#hm-con .hc-who{position:relative;cursor:pointer}
+#hm-con .hc-who::after{content:"";position:absolute;inset:-7px -3px}
 /* the chart's line switches fold behind one small key, so no name shows twice */
 .rk-lay{display:none}
 html body.rk .rk-lay{display:inline-grid;place-items:center;width:34px;height:30px;min-width:0;margin:4px 0 0;padding:0;border-radius:8px;border:1px solid #8a6a1f!important;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important}
@@ -16418,6 +16422,9 @@ html body.rk .layb:not([data-open]){display:none!important}
     only.textContent=d.querySelector(sel)?'#prof-body .prof-card:not([data-who="'+CSS.escape(at)+'"]){display:none!important}':'';
     window.scrollTo(0,0); paint();
   };
+  /* the figures stand still under a finger: a redraw between touch and release would swallow the tap */
+  d.addEventListener('pointerdown',function(e){ if(e.target.closest&&e.target.closest('#rdblips .rdb')){ clearTimeout(RD.free); RD.hold=true; } },true);
+  ['pointerup','pointercancel'].forEach(function(t){ d.addEventListener(t,function(){ if(RD.hold) RD.free=setTimeout(function(){ RD.hold=false; },350); },true); });
   /* leaving by the menu shows every page in full again */
   d.addEventListener('click',function(e){ if(on&&e.target.closest&&e.target.closest('.nv')) end(); },true);
 })();
