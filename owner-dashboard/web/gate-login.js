@@ -7,7 +7,7 @@
   }
   var LEAD = { fa: 'Sign in', f: 'Access code', fo: 'Forgot password', fc: 'Passcode', ft: 'Enter your code', fl: 'Create account', fw: 'Request access' }, canTrial = false, canAsk = false, poll = 0;
   function show(which) {
-    ['f', 'fa', 'fo', 'fc', 'ft', 'fl', 'fw'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = which === 'fa' && who() ? 'Welcome back' : LEAD[which] || 'Welcome';
+    ['f', 'fa', 'fo', 'fc', 'ft', 'fl', 'fw'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = LEAD[which] || 'Welcome';
     document.documentElement.classList.toggle('mk', which === 'fl'); if (which === 'fl') loadWording(); $('lead').title = which === 'fl' ? 'Use at least 12 characters.' : '';
     if (which !== 'fw') { clearInterval(poll); poll = 0; }
     extras();
@@ -41,7 +41,7 @@
 
   // a device that knows the e-mail shows it locked, with the passkey first
   function who() { try { return localStorage.getItem('hermit.email') || ''; } catch (e) { return ''; } }
-  function knownOn(on) { $('fa').classList.toggle('back', on); $('who').hidden = !on; $('email').hidden = on; if (on) { $('whoMail').textContent = who(); $('email').value = who(); $('lead').textContent = 'Welcome back'; } else { $('lead').textContent = 'Sign in'; } }
+  function knownOn(on) { $('fa').classList.toggle('back', on); $('who').hidden = !on; $('email').hidden = on; if (on) { $('whoMail').textContent = who(); $('email').value = who(); } $('lead').textContent = 'Sign in'; }
   if (who()) knownOn(true);
   $('notyou').onclick = function () { try { localStorage.removeItem('hermit.email'); } catch (e) { /* private mode */ } $('email').value = ''; knownOn(false); $('email').focus(); };
   $('eye').onclick = function () { var t = $('pw').type === 'password'; $('pw').type = t ? 'text' : 'password'; this.setAttribute('aria-label', t ? 'Hide password' : 'Show password'); this.title = t ? 'Hide password' : 'Show password'; };
