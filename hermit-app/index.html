@@ -6709,6 +6709,10 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
   function oneEmpathy(d){ if(!d||!d.defaultView||d.__ew) return; d.__ew=1;
     d.querySelectorAll('a.hcard[href*="track/empathy"]').forEach(a=>{ const row=a.parentElement; a.remove(); if(row&&row.children.length&&row.children.length<3) row.style.gridTemplateColumns='repeat('+row.children.length+',minmax(0,1fr))'; });
     d.defaultView.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('a[href*="track/empathy"]'); if(!a) return; e.preventDefault(); e.stopPropagation(); window.show('empathy'); window.scrollTo(0,0); },true); }
+  /* the Empathy window is opened from Interactions, after Sentiment; without the Interactions group it stays under Escalation */
+  function seatEmpathy(inside){ const row=document.querySelector('#sbar .nv[data-s="empathy"]'); if(!row) return;
+    if(inside){ const at=items.find(b=>b.dataset.pk==='results/sentiment'); if(at) at.after(row); else list.append(row); row.classList.remove('ph-off'); }
+    else { const box=document.getElementById('rp-items'); if(box&&row.parentNode!==box) box.append(row); } }
   function fl(o){ open=o; fold.setAttribute('aria-expanded',String(o)); list.classList.toggle('hide',!o); }
   function mark(clear){ items.forEach(b=>b.classList.toggle('on',!clear&&b.dataset.pk===key)); }
   function missing(){ return !!(P&&!P.demo&&Array.isArray(P.page_keys)&&P.page_keys.indexOf(key)<0); }          /* this run has no such page */
@@ -6739,12 +6743,12 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
   function update(res){
     lastRes=res; let p=res&&res.phantom&&res.phantom.pages_base?res.phantom:null;
     if(!p&&isDemo()&&(!PROD||PROD.phantom)){ if(DEMOS[sampleNo()]){ DEMO=DEMOS[sampleNo()]; p=demoP(); } else { demoLoad().then(d=>{ if(d) update(lastRes); }); if(DEMO) return; } }      /* the demo chat: Community shows its demo pages */
-    if(!p&&!PROD){ P=null; if(built){ fold.classList.add('ph-off'); list.classList.add('ph-off'); if(heated) heated.classList.add('ph-off'); HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.remove('ph-off'); if(c) c.classList.remove('ph-off'); }); if(!sec.classList.contains('hide')) show('overview'); frame.removeAttribute('src'); delete frame.dataset.base; } return; }
+    if(!p&&!PROD){ P=null; if(built){ fold.classList.add('ph-off'); list.classList.add('ph-off'); if(heated) heated.classList.add('ph-off'); seatEmpathy(false); HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.remove('ph-off'); if(c) c.classList.remove('ph-off'); }); if(!sec.classList.contains('hide')) show('overview'); frame.removeAttribute('src'); delete frame.dataset.base; } return; }
     if(!build()) return;
     const was=P&&P.pages_base; P=p; fold.classList.remove('ph-off'); list.classList.remove('ph-off'); if(heated) heated.classList.remove('ph-off');
     const only=(res&&res.family==='phantom')||(PROD&&PROD.hermit===false);                    /* a client without Hermit sees only Community */
     HERMIT_GROUPS.forEach(id=>{ const f=document.getElementById(id), c=f&&document.getElementById(f.getAttribute('aria-controls')); if(f) f.classList.toggle('ph-off',only); if(c) c.classList.toggle('ph-off',only); });
-    seat(only); const have=p&&Array.isArray(p.page_keys)?new Set(p.page_keys):null; items.forEach(b=>b.classList.toggle('ph-off',!!have&&!have.has(b.dataset.pk)&&b.dataset.pk.indexOf('track/')!==0));          /* the two views over time stay in the menu: a short chat is told why they are empty */
+    seat(only); seatEmpathy(!only); const have=p&&Array.isArray(p.page_keys)?new Set(p.page_keys):null; items.forEach(b=>b.classList.toggle('ph-off',!!have&&!have.has(b.dataset.pk)&&b.dataset.pk.indexOf('track/')!==0));          /* the two views over time stay in the menu: a short chat is told why they are empty */
     if(!p){ frame.removeAttribute('src'); frame.removeAttribute('srcdoc'); delete frame.dataset.base; panel(); return; }
     if(!sec.classList.contains('hide')&&was!==p.pages_base) go(key);                          /* a new run while Community is open: show its pages */
     else if(only&&was!==p.pages_base){ key='results'; go('results'); }                         /* a Community-only client lands on its overview */
@@ -18240,6 +18244,55 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
  const show0=window.show; window.show=function(id){ const to=id==='hermit', r=show0.call(this,to?'results':id);
    const here=to||id==='results'; sc.classList.toggle('hide',!here); if(here){ drawHermit(); if(to) sc.scrollIntoView({block:'start'}); } return r; };
 })();
+</script>
+<style>
+/* set-up steps on a phone: one person or one rule per row, nothing past the edge, every step in one strip */
+#setup .rl-i,#setup .cu-s{display:none}
+@media(max-width:700px){
+ #setup .wiz .steps{overflow:hidden;gap:2px;padding:6px 4px;align-items:center}
+ #setup .wiz .steps .sbtn{flex:none;width:auto;min-width:0;gap:5px;padding:4px 2px;font-size:0}
+ #setup .wiz .steps .sbtn .n{font-size:12px}
+ #setup .wiz .steps .sbtn.on{flex:1;padding:4px 6px;font-size:13px;white-space:nowrap;overflow:hidden}
+ #setup .rows table,#setup .rows tbody{display:block;width:100%}
+ #setup .rows tr{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line)}
+ #setup .rows td{display:block;border:0;padding:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #setup .rows td:last-child{flex:none;margin-left:auto;overflow:visible}
+ #setup .rows td .seg{display:flex;flex-wrap:nowrap}
+ #setup .people tr:first-child{display:none}
+ #setup .people td:first-child{flex:none;font-weight:600}
+ #setup .people td:nth-child(2){flex:1;font-size:13px}
+ #setup .people .seg button{width:36px;height:34px;padding:0;display:grid;place-items:center}
+ #setup .culture td:first-child{flex:1;font-size:13px}
+ #setup .culture .seg button{min-width:44px;height:34px;padding:0 8px;font-size:13px}
+ #setup .rl-i{display:inline-block;vertical-align:-3px}
+ html body #setup .wiz .steps .sbtn:not(.on){flex:0 0 26px!important;width:26px!important;min-width:0!important;padding:4px 0!important;justify-content:center}
+ html body #setup .wiz .steps .sbtn.on{padding:4px 5px!important;letter-spacing:-.01em}
+ #setup .rows tr:last-child{border-bottom:0}
+ html body #setup>.top{flex-wrap:nowrap!important;gap:8px}
+ #setup>.top .badge{display:none}
+ #setup>.top h1{white-space:nowrap;font-size:22px;margin:0}
+ #setup .rl-t,#setup .cu-l{display:none}
+ #setup .cu-s{display:inline}
+}
+</style>
+<script>/* the set-up steps name each choice with an icon or a short word on a phone */
+(()=>{ if(typeof drawWiz!=='function') return;
+ const svg=d=>'<svg class="rl-i" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+ const ROLE={Admin:svg('M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6zM9 12l2 2 4-4'),Collaborator:svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6')};
+ const SHORT={Allowed:'Yes','Note only':'Note','Not allowed':'No'};
+ function fit(){ const m=document.getElementById('wmain'); if(!m) return; const t=m.querySelector('table'), b=t&&t.querySelector('.seg button'); if(!b) return;
+   const kind=ROLE[b.textContent]?'people':SHORT[b.textContent]?'culture':null; if(!kind) return; m.classList.add('rows',kind);
+   t.querySelectorAll('.seg button').forEach(x=>{ const w=x.textContent; x.title=w; x.setAttribute('aria-label',w);
+     x.innerHTML=kind==='people'?ROLE[w]+'<span class="rl-t">'+w+'</span>':'<span class="cu-l">'+w+'</span><span class="cu-s">'+SHORT[w]+'</span>'; });
+   if(kind==='people'){ const n=m.querySelector('.note'); if(n) n.innerHTML=n.innerHTML.replace('Admins have',ROLE.Admin+' Admins have').replace('Collaborators get',ROLE.Collaborator+' Collaborators get'); } }
+ const draw0=drawWiz; window.drawWiz=function(){ draw0.apply(this,arguments); fit(); };
+ window.drawWiz(); })();
+</script>
+<script>/* opening Empathy keeps Interactions unfolded and leaves Escalation as it was */
+(()=>{ const show0=window.show; window.show=function(id){ const row=document.querySelector('#cm-items > .nv[data-s="empathy"]'), rp=document.getElementById('rp-fold'), was=rp&&rp.getAttribute('aria-expanded')==='true';
+  const r=show0.apply(this,arguments);
+  if(id==='empathy'&&row){ if(typeof rpFold==='function') rpFold(was); setTimeout(()=>{ const f=document.getElementById('cm-fold'), l=document.getElementById('cm-items'); f.setAttribute('aria-expanded','true'); l.classList.remove('hide'); },0); }
+  return r; }; })();
 </script>
 </body>
 </html>
