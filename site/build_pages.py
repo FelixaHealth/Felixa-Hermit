@@ -22,7 +22,7 @@ def _version():
 
 
 V = _version()
-NAV = [("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy")]
+NAV = [("use-cases", "Use cases"), ("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy")]
 
 GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Hermit"><span class="lab">Request access</span><span class="orb"><video class="fxg" src="/assets/felixa-infinity.mp4" poster="/assets/felixa-infinity-poster.webp" autoplay muted loop playsinline disablepictureinpicture preload="metadata" aria-hidden="true" width="96" height="96"></video></span></button>"""
 
