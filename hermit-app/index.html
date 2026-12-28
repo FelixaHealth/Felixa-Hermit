@@ -5493,10 +5493,10 @@ const FOROWS={};
  const cnt=f=>{ const m=mk('span','rw-m',String(f.n)); m.appendChild(mk('span','wd',f.n===1?' event':' events')); const k=recsOf(f).length; if(k){ const r=mk('span','fo-nrec'), words=k+(k===1?' recording':' recordings'); r.innerHTML=sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'); r.append(document.createTextNode(String(k))); r.title=words; r.setAttribute('role','img'); r.setAttribute('aria-label',words); if(f.n) m.append(document.createTextNode(' \u00B7 '),r); else m.replaceChildren(r); } return m; };
  /* a folder's recordings: the name opens the recording with its sound and text */
  function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
-   nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
+   nm.addEventListener('click',()=>{ if(!window.HermitRec) return; if(window.HMTORADAR){ window.HMTORADAR=false; window.HermitRec.radar(r.id); return; } window.HermitRec.show(r.id); });
    const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"?','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
    row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60)));
-   const rad=mk('button','ib fo-radar'); rad.type='button'; rad.title='Show on the Radar'; rad.setAttribute('aria-label','Show '+r.name+' on the Radar'); rad.innerHTML=sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>'); rad.addEventListener('click',()=>{ if(window.HermitRec&&window.HermitRec.radar) window.HermitRec.radar(r.id); });
+   const rad=mk('button','ib fo-radar'); rad.type='button'; rad.title='Show on the Radar'; rad.setAttribute('aria-label','Show '+r.name+' on the Radar'); rad.innerHTML=sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>'); rad.addEventListener('click',()=>{ window.HMTORADAR=false; if(window.HermitRec&&window.HermitRec.radar) window.HermitRec.radar(r.id); });
    row.append(art('db-tile',MIC),nm,when,rad,del,go()); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
@@ -8320,7 +8320,7 @@ show('radar');
     const L='123456'.split('');
     push({title:'Who spoke',html:()=>`<div style="margin-bottom:10px">The voice is now text and the sound is gone. Mark who said each part.</div>`+seg.map((g,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><select class="so-sel" data-i="${i}" aria-label="Who spoke part ${g.n}">${L.map(l=>`<option value="${l}">P${l}</option>`).join('')}</select><span style="flex:1">${g.text.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</span></div>`).join('')+`<div class="so-act"><button class="so-btn pri" id="sp-ok">Done</button><button class="so-btn" id="sp-no">Later</button></div>`,
       bind:()=>{ $('sp-no').onclick=pop; $('sp-ok').onclick=async()=>{ const persons=[...document.querySelectorAll('#so-mb select[data-i]')].map(x=>x.value);
-        try{ const x=await window.HmSrc.fetch(r.real,'/api/sources/'+r.real+'/speakers',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({persons})}); if(x.ok){ const pub=await x.json(), y=fromServer(pub); Object.assign(r,y,{id:r.id}); await window.HmSrc.keep(pub); } }catch(e){} list(); closeAll(); }; }});
+        try{ const x=await window.HmSrc.fetch(r.real,'/api/sources/'+r.real+'/speakers',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({persons})}); if(x.ok){ const pub=await x.json(), y=fromServer(pub); Object.assign(r,y,{id:r.id}); await window.HmSrc.keep(pub); } }catch(e){} list(); closeAll(); if(window.HMTORADAR&&r.st==='Ready'&&window.ANUSE) window.ANUSE(r.id); }; }});
   }
   async function sync(){
     if(!S.some(x=>x.real)) return;
@@ -9580,9 +9580,10 @@ show('radar');
   /* one recording read straight away with the usual settings (Felixa VIP, which has no analysis page): '' when the result is on the Radar, else what went wrong */
   window.ANQUICK=name=>new Promise(done=>{
     const r=getSrc().filter(x=>String(x.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name).pop(); if(!r){ done('That recording could not be read.'); return; }
-    reset(); choose(r.id); run();
-    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>600){ clearInterval(t); done('The reading takes too long. Try again.'); } },500);
+    quick(r.id).then(done);
   });
+  function quick(id){ return new Promise(done=>{ reset(); choose(id); run();
+    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>600){ clearInterval(t); done('The reading takes too long. Try again.'); } },500); }); }
   function paintPanel(){
     loadReaders();
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
@@ -9639,7 +9640,9 @@ show('radar');
   }
   window.ANSEL=()=>st&&st.src;
   window.ANDROP=id=>{ if(st.src===id){ st.src=null; resetWin(); autoPick(); } updateTabs(); paintPanel(); };     /* a chat removed from its row is no longer chosen */
-  window.ANUSE=id=>{ choose(id); };
+  window.ANUSE=id=>{ choose(id); const s=document.getElementById('source'); if(window.HMTORADAR&&s&&!s.classList.contains('hide')&&window.HermitRec&&window.HermitRec.land){ window.HMTORADAR=false; window.HermitRec.land(()=>quick(id)); } };
+  /* leaving by the menu ends the trip that started on the Radar */
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.nv')) window.HMTORADAR=false; },true);
   window.ANHAS=name=>getSrc().some(r=>String(r.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name);
 
   /* ---- 2. Timeframe and volume ---- */
@@ -12926,6 +12929,14 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   /* a saved recording, straight to the Radar: added as a source, read, then shown */
   var going=false, hide=0;
   function toast(t,stays){ var p=d.getElementById('vr-toast'); if(!p){ p=d.createElement('p'); p.id='vr-toast'; p.setAttribute('role','status'); d.body.appendChild(p); } clearTimeout(hide); p.textContent=t; p.hidden=!t; if(t&&!stays) hide=setTimeout(function(){ p.hidden=true; },8000); }
+  /* a chat added from the Radar: read it, then show it there */
+  function land(read){
+    if(going) return; going=true; toast('Reading your chat\u2026',true);
+    read().then(function(err){
+      going=false; if(err){ toast(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 messages.':err); return; }
+      toast(''); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready();
+    },function(e){ going=false; toast((e&&e.message)||'That did not work. Try again.'); });
+  }
   function toRadar(id){
     var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return x.id===id; })[0];
     if(!r||going) return; going=true;
@@ -13174,7 +13185,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     });
   }
   window.LIVEREC();
-  window.HermitRec={open:open,show:showPage,radar:toRadar};
+  window.HermitRec={open:open,show:showPage,radar:toRadar,land:land};
 })();
 </script>
 
@@ -15920,7 +15931,7 @@ window.LiveRadar=(function(){
   /* a fold mark carries no key of its own; set on the element so no app-wide button style paints one */
   function bare(b){ [['background','transparent'],['border','0'],['box-shadow','none'],['color','rgba(255,224,150,.45)']].forEach(function(q){ b.style.setProperty(q[0],q[1],'important'); }); }
   function ico(d,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
-  function addFile(){ close(); idle=false; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); }
+  function addFile(){ close(); idle=false; window.HMTORADAR=true; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); }
   function player(c){
     var go=c.querySelector('.hc-go');
     if(!go.querySelector('.hc-up')){
