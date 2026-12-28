@@ -7150,7 +7150,7 @@ function hrPanel(g){ const ex=exOf(g), m=STM&&STM.msgs.get(+g);
  const quote=`<div class="hrp-quote"><div class="k">The message &middot; ${escH(whoAt(g)||'not read')} &middot; ${rdFmt(RDT[g],true)}</div><p>${escH(msgText(ex,g))}</p></div>`; return `<div class="hrp" data-g="${g}"><div class="hrp-h"><span class="pill p-hr">HR</span><b>High Risk</b>${hrStatus(g,0)}</div>${quote}<div class="note">High Risk is never lowered at any level.</div></div>`; }
 function hrRefresh(){ document.querySelectorAll('#wh-body .hrp').forEach(el=>{ const g=+el.dataset.g; el.outerHTML=hrPanel(g); }); if(document.getElementById('hr-list')) drawHr(); { const pp=document.getElementById('rdppl'); if(pp&&pp.dataset.h&&typeof rdFrame==='function'){ pp.dataset.h=''; RD.lastInt=-1; try{ rdFrame(); }catch(e){} } } }
 function drawHr(){ const host=document.getElementById('hr-list'); if(!host) return; const items=hrItems();
- const html=items.length?items.map(i=>`<div class="card hrcard" data-g="${i.g}" tabindex="0" role="button" aria-label="Open High Risk message ${i.g}" style="cursor:pointer;margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-hr">HR</span><b>${escH(i.name)}</b><span class="muted">message ${i.g}, ${escH(i.who||'writer not read')}, ${rdFmt(RDT[i.g],true)}</span><span class="sp">${hrStatus(i.g,i.st)}</span></div><div class="muted" style="margin-top:6px">${i.ex>=0?exTag(i.ex)+' '+escH(exName(i.ex))+' &middot; Exchange #'+(i.ex+1):'Outside every exchange'}. Pick to read the message.</div></div>`).join(''):`<p class="hm-sub" style="margin:0">${temCur()?'No High Risk wording was found in this chat.':'Toxic wording (TEM) was not read in this result, so High Risk is not read.'}</p>`;
+ const html=items.length?items.map(i=>`<div class="hrcard" data-g="${i.g}" tabindex="0" role="button" aria-label="Open High Risk message ${i.g}${i.ex>=0?', Exchange #'+(i.ex+1):''}"><span class="pill p-hr">HR</span><b>${escH(i.name)}</b><span class="hrc-w">#${i.g} &middot; ${escH(i.who||'writer not read')}</span>${hrStatus(i.g,i.st)}</div>`).join(''):`<p class="hm-sub" style="margin:0">${temCur()?'No High Risk wording was found in this chat.':'Toxic wording (TEM) was not read in this result, so High Risk is not read.'}</p>`;
  if(host.dataset.h===html) return; host.dataset.h=html; host.innerHTML=html;
  host.querySelectorAll('.hrcard').forEach(c=>{ const go=()=>whOpenG(+c.dataset.g,false,'hr'); c.onclick=go; c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; }); }
 window.drawHr=drawHr;
@@ -7217,7 +7217,7 @@ function fxWire(root,P,rows,openFn,label){ const TOT=rows.reduce((a,x)=>a+x.gs.l
 /* Patterns by exchange, on the three Traction pages: every exchange with the strongest pattern the engine found inside it (the pattern's messages against the exchange's messages) */
 function trPatAdd(rootId,scr){ const root=document.getElementById(rootId); if(!root) return; const old=root.querySelector('.trpat'); if(old) old.remove(); if(!EXS.length) return;
  const nNew=EXS.filter((x,i)=>exBadge(i).isNew).length, nNone=EXS.filter(x=>!x.pat).length;
- const rows=EXS.map((x,i)=>{ const b=exBadge(i); return `<button type="button" class="trpc" data-ex="${i}" aria-label="${escH(exName(i))}, ${exRangeText(i)}${b.isNew?', new, not validated':''}. Open in the Stage chart"><span>${exTag(i)}</span><b>${escH(exName(i))}</b><span class="hm-sub">Exchange #${i+1}, ${exRangeText(i)}${b.isNew?'<em class="pm-newtag">new, not validated</em>':''}</span></button>`; }).join('');
+ const rows=EXS.map((x,i)=>{ const b=exBadge(i); return `<button type="button" class="trpc" data-ex="${i}" aria-label="${escH(exName(i))}, ${exRangeText(i)}${b.isNew?', new, not validated':''}. Open in the Stage chart"><span>${exTag(i)}</span><b>${escH(exName(i))}</b><span class="hm-sub">#${i+1} &middot; ${x.start}&ndash;${x.end}${b.isNew?'<em class="pm-newtag">new, not validated</em>':''}</span></button>`; }).join('');
  root.insertAdjacentHTML('beforeend',`<section class="esc-card trpat" aria-labelledby="trpath"><h2 id="trpath" style="font-size:1.0938rem;margin:0 0 4px">Patterns in these exchanges</h2><p class="hm-sub">${EXS.length} exchange${EXS.length===1?'':'s'}, each named by the strongest pattern the engine found in its messages.${nNone?` ${nNone} ${nNone===1?'has':'have'} no pattern.`:''}${nNew?` ${nNew} of the patterns ${nNew===1?'is':'are'} new and not validated.`:''} Pick one to open it in the Stage chart.</p><div class="trpl">${rows}</div></section>`);
  root.querySelectorAll('.trpc').forEach(b=>{ b.onclick=()=>{ EXI=+b.dataset.ex; show(scr); }; }); }
 const barSize=()=>Math.max(5,Math.ceil(NMSG/36));
@@ -17420,6 +17420,10 @@ html body .mx .mxstrip button{background:none!important;box-shadow:none!importan
 .mx .mxrow.fade{opacity:.35}
 .mx .mxkey{display:flex;gap:12px;font-size:11.5px;opacity:.75;padding:0 0 4px}
 .mx .mxkey i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px}
+#ov-chart-body .ov-leg .ovk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:10px;font-size:12.5px;color:#f3e6c8}
+#ov-chart-body .ov-leg .ovk>div{display:flex;align-items:center;gap:8px;min-width:0}
+#ov-chart-body .ov-leg .ovk .mxs{--c:#cfc8b4;flex:none;display:inline-grid;place-items:center;min-width:30px;height:20px;border-radius:6px;background:var(--c);color:#1c1204;font-weight:800;font-size:11px}
+#ov-chart-body .ov-leg .ovk .s1{--c:#e9b949}#ov-chart-body .ov-leg .ovk .s2{--c:#ee8f2a}#ov-chart-body .ov-leg .ovk .s3{--c:#d9593a;color:#fff}#ov-chart-body .ov-leg .ovk .s4{--c:#a62c1c;color:#fff}#ov-chart-body .ov-leg .ovk .s9{--c:#000;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 </style>
 <script>
 (()=>{ const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -17433,6 +17437,11 @@ html body .mx .mxstrip button{background:none!important;box-shadow:none!importan
   return out.sort((a,b)=>a.j-b.j); }
  const temPeak=x=>{ const m=temCur(); return m&&LAY.tem?Math.max(0,...x.ns.map(n=>m.tl[n]||0)):0; };
  const femPeak=x=>LAY.fem?x.peak:0;
+ /* the Results legend: the stages and marks this card shows, nothing else */
+ function legend(rows,head){ const leg=document.querySelector('#ov-chart-body .ov-leg'); if(!leg) return; const seen=new Map(), add=(s,t,text)=>{ const k=s+'|'+t; if(!seen.has(k)) seen.set(k,badge(s,t)+'<span>'+E(text)+'</span>'); };
+  rows.map(r=>r.hr?9:r.p).concat(head).sort((a,b)=>a-b).forEach(s=>add(s,s===9?'HR':'',s===9?'High Risk':NAME[s]));
+  rows.forEach(r=>r.ev.forEach(e=>{ if(e.k==='HR') add(9,'HR','High Risk'); else add(e.s,e.k==='TOX'?'!':e.k,e.k==='TOX'?'Toxic wording':(WORD[e.k]?WORD[e.k][0]:e.k)); }));
+  leg.innerHTML='<summary>Legend</summary><div class="ovk">'+[...seen.values()].map(x=>'<div>'+x+'</div>').join('')+'</div>'; }
  function overview(){ const body=document.getElementById('ov-chart-body'); if(!body) return; let box=body.querySelector(':scope>.mx'); if(!box){ box=document.createElement('div'); box.className='mx'; body.prepend(box); }
   if(!EXS.length||!NMSG){ box.innerHTML='<p>'+E(noExchangeText())+'</p>'; return; }
   const rows=EXS.map((x,i)=>{ const ev=events(i), hr=ev.some(e=>e.k==='HR'), p=Math.max(femPeak(x),temPeak(x)); return {x,i,ev,hr,p:Math.min(4,p),hot:p>0||hr||ev.some(e=>e.k==='TOX')}; });
@@ -17445,6 +17454,7 @@ html body .mx .mxstrip button{background:none!important;box-shadow:none!importan
   h+=hot.map(line).join('');
   if(calm.length) h+='<button type="button" class="mxrow" data-calm aria-expanded="'+calmOpen+'">'+badge(0)+'<span class="t">'+calm.length+' calm exchange'+(calm.length>1?'s':'')+'</span></button>'+(calmOpen?'<div class="mxin">'+calm.map(line).join('')+'</div>':'');
   box.innerHTML=h;
+  legend(rows,hrn?9:top);
   box.onclick=ev=>{ const b=ev.target.closest('button'); if(!b) return; const d=b.dataset;
    if(d.msg){ whOpen(+d.in,+d.msg,d.tem==='1','overview'); return; } if(d.chart!=null){ EXI=+d.chart; show('hermit'); return; }
    if('calm' in d) calmOpen=!calmOpen; else if(d.jump!=null){ open.add(+d.jump); if(!rows[+d.jump].hot) calmOpen=true; } else if(d.ex!=null){ const i=+d.ex; open.has(i)?open.delete(i):open.add(i); } else return;
@@ -17881,6 +17891,31 @@ html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(.o
 html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(.ov-leg,.legd)>summary::before{content:""!important;width:5px;height:5px;border:solid #e8be5a;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);font-size:0}
 html body :is(#resbox,#fem,#tem,#dem,#hermit,#resbox2,#resbox3,#ov-chart) :is(.ov-leg,.legd)[open]>summary::before{transform:rotate(135deg)}
 html body .flt>summary,html body .flt>summary em{font-weight:400!important}
+</style>
+<style id="one-row-lists">/* pattern rows and High Risk messages: one flat row each, nothing cut off */
+@media(max-width:700px){
+html body .tox-t.tox-t tr.pie-r{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto!important;gap:8px!important;min-height:40px;padding:4px 0!important}
+html body .tox-t.tox-t tr.pie-r>td.tx-n{grid-column:1!important;grid-row:1}
+html body .tox-t.tox-t tr.pie-r>td.tx-m{grid-column:2!important;grid-row:1;max-width:34vw;margin:0!important}
+html body .tox-t.tox-t tr.pie-r>td.tx-p{grid-column:3!important;grid-row:1}
+html body .tox-t.tox-t tr.pie-r>td.tx-c{display:none!important}
+}
+html body .trpat .trpl>button.trpc.trpc:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){white-space:normal!important;box-shadow:none!important;background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;text-shadow:none!important;transform:none!important;height:auto!important;padding:7px 0!important}
+html body .trpat .trpl>button.trpc.trpc:last-child{border-bottom:0!important}
+html body .trpat .trpl>button.trpc.trpc>b{white-space:normal!important;overflow-wrap:anywhere;min-width:0;font-weight:600;font-size:14px;line-height:1.3;text-align:left}
+@media(max-width:700px){
+html body .trpat .trpl>button.trpc.trpc{grid-template-columns:40px minmax(0,1fr) auto!important}
+html body .trpat .trpl>button.trpc.trpc>.hm-sub{grid-column:3!important;grid-row:1!important;text-align:right!important;white-space:nowrap;font-size:12px!important}
+html body .trpat,html body .esc-card:has(>#hr-list){padding:10px 12px!important;margin-bottom:8px!important}
+html body .trpat>h2{margin:0!important}
+}
+html body #hr-list{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
+html body #hr-list .hrcard{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 0;margin:0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+html body #hr-list .hrcard:last-child{border-bottom:0}
+html body #hr-list .hrcard>.pill{flex:none}
+html body #hr-list .hrcard>b{flex:1 1 0;min-width:0;font-weight:600;line-height:1.3}
+html body #hr-list .hrc-w{flex:none;font-size:12px;color:var(--ink2);white-space:nowrap}
+html body #hr-list .hrcard::after{content:"\203A";flex:none;opacity:.6;font-size:18px}
 </style>
 </body>
 </html>
