@@ -9588,9 +9588,9 @@ show('radar');
   const FREAD=new Map();
   window.ANRADAR=(id,key)=>{ const c=FREAD.get(key), R=window.HermitRec; if(!R) return;
     if(c&&key){ setPatternResult(c.res,c.meta,c.msgs); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); return; }
-    window.show('source'); R.land(()=>quick(id),()=>{ if(key&&PTB.res) FREAD.set(key,{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}); }); };
+    R.land(()=>quick(id),()=>{ if(key&&PTB.res) FREAD.set(key,{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}); }); };
   function quick(id){ return new Promise(done=>{ reset(); choose(id); run();
-    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>600){ clearInterval(t); done('The reading takes too long. Try again.'); } },500); }); }
+    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>7200){ clearInterval(t); done('The reading takes too long. Try again.'); } },500); }); }      /* as long as the reading itself may take: an hour */
   function paintPanel(){
     loadReaders();
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
@@ -12940,24 +12940,29 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
   function toast(t,stays){ var p=d.getElementById('vr-toast'); if(!p){ p=d.createElement('p'); p.id='vr-toast'; p.setAttribute('role','status'); d.body.appendChild(p); } clearTimeout(hide); p.textContent=t; p.hidden=!t; if(t&&!stays) hide=setTimeout(function(){ p.hidden=true; },8000); }
   /* a chat added from the Radar: read it, then show it there */
   function land(read,kept){
-    if(going) return; going=true; toast('Reading your chat\u2026',true);
+    if(going) return; going=true; onRadar();
     read().then(function(err){
-      going=false; if(err){ toast(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 messages.':err); return; }
-      toast(''); if(kept) kept(); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready();
-    },function(e){ going=false; toast((e&&e.message)||'That did not work. Try again.'); });
+      going=false; if(err){ failed(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 messages.':err); return; }
+      if(kept) kept(); landed();
+    },function(e){ going=false; failed((e&&e.message)||'That did not work. Try again.'); });
   }
+  /* the tap goes to the Radar at once; the reading fills it when it is ready */
+  var tick=0;
+  function onRadar(){ window.LiveRadar.wait(); window.scrollTo(0,0); var from=Date.now(), show_=function(){ var n=Math.floor((Date.now()-from)/1000); toast('Reading\u2026 '+Math.floor(n/60)+':'+('0'+n%60).slice(-2),true); }; clearInterval(tick); tick=setInterval(show_,1000); show_(); }
+  function failed(t){ clearInterval(tick); window.LiveRadar.done(); toast(t); }
+  function landed(){ clearInterval(tick); window.LiveRadar.done(); var sec=d.getElementById('radar'); if(sec.classList.contains('hide')){ toast('Your reading is on the Radar'); return; } toast(''); window.scrollTo(0,0); window.LiveRadar.ready(); }
   function toRadar(id){
     var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return x.id===id; })[0];
     if(!r||going) return; going=true;
     var name=safeName(r.name), show=function(){ window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); };
     if(r.radar&&r.radar.res){ going=false; setPatternResult(r.radar.res,r.radar.meta,r.radar.msgs); show(); return; }
-    toast('Reading your recording\u2026',true);
+    onRadar();
     var added=window.ANHAS&&window.ANHAS(name)?Promise.resolve():window.HermitSource.add(sourceFile(r));
-    added.then(function(){ return window.ANQUICK(name); }).then(function(err){
-      going=false; if(err){ toast(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 spoken turns.':err); return; }
-      toast(''); if(PTB.res) window.HmRecs.update(r.id,{radar:{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}}).catch(function(e){ console.warn('reading not kept',e); });
-      show();
-    },function(e){ going=false; toast((e&&e.message)||'That did not work. Try again.'); });
+    added.then(function(){ window.LiveRadar.wait(); return window.ANQUICK(name); }).then(function(err){
+      going=false; if(err){ failed(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 spoken turns.':err); return; }
+      if(PTB.res) window.HmRecs.update(r.id,{radar:{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}}).catch(function(e){ console.warn('reading not kept',e); });
+      landed();
+    },function(e){ going=false; failed((e&&e.message)||'That did not work. Try again.'); });
   }
   function flash(note){
     var flow=d.getElementById('flow'), old=d.getElementById('vr-flash'); if(old) old.remove(); if(!flow) return;
@@ -15920,7 +15925,9 @@ window.LiveRadar=(function(){
     var tv=temCur(); if(tv) tv.items.forEach(function(t){ if(t.counted||t.hr) at(said,t.g).push(t.hr?'High Risk':t.name); });
     return Array.from(STM.msgs.keys()).map(Number).sort(function(a,b){ return a-b; }).map(function(n){ var m=STM.msgs.get(n)||{}; return {n:n,who:String(m.who||''),text:String(m.text==null?'':m.text),marks:marked[n]||[],tags:said[n]||[],stage:GSTG[n]||0}; });
   }
+  var waiting=false;      /* a talk is being read: the screen stays empty, so an earlier talk is never taken for it */
   function load(){
+    if(waiting) return false;
     if(!(STM&&STM.source!=='live'&&STM.msgs.size)) setStageModel(PTB.res||{},PTB.msgs||[],(PTB.meta||{}).source);
     var all=chatLines(); if(!all.length) return false;
     reset(); rdRebuild(); rp={all:all,pos:1,timer:0}; drawn=false; paint(); seek(all.length); return true;
@@ -16370,7 +16377,7 @@ window.LiveRadar=(function(){
   var back='overview';
   document.addEventListener('click',function(){ var s=document.querySelector('main>section[id]:not(.hide)'); if(s&&s.id!=='radar') back=s.id; },true);
   function leave(){ var s=document.getElementById('radar'); if(!s||s.classList.contains('hide')) return; close(); window.show(back); window.scrollTo(0,0); }
-  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,saved:function(){ return !!rp; },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
+  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,saved:function(){ return !!rp; },wait:function(){ waiting=true; close(); idle=false; document.body.classList.add('radar-wait'); window.show('radar'); ready(); },done:function(){ waiting=false; document.body.classList.remove('radar-wait'); },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
 })();
 </script>
 <style>/* the Radar's keys on a person's pages: one row at the foot, the way back first */
@@ -16381,6 +16388,9 @@ html body #rk button:is([data-k=radar],[aria-current=page]){color:#140f05!import
 body.rk main{padding-bottom:84px}
 #hm-con .hc-who{position:relative;cursor:pointer}
 #hm-con .hc-who::after{content:"";position:absolute;inset:-7px -3px}
+html body.radar-wait.live-radar :is(#rdblips,#rdedges,#rdchips,#rdtrail,#rdbanner,#hc-signs,#hc-trail){visibility:hidden!important}
+html body.radar-wait.live-radar #hm-con#hm-con .hc-go{visibility:hidden!important}
+html body.radar-wait.live-radar #vr-toast{top:50%;bottom:auto}
 /* the chart's line switches fold behind one small key, so no name shows twice */
 .rk-lay{display:none}
 html body.rk .rk-lay{display:inline-grid;place-items:center;width:34px;height:30px;min-width:0;margin:4px 0 0;padding:0;border-radius:8px;border:1px solid #8a6a1f!important;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important}
