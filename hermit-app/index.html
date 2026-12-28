@@ -15898,8 +15898,42 @@ window.LiveRadar=(function(){
     say();
     fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:'hermit',ai:true,sensitivity:SENS[sens()][0],context:PLACES[place()][1],messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
       .then(function(r){ if(r.status===429) return null; if(!r.ok){ if(r.status<500||++me.failed>2) me.off=true; return null; } return r.json(); })
-      .then(function(j){ if(!j||mine!==gen) return; if(!j.ai||!j.result){ me.off=true; return; } deep={res:j.result,first:first,upto:upto}; me.seen=upto; me.failed=0; escalated(); draw(); },function(){ if(++me.failed>2) me.off=true; })
+      .then(function(j){ if(!j||mine!==gen) return; if(!j.ai||!j.result){ me.off=true; return; } deep={res:j.result,first:first,upto:upto}; keepTense(me,j.result,first,upto); me.seen=upto; me.failed=0; escalated(); draw(); },function(){ if(++me.failed>2) me.off=true; })
       .then(function(){ if(mine!==gen) return; me.busy=false; say(); askAI(); });
+  }
+  /* the tense signals the AI reader found are kept for the whole talk, though each reading covers only its latest lines */
+  function keepTense(me,res,first,upto){
+    var t=((res.hermit||{}).tension||{}).candidates; if(!t) return;
+    me.ten=(me.ten||[]).filter(function(x){ return x.n<=first||x.n>upto; }).concat(t.map(function(x){ return {n:+x.n+first,code:x.code}; }));
+  }
+  /* ---- how each person has come across: what their lines did, in behaviour words, one row a person; a tap on a word shows the lines behind it ---- */
+  var TENSE={'TS-01':'Upset','TS-02':'Irritated','TS-03':'Sarcastic','TS-04':'Dismissive','TS-05':'Self-focused','TS-06':'Confused'}, told='';
+  var BEHAVE=[[/insult/i,'Insulting'],[/threat/i,'Threatening'],[/blam/i,'Blaming'],[/put-?down|belittl/i,'Belittling'],[/mock|ridicul/i,'Mocking'],[/swear|profan/i,'Swearing'],[/hostil/i,'Hostile'],[/heated/i,'Heated']];
+  function behaviour(tag){ var hit=BEHAVE.filter(function(b){ return b[0].test(tag); })[0]; return hit?hit[1]:tag; }
+  function cameAcross(){
+    var tn=rp?(((PTB.res||{}).hermit||{}).tension||{}).candidates:ai.ten, by={}, order=[];
+    var add=function(m,i,word,hard){ var p=by[m.who]; if(!p){ p=by[m.who]={who:m.who,i:i,words:{},list:[]}; order.push(p); } var w=p.words[word]; if(!w){ w=p.words[word]={word:word,hard:hard,lines:[]}; p.list.push(w); } if(w.lines.indexOf(m.text)<0||!w.seen[i]){ w.seen=w.seen||{}; if(!w.seen[i]){ w.seen[i]=1; w.lines.push(m.text); } } };
+    msgs.forEach(function(m,i){
+      (tn||[]).forEach(function(x){ if(+x.n===(rp?m.no:m.n)&&TENSE[x.code]) add(m,i,TENSE[x.code],false); });
+      (m.tags||[]).forEach(function(t){ if(SOUND.indexOf(t)<0&&t!=='High Risk'&&t!=='Self-harm') add(m,i,behaviour(t),true); });
+    });
+    return order;
+  }
+  function people(c){
+    var box=c.querySelector('.hc-attr'), sig=c.querySelector('.hc-sig');
+    if(!box){ box=el('ul','hc-attr'); sig.parentNode.insertBefore(box,sig); }
+    var at=box.scrollTop, rows=(c.dataset.big||c.dataset.more)?[]:cameAcross(); box.textContent=''; box.hidden=!rows.length;
+    rows.forEach(function(p){
+      var li=el('li'), words=el('span','hc-ws'), open=null; li.appendChild(avatar(p.who,p.i));
+      p.list.forEach(function(w){
+        var id=p.who+'|'+w.word, b=el('button',w.hard?'hc-hard':'',w.word+(w.lines.length>1?' '+w.lines.length:'')); b.type='button'; b.setAttribute('aria-expanded',String(told===id)); if(told===id) open=w;
+        b.onclick=function(e){ e.stopPropagation(); told=told===id?'':id; say(); window.dispatchEvent(new Event('resize')); }; words.appendChild(b);
+      });
+      li.appendChild(words);
+      if(open) open.lines.forEach(function(t){ li.appendChild(el('span','hc-said','\u201c'+t+'\u201d')); });
+      box.appendChild(li);
+    });
+    box.scrollTop=at;
   }
   function tense(){ return deep?(((deep.res.fem||{}).tension||{}).t_react||[]).map(function(x){ return {exchange_id:'mic',n:+x.n+deep.first,mark:'T\u2032',kind:String(x.kind).replace('_','-')}; }):[]; }
   /* where the AI has read, its T replaces the word rules' T */
@@ -16205,6 +16239,7 @@ window.LiveRadar=(function(){
         words.appendChild(document.createTextNode(part)); }); li.appendChild(words); if(rp&&big==='sig'&&!x.note&&x.m.text) li.appendChild(el('span','hc-q','\u201c'+x.m.text+'\u201d')); list.appendChild(li); });
     if(big!=='sig') while(list.children.length>1&&list.scrollHeight>list.clientHeight+1) list.removeChild(list.lastChild);
     if(!rows.length&&!side){ var li=el('li'); li.appendChild(el('span','','No signals')); list.appendChild(li); }
+    people(c);
     var p=patterns(top), pat=c.querySelector('.hc-pat'); pat.textContent=''; pat.dataset.s=p.list.length?(p.hard?'high':'mid'):'calm';
     /* one row: the kind of pattern, the codes and the Vibe. Enlarged: every pattern explained, then the key to the letters on the tracks */
     var wide=big==='pat', head=el('div','hc-ph');
@@ -16786,6 +16821,14 @@ html body.live-radar #vr-win#vr-win[data-stage=listen] .vr-acts .vr-ib{width:100
 #vr-win[data-mini][data-stage=listen] .vr-act:has(.vr-ib.stop){background:linear-gradient(180deg,#e2553f,#a8301c);border-color:#ff8a78;color:#fff}
 #hm-con .hc-ai{flex:none;font-size:11px;font-weight:700;line-height:14px;padding:1px 6px;border-radius:5px;border:1px solid #f7a21b;color:#ffc04a}
 #hm-con .hc-ai[hidden]{display:none}
+html body #hm-con#hm-con ul.hc-attr{list-style:none;margin:0;padding:3px;flex:none;width:100%;box-sizing:border-box;align-self:stretch;grid-column:1/-1;max-height:112px;overflow:auto;display:flex;flex-direction:column;gap:3px;border:1px solid rgba(226,182,73,.35);border-radius:8px}
+html body #hm-con#hm-con ul.hc-attr[hidden]{display:none}
+html body #hm-con#hm-con ul.hc-attr li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:none;padding:2px 4px;border-radius:5px;background:linear-gradient(180deg,#070604,#151109)}
+html body #hm-con#hm-con ul.hc-attr .hc-ws{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+html body #hm-con#hm-con ul.hc-attr button{flex:none;width:auto!important;height:24px!important;min-height:24px!important;margin:0!important;padding:0 8px!important;font:600 11px/1 inherit;white-space:nowrap;border-radius:7px!important;border:1px solid rgba(226,182,73,.55)!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;color:#f2e2b0!important;box-shadow:inset 0 1px 0 rgba(255,228,160,.2),0 2px 0 #000!important}
+html body #hm-con#hm-con ul.hc-attr button.hc-hard{color:#ff8f7a!important;border-color:rgba(255,106,85,.6)!important}
+html body #hm-con#hm-con ul.hc-attr button[aria-expanded=true]{background:#f7a21b!important;color:#140f05!important}
+html body #hm-con#hm-con ul.hc-attr .hc-said{display:block;flex:0 0 100%;box-sizing:border-box;padding:3px 6px;border-radius:4px;background:#fff;color:#000;font-size:12px;line-height:15px;overflow-wrap:anywhere}
 #hm-con .hc-go{display:none}
 body.radar-idle #hm-con{z-index:20}body.radar-idle #radar{z-index:21}
 body.live-radar #rdsvg #rdlabels{display:none}
