@@ -135,6 +135,7 @@ class Outcome:
         self.read_info = _read_info(); self.read2_info = _read_info(); self.hint_info = _look_info(); self.hint2_info = _look_info(); self.pat_info = _pat_info(); self.pat2_info = _pat_info()
         self.seconds = 0.0; self.calls = 0; self.call_seconds: dict[str, float] = {}; self.fatal: str | None = None; self.depth = "screening"
         self.track_model: str | None = None                                                       # the model the Tracks pass read with (the stronger model of the engine); None when it did not run
+        self.empathy_words: dict | None = None                                                    # empathy_words: the short explanation of the Empathy reading
         self.empathy_found: list[dict] = []; self.empathy_info = _track_info()                  # the Empathy pass (empathy_ai): {"read", "tags"} of every window that worked; `empathy_info` is counted like `track_info`
         self.track_conf: dict[tuple[str, int], int] = {}                                          # {(track, message number): how sure the AI was, 1 to 3} for the marks of the windows that worked: numbers only, for the clear/likely count of a row
 
