@@ -5493,7 +5493,7 @@ const FOROWS={};
  function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
    nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
    const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"?','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
-   row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60))); row.append(art('db-tile',MIC),nm,when,del); d.appendChild(row); }); }
+   row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60))); row.append(art('db-tile',MIC),nm,when,del); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
  const KEYF={ date:f=>{ const d=latest(f); return d?FMF[+d.slice(5,7)-1]+' '+d.slice(0,4):'No events listed'; }, frame:f=>only(f,6,'Mixed'), kind:f=>only(f,4,'Mixed'), plat:f=>only(f,5,'Several') };
@@ -15625,7 +15625,7 @@ html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;bord
 })();
 </script>
 <style>/* swipe a row left to remove it: one row, a small red pill at its end */
-html body .envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li{position:relative;touch-action:pan-y}
+html body .envc,.ev-row,.mrow,.db-f,.fo-card,.fo-ev,.fo-rec,#an-recs li{position:relative;touch-action:pan-y}
 html body .hm-sw{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;z-index:6;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 14px 0 12px!important;border:0!important;border-radius:999px!important;background:#b3392a!important;color:#fff!important;font:700 13px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 10px -5px rgba(120,30,20,.7)}
 html body .hm-swiped{padding-right:108px!important}
 /* the red "<" handle: shows on phones that a row can be removed */
@@ -15641,10 +15641,22 @@ html body .hm-swiped>.hm-cue{display:none!important}
 html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,.ev-n,.ev-go,.mx,.pill,.fo-hr,.fo-rm){visibility:hidden!important}
 #an-recs .sw-rm{display:none}
 @media screen and (pointer:coarse){html body :is(.envc-act .ib.dng,.db-f .so-del,.fo-rec .ib.dng,.fo-ev .ib.dng,.mrow .mx .ib.dng){display:none!important}}</style>
+<style>/* phones: one row says what it is and ">" says it opens. A tap goes in, a swipe to the left removes; the round buttons and the red handle stay off the row */
+@media screen and (max-width:700px) and (pointer:coarse){
+html body .hm-has>.hm-cue{display:none!important}
+html body .hm-has:not(.hm-swiped){padding-right:8px!important}
+html body #overview .envc .envc-act{display:none!important}
+html body #events .fo-card>.ib.fo-tg,html body #events .fo-card:not(.open)>.ib,html body #events .fo-card>.ib.dng,html body #events .fo-demo .fo-ev>.ib:not(.dng),html body #events .db-card li>.db-eye{display:none!important}
+html body #overview .envc:not(.hm-swiped),html body #events :is(.fo-card,.fo-demo .fo-ev,.fo-rec):not(.hm-swiped){padding-right:30px!important;cursor:pointer}
+html body #overview .envc::after,html body #events :is(.fo-card,.fo-demo .fo-ev,.fo-rec)::after{content:"";position:absolute;right:13px;top:50%;width:8px;height:8px;margin-top:-5px;border-top:2.2px solid currentColor;border-right:2.2px solid currentColor;transform:rotate(45deg);pointer-events:none}
+html body #events .fo-card.open::after{transform:rotate(135deg)}
+html body #overview .envc.hm-swiped::after,html body #events .hm-swiped::after{display:none}
+html body #events .fo-rec .fo-rn{box-shadow:none!important;background:none!important;border:0!important;transform:none!important}
+}</style>
 <script>/* Each row that can be removed has a small red "<" handle: a tap on it, or a swipe to the left anywhere on the row, shows the red pill.
 A tap on the pill removes it, through the row's own remove button. The handle and the swipe alone remove nothing. */
 (function(){
-  var x=0,y=0,row=null,ROWS='.envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li';
+  var x=0,y=0,row=null,ROWS='.envc,.ev-row,.mrow,.db-f,.fo-card,.fo-ev,.fo-rec,#an-recs li';
   var TRASH='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
   function yes(){ var y=document.querySelector('.rwp .pri'); if(y) y.click(); }
   /* what removing this row means: the same button the row already has, confirmed once */
