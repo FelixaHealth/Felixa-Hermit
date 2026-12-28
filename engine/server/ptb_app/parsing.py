@@ -1435,8 +1435,23 @@ def _as_document(text: str) -> Read | None:
     """A text that is not a chat, read as one voice: a paragraph (a block between blank lines) is a message; a text with no blank lines is read line by line. None when there are no words at all."""
     blocks = [" ".join(b.split()) for b in re.split(r"\n\s*\n", text) if b.strip()]
     if len(blocks) < 3: blocks = [" ".join(l.split()) for l in text.split("\n") if l.strip()]
+    named = _name_then_words(text)
+    if named: return Read(named)
     msgs = [{"who": f"Commenter {i}", "text": b, "t": None} for i, b in enumerate((b for b in blocks if any(c.isalpha() for c in b)), 1)]          # each paragraph or line is a new person, unless the file says otherwise
+    if len(msgs) == 1:          # one paragraph is one person talking: each sentence is a turn, so there is something to follow
+        said = [x for x in re.split(r"(?<=[.!?\u2026])\s+", msgs[0]["text"]) if any(c.isalpha() for c in x)]
+        if len(said) > 1: msgs = [{"who": "Commenter 1", "text": x, "t": None} for x in said]
     return Read(msgs) if msgs else None
+
+
+def _name_then_words(text: str) -> list[dict]:
+    """A chat written as a name on its own line and what they said on the next: at least two turns of at most ten names, some name coming back. Empty when the text is not written that way."""
+    lines = [" ".join(l.split()) for l in text.split("\n") if l.strip()]
+    if len(lines) < 4 or len(lines) % 2: return []
+    names, said = lines[0::2], lines[1::2]
+    if not all(len(n) <= 30 and len(n.split()) <= 2 and n[-1] not in ".!?,;:\u2026" and plausible_speaker(n) for n in names): return []
+    if len(set(names)) == len(names) or len(set(names)) > 10 or sum(map(len, said)) <= 2 * sum(map(len, names)): return []
+    return [{"who": n[:40], "text": t, "t": None} for n, t in zip(names, said)]
 
 
 def _heading_verdict(fmt: str, read: Read) -> str:

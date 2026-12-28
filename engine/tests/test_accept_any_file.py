@@ -20,6 +20,16 @@ def test_a_document_that_is_not_a_chat_is_read_as_one_text():
     assert any("not a chat" in w for w in p.warnings)
 
 
+def test_one_paragraph_is_one_person_and_each_sentence_is_a_turn():
+    p = parsing.parse(b"You never listen. I did my part! Why is it always me? Fine, I am leaving.", "note.txt")
+    assert len(p.messages) == 4 and {m["who"] for m in p.messages} == {"Commenter 1"}
+
+
+def test_a_name_on_its_own_line_belongs_to_the_words_under_it():
+    p = parsing.parse(b"Alex\nStop being so useless\nSam\nI did my part of it\nAlex\nYou never listen to anyone\n", "talk.txt")
+    assert [m["who"] for m in p.messages] == ["Alex", "Sam", "Alex"] and p.messages[1]["text"] == "I did my part of it"
+
+
 def test_a_recipe_with_label_lines_is_taken_in():
     p = parsing.parse(b"Ingredients: flour, eggs, milk\nMethod: mix everything and bake for twenty minutes\nTip: serve warm with jam\nServes: four people", "recipe.txt")
     assert p.messages and any("not a chat" in w for w in p.warnings)
