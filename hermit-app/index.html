@@ -7458,7 +7458,7 @@ function rdFrame(jump){
   rdHistory(ni); document.getElementById('rdnow').textContent=`${rdFmt(RDT[ni],true)} · Message ${ni} of ${NMSG}${ei0>=0?' · '+exName(ei0)+(rdHasBeh(ni)?' · '+rdBehName(beh):''):' · between exchanges'}`; document.getElementById('rdscr').value=ni;
   const trend=p=>{ const d=Math.round(rdStage(p,ni))-Math.round(rdStage(p,Math.max(1,ni-6))); return d>0?['▲','rising']:d<0?['▼','falling']:['►','steady']; };
   const vis=RDALL, gnow=Math.max(0,...vis.map(p=>rdStage(p,ni))), gd=gnow-Math.max(0,...vis.map(p=>rdStage(p,Math.max(1,ni-6)))), gt=gd>0?'rising':gd<0?'falling':'steady';
-  document.getElementById('rdgrp').innerHTML=`<b>Group now: ${['Calm','Uneasy','Tense','Heated','Boiling'][gnow]||'Calm'}, ${gt}.</b> `+(top?`Most pressure in the last 8 messages: <b>${escH(top.from)} to ${escH(top.to)}</b> (${['Calm','Uneasy','Tense','Heated','Boiling'][top.st]||'Calm'}).`:'No exchange between people in the last 8 messages.');
+  document.getElementById('rdgrp').innerHTML=`<b>Group now: ${['Calm','Uneasy','Tense','Heated','Crisis'][gnow]||'Calm'}, ${gt}.</b> `+(top?`Most pressure in the last 8 messages: <b>${escH(top.from)} to ${escH(top.to)}</b> (${['Calm','Uneasy','Tense','Heated','Crisis'][top.st]||'Calm'}).`:'No exchange between people in the last 8 messages.');
   const dets=RDDET.filter(d=>d.n<=ni).reverse();
   rdPatRender(ni); rdToxRender(ni);
   const mini=(fill,ring)=>`<svg width="26" height="26" viewBox="-21 -21 42 42" aria-hidden="true" style="flex:none"><circle r="19" fill="#0a0804" stroke="${ring}" stroke-width="3"/><circle cx="0" cy="-5" r="6.4" fill="${fill}"/><path d="M-11.5,13a11.5,9.5 0 0 1 23,0z" fill="${fill}"/></svg>`;
@@ -16354,7 +16354,7 @@ window.LiveRadar=(function(){
     RDP.forEach(function(p){ RDCOL[p]=tint(p); });      /* one colour per person everywhere, never pink, blue or purple */
     if(RDP.length>6) RDP.forEach(function(p,i){ RDOFF[p]=(i/RDP.length-.5)*360; });
   }
-  var RING={S0:'Calm',S1:'Uneasy',S2:'Tense',S3:'Heated',S4:'Boiling',E:'Flare-up',G:'Repair',T:'Shift',I:'Jab',R:'Sorted'}, worded=null;
+  var RING={S0:'Calm',S1:'Uneasy',S2:'Tense',S3:'Heated',S4:'Crisis',E:'Flare-up',G:'Repair',T:'Shift',I:'Jab',R:'Sorted'}, worded=null;
   function words(){
     var svg=document.getElementById('rdsvg'); if(!svg) return;      /* the Radar says words in every state, listening or showing a read chat */
     [].forEach.call(svg.querySelectorAll('text'),function(t){
