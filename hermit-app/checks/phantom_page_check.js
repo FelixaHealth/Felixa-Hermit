@@ -26,7 +26,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   ok(await pg.locator('#phantom').evaluate(e => e.classList.contains('hide')), 'the Hermit page stays in view');
   await pg.locator('#cm-fold').click(); await pg.waitForTimeout(200);
   ok(await pg.locator('#cm-items').isVisible(), 'a click unfolds it');
-  const items = await pg.locator('#cm-items .nv:not(.ph-off)').allTextContents(); ok(items.join('|') === 'Overview|Vibe Check|Badges & Alerts|High Risk|Empathy', 'the menu lists only the pages this run has, in order: ' + items.join('|'));
+  const items = await pg.locator('#cm-items .nv:not(.ph-off)').allTextContents(); ok(items.join('|') === 'Overview|Vibe Check|Badges & Alerts|High Risk', 'the menu lists only the pages this run has, in order: ' + items.join('|'));
   ok(!(await pg.locator('#cm-items').textContent()).match(/Trends|Conflict|De-escalation|Track/), 'no Trends, Conflict, De-escalation or Track');
   await pg.locator('#cm-fold').click(); await pg.waitForTimeout(600);
   ok(await pg.locator('#phantom').isVisible() && await pg.locator('main > section:not(.hide)').count() === 1, 'an item opens the page alone');

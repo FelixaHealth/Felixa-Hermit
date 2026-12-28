@@ -17,9 +17,9 @@ const APP = path.join(__dirname, '..'), PORT = 19200 + Math.floor(Math.random() 
     ok(t && t.len > 400 && t.svg > 5 && t.note && t.pw, 'the Community title opens the overview of the demo chat with content and the demo note: ' + JSON.stringify(t));
     ok(await pg.locator('#phantom').evaluate(e => !e.classList.contains('hide')), 'and the Community page is the one in view');
     const seen = new Set();
-    for (const name of ['Vibe Check', 'Sentiment', 'Badges & Alerts', 'Empathy', 'Heated Language']) { await pg.locator('#cm-items .nv, #rp-items [data-pk]', { hasText: name }).first().click(); await pg.waitForTimeout(1300); t = await text(pg); seen.add(t && t.sig);
+    for (const name of ['Vibe Check', 'Sentiment', 'Badges & Alerts', 'Heated Language']) { await pg.locator('#cm-items .nv, #rp-items [data-pk]', { hasText: name }).first().click(); await pg.waitForTimeout(1300); t = await text(pg); seen.add(t && t.sig);
       ok(t && t.len > 500 && t.svg > 3 && t.note, name + ' has content: ' + JSON.stringify(t)); ok(await pg.locator('#cm-items .nv.on, #rp-items [data-pk].on').first().textContent().then(x => x.trim() === name).catch(() => false), name + ' is marked in the menu'); }
-    ok(seen.size === 5, 'the five pages are five different pages: ' + seen.size);
+    ok(seen.size === 4, 'the four pages are four different pages: ' + seen.size);
     // a link inside a page opens the next demo page; a tab or filter of a page opens its variant
     await pg.locator('#cm-fold').click(); await pg.waitForTimeout(100);
     await pg.locator('#rp-items [data-pk]', { hasText: 'Heated Language' }).first().click(); await pg.waitForTimeout(1200); const f = frame(pg);

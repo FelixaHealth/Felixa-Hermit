@@ -35,7 +35,7 @@ const FEATS = Object.fromEntries(['analysis', 'upload', 'live', 'stage', 'escala
   // Phantom on: the group is there and not pale
   { const { pg, cx, errs } = await run({ hermit: true, phantom: true, requested: {} });
     ok(await pg.locator('#cm-fold').isVisible() && !(await pg.locator('#cm-fold').evaluate(e => e.classList.contains('ph-pale'))), 'a device with Phantom shows the Community group, not pale');
-    await pg.locator('#cm-fold').click(); await pg.waitForTimeout(500); ok(await pg.locator('#cm-items').isVisible() && (await pg.locator('#cm-items > .nv:not([hidden])').allTextContents()).map(x => x.trim()).join('|') === 'Vibe Check|Sentiment|Badges & Alerts|Empathy', 'its four pages are listed');
+    await pg.locator('#cm-fold').click(); await pg.waitForTimeout(500); ok(await pg.locator('#cm-items').isVisible() && (await pg.locator('#cm-items > .nv:not([hidden])').allTextContents()).map(x => x.trim()).join('|') === 'Vibe Check|Sentiment|Badges & Alerts', 'its three pages are listed');
     ok(errs.length === 0, 'no script errors: ' + errs.join(' | ')); await cx.close(); }
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); await b.close(); srv.kill(); process.exit(bad.length ? 1 : 0);
 })();
