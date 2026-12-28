@@ -7440,10 +7440,12 @@ function rdFrame(jump){
   if(!top||dom>top.dom) top={from,to,dom,st}; });
  document.getElementById('rdedges').innerHTML=ed;
  let bl='', ch='', tr='';
+ const HOT=window.LiveRadar&&document.body.classList.contains('live-radar')?window.LiveRadar.bad():{}, COL=window.HmColour||(window.HmColour={});
  RDP.forEach(p=>{ const [x,y]=pos[p], cur=stg[p], h=RD.hist[p];
   for(let i=1;i<h.length;i++) tr+=`<line x1="${h[i-1][0]}" y1="${h[i-1][1]}" x2="${h[i][0]}" y2="${h[i][1]}" stroke="${RDCOL[p]}" stroke-opacity="${.6*i/h.length}" stroke-width="${1+3*i/h.length}" stroke-linecap="round"/>`;
   const diff=((sw-RD.ang[p])%360+360)%360, pulse=0, stI=Math.round(cur), col=stCol[stI]||stCol[0];
-  bl+=`<g class="rdb" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${26*rdBig()}" fill="${col}" fill-opacity="0"/>${rdIcon(x,y,col,RDCOL[p],rdBig(),'')}${rdNo(p,x,y)}<title>${escH(p)}: stage S${stI} at message ${ni}</title></g>`;
+  const key=String(p).replace('Speaker ','Person '); if(COL[key]!==col){ COL[key]=col; document.querySelectorAll('#hm-con .hc-av').forEach(a=>{ if(a.dataset.p===key) a.style.color=col; }); }
+  bl+=`<g class="rdb${HOT[key]?' hc-bad':''}" data-p="${p}" style="cursor:pointer${HOT[key]?';animation-delay:-'+(Date.now()%1200)+'ms':''}"><circle cx="${x}" cy="${y}" r="${26*rdBig()}" fill="${col}" fill-opacity="0"/>${rdIcon(x,y,col,RDCOL[p],rdBig(),'')}${rdNo(p,x,y)}<title>${escH(p)}: stage S${stI} at message ${ni}</title></g>`;
   const rec=RDEV.filter(e=>layOK(e)&&e.who===p&&e.n<=n&&e.n>n-9).slice(rdBig()>1?-2:0); rec.forEach((e,k)=>{ const age=n-e.n, a=(RD.ang[p]+(k%2?1:-1)*(30+Math.floor(k/2)*20))*Math.PI/180, rr=40+Math.floor(k/2)*8; const cx=x+(rr+14)*rdBig()*Math.cos(a), cy=y+(rr+14)*rdBig()*Math.sin(a), sc=(.5+Math.max(0,1-age/1.5)*.25)*rdBig(), op=Math.max(rdBig()>1?.55:.15,1-age/9);
    ch+=`<g class="rdc" data-ex="${e.ex}" data-n="${e.n}" opacity="${op}" transform="translate(${cx} ${cy}) scale(${sc})" style="cursor:pointer">${rdGlyph(e)}</g>`; tr+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="#FFF3C4" stroke-opacity="${op*.5}" stroke-width="1.2"/>`; }); });
  document.getElementById('rdtrail').innerHTML=tr; if(!RD.hold) document.getElementById('rdblips').innerHTML=bl; document.getElementById('rdchips').innerHTML=ch+rdPatBadges(ni,fl);
@@ -16271,12 +16273,19 @@ window.LiveRadar=(function(){
     g.globalAlpha=1;
   }
   /* where each person has been (the last six turns, fading in) and which way they are moving now: red outward, green back toward calm. It shows movement, it predicts nothing */
-  /* who: the same figure as on the Radar, frame and figure in one colour, by how heated that line was */
+  /* who: the same figure as on the Radar, in the same colour */
+  /* who is saying something unpleasant: their latest line while the talk runs, any line of theirs when the whole talk stands still */
+  function bad(){ var last={}, any={}, still=rp&&!rp.timer;
+    msgs.forEach(function(m){ var k=String(m.who).replace('Speaker ','Person '), b=(m.tags||[]).some(function(t){ return SOUND.indexOf(t)<0; }); last[k]=b; if(b) any[k]=true; });
+    if(still) return any; var out={}; for(var k in last) if(last[k]) out[k]=true; return out; }
   function avatar(who,i){
     if(i===undefined){ for(i=msgs.length-1;i>0&&msgs[i].who!==who;i--); }
-    var e=el('b','hc-av'), no=String(who).split(' ')[1]||'', heat=['#f2d27a','#ffd24a','#ff9d1f','#ff6a55','#ff3b30'][msgs[i]?stageAt(i):0]||'#f2d27a';
+    var e=el('b','hc-av'), no=String(who).split(' ')[1]||'', key=String(who).replace('Speaker ','Person ');
+    e.dataset.p=key; e.style.color=(window.HmColour&&window.HmColour[key])||'#d3d1c7';
+    if(bad()[key]){ e.classList.add('hc-bad'); e.style.animationDelay='-'+(Date.now()%1200)+'ms'; }
+    if(rp){ e.classList.add('hc-who'); e.title='Profile'; e.onclick=function(ev){ ev.stopPropagation(); window.HmRadarPerson(who); }; }
     e.setAttribute('role','img'); e.setAttribute('aria-label',String(who).replace('Speaker ','Person '));
-    e.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0e0b06" stroke="'+heat+'" stroke-width="1.2"/><g fill="none" stroke="'+heat+'" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="9.2" r="3.1"/><path d="M6.4 18.2c.6-3.3 2.8-4.7 5.6-4.7s5 1.4 5.6 4.7"/></g></svg>';
+    e.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0e0b06" stroke="currentColor" stroke-width="1.4"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="9.2" r="3.1"/><path d="M6.4 18.2c.6-3.3 2.8-4.7 5.6-4.7s5 1.4 5.6 4.7"/></g></svg>';
     var seen=[]; msgs.forEach(function(m){ if(seen.indexOf(m.who)<0) seen.push(m.who); }); if(seen.length>3&&no){ var n=el('i','',no); e.appendChild(n); }
     return e;
   }
@@ -16388,7 +16397,7 @@ window.LiveRadar=(function(){
   var back='overview';
   document.addEventListener('click',function(){ var s=document.querySelector('main>section[id]:not(.hide)'); if(s&&s.id!=='radar') back=s.id; },true);
   function leave(){ var s=document.getElementById('radar'); if(!s||s.classList.contains('hide')) return; close(); window.show(back); window.scrollTo(0,0); }
-  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,saved:function(){ return !!rp; },wait:function(){ waiting=true; close(); idle=false; document.body.classList.add('radar-wait'); window.show('radar'); ready(); },done:function(){ waiting=false; document.body.classList.remove('radar-wait'); },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
+  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,bad:bad,saved:function(){ return !!rp; },wait:function(){ waiting=true; close(); idle=false; document.body.classList.add('radar-wait'); window.show('radar'); ready(); },done:function(){ waiting=false; document.body.classList.remove('radar-wait'); },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
 })();
 </script>
 <style>/* the Radar's keys on a person's pages: one row at the foot, the way back first */
@@ -16407,6 +16416,11 @@ html body.radar-wait.live-radar #hm-busy .hb-logo{width:36px;height:36px}
 html body.radar-wait.live-radar #hm-busy .hb-gl{display:none}
 html body.radar-wait.live-radar #hm-busy .hb-top{gap:8px}
 html body.radar-wait.live-radar #hm-busy .hb-line{font-family:inherit;font-weight:600}
+/* people stand on the Radar with no lines between them; whoever is saying something unpleasant blinks, on the Radar and in the lists */
+body.live-radar :is(#rdedges,#rdtrail,#hc-trail){display:none}
+@keyframes hcBlink{0%,49%{opacity:1}50%,100%{opacity:.2}}
+#rdblips .rdb.hc-bad,#hm-con .hc-av.hc-bad{animation:hcBlink 1.2s steps(1,end) infinite}
+@media (prefers-reduced-motion:reduce){#rdblips .rdb.hc-bad,#hm-con .hc-av.hc-bad{animation:none;filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px #ff3b30)}}
 /* the chart's line switches fold behind one small key, so no name shows twice */
 .rk-lay{display:none}
 html body.rk .rk-lay{display:inline-grid;place-items:center;width:34px;height:30px;min-width:0;margin:4px 0 0;padding:0;border-radius:8px;border:1px solid #8a6a1f!important;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important}
@@ -16758,8 +16772,8 @@ html body.tox-folded #hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid>.hc
 #hm-con .hc-tox li{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
 #hm-con .hc-tox li.hc-row,#hm-con .hc-tox li:not(:first-child){padding:2px 3px 2px 4px;border-radius:3px;border-left:2px solid var(--s,#8c7a45);background:linear-gradient(180deg,#070604,#151109);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,224,150,.1)}
 #hm-con .hc-tox li span{min-width:0;flex:1;overflow-wrap:anywhere;font-size:9.5px;line-height:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
-#hm-con .hc-tox .hc-av{flex:none;width:13px;height:13px;opacity:.85}
-#hm-con .hc-tox .hc-av svg{width:13px;height:13px}#hm-con .hc-tox .hc-av svg *{stroke:#cdbb82}
+#hm-con .hc-tox .hc-av{flex:none;width:15px;height:15px}
+#hm-con .hc-tox .hc-av svg{width:15px;height:15px}
 #hm-con .hc-tox .hc-av i{display:none}
 #hm-con .hc-tox i{line-height:0;flex:none}#hm-con .hc-tox i.hc-ic svg{width:11px;height:11px;margin:0}
 #hm-con .hc-tox .hc-tf{width:100%;height:28px;display:flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:0;border:0;border-radius:7px;background:linear-gradient(180deg,#ffc04a,#e48d0a);box-shadow:inset 0 2px 1px rgba(255,255,255,.45),0 2px 0 #000;color:#140f05;font:800 11px/17px inherit;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
