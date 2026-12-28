@@ -26,7 +26,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   ok(await pg.locator('#phantom').evaluate(e => e.classList.contains('hide')), 'the Hermit page stays in view');
   await pg.locator('#cm-fold').click(); await pg.waitForTimeout(200);
   ok(await pg.locator('#cm-items').isVisible(), 'a click unfolds it');
-  const items = await pg.locator('#cm-items .nv:not(.ph-off)').allTextContents(); ok(items.join('|') === 'Overview|Vibe Check|Badges & Alerts|High Risk', 'the menu lists only the pages this run has, in order: ' + items.join('|'));
+  const items = await pg.locator('#cm-items .nv:not(.ph-off)').allTextContents(); ok(items.join('|') === 'Overview|Vibe Check|Empathy|Badges & Alerts|High Risk', 'the menu lists only the pages this run has, in order: ' + items.join('|'));
   ok(!(await pg.locator('#cm-items').textContent()).match(/Trends|Conflict|De-escalation|Track/), 'no Trends, Conflict, De-escalation or Track');
   await pg.locator('#cm-fold').click(); await pg.waitForTimeout(600);
   ok(await pg.locator('#phantom').isVisible() && await pg.locator('main > section:not(.hide)').count() === 1, 'an item opens the page alone');
@@ -39,7 +39,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   ok(await pg.locator('#phantom').isHidden() && await pg.locator('#cm-items .nv.on').count() === 0, 'a Hermit item brings Hermit back and clears the mark');
   ok(await pg.locator('#cm-items').isHidden() && await pg.locator('#cm-fold').getAttribute('aria-expanded') === 'false', 'Community folds again, so the Hermit menu is as long as it was');
   ok(await pg.evaluate(() => ['lv-fold', 'hm-fold', 'rp-fold', 'ap-fold'].every(i => { const e = document.getElementById(i), c = document.getElementById(e.getAttribute('aria-controls')); return !e.classList.contains('ph-off') && !c.classList.contains('ph-off'); })), 'Live, Hermit, Reports and Appendix are all there');
-  ok(await pg.evaluate(() => [...document.querySelectorAll('#rp-items > .nv')].map(b => b.dataset.s || b.id).join() === 'results,,hr,rd-fold,predict,empathy') && /Escalation/.test(await pg.locator('#rp-fold').textContent()), 'Escalation lists its pages in the order: (Review under the title), Heated language, High Risk, De-escalation, Forecast, Empathy');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('#rp-items > .nv')].map(b => b.dataset.s || b.id).join() === 'results,,hr,rd-fold,predict') && /Escalation/.test(await pg.locator('#rp-fold').textContent()), 'Escalation lists its pages in the order: (Review under the title), Heated language, High Risk, De-escalation, Forecast');
   ok(await pg.evaluate(() => { const r = document.getElementById('rp-items'), l = document.getElementById('lv-fold'), a = document.getElementById('ap-fold'); return !!(r.compareDocumentPosition(l) & 4) && !!(l.compareDocumentPosition(a) & 4); }), 'Live sits under Reports, above Appendix');
   for (const [id, sec] of [['profiles', 'profiles']]) { await pg.evaluate(i => document.querySelector(`#sbar .nv[data-s="${i}"]`).click(), id); await pg.waitForTimeout(300); ok(await pg.evaluate(() => document.querySelector('main > section:not(.hide)').id) === sec, id + ' opens from Escalation'); }
   await feed({ family: 'phantom', phantom: { ...PHANTOM, pages_base: '/api/jobs/jobY/phantom/' } }); await pg.waitForTimeout(500);
