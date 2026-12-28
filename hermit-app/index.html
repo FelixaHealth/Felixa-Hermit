@@ -5481,7 +5481,7 @@ const FOROWS={};
    const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"?','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
    row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60)));
    const rad=mk('button','ib fo-radar'); rad.type='button'; rad.title='Show on the Radar'; rad.setAttribute('aria-label','Show '+r.name+' on the Radar'); rad.innerHTML=sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>'); rad.addEventListener('click',()=>{ window.HMTORADAR=false; if(window.HermitRec&&window.HermitRec.radar) window.HermitRec.radar(r.id); });
-   row.append(art('db-tile',MIC),nm,when,rad,del,go()); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); }); }
+   if(f.name===HOME) row.classList.add('fo-home'); row.append(art('db-tile',MIC),nm,when,rad,del,go()); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
  const KEYF={ date:f=>{ const d=latest(f); return d?FMF[+d.slice(5,7)-1]+' '+d.slice(0,4):'No events listed'; }, frame:f=>only(f,6,'Mixed'), kind:f=>only(f,4,'Mixed'), plat:f=>only(f,5,'Several') };
@@ -15447,7 +15447,7 @@ section#events.envpage>.top .env-badge{display:block;line-height:1.7}
 #events .fo-ev .fo-em{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--db-mu)}
 #events .fo-ev .pill,#events .fo-ev .fo-hr{flex:none;margin:0;font-size:12px;white-space:nowrap}
 #events .fo-rec .fo-rn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}
-#events .fo-rec .fo-rm{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px;color:var(--db-mu)}
+#events .fo-rec .fo-rm{flex:1 0 auto;white-space:nowrap;font-size:13px;color:var(--db-mu)}
 #events .fo-ev .ib,#events .fo-rec .ib,#events .db-card li .ib{flex:none;width:34px;height:34px;min-height:0;margin:0;border:0;background:none}
 #events .db-card>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:5px 12px 5px 8px;cursor:pointer}#events .db-card>summary::-webkit-details-marker{display:none}
 #events .db-card>summary b{flex:1;font-size:16px}#events .db-card>summary small{font-size:13px;color:var(--db-mu)}
@@ -16782,6 +16782,7 @@ html body #source #so-v9 .v9-db{flex:none;width:44px!important;height:44px!impor
 @media screen and (max-width:700px){#source #so-v9 .v9-pair{flex:1 1 100%;gap:6px}html body #source #so-v9 .v9-db{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
 /* the Radar beside every file: small and plain */
 html body #events .fo-ev.fo-file .db-tile{display:none}
+@media screen and (max-width:700px){html body #events .fo-rec.fo-home .db-tile{display:none}}
 html body #fo-list li.fo-card>.ib.fo-edit{display:none}
 html body #events .fo-ev .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
 html body :is(#events :is(.fo-rec,.db-f),#an-live li.rw) .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
