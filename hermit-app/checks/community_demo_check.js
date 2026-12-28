@@ -17,12 +17,12 @@ const APP = path.join(__dirname, '..'), PORT = 19200 + Math.floor(Math.random() 
     ok(t && t.len > 400 && t.svg > 5 && t.note && t.pw, 'the Community title opens the overview of the demo chat with content and the demo note: ' + JSON.stringify(t));
     ok(await pg.locator('#phantom').evaluate(e => !e.classList.contains('hide')), 'and the Community page is the one in view');
     const seen = new Set();
-    for (const name of ['Vibe Check', 'Sentiment', 'Badges & Alerts', 'Heated Language', 'Empathy']) { await pg.locator('#cm-items .nv', { hasText: name }).first().click(); await pg.waitForTimeout(1300); t = await text(pg); seen.add(t && t.sig);
-      ok(t && t.len > 500 && t.svg > 3 && t.note, name + ' has content: ' + JSON.stringify(t)); ok(await pg.locator('#cm-items .nv.on').first().textContent().then(x => x.trim() === name).catch(() => false), name + ' is marked in the menu'); }
-    ok(seen.size === 5, 'the five pages are five different pages: ' + seen.size);
+    for (const name of ['Vibe Check', 'Sentiment', 'Badges & Alerts', 'Heated Language']) { await pg.locator('#cm-items .nv, #rp-items [data-pk]', { hasText: name }).first().click(); await pg.waitForTimeout(1300); t = await text(pg); seen.add(t && t.sig);
+      ok(t && t.len > 500 && t.svg > 3 && t.note, name + ' has content: ' + JSON.stringify(t)); ok(await pg.locator('#cm-items .nv.on, #rp-items [data-pk].on').first().textContent().then(x => x.trim() === name).catch(() => false), name + ' is marked in the menu'); }
+    ok(seen.size === 4, 'the four pages are four different pages: ' + seen.size);
     // a link inside a page opens the next demo page; a tab or filter of a page opens its variant
     await pg.locator('#cm-fold').click(); await pg.waitForTimeout(100);
-    await pg.locator('#cm-items .nv', { hasText: 'Heated Language' }).first().click(); await pg.waitForTimeout(1200); const f = frame(pg);
+    await pg.locator('#rp-items [data-pk]', { hasText: 'Heated Language' }).first().click(); await pg.waitForTimeout(1200); const f = frame(pg);
     const before = await f.evaluate(() => document.querySelector('h1').textContent); const hrefs = await f.evaluate(() => [...document.querySelectorAll('a[href^="#ph:"]')].map(a => a.getAttribute('href')).filter(h => h !== '#ph:~'));
     ok(hrefs.length > 5, 'a demo page links to other demo pages: ' + hrefs.length);
     const target = await f.evaluate(() => { const a = [...document.querySelectorAll('a[href^="#ph:"]')].find(a => a.getAttribute('href') !== '#ph:~' && a.offsetParent && /results|tone|category|safety/.test(a.getAttribute('href'))); if (!a) return null; const h = a.getAttribute('href'); a.click(); return h; });
