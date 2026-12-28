@@ -5526,12 +5526,12 @@ const FOROWS={};
   hint.textContent=n?n+(n===1?' event':' events')+' ticked.':'Open a folder and tick events to move them.';
   fl.querySelectorAll('.fo-all').forEach(c=>{ const f=c.fo, k=f.rows.filter(r=>SEL.has(r)).length; c.checked=k>0&&k===f.rows.length; c.indeterminate=k>0&&k<f.rows.length; }); }
  function detail(f){
-  const d=mk('li','rwd fo-d'); d.id='fo-d'+f.id; const recs=recsOf(f);
+  const d=mk('li','rwd fo-d'+(f.edit?'':' fo-plain')); d.id='fo-d'+f.id; const recs=recsOf(f);
   if(!f.rows.length){ if(!recs.length) d.appendChild(mk('span','k','No events listed in this folder.')); recList(d,f,recs); return tools(d,f); }
   const hd=mk('label','fo-selall'), all=mk('input','fo-all'); all.type='checkbox'; all.fo=f; all.addEventListener('change',()=>{ f.rows.forEach(r=>all.checked?SEL.add(r):SEL.delete(r)); fl.querySelectorAll('.fo-d input.fo-c').forEach(c=>{ if(c.row&&f.rows.includes(c.row)) c.checked=all.checked; }); syncSel(); });
-  hd.append(all,mk('span',null,'Select all in '+f.name)); d.appendChild(hd);
+  hd.append(all,mk('span',null,'Select all in '+f.name)); if(f.rows.length>1) d.appendChild(hd);
   f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('label','fo-ck'), c=mk('input','fo-c'); ev.dataset.day=r[1]||''; if(r[7]) ev.title=Object.keys(r[7]).map(k=>k+': '+r[7][k]).join(' \u00B7 '); ev.appendChild(art('db-tile',BARS)); c.type='checkbox'; c.row=r; c.checked=SEL.has(r); c.addEventListener('change',()=>{ c.checked?SEL.add(r):SEL.delete(r); syncSel(); });
-   lb.append(c,mk('span','fo-en',r[0]));
+   lb.append(c,mk('span','fo-en',f.name.indexOf(r[0].split(':')[0]+' (')===0?r[0].replace(/^[^:]+: /,''):r[0]));
    const meta=mk('span','fo-em',[fdate(r[1]),r[6],r[4],r[5]].filter(Boolean).join(' · ')), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[3]==='0'?' zero':''),r[3]==='0'?'No High Risk':''); if(r[3]!=='0') hr.append(mk('span','db-w','High Risk: '),mk('span','db-n','HR '),document.createTextNode(String(r[3]).replace(/\s*HR$/,''))); st.append(mk('span','db-w','Stage '),document.createTextNode(r[2]||'S0'));
    const b=ib('minus','Remove '+r[0]+' from '+f.name,'dng'); b.addEventListener('click',()=>ask(d,'prepend','Remove "'+r[0]+'" from "'+f.name+'"?','Remove',()=>{ f.rows.splice(f.rows.indexOf(r),1); f.n=Math.max(0,f.n-1); SEL.delete(r); render(); focusF(f,'View'); say(r[0]+' removed from '+f.name+'.'); },{tag:'div',focus:b}));
    ev.append(lb,meta,st); if(!(r[2]==='not read'&&r[3]==='not read')) ev.append(hr);      /* one "not read" says it */
@@ -5562,7 +5562,8 @@ const FOROWS={};
     if(k&&f.name===HOME){ say('Move or delete its recordings first.'); return; }
     ask(li,'after','Delete the folder "'+f.name+'"? Its events keep their data; only the grouping goes.'+(k?' Its '+(k===1?'recording moves':k+' recordings move')+' to the folder '+HOME+'.':''),'Delete',()=>{ f.rows.forEach(r=>SEL.delete(r)); FOL.splice(FOL.indexOf(f),1); if(k) window.HmRecs.renameFolder(f.name,HOME); render(); say(f.name+' deleted.'); },{focus:del}); });
   const pen=ib('pen','Rename '+f.name); pen.addEventListener('click',()=>rename(li,f));
-  li.append(eye,add,del,pen,go()); return li; }
+  const edit=ib('pen','Edit '+f.name,'fo-edit'); edit.innerHTML=sv('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'); edit.setAttribute('aria-pressed',String(!!f.edit)); edit.addEventListener('click',()=>{ f.edit=!f.edit; if(!f.edit) f.rows.forEach(r=>SEL.delete(r)); render(); const n=rowOf(f), k=n&&n.querySelector('.fo-edit'); if(k) k.focus(); });
+  li.append(eye,add,del,pen,edit,go()); return li; }
  /* a recording whose folder this device does not have (saved on another one, or gone) gets it made: nothing is ever out of reach, and nothing is moved in the account */
  const folder=name=>({id:++fid,name:name,n:0,tag:'',open:false,rows:[]});
  function home(){ if(!keepKey||!window.HmRecs) return; const here=new Set(FOL.map(x=>x.name)), away=new Set((window.ENVFOLDERS?window.ENVFOLDERS():[]).map(x=>x.name));
@@ -5607,7 +5608,7 @@ const FOROWS={};
         if(!same){ all.push(x); return; } const have=new Set(same.rows.map(r=>JSON.stringify(r))), more=x.rows.filter(r=>!have.has(JSON.stringify(r))); same.rows=same.rows.concat(more); same.n=(+same.n||0)+more.length; });
       d={f:all}; localStorage.setItem(key,JSON.stringify(d)); localStorage.removeItem(was); } }catch(e){}
   if(d&&Array.isArray(d.f)){ const old=d.f.filter(x=>x&&typeof x.name==='string'&&Array.isArray(x.rows)).map(x=>({id:++fid,name:x.name,n:+x.n||0,tag:x.tag||'',auto:!!x.auto,open:false,rows:x.rows.filter(Array.isArray)}));
-   const named=t=>String(t).replace(/^Run (\d+):/,'Result $1:'); old.forEach(f=>{ f.name=named(f.name); f.rows.forEach(r=>{ r[0]=named(r[0]); }); });
+   const named=t=>String(t).replace(/^Run (\d+):/,'Result $1:'); old.forEach(f=>{ f.name=named(f.name); if(f.auto) f.name=f.name.replace(/^(Result \d+): [^(]*(\(.*\))$/,'$1 $2'); f.rows.forEach(r=>{ r[0]=named(r[0]); }); });
    old.forEach(f=>f.rows.forEach(r=>{ if(r[7]&&r[7].Status==='Started') r[7].Status='Not finished: the page was closed'; })); const made=FOL.splice(0,FOL.length); FOL.push(...old,...made); }
   keepKey=key; render(); });
 window.FOLFORGET=()=>{ keepKey=null; };
@@ -16809,6 +16810,7 @@ html body #source #so-v9 .v9-db{flex:none;width:44px!important;height:44px!impor
 @media screen and (max-width:700px){#source #so-v9 .v9-pair{flex:1 1 100%;gap:6px}html body #source #so-v9 .v9-db{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
 /* the Radar beside every file: small and plain */
 html body #events .fo-ev.fo-file .db-tile{display:none}
+html body #fo-list li.fo-card>.ib.fo-edit{display:none}
 html body #events .fo-ev .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
 html body :is(#events :is(.fo-rec,.db-f),#an-live li.rw) .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
 html body #an-live li.rw .ib.fo-radar:disabled{opacity:.3}
@@ -17976,6 +17978,10 @@ html body #fo-list .fo-rec,html body #fo-list .fo-demo .fo-ev{cursor:pointer}
 /* a recording's name is the row's text, not a button of its own */
 html body #fo-list#fo-list#fo-list .fo-rec .fo-rn.fo-rn{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding-left:0!important}
 html body #fo-list .fo-tools{display:flex;gap:8px;padding:6px 8px}
+html body #fo-list .fo-plain :is(.fo-tools,.fo-selall,input.fo-c){display:none!important}
+html body #events #fo-list li.fo-card.open>.ib.fo-edit{display:grid!important;place-items:center;flex:none;width:30px!important;height:30px!important;margin:0!important;padding:0!important}
+html body #events #fo-list li.fo-card>.ib.fo-edit[aria-pressed=true]{background:#f7a21b!important;color:#140f05!important;border-radius:8px!important}
+html body #events #fo-list li.fo-card.open>.rw-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
 html body #fo-list .fo-tl{flex:1;min-height:34px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 }
 </style>
