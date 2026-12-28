@@ -59,3 +59,4 @@ button.ic{cursor:pointer;border-radius:12px}button.ic:hover{color:#ffc21a}
 .note .i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid rgba(215,210,201,.35);font:600 11px/1 system-ui;font-style:normal}
 #gol:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
 .mk .tl{display:none}.mk video.logo{width:130px}
+.ck.all{padding:6px 12px;font-weight:600;border-color:rgba(255,194,26,.45)}

@@ -274,12 +274,16 @@
   }
   // The agreement on Create account: its words come from the server (the same text as the accept screen) and are recorded when the account is created.
   var wording = null;
-  function agree() { return Array.prototype.slice.call(document.querySelectorAll('#agree input:not([data-optional])')); }
-  function ready() { $('gol').disabled = wording && wording.active && !agree().every(function (c) { return c.checked; }); }
+  function agree() { return Array.prototype.slice.call(document.querySelectorAll('#agree input:not([data-optional]):not(.allbox)')); }
+  function ready() { var on = agree().every(function (c) { return c.checked; }), a = document.querySelector('#agree .all input'); if (a) a.checked = on && !!document.querySelector('#agree input[data-optional]:checked'); $('gol').disabled = !!(wording && wording.active && !on); }
   function loadWording() {
     if (wording) return;
     fetch('/api/gate/terms-text', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { active: false }; }).then(function (w) {
       wording = w; if (!w.active) return;
+      var all = document.createElement('label'), ab = document.createElement('input'), at = document.createElement('span');
+      all.className = 'ck all'; ab.type = 'checkbox'; ab.className = 'allbox'; at.textContent = 'Tick all';
+      ab.addEventListener('change', function () { Array.prototype.slice.call(document.querySelectorAll('#agree input:not(.allbox)')).forEach(function (c) { c.checked = ab.checked; }); ready(); });
+      all.appendChild(ab); all.appendChild(at); $('agree').appendChild(all);
       var rows = w.boxes.map(function (b) { return [b.key, b.text, b.url, false]; });
       if (w.training) rows.push(['training', w.training.text, w.training.url, true]);
       rows.forEach(function (r) {
@@ -289,6 +293,7 @@
         var a = document.createElement('a'); a.href = r[2]; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Read'; a.textContent = '\u2197'; a.className = 'rd'; l.appendChild(a);
         $('agree').appendChild(l);
       });
+      Array.prototype.slice.call(document.querySelectorAll('#agree input')).forEach(function (c) { c.checked = true; });
       $('aboutT').hidden = false; $('aboutT').title = w.notes.join(' ');
       ready();
     }).catch(function () {});
