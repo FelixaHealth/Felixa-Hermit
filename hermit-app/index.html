@@ -16133,6 +16133,8 @@ window.LiveRadar=(function(){
         var li=el('li'), t=TOXIC.filter(function(t){ return (PLAIN[t[0]]||t[0])===part; })[0], ic=el('i','hc-ic');
         li.appendChild(x.note?el('b','','Both'):avatar(x.m.who,x.i)); if(t){ ic.setAttribute('aria-hidden','true'); ic.innerHTML=sign(t,14); li.appendChild(ic); li.style.setProperty('--s',t[1]); }
         li.appendChild(el('span','',part)); li.title=part; li.className='hc-row';
+        /* the icons open that person's profile; the words show what was said */
+        if(rp&&!x.note) [li.firstChild,t?ic:null].forEach(function(i){ if(!i) return; i.classList.add('hc-who'); i.title='Profile'; i.onclick=function(e){ e.stopPropagation(); window.HmRadarPerson(x.m.who); }; });
         if(!x.note&&x.m.text){
           var id=x.i+'|'+part, open_=heard===id; li.setAttribute('role','button'); li.tabIndex=0; li.setAttribute('aria-expanded',String(open_));
           if(open_){ li.className='hc-row hc-open'; li.appendChild(el('span','hc-said','\u201c'+x.m.text+'\u201d')); }
@@ -16377,6 +16379,8 @@ window.LiveRadar=(function(){
 html body #rk button{pointer-events:auto;width:52px;height:48px;min-width:0;margin:0;padding:0;border-radius:12px;border:1px solid #8a6a1f!important;display:grid;place-items:center;font-size:13px;font-weight:800;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.4),0 3px 0 #3a2c08!important}
 html body #rk button:is([data-k=radar],[aria-current=page]){color:#140f05!important;background:linear-gradient(180deg,#ffc04a,#f7a21b)!important}
 body.rk main{padding-bottom:84px}
+#hm-con .hc-who{position:relative;cursor:pointer}
+#hm-con .hc-who::after{content:"";position:absolute;inset:-7px -3px}
 /* the chart's line switches fold behind one small key, so no name shows twice */
 .rk-lay{display:none}
 html body.rk .rk-lay{display:inline-grid;place-items:center;width:34px;height:30px;min-width:0;margin:4px 0 0;padding:0;border-radius:8px;border:1px solid #8a6a1f!important;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important}
