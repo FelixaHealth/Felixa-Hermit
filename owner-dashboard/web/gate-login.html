@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Felixa Hermit">
-<link rel="stylesheet" href="/gate-login.css?v=12">
+<link rel="stylesheet" href="/gate-login.css?v=13">
 </head>
 <body>
 <main>
@@ -55,9 +55,8 @@
     <button type="button" class="lnk" id="backw">Back to sign in</button>
   </form>
   <form id="fl" hidden autocomplete="on" novalidate>
-    <p class="hint">You use this e-mail and password to sign in next time. Use at least 12 characters.</p>
-    <input id="temail" class="in" name="username" type="email" readonly aria-label="Email" autocomplete="username">
-    <input id="tpw" class="in" name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="new-password">
+    <div class="fx"><input id="temail" class="in" name="username" type="email" readonly aria-label="Email" autocomplete="username"><b class="ic" title="Your email"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></b></div>
+    <div class="fx"><input id="tpw" class="in" name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="new-password"><button type="button" class="ic" id="teye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><u id="tbar"></u></div>
     <button id="gol" class="go" type="submit">Save login</button>
     <button type="button" class="lnk" id="skip" hidden>Continue</button>
   </form>
@@ -73,6 +72,6 @@
   <p class="tl"><a href="legal/terms" target="_blank" rel="noopener">Terms</a></p>
   <div id="inst" hidden><button type="button" class="lnk" id="install">Install the app on this device</button><p id="iosHint" hidden>To install: tap the Share button, then Add to Home Screen. It opens here and asks for your code.</p></div>
 </main>
-<script src="/gate-login.js?v=10"></script>
+<script src="/gate-login.js?v=11"></script>
 <script src="/felixa-infinity.js?v=1" defer></script></body>
 </html>
