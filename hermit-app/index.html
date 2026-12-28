@@ -9586,8 +9586,8 @@ show('radar');
   /* a file from the Database on the Radar; its reading is at hand for the next tap */
   const FREAD=new Map();
   window.ANRADAR=(id,key)=>{ const c=FREAD.get(key), R=window.HermitRec; if(!R) return;
-    if(c){ setPatternResult(c.res,c.meta,c.msgs); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); return; }
-    window.show('source'); R.land(()=>quick(id),()=>{ if(PTB.res) FREAD.set(key,{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}); }); };
+    if(c&&key){ setPatternResult(c.res,c.meta,c.msgs); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); return; }
+    window.show('source'); R.land(()=>quick(id),()=>{ if(key&&PTB.res) FREAD.set(key,{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}); }); };
   function quick(id){ return new Promise(done=>{ reset(); choose(id); run();
     let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>600){ clearInterval(t); done('The reading takes too long. Try again.'); } },500); }); }
   function paintPanel(){
@@ -9634,7 +9634,9 @@ show('radar');
       const pen=OV.ib('pen','Edit '+lab); pen.addEventListener('click',()=>OV.panel(li,OV.mini([{k:'l',label:'Label',req:true,val:lab},{k:'c',label:'Channels',val:(r.chans||[]).join(', ')}],'Review change',v=>{
         const d=OV.diff([['Label',lab,v.l],['Channels',(r.chans||[]).join(', ')||'none',v.c||'none']]); if(!d){ OV.say('No changes.'); return; }
         OV.ask(li,'after','Save changes to "'+lab+'"? '+d+'.','Save',()=>{ r.label=v.l; r.chans=v.c?v.c.split(',').map(x=>x.trim()).filter(Boolean):[]; renderLive(); OV.say('Changes to '+v.l+' saved.'); },{no:'Cancel',focus:pen}); })));
-      li.append(eye,add,del,pen); li.r=r; ul.append(li);
+      /* what has come in over this connection, read now and shown on the Radar */
+      const rad=h('button',{type:'button',class:'ib fo-radar li-radar',title:ok?'Show on the Radar':'Connect it first','aria-label':'Show '+lab+' on the Radar',disabled:!ok,onclick:()=>window.ANRADAR(r.id)}); rad.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg>';
+      li.append(rad,eye,add,del,pen); li.r=r; ul.append(li);
       if(r.open){ const d=h('li',{class:'rwd',role:'presentation'});
         [['Type',KINDN[r.k]],['Label',lab],['Channels',(r.chans||[]).join(', ')||'none'],['Connected since',s==='connected'?(r.since||'now'):'not connected'],['Messages in the window',s==='connected'?String(r.msgs):'none'],['People',s==='connected'?String(r.ppl):'none'],['Last message',s==='connected'?(r.last||'just now'):'none']].concat((r.notes||[]).length?[['Notes',r.notes.join('; ')]]:[]).forEach(x=>d.append(OV.rowLine(x[0],x[1])));
         ul.append(d); }
@@ -16634,8 +16636,17 @@ html body #vr-win#vr-win .vr-acts .vr-act:disabled{opacity:.35;cursor:default}
 html body #source #so-v9 .v9-db{flex:none;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:1px solid var(--v9l2)!important;background:var(--v9f)!important;color:var(--v9i)!important;box-shadow:0 3px 0 var(--v9l2)!important}
 @media screen and (max-width:700px){#source #so-v9 .v9-pair{flex:1 1 100%;gap:6px}html body #source #so-v9 .v9-db{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
 /* the Radar beside every file: small and plain */
-html body #events :is(.fo-rec,.db-f) .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
-html body #events :is(.fo-rec,.db-f) .ib.fo-radar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+html body :is(#events :is(.fo-rec,.db-f),#an-live li.rw) .ib.fo-radar{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:inline-grid;place-items:center;background:transparent!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:inherit!important;opacity:.7}
+html body #an-live li.rw .ib.fo-radar:disabled{opacity:.3}
+/* a connection is one row on a phone: its name, a dot for its state, and its keys. The kind and the state's words are in the opened row */
+@media (max-width:600px){
+html body #connect #an-live li.rw,html body #flow #an-live li.rw{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:3px!important;padding:6px!important;min-height:0!important}
+html body :is(#connect,#flow) #an-live li.rw>.rw-n{display:block!important;flex:1 1 0!important;min-width:0!important;order:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body :is(#connect,#flow) #an-live li.rw>.rw-m{display:none!important}
+html body :is(#connect,#flow) #an-live li.rw>.cs{flex:none;font-size:0!important;padding:5px!important;margin:0!important;min-width:0!important;gap:0!important}
+html body :is(#connect,#flow) #an-live li.rw>.ib{flex:none;width:30px!important;min-width:0!important;height:32px!important;min-height:0!important;margin:0!important;padding:0!important}
+}
+html body :is(#events :is(.fo-rec,.db-f),#an-live li.rw) .ib.fo-radar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 html:not(.vip) body:not(.live-radar) #radar{visibility:hidden}
 /* the screen starts with the radar: no row above it, and on a phone it stands beside the side icons */
 html body #hm-con#hm-con .hc-head{display:none!important}
