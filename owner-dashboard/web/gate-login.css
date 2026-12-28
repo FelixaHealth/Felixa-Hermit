@@ -37,7 +37,7 @@ video.logo.sil{width:220px;max-width:70vw;height:auto;aspect-ratio:1/1;object-fi
 #f:not([hidden])~#getvip,#fa:not([hidden])~#getvip{display:block}           /* only where somebody is signing in */
 .tl{margin:14px 0 0;font-size:13px}.tl a{color:#ffd75e;text-underline-offset:3px}
 
-/* Create your login */
+/* Create account */
 .mk h1{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;font-size:17px;letter-spacing:.14em;cursor:help;background:none;-webkit-text-fill-color:#fff0a0;color:#fff0a0}
 .mk h1:after{content:"i";display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid rgba(215,210,201,.35);color:#A69A84;-webkit-text-fill-color:#A69A84;font:600 11px/1 system-ui;letter-spacing:0;text-transform:none}
 #fl{gap:10px}.fx{position:relative}
@@ -49,3 +49,13 @@ button.ic{cursor:pointer;border-radius:12px}button.ic:hover{color:#ffc21a}
 .fx u:after{content:"";display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,#ff9a1f,#fff0a0);border-radius:2px;transition:width .15s}
 #fl button.go{height:46px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 22px rgba(255,170,30,.30)}
 #fl button.go:active{transform:translateY(1px)}
+
+#agree{display:grid;gap:8px}
+.ck{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(215,210,201,.18);background:rgba(30,24,15,.78);text-align:left;font-size:12.5px;line-height:1.3;color:#F6F1E6;cursor:pointer}
+.ck input{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:1px 0 0;border-radius:5px;border:1.5px solid #ffc21a;background:transparent;display:grid;place-items:center;cursor:pointer}
+.ck input:checked{background:#ffc21a}.ck input:checked:after{content:"";width:5px;height:9px;border:solid #1a1203;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck span{flex:1}.ck .rd{color:#ffd75e;text-decoration:none;font-size:14px;line-height:1.2}
+.note{margin:0;display:flex;gap:8px;justify-content:center;align-items:center;font-size:12px;color:#A69A84;cursor:help}
+.note .i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid rgba(215,210,201,.35);font:600 11px/1 system-ui;font-style:normal}
+#gol:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.mk .tl{display:none}.mk video.logo{width:130px}

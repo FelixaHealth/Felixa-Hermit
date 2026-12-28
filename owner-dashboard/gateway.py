@@ -636,6 +636,7 @@ def handle(h):
     method = h.command; parts = urllib.parse.urlsplit(h.path); p = urllib.parse.unquote(parts.path); target = parts.path + (("?" + parts.query) if parts.query else "")
     if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method in ("GET", "HEAD") and terms.public(h, p): return      # the agreement and the policies are open to everyone
+    if method == "GET" and p == "/api/gate/terms-text": return h._json(200, terms.wording("hermit"))
     if method == "POST" and p == "/api/gate/login": return _login(h)
     if method == "POST" and p == "/api/gate/licence": return _licence(h)
     if config.LICENSE and ((method, p) in TRIAL_ROUTES or (method == "GET" and REQUEST_STATUS.fullmatch(p))):   # the free trial and "Request access" of the sign-in page: Master's own licence routes, with their own limits

@@ -5,10 +5,10 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return [r, j]; }); });
   }
-  var LEAD = { fo: 'Forgot password', fc: 'Passcode', ft: 'Enter your code', fl: 'Create your login', fw: 'Request access' }, canTrial = false, canAsk = false, poll = 0;
+  var LEAD = { fo: 'Forgot password', fc: 'Passcode', ft: 'Enter your code', fl: 'Create account', fw: 'Request access' }, canTrial = false, canAsk = false, poll = 0;
   function show(which) {
     ['f', 'fa', 'fo', 'fc', 'ft', 'fl', 'fw'].forEach(function (k) { $(k).hidden = k !== which; }); $('offer').hidden = true; say(''); $('lead').textContent = LEAD[which] || 'Welcome';
-    document.documentElement.classList.toggle('mk', which === 'fl'); $('lead').title = which === 'fl' ? 'Use at least 12 characters.' : '';
+    document.documentElement.classList.toggle('mk', which === 'fl'); if (which === 'fl') loadWording(); $('lead').title = which === 'fl' ? 'Use at least 12 characters.' : '';
     if (which !== 'fw') { clearInterval(poll); poll = 0; }
     extras();
   }
@@ -272,12 +272,58 @@
       return r.json().catch(function () { return {}; }).then(function (j) { if (!done([r, j])) $('skip').hidden = false; });   // refused (an ended or locked licence): the message says why
     });
   }
+  // The agreement on Create account: its words come from the server (the same text as the accept screen) and are recorded when the account is created.
+  var wording = null;
+  function agree() { return Array.prototype.slice.call(document.querySelectorAll('#agree input:not([data-optional])')); }
+  function ready() { $('gol').disabled = wording && wording.active && !agree().every(function (c) { return c.checked; }); }
+  function loadWording() {
+    if (wording) return;
+    fetch('/api/gate/terms-text', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { active: false }; }).then(function (w) {
+      wording = w; if (!w.active) return;
+      var rows = w.boxes.map(function (b) { return [b.key, b.text, b.url, false]; });
+      if (w.training) rows.push(['training', w.training.text, w.training.url, true]);
+      rows.forEach(function (r) {
+        var l = document.createElement('label'), c = document.createElement('input'), t = document.createElement('span');
+        l.className = 'ck'; c.type = 'checkbox'; c.name = r[0]; if (r[3]) c.setAttribute('data-optional', ''); c.addEventListener('change', ready);
+        t.textContent = r[1]; l.appendChild(c); l.appendChild(t);
+        var a = document.createElement('a'); a.href = r[2]; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Read'; a.textContent = '\u2197'; a.className = 'rd'; l.appendChild(a);
+        $('agree').appendChild(l);
+      });
+      $('aboutT').hidden = false; $('aboutT').title = w.notes.join(' ');
+      ready();
+    }).catch(function () {});
+  }
+  function acceptTerms() {
+    if (!wording || !wording.active) return Promise.resolve(true);
+    var boxes = {}; agree().forEach(function (c) { boxes[c.name] = c.checked; });
+    var opt = document.querySelector('#agree input[data-optional]');
+    return fetch('/api/terms', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { needed: false }; }).then(function (s) {
+      if (!s.needed) return true;
+      var share = opt && opt.checked && s.training ? s.training.hash : '';
+      return fetch('/api/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boxes: boxes, email: '', training: share, sharing: false }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { say(j.message || j.error || 'Something went wrong. Try again.'); return false; }
+          if (share && j.training) { try { localStorage.setItem('hermit.contrib', JSON.stringify({ answer: 'yes', install_id: j.training.install_id, token: j.training.token, terms_version: j.training.version })); } catch (e) {} }
+          else if (opt) { try { if (!localStorage.getItem('hermit.contrib')) localStorage.setItem('hermit.contrib', JSON.stringify({ answer: 'no' })); } catch (e) {} }
+          return true;
+        }); });
+    });
+  }
   $('fl').addEventListener('submit', function (e) {
     e.preventDefault();
     var pw = $('tpw').value; if (pw.length < 12) { say('Use a password of at least 12 characters.'); return; }
+    if (wording && wording.active && !agree().every(function (c) { return c.checked; })) { say('Tick the three boxes to continue.'); return; }
     run($('gol'), function () {
       return lic('member/setup', { product: 'hermit', password: pw }, token).then(function (a) {
-        if (a[0].ok && a[1].ok) { $('tpw').value = ''; return enterWithToken(); }
+        if (a[0].ok && a[1].ok) {
+          $('tpw').value = '';
+          return fetch('/api/gate/licence', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, credentials: 'same-origin' }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) {
+              if (!r.ok) { if (!done([r, j])) $('skip').hidden = false; return; }
+              return acceptTerms().then(function (ok) { if (ok) done([r, j]); else $('skip').hidden = false; });
+            });
+          });
+        }
         say(a[1].message || a[1].error || 'The login could not be saved.'); if (a[0].status === 409) $('skip').hidden = false;
       });
     });
