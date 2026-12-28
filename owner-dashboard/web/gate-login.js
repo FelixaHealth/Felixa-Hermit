@@ -175,7 +175,7 @@
   lic('config').then(function (a) {
     if (!a[0].ok || !a[1].enabled) return;
     canAsk = true; canTrial = a[1].self_signup !== false; days = +a[1].trial_days > 0 ? +a[1].trial_days : 0;
-    $('trial').textContent = days ? 'Start free ' + days + '-day trial' : 'Start free trial';
+    $('trial').textContent = 'Start free trial';
     extras();
     if (canTrial && /[?&]trial=1(&|$)/.test(location.search) && !licence() && !waiting() && !request && !$('f').hidden) $('trial').click();      // came from the website's "Free Trial" button
   }).catch(function () {});
