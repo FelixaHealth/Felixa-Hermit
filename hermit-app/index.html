@@ -6744,6 +6744,9 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
   async function products(){ try{ const r=await fetch('/api/gate/products',{cache:'no-store',credentials:'same-origin'}); if(r.ok){ const j=await r.json(); if(j&&typeof j.phantom==='boolean'){ PROD=j; update(lastRes); return; } } }catch(e){}
     try{ const L=window.HermitLicense; if(L&&L.products&&L.signedIn()){ const r=await L.products('GET',''), j=r&&r.ok?r.json:null; if(j&&typeof j.phantom==='boolean'){ PROD=Object.assign({},j,{viaLicense:true}); update(lastRes); } } }catch(e){} }      /* an installed copy has no gateway: the licence of the device says which products the organization has */
   window.addEventListener('hermit-license-change',()=>{ if(!PROD) products(); }); setTimeout(()=>{ if(!PROD) products(); },2500); setTimeout(()=>{ if(!PROD) products(); },9000);
+  window.hmPage=async function(k){ try{
+      if((P&&P.demo)||(!P&&isDemo()&&(!PROD||PROD.phantom))){ const D=await demoLoad(); return (D&&D.pages[k])||null; }
+      if(P&&P.pages_base){ const r=await fetch(P.pages_base+k,{cache:'no-store',credentials:'same-origin'}); return r.ok?await r.text():null; } }catch(e){} return null; };
   const prev=window.setPatternResult; products();
   if(typeof prev==='function') window.setPatternResult=function(res){ const r=prev.apply(this,arguments); try{ update(res); }catch(e){ console.warn('community pages',e); } return r; };
 })();
@@ -18029,6 +18032,17 @@ html body .prd-r>.prd-w{overflow:visible;text-overflow:clip;min-width:0}
 <style id="ew-style">/* the Empathy window: one row for each thing counted; a row with ">" opens who wrote it and the examples */
 #empathy .ew-note{display:none;margin:0 0 8px;font-size:14px;line-height:1.45;color:var(--ink2,#5A5240)}
 #empathy.hx-on .ew-note{display:block}
+#empathy .ew-sec{margin:6px 2px 1px;font-size:18px;font-weight:800;color:var(--ink,#1f1e1d)}
+#empathy .ew-tone:not(:empty){margin-bottom:16px}
+#empathy .ew-def{margin:0 2px 7px;font-size:13.5px;line-height:1.4;color:var(--ink2,#5A5240)}
+#empathy .ew-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:640px){#empathy .ew-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#empathy .ew-tile{padding:8px 10px;border:1px solid var(--line2,rgba(120,100,60,.28));border-left:4px solid #d99a2b;border-radius:12px;background:var(--card,#fff);box-shadow:0 10px 22px -16px rgba(60,40,0,.55)}
+#empathy .ew-tile small{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2,#5A5240)}
+#empathy .ew-tile strong{display:block;font-size:26px;line-height:1.15;color:var(--ink,#1f1e1d);font-variant-numeric:tabular-nums}
+#empathy .ew-tile span{display:block;font-size:12.5px;line-height:1.3;color:var(--ink2,#5A5240)}
+#empathy .ew-chart{padding:8px;border:1px solid var(--line2,rgba(120,100,60,.28));border-radius:12px;background:var(--card,#fff);box-shadow:0 10px 22px -16px rgba(60,40,0,.55);--vc-axis:rgba(120,100,60,.45);--vc-grid:rgba(120,100,60,.18);--vc-ink:var(--ink,#1f1e1d);--vc-ink2:var(--ink2,#5A5240);--vc-cat1:#d99a2b;--vc-surface:var(--card,#fff)}
+#empathy .ew-chart svg{display:block;width:100%;height:auto}
 #empathy .ew-words{position:relative;margin:12px 0 6px;padding:18px 16px 14px;border:1px solid rgba(201,154,46,.45);border-radius:16px;background:linear-gradient(160deg,rgba(255,214,120,.16),rgba(255,214,120,.04) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 26px -20px rgba(120,80,0,.6)}
 #empathy .ew-words .ew-tag{position:absolute;top:-9px;left:14px;padding:1px 9px;border-radius:9px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#3a2600;background:linear-gradient(180deg,#ffe2a1,#e8b04a);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px -1px rgba(80,45,0,.4)}
 #empathy .ew-words h3{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--ink2,#5A5240)}
@@ -18106,9 +18120,26 @@ html.hm #empathy .ew-tr{background:rgba(255,255,255,.10)}
   [['What it means',w.meaning],['Possible impact',w.impact]].forEach(function(p){ var part=el('div'); part.append(el('h3','',p[0]),el('p','',p[1])); box.append(part); });
   root.append(box);
  }
+ var DEF={'FAS':'Felixa Aggregate Score: strength, 0 to 100','Messages showing it':'With this tone','Detection rate':'Share of messages with it','Strength when present':'How strong in those, 0 to 100'};
+ /* the Empathetic tone (one of the 13): its numbers and its graph, read from the run's own page of that tone. Without the page there is no block. */
+ function tone(box){
+  if(!window.hmPage) return;
+  window.hmPage('tone/Empathetic').then(function(html){
+   if(!html||!box.isConnected) return; var d=new DOMParser().parseFromString(html,'text/html');
+   var kpis=[].slice.call(d.querySelectorAll('.dash-kpi')); if(!kpis.length) return;
+   box.append(el('h2','ew-sec','Empathetic tone'),el('p','ew-def','How empathetic the messages sound. One of the 13 tones.'));
+   var tiles=el('div','ew-tiles'); kpis.forEach(function(k){ var q=function(t){ var e=k.querySelector(t); return e?e.textContent.trim():''; }, name=q('small'), of=/^of \d+/.exec(q('span')); var t=el('div','ew-tile'); t.append(el('small','',name),el('strong','',q('strong')),el('span','',(DEF[name]||q('span'))+(name==='Messages showing it'&&of?', '+of[0]:''))); tiles.append(t); }); box.append(tiles);
+   var svg=d.querySelector(window.innerWidth<=640?'.vc-narrow svg':'.vc-wide svg')||d.querySelector('svg.vc-svg'); if(!svg) return;
+   svg.querySelectorAll('.vc-cross,.vc-hit').forEach(function(n){ n.remove(); });
+   box.append(el('h2','ew-h','How often it shows up'),el('p','ew-def','Messages with this tone per 100, day by day.'));
+   var c=el('div','ew-chart'); c.append(document.importNode(svg,true)); box.append(c);
+  });
+ }
  function draw(){
   var root=document.getElementById('ew-root'); if(!root) return; root.textContent='';
   root.append(el('p','ew-note','Counts wording that shows empathy, someone struggling, or a brush-off. It describes messages, never people, and can miss or misread some. “During conflicts” counts replies that acknowledge a feeling while a conflict is going on. Insights are written by AI from these results. They are a general guide, not a judgement of anyone.'));
+  var top=el('div','ew-tone'); root.append(top); tone(top);
+  root.append(el('h2','ew-sec','What people did'),el('p','ew-def','Caring replies, people struggling and brush-offs, message by message.'));
   var rd=reading(), ns=replies();
   if(!rd||!rd.indicators){ var s=el('div','ew-set'), r=el('div','ew-row'); r.style.cssText='grid-template-columns:1fr'; r.append(el('span','','The full empathy reading is not available for this chat.')); s.append(r); root.append(s); conflicts(s,ns,ns?ns.length:1); return; }
   explain(root,rd.words);
