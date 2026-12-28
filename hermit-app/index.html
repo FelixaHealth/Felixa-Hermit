@@ -6661,7 +6661,7 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
   function demoDoc(k){ const D=DEMO, h=D&&D.pages[k]; if(!h) return null;
     const note='<div style="margin:0 0 12px;padding:9px 14px;border-radius:10px;background:#fff6dc;border:1px solid #e6c978;color:#5b4310;font:600 13.5px/1.4 system-ui,Arial,sans-serif">A sample chat: the numbers are an example. Run an analysis to see your own.</div>';
     return h.replace('<!--PH-CSS-->',()=>'<style>'+D.css+'</style>').replace('<!--PH-THEME-->',()=>'<script>'+D.theme+'<\/script>').replace('<!--PH-APP-->',()=>'<script>'+D.app+'<\/script>').replace(/(<div class="main-col[^>]*>)/,(m)=>m+note); }
-  function demoShow(k){ const d=demoDoc(k); if(d==null){ return false; } frame.removeAttribute('src'); frame.srcdoc=d; return true; }
+  function demoShow(k){ const d=demoDoc(k); if(d==null){ return false; } if(window.hmHideFrame&&frame.srcdoc!==d) window.hmHideFrame(frame); frame.removeAttribute('src'); frame.srcdoc=d; return true; }
   function build(){
     if(built) return true;
     const main=document.querySelector('main'), plus=document.querySelector('.sb .nv.nvplus'), anchor=plus&&plus.nextElementSibling; if(!main||!anchor) return false;   /* directly under Analysis */
@@ -6685,7 +6685,7 @@ let DEMO=null; const DEMOS={}, sampleNo=()=>window.hmSample||1, demoP=()=>({stat
   function mark(clear){ list.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',!clear&&b.dataset.pk===key)); }
   function missing(){ return !!(P&&!P.demo&&Array.isArray(P.page_keys)&&P.page_keys.indexOf(key)<0); }          /* this run has no such page */
   let goneBase=null;          /* the pages of a run are held for an hour; after that the server no longer has them */
-  function go(k,label){ key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
+  function go(k,label){ key=k.split('?')[0]; fl(true); if(P&&P.demo){ demoShow(k); } else if(P&&!missing()){ const base=P.pages_base; if(window.hmHideFrame) window.hmHideFrame(frame); frame.removeAttribute('srcdoc'); frame.dataset.base=base; frame.src=base+k; fetch(base+k,{cache:'no-store',credentials:'same-origin'}).then(r=>{ if(r.status===404&&P&&P.pages_base===base){ goneBase=base; panel(); } }).catch(()=>{}); } show('phantom'); document.querySelectorAll('.sb .nv.on').forEach(x=>x.classList.remove('on')); panel(); mark();
     const mt=document.getElementById('mtitle'); if(mt) mt.textContent='Interactions'+(label?' \u00b7 '+label:'');
     if(window.innerWidth<=900){ const sb=document.getElementById('sbar'); if(sb){ sb.classList.remove('open'); sb.classList.remove('hm-force'); } } }   /* the menu stays open on a computer, so Community pages are one click apart; a phone closes its drawer */
   function panel(){
@@ -17399,7 +17399,10 @@ html body #resbox :is(.res-block,.in-card,.st-card,.in-one,#ov-top,li){break-ins
     p.classList.add('hm-shut'); b.notes.push(p); });
     if(d.defaultView.matchMedia('(max-width:700px)').matches) d.querySelectorAll('.ab-table td[data-label="Why"]').forEach(c=>{ const r=c.parentElement; r.classList.add('hm-row'); r.tabIndex=0; r.setAttribute('aria-expanded','false'); const t=()=>r.setAttribute('aria-expanded',String(r.classList.toggle('hm-open'))); r.addEventListener('click',t); r.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t(); } }); }); };
   const paint=f=>{ try{ const d=f.contentDocument; if(!d||!d.head||d.getElementById('hm-cream')) return; const st=d.createElement('style'); st.id='hm-cream'; st.textContent=CSS+MORE; d.head.append(st); fold(d); tint(d); }catch(e){} };
-  document.addEventListener('load',e=>{ if(e.target&&e.target.id==='ph-frame') paint(e.target); },true);
+  /* a page is shown only once it wears these styles, so its plain form is never seen */
+  const hide=f=>{ f.style.visibility='hidden'; clearTimeout(f.__late); f.__late=setTimeout(()=>{ f.style.visibility=''; },2500); };
+  window.hmHideFrame=hide;
+  document.addEventListener('load',e=>{ const f=e.target; if(!f||f.id!=='ph-frame') return; paint(f); try{ f.contentWindow.addEventListener('pagehide',()=>hide(f)); }catch(x){} requestAnimationFrame(()=>{ clearTimeout(f.__late); f.style.visibility=''; }); },true);
 })();
 </script>
 <style>
