@@ -16369,7 +16369,7 @@ window.LiveRadar=(function(){
     var svg=document.getElementById('rdsvg'); if(!svg) return;      /* the Radar says words in every state, listening or showing a read chat */
     [].forEach.call(svg.querySelectorAll('text'),function(t){
       var k=t.textContent.trim(), w=RING[k]; if(!w||t.childElementCount||t.classList.contains('hc-no')) return;
-      t.textContent=w; if(k==='S4'){ t.setAttribute('text-anchor','end'); t.setAttribute('dy','-12'); } if(k.charAt(0)==='S'&&k.length===2) return;
+      t.textContent=w; if(k.charAt(0)==='S'&&k.length===2){ t.setAttribute('text-anchor','end'); t.setAttribute('x',+t.getAttribute('x')-8); t.setAttribute('y',+t.getAttribute('y')+9); return; }      /* each name stands just inside its own circle */
       t.setAttribute('font-size','13'); var box=t.parentNode.querySelector('rect'); if(!box) return;
       var had=+box.getAttribute('width')||0, n=Math.max(had,w.length*8+10); box.setAttribute('x',(+box.getAttribute('x')||0)-(n-had)/2); box.setAttribute('width',n); });
     if(worded!==svg){ worded=svg; new MutationObserver(words).observe(svg,{childList:true,subtree:true}); }
