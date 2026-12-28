@@ -33,7 +33,7 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
+from . import empathy_ai, empathy_read, empathy_result, empathy_words, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
@@ -1256,6 +1256,9 @@ def hermit_empathy(st: dict, req: Mapping, caller, ai: "ai_run.Outcome", say: Ca
     got = asyncio.run(ai_run.run_ai(st["prepared"], Reading([], st["cap"], "screening"), caller, model, engine_key, st["label_short"], second_look=False, say=say, meter=lambda pct, left: tell(97 + pct * 2 // 100, left),
                                     depth="screening", meter_top=99, empathy=True, tracks_model=by))
     ai.empathy_found, ai.empathy_info, ai.track_model = got.empathy_found, got.empathy_info, got.track_model
+    if got.empathy_found:                                                            # the short explanation, by the same model, from the amounts alone
+        all_ = empathy_ai.put_together(got.empathy_found)
+        ai.empathy_words = asyncio.run(empathy_words.write(caller, by, empathy_read.build(st["prepared"], all_["tags"], all_["read"])))
 
 
 def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
