@@ -178,6 +178,16 @@ def training_offer(app):
     return {"text": TRAINING_TEXT, "url": "legal/training" + ("-phantom" if app == "phantom" else ""), "version": cur["version"], "hash": cur["hash"]}
 
 
+def wording(app="hermit"):
+    """The words of the agreement for a screen that is shown before anybody is signed in (Create your login): the same text as the accept screen."""
+    if not active(): return {"active": False}
+    intro, ticks, notes = boxes()
+    offer = training_offer(app)
+    return {"active": True, "intro": intro, "notes": notes,
+            "boxes": [{"key": k, "text": x, "url": "legal/" + d[0]} for k, x, d in zip(BOX_KEYS, ticks, DOCS)],
+            "training": offer}
+
+
 # ---- the accept screen's two calls
 def state(h, email, app, logout="api/logout", account=None, training=False):
     """`training`: this person's plan lets them share chats, so the optional box is offered."""

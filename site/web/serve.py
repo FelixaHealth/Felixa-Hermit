@@ -55,7 +55,7 @@ def phantom_cookie(v, prefix=PH_PREFIX):
 # the Hermit app with its engine, from its own address. Off until HERMIT_APP_UPSTREAM is set; HERMIT_APP_PATH is where it shows.
 HA_UP = os.environ.get("HERMIT_APP_UPSTREAM", "").strip().rstrip("/")
 HA_PREFIX = "/" + (os.environ.get("HERMIT_APP_PATH", "").strip().strip("/") or "hermit/app")
-HA_FILES = {"/terms-accept.html", "/terms-accept.js", "/legal.css", "/login.html", "/gate-login.js", "/gate-login.css", "/join.html", "/gate-join.js", "/felixa-infinity.js", "/felixa-infinity-poster.webp", "/hermit-logo.png", "/__open"}      # the sign-in pages ask for these at the root, as they do for /api/
+HA_FILES = {"/terms-accept.html", "/terms-accept.js", "/legal.css", "/login.html", "/gate-login.js", "/gate-login.css", "/join.html", "/gate-join.js", "/felixa-infinity.js", "/felixa-infinity-poster.webp", "/felixa-logo.webp", "/hermit-logo.png", "/__open"}      # the sign-in pages ask for these at the root, as they do for /api/
 HA_MAX_BODY = 100 * 1024 * 1024
 # Felixa VIP: the same app and server behind its own address, with its own name and icon, so it installs as its own app. The app shows its one VIP page there.
 VIP_PREFIX = "/vip"

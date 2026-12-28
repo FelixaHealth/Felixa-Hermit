@@ -15,7 +15,7 @@ MCOOKIE = "hg_member"          # a person who signed in with an account instead 
 MAX_MEMBERS = 200
 LIFE = max(30 * 86400, min(config.SESSION_HOURS * 3600, 400 * 86400))        # the same length as Master's sign-in (HERMIT_SESSION_HOURS), 30 days at least
 MAX_BODY = 100 * 1024 * 1024
-GATE_FILES = {"/terms-accept.html": ("terms-accept.html", "text/html"), "/terms-accept.js": ("terms-accept.js", "text/javascript"), "/hermit-logo.png": ("hermit-logo.png", "image/png"), "/terms-globe.webp": ("terms-globe.webp", "image/webp"), "/terms-name.png": ("terms-name.png", "image/png"), "/terms-name-vip.png": ("terms-name-vip.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
+GATE_FILES = {"/terms-accept.html": ("terms-accept.html", "text/html"), "/terms-accept.js": ("terms-accept.js", "text/javascript"), "/hermit-logo.png": ("hermit-logo.png", "image/png"), "/felixa-logo.webp": ("felixa-logo.webp", "image/webp"), "/terms-globe.webp": ("terms-globe.webp", "image/webp"), "/terms-name.png": ("terms-name.png", "image/png"), "/terms-name-vip.png": ("terms-name-vip.png", "image/png"), "/login.html": ("gate-login.html", "text/html"), "/gate-login.js": ("gate-login.js", "text/javascript"), "/gate-login.css": ("gate-login.css", "text/css"), "/felixa-infinity.js": ("felixa-infinity.js", "text/javascript"), "/felixa-infinity-poster.webp": ("felixa-infinity-poster.webp", "image/webp"),
               "/join.html": ("gate-join.html", "text/html"), "/gate-join.js": ("gate-join.js", "text/javascript")}
 TRIAL_ROUTES = frozenset({("GET", "/api/license/config"), ("POST", "/api/license/signup"), ("POST", "/api/license/activate"), ("POST", "/api/license/member/setup"), ("POST", "/api/license/request")})
 REQUEST_STATUS = re.compile(r"/api/license/request/[A-Za-z0-9-]{4,40}")        # how a request stands; answered only with the secret that came back with it
@@ -636,6 +636,7 @@ def handle(h):
     method = h.command; parts = urllib.parse.urlsplit(h.path); p = urllib.parse.unquote(parts.path); target = parts.path + (("?" + parts.query) if parts.query else "")
     if method == "GET" and p == "/__open": return _open(h, parts.query)
     if method in ("GET", "HEAD") and terms.public(h, p): return      # the agreement and the policies are open to everyone
+    if method == "GET" and p == "/api/gate/terms-text": return h._json(200, terms.wording("hermit"))
     if method == "POST" and p == "/api/gate/login": return _login(h)
     if method == "POST" and p == "/api/gate/licence": return _licence(h)
     if config.LICENSE and ((method, p) in TRIAL_ROUTES or (method == "GET" and REQUEST_STATUS.fullmatch(p))):   # the free trial and "Request access" of the sign-in page: Master's own licence routes, with their own limits

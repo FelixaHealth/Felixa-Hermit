@@ -5473,7 +5473,9 @@ const FOROWS={};
  const diff=rows=>rows.filter(r=>r[1]!==r[2]).map(r=>r[0]+': '+r[1]+' → '+r[2]).join('; ');
  const pill=(t,c)=>mk('span','pill '+(c||''),t);
  const rowLine=(k,v)=>{ const d=mk('div'); d.append(mk('b',null,k+': '),document.createTextNode(v)); return d; };
- window.OVH={mk,ib,mini,ask,panel,panelTop,say,pill,rowLine,diff};   /* the Source tab builds its lists with these */
+ const go=()=>{ const x=mk('span','row-go'); x.setAttribute('aria-hidden','true'); x.innerHTML=sv('<path d="M9 6l6 6-6 6"/>'); return x; };
+ const narrow=()=>window.matchMedia('(max-width:700px)').matches;
+ window.OVH={mk,ib,mini,ask,panel,panelTop,say,pill,rowLine,diff,go,narrow};   /* the Source tab builds its lists with these */
 
  /* ---------------- Folders */
  /* What stays after a reload. The folders stay in this browser (settings and numbers only). The last result stays in this tab only, until the tab is closed or the person signs out. `space` keeps one organisation's things from another's; with no gateway there is one. */
@@ -5491,9 +5493,11 @@ const FOROWS={};
  const cnt=f=>{ const m=mk('span','rw-m',String(f.n)); m.appendChild(mk('span','wd',f.n===1?' event':' events')); const k=recsOf(f).length; if(k){ const r=mk('span','fo-nrec'), words=k+(k===1?' recording':' recordings'); r.innerHTML=sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'); r.append(document.createTextNode(String(k))); r.title=words; r.setAttribute('role','img'); r.setAttribute('aria-label',words); if(f.n) m.append(document.createTextNode(' \u00B7 '),r); else m.replaceChildren(r); } return m; };
  /* a folder's recordings: the name opens the recording with its sound and text */
  function recList(d,f,recs){ recs.forEach(r=>{ const row=mk('div','fo-rec'), nm=mk('button','fo-rn',r.name), x=new Date(r.recorded), sec=Math.floor(r.seconds), pad=n=>String(n).padStart(2,'0'); nm.type='button'; nm.title='Open '+r.name;
-   nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(r.id); });
+   nm.addEventListener('click',()=>{ if(!window.HermitRec) return; if(window.HMTORADAR){ window.HMTORADAR=false; window.HermitRec.radar(r.id); return; } window.HermitRec.show(r.id); });
    const del=ib('minus','Delete '+r.name,'dng'); del.addEventListener('click',()=>ask(d,'prepend','Delete "'+r.name+'"?','Delete',()=>window.HmRecs.remove(r.id).then(()=>say(r.name+' deleted.'),()=>say('Could not delete it.')),{tag:'div',focus:del}));
-   row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60))); row.append(art('db-tile',MIC),nm,when,del); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); }); }
+   row.dataset.day=isoDay(x); const when=mk('span','fo-rm'); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+(x.getFullYear()===new Date().getFullYear()?'':' '+x.getFullYear())+' \u00B7 '),document.createTextNode(pad(Math.floor(sec/60))+':'+pad(sec%60)));
+   const rad=mk('button','ib fo-radar'); rad.type='button'; rad.title='Show on the Radar'; rad.setAttribute('aria-label','Show '+r.name+' on the Radar'); rad.innerHTML=sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>'); rad.addEventListener('click',()=>{ window.HMTORADAR=false; if(window.HermitRec&&window.HermitRec.radar) window.HermitRec.radar(r.id); });
+   row.append(art('db-tile',MIC),nm,when,rad,del,go()); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); }); }
  const latest=f=>f.rows.map(r=>r[1]).filter(Boolean).sort().pop()||'';
  const only=(f,k,many)=>{ if(!f.rows.length) return 'No events listed'; const u=[...new Set(f.rows.map(r=>r[k]||'Unknown'))]; return u.length===1?u[0]:many; };
  const KEYF={ date:f=>{ const d=latest(f); return d?FMF[+d.slice(5,7)-1]+' '+d.slice(0,4):'No events listed'; }, frame:f=>only(f,6,'Mixed'), kind:f=>only(f,4,'Mixed'), plat:f=>only(f,5,'Several') };
@@ -5514,7 +5518,7 @@ const FOROWS={};
   fl.querySelectorAll('.fo-all').forEach(c=>{ const f=c.fo, k=f.rows.filter(r=>SEL.has(r)).length; c.checked=k>0&&k===f.rows.length; c.indeterminate=k>0&&k<f.rows.length; }); }
  function detail(f){
   const d=mk('li','rwd fo-d'); d.id='fo-d'+f.id; const recs=recsOf(f);
-  if(!f.rows.length){ if(!recs.length) d.appendChild(mk('span','k','No events listed in this folder. Use + on the folder to add one.')); recList(d,f,recs); return d; }
+  if(!f.rows.length){ if(!recs.length) d.appendChild(mk('span','k','No events listed in this folder.')); recList(d,f,recs); return tools(d,f); }
   const hd=mk('label','fo-selall'), all=mk('input','fo-all'); all.type='checkbox'; all.fo=f; all.addEventListener('change',()=>{ f.rows.forEach(r=>all.checked?SEL.add(r):SEL.delete(r)); fl.querySelectorAll('.fo-d input.fo-c').forEach(c=>{ if(c.row&&f.rows.includes(c.row)) c.checked=all.checked; }); syncSel(); });
   hd.append(all,mk('span',null,'Select all in '+f.name)); d.appendChild(hd);
   f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('label','fo-ck'), c=mk('input','fo-c'); ev.dataset.day=r[1]||''; if(r[7]) ev.title=Object.keys(r[7]).map(k=>k+': '+r[7][k]).join(' \u00B7 '); ev.appendChild(art('db-tile',BARS)); c.type='checkbox'; c.row=r; c.checked=SEL.has(r); c.addEventListener('change',()=>{ c.checked?SEL.add(r):SEL.delete(r); syncSel(); });
@@ -5522,7 +5526,9 @@ const FOROWS={};
    const meta=mk('span','fo-em',[fdate(r[1]),r[6],r[4],r[5]].filter(Boolean).join(' · ')), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[3]==='0'?' zero':''),r[3]==='0'?'No High Risk':''); if(r[3]!=='0') hr.append(mk('span','db-w','High Risk: '),mk('span','db-n','HR '),document.createTextNode(String(r[3]).replace(/\s*HR$/,''))); st.append(mk('span','db-w','Stage '),document.createTextNode(r[2]||'S0'));
    const b=ib('minus','Remove '+r[0]+' from '+f.name,'dng'); b.addEventListener('click',()=>ask(d,'prepend','Remove "'+r[0]+'" from "'+f.name+'"?','Remove',()=>{ f.rows.splice(f.rows.indexOf(r),1); f.n=Math.max(0,f.n-1); SEL.delete(r); render(); focusF(f,'View'); say(r[0]+' removed from '+f.name+'.'); },{tag:'div',focus:b}));
    ev.append(lb,meta,st,hr,b); d.appendChild(ev); });
-  recList(d,f,recs); return d; }
+  recList(d,f,recs); return tools(d,f); }
+ /* a phone has no buttons on a folder's row: adding an event and renaming sit inside the opened folder */
+ function tools(d,f){ const t=mk('div','fo-tools'), tap=w=>{ const li=rowOf(f), b=li&&li.querySelector('[aria-label^="'+w+'"]'); if(b) b.click(); }, a=mk('button','fo-tl','+ Event'), r=mk('button','fo-tl','Rename'); a.type=r.type='button'; a.addEventListener('click',()=>tap('Add an event')); r.addEventListener('click',()=>tap('Rename')); t.append(a,r); d.appendChild(t); return d; }
  function rename(li,f){ const nm=li.querySelector('.rw-n'), inp=mk('input','t rw-n'); inp.value=f.name; inp.setAttribute('aria-label','Folder name'); nm.replaceWith(inp); inp.focus(); inp.select(); let done=false;
   const fin=save=>{ if(done) return; done=true; const v=inp.value.trim(); render(); const row=rowOf(f);
    if(!save||v===f.name){ focusF(f,'Rename'); return; } if(!v){ say('A folder needs a name.'); focusF(f,'Rename'); return; }
@@ -5541,7 +5547,7 @@ const FOROWS={};
     if(k&&f.name===HOME){ say('Move or delete its recordings first.'); return; }
     ask(li,'after','Delete the folder "'+f.name+'"? Its events keep their data; only the grouping goes.'+(k?' Its '+(k===1?'recording moves':k+' recordings move')+' to the folder '+HOME+'.':''),'Delete',()=>{ f.rows.forEach(r=>SEL.delete(r)); FOL.splice(FOL.indexOf(f),1); if(k) window.HmRecs.renameFolder(f.name,HOME); render(); say(f.name+' deleted.'); },{focus:del}); });
   const pen=ib('pen','Rename '+f.name); pen.addEventListener('click',()=>rename(li,f));
-  li.append(eye,add,del,pen); return li; }
+  li.append(eye,add,del,pen,go()); return li; }
  /* a recording whose folder this device does not have (saved on another one, or gone) gets it made: nothing is ever out of reach, and nothing is moved in the account */
  const folder=name=>({id:++fid,name:name,n:0,tag:'',open:false,rows:[]});
  function home(){ if(!keepKey||!window.HmRecs) return; const here=new Set(FOL.map(x=>x.name)), away=new Set((window.ENVFOLDERS?window.ENVFOLDERS():[]).map(x=>x.name));
@@ -5559,16 +5565,16 @@ const FOROWS={};
   const eye=ib(f.open?'x':'folder',(f.open?'Close ':'Open ')+f.name,'fo-tg'); eye.setAttribute('aria-expanded',String(f.open)); eye.setAttribute('aria-controls','fo-d'+f.id); eye.addEventListener('click',()=>{ f.open=!f.open; render(); focusF(f,'View'); });
   const del=ib('minus','Delete '+f.name,'dng'); del.addEventListener('click',()=>ask(li,'after','Delete the folder "'+f.name+'"?','Delete',()=>{ try{ localStorage.setItem(demoKey(),JSON.stringify(demoGone().concat(f.id))); }catch(e){} render(); say(f.name+' deleted.'); },{focus:del}));
   li.addEventListener('click',e=>{ if(!e.target.closest('button,input,select,a')) eye.click(); });
-  li.append(eye,del); return li; }
+  li.append(eye,del,go()); return li; }
  function demoDetail(f){
   const d=mk('li','rwd fo-d fo-demo'); d.id='fo-d'+f.id;
   if(f.voice){ const v=f.voice, x=new Date(v.recorded), pad=n=>String(n).padStart(2,'0'), row=mk('div','fo-rec'), nm=mk('button','fo-rn',v.name), when=mk('span','fo-rm'); nm.type='button'; nm.title='Open '+v.name; nm.addEventListener('click',()=>{ if(window.HermitRec) window.HermitRec.show(v.id); });
-   row.dataset.day=isoDay(x); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+' \u00B7 '),document.createTextNode(pad(Math.floor(v.seconds/60))+':'+pad(v.seconds%60))); row.append(art('db-tile',MIC),nm,when); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); return d; }
-  f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('span','fo-ck'), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[4]?'':' zero'),r[4]?'':'No High Risk'), go=ib('eye','Open '+r[0]); ev.dataset.day=r[1]; lb.appendChild(mk('span','fo-en',r[0]));
+   row.dataset.day=isoDay(x); when.append(mk('span','db-w',x.getDate()+' '+FM[x.getMonth()]+' \u00B7 '),document.createTextNode(pad(Math.floor(v.seconds/60))+':'+pad(v.seconds%60))); row.append(art('db-tile',MIC),nm,when,go()); row.addEventListener('click',e=>{ if(!e.target.closest('button')) nm.click(); }); d.appendChild(row); return d; }
+  f.rows.forEach(r=>{ const ev=mk('div','fo-ev'), lb=mk('span','fo-ck'), st=mk('span','pill tg'), hr=mk('span','fo-hr'+(r[4]?'':' zero'),r[4]?'':'No High Risk'), see=ib('eye','Open '+r[0]); ev.dataset.day=r[1]; lb.appendChild(mk('span','fo-en',r[0]));
    st.append(mk('span','db-w','Stage '),document.createTextNode(r[3])); if(r[4]) hr.append(mk('span','db-w','High Risk: '),mk('span','db-n','HR '),document.createTextNode(String(r[4])));
-   const open=()=>{ const src=(PTB.meta||{}).source; if(src&&src!=='snapshot'&&src!=='none') ask(d,'prepend','Show this sample in place of your result?','Show',()=>sample(r[5]),{tag:'div',focus:go}); else sample(r[5]); };
-   go.addEventListener('click',open); ev.addEventListener('click',e=>{ if(!e.target.closest('button')) open(); });
-   ev.append(art('db-tile',BARS),lb,mk('span','fo-em',fdate(r[1])+' \u00B7 '+r[2]+' messages'),st,hr,go); d.appendChild(ev); });
+   const open=()=>{ const src=(PTB.meta||{}).source; if(src&&src!=='snapshot'&&src!=='none') ask(d,'prepend','Show this sample in place of your result?','Show',()=>sample(r[5]),{tag:'div',focus:see}); else sample(r[5]); };
+   see.addEventListener('click',open); ev.addEventListener('click',e=>{ if(!e.target.closest('button')) open(); });
+   ev.append(art('db-tile',BARS),lb,mk('span','fo-em',fdate(r[1])+' \u00B7 '+r[2]+' messages'),st,hr,see,window.OVH.go()); d.appendChild(ev); });
   return d; }
  function render(){ fl.textContent=''; home();
   groups().forEach(g=>{ if(g[0]!==null){ const h=mk('li','rwg'); h.append(mk('b',null,g[0]),mk('span','rw-m',g[1].length+(g[1].length===1?' folder':' folders'))); fl.appendChild(h); }
@@ -5828,8 +5834,8 @@ window.FOLFORGET=()=>{ keepKey=null; };
    const acc=accessPills(m); sub.textContent=[m.status==='invited'?'Invited':(m.last?ago(m.last):'Not signed in')].concat([...acc.children].map(c=>c.textContent)).join(' · '); n.title=[m.n,lastText(m)].concat([...acc.children].map(c=>c.textContent)).join(' · ');
    const x=mk('div','mx'); if(mine){ const pen=ib('pen','Edit environments for '+m.n); pen.addEventListener('click',()=>{ editing=editing===m.email?null:m.email; render(); });
     const del=ib('minus','Remove '+m.n,'dng'); del.addEventListener('click',()=>{ if(m.role==='Admin'&&m.status==='active'&&admins()<2){ say('At least one admin must stay.'); return; } ask(li,'after',m.email===YOU?'Remove yourself from Members? You lose access to this workplace at once.':'Remove "'+m.n+'" from Members?','Remove',async()=>{ const r=await api('POST','/remove',{email:m.email}); if(editing===m.email) editing=null; if(invite&&invite.email===m.email) invite=null; await load(); say(r.ok?m.n+' removed.':why(r)); },{focus:del}); });
-    x.append(...(iv?[iv]:[]),pen,del); }
-   li.append(avatarOf(m),n,sel,acc,x); list.appendChild(li);
+    x.append(...(iv?[iv]:[]),pen,del); li.addEventListener('click',ev=>{ if(window.OVH.narrow()&&!ev.target.closest('button,a,input,select')) pen.click(); }); }
+   li.append(avatarOf(m),n,sel,acc,x); if(mine) li.append(window.OVH.go()); list.appendChild(li);
    if(mine&&editing===m.email) list.appendChild(accessEditor(m)); });
   if(!MEM.length&&!adding){ const em=mk('li','rw-empty'); em.append(mk('b',null,'No members yet'),mk('span',null,'Add the people who should see this workplace, then choose what each of them can do.')); if(CAN){ const eb=ib('plus','Add the first member','pri'); eb.type='button'; eb.addEventListener('click',()=>{ adding=true; render(); }); em.append(eb); } list.appendChild(em); } }
  /* a new link for somebody who has not accepted: the old one stops working */
@@ -5931,7 +5937,8 @@ window.FOLFORGET=()=>{ keepKey=null; };
      no.addEventListener('click',()=>{ askUid=null; render(); }); row.append(yes,no); q.append(row); li.append(q); }
    else { const act=mk('div','envc-act'), open=O.ib('folder','Open '+e.name,'pri'), edit=O.ib('pen','Edit '+e.name), rm=O.ib('minus','Remove '+e.name,'dng'); [open,edit,rm].forEach(b=>{ b.type='button'; });
      open.addEventListener('click',()=>ENVAPI.open(e.uid)); edit.addEventListener('click',()=>ENVAPI.edit(e.uid)); rm.addEventListener('click',()=>{ askUid=e.uid; render(); });
-     act.append(open,edit,rm); li.append(act); }
+     act.append(open,edit,rm); li.append(act);
+      li.append(O.go()); li.addEventListener('click',ev=>{ if(O.narrow()&&!ev.target.closest('button,a,input,select')) ENVAPI.open(e.uid); }); }
    list.appendChild(li); });
   paintSub(); }
  setTimeout(()=>{ if(!window.ENVAPI) return; ENVAPI.on(render); document.addEventListener('ptb-result',render); const nb=$('#env-new'); if(nb) nb.addEventListener('click',()=>ENVAPI.add());
@@ -7442,7 +7449,7 @@ function rdFrame(jump){
  document.getElementById('rdbanner').innerHTML=fl?(fl.dem?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#1d5c3a" fill-opacity=".95" stroke="#7fe0a6" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">${fl.dem.kind==='emp'?'EMPATHY':fl.dem.k==='R'?'CHAT CALMED':'CALMING MOVE'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#d6f5e2">${escH(fl.dem.who||"")} &middot; message ${fl.dem.n}</text></g>`:fl.d?`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="#7a1612" fill-opacity=".94" stroke="#ff8a80" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">PATTERN DETECTED</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#ffd9d6">${escH(exName(fl.d.ex))} &middot; ${escH(rdBehName(fl.d.beh))}</text></g>`:`<g opacity="${Math.min(1,(4-(t-fl.t0))*1.2)}"><rect x="120" y="520" width="460" height="56" rx="10" fill="${fl.tox.k==='HR'?'#111':'#4a2a05'}" fill-opacity=".95" stroke="${fl.tox.k==='HR'?'#fff':'#EF9F27'}" stroke-width="2"/><text x="350" y="543" font-size="16" font-weight="700" text-anchor="middle" fill="${fl.tox.k==='HR'?'#fff':'#FAC775'}">${fl.tox.k==='HR'?'HIGH RISK':'TOXIC WORDING DETECTED'}</text><text x="350" y="564" font-size="15" text-anchor="middle" fill="#f3e3c8">${escH(fl.tox.who||"")} &middot; message ${fl.tox.n}</text></g>`):'';
  { const ct=document.getElementById('rdclktxt'); if(ct) ct.textContent=rdFmt(rdSecAt(n),true); }
  if(RD.tl){ const hx=RD.tl.L+(n-1)*RD.tl.bw+RD.tl.bw/2; const h=document.getElementById('rdtlhead'); h.setAttribute('x1',hx); h.setAttribute('x2',hx); document.getElementById('rdtlclipr').setAttribute('width',hx); const cx=Math.min(RD.tl.R-31,Math.max(RD.tl.L+31,hx)); document.getElementById('rdtlclkbg').setAttribute('x',cx-31); document.getElementById('rdtlclktxt').setAttribute('x',cx); document.getElementById('rdtlclktxt').textContent=rdFmt(rdSecAt(n),true); const kl=document.getElementById('rdtlclkline'); kl.setAttribute('x1',hx); kl.setAttribute('x2',hx); }
- document.querySelectorAll('#rdblips .rdb').forEach(g=>g.onclick=()=>{ EXI=ei0<0?0:ei0; show('dem'); });
+ document.querySelectorAll('#rdblips .rdb').forEach(g=>g.onclick=()=>{ if(document.body.classList.contains('live-radar')){ if(window.HmRadarPerson) window.HmRadarPerson(g.dataset.p); return; } EXI=ei0<0?0:ei0; show('dem'); });
  document.querySelectorAll('#rdchips .rdc').forEach(g=>g.onclick=()=>{ RD.play=false; document.getElementById('rdplay').textContent='Play'; whOpenG(+g.dataset.n,false,'overview'); });
   if(ni!==RD.lastInt||jump){ RD.lastInt=ni;
   rdHistory(ni); document.getElementById('rdnow').textContent=`${rdFmt(RDT[ni],true)} · Message ${ni} of ${NMSG}${ei0>=0?' · '+exName(ei0)+(rdHasBeh(ni)?' · '+rdBehName(beh):''):' · between exchanges'}`; document.getElementById('rdscr').value=ni;
@@ -8313,7 +8320,7 @@ show('radar');
     const L='123456'.split('');
     push({title:'Who spoke',html:()=>`<div style="margin-bottom:10px">The voice is now text and the sound is gone. Mark who said each part.</div>`+seg.map((g,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px"><select class="so-sel" data-i="${i}" aria-label="Who spoke part ${g.n}">${L.map(l=>`<option value="${l}">P${l}</option>`).join('')}</select><span style="flex:1">${g.text.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</span></div>`).join('')+`<div class="so-act"><button class="so-btn pri" id="sp-ok">Done</button><button class="so-btn" id="sp-no">Later</button></div>`,
       bind:()=>{ $('sp-no').onclick=pop; $('sp-ok').onclick=async()=>{ const persons=[...document.querySelectorAll('#so-mb select[data-i]')].map(x=>x.value);
-        try{ const x=await window.HmSrc.fetch(r.real,'/api/sources/'+r.real+'/speakers',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({persons})}); if(x.ok){ const pub=await x.json(), y=fromServer(pub); Object.assign(r,y,{id:r.id}); await window.HmSrc.keep(pub); } }catch(e){} list(); closeAll(); }; }});
+        try{ const x=await window.HmSrc.fetch(r.real,'/api/sources/'+r.real+'/speakers',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({persons})}); if(x.ok){ const pub=await x.json(), y=fromServer(pub); Object.assign(r,y,{id:r.id}); await window.HmSrc.keep(pub); } }catch(e){} list(); closeAll(); if(window.HMTORADAR&&r.st==='Ready'&&window.ANUSE) window.ANUSE(r.id); }; }});
   }
   async function sync(){
     if(!S.some(x=>x.real)) return;
@@ -8730,8 +8737,9 @@ show('radar');
       <div class="v9-bar"><h3>Platforms</h3><select id="v9-flt" aria-label="Filter platforms"><option value="">All sources</option><option value="p">Text</option><option value="a">Voice</option><option value="c" class="v9-live">Live connections</option></select></div>
       ${V9.map(g=>`<div class="v9-group"><h3>${g[0]}</h3><div class="v9-list">${g[1].map(p=>`<div class="v9-svc">${v9logo(p[1],p[2])}<b>${p[0]}</b><div class="v9-acts">${[...p[3]].map(k=>way(k,p[0])).join('')}</div></div>`).join('')}</div></div>`).join('')}
       <div class="v9-more"><div class="v9-line v9-live"><button type="button" data-v="live">${v9ic('c')}<b>Live</b><span aria-hidden="true">›</span></button></div><div class="v9-line v9-linkb"><button type="button" data-v="l" data-n="Public page" data-keep-text>${v9ic('l')}<b>Add link</b></button></div>
-      <div class="v9-line v9-other"><span class="v9-lg" aria-hidden="true">${v9ic('other')}</span><b>Other</b><input id="v9-ask" aria-label="Other source" placeholder="Source name" maxlength="60" autocomplete="off"><button type="button" class="v9-gold" data-v="other" aria-label="Add another source" title="Add a source">${v9ic('plus')}</button><button type="button" class="v9-req" id="v9-request" data-v="req">Request</button></div></div>`;
+      <div class="v9-pair"><div class="v9-line v9-other"><span class="v9-lg" aria-hidden="true">${v9ic('other')}</span><b>Other</b><input id="v9-ask" aria-label="Other source" placeholder="Source name" maxlength="60" autocomplete="off"><button type="button" class="v9-gold" data-v="other" aria-label="Add another source" title="Add a source">${v9ic('plus')}</button><button type="button" class="v9-req" id="v9-request" data-v="req">Request</button></div><button type="button" class="v9-db" id="v9-db" aria-label="Database" title="Database"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></button></div></div>`;
     box.addEventListener('click',e=>{ const b=e.target.closest('button[data-v]'); if(b&&box.contains(b)){ POPSRC=b.dataset.n||''; v9Act(b.dataset.v,b.dataset.n||''); } });
+    $('v9-db').onclick=()=>{ window.show('events'); const f=document.getElementById('folders'); if(f) f.scrollIntoView({block:'start'}); };
     $('v9-ask').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); otherBox(); } };
     /* Text shows the upload and paste ways, Voice the recording way, Live connections the connect way; a platform with none of them leaves the list */
     $('v9-flt').onchange=e=>{ const f=e.target.value, keep=f==='p'?'up':f;
@@ -9572,9 +9580,10 @@ show('radar');
   /* one recording read straight away with the usual settings (Felixa VIP, which has no analysis page): '' when the result is on the Radar, else what went wrong */
   window.ANQUICK=name=>new Promise(done=>{
     const r=getSrc().filter(x=>String(x.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name).pop(); if(!r){ done('That recording could not be read.'); return; }
-    reset(); choose(r.id); run();
-    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>600){ clearInterval(t); done('The reading takes too long. Try again.'); } },500);
+    quick(r.id).then(done);
   });
+  function quick(id){ return new Promise(done=>{ reset(); choose(id); run();
+    let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); } else if(++n>600){ clearInterval(t); done('The reading takes too long. Try again.'); } },500); }); }
   function paintPanel(){
     loadReaders();
     const fk=document.activeElement&&panel&&panel.contains(document.activeElement)?document.activeElement.dataset.fk:null;
@@ -9631,7 +9640,9 @@ show('radar');
   }
   window.ANSEL=()=>st&&st.src;
   window.ANDROP=id=>{ if(st.src===id){ st.src=null; resetWin(); autoPick(); } updateTabs(); paintPanel(); };     /* a chat removed from its row is no longer chosen */
-  window.ANUSE=id=>{ choose(id); };
+  window.ANUSE=id=>{ choose(id); const s=document.getElementById('source'); if(window.HMTORADAR&&s&&!s.classList.contains('hide')&&window.HermitRec&&window.HermitRec.land){ window.HMTORADAR=false; window.HermitRec.land(()=>quick(id)); } };
+  /* leaving by the menu ends the trip that started on the Radar */
+  document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.nv')) window.HMTORADAR=false; },true);
   window.ANHAS=name=>getSrc().some(r=>String(r.label||'').split(' \u00b7 ').pop().replace(/\.(csv|txt)$/,'')===name);
 
   /* ---- 2. Timeframe and volume ---- */
@@ -12915,6 +12926,30 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return safeName(x.name)===name; }).pop();
     var added=window.ANHAS&&window.ANHAS(name)||!r?Promise.resolve():window.HermitSource.add(sourceFile(r));
     added.then(function(){ return window.ANQUICK(name); }).then(function(err){ vipTell(err); },function(e){ vipTell((e&&e.message)||'That did not work. Try again.'); }); }
+  /* a saved recording, straight to the Radar: added as a source, read, then shown */
+  var going=false, hide=0;
+  function toast(t,stays){ var p=d.getElementById('vr-toast'); if(!p){ p=d.createElement('p'); p.id='vr-toast'; p.setAttribute('role','status'); d.body.appendChild(p); } clearTimeout(hide); p.textContent=t; p.hidden=!t; if(t&&!stays) hide=setTimeout(function(){ p.hidden=true; },8000); }
+  /* a chat added from the Radar: read it, then show it there */
+  function land(read){
+    if(going) return; going=true; toast('Reading your chat\u2026',true);
+    read().then(function(err){
+      going=false; if(err){ toast(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 messages.':err); return; }
+      toast(''); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready();
+    },function(e){ going=false; toast((e&&e.message)||'That did not work. Try again.'); });
+  }
+  function toRadar(id){
+    var r=window.HmRecs&&window.HmRecs.all().filter(function(x){ return x.id===id; })[0];
+    if(!r||going) return; going=true;
+    var name=safeName(r.name), show=function(){ window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); };
+    if(r.radar&&r.radar.res){ going=false; setPatternResult(r.radar.res,r.radar.meta,r.radar.msgs); show(); return; }
+    toast('Reading your recording\u2026',true);
+    var added=window.ANHAS&&window.ANHAS(name)?Promise.resolve():window.HermitSource.add(sourceFile(r));
+    added.then(function(){ return window.ANQUICK(name); }).then(function(err){
+      going=false; if(err){ toast(/at least 5 messages/.test(err)?'Too short for the Radar: it needs at least 5 spoken turns.':err); return; }
+      toast(''); if(PTB.res) window.HmRecs.update(r.id,{radar:{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}}).catch(function(e){ console.warn('reading not kept',e); });
+      show();
+    },function(e){ going=false; toast((e&&e.message)||'That did not work. Try again.'); });
+  }
   function flash(note){
     var flow=d.getElementById('flow'), old=d.getElementById('vr-flash'); if(old) old.remove(); if(!flow) return;
     var p=d.createElement('p'); p.id='vr-flash'; p.setAttribute('role','status'); p.textContent=note; flow.insertBefore(p,flow.firstChild); window.scrollTo(0,0);
@@ -13150,7 +13185,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     });
   }
   window.LIVEREC();
-  window.HermitRec={open:open,show:showPage};
+  window.HermitRec={open:open,show:showPage,radar:toRadar,land:land};
 })();
 </script>
 
@@ -15250,7 +15285,7 @@ html body #ov-strip#ov-strip .v.sm{white-space:normal;overflow:visible;text-over
 <script>
 /* Three sample chats: one tap picks one. The switch shows only while a sample is on screen, on the screens that show its numbers. */
 (function(){ 'use strict';
- var d=document, $=function(id){ return d.getElementById(id); }, DATA=['overview','profiles','results','hermit','pmap','patterns','fem','traction','tem','temtrac','dem','demtrac','reports','phantom'];
+ var d=document, $=function(id){ return d.getElementById(id); }, DATA=['profiles','results','hermit','pmap','patterns','fem','traction','tem','temtrac','dem','demtrac','reports','phantom'];
  window.hmSample=window.hmSample||1;
  var box=d.createElement('div'); box.id='smp'; box.hidden=true; box.setAttribute('role','group'); box.setAttribute('aria-label','Sample chat');
  var word=d.createElement('span'); word.textContent='Sample'; box.append(word);
@@ -15625,7 +15660,7 @@ html body #deciphier #dec-go{min-height:34px;height:34px;background:#f7a21b;bord
 })();
 </script>
 <style>/* swipe a row left to remove it: one row, a small red pill at its end */
-html body .envc,.ev-row,.mrow,.db-f,.fo-card,.fo-ev,.fo-rec,#an-recs li{position:relative;touch-action:pan-y}
+html body .envc,.ev-row,.mrow,.db-f,.fo-ev,.fo-rec,#an-recs li{position:relative;touch-action:pan-y}
 html body .hm-sw{position:absolute!important;right:8px!important;top:50%!important;transform:translateY(-50%)!important;z-index:6;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;width:auto!important;height:32px!important;min-height:32px!important;margin:0!important;padding:0 14px 0 12px!important;border:0!important;border-radius:999px!important;background:#b3392a!important;color:#fff!important;font:700 13px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 10px -5px rgba(120,30,20,.7)}
 html body .hm-swiped{padding-right:108px!important}
 /* the red "<" handle: shows on phones that a row can be removed */
@@ -15640,19 +15675,7 @@ html body .hm-swiped>.hm-cue{display:none!important}
 .hm-sw svg{width:15px!important;height:15px!important;flex:none}
 html body .hm-swiped.envc .envc-act,html body .hm-swiped :is(.ib,.db-go,.so-del,.ev-n,.ev-go,.mx,.pill,.fo-hr,.fo-rm){visibility:hidden!important}
 #an-recs .sw-rm{display:none}
-@media screen and (pointer:coarse){html body :is(.envc-act .ib.dng,.db-f .so-del,.fo-rec .ib.dng,.fo-ev .ib.dng,.mrow .mx .ib.dng){display:none!important}}</style>
-<style>/* phones: one row says what it is and ">" says it opens. A tap goes in, a swipe to the left removes; the round buttons and the red handle stay off the row */
-@media screen and (max-width:700px) and (pointer:coarse){
-html body .hm-has>.hm-cue{display:none!important}
-html body .hm-has:not(.hm-swiped){padding-right:8px!important}
-html body #overview .envc .envc-act{display:none!important}
-html body #events .fo-card>.ib.fo-tg,html body #events .fo-card:not(.open)>.ib,html body #events .fo-card>.ib.dng,html body #events .fo-demo .fo-ev>.ib:not(.dng),html body #events .db-card li>.db-eye{display:none!important}
-html body #overview .envc:not(.hm-swiped),html body #events :is(.fo-card,.fo-demo .fo-ev,.fo-rec):not(.hm-swiped){padding-right:30px!important;cursor:pointer}
-html body #overview .envc::after,html body #events :is(.fo-card,.fo-demo .fo-ev,.fo-rec)::after{content:"";position:absolute;right:13px;top:50%;width:8px;height:8px;margin-top:-5px;border-top:2.2px solid currentColor;border-right:2.2px solid currentColor;transform:rotate(45deg);pointer-events:none}
-html body #events .fo-card.open::after{transform:rotate(135deg)}
-html body #overview .envc.hm-swiped::after,html body #events .hm-swiped::after{display:none}
-html body #events .fo-rec .fo-rn{box-shadow:none!important;background:none!important;border:0!important;transform:none!important}
-}</style>
+@media screen and (pointer:coarse){html body :is(.envc-act .ib.dng,.db-f .so-del,.fo-rec .ib.dng,.fo-ev .ib.dng,.fo-card>.ib.dng,.mrow .mx .ib.dng){display:none!important}}</style>
 <script>/* Each row that can be removed has a small red "<" handle: a tap on it, or a swipe to the left anywhere on the row, shows the red pill.
 A tap on the pill removes it, through the row's own remove button. The handle and the swipe alone remove nothing. */
 (function(){
@@ -15908,7 +15931,7 @@ window.LiveRadar=(function(){
   /* a fold mark carries no key of its own; set on the element so no app-wide button style paints one */
   function bare(b){ [['background','transparent'],['border','0'],['box-shadow','none'],['color','rgba(255,224,150,.45)']].forEach(function(q){ b.style.setProperty(q[0],q[1],'important'); }); }
   function ico(d,size){ return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
-  function addFile(){ close(); idle=false; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); }
+  function addFile(){ close(); idle=false; window.HMTORADAR=true; window.show('source'); if(window.ANOPEN) window.ANOPEN(0); window.scrollTo(0,0); }
   function player(c){
     var go=c.querySelector('.hc-go');
     if(!go.querySelector('.hc-up')){
@@ -16079,7 +16102,8 @@ window.LiveRadar=(function(){
     chip.textContent=deep?'AI':ai.busy?'AI\u2026':''; chip.hidden=!chip.textContent;
     player(c);
     var v=c.querySelector('.hc-verdict');
-    var lv=eased?0:level(); v.dataset.l=msgs.length?lv:''; v.dataset.s=eased?'ease':lv>=2?'high':lv?'mid':'calm';
+    var whole=rp&&!rp.timer&&rp.pos>=rp.all.length; if(whole) eased=false;      /* the whole talk on screen: its highest point speaks */
+    var lv=whole?Math.min(3,top):eased?0:level(); v.dataset.l=msgs.length?lv:''; v.dataset.s=eased?'ease':lv>=2?'high':lv?'mid':'calm';
     v.querySelector('strong').textContent=eased?'CALMING':WORDS[lv]; v.querySelector('.hc-mean').textContent=eased?'Someone is trying to calm things.':msgs.length?WHY[lv]:'No words heard yet.';
     v.querySelector('em').textContent='';      /* the headline and the bar already say the level */
     v.querySelector('.hc-bar').setAttribute('aria-label',['Low risk','Watch','Raised risk','High risk'][lv]);
@@ -16126,7 +16150,7 @@ window.LiveRadar=(function(){
     if(!p.list.length) head.appendChild(el('strong','','No pattern yet'));
     else [['Toxic',bad,'hc-t'],['Pre-toxic',early,'hc-pre']].forEach(function(g){ head.appendChild(el('strong',g[2],g[0]+' '+g[1].length)); });
     if(wide&&p.tones.length) head.appendChild(el('span','',p.tones.slice(0,2).join(' \u00b7 ')));
-    var vb=phan&&phan.vibe; var vn=c.querySelector('.hc-vibe'); vn.textContent=vb&&typeof vb.score==='number'?vb.score+'/10':'\u2013'; vn.title='Vibe';
+    var vb=phan&&phan.vibe; var vn=c.querySelector('.hc-vibe'); vn.textContent=vb&&typeof vb.score==='number'?vb.score+'/10':''; vn.hidden=!vn.textContent; vn.title='Vibe';
     pat.appendChild(head);
     /* every pattern found, by its code and name; a tap on the window explains them */
     if(!wide&&p.list.length){ var all=el('div','hc-all'); p.list.forEach(function(x){ var one=el('span',x.toxic?'hc-t':'hc-pre'); one.appendChild(el('b','',x.code)); one.appendChild(document.createTextNode(x.name)); all.appendChild(one); }); pat.appendChild(all); }
@@ -16331,7 +16355,58 @@ window.LiveRadar=(function(){
   var back='overview';
   document.addEventListener('click',function(){ var s=document.querySelector('main>section[id]:not(.hide)'); if(s&&s.id!=='radar') back=s.id; },true);
   function leave(){ var s=document.getElementById('radar'); if(!s||s.classList.contains('hide')) return; close(); window.show(back); window.scrollTo(0,0); }
-  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
+  return {confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,saved:function(){ return !!rp; },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
+})();
+</script>
+<style>/* the Radar's keys on a person's pages: one row at the foot, the way back first */
+#rk{position:fixed;right:0;bottom:0;z-index:60;display:flex;justify-content:center;gap:8px;padding:6px 0 calc(9px + env(safe-area-inset-bottom));pointer-events:none}
+#rk[hidden]{display:none}
+html body #rk button{pointer-events:auto;width:52px;height:48px;min-width:0;margin:0;padding:0;border-radius:12px;border:1px solid #8a6a1f!important;display:grid;place-items:center;font-size:13px;font-weight:800;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.4),0 3px 0 #3a2c08!important}
+html body #rk button:is([data-k=radar],[aria-current=page]){color:#140f05!important;background:linear-gradient(180deg,#ffc04a,#f7a21b)!important}
+body.rk main{padding-bottom:84px}
+/* the chart's line switches fold behind one small key, so no name shows twice */
+.rk-lay{display:none}
+html body.rk .rk-lay{display:inline-grid;place-items:center;width:34px;height:30px;min-width:0;margin:4px 0 0;padding:0;border-radius:8px;border:1px solid #8a6a1f!important;color:#3a2c08!important;background:linear-gradient(180deg,#fffdf6,#f1e6c8)!important}
+.rk-lay svg{width:20px;height:20px;fill:none!important;stroke:#3a2c08!important}
+html body.rk .layb:not([data-open]){display:none!important}
+</style>
+<script>
+(function(){
+  var d=document, KEYS=[['radar','Radar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/>'],['profiles','Profile','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'],['fem','FEM'],['tem','TEM'],['hr','HR'],['dem','DEM']];
+  var on=false, at='', bar=null, only=d.createElement('style'); d.head.appendChild(only);
+  function svg(p){ return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+p+'</svg>'; }
+  function build(){
+    if(bar) return; bar=d.createElement('nav'); bar.id='rk'; bar.setAttribute('aria-label','Radar keys'); bar.hidden=true;
+    KEYS.forEach(function(k){ var b=d.createElement('button'); b.type='button'; b.dataset.k=k[0]; b.title=k[1]; b.setAttribute('aria-label',k[1]); if(k[2]) b.innerHTML=svg(k[2]); else b.textContent=k[1]; b.onclick=function(){ go(k[0]); }; bar.appendChild(b); });
+    d.body.appendChild(bar);
+    [].forEach.call(d.querySelectorAll('main>section .layb'),function(l){ var b=d.createElement('button'); b.type='button'; b.className='rk-lay x3d'; b.title='Chart lines'; b.setAttribute('aria-label','Chart lines'); b.setAttribute('aria-expanded','false'); b.innerHTML=svg('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'); b.onclick=function(){ var open=l.toggleAttribute('data-open'); b.setAttribute('aria-expanded',String(open)); }; l.parentNode.insertBefore(b,l); });
+    var m=d.querySelector('main'); new MutationObserver(function(){ if(on) setTimeout(paint,0); }).observe(m,{subtree:true,attributes:true,attributeFilter:['class']});
+    addEventListener('resize',function(){ if(on) paint(); });
+  }
+  function end(){ on=false; only.textContent=''; d.body.classList.remove('rk'); if(bar) bar.hidden=true; }
+  /* which of the row's pages is on the screen; anywhere else the row goes away */
+  function paint(){
+    if(!on) return;
+    var has=function(id){ var e=d.getElementById(id); return !!e&&!e.classList.contains('hide'); };
+    var page=has('profiles')||has('policies')?'profiles':has('fem')?'fem':has('tem')?'tem':has('temtrac')?'hr':has('dem')?'dem':'';
+    if(!page){ end(); return; }
+    d.body.classList.add('rk'); bar.hidden=false; var bg=getComputedStyle(d.body).backgroundColor; bar.style.background=/rgba\(.*, 0\)/.test(bg)?'':bg; bar.style.left=Math.max(0,d.querySelector('main').getBoundingClientRect().left)+'px';
+    [].forEach.call(bar.children,function(b){ if(b.dataset.k===page) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  }
+  function go(k){
+    if(k==='radar'){ end(); window.show('radar'); window.scrollTo(0,0); window.LiveRadar.ready(); return; }
+    window.show(k); window.scrollTo(0,0); paint();
+  }
+  /* a tap on a figure: that person alone, while a saved talk is on the Radar */
+  window.HmRadarPerson=function(who){
+    if(!window.LiveRadar.saved()) return;
+    build(); at=String(who); on=true; window.show('profiles');
+    var sel='#prof-body .prof-card[data-who="'+CSS.escape(at)+'"]';
+    only.textContent=d.querySelector(sel)?'#prof-body .prof-card:not([data-who="'+CSS.escape(at)+'"]){display:none!important}':'';
+    window.scrollTo(0,0); paint();
+  };
+  /* leaving by the menu shows every page in full again */
+  d.addEventListener('click',function(e){ if(on&&e.target.closest&&e.target.closest('.nv')) end(); },true);
 })();
 </script>
 <style>/* phones: the analysis lines up. Buttons are as wide as their words, Back sits left and Next right, and each way of adding has its own column */
@@ -16546,6 +16621,14 @@ html body #hm-con#hm-con#hm-con#hm-con[data-words] .hc-words{display:block!impor
 /* analyse is always the last key */
 html body #vr-win#vr-win[data-stage=listen] .vr-acts>[data-vr=tosave]{order:1}html body #vr-win#vr-win[data-stage=listen] .vr-acts>[data-vr=tosend]{order:2}
 html body #vr-win#vr-win .vr-acts .vr-act:disabled{opacity:.35;cursor:default}
+/* the database stands beside the Other box */
+#vr-toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2000;margin:0;max-width:86vw;padding:10px 14px;border-radius:12px;background:#171209;color:#f2e2b0;border:1px solid rgba(226,182,73,.6);font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#vr-toast[hidden]{display:none}
+#source #so-v9 .v9-pair{display:flex;align-items:center;gap:8px;flex:0 1 500px;min-width:0}
+#source #so-v9 .v9-pair>.v9-other{flex:1 1 0!important;min-width:0}
+html body #source #so-v9 .v9-db{flex:none;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:50%!important;border:1px solid var(--v9l2)!important;background:var(--v9f)!important;color:var(--v9i)!important;box-shadow:0 3px 0 var(--v9l2)!important}
+@media screen and (max-width:700px){#source #so-v9 .v9-pair{flex:1 1 100%;gap:6px}html body #source #so-v9 .v9-db{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
+html body #events .fo-rec .ib.fo-radar{background:#f7a21b!important;color:#140f05!important;border:1px solid #ffd47a!important;border-radius:9px!important}
 html:not(.vip) body:not(.live-radar) #radar{visibility:hidden}
 /* the screen starts with the radar: no row above it, and on a phone it stands beside the side icons */
 html body #hm-con#hm-con .hc-head{display:none!important}
@@ -17641,6 +17724,25 @@ html body #sbar#sbar#sbar.open #sbf-login *{font-weight:500!important}
 /* a short graph; the patterns list takes the rest */
 html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) .hc-mid{flex:1 1 0!important}
 html body:not(.graph-off) #hm-con#hm-con#hm-con:not([data-more]):not([data-big]) #hm-trk{flex:0 0 176px!important;height:176px!important}
+}
+</style>
+<style id="rows-phone">
+.row-go,.fo-tools{display:none}
+@media screen and (max-width:700px){
+/* a row: ">" goes deeper, a swipe to the left removes */
+html body .hm-has>.hm-cue.hm-cue.hm-cue{display:none!important}
+html body .hm-has.hm-has:not(.hm-swiped){padding-right:12px!important}
+html body .row-go{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;color:inherit;margin-left:auto}
+html body .row-go svg{width:22px!important;height:22px!important}
+html body .hm-swiped .row-go{visibility:hidden}
+html body #overview #env-cards li.envc .envc-act,html body #fo-list li.fo-card>.ib,html body #fo-list .fo-demo .fo-ev>.ib,html body #fo-list .fo-rec>.ib.dng,html body #overview .mrow .mx .ib[aria-label^="Edit"]{display:none!important}
+html body #overview #env-cards li.envc{cursor:pointer}
+html body #overview #env-cards li.envc>.row-go{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}
+html body #fo-list li.fo-card.open>.row-go{transform:rotate(90deg)}
+html body #fo-list li.fo-card>.row-go{grid-column:-2/-1;justify-self:end}
+html body #fo-list .fo-rec,html body #fo-list .fo-demo .fo-ev{cursor:pointer}
+html body #fo-list .fo-tools{display:flex;gap:8px;padding:6px 8px}
+html body #fo-list .fo-tl{flex:1;min-height:34px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 }
 </style>
 <script id="chat-in-bar">/* phones: the chat button sits in the top bar with the other controls, never over a row */
