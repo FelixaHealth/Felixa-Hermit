@@ -10,7 +10,7 @@ V = bp.V
 # the floating Request access button: the turning 3D globe, drawn by assets/globe3d.js
 GLOBE = """<button id="globe" type="button" aria-label="Request access to Felixa Phantom"><span class="lab">Request access</span><span class="orb"><canvas class="g3d" width="176" height="176" aria-hidden="true"><img src="/assets/master-globe.webp" alt="" width="88" height="88"></canvas></span></button>"""
 MODAL = bp.MODAL.replace('What would you use Hermit for?', 'What would you use Phantom for?')
-NAV = [("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy"), ("downloads", "Downloads")]
+NAV = [("use-cases", "Use cases"), ("privacy", "Privacy"), ("library", "Library"), ("buy", "Buy"), ("downloads", "Downloads")]
 GREEN = [("#FFE55C", "#C6F58A"), ("#FFC83A", "#8FE85A"), ("#FF9A1F", "#4DBB2B"), ("#F2700F", "#2A7D18"), ("#F2540F", "#2F8F1B"),
          ("#E2B65A", "#7BDC4A"), ("#443B2A", "#2A4426"), ("#F2CE7B", "#A9EE7E"), ("#FFE9A8", "#D5F9B5"), ("#FFD25A", "#9BEA68"), ("#FFB347", "#6FD444"), ("#302B23", "#26332A"), ("#120F08", "#0C130E"), ("#2A1400", "#0B1F08"), ("#2A1600", "#0B1F08"), ("#1A1100", "#0A1A06"), ("rgba(226,182,90", "rgba(123,220,74"), ("rgba(255,154,31", "rgba(77,187,43"),
          ("rgba(255,200,58", "rgba(143,232,90"), ("rgba(255,229,92", "rgba(198,245,138")]
