@@ -18653,6 +18653,7 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     ['demtrac','table.tox-t','Calming behaviours','Each kind of calming move, and the messages that carry it.'],
     ['empathy','.ew-bars','Care for each other','How often people showed care, and how often someone struggling was brushed off.'],
     ['patterns','#patterns','Early warning patterns','Small habits that often come before an open argument.'],
+    ['profiles','#prof-body','Profiles','One card for each person: how much they wrote, how high the tension stood after their messages, and the role they took in a pattern. It describes this chat only.'],
     ['results','forecast','What may come next','The chance of each outcome over the next 20 messages. It is an estimate, and people can change course.']
   ];
   function pick(page,sel){
@@ -18708,9 +18709,29 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     var quotes=lines.filter(function(x){ return x.marks.length||x.tags.length; }).map(function(x){
       return {n:x.n,at:x.at?String(x.at).slice(0,16).replace('T',' '):'',who:code(x),pid:x.pid,stage:x.stage,tags:x.tags,text:x.text};
     });
-    return {v:2,head:head,sub:sub,top:top,count:lines.length,people:order.map(function(k){ return people[k]; }),between:between,tips:tips,graphs:charts_,extra:extra,quotes:quotes,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color};
+    var ids=(typeof PTB!=='undefined'&&PTB.res&&PTB.res.writers&&PTB.res.writers.ids)||{}, short=function(n){ var id=ids[n]; if(id) return String(id).slice(2,6); var l=lines.filter(function(x){ return x.who===n; })[0]; return l?code(l):String(n); };
+    var points=[]; lines.forEach(function(x){ ['T','I','E','B'].forEach(function(m){ if(x.marks.indexOf(m)>=0) points.push({m:m,n:x.n,at:x.at?String(x.at).slice(11,16):'',who:code(x),text:x.text}); }); });
+    var flows=((typeof PTB!=='undefined'&&PTB.res&&PTB.res.patterns)||[]).map(function(q){ var steps=((q.mechanism&&q.mechanism.steps)||[]).map(function(t){ return {who:short(t.who),n:t.n,label:t.label||'',type:t.type||'',text:t.excerpt||''}; }); return {name:q.name,def:q.definition||'',sure:q.confidence||'',steps:steps}; }).filter(function(q){ return q.steps.length; });
+    var told_={}; points.forEach(function(q){ told_[q.n]=1; }); quotes=quotes.filter(function(q){ return !told_[q.n]; });      /* a message shown as a tension point is not quoted a second time */
+    return {points:points,flows:flows,stages:lines.map(function(x){ return x.stage; }),v:2,head:head,sub:sub,top:top,count:lines.length,people:order.map(function(k){ return people[k]; }),between:between,tips:tips,graphs:charts_,extra:extra,quotes:quotes,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color};
   }
   var COL=['#7fae5a','#c9a227','#f08a1d','#d9573a','#b5301c'];
+  var POINT={T:['First sign of tension',1],I:['First hostile message',2],E:['Hostility feeds itself',3],B:['Breakdown',4]};
+  function tension(r){
+    if(!r.stages||!r.stages.length) return '';
+    var mark={}; (r.points||[]).forEach(function(q){ mark[q.n]=(mark[q.n]||'')+q.m; });
+    var bars='<div class="heat">'+r.stages.map(function(v,i){ return '<i style="height:'+(8+v*19)+'px;background:'+COL[v]+'">'+(mark[i+1]?'<em>'+mark[i+1]+'</em>':'')+'</i>'; }).join('')+'</div><div class="ax"><span>Message 1</span><span>'+r.stages.length+'</span></div>';
+    var seen=[]; (r.points||[]).forEach(function(q){ var g=seen[seen.length-1]; if(g&&g.n===q.n){ g.ms.push(q.m); } else seen.push({ms:[q.m],n:q.n,at:q.at,who:q.who,text:q.text}); });
+    var list=seen.map(function(q){ var top=POINT[q.ms[q.ms.length-1]]; return '<div class="chip pt">'+q.ms.map(function(m){ return '<b class="badge" style="background:'+COL[POINT[m][1]]+'">'+m+'</b>'; }).join('')+'<div><small>'+esc(q.ms.map(function(m){ return POINT[m][0]; }).concat(['#'+q.n,q.at,q.who]).filter(Boolean).join(' \u00b7 '))+'</small><p>\u201c'+esc(q.text)+'\u201d</p></div></div>'; }).join('');
+    return card('Tension points','The moments where the conversation changed step. Taller bars mean higher tension, and each letter marks where a step began.',bars+(list||'<p>No tension point was reached.</p>'));
+  }
+  function flows(r){
+    return (r.flows||[]).map(function(q){
+      var left=q.steps[0].who;
+      var steps=q.steps.map(function(t,i){ var side=t.who===left?'l':'r'; return (i?'<div class="arrow '+side+'">'+(side==='r'?'\u2198':'\u2199')+'</div>':'')+'<div class="step '+side+'"><small><b>'+esc(t.who)+'</b> \u00b7 #'+t.n+' \u00b7 '+esc(t.label)+'</small><p>\u201c'+esc(t.text)+'\u201d</p></div>'; }).join('');
+      return card('Pattern: '+q.name,q.def+(q.sure?' Confidence: '+q.sure+'.':''),'<div class="flow">'+steps+'</div>');
+    }).join('');
+  }
   function card(title,why,inner){ return '<section class="rc"><h2>'+esc(title)+'</h2>'+(why?'<p class="why">'+esc(why)+'</p>':'')+inner+'</section>'; }
   function body(r){
     var toxic=r.people.reduce(function(n,x){ return n+x.hot; },0), max=Math.max.apply(null,[1].concat(r.people.map(function(x){ return x.hot; })));
@@ -18718,6 +18739,7 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     h+='<div class="tiles">'+[[r.count,'messages'],[r.people.length,'people'],[toxic,'toxic'],[r.between.length,'patterns']].map(function(t){ return '<div><strong>'+t[0]+'</strong><small>'+t[1]+'</small></div>'; }).join('')+'</div>';
     h+=card('Who sent the sharp messages','Each bar counts one person\u2019s messages with toxic wording. It shows the words used, and leaves the reason open.',r.people.map(function(x){ return '<div class="row"><b class="who">'+esc(x.who)+'</b><span class="tr"><i style="width:'+Math.round(100*x.hot/max)+'%"></i></span><strong>'+x.hot+' of '+x.all+'</strong></div>'; }).join(''));
     if(r.between.length) h+=card('Between people','Moves one person repeatedly made towards another.',r.between.map(function(t){ return '<p class="chip">'+esc(t.replace(/^In messages from /,''))+'</p>'; }).join(''));
+    h+=tension(r)+flows(r);
     r.graphs.forEach(function(g){ h+=card(g.title,g.why,'<div class="pic">'+g.pic+'</div>'); });
     r.extra.forEach(function(x){ h+=card(x.title,'How the group as a whole was doing.',x.pics.map(function(c){ return '<div class="pic">'+c+'</div>'; }).join('')+x.lines.map(function(l){ return '<p>'+esc(l)+'</p>'; }).join('')); });
     if(r.tips.length) h+=card('Try next','Small steps that lower the heat.',r.tips.map(function(t,i){ return '<p class="chip"><b>'+(i+1)+'</b> '+esc(t)+'</p>'; }).join(''));
@@ -18731,7 +18753,7 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
   var RGB=/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,\/]\s*([\d.]+))?\s*\)/g;
   function turn(value,kind){ return value.replace(RGB,function(m,r,g,b,al){
     var c=hsl(+r,+g,+b), h=c[0], q=c[1], l=c[2];
-    if(kind==='face'){ if(l>=0.3) return m; l=0.985-l*0.3; q=q*0.55; }
+    if(kind==='face'){ if(l>=0.3||q>0.4&&l>=0.18&&(al===undefined||+al>0.7)) return m; l=0.985-l*0.3; q=q*0.55; }
     else if(kind==='ink'){ if(l<=0.55) return m; if(q>0.45&&l<0.93) l=0.3; else { l=Math.max(0.1,Math.min(0.36,1-l)); q=q*0.5; } }
     else { if(l<0.25){ l=0.93-l*0.4; q=q*0.4; } else if(l>0.8){ l=Math.max(0.2,1-l); q=q*0.4; } else return m; }
     return 'hsla('+Math.round(h)+','+Math.round(q*100)+'%,'+Math.round(l*100)+'%,'+(al===undefined?1:al)+')';
@@ -18754,6 +18776,9 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     +'.rb .hero{display:flex;gap:12px;align-items:center}.rb .hero h2{font-size:18px;color:#f4ecd8}.rb.white .hero h2{color:#1d190f}.rb .hero p.why{margin:2px 0 0}.rb .s{flex:none;width:56px;height:56px;border-radius:15px;display:grid;place-items:center;font-size:21px;color:#fff;box-shadow:inset 0 2px 0 #fff4,0 5px 0 #0008}.rb.white .s{box-shadow:inset 0 2px 0 #fff4,0 4px 0 #0003}'
     +'.rb .tiles{display:flex;gap:6px}.rb .tiles>div{flex:1;margin:0;padding:7px 2px;text-align:center}.rb .tiles strong{display:block;font-size:20px;color:#f7a21b}.rb.white .tiles strong{color:#b06f00}'
     +'.rb .row{display:flex;align-items:center;gap:8px;min-height:30px}.rb .who{width:46px;text-align:center;font-size:11px;color:#140f05;background:linear-gradient(180deg,#ffd47a,#e09a1a);border-radius:7px;padding:3px 0;box-shadow:0 2px 0 #0009}.rb.white .who{box-shadow:0 2px 0 #0003}.rb .tr{flex:1;height:10px;border-radius:6px;background:#0a0905;box-shadow:inset 0 2px 3px #000}.rb.white .tr{background:#eee8d8;box-shadow:inset 0 1px 3px #0003}.rb .tr i{display:block;height:10px;border-radius:6px;background:linear-gradient(180deg,#fff6,#d9573a 45%,#d9573a)}.rb .row strong{min-width:52px;text-align:right;font-size:13px}'
+    +'.rb .heat{display:flex;gap:2px;align-items:flex-end;height:104px;border-bottom:1px solid #8a794455}.rb .heat i{flex:1;min-width:0;border-radius:3px 3px 0 0;position:relative;box-shadow:inset 0 2px 0 #fff5,inset -2px 0 0 #0002}.rb .heat em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:800 11px system-ui;color:#ffe08a}.rb.white .heat em{color:#7a5200}.rb .ax{display:flex;justify-content:space-between;font-size:11px;color:#a99a72;margin:3px 0 4px}'
+    +'.rb .pt{display:flex;gap:9px;align-items:flex-start}.rb .badge{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;box-shadow:0 2px 0 #0006}.rb .chip.pt b.badge{color:#fff}'
+    +'.rb .flow{display:flex;flex-direction:column}.rb .step{width:80%;background:#0f0d08;border-radius:12px;padding:6px 10px;box-shadow:0 3px 0 #0005}.rb .step.r{align-self:flex-end;background:#261c0a}.rb.white .step{background:#f4f1e8;box-shadow:0 3px 0 #0000001a}.rb.white .step.r{background:#fdf0d2}.rb .step small b{color:#f7a21b}.rb.white .step small b{color:#8a5d00}.rb .arrow{align-self:center;color:#f7a21b;font-size:17px;line-height:1.1}'
     +'.rb .pic table{width:100%}.rb .pic td:first-child,.rb .pic th:first-child{min-width:150px}.rb .chip{background:#0f0d08;border-radius:10px;padding:6px 10px;margin-top:5px}.rb.white .chip{background:#f7f3e8}.rb .chip b{color:#f7a21b}.rb.white .chip b{color:#b06f00}.rb .pic{overflow-x:auto;max-width:100%}.rb .pic+.pic{margin-top:8px}';
   async function open(){
     if(typeof PTB==='undefined'||!PTB.res){ window.show('results'); return; }
