@@ -16182,7 +16182,7 @@ window.LiveRadar=(function(){
     ['Nothing to do.','Watch. Do not step in yet.','Remind them of the rules, in private.','Separate them. Follow your rules.']];
   var WORDS=['CALM','WATCH','SLOW DOWN','STOP'], WHY=['No warning signs heard.','One early sign. It may pass.','The signs repeat, or the AI agrees.','This is a fight now.'];
   var dismissed=0, hush=false;
-  function place(){ try{ var v=localStorage.getItem('rec.who'); if(v!==null&&+v<3&&PLACES[+v]) return +v; }catch(e){} return 0; }
+  function place(){ try{ if(document.documentElement.classList.contains('wiz')){ var w={romantic:0,work:1,social:3}[localStorage.getItem('wizard.env')||'social']; if(w!==undefined) return w; } var v=localStorage.getItem('rec.who'); if(v!==null&&+v<3&&PLACES[+v]) return +v; }catch(e){} return 0; }      /* Wizard: its top menu is the situation (Romantic: private, Business: workplace, Social: online community) */
   function danger(){ return msgs.slice(Math.max(dismissed,msgs.length-4)).some(function(m){ return (m.tags||[]).some(function(t){ return t==='Threat'||t==='High Risk'||t==='Self-harm'; }); }); }
   /* two steps: one sign only asks the person to watch. The alarm needs the sign to repeat (how often depends on the sensitivity, and banter-heavy places need one more) or the AI to agree. A threat does not wait */
   function level(){
