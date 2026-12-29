@@ -18674,17 +18674,18 @@ html.wiz #wz-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke
 })();
 </script>
 <style id="hmrep-style">
-#fullrep{max-width:760px}
-#fullrep .hr-bar{display:flex;align-items:center;gap:6px;min-width:0;position:sticky;top:0;z-index:2;padding:4px 0;background:var(--bg,#0b0b0e)}
-#fullrep .hr-bar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffc94a;font-size:14px}
-html body #fullrep button.hr-k{flex:none;width:33px!important;height:34px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:10px!important;border:1px solid rgba(226,182,73,.55)!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;color:#f2e2b0!important;box-shadow:0 3px 0 #000!important;cursor:pointer}
-html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
-#fullrep .hr-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#fullrep h2{margin:14px 0 4px;font-size:15px;color:#ffc94a}
-#fullrep h3{margin:8px 0 2px;font-size:13px;color:#c9a24a}
-#fullrep p{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
-#fullrep p small{color:#a99a72}
-#fullrep .hr-chart svg{max-width:100%;height:auto}
+.hr-host{max-width:760px}
+#reports.hr-has:not(.hr-numbers)>:not(#rp-full){display:none!important}
+.hr-host .hr-bar{display:flex;align-items:center;gap:6px;min-width:0;position:sticky;top:0;z-index:2;padding:4px 0;background:var(--bg,#0b0b0e)}
+.hr-host .hr-bar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffc94a;font-size:14px}
+html body .hr-host button.hr-k{flex:none;width:33px!important;height:34px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;display:grid;place-items:center;border-radius:10px!important;border:1px solid rgba(226,182,73,.55)!important;background:linear-gradient(180deg,#262012,#0e0b06)!important;color:#f2e2b0!important;box-shadow:0 3px 0 #000!important;cursor:pointer}
+html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!important;border-color:#ffd47a!important}
+.hr-host .hr-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hr-host h2{margin:14px 0 4px;font-size:15px;color:#ffc94a}
+.hr-host h3{margin:8px 0 2px;font-size:13px;color:#c9a24a}
+.hr-host p{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.hr-host p small{color:#a99a72}
+.hr-host .hr-chart svg{max-width:100%;height:auto}
 #hmrep-busy{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0b0b0e;color:#ffc94a;font:800 16px var(--font,system-ui)}
 </style>
 <script id="hmrep-code">
@@ -18884,36 +18885,61 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     +'.rb .pt{display:flex;gap:9px;align-items:flex-start}.rb .badge{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;box-shadow:0 2px 0 #0006}.rb .chip.pt b.badge{color:#fff}'
     +'.rb .flow{display:flex;flex-direction:column}.rb .step{width:80%;background:#0f0d08;border-radius:12px;padding:6px 10px;box-shadow:0 3px 0 #0005}.rb .step.r{align-self:flex-end;background:#261c0a}.rb.white .step{background:#f4f1e8;box-shadow:0 3px 0 #0000001a}.rb.white .step.r{background:#fdf0d2}.rb .step small b{color:#f7a21b}.rb.white .step small b{color:#8a5d00}.rb .arrow{align-self:center;color:#f7a21b;font-size:17px;line-height:1.1}'
     +'.rb .pic table{width:100%}.rb .pic td:first-child,.rb .pic th:first-child{min-width:150px}.rb .chip{background:#0f0d08;border-radius:10px;padding:6px 10px;margin-top:5px}.rb.white .chip{background:#f7f3e8}.rb .chip b{color:#f7a21b}.rb.white .chip b{color:#b06f00}.rb .pic{overflow-x:auto;max-width:100%}.rb .pic+.pic{margin-top:8px}';
-  async function open(){
-    if(typeof PTB==='undefined'||!PTB.res){ window.show('results'); return; }
-    var busy=el('div','','Collecting your report'); busy.id='hmrep-busy'; document.body.appendChild(busy);
+  var made=null, busyNow=false;      /* the report of the result on screen, collected once */
+  function live(){ return typeof PTB!=='undefined'&&!!PTB.res&&!!PTB.meta&&PTB.meta.source==='live'; }
+  async function build(){
+    if(made&&made.res===PTB.res) return made.rep;
+    var busy=el('div','','Collecting your report'); busy.id='hmrep-busy'; document.body.appendChild(busy); busyNow=true;
     var start=[].slice.call(document.querySelectorAll('main>section[id]:not(.hide)')).filter(function(x){ return x.id!=='fullrep'; })[0];
     try{
-      var got=await collect(busy), d=new Date(), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      now=Object.assign({id:'r'+d.getTime().toString(36),space:space,project:(function(){ try{ return JSON.parse(localStorage.getItem('hermit.fileenv.projects.v1.'+space)||'{}').cur||''; }catch(e){ return ''; } })(),made:d.getTime(),title:'Report \u00b7 '+d.getDate()+' '+MON[d.getMonth()]+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},got);
+      var res=PTB.res, got=await collect(busy), d=new Date(), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var r=Object.assign({id:'r'+d.getTime().toString(36),space:space,project:(function(){ try{ return JSON.parse(localStorage.getItem('hermit.fileenv.projects.v1.'+space)||'{}').cur||''; }catch(e){ return ''; } })(),made:d.getTime(),title:'Report \u00b7 '+d.getDate()+' '+MON[d.getMonth()]+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},got);
+      var sig=(window.HMLINES?window.HMLINES():[]).map(function(x){ return x.n+x.text+x.at; }).join('|'), h=5381; for(var i=0;i<sig.length;i++) h=((h<<5)+h+sig.charCodeAt(i))|0; r.id='r'+(h>>>0).toString(36);
+      var had=saved.filter(function(x){ return x.id===r.id; })[0]; if(had){ r.made=had.made; r.title=had.title; r.project=had.project; }
+      try{ await store('readwrite',function(o){ return o.put(r); }); await refresh(); }catch(e){}
+      made={res:res,rep:r};
       if(start) window.show(start.id);
-      paint();
-    }finally{ busy.remove(); }
+      return r;
+    }finally{ busy.remove(); busyNow=false; }
   }
+  async function open(){
+    if(typeof PTB==='undefined'||!PTB.res){ window.show('results'); return; }
+    if(live()){ window.show('reports'); window.scrollTo(0,0); inPage(); return; }
+    now=await build(); paint();
+  }
+  /* the Reports page shows the report of the last run */
+  async function inPage(){
+    var page=document.getElementById('reports'); if(!page||page.classList.contains('hide')||busyNow) return;
+    var host=document.getElementById('rp-full');
+    if(!live()){ if(host) host.remove(); page.classList.remove('hr-has','hr-numbers'); return; }
+    var r=await build();
+    if(!host){ host=el('div','hr-host'); host.id='rp-full'; page.querySelector('.top').after(host); }
+    page.classList.add('hr-has');
+    if(host.dataset.r!==r.id){ page.classList.remove('hr-numbers'); draw(host,r,true); }
+  }
+  (function(){ var page=document.getElementById('reports'); if(page) var shown=false; new MutationObserver(function(){ var v=!page.classList.contains('hide'); if(v===shown) return; shown=v; if(v) inPage(); }).observe(page,{attributes:true,attributeFilter:['class']}); document.addEventListener('ptb-runs',function(){ setTimeout(inPage,0); }); })();
   var ICON={moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>',back:'<path d="M15 5l-7 7 7 7"/>',save:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',ok:'<path d="M5 13l4 4L19 7"/>',down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',num:'<path d="M6 3h12v18H6zM3 7h3M3 12h3M3 17h3M10 8h5M10 12h5"/>'};
   function key(n,label,tap,on){ var b=el('button','hr-k'+(on?' on':'')); b.type='button'; b.title=label; b.setAttribute('aria-label',label); b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'; b.onclick=tap; return b; }
   var back='overview';
-  function paint(){
-    if(!sec){ sec=el('section','hide'); sec.id='fullrep'; document.querySelector('main').appendChild(sec); }
-    var from=[].slice.call(document.querySelectorAll('main>section[id]:not(.hide)')).filter(function(x){ return x.id!=='fullrep'; })[0]; if(from) back=from.id;
-    var kept=saved.some(function(x){ return x.id===now.id; });
+  function draw(host,r,inside){
+    var again=function(){ if(inside) draw(host,r,true); else paint(); };
     var bar=el('div','hr-bar');
-    bar.append(key('back','Back',function(){ window.show(back); window.scrollTo(0,0); }),el('b','',now.title.replace('Report \u00b7 ','')),
-      key(paper()==='white'?'moon':'sun',paper()==='white'?'Black background':'White background',function(){ try{ localStorage.setItem(PAPER,paper()==='white'?'black':'white'); }catch(e){} paint(); }),
-      key('num','Numbers report',function(){ window.show('reports'); window.scrollTo(0,0); }),
-      key(kept?'ok':'save',kept?'Saved in the Database':'Save in the Database',function(){ store('readwrite',function(o){ return o.put(now); }).then(refresh).then(paint,function(){ alert('The report could not be saved on this device.'); }); },kept),
-      key('down','Download',function(){ file(now); }));
-    var text=el('div'); var css=el('style'); css.textContent=LOOK.replace(/\.rb/g,'#fullrep .rb'); text.innerHTML=sheet(now); text.prepend(css);
-    sec.textContent=''; sec.append(bar,text); window.show('fullrep'); window.scrollTo(0,0);
+    if(!inside) bar.append(key('back','Back',function(){ window.show(back); window.scrollTo(0,0); }));
+    bar.append(el('b','',r.title.replace('Report \u00b7 ','')),
+      key(paper()==='white'?'moon':'sun',paper()==='white'?'Black background':'White background',function(){ try{ localStorage.setItem(PAPER,paper()==='white'?'black':'white'); }catch(e){} again(); }),
+      key('num','Numbers report',function(){ if(inside){ document.getElementById('reports').classList.toggle('hr-numbers'); this.classList.toggle('on'); } else { window.show('reports'); window.scrollTo(0,0); } }),
+      key('down','Download',function(){ file(r); }));
+    var text=el('div'); var css=el('style'); css.textContent=LOOK.replace(/\.rb/g,'.hr-host .rb'); text.innerHTML=sheet(r); text.prepend(css);
+    host.dataset.r=r.id; host.textContent=''; host.append(bar,text);
+  }
+  function paint(){
+    if(!sec){ sec=el('section','hide hr-host'); sec.id='fullrep'; document.querySelector('main').appendChild(sec); }
+    var from=[].slice.call(document.querySelectorAll('main>section[id]:not(.hide)')).filter(function(x){ return x.id!=='fullrep'; })[0]; if(from) back=from.id;
+    draw(sec,now,false); window.show('fullrep'); window.scrollTo(0,0);
   }
   function file(r){
     var page='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>body{margin:0 auto;max-width:460px;padding:8px;background:'+(paper()==='white'?'#fff':'#0b0a08')+';color:'+(paper()==='white'?'#1d190f':'#f4ecd8')+';font:14px/1.45 Inter,system-ui,sans-serif}h1{color:'+(paper()==='white'?'#8a5d00':'#f7a21b')+';font-size:19px;margin:0}'+LOOK+'</style><h1>'+esc(r.title)+'</h1>'+sheet(r);
-    var a=document.createElement('a'), url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'})); a.href=url; a.download=r.title.replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ')+'.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },60000);
+    var a=document.createElement('a'), url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'})); a.href=url; a.download='Hermit '+r.title.replace(/:/g,'-').replace(/[^A-Za-z0-9 -]+/g,'').replace(/\s+/g,' ')+'.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },60000);
   }
   window.HMREPORT={open:open,list:function(){ return saved; },show:function(id){ var r=saved.filter(function(x){ return x.id===id; })[0]; if(r){ now=r; paint(); } },download:function(id){ var r=saved.filter(function(x){ return x.id===id; })[0]; if(r) file(r); }};
   if(window.HKEEP) window.HKEEP.space.then(function(sp){ space=sp||'local'; refresh(); }); else refresh();
