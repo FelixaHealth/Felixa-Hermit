@@ -14096,7 +14096,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* Felixa VIP: its own colours, and for a plan without the microphone, where to buy it (GET /api/gate/plan says both) */
   /* Wizard: the personal app (GET /api/gate/plan says brand wizard): its own bar and two tabs, the Radar and the Insights */
   var wizShown=false;
-  function wizLook(){ var on=!!(srv&&srv.brand==='wizard'); if(on&&wizShown) wizWords(); document.documentElement.classList.toggle('wiz',on); if(!on) return;
+  function wizLook(){ var on=window.HDOOR==='/wizard'||!!(srv&&srv.brand==='wizard'); if(on&&wizShown) wizWords(); document.documentElement.classList.toggle('wiz',on); if(!on) return;
     document.title='Wizard'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#3a0f1c';
     if(!wizShown){ wizShown=true; document.getElementById('wz-set').onclick=function(){ var s=document.getElementById('sbf-set'); if(s) s.click(); };
       document.getElementById('wz-out').onclick=function(){ fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'}).then(function(r){ if(r.ok){ try{ window.HKEEP.forget(); }catch(e){} location.replace('/login.html'); } }); };
@@ -14127,6 +14127,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var WZREPLY=['I would rather hear that from them directly.','I need time to think. I will answer later.','I heard you. I will decide in my own time.','I will not take sides. I will talk to each of you.','I would like to be part of this.','I would rather hear that from them directly.','I need time to think. I will answer later.','Thank you for the help. I also need to decide for myself.','I hear you. I would like to understand the reason.','I want to talk about this when we are both calm.','I will not pass that on. Let us talk about it together.','Can we go back to what we agreed?'];
   function esc2(s){ return s.replace(/[<>&]/g,''); }
   function wizWords(){ var root=document.getElementById('radar'); if(!root) return; var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n; while((n=w.nextNode())){ if(/Radar/i.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard'); } root.querySelectorAll('[title],[aria-label]').forEach(function(e){ ['title','aria-label'].forEach(function(a){ var v=e.getAttribute(a); if(v&&/radar/i.test(v)) e.setAttribute(a,v.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard')); }); }); }
+  if(window.HDOOR==='/wizard'){ var wizGo=function(){ try{ wizLook(); }catch(e){} }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wizGo); else setTimeout(wizGo,0); }
   function vipLook(){ wizLook(); var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
     document.title='Felixa VIP'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#170C04'; }
   window.HermitVip={offer:function(){ return srv&&srv.features&&srv.features.record===false?(srv.vip||{}):null; },
