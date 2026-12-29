@@ -1574,6 +1574,12 @@ def assigned_models(org_id: str) -> list:
     return models_of(r) if r else []
 
 
+def personal_ids() -> set:
+    """The ids of the accounts that belong to a person, not an organization: Personal use (Wizard) and Felixa VIP."""
+    with _db() as c:
+        return {r["id"] for r in c.execute("SELECT id, plan FROM orgs").fetchall() if r["plan"] == "VIP" or _stored_profile(c, r["id"]).get("plan") == "personal"}
+
+
 def _stored_profile(c, org_id: str) -> dict:
     """What the person said on the trial form (goals, group size, admins, devices, features), or what they said on the access form that was approved for this organisation."""
     r = c.execute("SELECT value FROM lic_settings WHERE key=?", (f"profile:{org_id}",)).fetchone()

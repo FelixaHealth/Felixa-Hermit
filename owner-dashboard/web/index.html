@@ -4,12 +4,12 @@
  <span class="badge" id="demo" hidden>Demo data</span><span class="eng" id="eng" hidden></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button>
 </header>
 <main>
-<nav class="ptabs" id="ptabs" aria-label="Master" hidden><a href="#master" data-v="master">Overview</a><a href="#orgs" data-v="orgs">Organizations</a><a href="#engine" data-v="engine">Engine</a><a href="#money" data-v="money">Billing</a></nav>
+<nav class="ptabs" id="ptabs" aria-label="Master" hidden><a href="#master" data-v="master">Overview</a><a href="#orgs" data-v="orgs">Organizations</a><a href="#personal" data-v="personal">Personal</a><a href="#engine" data-v="engine">Engine</a><a href="#money" data-v="money">Billing</a></nav>
 <div class="psub" id="psub" hidden><a href="#engine" data-v="engine">Engines</a><a href="#models" data-v="models">Trained models</a></div>
 <div id="v-master" role="tabpanel" aria-labelledby="tab-master">
  <section id="mm" hidden>
   <section class="aibar" data-t="over" aria-label="AI connections"><div class="tiles" id="ollama" aria-live="polite"><div class="hk-think" role="status"><span class="hk-key" aria-hidden="true"></span><span class="hk-cap">Checking the AI connections</span></div></div><div class="aisign" id="aisign" hidden></div></section>
-  <div class="mbar" data-t="over orgs"><div class="seg2" role="group" aria-label="Period"><button class="chip rng" data-r="7" aria-pressed="false">7 days</button><button class="chip rng" data-r="30" aria-pressed="true">30 days</button><button class="chip rng" data-r="90" aria-pressed="false">90 days</button></div>
+  <div class="mbar" data-t="over orgs personal"><div class="seg2" role="group" aria-label="Period"><button class="chip rng" data-r="7" aria-pressed="false">7 days</button><button class="chip rng" data-r="30" aria-pressed="true">30 days</button><button class="chip rng" data-r="90" aria-pressed="false">90 days</button></div>
    <span class="note">Counts only.</span></div>
   <div class="kpis" id="kpis" data-t="over" aria-live="polite"></div>
   <div class="g2" id="ptab-card" data-t="over">
@@ -18,12 +18,12 @@
    <section class="card"><div class="ch"><h2>Versions and readers</h2><span class="grow"></span><span class="pill" id="behind" hidden></span></div><div id="fleet"></div></section>
   </div>
  </section>
- <h1 id="h1" data-t="over orgs">All organizations</h1>
+ <h1 id="h1" data-t="over orgs personal">All organizations</h1>
  <section class="totals" id="totals" data-t="over orgs" aria-live="polite"></section>
- <div class="lock" data-t="over orgs" role="note">🔒 Chat text is locked. Numbers only.</div>
- <div class="colsbar" id="colsbar" data-t="orgs"><button type="button" class="ibtn" id="allcols" aria-pressed="false">All columns</button></div>
- <div class="cols" id="cols" data-t="over orgs">
-  <section class="card"><h2>Organizations</h2><div class="scroll"><table id="orgtable"><thead><tr><th>Name</th><th>Region</th><th>Plan</th><th>Status</th><th id="thSetup">Setup</th><th class="n">Workplaces</th><th class="n">People</th><th class="n" id="thTok">Tokens</th><th class="n" id="thCost">Cost</th><th id="thRdr">Reader</th><th id="thApp">App</th><th>Last active</th></tr></thead><tbody id="orgs"></tbody><tfoot id="orgs-foot"></tfoot></table></div><p class="note" id="bill-note"></p><p class="empty" id="empty" hidden>No organizations yet.</p></section>
+ <div class="lock" data-t="over orgs personal" role="note">🔒 Chat text is locked. Numbers only.</div>
+ <div class="colsbar" id="colsbar" data-t="orgs personal"><button type="button" class="ibtn" id="allcols" aria-pressed="false">All columns</button></div>
+ <div class="cols" id="cols" data-t="over orgs personal">
+  <section class="card"><h2 id="orgtitle">Organizations</h2><div class="scroll"><table id="orgtable"><thead><tr><th>Name</th><th>Region</th><th>Plan</th><th>Status</th><th id="thSetup">Setup</th><th class="n">Workplaces</th><th class="n">People</th><th class="n" id="thTok">Tokens</th><th class="n" id="thCost">Cost</th><th id="thRdr">Reader</th><th id="thApp">App</th><th>Last active</th></tr></thead><tbody id="orgs"></tbody><tfoot id="orgs-foot"></tfoot></table></div><p class="note" id="bill-note"></p><p class="empty" id="empty" hidden>No organizations yet.</p></section>
   <aside class="card panel" id="panel" aria-label="Details" hidden>
    <div class="phead"><button class="ibtn" id="back" aria-label="Back to workplaces" hidden>&#8249; Back</button><h2 id="ptitle"></h2>
     <button class="ibtn" id="wide" aria-label="Expand" aria-pressed="false" title="Expand">&#10530;</button><button class="ibtn" id="close" aria-label="Close" title="Close (Esc)">&#10005;</button></div>

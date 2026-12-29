@@ -23,7 +23,7 @@ const rows = pg => pg.evaluate(() => [...document.querySelectorAll('#hsm .hsm-i'
   const orgs = await pg.evaluate(async () => (await (await fetch('api/license/admin/overview')).json()).orgs.filter(o => !o.removed).map(o => o.org_name));
   for (const n of orgs) ok(r.includes(n), 'the Organizations group lists ' + n);
   // 2. the Master page has four tabs; each shows its own blocks
-  const tabs = async () => (await pg.locator('#ptabs a').allInnerTexts()).join('|'); ok(await tabs() === 'Overview|Organizations|Engine|Billing', 'the tabs: ' + await tabs());
+  const tabs = async () => (await pg.locator('#ptabs a').allInnerTexts()).join('|'); ok(await tabs() === 'Overview|Organizations|Personal|Engine|Billing', 'the tabs: ' + await tabs());
   const showing = () => pg.evaluate(() => ({ tab: document.getElementById('v-master').dataset.tab, kpis: !!document.getElementById('kpis').offsetParent, table: !!document.getElementById('orgtable').offsetParent, prices: !!document.getElementById('pricesbox').offsetParent, aibar: !!document.querySelector('.aibar').offsetParent, cur: [...document.querySelectorAll('#ptabs a[aria-current=page]')].map(a => a.textContent).join(), cols: [...document.querySelectorAll('#orgtable thead th')].filter(t => !t.hidden).map(t => t.textContent.trim()).join('|') }));
   const go = async t => { await pg.locator('#ptabs a', { hasText: new RegExp('^' + t + '$') }).click(); await pg.waitForTimeout(900); return showing(); };
   let st = await showing(); ok(st.cur === 'Overview' && st.kpis && st.aibar && st.table && !st.prices && st.cols === 'Name|Status|Last active', 'Overview: the numbers, the AI connections and a short list of organizations: ' + JSON.stringify(st));

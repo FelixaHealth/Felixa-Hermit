@@ -1,8 +1,8 @@
 /* Felixa Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
-  const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // Overview, Organizations and Billing share the Master page (a tab shows its blocks); Engine and Trained models are their own pages
-  const TABS = {master: 'over', orgs: 'orgs', money: 'money'};
+  const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // Overview, Organizations, Personal and Billing share the Master page (a tab shows its blocks); Engine and Trained models are their own pages
+  const TABS = {master: 'over', orgs: 'orgs', personal: 'personal', money: 'money'};
   const ALIAS = {billing: 'money', price: 'money', 's-prices': 'money', 's-orgs': 'orgs', 's-audit': 'master:aud', 's-activity': 'master:act', 's-versions': 'master:ver', 's-numbers': 'master', 's-ai': 'master'};      // older addresses still work
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
@@ -69,6 +69,7 @@
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
     if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
     if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#psub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
+    { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Personal' : 'Organizations'; const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All personal accounts' : 'All organizations'; }
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') engines();
@@ -137,7 +138,7 @@
     try {
       const e = await api('api/engines');
       if (my !== engSeq) return;
-      const tile = (key, name, on, hint, full, icon, btn) => h('div', {class: 'tile ' + (on ? 'on' : 'off'), title: full || ''},
+      const tile = (key, name, on, hint, full, icon, btn) => h('div', {class: 'tile ' + (on ? 'on' : 'off'), title: [hint, full].filter(Boolean).join(' \u2014 ')},
         h('span', {class: 'eic big'}, icon), h('div', {class: 'tt'}, h('b', {}, name), h('span', {class: 'tstat'}, on ? 'Connected' : 'Not connected')), h('p', {class: 'th'}, hint), btn || h('span', {}));
       let en = {}; try { en = await api('api/engine'); } catch (x) { /* the tile then says it is waiting */ }
       const items = [];

@@ -197,7 +197,7 @@ details#audit[open]>summary{margin-bottom:8px}
 .psub{display:flex;gap:6px;margin:-4px 0 12px}
 .psub a{padding:7px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:2px solid transparent}
 .psub a[aria-current=page]{color:var(--gold);border-bottom-color:var(--gold)}
-#v-master[data-tab="over"] [data-t]:not([data-t~="over"]),#v-master[data-tab="orgs"] [data-t]:not([data-t~="orgs"]),#v-master[data-tab="money"] [data-t]:not([data-t~="money"]){display:none!important}
+#v-master[data-tab="over"] [data-t]:not([data-t~="over"]),#v-master[data-tab="orgs"] [data-t]:not([data-t~="orgs"]),#v-master[data-tab="personal"] [data-t]:not([data-t~="personal"]),#v-master[data-tab="money"] [data-t]:not([data-t~="money"]){display:none!important}
 .itabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
 .itabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 16px;font:600 14px/1 inherit;cursor:pointer}
 .itabs button[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
@@ -228,3 +228,15 @@ body.master button.eng:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(
 body.master button.eng::before{content:none}
 body.master button.eng-d{margin-top:8px}
 .orgpage #om{scroll-margin-top:96px;margin-top:28px}
+
+/* a person's account sits in the Personal tab, an organization in Organizations; Overview lists both */
+#v-master[data-tab="orgs"] #orgs tr[data-kind="personal"],#v-master[data-tab="personal"] #orgs tr[data-kind="org"]{display:none}
+/* the tabs fit one row on a phone */
+@media(max-width:560px){.ptabs{flex-wrap:nowrap;gap:3px;margin-bottom:8px}.ptabs a{flex:1 1 auto;justify-content:center;height:34px;padding:0 5px;font-size:12px;white-space:nowrap}}
+/* the AI connections are one slim row: icon, name, state; the detail sits in the tooltip and, on a wide screen, under the name */
+.tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;min-height:0}
+.tile{min-height:0;padding:9px 12px;gap:0 10px;grid-template-columns:36px 1fr auto;border-radius:12px}
+.tile .eic.big{width:36px;height:36px}.tile .eic.big svg{width:17px;height:17px}
+.tile .tt b{font-size:14px}.tile .th{grid-column:2/4;font-size:11.5px;-webkit-line-clamp:1}
+.tile .ibtn{grid-column:3;grid-row:1;height:26px;padding:0 10px;font-size:12px}
+@media(max-width:700px){.tiles{gap:5px}.tile{grid-template-columns:1fr;grid-template-rows:none;justify-items:center;text-align:center;padding:8px 3px;gap:3px;border-radius:12px}.tile .eic.big{grid-row:auto;width:32px;height:32px;border-width:1.5px}.tile .eic.big svg{width:15px;height:15px}.tile .tt{align-items:center}.tile .tt b{font-size:11.5px;line-height:1.15}.tile .tstat{font-size:10.5px}.tile .th{display:none}.tile .ibtn{grid-column:1;grid-row:auto;justify-self:stretch;min-width:0;height:22px;padding:0 4px;font-size:11px}}
