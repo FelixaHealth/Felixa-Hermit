@@ -14098,7 +14098,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var wizShown=false;
   function wizLook(){ var on=window.HDOOR==='/wizard'||!!(srv&&srv.brand==='wizard'); if(on&&wizShown) wizWords(); document.documentElement.classList.toggle('wiz',on); if(!on) return;
     document.title='Wizard'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#3a0f1c';
-    if(!wizShown){ wizShown=true; wizSettings();
+    if(!wizShown){ wizShown=true; wizSettings(); wizStart(); wizPager();
       document.getElementById('wz-out').onclick=function(){ fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'}).then(function(r){ if(r.ok){ try{ window.HKEEP.forget(); }catch(e){} location.replace('/login.html'); } }); };
       if(typeof window.show==='function') window.show('radar'); wizWords(); setInterval(wizMap,500); wizMap(); var rr=document.getElementById('radar'); if(rr&&window.MutationObserver) new MutationObserver(function(){ wizWords(); }).observe(rr,{childList:true,subtree:true,characterData:true}); } }
   /* Wizard's map: each person is a dot; the hotter the person, the bigger and brighter the dot and the thicker its line (the same live reading the dial used) */
@@ -14115,10 +14115,10 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var ln=function(p,q,w,c){ o+='<line x1="'+pos[p][0].toFixed(1)+'" y1="'+pos[p][1].toFixed(1)+'" x2="'+pos[q][0].toFixed(1)+'" y2="'+pos[q][1].toFixed(1)+'" stroke="'+c+'" stroke-width="'+w+'"/>'; };
     Object.keys(pr).forEach(function(k){ var pq=k.split('|'); if(pq[0]!==you&&pq[1]!==you) ln(pq[0],pq[1],Math.min(1+pr[k]/4,3),'#4a1627'); });
     others.forEach(function(p){ var s=sts[p], c=pr[[you,p].sort().join('|')]||0; ln(you,p,1.5+s,s>=3?'#e0708a':(c?'#8f2a42':'#4a1627')); });
-    ps.forEach(function(p){ var s=sts[p], q=pos[p], me=p===you, r=me?22:13+s*3, lab=me?'You':String(p).replace(/[<&]/g,'').slice(0,6);
-      o+='<g data-p="'+String(p).replace(/[<&"]/g,'')+'" style="cursor:pointer"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r+'" fill="'+(me||s>=2?'url(#wzg)':'#3a1220')+'" stroke="#a8334e"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" fill="#f6e6ea" font-size="11" font-family="system-ui" text-anchor="middle">'+lab+'</text></g>'; });
+    ps.forEach(function(p){ var s=sts[p], q=pos[p], me=p===you, r=me?22:13+s*3, nm=String(p).replace(/[<&"]/g,''), dg=nm.match(/\d+/), lab=me?'You':(nm.length<=5?nm:(dg?nm.replace(/[^A-Za-z]/g,'').slice(0,1).toUpperCase()+dg[0]:nm.slice(0,3)));
+      o+='<g data-p="'+String(p).replace(/[<&"]/g,'')+'" style="cursor:pointer"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r+'" fill="'+(me||s>=2?'url(#wzg)':'#3a1220')+'" stroke="#a8334e"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" fill="#f6e6ea" font-size="11" font-family="system-ui" text-anchor="middle">'+lab+'</text>'+(me||nm.length<=5?'':'<text x="'+q[0].toFixed(1)+'" y="'+(q[1]+r+13).toFixed(1)+'" fill="#d9b3bd" font-size="10" font-family="system-ui" text-anchor="middle">'+nm.slice(0,14)+'</text>')+'</g>'; });
     o+='</svg>';
-    var head=ps.length>1?(top&&top.s>=2?esc2(String(top.p))+' is '+WZST[top.s].toLowerCase():'All calm'):(ps.length?'Only you so far':'Waiting for a conversation');
+    var head=ps.length>1?(top&&top.s>=2?esc2(String(top.p))+' is '+WZST[top.s].toLowerCase():'All calm'):(ps.length?'Only you so far':'Listening');
     head+=' <span class="wz-i" title="Tap a dot to say who you are.">i</span>';
     /* what is happening: the engine's own readings (its 12 questions) for the latest exchanges, said plainly, and one calm reply for the latest */
     var seen=[], hint='';
@@ -14128,7 +14128,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
         return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(nm)+'</b><span>'+esc2(String(s.w||'Someone'))+' '+esc2(WZSAY[s.k]||'')+'</span></div></div>'; }).join('')+'</div>';
       hint=WZREPLY[seen[0].k]||''; }
     if(hint) cards+='<div class="wz-c"><b>You could say</b><p>\u201C'+esc2(hint)+'\u201D</p></div>';
-    var html='<div class="wz-h">'+head+'</div>'+(ps.length?o:'')+cards; if(box._last!==html){ box._last=html; box.innerHTML=html; } }
+    var html='<div class="wz-h">'+head+'</div>'+(ps.length?o:'')+cards; if(box._last!==html){ box._last=html; box.innerHTML=html; } var hc=document.getElementById('hm-con'); var gone=!ps.length&&hc&&hc.dataset.empty==='1'; if(window.wizIdle) window.wizIdle(); box.style.setProperty('display',gone?'none':'','important'); var ch=box.closest('.chart'); if(ch) ch.style.setProperty('display',gone?'none':'','important'); }
   var WZSAY=['is making others doubt a person.','is steering what you do in a hidden way.','keeps pushing an idea or asking again.','is setting people against each other.','is being left out.','is being made to look bad.','is making it hard to say no.','is making you lean on them.','is using rank to get their way.','is trying to upset or provoke.','is stirring up arguments.','is dodging responsibility.'];
   var WZREPLY=['I would rather hear that from them directly.','I need time to think. I will answer later.','I heard you. I will decide in my own time.','I will not take sides. I will talk to each of you.','I would like to be part of this.','I would rather hear that from them directly.','I need time to think. I will answer later.','Thank you for the help. I also need to decide for myself.','I hear you. I would like to understand the reason.','I want to talk about this when we are both calm.','I will not pass that on. Let us talk about it together.','Can we go back to what we agreed?'];
   function esc2(s){ return s.replace(/[<>&]/g,''); }
@@ -14142,6 +14142,48 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var paint=function(){ var k=wizEnv(); [].forEach.call(sh.children,function(b){ b.classList.toggle('on',b.dataset.k===k); }); };
     paint(); wizApplyEnv(wizEnv());
     sh.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('wizard.env',b.dataset.k); }catch(x){} wizApplyEnv(b.dataset.k); paint(); }; }
+  /* Wizard start: one big button in the middle; the switch at the bottom picks listening or an uploaded chat */
+  var WZI={live:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',file:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'};
+  function wizStart(){ var sw=document.createElement('div'), go=document.createElement('button'), mode='live'; try{ mode=localStorage.getItem('wizard.mode')==='file'?'file':'live'; }catch(e){}
+    sw.id='wz-mode'; sw.innerHTML='<button type="button" data-m="live" title="Listen" aria-label="Listen">'+WZI.live+'</button><button type="button" data-m="file" title="Upload a chat" aria-label="Upload a chat">'+WZI.file+'</button>';
+    go.id='wz-go'; go.type='button'; document.body.appendChild(go); document.body.appendChild(sw);
+    var paint=function(){ go.innerHTML=WZI[mode]; go.title=go.ariaLabel=(mode==='live'?'Start listening':'Upload a chat'); [].forEach.call(sw.children,function(b){ b.classList.toggle('on',b.dataset.m===mode); }); };
+    sw.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; try{ localStorage.setItem('wizard.mode',mode); }catch(x){} paint(); };
+    var msg=document.createElement('div'), pick=document.createElement('input'); msg.id='wz-msg'; msg.setAttribute('role','status'); document.body.appendChild(msg);
+    pick.type='file'; pick.hidden=true; pick.accept='.txt,.csv,.json,.zip,.html,.htm,text/*,image/*'; document.body.appendChild(pick);
+    var say=function(s){ msg.textContent=s||''; msg.style.display=s?'block':'none'; };
+    pick.onchange=async function(){ var f=pick.files&&pick.files[0]; pick.value=''; if(!f) return; say('Reading the file…');
+      try{ var fd=new FormData(); fd.append('file',f); var r=await fetch('/api/sources/upload',{method:'POST',body:fd}), j=null; try{ j=await r.json(); }catch(e){}
+        if(!r.ok||!j||!j.id){ say((j&&j.message)||'That file could not be read. Try another one.'); return; }
+        try{ await window.HmSrc.keep(j); }catch(e){}
+        var e=window.SRC.adopt(j); say(''); window.ANRADAR(e.id);
+      }catch(e){ say('The file could not be sent. Try again.'); } };
+    go.onclick=function(){ if(mode==='file'){ say(''); pick.click(); return; } var r=document.querySelector('#hm-con .hc-mic'); if(r) r.click(); };
+    paint(); window.wizIdle=function(){ var hc=document.getElementById('hm-con'), idle=!!(hc&&hc.dataset.empty==='1'&&!(window.RDP&&RDP.length)); document.documentElement.classList.toggle('wz-idle',idle); }; }
+  /* Wizard report: the second page. Swipe left (or tap the dot) from the live page. Patterns found, plain tips, and earlier conversations kept on this phone. */
+  var WZTIP=['Check a doubt with the person directly before you believe it.','Notice when guilt or favours come before a request. You can still say no.','Ask yourself whether you agree, or whether everyone else seems to.','You do not have to pick a side. Talk to each person on their own.','Ask once, calmly, to be included. Notice how they answer.','Keep your own record of what was said. Answer with facts, not heat.','Say no once, calmly, and keep the same answer.','Keep other people and plans in your life. Notice if warmth comes only after you give in.','Ask for the reason behind a rule or an order, and write down what was decided.','You can skip the bait. A short, calm reply is enough.','Pause before you answer. Name the problem, not the person.','Ask directly what is missing, and keep notes of what you were told.'];
+  function wizBody(){ var n=Math.floor((typeof RD==='object'&&RD.n)||1), ps=(typeof RDP!=='undefined'&&RDP)||[], by={}, peak=0;
+    try{ (RDDET||[]).filter(function(d){ return d.n<=n&&d.beh>=0; }).forEach(function(d){ var e=by[d.beh]||(by[d.beh]={k:d.beh,c:0,w:''}); e.c++; e.w=(typeof whoAt==='function'?whoAt(d.n):'')||e.w; }); }catch(e){}
+    try{ ps.forEach(function(p){ for(var k=1;k<=n;k++){ var s=rdStage(p,k)||0; if(s>peak) peak=s; } }); }catch(e){}
+    var L=Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return b.c-a.c; });
+    var h='<div class="wz-ch"><span>'+n+' messages</span><span>'+ps.length+(ps.length===1?' person':' people')+'</span><span>Peak: '+WZST[peak].toLowerCase()+'</span></div>';
+    if(!L.length) return {html:h+'<div class="wz-c"><b>Patterns found</b><p>No patterns found.</p></div>',peak:peak,n:n,ps:ps.length,top:[]};
+    h+='<div class="wz-c"><b>Patterns found</b>'+L.slice(0,4).map(function(e){ var nm=((window.QCATS||[])[e.k]||{}).short||''; return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(nm)+' \u00B7 '+e.c+(e.c===1?' time':' times')+'</b><span>'+esc2(String(e.w||'Someone'))+' '+esc2(WZSAY[e.k]||'')+'</span></div></div>'; }).join('')+'</div>';
+    h+='<div class="wz-c"><b>Tips</b>'+L.slice(0,3).map(function(e){ return '<div class="wz-tip">'+esc2(WZTIP[e.k]||'')+'</div>'; }).join('')+'</div>';
+    return {html:h,peak:peak,n:n,ps:ps.length,top:L.slice(0,2).map(function(e){ return ((window.QCATS||[])[e.k]||{}).short||''; })}; }
+  function wizPager(){ var rep=document.createElement('div'), dots=document.createElement('div'), root=document.documentElement, sid=0, was=false;
+    rep.id='wz-rep'; dots.id='wz-dots'; dots.innerHTML='<button type="button" data-p="0" aria-label="Now" title="Now"></button><button type="button" data-p="1" aria-label="Report" title="Report"></button>';
+    document.body.appendChild(rep); document.body.appendChild(dots);
+    var hist=function(){ try{ return JSON.parse(localStorage.getItem('wizard.hist')||'[]'); }catch(e){ return []; } };
+    var go=function(i){ root.classList.toggle('wz-rep',!!i); [].forEach.call(dots.children,function(b,k){ b.classList.toggle('on',k===i); }); if(i) paint(); };
+    var paint=function(){ var b=wizBody(), h=hist().filter(function(x){ return x.id!==sid; }), o='<div class="wz-rh">Your report</div>'+b.html;
+      if(h.length) o+='<div class="wz-c"><b>Earlier conversations</b>'+h.map(function(x,i){ return '<details class="wz-hi"><summary>'+esc2(x.when)+' \u00B7 '+x.ps+(x.ps===1?' person':' people')+' \u00B7 '+esc2(WZST[x.peak].toLowerCase())+'</summary>'+x.html+'</details>'; }).join('')+'</div>';
+      if(rep._last!==o){ rep._last=o; rep.innerHTML=o; } };
+    var save=function(){ var hc=document.getElementById('hm-con'), live=false; try{ live=!!(RDP&&RDP.length&&RDDET&&RDDET.length); }catch(e){} if(!live){ was=false; return; } if(!was){ was=true; sid=Date.now(); } var b=wizBody(), d=new Date(sid), pad=function(v){ return (v<10?'0':'')+v; }, a=hist().filter(function(x){ return x.id!==sid; }); a.unshift({id:sid,when:d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+pad(d.getHours())+':'+pad(d.getMinutes()),ps:b.ps,peak:b.peak,html:b.html}); try{ localStorage.setItem('wizard.hist',JSON.stringify(a.slice(0,10))); }catch(e){} if(root.classList.contains('wz-rep')) paint(); };
+    dots.onclick=function(e){ var b=e.target.closest('button'); if(b) go(+b.dataset.p); };
+    var x0=null,y0=0; document.addEventListener('touchstart',function(e){ var t=e.touches[0]; x0=t.clientX; y0=t.clientY; },{passive:true});
+    document.addEventListener('touchend',function(e){ if(x0===null) return; var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null; if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5) return; go(dx<0?1:0); },{passive:true});
+    go(0); setInterval(save,2000); }
   function wizWords(){ var root=document.getElementById('radar'); if(!root) return; var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n; while((n=w.nextNode())){ if(/Radar/i.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard'); } root.querySelectorAll('[title],[aria-label]').forEach(function(e){ ['title','aria-label'].forEach(function(a){ var v=e.getAttribute(a); if(v&&/radar/i.test(v)) e.setAttribute(a,v.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard')); }); }); }
   if(window.HDOOR==='/wizard'){ var wizGo=function(){ try{ wizLook(); }catch(e){} }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wizGo); else setTimeout(wizGo,0); }
   function vipLook(){ wizLook(); var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
@@ -18302,15 +18344,32 @@ html.wiz #wz-map .wz-f{display:flex;gap:10px;align-items:flex-start;padding:9px 
 html.wiz #hm-con,html.wiz #hm-con .hc-slot,html.wiz #hm-con .hc-mid{pointer-events:none}html.wiz #hm-con button,html.wiz #hm-con a{pointer-events:auto}html.wiz #wz-map{position:relative;z-index:2}
 html.wiz #wz-menu{position:fixed;left:0;right:0;top:56px;z-index:59;display:flex;gap:8px;padding:8px 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}html.wiz #wz-menu button{flex:1;height:36px;border-radius:999px;border:1px solid #6b1a2c;background:transparent;color:#e8cdd4;font:600 13.5px system-ui,Arial;cursor:pointer}html.wiz #wz-menu button.on{border:0;color:#fff0f3;background:linear-gradient(180deg,#a8334e,#6d1a2d 60%,#4a1220);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(69,16,28,.6)}
 /* Wizard while listening: the map only, with pause and save */
-html.wiz body #hm-con#hm-con .hc-sig,html.wiz body #hm-con#hm-con .hc-tox,html.wiz body #hm-con#hm-con .hc-pat,html.wiz body #hm-con#hm-con .hc-head,html.wiz body #hm-con#hm-con .hc-verdict,html.wiz body #hm-con#hm-con .hc-sits,html.wiz body #hm-con#hm-con .hc-vf,html.wiz body #hm-con#hm-con #hm-trk,html.wiz body #hm-con#hm-con .hc-zx{display:none!important}
+html.wiz body #hm-con#hm-con .hc-attr,html.wiz body #hm-con#hm-con .hc-sig,html.wiz body #hm-con#hm-con .hc-tox,html.wiz body #hm-con#hm-con .hc-pat,html.wiz body #hm-con#hm-con .hc-head,html.wiz body #hm-con#hm-con .hc-verdict,html.wiz body #hm-con#hm-con .hc-sits,html.wiz body #hm-con#hm-con .hc-vf,html.wiz body #hm-con#hm-con #hm-trk,html.wiz body #hm-con#hm-con .hc-zx{display:none!important}
 html.wiz body #hm-con#hm-con{top:104px!important;bottom:150px!important;height:auto!important;padding:0 8px!important;z-index:5!important;overflow:auto!important;display:block!important;background:transparent!important;border:0!important;box-shadow:none!important}
 html.wiz body #hm-con#hm-con .hc-mid{display:block!important;height:auto!important;width:100%!important}html.wiz body #hm-con#hm-con .hc-slot{width:100%!important;height:auto!important;max-width:none!important;min-height:0!important}
-html.wiz #vr-win .vr-acts [class*=vr-rada],html.wiz #vr-win .vr-acts [aria-label^=Beep],html.wiz #vr-win .vr-acts [aria-label=Transcript]{display:none!important}
+html.wiz #vr-win .vr-acts [class*=vr-rada],html.wiz #vr-win .vr-acts [aria-label^=Beep],html.wiz #vr-win .vr-acts [aria-label=Transcript],html.wiz #vr-win .vr-acts [aria-label="Send to analytics"]{display:none!important}
+html.wiz body #hm-con#hm-con{padding-bottom:24px!important}
 html.wiz #wz-map{padding-top:14px!important}
 html.wiz #vr-win,html.wiz #vr-win .vr-acts{background:#2d0b16!important;border-color:#6b1a2c!important;box-shadow:none!important}html.wiz #vr-win .vr-act{background:transparent!important;border:1px solid #6b1a2c!important;color:#e8cdd4!important;box-shadow:none!important}html.wiz #vr-win{border-top:1px solid #6b1a2c!important}
 html.wiz #vr-win>*:not(.vr-acts){background:#2d0b16!important}html.wiz #vr-win .vr-act::before,html.wiz #vr-win .vr-act::after{display:none!important}
 html.wiz #vr-win .vr-act *{background:transparent!important;box-shadow:none!important;filter:none!important}
 html.wiz body #hm-con#hm-con .hc-go{position:fixed!important;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex!important;justify-content:center;gap:14px;z-index:6;margin:0!important}
+html.wiz body #hm-con#hm-con[data-empty="1"] #wz-map{display:none!important}
+html.wiz body #hm-con#hm-con[data-empty="1"] .hc-go{display:none!important}
+html.wiz #wz-go,html.wiz #wz-mode{display:none}html.wiz.wz-idle #wz-go{display:grid}html.wiz.wz-idle #wz-mode{display:flex}
+html.wiz #wz-go{position:fixed;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:7;place-items:center;border:0;border-radius:50%;cursor:pointer;color:#140f05;background:linear-gradient(180deg,#ffc21a,#f7a21b 55%,#d98200);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 0 #8a5200,0 12px 22px rgba(0,0,0,.5)}html.wiz #wz-go:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #8a5200}html.wiz #wz-go svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.wiz #wz-mode{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;gap:4px;padding:4px;border-radius:999px;border:1px solid #6b1a2c;background:#2d0b16}html.wiz #wz-mode button{width:52px;height:44px;border-radius:999px;border:0;background:transparent;color:#e8cdd4;display:grid;place-items:center;cursor:pointer}html.wiz #wz-mode button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}html.wiz #wz-mode button.on{color:#fff0f3;background:linear-gradient(180deg,#a8334e,#6d1a2d 60%,#4a1220);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(69,16,28,.6)}
+html.wiz #wz-msg{display:none;position:fixed;left:16px;right:16px;top:calc(50% + 82px);z-index:7;text-align:center;color:#f6e6ea;font:600 15px/1.4 system-ui,Arial}html.wiz:not(.wz-idle) #wz-msg{top:120px}
+html.wiz :is(#wz-map,#wz-rep) .who-chip>i{display:none!important}html.wiz :is(#wz-map,#wz-rep) .who-chip,html.wiz :is(#wz-map,#wz-rep) .who-chip>b{display:inline!important;vertical-align:baseline!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:inherit!important;font:inherit!important;font-weight:700!important}
+html.wiz #wz-rep,html.wiz #wz-dots{display:none}
+html.wiz #wz-dots{position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));z-index:9991;justify-content:center;gap:10px}html.wiz.wz-idle #wz-dots{bottom:calc(84px + env(safe-area-inset-bottom))}
+html.wiz #wz-dots{display:flex}html.wiz #wz-dots button{width:9px;height:9px;padding:0;border-radius:6px;border:0;background:#6b1a2c;cursor:pointer;transition:width .2s}html.wiz #wz-dots button.on{width:24px;background:#e0708a}
+html.wiz #wz-rep{display:block;position:fixed;left:0;right:0;top:104px;bottom:112px;z-index:9990;overflow:auto;padding:14px 16px 28px;background:#2d0b16;transform:translateX(100%);transition:transform .25s;visibility:hidden;color:#f6e6ea}html.wiz.wz-idle #wz-rep{bottom:96px}html.wiz.wz-rep #wz-rep{transform:none;visibility:visible}
+html.wiz #wz-rep .wz-rh{font:700 20px/1.2 system-ui,Arial;margin:0 0 8px}html.wiz #wz-rep .wz-ch{display:flex;flex-wrap:wrap;gap:6px}html.wiz #wz-rep .wz-ch span{padding:3px 10px;border-radius:999px;border:1px solid #6b1a2c;color:#e8cdd4;font-size:13px}
+html.wiz #wz-rep .wz-c{margin:12px 0 0;padding:14px;border-radius:16px;border:1px solid #6b1a2c;background:linear-gradient(180deg,rgba(143,42,66,.22),rgba(69,16,28,.45))}html.wiz #wz-rep .wz-c>b{font-size:16px;display:block;margin-bottom:6px}html.wiz #wz-rep .wz-c p{margin:0;color:#d9b3bd}
+html.wiz #wz-rep .wz-f{display:flex;gap:10px;padding:8px 0;border-top:1px solid #4a1627}html.wiz #wz-rep .wz-f:first-of-type{border-top:0}html.wiz #wz-rep .wz-d{width:10px;height:10px;border-radius:50%;background:#e0708a;margin-top:6px;flex:none}html.wiz #wz-rep .wz-f span{display:block;color:#d9b3bd}
+html.wiz #wz-rep .wz-tip{border-left:3px solid #e0708a;padding:4px 0 4px 10px;margin:8px 0}html.wiz #wz-rep .wz-hi{border-top:1px solid #4a1627;padding:8px 0}html.wiz #wz-rep .wz-hi summary{cursor:pointer;color:#e8cdd4}html.wiz #wz-rep .wz-hi .wz-c{margin-top:8px}
+html.wiz.wz-rep #wz-msg{display:none!important}
 html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}
 html.wiz #wz-top img{height:30px;width:auto}html.wiz #wz-top b{flex:1;font:700 17px/1 system-ui,Arial;letter-spacing:.02em;color:#f6e6ea}
 html.wiz #wz-top button{width:38px;height:38px;border-radius:50%;border:1px solid #6b1a2c;background:linear-gradient(180deg,#3a1220,#1d0911);display:grid;place-items:center;color:#f0c8d2;cursor:pointer;padding:0}
