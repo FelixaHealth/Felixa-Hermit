@@ -370,11 +370,38 @@ def _profile(b) -> dict:
     for k in ("estimate", "admins", "devices"):
         if num(p.get(k)) is not None:
             out[k] = num(p[k])
+    ok, dob = _personal(b)
+    if ok:
+        out["plan"] = "personal"
+        out["dob"] = dob
+        out["features"] = ["Radar"]
     return {k: v for k, v in out.items() if v not in ([], None, "")}
+
+
+def _personal(b):
+    """A personal-use request: (None, None) for an organisation, (True, 'YYYY-MM-DD') for an adult, (False, None) when the date of birth is missing, wrong or under 18."""
+    if not isinstance(b, dict) or b.get("plan") != "personal":
+        return None, None
+    d = b.get("dob")
+    if not isinstance(d, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+        return False, None
+    try:
+        y, m, day = int(d[:4]), int(d[5:7]), int(d[8:])
+        t = time.gmtime()
+        if not (1900 <= y <= t.tm_year) or not (1 <= m <= 12) or not (1 <= day <= 31):
+            return False, None
+        time.strptime(d, "%Y-%m-%d")
+        age = t.tm_year - y - ((t.tm_mon, t.tm_mday) < (m, day))
+    except ValueError:
+        return False, None
+    return (age >= 18), d
 
 
 def _profile_rows(p: dict) -> list:
     rows = []
+    if p.get("plan") == "personal":
+        rows.append(("Plan", "Personal use, Radar only, 14 days free then CA$6.99 a month"))
+        rows.append(("Date of birth", p.get("dob", "")))
     if p.get("goals"):
         rows.append(("Goals", ", ".join(p["goals"])))
     if p.get("detail"):
@@ -939,6 +966,11 @@ def signup(h) -> None:
         if not self_signup(c):
             return _fail(h, 403, "self_signup_off")
         org_name, contact = _text(b, "org_name", 1, 80), _text(b, "contact_name", 1, 80)
+        adult, _dob = _personal(b)
+        if adult is False:
+            return _fail(h, 400, "You must be 18 or older to use Felixa")
+        if adult:
+            org_name = contact
         email = (b.get("contact_email") or "").strip().lower() if isinstance(b.get("contact_email"), str) else ""
         region = b.get("region")
         wp = _text(b, "workplace", 1, 80) if b.get("workplace") else "Main"
@@ -1300,6 +1332,11 @@ def request_access(h) -> None:
         return _fail(h, 429, "Too many tries. Try again later.")
     b = _body(h)
     name, org_name = _text(b, "name", 1, 80), _text(b, "org_name", 1, 80)
+    adult, _dob = _personal(b)
+    if adult is False:
+        return _fail(h, 400, "You must be 18 or older to use Felixa")
+    if adult:
+        org_name = name
     email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""
     note = _text(b, "note", 0, 300) if b.get("note") else ""
     if not name or not org_name or not EMAIL.fullmatch(email) or note is None:

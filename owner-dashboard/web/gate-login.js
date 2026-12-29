@@ -191,7 +191,7 @@
         lead: days ? 'Your ' + days + '-day trial starts now.' : 'Your trial starts now.',
         onBack: function () { show('f'); },
         onSubmit: function (d) {
-          return lic('signup', { org_name: d.org_name, contact_name: d.name, contact_email: d.email, region: region(), want_code: true, profile: d.profile, options: d.options }).then(function (a) {
+          return lic('signup', { org_name: d.org_name, contact_name: d.name, contact_email: d.email, region: region(), want_code: true, profile: d.profile, options: d.options, plan: d.plan, dob: d.dob }).then(function (a) {
             var s = a[0].status, j = a[1]; if (s === 201 && (j.code || j.mailed)) return { j: j };
             return { error: s === 409 ? 'That e-mail already has an organisation. Go back and sign in instead.' : j.error === 'self_signup_off' ? 'Free trials are switched off.' : s === 429 ? 'Too many tries. Wait a little and try again.' : s === 400 ? 'The Felixa team did not accept these details. Check them.' : 'That did not work (error ' + s + ').' };
           });
@@ -243,7 +243,7 @@
       window.FelixaForm.open({ mode: 'access', logo: "/icons/felixa-infinity-poster.webp", video: "/icons/felixa-infinity.mp4", icons: { hermit: "/icons/hermit-form-logo.png", phantom: "/icons/phantom-form-logo.png" },
         onBack: function () { show('f'); },
         onSubmit: function (d) {
-          return lic('request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile, options: d.options }).then(function (a) {
+          return lic('request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile, options: d.options, plan: d.plan, dob: d.dob }).then(function (a) {
             var s = a[0].status, j = a[1]; if (s === 201 && j.request_id) { sent = { id: j.request_id, secret: j.poll_secret, email: d.email }; return { ok: true }; }
             return { error: s === 429 ? 'Too many requests. Wait a little and try again.' : s === 400 ? 'The Felixa team did not accept these details.' : 'That did not work (error ' + s + ').' };
           });
