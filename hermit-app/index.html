@@ -14152,22 +14152,26 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     paint(); wizApplyEnv(wizEnv());
     sh.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('wizard.env',b.dataset.k); }catch(x){} wizApplyEnv(b.dataset.k); paint(); }; }
   /* Wizard start: one big button in the middle; the switch at the bottom picks listening or an uploaded chat */
-  var WZI={live:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',file:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'};
-  function wizStart(){ var sw=document.createElement('div'), go=document.createElement('button'), mode='live'; try{ mode=localStorage.getItem('wizard.mode')==='file'?'file':'live'; }catch(e){}
-    sw.id='wz-mode'; sw.innerHTML='<button type="button" data-m="live" title="Listen" aria-label="Listen">'+WZI.live+'</button><button type="button" data-m="file" title="Upload a chat" aria-label="Upload a chat">'+WZI.file+'</button>';
+  var WZI={live:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',file:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',paste:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h6"/></svg>'};
+  function wizStart(){ var sw=document.createElement('div'), go=document.createElement('button'), mode='live'; try{ var sm=localStorage.getItem('wizard.mode'); mode=sm==='file'||sm==='paste'?sm:'live'; }catch(e){}
+    sw.id='wz-mode'; sw.innerHTML='<button type="button" data-m="live" title="Listen" aria-label="Listen">'+WZI.live+'</button><button type="button" data-m="file" title="Upload a chat" aria-label="Upload a chat">'+WZI.file+'</button><button type="button" data-m="paste" title="Paste a chat" aria-label="Paste a chat">'+WZI.paste+'</button>';
     go.id='wz-go'; go.type='button'; document.body.appendChild(go); document.body.appendChild(sw);
-    var paint=function(){ go.innerHTML=WZI[mode]; go.title=go.ariaLabel=(mode==='live'?'Start listening':'Upload a chat'); [].forEach.call(sw.children,function(b){ b.classList.toggle('on',b.dataset.m===mode); }); };
+    var paint=function(){ go.innerHTML=WZI[mode]; go.title=go.ariaLabel=(mode==='live'?'Start listening':mode==='paste'?'Paste a chat':'Upload a chat'); [].forEach.call(sw.children,function(b){ b.classList.toggle('on',b.dataset.m===mode); }); };
     sw.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; try{ localStorage.setItem('wizard.mode',mode); }catch(x){} paint(); };
     var msg=document.createElement('div'), pick=document.createElement('input'); msg.id='wz-msg'; msg.setAttribute('role','status'); document.body.appendChild(msg);
     pick.type='file'; pick.hidden=true; pick.accept='.txt,.csv,.json,.zip,.html,.htm,text/*,image/*'; document.body.appendChild(pick);
     var say=function(s){ msg.textContent=s||''; msg.style.display=s?'block':'none'; };
-    pick.onchange=async function(){ var f=pick.files&&pick.files[0]; pick.value=''; if(!f) return; say('Reading the file…');
+    var sendFile=async function(f){ say('Reading the file…');
       try{ var fd=new FormData(); fd.append('file',f); var r=await fetch('/api/sources/upload',{method:'POST',body:fd}), j=null; try{ j=await r.json(); }catch(e){}
         if(!r.ok||!j||!j.id){ say((j&&j.message)||'That file could not be read. Try another one.'); return; }
         try{ await window.HmSrc.keep(j); }catch(e){}
         var e=window.SRC.adopt(j); say(''); window.wizWait(true); window.ANRADAR(e.id);
       }catch(e){ say('The file could not be sent. Try again.'); } };
-    go.onclick=function(){ if(mode==='file'){ say(''); pick.click(); return; } var r=document.querySelector('#hm-con .hc-mic'); if(r) r.click(); };
+    pick.onchange=function(){ var f=pick.files&&pick.files[0]; pick.value=''; if(f) sendFile(f); };
+    var pd=document.createElement('div'); pd.id='wz-paste'; pd.hidden=true; pd.innerHTML='<div><textarea aria-label="Paste a chat here" placeholder="Paste the chat here"></textarea><div class="wzp-b"><button type="button" class="wzp-x" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="wzp-ok" title="Read" aria-label="Read">'+WZI.live.replace(/<svg[^>]*>.*<\/svg>/,'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>')+'</button></div></div>'; document.body.appendChild(pd);
+    var ta=pd.querySelector('textarea'); pd.querySelector('.wzp-x').onclick=function(){ pd.hidden=true; };
+    pd.querySelector('.wzp-ok').onclick=function(){ var s=ta.value.trim(); if(s.length<20){ ta.focus(); return; } pd.hidden=true; ta.value=''; sendFile(new File([s],'chat.txt',{type:'text/plain'})); };
+    go.onclick=function(){ if(mode==='paste'){ say(''); pd.hidden=false; ta.focus(); return; } if(mode==='file'){ say(''); pick.click(); return; } var r=document.querySelector('#hm-con .hc-mic'); if(r) r.click(); };
     var WZW=['Reading every message','Finding who talks to whom','Listening for sarcasm','Spotting pressure and hidden steering','Noticing who gets left out','Putting your map together'];
     window.wizWait=function(on){ var w=document.getElementById('wz-wait'); clearInterval(window.wizWait.t);
       if(!on){ if(w) w.remove(); return; } if(w) w.remove();
@@ -18434,6 +18438,11 @@ html.wiz #wz-wait .wzw-s{margin:0;font:500 13px system-ui;opacity:.65}html.wiz #
 html.wiz:has(#wz-wait) #wz-dots,html.wiz:has(#wz-wait) #wz-mode{display:none!important}
 html.wiz #radar .chart.wz-first>:not(#wz-map){display:none!important}
 html.wiz #radar>:not(.chart){display:none!important}
+html.wiz #wz-paste{position:fixed;inset:0;z-index:9995;display:grid;place-items:center;padding:16px;background:rgba(20,5,10,.78)}html.wiz #wz-paste[hidden]{display:none}
+html.wiz #wz-paste>div{width:100%;max-width:520px;background:#4a1626;border:1px solid #6b1a2c;border-radius:18px;padding:14px;box-shadow:0 20px 50px -12px rgba(0,0,0,.8)}
+html.wiz #wz-paste textarea{display:block;width:100%;height:46vh;box-sizing:border-box;resize:none;background:#2d0b16;color:#f6e6ea;border:1px solid #6b1a2c;border-radius:12px;padding:12px;font:15px/1.4 system-ui,Arial;outline:0}html.wiz #wz-paste textarea:focus{border-color:#a8334e}
+html.wiz #wz-paste .wzp-b{display:flex;justify-content:space-between;margin-top:12px}html.wiz #wz-paste .wzp-b button{width:52px;height:44px;border-radius:12px;border:1px solid #6b1a2c;background:linear-gradient(180deg,#5a1830,#3a1020);color:#f6e6ea;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 0 #240a14}html.wiz #wz-paste .wzp-b .wzp-ok{background:linear-gradient(180deg,#ffc21a,#f7a21b);color:#2a1a02;border-color:#c98310;box-shadow:0 4px 0 #8a5a08}
+html.wiz #wz-paste svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}
 html.wiz #wz-top img{height:30px;width:auto}html.wiz #wz-top b{flex:1;font:700 17px/1 system-ui,Arial;letter-spacing:.02em;color:#f6e6ea}
 html.wiz #wz-top button{width:38px;height:38px;border-radius:50%;border:1px solid #6b1a2c;background:linear-gradient(180deg,#3a1220,#1d0911);display:grid;place-items:center;color:#f0c8d2;cursor:pointer;padding:0}
