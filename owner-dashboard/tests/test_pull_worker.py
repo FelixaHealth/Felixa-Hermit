@@ -240,6 +240,12 @@ class Reading(unittest.TestCase):
         self.assertTrue(all(k["key"] in ("ollama", "rules") and "consent_cloud" not in k for k in U.FakeEngine.state["keys"]))        # the Claude reader is off
         self.assertEqual(U.FakeEngine.state["uploads"], {})
 
+    def test_a_claude_chat_is_read_by_both_and_every_window_is_sent(self):
+        TS.PATH = os.path.join(tempfile.mkdtemp(), "c.db")
+        items, stats = PW.read_chat(self.msgs(), lambda: False, True)
+        self.assertEqual(len(items), stats["windows"])
+        self.assertEqual({(i["reader_a"], i["reader_b"]) for i in items}, {("ollama", "claude")})
+
     def test_the_default_without_a_sink_still_stores(self):
         TS.PATH = os.path.join(tempfile.mkdtemp(), "t.db"); job = {"cancel": False}
         I.process(job, self.msgs(), False, id_prefix="app-")

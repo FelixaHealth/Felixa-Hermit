@@ -70,6 +70,24 @@ def _setup(c) -> None:
         c.executescript("ALTER TABLE contrib_inbox RENAME TO contrib_inbox_old;" + INBOX_DDL +
                         "INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created, state, attempts, not_before) "
                         "SELECT chat_id, install_id, content_hash, messages, size, created, state, attempts, not_before FROM contrib_inbox_old; DROP TABLE contrib_inbox_old;")
+    if "claude" not in {r[1] for r in c.execute("PRAGMA table_info(contrib_inbox)").fetchall()}:
+        c.execute("ALTER TABLE contrib_inbox ADD COLUMN claude INTEGER NOT NULL DEFAULT 0")          # 1: shared under an agreement that names Claude as a reader
+
+
+def claude_wanted(flag) -> bool:
+    """Whether Claude reads this chat beside Hermit: the person agreed to it, and the owner's Claude login switch is on."""
+    import engine_connector
+    return bool(flag) and engine_connector._claude_login_on()
+
+
+def claude_here() -> bool:
+    """Whether the engine this process reads with has both Hermit and Claude."""
+    import engine_connector
+    try:
+        engines = {e["key"]: e for e in engine_connector._get("/api/options", 5)["engines"]}
+    except Exception:
+        return False
+    return all(engines.get(k, {}).get("available") for k in ("ollama", "claude_cli"))
 
 
 @contextlib.contextmanager
@@ -398,7 +416,7 @@ def chat(h) -> None:
         if r["day"] == day and r["day_count"] >= DAILY_CAP:
             return _fail(h, 429, f"At most {DAILY_CAP} chats a day. Try again tomorrow.")
         c.execute("UPDATE contrib_installs SET day=?, day_count=? WHERE install_id=?", (day, (r["day_count"] + 1) if r["day"] == day else 1, inst["install_id"]))
-        c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created) VALUES(?,?,?,?,?,?)", (cid, inst["install_id"], chash, atrest.enc_text(body), len(body), _now()))
+        c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created, claude) VALUES(?,?,?,?,?,?,?)", (cid, inst["install_id"], chash, atrest.enc_text(body), len(body), _now(), int(inst["product"] == "hermit")))
         pos = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state IN ('pending','working','leased')").fetchone()[0]
     log.info("contribute chat accepted %s messages=%d", inst["install_id"], len(masked))
     start_worker()
@@ -500,8 +518,12 @@ def _link(install_id: str, item_id: str) -> None:
 def _next():
     now = _now()
     with _db(immediate=True) as c:
-        r = c.execute("SELECT chat_id, install_id, messages, attempts FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created LIMIT 1", (now,)).fetchone()
+        rows = c.execute("SELECT chat_id, install_id, messages, attempts, claude FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created", (now,)).fetchall()
+        both = any(claude_wanted(x["claude"]) for x in rows) and claude_here()
+        r = next((x for x in rows if both or not claude_wanted(x["claude"])), None)
         if not r:
+            if rows:                                                     # waiting for Claude: look again later
+                return None, now + RETRY_DELAY
             return None, c.execute("SELECT MIN(not_before) FROM contrib_inbox WHERE state='pending'").fetchone()[0]
         c.execute("UPDATE contrib_inbox SET state='working' WHERE chat_id=?", (r["chat_id"],))
         return dict(r), None
@@ -535,7 +557,8 @@ def _run_one(row: dict) -> None:
         time.sleep(BUSY_WAIT)
     try:
         msgs = json.loads(atrest.dec_text(row["messages"]))
-        I.process(job, msgs, False, id_prefix=_prefix_for(row["install_id"]), on_item=lambda item: _link(row["install_id"], item))
+        claude = claude_wanted(row.get("claude"))
+        I.process(job, msgs, claude, 1.0 if claude else 0.10, id_prefix=_prefix_for(row["install_id"]), on_item=lambda item: _link(row["install_id"], item))
         _finish(row["chat_id"], "done", row["attempts"] + 1)
     except I.Cancelled:
         pass                                                              # revoked: the row is already gone
@@ -618,15 +641,20 @@ def _expire_leases(c, now: int) -> None:
             c.execute("UPDATE contrib_inbox SET state='pending', attempts=?, lease_until=0, not_before=? WHERE chat_id=?", (n, now, r["chat_id"]))
 
 
-def lease(limit: int, now: int | None = None) -> list[dict]:
+def lease(limit: int, now: int | None = None, both: bool = False) -> list[dict]:
     """Leases up to `limit` waiting chats for LEASE_SECONDS, oldest first. Returns [{"chat_id", "messages": [{who, text, at}]}] (the masked text; never the install id)."""
     now = _now() if now is None else now
     out = []
     with _db(immediate=True) as c:
         _expire_leases(c, now)
-        for r in c.execute("SELECT chat_id, messages FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created, chat_id LIMIT ?", (now, limit)).fetchall():
+        for r in c.execute("SELECT chat_id, messages, claude FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created, chat_id", (now,)).fetchall():
+            if len(out) >= limit:
+                break
+            claude = claude_wanted(r["claude"])
+            if claude and not both:                                      # it waits for a worker that can read with Hermit and Claude
+                continue
             c.execute("UPDATE contrib_inbox SET state='leased', lease_until=? WHERE chat_id=?", (now + LEASE_SECONDS, r["chat_id"]))
-            out.append({"chat_id": r["chat_id"], "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(atrest.dec_text(r["messages"]))]})
+            out.append({"chat_id": r["chat_id"], "claude": claude, "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(atrest.dec_text(r["messages"]))]})
     return out
 
 
@@ -644,7 +672,7 @@ def worker_get(h, p: str) -> None:
     q = parse_qs(urlsplit(h.path).query).get("limit", ["1"])[0]
     if not q.isdigit() or not 1 <= int(q) <= PULL_MAX:
         return h._json(400, {"error": f"limit is a number from 1 to {PULL_MAX}"})
-    chats = lease(int(q))
+    chats = lease(int(q), both=parse_qs(urlsplit(h.path).query).get("claude", [""])[0] == "1")
     if chats:
         log.info("contribute lease chats=%d", len(chats))
     h._json(200, {"chats": chats})
@@ -676,8 +704,8 @@ def _check_item(it) -> dict:
         raise ValueError("a and b are objects")
     T._clean_marks(a, len(clean)); T._clean_marks(b, len(clean))               # marks inside the window, as add_item will check again
     ra, rb = it.get("reader_a") or "ollama", it.get("reader_b") or "rules"
-    if ra not in ("ollama", "rules") or rb not in ("ollama", "rules"):
-        raise ValueError("readers are ollama or rules (the Claude reader is off for shared chats)")
+    if ra not in ("ollama", "rules") or rb not in ("ollama", "rules", "claude"):
+        raise ValueError("readers are ollama, rules or claude")
     stages = it.get("stages")
     if stages is not None and not isinstance(stages, list):
         raise ValueError("stages is a list")
@@ -704,7 +732,7 @@ def complete(h) -> None:
     args = [_check_item(it) for it in items]                                    # all checked before any is stored
     with _db(immediate=True) as c:
         _expire_leases(c, _now())
-        row = c.execute("SELECT install_id, state FROM contrib_inbox WHERE chat_id=?", (cid,)).fetchone()
+        row = c.execute("SELECT install_id, state, claude FROM contrib_inbox WHERE chat_id=?", (cid,)).fetchone()
         live = row and c.execute("SELECT 1 FROM contrib_installs WHERE install_id=? AND revoked_at IS NULL", (row["install_id"],)).fetchone()
     if not row or not live:
         return _gone(h)                                                         # revoked while the chat was being read: nothing is stored
@@ -712,6 +740,8 @@ def complete(h) -> None:
         return h._json(200, {"ok": True, "already_done": True, "added": 0, "skipped": 0})
     if row["state"] not in ("leased", "pending"):
         return h._json(409, {"error": "This chat is not waiting for the pull worker"})
+    if not row["claude"] and any(a["reader_b"] == "claude" for a in args):
+        return h._json(400, {"error": "This chat was not shared for Claude to read"})
     added = skipped = 0
     if _prefix_for(row["install_id"]) == "phn-":                                # a chat shared from Phantom belongs to the Phantom engine's pool
         for a in args:
