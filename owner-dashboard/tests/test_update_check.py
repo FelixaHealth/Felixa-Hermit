@@ -77,5 +77,15 @@ class PersonalTab(Base):
         self.assertIn('data-tab="personal"] #orgs tr[data-kind="org"]', css)
 
 
+class EngineRow(unittest.TestCase):
+    def test_the_four_switches_are_one_row_of_tiles_with_the_overview_icons_and_the_speed_button_ends_the_row(self):
+        idx, js, css = read("index.html"), read("master.js"), read("master.css")
+        for i in ("swHermit", "swPhantom", "swClaude", "swCodex"): self.assertIn('id="%s"' % i, idx)
+        self.assertEqual(idx.count('class="tog tile"'), 4); self.assertIn('data-ic="hermit"', idx); self.assertIn('data-ic="openai_login"', idx)
+        self.assertLess(idx.index('id="swCodex"'), idx.index('id="swSpeed"')); self.assertIn('class="speedbtn"', idx)
+        self.assertIn("readerIcons", js); self.assertIn(".speedbtn", css); self.assertIn(":has(input:checked)", css)
+        for t in ("Needs HERMIT_PHANTOM=1 on the engine computer", "signed in with your ChatGPT account"): self.assertIn(t, idx)      # the explanations moved behind the i, none was dropped
+
+
 if __name__ == "__main__":
     unittest.main()

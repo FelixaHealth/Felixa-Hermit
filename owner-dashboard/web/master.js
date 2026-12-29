@@ -72,7 +72,7 @@
     { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Personal' : 'Organizations'; const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All personal accounts' : 'All organizations'; }
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
-    if (v === 'engine') engines();
+    if (v === 'engine') { readerIcons(); engines(); }
   }
   const pct = v => v === null || v === undefined ? '–' : (v * 100).toFixed(1) + '%';
   async function models() {
@@ -120,6 +120,7 @@
   const aiIcon = (key, name) => ICONS[key] || (() => h('b', {}, name.charAt(0)));        // an AI added later gets its first letter until it has its own icon
   const frog = () => h('img', {src: 'phantom-frog.png', alt: '', width: 34, height: 34});
   const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 34, height: 34});
+  const readerIcons = () => qa('#readers [data-ic]').forEach(n => { if (n.firstChild) return; const k = n.dataset.ic; n.append((k === 'hermit' ? crab : k === 'phantom' ? frog : aiIcon(k, k))()); });      // the same icons as the connection tiles on Overview
   function signin(key, name, r) {                         // the sign-in steps open in one strip under the tiles, no pop-up
     const box = clear($('aisign')); box.hidden = false;
     const fresh = h('button', {class: 'ibtn', title: 'Start a new sign-in with a new link and code', onclick: async ev => { ev.currentTarget.disabled = true; try { signin(key, name, await post('api/reader/' + key + '/reconnect', {fresh: true})); } catch (x) {} }}, 'New link');
