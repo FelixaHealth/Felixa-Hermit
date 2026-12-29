@@ -371,7 +371,7 @@
 /* welcome: shown once per visit before the sign-in */
 (function () {
   var w = document.getElementById('wl'), go = document.getElementById('wl-go'), F = document.getElementById('wl-film'); if (!w || !go) return;
-  var seen = false; try { seen = sessionStorage.getItem('hermit-welcomed') === '1'; } catch (e) { /* private mode */ }
+  var seen = /^\/wizard\//.test(location.pathname); try { seen = seen || sessionStorage.getItem('hermit-welcomed') === '1'; } catch (e) { /* private mode */ }
   if (seen || /[#?&](code|join)\b/.test(location.href)) return;
   w.hidden = false; document.documentElement.style.overflow = 'hidden';
   var A = 5, B = 19;
