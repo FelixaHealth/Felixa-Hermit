@@ -327,10 +327,10 @@ function drawAccess() {
   const z = el("section", "astep"); z.id = "a-remove"; z.append(el("h3", "", "Remove this organization"));
   z.append(el("p", "muted", o.removal_requested ? "The organization asked for removal on " + day(o.removal_requested) + (o.removal_note ? ": \u201c" + o.removal_note + "\u201d" : ".") + " Only you can remove it." : "Only you can remove an organization. It locks for good: every device shows \u201cThis organization was removed.\u201d and the activation codes are deleted. The ledger, the audit log and the usage counts are kept."));
   z.append(el("div", "orow", button("Remove organization", "danger", () => {
-    const typed = prompt("Remove " + o.org_name + "?\n\nIt locks for good. Type the name of the organization to confirm.");
+    const typed = prompt("Remove " + o.org_name + "?\n\nIt locks for good. Type the name of the " + (PERSON ? "user" : "organization") + " to confirm.");
     if (typed == null) return;
     if (typed.trim() !== o.org_name) { say("The name did not match. Nothing was removed.", true); return; }
-    act(() => api("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: typed.trim() }), o.org_name + " was removed.");
+    act(async () => { await api("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: typed.trim() }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); }, o.org_name + " was removed.");
   })));
   box.append(z);
 }
@@ -377,8 +377,13 @@ function wpCard(e, fields, total) {
 
 /* ---------- the folders ---------- */
 const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments, access: drawAccess, workplace: drawWorkplace };
+let PERSON = false;
+function userWords(root) {                                  // a person's folder speaks of a user, never of an organization
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const t = n.nodeValue; if (!/rganization/.test(t) || n.parentNode.closest("input,textarea,script,style")) continue; n.nodeValue = t.replace(/organizations/g, "users").replace(/Organizations/g, "Users").replace(/organization/g, "user").replace(/Organization/g, "User"); }
+}
 function show(f) {
-  if (!FOLDERS.includes(f)) f = "products";
+  if (!FOLDERS.includes(f) || (PERSON && f === "workplace")) f = "products";
   for (const k of FOLDERS) { $("f-" + k).hidden = k !== f; const t = $("t-" + k); t.setAttribute("aria-selected", String(k === f)); t.tabIndex = k === f ? 0 : -1; }
   if (location.hash.slice(1) !== f) history.replaceState(null, "", "#" + f);
 }
@@ -395,7 +400,12 @@ async function load() {
   INSTALLS = ins.installs || []; REQS = rq.requests || [];
   WORKPLACE = await api("api/license/admin/workplace?org_id=" + encodeURIComponent(ORG_ID)).catch(() => null);
   document.title = ORG.org_name + " · Felixa Master";
+  PERSON = ORG.plan === "VIP" || !!(ORG.profile && ORG.profile.plan === "personal");
   drawHead(); for (const k of FOLDERS) DRAW[k]();
+  if (PERSON) {                                             // a user has no workplace; the words follow every redraw
+    $("t-workplace").hidden = true; const main = document.querySelector("main"); userWords(main);
+    let busy = false; new MutationObserver(() => { if (busy) return; busy = true; userWords(main); busy = false; }).observe(main, { childList: true, subtree: true, characterData: true });
+  }
   $("otabs").hidden = false; show(location.hash.slice(1));
 }
 for (const k of FOLDERS) $("t-" + k).addEventListener("click", () => show(k));

@@ -74,6 +74,7 @@
       const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: label, "data-g": g }, svg(icon, "ic"), el("span", { class: "tx" }, label), svg(ICON.chev, "chev"));
       const sub = el("ul", { class: "hsm-sub", id: sid }); if (!open) sub.hidden = true;
       if (g === "orgs") sub.append(el("li", { class: "hsm-newrow" }, el("button", { class: "hsm-i", type: "button", "data-act": "neworg" }, svg(ICON.plus, "ic"), el("span", { class: "tx" }, "New organization"))));
+      else sub.append(el("li", { class: "hsm-newrow" }, el("button", { class: "hsm-i", type: "button", "data-act": "newuser" }, svg(ICON.plus, "ic"), el("span", { class: "tx" }, "New user"))));
       sub.append(el("li", { class: "hsm-orgslot", "data-for": g }, el("span", { class: "hsm-note" }, "Loading\u2026")));
       li.append(b, sub); ul.append(li);
     };
@@ -159,6 +160,27 @@
       go.disabled = false;
     });
     d.showModal(); cur.focus();
+  }
+  function userDialog() {                                  // a new user (a person, not an organization): the Felixa VIP way in; the code goes to them by e-mail
+    let d = document.getElementById("hsm-user"); if (d) d.remove();
+    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" });
+    const mail = el("input", { type: "email", placeholder: "E-mail", "aria-label": "E-mail", autocomplete: "off", required: true }), name = el("input", { type: "text", placeholder: "Name", "aria-label": "Name", maxlength: "60", autocomplete: "off" });
+    const days = el("input", { type: "number", min: "1", max: "3650", value: "31", "aria-label": "Days of access", title: "Days of access" });
+    const go = el("button", { class: "go", type: "submit" }, "Add"), cancel = el("button", { type: "button" }, "Close");
+    const form = el("form", { novalidate: true }, el("h2", { id: "hsm-user-h" }, "New user"), mail, name, el("div", { class: "row split" }, days, cancel, go), msg);
+    d = el("dialog", { class: "hsm-dlg", id: "hsm-user", "aria-labelledby": "hsm-user-h" }, form); document.body.append(d);
+    cancel.onclick = () => d.close(); d.addEventListener("close", () => d.remove());
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); msg.className = "msg"; msg.textContent = ""; go.disabled = true;
+      try {
+        const r = await fetch("api/license/admin/vip", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: mail.value.trim(), name: name.value.trim(), days: Number(days.value) }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 401) { location.href = "login.html"; return; }
+        if (!r.ok) throw new Error(j.message || j.error || "Could not add the user");
+        location.href = "organization.html?org=" + encodeURIComponent(j.org_id);
+      } catch (er) { msg.className = "msg err"; msg.textContent = er.message; go.disabled = false; }
+    });
+    d.showModal(); mail.focus();
   }
   async function openAsDialog() {                          // "Open as...": pick an organization; the Hermit app opens in a new tab signed in as it (an owner preview, counted for that organization)
     let d = document.getElementById("hsm-open"); if (d) d.remove();
@@ -297,7 +319,7 @@
     let all = []; try { all = await orgList(); } catch (e) { slots.forEach((sl) => sl.replaceChildren(el("span", { class: "hsm-note" }, "Could not load the list."))); return; }
     all.sort((a, b) => a.name.localeCompare(b.name));
     for (const slot of slots) {
-      const g = slot.dataset.for, orgs = all.filter((o) => !!o.personal === (g === "people")), what = g === "people" ? "person" : "organization";
+      const g = slot.dataset.for, orgs = all.filter((o) => !!o.personal === (g === "people")), what = g === "people" ? "user" : "organization";
       const sub = slot.parentElement, rows = orgs.map((o) => el("li", { class: "hsm-org", "data-name": o.name.toLowerCase() }, el("a", { class: "hsm-i", href: "organization.html?org=" + encodeURIComponent(o.id), "data-k": "org:" + o.id, title: o.name + (o.state ? " (" + o.state + ")" : "") }, el("i", { class: "hsm-dot " + dotClass(o.state), "aria-hidden": "true" }), el("span", { class: "tx" }, o.name))));
       slot.remove(); const hb = menu.querySelector('li[data-g="' + g + '"] > button.hsm-i .tx'); if (hb) hb.after(el("span", { class: "hsm-count" }, String(orgs.length)));
       if (!orgs.length) { sub.append(el("li", {}, el("span", { class: "hsm-note" }, g === "people" ? "Nobody yet." : "No organizations yet."))); continue; }
@@ -374,6 +396,7 @@
       if (b.classList.contains("hsm-fold")) { setFolded(!root.classList.contains("hsm-folded")); return; }
       if (b.classList.contains("hsm-jump")) { if (mobile()) openDrawer(false); openJump(); return; }
       if (b.dataset.act === "neworg") { if (mobile()) openDrawer(false); const ob = document.getElementById("orgs-btn"); if (ob) { if (ob.getAttribute("aria-expanded") !== "true") ob.click(); setTimeout(() => { const nb = document.querySelector(".orgs-newbtn"); if (nb && nb.getAttribute("aria-expanded") !== "true") nb.click(); }, 80); } else location.href = "./"; return; }
+      if (b.dataset.act === "newuser") { if (mobile()) openDrawer(false); userDialog(); return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
       if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
       if (b.dataset.act === "upd") { checkUpdate(b); return; }
