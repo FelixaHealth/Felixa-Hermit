@@ -83,12 +83,13 @@ function renderRemoved() {
   }
 }
 // one card per organization: who, where it stands, how long, and a way in to manage its access
+let PFILTER = 'all';
 function renderOrgs() {
   const box = $('orgcards'); box.textContent = ''; renderRemoved();
-  const list = ORGS.filter(x => !x.removed && x.plan !== 'VIP');      // Felixa VIP people are listed under Personal use
+  const list = ORGS.filter(x => !x.removed && x.plan !== 'VIP' && (PFILTER === 'all' || isPersonal(x.profile)));      // Felixa VIP people are listed under Personal use
   if (!list.length) box.append(el('p', 'muted', 'No organizations yet.'));
   for (const o of list) {
-    const a = el('a', 'acard'), l = left(o); a.href = orgLink(o.org_id);
+    const a = el('a', 'acard' + (isPersonal(o.profile) ? ' personal' : '')), l = left(o); a.href = orgLink(o.org_id);
     const head = el('div', 'row'); head.append(el('h3', '', isPersonal(o.profile) ? o.org_name + ' \u00b7 Personal' : o.org_name), el('span', 'apill ' + o.state, o.state === 'setup' ? 'Waiting for setup' : o.state === 'trial' ? 'Trial' : o.state === 'active' ? 'Active' : (o.reason === 'suspended' ? 'Paused' : 'Locked')));
     a.append(head, el('div', 'sub', pshort(o.product) + ' \u00b7 ' + o.region + (o.contact_email ? ' \u00b7 ' + o.contact_email : '')));
     profileText(o.profile).forEach(x => a.append(el('div', 'sub', x)));
@@ -242,7 +243,7 @@ function renderRequests(list) {
   list = list.filter(r => r.status !== 'reviewing');   // held requests live in "Waiting for setup" below, not twice
   $('a-old').hidden = !list.some(r => r.status !== 'pending'); $('oldcount').textContent = list.filter(r => r.status !== 'pending').length || ''; if (!list.some(r => r.status === 'pending')) box.append(el('p', 'muted', 'Nothing waits for you.'));
   for (const r of list) {
-    const row = el('div'), t = el('div', 't'); row.id = 'req-' + r.id;
+    const row = el('div', isPersonal(r.profile) ? 'personal' : ''), t = el('div', 't'); row.id = 'req-' + r.id;
     const shown = r.status === 'reviewing' ? 'waiting for setup' : r.status;
     t.append(el('strong', '', isPersonal(r.profile) ? r.name + ' · Personal' : r.name + ' · ' + r.org_name), el('div', 'muted', pname(r.product) + ' · ' + r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
     profileText(r.profile).forEach(x => t.append(el('div', 'muted', x)));
@@ -346,3 +347,5 @@ const HUB_STEPS = [
   { title: '5. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
 ];
 $('helpslot').append(AccessHelp.button(HUB_STEPS));
+
+$('pfilt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; PFILTER = b.dataset.f; [...$('pfilt').children].forEach(x => x.classList.toggle('on', x === b)); renderOrgs(); });

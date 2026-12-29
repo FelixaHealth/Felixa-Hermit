@@ -48,3 +48,8 @@ select.pick{font:inherit;min-height:36px;padding:6px 10px;border:1px solid var(-
 .vrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border-bottom:1px solid rgba(128,128,128,.22)}
 .vwho{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vrow .apill,.vrow button,.vrow .muted{white-space:nowrap;flex:none}
 @media(max-width:400px){.vrow{gap:5px}.vrow .muted{display:none}}
+
+/* personal use: burgundy velvet */
+.pfilt{display:inline-flex;gap:6px;margin:0 0 10px}.pfilt button{height:28px;padding:0 14px;border-radius:999px;border:1px solid #6b1a2c;background:transparent;color:inherit;font:600 12.5px inherit;cursor:pointer}
+.pfilt button.on{background:linear-gradient(180deg,#8f2a42,#5e1424 60%,#45101c);color:#f6e6ea;border-color:#45101c;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(69,16,28,.45)}
+.acard.personal,.rows>.personal,#reqs>.personal,.personal.row{background:linear-gradient(180deg,rgba(143,42,66,.20),rgba(94,20,36,.34));border-left:3px solid #8f2a42;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
