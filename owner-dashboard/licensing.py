@@ -375,7 +375,7 @@ def _profile(b) -> dict:
     if ok:
         out["plan"] = "personal"
         out["dob"] = dob
-        out["features"] = ["Radar"]
+        out["features"] = ["Wizard"]
     return {k: v for k, v in out.items() if v not in ([], None, "")}
 
 
@@ -401,7 +401,7 @@ def _personal(b):
 def _profile_rows(p: dict) -> list:
     rows = []
     if p.get("plan") == "personal":
-        rows.append(("Plan", "Personal use, Radar only, 14 days free then CA$6.99 a month"))
+        rows.append(("Plan", "Personal use (Wizard), 14 days free then CA$6.99 a month"))
         rows.append(("Date of birth", p.get("dob", "")))
     if p.get("goals"):
         rows.append(("Goals", ", ".join(p["goals"])))

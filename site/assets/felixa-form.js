@@ -85,7 +85,7 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
     var dob = document.createElement('label'); dob.className = 'field'; dob.hidden = true;
     dob.innerHTML = 'Date of birth <b>*</b><span class="dob"><input name="dd" placeholder="DD" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Day"><input name="mm" placeholder="MM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Month"><input name="yy" placeholder="YYYY" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year"></span><small id="dobNote">You must be 18 or older to use Felixa.</small>';
     mailBox.after(dob);
-    var plan = document.createElement('div'); plan.className = 'plan'; plan.hidden = true; plan.innerHTML = '<b>Radar</b><br>14 days free, then CA$6.99 a month.<br><small>Live Radar only.</small>'; s1.append(plan);
+    var plan = document.createElement('div'); plan.className = 'plan'; plan.hidden = true; plan.innerHTML = '<b>Wizard</b><br>14 days free, then CA$6.99 a month.'; s1.append(plan);
     function adult() { var d = +form.elements.dd.value, m = +form.elements.mm.value, y = +form.elements.yy.value, n = new Date();
       if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1900 && y <= n.getFullYear())) { return null; }
       var b = new Date(y, m - 1, d); if (b.getFullYear() !== y || b.getMonth() !== m - 1 || b.getDate() !== d) { return null; }
@@ -95,7 +95,7 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
       orgBox.hidden = on; form.elements.org.disabled = on; tail.forEach(function (e) { e.hidden = on; }); sec[1].hidden = on; dob.hidden = !on; plan.hidden = !on;
       [].forEach.call(dob.querySelectorAll('input'), function (i) { i.disabled = !on; });
       var sm = s1.querySelector('small'); if (sm) { sm.textContent = on ? 'All three fields are required.' : 'All three fields are required.'; }
-      if (!on) { update(); } }
+      root.querySelector('.page').style.background = on ? 'radial-gradient(ellipse at 80% 0,#7a1f38,transparent 45%),#3a0f1c' : ''; if (!on) { update(); } }
     seg.onclick = function (e) { var b = e.target.closest('button'); if (b) { setPersonal(b.dataset.p === '1'); } };
     if (o.personal) { seg.style.display = 'none'; setPersonal(true); }
     var extra = $('#extra'), count = $('#count'), exact = $('#exact');
@@ -116,7 +116,7 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
         if (!form.elements.person.value.trim() || !/.+@.+\..+/.test(form.elements.email.value.trim())) { say('Give your name and a valid e-mail address.', true); return; }
         if (!ag) { say('Give a valid date of birth.', true); return; }
         if (!ag.ok) { say('You must be 18 or older to use Felixa.', true); return; }
-        var nm = form.elements.person.value.trim(), pd = { name: nm, org_name: nm, email: form.elements.email.value.trim(), plan: 'personal', dob: ag.iso, profile: { features: ['Radar'] }, options: ['live'] };
+        var nm = form.elements.person.value.trim(), pd = { name: nm, org_name: nm, email: form.elements.email.value.trim(), plan: 'personal', dob: ag.iso, profile: { features: ['Wizard'] }, options: ['live'] };
         busy = true; var pb = $('button[type=submit]'); pb.disabled = true; say(trial ? 'Setting up your trial ...' : 'Sending ...');
         Promise.resolve(o.onSubmit ? o.onSubmit(pd) : null).then(function (r) { busy = false; pb.disabled = false; if (r && r.error) { say(r.error, true); return; } say(''); close(); if (o.onDone) { o.onDone(r, pd); } }, function () { busy = false; pb.disabled = false; say('Cannot reach Felixa. Check the connection and try again.', true); });
         return;

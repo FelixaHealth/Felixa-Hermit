@@ -16,10 +16,10 @@ class Personal(unittest.TestCase):
             self.assertEqual(L._personal({"plan": "personal", "dob": bad}), (False, None), bad)
 
     def test_profile_keeps_the_plan_and_the_birth_date(self):
-        p = L._profile({"plan": "personal", "dob": "1990-05-17", "profile": {"features": ["Radar"]}})
-        self.assertEqual((p["plan"], p["dob"], p["features"]), ("personal", "1990-05-17", ["Radar"]))
+        p = L._profile({"plan": "personal", "dob": "1990-05-17", "profile": {"features": ["Wizard"]}})
+        self.assertEqual((p["plan"], p["dob"], p["features"]), ("personal", "1990-05-17", ["Wizard"]))
         rows = dict(L._profile_rows(p)); self.assertIn("Date of birth", rows)
-        self.assertNotIn("plan", L._profile({"plan": "personal", "dob": "2015-01-01", "profile": {"features": ["Radar"]}}))
+        self.assertNotIn("plan", L._profile({"plan": "personal", "dob": "2015-01-01", "profile": {"features": ["Wizard"]}}))
 
 
 if __name__ == "__main__":

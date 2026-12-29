@@ -14096,11 +14096,37 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* Felixa VIP: its own colours, and for a plan without the microphone, where to buy it (GET /api/gate/plan says both) */
   /* Wizard: the personal app (GET /api/gate/plan says brand wizard): its own bar and two tabs, the Radar and the Insights */
   var wizShown=false;
-  function wizLook(){ var on=!!(srv&&srv.brand==='wizard'); document.documentElement.classList.toggle('wiz',on); if(!on) return;
-    document.title='Wizard'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#0b0709';
+  function wizLook(){ var on=!!(srv&&srv.brand==='wizard'); if(on&&wizShown) wizWords(); document.documentElement.classList.toggle('wiz',on); if(!on) return;
+    document.title='Wizard'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#3a0f1c';
     if(!wizShown){ wizShown=true; document.getElementById('wz-set').onclick=function(){ var s=document.getElementById('sbf-set'); if(s) s.click(); };
       document.getElementById('wz-out').onclick=function(){ fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'}).then(function(r){ if(r.ok){ try{ window.HKEEP.forget(); }catch(e){} location.replace('/login.html'); } }); };
-      if(typeof window.show==='function') window.show('radar'); } }
+      if(typeof window.show==='function') window.show('radar'); wizWords(); setInterval(wizMap,500); wizMap(); var rr=document.getElementById('radar'); if(rr&&window.MutationObserver) new MutationObserver(function(){ wizWords(); }).observe(rr,{childList:true,subtree:true,characterData:true}); } }
+  /* Wizard's map: each person is a dot; the hotter the person, the bigger and brighter the dot and the thicker its line (the same live reading the dial used) */
+  var WZST=['Calm','Uneasy','Tense','Heated','Crisis'];
+  function wizMap(){ var c=document.querySelector('#radar .chart'); if(c) c.classList.add('wz-first'); if(!c||typeof RDP==='undefined'||typeof rdStage!=='function') return;
+    var box=document.getElementById('wz-map'); if(!box){ box=document.createElement('div'); box.id='wz-map'; c.insertBefore(box,c.firstChild); }
+    var ps=RDP||[], n=(typeof RD==='object'&&RD.n)||1, W=340, H=250, cx=W/2, cy=H/2, rx=130, ry=88, top=null, o='';
+    var sts=ps.map(function(p){ var s=0; try{ s=rdStage(p,n)||0; }catch(e){} return s; }); sts.forEach(function(s,i){ if(!top||s>top.s) top={s:s,p:ps[i]}; });
+    o+='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="group" aria-label="People and how heated each one is"><defs><radialGradient id="wzg"><stop offset="0" stop-color="#e0708a"/><stop offset="1" stop-color="#6d1a2d"/></radialGradient></defs>';
+    var pos=ps.map(function(p,i){ var a=-Math.PI/2+i*2*Math.PI/Math.max(ps.length,1); return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]; });
+    pos.forEach(function(q,i){ var s=sts[i]; o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="'+(s>=3?'#e0708a':'#6b1a2c')+'" stroke-width="'+(1.5+s)+'"/>'; });
+    o+='<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="url(#wzg)"/>';
+    pos.forEach(function(q,i){ var s=sts[i]; o+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(13+s*3)+'" fill="'+(s>=2?'url(#wzg)':'#3a1220')+'" stroke="#a8334e"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" fill="#f6e6ea" font-size="11" font-family="system-ui" text-anchor="middle">'+String(ps[i]).replace(/[<&]/g,'').slice(0,6)+'</text>'; });
+    o+='</svg>';
+    var head=ps.length?(top&&top.s>=2?esc2(String(top.p))+' is '+WZST[top.s].toLowerCase():'All calm'):'Waiting for a conversation';
+    /* what is happening: the engine's own readings (its 12 questions) for the latest exchanges, said plainly, and one calm reply for the latest */
+    var seen=[], hint='';
+    try{ (RDDET||[]).filter(function(d){ return d.n<=n&&d.beh>=0; }).slice(-6).reverse().forEach(function(d){ if(seen.length<3&&!seen.some(function(s){ return s.k===d.beh; })) seen.push({k:d.beh,w:(typeof whoAt==='function'?whoAt(d.n):'')||''}); }); }catch(e){}
+    var cards='';
+    if(seen.length){ cards+='<div class="wz-c"><b>What is happening <span class="wz-i" title="These are readings of the messages, not proof of what anyone means.">i</span></b>'+seen.map(function(s){ var nm=((window.QCATS||[])[s.k]||{}).short||'';
+        return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(nm)+'</b><span>'+esc2(String(s.w||'Someone'))+' '+esc2(WZSAY[s.k]||'')+'</span></div></div>'; }).join('')+'</div>';
+      hint=WZREPLY[seen[0].k]||''; }
+    if(hint) cards+='<div class="wz-c"><b>You could say</b><p>\u201C'+esc2(hint)+'\u201D</p></div>';
+    box.innerHTML='<div class="wz-h">'+head+'</div>'+(ps.length?o:'')+cards; }
+  var WZSAY=['is making others doubt a person.','is steering what you do in a hidden way.','keeps pushing an idea or asking again.','is setting people against each other.','is being left out.','is being made to look bad.','is making it hard to say no.','is making you lean on them.','is using rank to get their way.','is trying to upset or provoke.','is stirring up arguments.','is dodging responsibility.'];
+  var WZREPLY=['I would rather hear that from them directly.','I need time to think. I will answer later.','I heard you. I will decide in my own time.','I will not take sides. I will talk to each of you.','I would like to be part of this.','I would rather hear that from them directly.','I need time to think. I will answer later.','Thank you for the help. I also need to decide for myself.','I hear you. I would like to understand the reason.','I want to talk about this when we are both calm.','I will not pass that on. Let us talk about it together.','Can we go back to what we agreed?'];
+  function esc2(s){ return s.replace(/[<>&]/g,''); }
+  function wizWords(){ var root=document.getElementById('radar'); if(!root) return; var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n; while((n=w.nextNode())){ if(/Radar/i.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard'); } root.querySelectorAll('[title],[aria-label]').forEach(function(e){ ['title','aria-label'].forEach(function(a){ var v=e.getAttribute(a); if(v&&/radar/i.test(v)) e.setAttribute(a,v.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard')); }); }); }
   function vipLook(){ wizLook(); var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
     document.title='Felixa VIP'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#170C04'; }
   window.HermitVip={offer:function(){ return srv&&srv.features&&srv.features.record===false?(srv.vip||{}):null; },
@@ -18243,12 +18269,19 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
 
 /* Wizard: the personal app. One top bar, two tabs, burgundy velvet. */
 #wz-top{display:none}
-html.wiz{--page:#0b0709;--card:#220c14;--s1:#2d1019;--line:rgba(143,42,66,.30);--line2:rgba(168,51,78,.50);--ink:#f6e6ea;--ink2:#d9b3bd;--ink3:#b08a95;--gold:#e0708a;--grad:linear-gradient(180deg,#a8334e,#6d1a2d 60%,#4a1220)}
-html.wiz body{background:#0b0709!important;color:#f6e6ea}
+html.wiz{--page:#3a0f1c;--card:#4a1626;--s1:#571a2d;--line:rgba(224,112,138,.28);--line2:rgba(224,112,138,.48);--ink:#f6e6ea;--ink2:#d9b3bd;--ink3:#b08a95;--gold:#e0708a;--grad:linear-gradient(180deg,#a8334e,#6d1a2d 60%,#4a1220)}
+html.wiz body{background:radial-gradient(900px 340px at 85% -80px,rgba(168,51,78,.55),transparent 70%),#3a0f1c!important;color:#f6e6ea}
 html.wiz #sbar,html.wiz #mbar,html.wiz #menubtn{display:none!important}
 html.wiz .app{grid-template-columns:minmax(0,1fr)!important}
 html.wiz body{padding:56px 0 0}
-html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#0b0709;border-bottom:1px solid #3a1120}
+html.wiz main,html.wiz .app>main,html.wiz #hm-con,html.wiz .hc-mid,html.wiz.hm body #hm-con .hc-slot,html.wiz body #hm-con .hc-slot{background:transparent!important}html.wiz #radar{border-color:rgba(224,112,138,.35)!important}
+html.wiz #radar>.top,html.wiz #rdsvg,html.wiz #radar>.chart:not(.wz-first),html.wiz #rdgrp{display:none!important}
+html.wiz #wz-map{display:block;padding:14px 4px 2px}html.wiz #wz-map .wz-h{margin:0 0 6px;font:700 20px/1.2 system-ui,Arial;text-transform:none;letter-spacing:0;color:#f6e6ea}html.wiz #wz-map svg{display:block;width:100%;height:auto;max-height:300px}
+html.wiz #radar .chart{background:linear-gradient(180deg,rgba(143,42,66,.22),rgba(69,16,28,.45))!important;border:1px solid #6b1a2c!important;border-radius:16px}
+html.wiz #rdgrid{grid-template-columns:minmax(0,1fr)!important}html.wiz #radar .chart{overflow:hidden}
+html.wiz #wz-map .wz-c{margin:12px 0 0;padding:14px;border-radius:16px;border:1px solid #6b1a2c;background:linear-gradient(180deg,rgba(143,42,66,.22),rgba(69,16,28,.45));color:#f6e6ea}html.wiz #wz-map .wz-c>b{font-size:16px}html.wiz #wz-map .wz-c p{margin:6px 0 0;font-size:16px;line-height:1.45;color:#ffe3ea}
+html.wiz #wz-map .wz-f{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #4a1627}html.wiz #wz-map .wz-f:first-of-type{border-top:0}html.wiz #wz-map .wz-d{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:#e0708a}html.wiz #wz-map .wz-f b{display:block;font-size:14px}html.wiz #wz-map .wz-f span{color:#d9b3bd;font-size:13px}html.wiz #wz-map .wz-i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid #a8334e;font:italic 11px serif;color:#d9b3bd;vertical-align:middle;margin-left:4px;cursor:help}
+html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}
 html.wiz #wz-top img{height:30px;width:auto}html.wiz #wz-top b{flex:1;font:700 17px/1 system-ui,Arial;letter-spacing:.02em;color:#f6e6ea}
 html.wiz #wz-top button{width:38px;height:38px;border-radius:50%;border:1px solid #6b1a2c;background:linear-gradient(180deg,#3a1220,#1d0911);display:grid;place-items:center;color:#f0c8d2;cursor:pointer;padding:0}
 html.wiz #wz-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
