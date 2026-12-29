@@ -406,7 +406,7 @@ def _profile_rows(p: dict) -> list:
         rows.append(("Plan", "Personal use (Wizard), 14 days free then CA$6.99 a month"))
         rows.append(("Date of birth", p.get("dob", "")))
         if p.get("disclaimer_at"):
-            rows.append(("Agreed: Wizard cannot detect real danger", p["disclaimer_at"]))
+            rows.append(("Agreed: Wizard cannot recognise an emergency", p["disclaimer_at"]))
     if p.get("goals"):
         rows.append(("Goals", ", ".join(p["goals"])))
     if p.get("detail"):
@@ -975,7 +975,7 @@ def signup(h) -> None:
         if adult is False:
             return _fail(h, 400, "You must be 18 or older to use Felixa")
         if adult and b.get("disclaimer") is not True:
-            return _fail(h, 400, "Please confirm that you understand Wizard cannot detect real danger")
+            return _fail(h, 400, "Please confirm that you understand Wizard cannot recognise an emergency")
         if adult:
             org_name = contact
         email = (b.get("contact_email") or "").strip().lower() if isinstance(b.get("contact_email"), str) else ""
@@ -1348,7 +1348,7 @@ def request_access(h) -> None:
     if adult is False:
         return _fail(h, 400, "You must be 18 or older to use Felixa")
     if adult and b.get("disclaimer") is not True:
-        return _fail(h, 400, "Please confirm that you understand Wizard cannot detect real danger")
+        return _fail(h, 400, "Please confirm that you understand Wizard cannot recognise an emergency")
     if adult:
         org_name = name
     email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""

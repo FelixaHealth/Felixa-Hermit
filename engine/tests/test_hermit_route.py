@@ -145,4 +145,4 @@ def test_a_light_reading_leaves_the_high_risk_layer_out(client, monkeypatch):
     job = r.json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
     assert res["state"] == "done", res
     assert f.n.get("cues", 0) >= 1 and f.n.get("escalation", 0) >= 1, f.n
-    assert not f.n.get("hate"), f.n
+    assert not f.n.get("hate") and not f.n.get("toxic") and not f.n.get("dem"), f.n
