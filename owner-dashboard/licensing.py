@@ -349,6 +349,7 @@ def _request_options(v, cat: dict) -> list | None:
     return [k for k in v if k != "analysis"]
 
 
+WIZARD_FEATURES = ("live",)      # what a personal account (Wizard) can open: its one page
 PROFILE_SIZES = ("0–5", "6–20", "21–100", "101+")
 
 
@@ -370,11 +371,38 @@ def _profile(b) -> dict:
     for k in ("estimate", "admins", "devices"):
         if num(p.get(k)) is not None:
             out[k] = num(p[k])
+    ok, dob = _personal(b)
+    if ok:
+        out["plan"] = "personal"
+        out["dob"] = dob
+        out["features"] = ["Wizard"]
     return {k: v for k, v in out.items() if v not in ([], None, "")}
+
+
+def _personal(b):
+    """A personal-use request: (None, None) for an organisation, (True, 'YYYY-MM-DD') for an adult, (False, None) when the date of birth is missing, wrong or under 18."""
+    if not isinstance(b, dict) or b.get("plan") != "personal":
+        return None, None
+    d = b.get("dob")
+    if not isinstance(d, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+        return False, None
+    try:
+        y, m, day = int(d[:4]), int(d[5:7]), int(d[8:])
+        t = time.gmtime()
+        if not (1900 <= y <= t.tm_year) or not (1 <= m <= 12) or not (1 <= day <= 31):
+            return False, None
+        time.strptime(d, "%Y-%m-%d")
+        age = t.tm_year - y - ((t.tm_mon, t.tm_mday) < (m, day))
+    except ValueError:
+        return False, None
+    return (age >= 18), d
 
 
 def _profile_rows(p: dict) -> list:
     rows = []
+    if p.get("plan") == "personal":
+        rows.append(("Plan", "Personal use (Wizard), 14 days free then CA$6.99 a month"))
+        rows.append(("Date of birth", p.get("dob", "")))
     if p.get("goals"):
         rows.append(("Goals", ", ".join(p["goals"])))
     if p.get("detail"):
@@ -939,6 +967,11 @@ def signup(h) -> None:
         if not self_signup(c):
             return _fail(h, 403, "self_signup_off")
         org_name, contact = _text(b, "org_name", 1, 80), _text(b, "contact_name", 1, 80)
+        adult, _dob = _personal(b)
+        if adult is False:
+            return _fail(h, 400, "You must be 18 or older to use Felixa")
+        if adult:
+            org_name = contact
         email = (b.get("contact_email") or "").strip().lower() if isinstance(b.get("contact_email"), str) else ""
         region = b.get("region")
         wp = _text(b, "workplace", 1, 80) if b.get("workplace") else "Main"
@@ -1244,7 +1277,11 @@ def plan_of(org_id: str) -> dict | None:
             return None
         state, reason = compute(lic, now)
         extra = vip.plan_extra(c, lic, org_id, state, now)
-        return {"state": state, "features": {**features_of(lic), "record": extra.pop("record")}, **extra, "limits": _limits_of(lic), "used": _used(c, org_id, now),
+        feats = {**features_of(lic), "record": extra.pop("record")}
+        if not extra.get("brand") and _stored_profile(c, org_id).get("plan") == "personal":      # a person, not an organisation: Wizard, with its one page
+            extra["brand"] = "wizard"
+            feats = {k: (k in WIZARD_FEATURES or k == "record") and v is not False for k, v in feats.items()}
+        return {"state": state, "features": feats, **extra, "limits": _limits_of(lic), "used": _used(c, org_id, now),
                 "message": _message(state, reason, lic, now) if state in ("trial", "active") else ""}
 
 
@@ -1300,6 +1337,11 @@ def request_access(h) -> None:
         return _fail(h, 429, "Too many tries. Try again later.")
     b = _body(h)
     name, org_name = _text(b, "name", 1, 80), _text(b, "org_name", 1, 80)
+    adult, _dob = _personal(b)
+    if adult is False:
+        return _fail(h, 400, "You must be 18 or older to use Felixa")
+    if adult:
+        org_name = name
     email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""
     note = _text(b, "note", 0, 300) if b.get("note") else ""
     if not name or not org_name or not EMAIL.fullmatch(email) or note is None:
@@ -1533,7 +1575,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "plan": o["plan"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
+            "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"]}
 
 

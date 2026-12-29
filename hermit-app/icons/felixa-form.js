@@ -10,6 +10,8 @@
 header img{mask-image:none;height:auto}h3{font-size:15px;color:#efc884;margin:22px 0 5px}.item{padding:10px 8px}.item small{font-size:13.5px}.item input{cursor:pointer}header img{width:82px}.row h2{font-size:19px}
 header video{width:150px;height:auto;flex:none;display:block;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}@media(max-width:600px){header video{width:104px}}
 h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:middle;margin-right:10px;mix-blend-mode:screen;border-radius:6px}
+.seg{display:flex;gap:8px;margin:0 0 14px}.seg button{flex:1;height:44px;border-radius:999px;border:1px solid rgba(255,194,26,.6);background:transparent;color:#f2f2ea;font:600 14px Arial,sans-serif;cursor:pointer}.seg button.on{border:0;background:linear-gradient(180deg,#fff0a0,#ffc21a 50%,#ff9a1f);color:#1a1203;font-weight:700}.seg button.on.pers{background:linear-gradient(180deg,#8f2a42,#5e1424 60%,#45101c);color:#f6e6ea;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 8px rgba(69,16,28,.5)}.seg button[data-p="1"]{border-color:#6b1a2c}
+.dob{display:grid;grid-template-columns:1fr 1.3fr 1.4fr;gap:8px;margin-top:6px}.dob input{margin:0}.plan{margin:6px 0 0;padding:14px;border-radius:14px;border:1px solid #6b1a2c;background:linear-gradient(180deg,rgba(143,42,66,.28),rgba(69,16,28,.55));font-size:14px;line-height:1.5}.plan b{color:#fff0a0}.plan small{color:#a69a84;font-size:12.5px}#dobNote.bad{color:#ff9a8a}
 :host{all:initial}.layer{position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#030303;-webkit-overflow-scrolling:touch}.page{min-height:100%}
 .back{background:none;border:0;padding:0 0 14px;margin:0;color:#ffd55e;font:15px Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;border-radius:0;cursor:pointer;width:auto}.back:hover{filter:none}
 .bad{color:#ffb3a8}button[disabled]{opacity:.5;cursor:wait}
@@ -77,8 +79,28 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
     }
     GOALS.forEach(function (g) { other = choice($('#goals'), 'goal', g); });
     GROUPS.forEach(function (g) { var h = document.createElement('h3'); var ic = o.icons && o.icons[g[2]]; if (ic) { var im = document.createElement('img'); im.src = ic; im.alt = ''; h.append(im); } h.append(document.createTextNode(g[0])); $('#list').append(h); g[1].forEach(function (pair) { choice($('#list'), 'feature', pair[0], pair[1]); }); });
+    var personal = false, sec = form.querySelectorAll('section'), s1 = sec[0], kids = [].slice.call(s1.children), orgBox = form.elements.org.parentNode, mailBox = form.elements.email.parentNode, tail = kids.slice(kids.indexOf(mailBox) + 1);
+    var seg = document.createElement('div'); seg.className = 'seg'; seg.innerHTML = '<button type="button" data-p="0" class="on">Organization</button><button type="button" data-p="1">Personal use</button>';
+    form.insertBefore(seg, form.firstChild);
+    var dob = document.createElement('label'); dob.className = 'field'; dob.hidden = true;
+    dob.innerHTML = 'Date of birth <b>*</b><span class="dob"><input name="dd" placeholder="DD" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Day"><input name="mm" placeholder="MM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Month"><input name="yy" placeholder="YYYY" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year"></span><small id="dobNote">You must be 18 or older to use Felixa.</small>';
+    mailBox.after(dob);
+    var plan = document.createElement('div'); plan.className = 'plan'; plan.hidden = true; plan.innerHTML = '<b>Wizard</b><br>14 days free, then CA$6.99 a month.'; s1.append(plan);
+    function adult() { var d = +form.elements.dd.value, m = +form.elements.mm.value, y = +form.elements.yy.value, n = new Date();
+      if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1900 && y <= n.getFullYear())) { return null; }
+      var b = new Date(y, m - 1, d); if (b.getFullYear() !== y || b.getMonth() !== m - 1 || b.getDate() !== d) { return null; }
+      var a = n.getFullYear() - y - ((n.getMonth() < m - 1 || (n.getMonth() === m - 1 && n.getDate() < d)) ? 1 : 0); return { ok: a >= 18, iso: y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) }; }
+    function setPersonal(on) { personal = on;
+      [].forEach.call(seg.children, function (b) { b.classList.toggle('on', (b.dataset.p === '1') === on); b.classList.toggle('pers', b.dataset.p === '1' && on); });
+      orgBox.hidden = on; form.elements.org.disabled = on; tail.forEach(function (e) { e.hidden = on; }); sec[1].hidden = on; dob.hidden = !on; plan.hidden = !on;
+      [].forEach.call(dob.querySelectorAll('input'), function (i) { i.disabled = !on; });
+      var sm = s1.querySelector('small'); if (sm) { sm.textContent = on ? 'All three fields are required.' : 'All three fields are required.'; }
+      root.querySelector('.page').style.background = on ? 'radial-gradient(ellipse at 80% 0,#7a1f38,transparent 45%),#3a0f1c' : ''; if (!on) { update(); } }
+    seg.onclick = function (e) { var b = e.target.closest('button'); if (b) { setPersonal(b.dataset.p === '1'); } };
+    if (o.personal) { seg.style.display = 'none'; setPersonal(true); }
     var extra = $('#extra'), count = $('#count'), exact = $('#exact');
     function update() {
+      if (personal) { return; }
       exact.hidden = form.elements.estimate.disabled = form.elements.namedItem('size').value !== '101+';
       extra.hidden = !other.checked; otherText.disabled = !other.checked; otherText.required = other.checked;
       otherText.setCustomValidity(other.checked && !otherText.value.trim() ? 'Please explain your goal.' : '');
@@ -89,6 +111,16 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
     $('#ffBack').addEventListener('click', function () { if (busy) { return; } close(); if (o.onBack) { o.onBack(); } });
     form.onsubmit = function (e) {
       e.preventDefault(); if (busy) { return; }
+      if (personal) {
+        var ag = adult(), note = $('#dobNote'); void note;
+        if (!form.elements.person.value.trim() || !/.+@.+\..+/.test(form.elements.email.value.trim())) { say('Give your name and a valid e-mail address.', true); return; }
+        if (!ag) { say('Give a valid date of birth.', true); return; }
+        if (!ag.ok) { say('You must be 18 or older to use Felixa.', true); return; }
+        var nm = form.elements.person.value.trim(), pd = { name: nm, org_name: nm, email: form.elements.email.value.trim(), plan: 'personal', dob: ag.iso, profile: { features: ['Wizard'] }, options: ['live'] };
+        busy = true; var pb = $('button[type=submit]'); pb.disabled = true; say(trial ? 'Setting up your trial ...' : 'Sending ...');
+        Promise.resolve(o.onSubmit ? o.onSubmit(pd) : null).then(function (r) { busy = false; pb.disabled = false; if (r && r.error) { say(r.error, true); return; } say(''); close(); if (o.onDone) { o.onDone(r, pd); } }, function () { busy = false; pb.disabled = false; say('Cannot reach Felixa. Check the connection and try again.', true); });
+        return;
+      }
       var fd = new FormData(form), n = function (k) { var v = fd.get(k); return v === null || v === '' ? undefined : Number(v); };
       var data = { name: String(fd.get('person') || '').trim(), org_name: String(fd.get('org') || '').trim(), email: String(fd.get('email') || '').trim(),
         profile: { goals: fd.getAll('goal'), detail: other.checked ? String(fd.get('detail') || '').trim() : undefined, size: fd.get('size') || undefined, estimate: n('estimate'), admins: n('admins'), devices: n('devices'), features: fd.getAll('feature') } };

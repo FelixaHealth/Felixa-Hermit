@@ -8,7 +8,9 @@ const engName = (e, p) => String(e).split(',').map(k => (p === 'phantom' ? PENAM
 const ENAME = Object.fromEntries(ENGINES);
 const pk = p => PRODUCTS[p] || PRODUCTS.hermit;                       // one product's keys and defaults, as the master sends them
 const pname = p => pk(p).name, pshort = p => pname(p).replace('Felixa ', '');
-const profileText = p => !p ? [] : [p.goals && p.goals.length ? 'Goals: ' + p.goals.join(', ') : '', p.detail ? 'About the goal: ' + p.detail : '', p.size ? 'Group size: ' + p.size + (p.estimate ? ' (about ' + p.estimate + ')' : '') : '', (p.admins != null || p.devices != null) ? 'Admins: ' + (p.admins ?? '?') + ', devices: ' + (p.devices ?? '?') : '', p.features && p.features.length ? 'Features asked for: ' + p.features.join(', ') : ''].filter(Boolean);
+const ageOf = d => { const b = new Date(d + 'T00:00:00'), n = new Date(); return n.getFullYear() - b.getFullYear() - ((n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) ? 1 : 0); };
+const isPersonal = p => !!(p && p.plan === 'personal');
+const profileText = p => !p ? [] : [p.plan === 'personal' ? 'Personal use (Wizard): 14 days free, then CA$6.99 a month' : '', p.dob ? 'Born ' + p.dob + ' (age ' + ageOf(p.dob) + ')' : '', p.goals && p.goals.length ? 'Goals: ' + p.goals.join(', ') : '', p.detail ? 'About the goal: ' + p.detail : '', p.size ? 'Group size: ' + p.size + (p.estimate ? ' (about ' + p.estimate + ')' : '') : '', (p.admins != null || p.devices != null) ? 'Admins: ' + (p.admins ?? '?') + ', devices: ' + (p.devices ?? '?') : '', p.features && p.features.length ? 'Features asked for: ' + p.features.join(', ') : ''].filter(Boolean);
 
 function fillEngines(id, product) { const s = $(id); s.textContent = ''; for (const k of pk(product).engine_keys) if (!(product === 'phantom' && k === 'local')) s.add(new Option(engName(k, product), k)); }
 // Felixa Phantom can use several readers at once: tick them like the functions
@@ -81,13 +83,14 @@ function renderRemoved() {
   }
 }
 // one card per organization: who, where it stands, how long, and a way in to manage its access
+let PFILTER = 'all';
 function renderOrgs() {
   const box = $('orgcards'); box.textContent = ''; renderRemoved();
-  const list = ORGS.filter(x => !x.removed && x.plan !== 'VIP');      // Felixa VIP people are listed under Personal use
+  const list = ORGS.filter(x => !x.removed && x.plan !== 'VIP' && (PFILTER === 'all' || isPersonal(x.profile)));      // Felixa VIP people are listed under Personal use
   if (!list.length) box.append(el('p', 'muted', 'No organizations yet.'));
   for (const o of list) {
-    const a = el('a', 'acard'), l = left(o); a.href = orgLink(o.org_id);
-    const head = el('div', 'row'); head.append(el('h3', '', o.org_name), el('span', 'apill ' + o.state, o.state === 'setup' ? 'Waiting for setup' : o.state === 'trial' ? 'Trial' : o.state === 'active' ? 'Active' : (o.reason === 'suspended' ? 'Paused' : 'Locked')));
+    const a = el('a', 'acard' + (isPersonal(o.profile) ? ' personal' : '')), l = left(o); a.href = orgLink(o.org_id);
+    const head = el('div', 'row'); head.append(el('h3', '', isPersonal(o.profile) ? o.org_name + ' \u00b7 Personal' : o.org_name), el('span', 'apill ' + o.state, o.state === 'setup' ? 'Waiting for setup' : o.state === 'trial' ? 'Trial' : o.state === 'active' ? 'Active' : (o.reason === 'suspended' ? 'Paused' : 'Locked')));
     a.append(head, el('div', 'sub', pshort(o.product) + ' \u00b7 ' + o.region + (o.contact_email ? ' \u00b7 ' + o.contact_email : '')));
     profileText(o.profile).forEach(x => a.append(el('div', 'sub', x)));
     const end = o.state === 'active' ? o.paid_until : o.trial_ends, days0 = Math.max(0, (end - Date.now() / 1000) / 86400), total = Math.max(days0, o.state === 'active' ? (o.price_period && PLANDAYS2[o.price_period]) || 30 : DTRIAL);       // never fuller than 100%
@@ -240,9 +243,9 @@ function renderRequests(list) {
   list = list.filter(r => r.status !== 'reviewing');   // held requests live in "Waiting for setup" below, not twice
   $('a-old').hidden = !list.some(r => r.status !== 'pending'); $('oldcount').textContent = list.filter(r => r.status !== 'pending').length || ''; if (!list.some(r => r.status === 'pending')) box.append(el('p', 'muted', 'Nothing waits for you.'));
   for (const r of list) {
-    const row = el('div'), t = el('div', 't'); row.id = 'req-' + r.id;
+    const row = el('div', isPersonal(r.profile) ? 'personal' : ''), t = el('div', 't'); row.id = 'req-' + r.id;
     const shown = r.status === 'reviewing' ? 'waiting for setup' : r.status;
-    t.append(el('strong', '', r.name + ' · ' + r.org_name), el('div', 'muted', pname(r.product) + ' · ' + r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
+    t.append(el('strong', '', isPersonal(r.profile) ? r.name + ' · Personal' : r.name + ' · ' + r.org_name), el('div', 'muted', pname(r.product) + ' · ' + r.email + ' · ' + day(r.ts) + ' · ' + shown + (r.note ? ' · ' + r.note : '') + (r.code ? ' · code ' + r.code : '')));
     profileText(r.profile).forEach(x => t.append(el('div', 'muted', x)));
     if (r.options && r.options.length) t.append(el('div', 'muted', 'Asked for: ' + r.options.map(k => optLabel(k, r.product)).join(', ') + hintText(r)));
     row.append(t);
@@ -344,3 +347,5 @@ const HUB_STEPS = [
   { title: '5. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
 ];
 $('helpslot').append(AccessHelp.button(HUB_STEPS));
+
+$('pfilt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; PFILTER = b.dataset.f; [...$('pfilt').children].forEach(x => x.classList.toggle('on', x === b)); renderOrgs(); });

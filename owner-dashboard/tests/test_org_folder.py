@@ -68,6 +68,15 @@ class OrgFolder(Base):
         js = read("orgmenu.js")
         self.assertIn('id: "orgs-btn"', js); self.assertIn("organization.html?org=", js); self.assertIn("api/license/admin/overview", js)
 
+    def test_the_testing_button_marks_the_organization_and_the_page_reads_it_back(self):
+        import store
+        o = self.signup()["org_id"]
+        def row():
+            with L._db() as c: return L._org_row(c, o)
+        self.assertFalse(row()["testing"])
+        store.set_test_readers(o, True); self.assertTrue(row()["testing"])
+        self.assertIn('"/appaccess", { action: "testing"', read("organization.js"))
+
     def test_the_folders_use_only_routes_that_exist_and_show_no_secret(self):
         js = read("organization.js")
         for route in ("api/license/admin/overview", "api/license/admin/set", "api/license/admin/ledger", "api/license/admin/options", "api/keys/admin", "api/keys/admin/set"):

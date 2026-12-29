@@ -59,6 +59,21 @@ class Door(unittest.TestCase):
         for icon in manifest["icons"] + [{"src": "/assets/vip-180.png"}, {"src": "/assets/vip-favicon.png"}]:
             self.assertTrue((REPO / "site" / icon["src"].lstrip("/")).is_file(), icon["src"])
 
+    def test_wizard_has_its_own_address_name_and_icon(self):
+        self.assertEqual(self.get("/wizard")[:2], (301, "/wizard/"))
+        self.assertEqual(self.get("/wizard/app")[:2], (302, "/wizard/"))
+        self.assertEqual(self.get("/wizard/app/")[:2], (302, "/wizard/"))
+        self.assertEqual(self.get("/wizard/?join=1")[:2], (302, "/wizard/login.html?join=1"))
+        self.assertIn("location.replace('/wizard/')", self.get("/wizard/gate-login.js")[2])
+        page = self.get("/wizard/login.html")[2]
+        for part in ('<title>Wizard</title>', 'content="Wizard"', 'href="/assets/wizard-180.png"', 'href="/assets/wizard-favicon.png"', 'content="#0B0709"',
+                     'href="/wizard/manifest.webmanifest"', 'src="/wizard/gate-login.js?v=10"'):
+            self.assertIn(part, page)
+        manifest = json.loads(self.get("/wizard/manifest.webmanifest")[2])
+        self.assertEqual((manifest["name"], manifest["start_url"], manifest["scope"]), ("Wizard", "/wizard/", "/wizard/"))
+        for icon in manifest["icons"] + [{"src": "/assets/wizard-180.png"}, {"src": "/assets/wizard-favicon.png"}]:
+            self.assertTrue((REPO / "site" / icon["src"].lstrip("/")).is_file(), icon["src"])
+
     def test_hermits_own_address_is_as_before(self):
         page = self.get("/hermit/app/login.html")[2]
         self.assertIn("<title>Felixa Hermit</title>", page)
