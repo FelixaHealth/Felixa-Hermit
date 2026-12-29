@@ -1727,6 +1727,8 @@ def admin_post(h, p: str) -> None:
                 return _admin_setup_confirm(h, c, me, b)
             if p == "/api/license/admin/remove-org":
                 return _admin_remove_org(h, c, me, b)
+            if p == "/api/license/admin/restore-org":
+                return _admin_restore_org(h, c, me, b)
             if p == "/api/license/admin/options":
                 return h._json(200, _save_catalog(c, me, b))
             if p == "/api/license/admin/newsletter/remove":
@@ -2125,6 +2127,25 @@ def _admin_remove_org(h, c, me: str, b: dict) -> None:
     store_audit(c, me, "lic.remove", org_id, f"codes deleted: {codes}")
     _event(c, "removal", org_id, f"{o['name']} was removed by the owner.", None)
     return h._json(200, {"org_id": org_id, "removed": now, "codes_deleted": codes})
+
+
+def _admin_restore_org(h, c, me: str, b: dict) -> None:
+    """Brings a removed organisation back: the removal mark goes, the state follows its dates again and the organisation is no longer Paused for that reason.
+    The activation codes the removal deleted stay gone (make a new one); the ledger, the audit log and the usage counts were never touched."""
+    org_id = str(b.get("org_id") or "")
+    o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
+    if not o:
+        return h._err(404, "Not found")
+    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if not lic or not lic["removed"]:
+        return h._err(409, "This organisation is not removed")
+    c.execute("UPDATE licenses SET removed=NULL WHERE org_id=?", (org_id,))
+    state, _reason = compute(c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone())
+    c.execute("UPDATE licenses SET last_state=? WHERE org_id=?", (state, org_id))
+    _sync_org_status(c, org_id, state)
+    store_audit(c, me, "lic.restore", org_id, None)
+    _event(c, "restore", org_id, f"{o['name']} was brought back by the owner.", None)
+    return h._json(200, {"org_id": org_id, "state": state})
 
 
 def _admin_setup_confirm(h, c, me: str, b: dict) -> None:

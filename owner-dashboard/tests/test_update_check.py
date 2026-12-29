@@ -89,6 +89,24 @@ class PersonalTab(Base):
         self.assertIn('data-tab="personal"] #orgs tr[data-kind="org"]', css)
 
 
+class Restore(Base):
+    def test_a_removed_organization_comes_back_and_the_owner_code_opens_it_again(self):
+        os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+        s, d, _ = self.call("POST", "/api/license/activate", {"code": "1111"}); self.assertEqual(s, 200, d); org, tok = d["org_id"], d["token"]
+        self.assertEqual(self.status(tok)["state"], "trial" if self.status(tok)["state"] == "trial" else "active")
+        s, r, _ = self.call("POST", "/api/license/admin/remove-org", {"org_id": org, "confirm_name": d["org_name"]}, headers=self.owner()); self.assertEqual(s, 200, r)
+        st = self.status(tok); self.assertEqual((st["state"], st["reason"]), ("locked", "removed"))
+        s, r, _ = self.call("POST", "/api/license/admin/restore-org", {"org_id": org}, headers=self.viewer()); self.assertIn(s, (403, 404))      # only the owner
+        s, r, _ = self.call("POST", "/api/license/admin/restore-org", {"org_id": org}, headers=self.owner()); self.assertEqual(s, 200, r)
+        self.assertNotEqual(r["state"], "setup"); self.assertNotEqual(self.status(tok).get("reason"), "removed")
+        s, r, _ = self.call("POST", "/api/license/admin/restore-org", {"org_id": org}, headers=self.owner()); self.assertEqual(s, 409)      # not removed any more
+        s, d2, _ = self.call("POST", "/api/license/activate", {"code": "1111"}); self.assertEqual(s, 200); self.assertEqual(self.status(d2["token"])["state"] in ("trial", "active"), True)
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org); self.assertFalse(row["removed"])
+
+    def test_the_restore_buttons_exist(self):
+        self.assertIn("restore-org", read("licences.js")); self.assertIn("'Restore'", read("licences.js")); self.assertIn("restore-org", read("organization.js"))
+
+
 class EngineRow(unittest.TestCase):
     def test_the_four_switches_are_one_row_of_tiles_with_the_overview_icons_and_the_speed_button_ends_the_row(self):
         idx, js, css = read("index.html"), read("master.js"), read("master.css")

@@ -267,7 +267,11 @@ function drawAccess() {
   const cap = (k) => (o.limits[k] == null ? "\u221e" : o.limits[k]);
   const hero = el("div", "ahero"); hero.append(stat("State", stateWord), stat(o.state === "active" ? "Paid until" : "Ends", end ? day(end) + (daysLeft != null ? " (" + daysLeft + " d)" : "") : "\u2014"), stat("Used 7 / 30 / 365 days", ["week", "month", "year"].map((k) => o.used[k] + "/" + cap(k)).join(" \u00b7 "), true), stat("Plan", o.state === "active" ? ((PLAN_TILES.find((p) => p[0] === PLAN_OF[o.price_period]) || [])[1] || "Paid") : o.state === "trial" ? "Trial" : "\u2014"), stat("Devices", String(o.installs)), stat("Price", o.price_cents ? money(o.price_cents, o.currency) + " " + (PER[o.price_period] || "") : "No price"));
   box.append(hero);
-  if (o.removed) { box.append(el("p", "muted", "This organization was removed. Nothing about its access can be changed.")); return; }
+  if (o.removed) {
+    box.append(el("p", "muted", "This organization was removed. Nothing about its access can be changed until it is brought back."));
+    box.append(el("div", "orow", button("Restore", "primary", () => act(async () => { await api("api/license/admin/restore-org", { org_id: o.org_id }); setTimeout(() => location.reload(), 700); }, o.org_name + " is back."))));
+    return;
+  }
   if (o.setup === "pending") {
     const s = stepBox(1, "Set up the access", "This organization waits for you. The reader, the functions, the caps, the plan and the code are chosen in one window.", "a-plan");
     const a = el("a", "button primary", "Set up access"); a.href = "licences.html?setup=" + encodeURIComponent(o.org_id); s.append(el("div", "orow", a)); box.append(s);
