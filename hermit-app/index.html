@@ -14098,7 +14098,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var wizShown=false;
   function wizLook(){ var on=window.HDOOR==='/wizard'||!!(srv&&srv.brand==='wizard'); if(on&&wizShown) wizWords(); document.documentElement.classList.toggle('wiz',on); if(!on) return;
     document.title='Wizard'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#3a0f1c';
-    if(!wizShown){ wizShown=true; wizSettings();
+    if(!wizShown){ wizShown=true; wizSettings(); wizStart();
       document.getElementById('wz-out').onclick=function(){ fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'}).then(function(r){ if(r.ok){ try{ window.HKEEP.forget(); }catch(e){} location.replace('/login.html'); } }); };
       if(typeof window.show==='function') window.show('radar'); wizWords(); setInterval(wizMap,500); wizMap(); var rr=document.getElementById('radar'); if(rr&&window.MutationObserver) new MutationObserver(function(){ wizWords(); }).observe(rr,{childList:true,subtree:true,characterData:true}); } }
   /* Wizard's map: each person is a dot; the hotter the person, the bigger and brighter the dot and the thicker its line (the same live reading the dial used) */
@@ -14118,7 +14118,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     ps.forEach(function(p){ var s=sts[p], q=pos[p], me=p===you, r=me?22:13+s*3, lab=me?'You':String(p).replace(/[<&]/g,'').slice(0,6);
       o+='<g data-p="'+String(p).replace(/[<&"]/g,'')+'" style="cursor:pointer"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r+'" fill="'+(me||s>=2?'url(#wzg)':'#3a1220')+'" stroke="#a8334e"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" fill="#f6e6ea" font-size="11" font-family="system-ui" text-anchor="middle">'+lab+'</text></g>'; });
     o+='</svg>';
-    var head=ps.length>1?(top&&top.s>=2?esc2(String(top.p))+' is '+WZST[top.s].toLowerCase():'All calm'):(ps.length?'Only you so far':'Waiting for a conversation');
+    var head=ps.length>1?(top&&top.s>=2?esc2(String(top.p))+' is '+WZST[top.s].toLowerCase():'All calm'):(ps.length?'Only you so far':'Listening');
     head+=' <span class="wz-i" title="Tap a dot to say who you are.">i</span>';
     /* what is happening: the engine's own readings (its 12 questions) for the latest exchanges, said plainly, and one calm reply for the latest */
     var seen=[], hint='';
@@ -14128,7 +14128,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
         return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(nm)+'</b><span>'+esc2(String(s.w||'Someone'))+' '+esc2(WZSAY[s.k]||'')+'</span></div></div>'; }).join('')+'</div>';
       hint=WZREPLY[seen[0].k]||''; }
     if(hint) cards+='<div class="wz-c"><b>You could say</b><p>\u201C'+esc2(hint)+'\u201D</p></div>';
-    var html='<div class="wz-h">'+head+'</div>'+(ps.length?o:'')+cards; if(box._last!==html){ box._last=html; box.innerHTML=html; } }
+    var html='<div class="wz-h">'+head+'</div>'+(ps.length?o:'')+cards; if(box._last!==html){ box._last=html; box.innerHTML=html; } var hc=document.getElementById('hm-con'); var gone=!ps.length&&hc&&hc.dataset.empty==='1'; if(window.wizIdle) window.wizIdle(); box.style.setProperty('display',gone?'none':'','important'); var ch=box.closest('.chart'); if(ch) ch.style.setProperty('display',gone?'none':'','important'); }
   var WZSAY=['is making others doubt a person.','is steering what you do in a hidden way.','keeps pushing an idea or asking again.','is setting people against each other.','is being left out.','is being made to look bad.','is making it hard to say no.','is making you lean on them.','is using rank to get their way.','is trying to upset or provoke.','is stirring up arguments.','is dodging responsibility.'];
   var WZREPLY=['I would rather hear that from them directly.','I need time to think. I will answer later.','I heard you. I will decide in my own time.','I will not take sides. I will talk to each of you.','I would like to be part of this.','I would rather hear that from them directly.','I need time to think. I will answer later.','Thank you for the help. I also need to decide for myself.','I hear you. I would like to understand the reason.','I want to talk about this when we are both calm.','I will not pass that on. Let us talk about it together.','Can we go back to what we agreed?'];
   function esc2(s){ return s.replace(/[<>&]/g,''); }
@@ -14142,6 +14142,24 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var paint=function(){ var k=wizEnv(); [].forEach.call(sh.children,function(b){ b.classList.toggle('on',b.dataset.k===k); }); };
     paint(); wizApplyEnv(wizEnv());
     sh.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('wizard.env',b.dataset.k); }catch(x){} wizApplyEnv(b.dataset.k); paint(); }; }
+  /* Wizard start: one big button in the middle; the switch at the bottom picks listening or an uploaded chat */
+  var WZI={live:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',file:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'};
+  function wizStart(){ var sw=document.createElement('div'), go=document.createElement('button'), mode='live'; try{ mode=localStorage.getItem('wizard.mode')==='file'?'file':'live'; }catch(e){}
+    sw.id='wz-mode'; sw.innerHTML='<button type="button" data-m="live" title="Listen" aria-label="Listen">'+WZI.live+'</button><button type="button" data-m="file" title="Upload a chat" aria-label="Upload a chat">'+WZI.file+'</button>';
+    go.id='wz-go'; go.type='button'; document.body.appendChild(go); document.body.appendChild(sw);
+    var paint=function(){ go.innerHTML=WZI[mode]; go.title=go.ariaLabel=(mode==='live'?'Start listening':'Upload a chat'); [].forEach.call(sw.children,function(b){ b.classList.toggle('on',b.dataset.m===mode); }); };
+    sw.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; try{ localStorage.setItem('wizard.mode',mode); }catch(x){} paint(); };
+    var msg=document.createElement('div'), pick=document.createElement('input'); msg.id='wz-msg'; msg.setAttribute('role','status'); document.body.appendChild(msg);
+    pick.type='file'; pick.hidden=true; pick.accept='.txt,.csv,.json,.zip,.html,.htm,text/*,image/*'; document.body.appendChild(pick);
+    var say=function(s){ msg.textContent=s||''; msg.style.display=s?'block':'none'; };
+    pick.onchange=async function(){ var f=pick.files&&pick.files[0]; pick.value=''; if(!f) return; say('Reading the file…');
+      try{ var fd=new FormData(); fd.append('file',f); var r=await fetch('/api/sources/upload',{method:'POST',body:fd}), j=null; try{ j=await r.json(); }catch(e){}
+        if(!r.ok||!j||!j.id){ say((j&&j.message)||'That file could not be read. Try another one.'); return; }
+        try{ await window.HmSrc.keep(j); }catch(e){}
+        var e=window.SRC.adopt(j); say(''); window.ANRADAR(e.id);
+      }catch(e){ say('The file could not be sent. Try again.'); } };
+    go.onclick=function(){ if(mode==='file'){ say(''); pick.click(); return; } var r=document.querySelector('#hm-con .hc-mic'); if(r) r.click(); };
+    paint(); window.wizIdle=function(){ var hc=document.getElementById('hm-con'), idle=!!(hc&&hc.dataset.empty==='1'&&!(window.RDP&&RDP.length)); document.documentElement.classList.toggle('wz-idle',idle); }; }
   function wizWords(){ var root=document.getElementById('radar'); if(!root) return; var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n; while((n=w.nextNode())){ if(/Radar/i.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard'); } root.querySelectorAll('[title],[aria-label]').forEach(function(e){ ['title','aria-label'].forEach(function(a){ var v=e.getAttribute(a); if(v&&/radar/i.test(v)) e.setAttribute(a,v.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard')); }); }); }
   if(window.HDOOR==='/wizard'){ var wizGo=function(){ try{ wizLook(); }catch(e){} }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wizGo); else setTimeout(wizGo,0); }
   function vipLook(){ wizLook(); var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
@@ -18310,6 +18328,12 @@ html.wiz #vr-win,html.wiz #vr-win .vr-acts{background:#2d0b16!important;border-c
 html.wiz #vr-win>*:not(.vr-acts){background:#2d0b16!important}html.wiz #vr-win .vr-act::before,html.wiz #vr-win .vr-act::after{display:none!important}
 html.wiz #vr-win .vr-act *{background:transparent!important;box-shadow:none!important;filter:none!important}
 html.wiz body #hm-con#hm-con .hc-go{position:fixed!important;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex!important;justify-content:center;gap:14px;z-index:6;margin:0!important}
+html.wiz body #hm-con#hm-con[data-empty="1"] #wz-map{display:none!important}
+html.wiz body #hm-con#hm-con[data-empty="1"] .hc-go{display:none!important}
+html.wiz #wz-go,html.wiz #wz-mode{display:none}html.wiz.wz-idle #wz-go{display:grid}html.wiz.wz-idle #wz-mode{display:flex}
+html.wiz #wz-go{position:fixed;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:7;place-items:center;border:0;border-radius:50%;cursor:pointer;color:#140f05;background:linear-gradient(180deg,#ffc21a,#f7a21b 55%,#d98200);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 0 #8a5200,0 12px 22px rgba(0,0,0,.5)}html.wiz #wz-go:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #8a5200}html.wiz #wz-go svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.wiz #wz-mode{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;gap:4px;padding:4px;border-radius:999px;border:1px solid #6b1a2c;background:#2d0b16}html.wiz #wz-mode button{width:52px;height:44px;border-radius:999px;border:0;background:transparent;color:#e8cdd4;display:grid;place-items:center;cursor:pointer}html.wiz #wz-mode button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}html.wiz #wz-mode button.on{color:#fff0f3;background:linear-gradient(180deg,#a8334e,#6d1a2d 60%,#4a1220);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(69,16,28,.6)}
+html.wiz #wz-msg{display:none;position:fixed;left:16px;right:16px;top:calc(50% + 82px);z-index:7;text-align:center;color:#f6e6ea;font:600 15px/1.4 system-ui,Arial}html.wiz:not(.wz-idle) #wz-msg{top:120px}
 html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}
 html.wiz #wz-top img{height:30px;width:auto}html.wiz #wz-top b{flex:1;font:700 17px/1 system-ui,Arial;letter-spacing:.02em;color:#f6e6ea}
 html.wiz #wz-top button{width:38px;height:38px;border-radius:50%;border:1px solid #6b1a2c;background:linear-gradient(180deg,#3a1220,#1d0911);display:grid;place-items:center;color:#f0c8d2;cursor:pointer;padding:0}
