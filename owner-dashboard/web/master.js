@@ -69,7 +69,7 @@
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
     if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
     if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#psub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
-    { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Personal' : 'Organizations'; const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All personal accounts' : 'All organizations'; }
+    { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Users' : 'Organizations'; const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All users' : 'All organizations'; }
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') { readerIcons(); engines(); }

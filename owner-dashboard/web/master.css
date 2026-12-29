@@ -259,3 +259,6 @@ body.master button.eng-d{margin-top:8px}
 @keyframes spd{to{filter:brightness(1.25)}}
 .swmsg{margin:8px 0 0}.swmsg:empty{display:none}
 @media(max-width:700px){.speedbtn{width:40px}.speedbtn svg{width:19px;height:19px}}
+
+/* a user is a person: no region, set-up steps, workplaces or people to count */
+#v-master[data-tab="personal"] #orgtable :is(th,td):is(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}

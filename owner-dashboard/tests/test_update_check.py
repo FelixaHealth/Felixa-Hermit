@@ -70,6 +70,18 @@ class PersonalTab(Base):
         ov = self.overview(); self.assertIs(ov[a["org_id"]]["personal"], True); self.assertIs(ov[org]["personal"], False)
         self.assertIn(a["org_id"], __import__("licensing").personal_ids()); self.assertNotIn(org, __import__("licensing").personal_ids())
 
+    def test_a_user_added_by_hand_is_personal_and_can_be_removed_by_name(self):
+        s, a, _ = self.call("POST", "/api/license/admin/vip", {"email": f"lena{time.time_ns()}@example.com", "name": "Lena Roth", "days": 31}, headers=self.owner()); self.assertEqual(s, 200, a)
+        self.assertIn(a["org_id"], __import__("licensing").personal_ids()); self.assertIs(self.overview()[a["org_id"]]["personal"], True)
+        s, d, _ = self.call("POST", "/api/license/admin/remove-org", {"org_id": a["org_id"], "confirm_name": "Lena Roth"}, headers=self.owner()); self.assertEqual(s, 200, d)
+        s, d, _ = self.call("POST", "/api/license/admin/remove-org", {"org_id": a["org_id"], "confirm_name": "Lena Roth"}, headers=self.owner()); self.assertEqual(s, 409)      # once only
+
+    def test_the_menu_adds_users_the_page_speaks_of_users_and_the_top_list_keeps_organizations(self):
+        menu, org, top, js = read("sidemenu.js"), read("organization.js"), read("orgmenu.js"), read("master.js")
+        self.assertIn('"data-act": "newuser"', menu); self.assertIn('api/license/admin/vip', menu); self.assertIn("function userDialog", menu)
+        self.assertIn("userWords(main)", org); self.assertIn('$("t-workplace").hidden = true', org)
+        self.assertIn('o.plan !== "VIP"', top); self.assertIn("'All users'", js)
+
     def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
         idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
         self.assertIn('data-v="orgs">Organizations</a><a href="#personal" data-v="personal">Personal</a><a href="#engine"', idx)
