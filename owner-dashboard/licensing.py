@@ -349,7 +349,7 @@ def _request_options(v, cat: dict) -> list | None:
     return [k for k in v if k != "analysis"]
 
 
-WIZARD_FEATURES = ("live",)      # what a personal account (Wizard) can open: its one page
+WIZARD_FEATURES = ("live", "upload", "analysis")      # what a personal account (Wizard) can open: listening, and reading an uploaded or pasted chat
 PROFILE_SIZES = ("0–5", "6–20", "21–100", "101+")
 
 
