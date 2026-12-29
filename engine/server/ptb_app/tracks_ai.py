@@ -47,7 +47,7 @@ EXAMPLE_ANSWER = '{"seen":0,"r":[{"n":-4,"t":[]},{"n":-3,"t":[]},{"n":-2,"t":[{"
 
 def readable(m: Mapping) -> bool:
     """A message the AI may be asked to mark: not set aside, not a contact-only line, not a pasted block, not a sung or list block (tracks.build leaves the same ones out)."""
-    return not (m.get("hand") or m.get("contact") or m.get("pasted") or m.get("block"))
+    return not (m.get("hand") or m.get("contact") or m.get("pasted") or m.get("block") or m.get("ctx"))
 
 
 def system_prompt(keys: Sequence[str]) -> str:
