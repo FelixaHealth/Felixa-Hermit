@@ -61,6 +61,8 @@ class Door(unittest.TestCase):
 
     def test_wizard_has_its_own_address_name_and_icon(self):
         self.assertEqual(self.get("/wizard")[:2], (301, "/wizard/"))
+        self.assertEqual(self.get("/wizard/app")[:2], (302, "/wizard/"))
+        self.assertEqual(self.get("/wizard/app/")[:2], (302, "/wizard/"))
         self.assertEqual(self.get("/wizard/?join=1")[:2], (302, "/wizard/login.html?join=1"))
         self.assertIn("location.replace('/wizard/')", self.get("/wizard/gate-login.js")[2])
         page = self.get("/wizard/login.html")[2]

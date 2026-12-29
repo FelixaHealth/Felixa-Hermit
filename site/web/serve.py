@@ -184,6 +184,8 @@ class H(SimpleHTTPRequestHandler):
         p = self.path.split("?")[0]
         if not HA_UP or len(SECRET) < 16: return False
         door = door_of(p); vip = bool(door)
+        if p in ("/wizard/app", "/wizard/app/"):                     # the app's address, spelled like Hermit's
+            self.send_response(302); self.send_header("Location", "/wizard/"); self.send_header("Content-Length", "0"); self.end_headers(); return True
         prefix = door if vip else HA_PREFIX
         if p in VIP_STATIC: self.path = VIP_STATIC[p]; return False
         if p == prefix: self.send_response(301); self.send_header("Location", prefix + "/" + self.path[len(prefix):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
