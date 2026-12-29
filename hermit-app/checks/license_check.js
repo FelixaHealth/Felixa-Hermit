@@ -333,6 +333,18 @@ const runBtn = page => page.locator('button[aria-label="Analyse this file"]').fi
     eq(callsOf('workplace', 'POST').length, 2, 'not sent after a change'); eq(o.workplace.workplace_name, 'Raid Night Guild 2'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
+  await step('Settings: Check for updates says so when the app is current, and loads the newest copy when the master has a newer one', async () => {
+    resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o);
+    await gom(p); await waitIdle(p, 900); await p.evaluate(v => { const s = JSON.parse(localStorage.getItem('hermit.license') || '{}'); s.app_version = v; localStorage.setItem('hermit.license', JSON.stringify(s)); }, M.appVersion || 'v0');   /* this copy is the master's current one */
+    await p.evaluate(() => document.getElementById('sbf-set').click()); await p.waitForTimeout(300);
+    const row = p.locator('.sbm .sbm-i', { hasText: 'Check for updates' }); eq(await row.count(), 1, 'no Check for updates row');
+    const n0 = callsOf('status').length; await row.click(); await p.waitForTimeout(900); ok(callsOf('status').length > n0, 'asked nothing');
+    ok(/up to date/.test(await p.evaluate(() => (document.getElementById('lc-toast') || {}).textContent || '')), 'did not say it is up to date: ' + await p.evaluate(() => typeof window.HermitLicense + ' keys ' + Object.keys(window.HermitLicense || {}).join(',') + ' | ' + [...document.querySelectorAll('[id*=toast],[class*=toast]')].map(x => x.id + ':' + x.textContent).join(';')));
+    M.appVersion = 'v2'; await p.evaluate(() => document.getElementById('sbf-set').click());   /* the master's v2 is newer than the stored copy */ await p.waitForTimeout(300);
+    const nav = p.waitForEvent('framenavigated', { timeout: 4000 }).then(() => true, () => false);
+    await p.locator('.sbm .sbm-i', { hasText: 'Check for updates' }).click(); ok(await nav, 'the page was not reloaded for a newer version'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+
   await step('Settings: Leave this organisation asks first; "No" keeps it, "Yes" forgets the token and opens the set-up window', async () => {
     resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 800); await openSettings(p);
     await p.getByRole('button', { name: 'Leave this organisation' }).click(); ok(/Leave "Night Owls" on this device\?/.test(await p.locator('dialog#lc-set .lc-ask').textContent()));
