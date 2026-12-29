@@ -1,5 +1,5 @@
 """The Master tells every screen which build it serves, and the side menu has a row that compares it with the one the screen was opened with."""
-import json, os, sys, unittest
+import json, os, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_license import Base
 
@@ -57,6 +57,34 @@ class RowRemoval(unittest.TestCase):
         self.assertIn("rowx(a, o.org_name", hub); self.assertIn("if (!p.addon) rowx(row, p.name", hub)      # a VIP add-on belongs to an organization that stays
         for c in (".rdx", ".rd-strip", ".rd-yes"): self.assertIn(c, css)
         self.assertNotIn("#4aa3ff", css)      # no blue dot
+
+
+class PersonalTab(Base):
+    def overview(self):
+        s, d, _ = self.call("GET", "/api/overview", headers=self.owner()); self.assertEqual(s, 200); return {o["id"]: o for o in d["organizations"]}
+
+    def test_a_person_is_marked_personal_and_an_organization_is_not(self):
+        org = self.signup()["org_id"]
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a)
+        ov = self.overview(); self.assertIs(ov[a["org_id"]]["personal"], True); self.assertIs(ov[org]["personal"], False)
+        self.assertIn(a["org_id"], __import__("licensing").personal_ids()); self.assertNotIn(org, __import__("licensing").personal_ids())
+
+    def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
+        idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
+        self.assertIn('data-v="orgs">Organizations</a><a href="#personal" data-v="personal">Personal</a><a href="#engine"', idx)
+        self.assertIn('mkOrgs("people", "Personal", ICON.person)', menu); self.assertIn('["personal", "Personal"]', menu)
+        self.assertIn('data-tab="personal"] #orgs tr[data-kind="org"]', css)
+
+
+class EngineRow(unittest.TestCase):
+    def test_the_four_switches_are_one_row_of_tiles_with_the_overview_icons_and_the_speed_button_ends_the_row(self):
+        idx, js, css = read("index.html"), read("master.js"), read("master.css")
+        for i in ("swHermit", "swPhantom", "swClaude", "swCodex"): self.assertIn('id="%s"' % i, idx)
+        self.assertEqual(idx.count('class="tog tile"'), 4); self.assertIn('data-ic="hermit"', idx); self.assertIn('data-ic="openai_login"', idx)
+        self.assertLess(idx.index('id="swCodex"'), idx.index('id="swSpeed"')); self.assertIn('class="speedbtn"', idx)
+        self.assertIn("readerIcons", js); self.assertIn(".speedbtn", css); self.assertIn(":has(input:checked)", css)
+        for t in ("Needs HERMIT_PHANTOM=1 on the engine computer", "signed in with your ChatGPT account"): self.assertIn(t, idx)      # the explanations moved behind the i, none was dropped
 
 
 if __name__ == "__main__":
