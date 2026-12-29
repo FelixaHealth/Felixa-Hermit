@@ -18694,21 +18694,21 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     document.querySelectorAll('#results p').forEach(function(p){ var t=String(p.textContent).replace(/\s+/g,' ').trim(); if(/^In messages from/.test(t)&&!seen[t]){ seen[t]=1; between.push(t); } });
     var tips=[]; document.querySelectorAll('#results .in-ways li').forEach(function(li){ var t=String(li.textContent).replace(/\s+/g,' ').trim(); if(t&&tips.indexOf(t)<0) tips.push(t); });
     var charts_=await graphs(busy);
-    var extra=[], missing=[];
+    var extra=[];
     var keys=[].slice.call(document.querySelectorAll('#cm-items .nv')).filter(function(b){ return !b.hidden&&!b.classList.contains('ph-off')&&b.dataset.pk; });
     for(var i=0;i<keys.length;i++){
       var b=keys[i], name=b.textContent.trim(); busy.textContent='Reading '+name;
       try{ b.click(); }catch(e){ continue; }
       await wait(1500);
       var fr=document.getElementById('ph-frame'), v=visible();
-      if(v.none||!v.frame){ missing.push(name); continue; }
+      if(v.none||!v.frame) continue;
       var main=v.frame.contentDocument.querySelector('main')||v.frame.contentDocument.body;
       if(main) extra.push({title:name,lines:words(main),pics:[].filter.call(main.querySelectorAll('svg'),function(q){ var r=q.getBoundingClientRect(); return r.width>150&&r.height>40; }).map(copy)});
     }
     var quotes=lines.filter(function(x){ return x.marks.length||x.tags.length; }).map(function(x){
       return {n:x.n,at:x.at?String(x.at).slice(0,16).replace('T',' '):'',who:code(x),pid:x.pid,stage:x.stage,tags:x.tags,text:x.text};
     });
-    return {v:2,head:head,sub:sub,top:top,count:lines.length,people:order.map(function(k){ return people[k]; }),between:between,tips:tips,graphs:charts_,extra:extra,missing:missing,quotes:quotes,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color};
+    return {v:2,head:head,sub:sub,top:top,count:lines.length,people:order.map(function(k){ return people[k]; }),between:between,tips:tips,graphs:charts_,extra:extra,quotes:quotes,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color};
   }
   var COL=['#7fae5a','#c9a227','#f08a1d','#d9573a','#b5301c'];
   function card(title,why,inner){ return '<section class="rc"><h2>'+esc(title)+'</h2>'+(why?'<p class="why">'+esc(why)+'</p>':'')+inner+'</section>'; }
@@ -18722,7 +18722,6 @@ html body #fullrep button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     r.extra.forEach(function(x){ h+=card(x.title,'How the group as a whole was doing.',x.pics.map(function(c){ return '<div class="pic">'+c+'</div>'; }).join('')+x.lines.map(function(l){ return '<p>'+esc(l)+'</p>'; }).join('')); });
     if(r.tips.length) h+=card('Try next','Small steps that lower the heat.',r.tips.map(function(t,i){ return '<p class="chip"><b>'+(i+1)+'</b> '+esc(t)+'</p>'; }).join(''));
     h+=card('Moments to read','The messages behind the findings. Read them in context before you judge anyone.',r.quotes.length?r.quotes.map(function(q){ return '<div class="chip"><small>'+esc(['#'+q.n,q.at,q.who,q.pid,q.stage?'S'+q.stage:''].concat(q.tags).filter(Boolean).join(' \u00b7 '))+'</small><p>\u201c'+esc(q.text)+'\u201d</p></div>'; }).join(''):'<p>No message was flagged.</p>');
-    if(r.missing.length) h+=card('Not in this run','',('<p>'+esc(r.missing.join(', '))+'</p>'));
     return '<div class="rb">'+h+'</div>';
   }
   /* the same report on white paper (the default) or on black: graph colours are turned over, while gold, red and green keep their meaning */
