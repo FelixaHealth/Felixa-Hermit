@@ -106,7 +106,7 @@ function drawEngines() {
   const box = $("f-engines"); box.textContent = ""; const o = ORG, models = PRICE_MODELS || [], extra = new Set(o.engine_models || []), hermit = o.product === "hermit";
   const byId = Object.fromEntries(models.map((m) => [m.model, m]));
   const head = el("div", "eng-h"), info = el("details", "eng-i");
-  info.append(el("summary", "", "i"), el("p", "muted small", "A tap switches an engine on or off for this organization and saves it. Customers never see this list. Hermit engine and Claude login read by default. Claude and GPT engines read on an active plan with the provider's key; OpenAI login reads for testing organizations. Other engines are recorded for the organization."));
+  info.append(el("summary", "", "i"), el("p", "muted small", "A tap switches an engine on or off for this organization and saves it. Customers never see this list. Testing shows Engine in the app's Settings, where this organization's people pick the Claude or OpenAI login. Everyone else is read by the Hermit engine, or by word rules while it is offline. Claude and GPT engines read on an active plan with the provider's key. Other engines are recorded for the organization."));
   info.firstChild.setAttribute("aria-label", "About engines");
   head.append(el("h2", "", "Engine"), info); box.append(head);
 
@@ -134,6 +134,10 @@ function drawEngines() {
     });
   }
   eng(readers, "OpenAI", extra.has(OPENAI_LOGIN), () => extraTap(OPENAI_LOGIN, "OpenAI login"));
+  if (hermit) eng(row("In app"), "Testing", !!o.testing, () => {
+    box.querySelectorAll("button").forEach((x) => { x.disabled = true; });
+    act(() => api("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }), o.testing ? "Testing is off." : "Testing is on. Open the app again to see Engine in Settings.");
+  });
   if (hermit) eng(row("Add-on"), "Phantom", extra.has(PHANTOM), () => extraTap(PHANTOM, "Phantom engine"));
 
   const groups = {}; for (const m of models) (groups[m.provider || "Other"] = groups[m.provider || "Other"] || []).push(m);

@@ -26,6 +26,8 @@ const data = JSON.parse(fs.readFileSync(process.argv[2] || path.join(__dirname, 
   sent = await tap('Phantom'); ok(sent && sent.engine_models.includes('phantom'), 'one tap switches Phantom on and saves');
   ok(await box.locator('.eng-set button.eng').count() >= 4 + data.price.price_list.models.length - 1, 'every engine has a button');
   ok(!/Retired/.test(await box.textContent()), 'phantom is not listed as a retired engine');
+  posts.length = 0; await btn('Testing').click(); await pg.waitForTimeout(500);
+  const t = posts.find(x => /appaccess$/.test(x.p)); ok(t && t.body.action === 'testing' && t.body.on === true, 'one tap marks the organization as testing');
   ok(errs.length === 0, 'no script errors: ' + errs.join(' | '));
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); await b.close(); srv.kill(); process.exit(bad.length ? 1 : 0);
 })();
