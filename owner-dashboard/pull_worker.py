@@ -2,7 +2,8 @@
 """The pull worker: reads the chats that people shared with the Hermit master, on the computer that has Ollama and the Hermit engine.
 
 The master (owner-dashboard, for example on Railway) cannot reach this computer, so it never calls the engine. This program asks the master for a waiting chat, reads it here
-(teach_ingest.process with a sink: the same reading the master's own worker does, Claude reader OFF, local Ollama only), and sends the windows back. The master stores them.
+(teach_ingest.process with a sink: the same reading the master's own worker does: local Ollama, and Claude too for a chat whose person agreed to it), and sends the windows back.
+The master stores them.
 Nothing is written to a local database. Standard library plus the modules of this folder.
 
     HERMIT_MASTER_URL=https://your-master.up.railway.app HERMIT_WORKER_KEY=... python3 pull_worker.py
@@ -79,8 +80,8 @@ class Master:
         except (urllib.error.URLError, OSError, ValueError) as e:                 # no text of the answer, only the kind of error
             raise Net(type(e).__name__)
 
-    def pending(self, n: int = 1) -> list[dict]:
-        d = self._call("GET", f"/api/contribute/inbox/pending?limit={int(n)}")
+    def pending(self, n: int = 1, both: bool = False) -> list[dict]:
+        d = self._call("GET", f"/api/contribute/inbox/pending?limit={int(n)}" + ("&claude=1" if both else ""))          # both: this computer reads with Hermit and Claude
         chats = d.get("chats") if isinstance(d, dict) else None
         if not isinstance(chats, list): raise Net("bad_answer")
         return chats
@@ -103,11 +104,11 @@ class _Job(dict):
         return bool(self._cancel()) if k == "cancel" else super().get(k, d)
 
 
-def read_chat(messages: list[dict], cancel) -> tuple[list[dict], dict]:
-    """Reads one chat with the local readers (Ollama; the Claude reader is off). Returns (items, stats): the items the queue would keep and counts only."""
+def read_chat(messages: list[dict], cancel, claude: bool = False) -> tuple[list[dict], dict]:
+    """Reads one chat: Ollama, and Claude when the chat is marked for it (then every window is kept). Returns (items, stats): the items the queue would keep and counts only."""
     items: list[dict] = []
     job = _Job(cancel)
-    I.process(job, [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in messages], False, id_prefix="app-", sink=items.append)
+    I.process(job, [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in messages], claude, 1.0 if claude else 0.10, id_prefix="app-", sink=items.append)
     stats = {k: v for k, v in job.items() if isinstance(v, int) and not isinstance(v, bool) and k not in ("a_done", "b_done")}
     return items, stats
 
@@ -162,6 +163,10 @@ class Worker:
                 if k == COMPLETE_TRIES - 1 or self.stop.is_set(): raise
                 self.bad += 1; self.wait(self.backoff())
 
+    def both(self) -> bool:
+        import contribute
+        return contribute.claude_here()
+
     def step(self) -> str:
         """One round. Returns worked, gone, idle, failed, net or notready."""
         try:
@@ -169,7 +174,7 @@ class Worker:
         except Exception as e:
             self.bad += 1; self.say(f"engine not ready ({reason_of(e)}), waiting"); return "notready"
         try:
-            chats = self.master.pending(1)
+            chats = self.master.pending(1, self.both())
         except (Net, Refused) as e:
             self.bad += 1
             self.say("master not reachable (%s), waiting" % (e.code if isinstance(e, Net) else f"refused {e.status}: check HERMIT_MASTER_URL and HERMIT_WORKER_KEY"))
@@ -182,7 +187,7 @@ class Worker:
         cid = str(chat.get("chat_id", ""))
         try:
             if not cid or not isinstance(chat.get("messages"), list): raise ValueError("bad chat")
-            items, stats = self.reader(chat["messages"], self.stop.is_set)
+            items, stats = self.reader(chat["messages"], self.stop.is_set, *([True] if chat.get("claude") is True else []))
         except Exception as e:
             reason = reason_of(e) if not isinstance(e, ValueError) else "error"
             self.bad += 1

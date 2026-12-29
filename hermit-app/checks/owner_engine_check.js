@@ -193,14 +193,14 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
   });
 
   /* ===== the wizard ===== */
-  await step('with an engine: no Engine step for anyone; the owner copy sends Claude Sonnet with Ollama alongside and lists the engines under Settings, a licensed customer sends and sees nothing', async () => {
+  await step('with an engine: no Engine step for anyone; the owner copy sends Claude Sonnet alone and lists the engines under Settings, a licensed customer sends and sees nothing', async () => {
     ENGINES = { engines: [{ key: 'rules', available: true }, { key: 'claude_cli', available: true }, { key: 'ollama', available: true }] };
     try {
       for (const mode of ['owner', 'customer']) {
         reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); if (mode === 'owner') M.layerOn = false; await gom(p);
         const tabs = await wizardTabs(p); eq(tabs.length, 4, mode + ': ' + tabs.join(' | ')); ok(!tabs.some(t => /engine/i.test(t)), mode + ': ' + tabs.join(' | '));
         const sent = await p.evaluate(() => window.ANENG());
-        if (mode === 'owner') eq(sent, { engine: { key: 'claude_cli', reader: 'hermit', model: 'sonnet', consent_cloud: true }, alongside: 'ollama' }, 'what a run sends'); else eq(sent, {}, 'a customer sends no choice');
+        if (mode === 'owner') eq(sent, { engine: { key: 'claude_cli', reader: 'hermit', model: 'sonnet', consent_cloud: true } }, 'what a run sends: one reading, no second one'); else eq(sent, {}, 'a customer sends no choice');
         await p.locator('#sbf-set').evaluate(e => e.click()); await p.waitForTimeout(300);
         eq(await p.locator('.sbm-i', { hasText: 'Engine' }).count(), mode === 'owner' ? 1 : 0, mode + ': the Engine item in Settings');
         eq(p.errors, [], mode + ': page errors'); await p.ctx.close();

@@ -1,5 +1,5 @@
 <!-- DRAFT: have a lawyer check this text before launch (North America) -->
-version: 2026-12-26-1
+version: 2026-12-29-1
 
 # Help improve Hermit
 
@@ -9,12 +9,16 @@ Hermit reads a chat and shows where it is heating up and how it could calm down.
 - The messages of a chat you choose, one chat at a time, each time you tap "Share this chat".
 - Before they are stored, the master replaces the speaker labels with P1, P2 and so on, replaces names written inside the messages, and masks e-mail addresses, phone numbers, links and @handles.
 
+## Who reads it
+Two readers read each chat you share: Hermit, on the master's computer, and Claude, a service of Anthropic, to which the masked messages are sent. Both readings are kept with the chat's pieces, and raters compare them.
+
 ## Why
 To improve how Hermit reads conflict and calming, and to train a model that runs on the master's own computer.
 
 ## Who can see it
 - The Hermit master, the person who runs the master computer.
 - A small group of invited raters. They have agreed in writing to keep what they see confidential, to use only the masked text, and not to try to find out who anyone is.
+- Anthropic receives the masked messages so that Claude can read them.
 - It is not sold, not published, and not sent to an advertising or analytics service.
 
 ## Where it is kept

@@ -2176,8 +2176,6 @@ scoped to #bpt ---- */
 #flow .an-eng strong{font-variant-numeric:tabular-nums}
 #flow .an-eng:disabled,#flow .an-pick:disabled{opacity:.5;cursor:default}#flow .an-eng:disabled:hover,#flow .an-pick:disabled:hover{border-color:var(--line)}
 #flow .an-rd .c-p{flex-basis:150px}#flow .an-rd .c-k{flex-basis:200px}@media(max-width:700px){#flow .an-rd .c-p,#flow .an-rd .c-k{display:none}}
-.an-beside{font-size:14px;margin:6px 0}.an-beside ul{margin:4px 0;padding:0;list-style:none}.an-beside li{padding:4px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.an-beside p{margin:2px 0}.an-beside .an-why{color:var(--ink2)}
-#beside-card{margin:0 0 10px}
 
 .pr-in{width:68px;height:24px;font:inherit;font-size:14px;padding:0 4px;border:1px solid var(--line2);border-radius:6px;background:var(--card);color:inherit}
 #flow .an-picks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
@@ -9869,9 +9867,8 @@ show('radar');
   window.ENGSET={render:engineSettings,current:()=>ENG[engGet()][0]};
 
   /* ---- 4. Sensitivity ---- */
-  /* ---- 3. Engine: who reads the chat, chosen on the step as it was before (owner rule, 2026-12-22). The Claude login is the default and Ollama reads beside it: Claude decides, and what only Ollama
-     marked is listed apart. Not for a licensed customer, not where there is no engine, and not where the server would drop the choice (/api/options may_pick false). ---- */
-  const RDK='hermit.reader', BSK='hermit.beside';
+  /* ---- 3. Engine: who reads the chat, chosen on the step as it was before (owner rule, 2026-12-22). The Claude login is the default, and the screen shows that one reading. Not for a licensed customer, not where there is no engine, and not where the server would drop the choice (/api/options may_pick false). ---- */
+  const RDK='hermit.reader';
   const READERS=[
     {id:'claude_cli:sonnet',key:'claude_cli',model:'sonnet',name:'Claude Sonnet',by:'Claude login · 4/5',cost:'Your Claude plan',goes:'Anthropic'},
     {id:'claude_cli:haiku',key:'claude_cli',model:'haiku',name:'Claude Haiku',by:'Claude login · 3/5',cost:'Your Claude plan',goes:'Anthropic'},
@@ -9897,61 +9894,28 @@ show('radar');
   const can=x=>!!EOPT&&(x.key==='incl'||!!x.paid||!!EOPT[x.key]);
   const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, keep=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
   function reader(){ const want=st.rd||stored(RDK), all=readerList(); return all.find(x=>x.id===want&&can(x))||all.find(x=>x.key!=='codex_cli'&&!x.paid&&can(x))||all[all.length-1]; }   /* the list is in the order of the default: Claude login first (a customer: the included engine). The OpenAI login and a paid engine are never picked for you */
-  const besideCan=()=>reader().key==='claude_cli'&&!!EOPT&&!!EOPT.ollama;
-  const besideOn=()=>besideCan()&&(st.beside!=null?st.beside:stored(BSK)!=='0');
   /* what a run sends; {} leaves the request as it was (no engine choice here) */
   function engBody(){
     if(!ENGON()) return {};
     const r=reader(); if(r.key==='rules') return {engine:{key:'rules'}};
     if(r.key==='incl') return {};                                            /* the server picks the included reader */
     if(r.paid) return {engine:{key:r.key,model:r.model,reader:'hermit',consent_cloud:true}};
-    return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'||r.key==='codex_cli'?{consent_cloud:true}:{})},besideOn()?{alongside:'ollama'}:{});
+    return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'||r.key==='codex_cli'?{consent_cloud:true}:{})});
   }
   window.ANENG=()=>loadReaders().then(engBody);
   function openEngine(){
     if(!ENGON()||!st) return;
     let d=document.getElementById('eng-set'); if(!d){ d=h('dialog',{class:'abt',id:'eng-set','aria-label':'Engine'}); d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); document.body.append(d); }
-    const paint=()=>{ const r=reader(), on=besideOn();
+    const paint=()=>{ const r=reader();
       const row=(fk,checked,off,name,cost,tap,role)=>h('button',{type:'button',class:'eng-row',role:role||'radio','aria-checked':String(checked),disabled:off,'data-fk':fk,onclick:()=>{ tap(); paint(); const f=d.querySelector('[data-fk="'+fk+'"]'); if(f) f.focus(); }},h('b',{text:name}),h('span',{text:cost}));
       d.textContent='';
       d.append(h('div',{class:'abt-h'},h('div',{},h('b',{text:'Engine'})),h('button',{type:'button',class:'so-lk','aria-label':'Close',onclick:()=>d.close()},'\u2715')),
-        h('div',{role:'radiogroup','aria-label':'Engine'},readerList().map(x=>row('rd-'+x.id,r.id===x.id,!can(x),x.name,can(x)?x.cost:'Not connected',()=>{ st.rd=x.id; keep(RDK,x.id); }))),
-        besideCan()?row('beside',on,false,'Ollama reads alongside',on?'On':'Off',()=>{ st.beside=!on; keep(BSK,on?'0':'1'); },'switch'):'');
+        h('div',{role:'radiogroup','aria-label':'Engine'},readerList().map(x=>row('rd-'+x.id,r.id===x.id,!can(x),x.name,can(x)?x.cost:'Not connected',()=>{ st.rd=x.id; keep(RDK,x.id); }))));
     };
     paint(); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute('open',''); }
   }
   window.ANENGSET=openEngine;
   window.ANENGLOAD=loadReaders;
-  /* what only Ollama marked, under a finished run and on the Results page */
-  function besideNode(d){
-    if(!ENGON()||!d||d.state==='off') return null;
-    const box=h('div',{class:'an-beside',role:'status'});
-    const say=t=>box.append(h('p',{class:'note',text:t}));
-    if(d.state==='reading') say('Ollama is still reading the same messages. What only Ollama finds will appear here.');
-    else if(d.state==='unavailable') say('Ollama did not run, because it is not running. The result is the reading of Claude.');
-    else if(d.state==='failed') say('Ollama did not finish. The result is not affected.');
-    else if(!d.total) say('Ollama marked nothing that Claude did not.');
-    else{ box.append(h('b',{text:'Also found by Ollama ('+d.total+')'})); say('Claude did not mark these. They are not counted. Check them yourself.');
-      const who=w=>{ const m=/^P(\d+)$/.exec(w||''); return m?'Person '+(+m[1]>26?m[1]:String.fromCharCode(64+ +m[1])):w; };       /* the same names as the rest of the result */
-      box.append(h('ul',null,(d.items||[]).map(x=>h('li',null,h('b',{text:who(x.who)||('Message '+x.n)}),h('span',{text:x.text?' '+x.text:''}),h('span',{class:'an-why',text:' '+(x.for||[]).join(', ')})))));
-      if(d.total>(d.items||[]).length) say('And '+(d.total-d.items.length)+' more.'); }
-    return box;
-  }
-  function besideCard(d){
-    const sec=document.getElementById('results'); if(!sec) return; let c=document.getElementById('beside-card'); if(c) c.remove();
-    const n=besideNode(d); if(!n) return; c=h('div',{id:'beside-card',class:'card'},n); const top=sec.querySelector('.top'); if(top) top.after(c); else sec.prepend(c);
-  }
-  window.ANBESIDE=d=>besideCard(d);
-  async function watchBeside(job,p){
-    const wait=ms=>new Promise(k=>setTimeout(k,ms));
-    for(let i=0;i<3600;i++){
-      let d=null; try{ const r=await fetch('/api/jobs/'+job+'/alongside',{cache:'no-store'}); if(!r.ok) break; d=await r.json(); }catch(e){ break; }
-      if(window.ANRUN!==job) return;       /* a newer run took its place */
-      if(p) p.beside=d; besideCard(d); if(p&&st.prog===p&&idx===4) paintPanel();
-      if(d.state!=='reading') return; await wait(2000);
-    }
-  }
-  window.ANWATCH=(job,body,p)=>{ window.ANRUN=job; besideCard(null); if(body&&body.alongside) watchBeside(job,p); };
 
   /* ---- 4. Sensitivity ---- */
   function panelSens(){
@@ -10022,7 +9986,7 @@ show('radar');
     if(st.prog){
       const p=st.prog, out=[h('div',{class:'an-done'},h('b',{id:'fl-rt',text:p.err?'Did not finish':p.done?'Done':'Running: reading the chat'}))]; if(p.err) out.push(h('div',{class:'an-row'},h('span',{class:'note',role:'alert',style:'color:var(--bad)',text:p.err}))); if(p.help) out.push(h('div',{class:'an-row'},h('button',{type:'button',class:'so-btn pri',onclick:()=>{ if(window.__engineHelp) window.__engineHelp(); }},RH()?'What to do':'How to open Hermit with its engine'))); if(p.note) out.push(h('div',{class:'an-row'},h('span',{class:'note',text:p.note})));
       p.items.forEach((n,i)=>out.push(h('div',{class:'fl-prog'},h('span',{class:'nm',text:n}),h('span',{class:'fl-bar'},h('i',{id:'an-b'+i,style:'width:'+(p.w[i]?'100%':'0')})),h('span',{class:'ok',id:'an-o'+i,text:p.ok[i]?'✓':''}))));
-      if(p.beside){ const bn=besideNode(p.beside); if(bn) out.push(bn); } if(p.fname) out.push(folderNote(p));
+      if(p.fname) out.push(folderNote(p));
       return out;
     }
     const out=[];
@@ -10103,7 +10067,7 @@ show('radar');
       if(st.prog!==p) return;
       setPatternResult(res,res.meta,msgs);
       const tv=temCur(); row[2]=EXS.length||(res.fem&&res.fem.status==='read')?'S'+Math.max(0,...EXS.map(x=>x.peak)):'not read'; row[3]=tv?String(tv.items.filter(t=>t.hr).length):'not read'; { const sm=res.summary||{}; row[6]=(sm.context&&sm.context.label)||''; row[7].Status='Done'; window.FOLH.touch(p.fname,[(sm.context&&sm.context.label)||'',(sm.sensitivity&&sm.sensitivity.label)||''].filter(Boolean).join(', ')); }
-      p.items.forEach((n,i)=>{ p.w[i]=true; p.ok[i]=true; }); p.done=true; window.ANWATCH(j.job_id,ask,p);
+      p.items.forEach((n,i)=>{ p.w[i]=true; p.ok[i]=true; }); p.done=true;
     }catch(e){ window.FOLH.drop(fname,row); if(st.prog!==p) return; p.fname=null; p.err=(e&&e.message)||'The analysis did not work.'; p.done=false; }
     paintPanel(); const b=$('fl-res'); if(b) b.focus();
   }
@@ -10677,7 +10641,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    if(!j||j.state!=='done') throw new Error((j&&j.error&&j.error.message)||'The engine did not finish.');
    const res=j.result; res.meta={source:'live',file:f.name,messages:up.messages,sensitivity:level,engine:((res.summary||{}).engine_used||{}).key||'rules',context:'online_community'};
    let msgs=[]; try{ const mr=await fetch('/api/uploads/'+up.upload_id+'/messages',{cache:'no-store'}); if(mr.ok) msgs=(await mr.json()).messages||[]; }catch(e){}          /* the words of the chat: read before the upload is deleted, kept in this page only */
-   setPatternResult(res,res.meta,msgs); refresh(); if(window.ANWATCH) window.ANWATCH(id,eb);
+   setPatternResult(res,res.meta,msgs); refresh();
   }catch(e){ say('The analysis did not work: '+(e&&e.message?e.message:'unknown error')+' The previous result stays on screen.'); }
   finally{ if(up&&up.upload_id){ try{ await fetch('/api/uploads/'+up.upload_id,{method:'DELETE'}); }catch(e){} } file.value=''; } }
  async function pmGo(fs){ if(!fs.length) return; if(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('upload')){ window.HermitLicense.refuseOption(); return; } const L=window.HermitLicense; if(window.__planMsg&&window.__planMsg()){ if(!engine) await probe(); if(!engine){ say(window.__planMsg()+' The demo snapshot stays on screen.'); file.value=''; if(window.__engineHelp) window.__engineHelp(); return; } } if(L&&L.gate()){ const lr=await L.use(); if(!lr.ok){ say('Not started: '+L.reasonText(lr.reason)); file.value=''; return; } } if(fs.length>1&&window.__isPic&&fs.every(window.__isPic)){ try{ const g=await window.__screens(fs,say); run(g); }catch(e){ say('The analysis did not work: '+((e&&e.message)||'the screenshots could not be read.')); } } else run(fs[0]); }
