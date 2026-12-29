@@ -146,3 +146,11 @@ def test_a_light_reading_leaves_the_high_risk_layer_out(client, monkeypatch):
     assert res["state"] == "done", res
     assert f.n.get("cues", 0) >= 1 and f.n.get("escalation", 0) >= 1, f.n
     assert not f.n.get("hate") and not f.n.get("toxic") and not f.n.get("dem"), f.n
+
+
+def test_a_job_tells_which_reader_reads_it(client, monkeypatch):
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}}
+    job = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, job)
+    assert client.get(f"/api/jobs/{job}").json()["reader"] == {"key": "ollama", "model": "qwen2.5:14b"}

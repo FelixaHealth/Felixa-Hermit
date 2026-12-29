@@ -870,7 +870,7 @@ def create_app() -> FastAPI:
                "focus": body.focus.model_dump() if body.focus else None, "ignored_lines": up.get("ignored", 0), "repeated_messages": up.get("repeated", 0), "tracks": list(body.tracks),
                "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None, "policy_list": plist}
         if body.light: req["light"] = True
-        jid = store.new_job(body.upload_id)
+        jid = store.new_job(body.upload_id); store.set_reader(jid, eng["key"], eng.get("model"))
         for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
         for k in [k for k in _fem_last if store.job(k) is None]: del _fem_last[k]
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
@@ -1043,6 +1043,7 @@ def create_app() -> FastAPI:
         if j is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
         out = {"state": j["state"], "progress": j["progress"]}
         if j["estimate"] is not None: out["estimate_seconds"] = j["estimate"]
+        if j.get("reader"): out["reader"] = j["reader"]
         if j["state"] == "error": out["error"] = j["error"]
         if j["state"] == "done": out["result"] = j["result"]
         elif j["partial"] is not None: out["result_partial"] = j["partial"]            # the first look (stage "rules") while the AI is still reading; also kept when the run ended with an error

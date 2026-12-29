@@ -734,7 +734,7 @@ def handle(h):
     if method == "GET" and p == "/api/options":
         def mine(st, d):                                             # who reads is chosen by a testing organization only; for everyone else the page shows no choice (`may_pick`)
             if st != 200 or not isinstance(d, dict): return None
-            testing = store.test_readers(org)
+            testing = _testing(org)
             if testing:          # a login that is switched off or not signed in is not offered, so the page never shows a choice that is then dropped
                 for e in d.get("engines") or []:
                     if isinstance(e, dict) and e.get("key") in ("claude_cli", "codex_cli") and e.get("available") and not engine_connector.tester_reader(e["key"]): e["available"] = False
@@ -840,11 +840,16 @@ def _live_read(h, org, target):
     return _proxy(h, "POST", target, json.dumps(req).encode())
 
 
+def _testing(org):
+    """A testing organization (the owner's tick), and for now every Wizard account: they are read by the Claude or OpenAI login when the owner switched it on."""
+    return store.test_readers(org) or (_plan(org) or {}).get("brand") == "wizard"
+
+
 def _live_reader(org):
     """The AI that reads a live conversation, or None. A testing organization: the Claude login, else the OpenAI login (each only when the owner switched it on and it is signed in). Anyone else: the Hermit engine when a
     full analysis would use it. "Tension signals" (the owner's definition of T) are on when the plan has them."""
     engine = None
-    if store.test_readers(org):
+    if _testing(org):
         for key in ("claude_cli", "codex_cli"):
             pick = engine_connector.tester_reader(key)
             if pick: engine = pick[1]; break
@@ -864,7 +869,7 @@ def _ai_read(h, org, target):
     except Exception: req = None
     if not isinstance(req, dict) or not isinstance(req.get("prompt"), str): return _msg(h, 400, "bad_request", "That request could not be read.")
     engine = None
-    if store.test_readers(org):                                     # a testing organization: the Claude or OpenAI login the owner switched on
+    if _testing(org):                                     # a testing organization: the Claude or OpenAI login the owner switched on
         for key in ("claude_cli", "codex_cli"):
             pick = engine_connector.tester_reader(key)
             if pick: engine = pick[1]; break
@@ -922,7 +927,7 @@ def _read(h, org, target, req):
         label, engine, service = pick
     else:
         label, engine = engine_connector.reader_for_app()
-        if store.test_readers(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
+        if _testing(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
             pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
             if pick:
                 label, engine = pick
