@@ -297,11 +297,12 @@ async function engine() {
     $('readers').hidden = false; $('swHermit').checked = !(e.engines && e.engines.hermit === false); $('swPhantom').checked = !(e.engines && e.engines.phantom === false); $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login);
   } catch (e) {}
 }
-$('swSave').addEventListener('click', async () => {
+async function saveSwitches() {
   const m = $('swMsg'); m.textContent = '';
   try { const r = await fetch('api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hermit: $('swHermit').checked, phantom: $('swPhantom').checked, claude_login: $('swClaude').checked, codex_login: $('swCodex').checked}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
   catch (e) { m.textContent = 'Could not save.'; }
-});
+}
+['swHermit', 'swPhantom', 'swClaude', 'swCodex'].forEach(k => $(k).addEventListener('change', saveSwitches));
 /* ---- keys (owner only): remembered keys, allowed per organization or workplace ---- */
 const KIND = {radar_source: 'Radar source', discord_bot: 'Discord bot', youtube: 'YouTube', reddit: 'Reddit', other: 'Other'};
 async function kpost(path, body) {

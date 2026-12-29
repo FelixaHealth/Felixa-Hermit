@@ -253,9 +253,9 @@ function renderRequests(list) {
     if (r.status === 'pending' || r.status === 'reviewing') {
       const no = el('button', 'danger', 'Deny'); no.type = 'button';
       if (r.status === 'pending') {
-        const ok = el('button', 'primary', 'Approve'); ok.type = 'button'; ok.addEventListener('click', () => openSetup('request', r)); row.append(ok);
+        const ok = el('button', 'primary blink', 'Approve'); ok.type = 'button'; ok.addEventListener('click', () => openSetup('request', r)); row.append(ok);
       } else {
-        const go = el('button', 'primary', 'Set up'); go.type = 'button'; go.addEventListener('click', () => { const o = ORGS.find(x => x.org_id === r.org_id); if (o) openSetup('org', { ...o, request_email: r.email, request: r }); }); row.append(go);
+        const go = el('button', 'primary blink', 'Set up'); go.type = 'button'; go.addEventListener('click', () => { const o = ORGS.find(x => x.org_id === r.org_id); if (o) openSetup('org', { ...o, request_email: r.email, request: r }); }); row.append(go);
       }
       no.addEventListener('click', () => { if (confirm('Deny the request of ' + r.name + '?' + (r.status === 'reviewing' ? '\n\nThe organisation waiting for setup is removed.' : '') + '\n\nAn e-mail tells them.')) act(() => api('api/license/admin/requests/decide', { request_id: r.id, decision: 'deny' }), 'Denied.'); });
       row.append(no);
@@ -269,7 +269,7 @@ function renderWaiting(reqs) {
     const req = reqs.find(r => r.org_id === o.org_id && r.status === 'reviewing'), to = req ? req.email : o.contact_email;
     const row = el('div'), t = el('div', 't'); t.append(el('strong', '', o.org_name), el('div', 'muted', pname(o.product) + ' · ' + (to || 'no e-mail address') + (req ? ' · asked ' + day(req.ts) : '')));
     if (req && req.options && req.options.length) t.append(el('div', 'muted', 'Asked for: ' + req.options.map(k => optLabel(k, req.product)).join(', ') + hintText(req)));
-    const b = el('button', 'primary', 'Set up'); b.type = 'button'; b.addEventListener('click', () => openSetup('org', { ...o, request_email: req ? req.email : '', request: req || null }));
+    const b = el('button', 'primary blink', 'Set up'); b.type = 'button'; b.addEventListener('click', () => openSetup('org', { ...o, request_email: req ? req.email : '', request: req || null }));
     const acts = el('div', 'btns'); acts.append(b);
     if (req) {
       const no = el('button', 'danger', 'Deny'); no.type = 'button';
