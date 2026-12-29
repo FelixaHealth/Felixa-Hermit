@@ -376,6 +376,8 @@ def _profile(b) -> dict:
         out["plan"] = "personal"
         out["dob"] = dob
         out["features"] = ["Wizard"]
+        if b.get("disclaimer") is True:
+            out["disclaimer_at"] = time.strftime("%Y-%m-%d", time.gmtime())
     return {k: v for k, v in out.items() if v not in ([], None, "")}
 
 
@@ -403,6 +405,8 @@ def _profile_rows(p: dict) -> list:
     if p.get("plan") == "personal":
         rows.append(("Plan", "Personal use (Wizard), 14 days free then CA$6.99 a month"))
         rows.append(("Date of birth", p.get("dob", "")))
+        if p.get("disclaimer_at"):
+            rows.append(("Agreed: Wizard cannot detect real danger", p["disclaimer_at"]))
     if p.get("goals"):
         rows.append(("Goals", ", ".join(p["goals"])))
     if p.get("detail"):
@@ -970,6 +974,8 @@ def signup(h) -> None:
         adult, _dob = _personal(b)
         if adult is False:
             return _fail(h, 400, "You must be 18 or older to use Felixa")
+        if adult and b.get("disclaimer") is not True:
+            return _fail(h, 400, "Please confirm that you understand Wizard cannot detect real danger")
         if adult:
             org_name = contact
         email = (b.get("contact_email") or "").strip().lower() if isinstance(b.get("contact_email"), str) else ""
@@ -1280,6 +1286,7 @@ def plan_of(org_id: str) -> dict | None:
         feats = {**features_of(lic), "record": extra.pop("record")}
         if not extra.get("brand") and _stored_profile(c, org_id).get("plan") == "personal":      # a person, not an organisation: Wizard, with its one page
             extra["brand"] = "wizard"
+            extra["disclaimer_at"] = _stored_profile(c, org_id).get("disclaimer_at", "")
             feats = {k: (k in WIZARD_FEATURES or k == "record") and v is not False for k, v in feats.items()}
         return {"state": state, "features": feats, **extra, "limits": _limits_of(lic), "used": _used(c, org_id, now),
                 "message": _message(state, reason, lic, now) if state in ("trial", "active") else ""}
@@ -1340,6 +1347,8 @@ def request_access(h) -> None:
     adult, _dob = _personal(b)
     if adult is False:
         return _fail(h, 400, "You must be 18 or older to use Felixa")
+    if adult and b.get("disclaimer") is not True:
+        return _fail(h, 400, "Please confirm that you understand Wizard cannot detect real danger")
     if adult:
         org_name = name
     email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""
