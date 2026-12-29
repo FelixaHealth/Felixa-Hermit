@@ -10053,7 +10053,7 @@ show('radar');
   async function realRun(rr,fname,row){
     const p=st.prog; const wait=ms=>new Promise(k=>setTimeout(k,ms)), msg=(j,d)=>(j&&(j.message||(j.error&&j.error.message)))||d;
     try{
-      const pq=window.HPOL&&window.HPOL.request(); await loadReaders(); const eb=engBody(), ask=Object.assign({tracks:['escalation','empathy']},pq?{policies:pq}:{},eb.engine&&eb.engine.key!=='rules'?eb:{},choices());
+      const pq=window.HPOL&&window.HPOL.request(); await loadReaders(); const eb=engBody(), ask=Object.assign({tracks:['escalation','empathy']},pq?{policies:pq}:{},eb.engine&&eb.engine.key!=='rules'?eb:{},choices(),document.documentElement.classList.contains('wiz')?{light:true}:{});
       const tl=st.tension&&EOPT&&reader().key!=='rules'&&!(window.HermitLicense&&window.HermitLicense.feat&&!window.HermitLicense.feat('tension'));      /* "Tension signals: On": sent with the engine; a server that picks the reader itself is told only this */
       if(tl&&(ask.engine||EOPT.hosted)) ask.engine=Object.assign({},ask.engine,{tension_layer:true});
       let r=await window.HmSrc.fetch(rr.real,'/api/sources/'+encodeURIComponent(rr.real)+'/analyse',Object.keys(ask).length?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ask)}:{method:'POST'}), j=null; try{ j=await r.json(); }catch(e){}

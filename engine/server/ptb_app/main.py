@@ -246,6 +246,7 @@ class LiveReadIn(Strict):
 class SourceAnalyseIn(Strict):
     policies: Optional[PoliciesIn] = None
     engine: Optional[EngineIn] = None                      # the chosen reader; none = the word rules, as before
+    light: Optional[bool] = None                           # Wizard: the High Risk layer is left out of the AI reading, so the other layers get the AI slots sooner
     alongside: Optional[Literal["ollama"]] = None          # Ollama reads too, beside an AI reader (alongside.py): it never changes the result
     timeframe: Optional[TimeframeIn] = None                # the choices of the Analytics steps, as for an uploaded file; left out = everything, Balanced
     volume: Optional[VolumeIn] = None
@@ -267,6 +268,7 @@ def policy_list_of(p: Optional[PoliciesIn]):
 
 class AnalyseIn(Strict):
     upload_id: str = Field(max_length=64)
+    light: Optional[bool] = None                           # Wizard: the High Risk layer is left out of the AI reading
     timeframe: TimeframeIn
     volume: VolumeIn
     sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"]
@@ -867,6 +869,7 @@ def create_app() -> FastAPI:
         req = {"timeframe": body.timeframe.plain(), "volume": body.volume.model_dump(), "sensitivity": body.sensitivity, "engine": eng, "context": {"key": ctx_key, "areas": areas, "banter": contexts.banter_of(ctx_key, body.context.banter)},
                "focus": body.focus.model_dump() if body.focus else None, "ignored_lines": up.get("ignored", 0), "repeated_messages": up.get("repeated", 0), "tracks": list(body.tracks),
                "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None, "policy_list": plist}
+        if body.light: req["light"] = True
         jid = store.new_job(body.upload_id)
         for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
         for k in [k for k in _fem_last if store.job(k) is None]: del _fem_last[k]
@@ -1010,6 +1013,7 @@ def create_app() -> FastAPI:
                "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": body.tracks if body else ["escalation"], "tracks_min": None, "policy_list": plist}
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
+        if body and body.light: req["light"] = True
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                 # None for the word rules
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel

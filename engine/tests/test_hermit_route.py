@@ -135,3 +135,14 @@ def test_teaching_examples_are_kept_only_when_asked_and_saved_in_a_separate_step
     assert s["teach_count"] > 0 and not list(tmp_path.iterdir())                                                # held in memory, not written yet
     r = client.post(f"/api/jobs/{job}/hermit/teach").json(); assert r["ok"] and r["count"] == s["teach_count"]
     assert len(list(tmp_path.rglob("hermit_teacher.jsonl"))) == 1 and client.get(f"/api/jobs/{job}/hermit/read").json()["teach_count"] == 0
+
+
+def test_a_light_reading_leaves_the_high_risk_layer_out(client, monkeypatch):
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}, "light": True}
+    r = client.post("/api/analyse", json=body); assert r.status_code == 200, r.text
+    job = r.json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
+    assert res["state"] == "done", res
+    assert f.n.get("cues", 0) >= 1 and f.n.get("escalation", 0) >= 1, f.n
+    assert not f.n.get("hate"), f.n
