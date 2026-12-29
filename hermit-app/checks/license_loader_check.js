@@ -94,7 +94,8 @@ module.exports = async function (X) {
     await p.waitForSelector('text=Waiting for the Felixa team'); const o = newOrg('Night Owls'); const r = Object.values(M.reqs)[0]; r.status = 'approved'; r.code = newCode(o); await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForFunction(() => document.querySelector('input.code'));
     eq(await p.getByLabel('Code').inputValue(), r.code); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1);
     await goL(p); await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForSelector('#fake'); eq(callsOf('app').length, 1, 'fetched again with the same app_version'); ok(callsOf('status').length >= 2, 'no status check at the next start');
-    M.appVersion = 'v2'; M.appFile = fakeApp.replace('version 1', 'version 2'); await goL(p); await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForFunction(() => /version 2/.test(document.getElementById('fake').textContent)); eq(callsOf('app').length, 2, 'not fetched after the version changed'); await p.ctx.close();
+    M.appVersion = 'v2'; M.appFile = fakeApp.replace('version 1', 'version 2'); await goL(p, '?update=1');       /* where Settings, Check for updates sends the app */
+    await p.waitForURL(/\/app\.html/, { timeout: 20000 }); await p.waitForFunction(() => /version 2/.test(document.getElementById('fake').textContent)); eq(callsOf('app').length, 2, 'not fetched after the version changed'); await p.ctx.close();
   });
 
   await step('loader: a locked licence shows the locked screen instead of the app; after payment "check again" opens it', async () => {
