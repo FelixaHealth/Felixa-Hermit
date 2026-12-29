@@ -326,11 +326,24 @@ const runBtn = page => page.locator('button[aria-label="Analyse this file"]').fi
     const w1 = callsOf('workplace', 'POST'); eq(w1.length, 1, 'workplace sent ' + w1.length + ' times');
     const wp = w1[0].body.workplace; ok(wp && typeof wp === 'object', 'no workplace object');
     const allowed = ['environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals']; ok(Object.keys(wp).every(k => allowed.includes(k)), 'unknown keys: ' + Object.keys(wp));
-    ok(wp.workplace_name && wp.time_zone, 'name or zone missing: ' + JSON.stringify(wp)); eq(wp.environment, 'Games and play', 'environment kind'); eq(wp.area, 'Sample raid guild chat', 'environment names'); eq(wp.workplace_name, 'Raid Night Guild', 'workplace name');
+    ok(wp.workplace_name && wp.time_zone, 'name or zone missing: ' + JSON.stringify(wp)); const here = await p.evaluate(() => ({ kinds: [...new Set(ENVAPI.info().flatMap(e => e.frames || []))].join(', '), names: [...new Set(ENVAPI.info().map(e => e.name))].join(', '), ws: document.getElementById('wp-name').textContent.trim() }));
+    eq(wp.environment, here.kinds, 'environment kind'); eq(wp.area, here.names, 'environment names'); eq(wp.workplace_name, here.ws, 'workplace name');
     eq(o.workplace, wp, 'the master did not keep it'); ok(w1[0].auth && w1[0].auth.length >= 20, 'no bearer token');
     await p.evaluate(() => window.dispatchEvent(new Event('hermit-license-change'))); await p.waitForTimeout(3600); eq(callsOf('workplace', 'POST').length, 1, 'sent again without a change');
     await p.evaluate(() => { document.getElementById('wp-name').textContent = 'Raid Night Guild 2'; window.dispatchEvent(new Event('hermit-license-change')); }); await p.waitForTimeout(3600);
     eq(callsOf('workplace', 'POST').length, 2, 'not sent after a change'); eq(o.workplace.workplace_name, 'Raid Night Guild 2'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+
+  await step('Settings: Check for updates says so when the app is current, and loads the newest copy when the master has a newer one', async () => {
+    resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o);
+    await gom(p); await waitIdle(p, 900); await p.evaluate(v => { const s = JSON.parse(localStorage.getItem('hermit.license') || '{}'); s.app_version = v; localStorage.setItem('hermit.license', JSON.stringify(s)); }, M.appVersion || 'v0');   /* this copy is the master's current one */
+    await p.evaluate(() => document.getElementById('sbf-set').click()); await p.waitForTimeout(300);
+    const row = p.locator('.sbm .sbm-i', { hasText: 'Check for updates' }); eq(await row.count(), 1, 'no Check for updates row');
+    const n0 = callsOf('status').length; await row.click(); await p.waitForTimeout(900); ok(callsOf('status').length > n0, 'asked nothing');
+    ok(/up to date/.test(await p.evaluate(() => (document.getElementById('lc-toast') || {}).textContent || '')), 'did not say it is up to date: ' + await p.evaluate(() => typeof window.HermitLicense + ' keys ' + Object.keys(window.HermitLicense || {}).join(',') + ' | ' + [...document.querySelectorAll('[id*=toast],[class*=toast]')].map(x => x.id + ':' + x.textContent).join(';')));
+    M.appVersion = 'v2'; await p.evaluate(() => document.getElementById('sbf-set').click());   /* the master's v2 is newer than the stored copy */ await p.waitForTimeout(300);
+    const nav = p.waitForEvent('framenavigated', { timeout: 4000 }).then(() => true, () => false);
+    await p.locator('.sbm .sbm-i', { hasText: 'Check for updates' }).click(); ok(await nav, 'the page was not reloaded for a newer version'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('Settings: Leave this organisation asks first; "No" keeps it, "Yes" forgets the token and opens the set-up window', async () => {

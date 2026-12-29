@@ -10283,6 +10283,7 @@ body{margin:12px}#fitwrap{width:100%;position:relative}#sbar{position:absolute;l
     /* the owner's order: About, Install app, Decipher, Backup, Training, then what only some accounts have, and Danger zone last */
     menu.append(item('About',I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),()=>about.click()),
       item(canInst?'Install app':'Install app (not offered by this browser)',I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),()=>{ if(inst) inst.click(); },!canInst),
+      item('Check for updates',I('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),()=>{ if(window.HermitLicense&&window.HermitLicense.checkUpdate) window.HermitLicense.checkUpdate(); else location.reload(); }),
       item(mac?'Install Decipher':'Decipher',I('<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20M12 7v5M10 10l2 2 2-2"/>'),decipher),
       item('Backup',I('<path d="M12 3v10M8 9l4 4 4-4M5 17v3h14v-3"/>'),()=>{ if(window.HmBackup) window.HmBackup.open(); }),
       ...((window.HermitContrib&&window.HermitContrib.on())?[item('Training',I('<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>'),()=>window.HermitContrib.openSettings())]:[]),
@@ -14276,7 +14277,22 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   setTimeout(function(){ try{ if(window.ENVAPI&&ENVAPI.on) ENVAPI.on(wpSoon); }catch(e){} wpSoon(); },6000);
   setInterval(wpTick,10*60*1000);
 
-  window.HermitLicense={signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ window.HKEEP.forget(); forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },members:function(method,path,body){ var s=st(); return s.token?api(method,'members'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },wish:function(text){ var s=st(); return s.token?api('POST','wish',{text:text,product:'hermit'},s.token):Promise.resolve({status:401,ok:false,json:null}); }};
+  /* ---- Check for updates (Settings): ask Felixa Master which version of the app is current. A newer one is fetched by the starter page, which this opens. ---- */
+  function checkUpdate(){
+    var here=location.pathname, onStarter=/\/app\.html$/.test(here);
+    if(!enabled||!master){ toast('Reloading ...'); setTimeout(function(){ location.reload(); },400); return; }      /* a copy with no licence layer is served as it is: a reload loads the newest */
+    var s=st(); if(!s.token){ toast('Sign in first.'); return; }
+    toast('Checking for updates ...');
+    api('GET','status',null,s.token,15000).then(function(r){
+      if(!r||!r.ok||!r.json){ toast('Could not reach the Felixa team. Try again in a moment.'); return; }
+      var v=r.json.app_version;
+      if(v&&v!==s.app_version){
+        toast('A new version is ready. Updating ...'); if(!s.app_version) put({app_version:'none'});             /* a copy with no known version is fetched again */
+        setTimeout(function(){ if(onStarter) location.href=here.replace(/app\.html$/,'')+'?update=1'; else location.reload(); },800); return; }
+      toast('Hermit is up to date.');
+    });
+  }
+  window.HermitLicense={checkUpdate:checkUpdate,signedIn:function(){ return decided&&enabled&&!!st().token; },signOut:function(){ window.HKEEP.forget(); forget(); clearTimeout(tmr); if(lockD) closeD(lockD); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(new URL('./',location.href).href); }   /* logged out: back to the sign-in page of the loader */,setup:function(){ if(lockD) return; openSetup('choose'); },paid:function(){ if(!(decided&&enabled)) return true; var x=st().status; return !!(x&&x.state==='active'); },on:function(){ return decided&&enabled; },reader:readerKey,claudeBlocked:claudeBlocked,feat:featOn,features:featAll,refuseOption:function(){ toast(FMSG); },gate:function(){ return !decided||enabled; },use:use,reasonText:why,openSettings:openSettings,openDanger:openDanger,masterReady:function(){ return ready.then(function(){ return master||null; }); },status:function(){ var s=st(); return s.status||null; },check:fetchStatus,keys:function(method,path,body){ var s=st(); return s.token?api(method,'keys'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },members:function(method,path,body){ var s=st(); return s.token?api(method,'members'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },products:function(method,path,body){ var s=st(); return s.token?api(method,'products'+path,body,s.token):Promise.resolve({status:401,ok:false,json:null}); },wish:function(text){ var s=st(); return s.token?api('POST','wish',{text:text,product:'hermit'},s.token):Promise.resolve({status:401,ok:false,json:null}); }};
   if(!/^https?:$/.test(location.protocol)&&!lsGet(KEYM)&&!document.querySelector('meta[name="hermit-master"][content]:not([content=""])')){ var q0=null; try{ q0=new URL(location.href).searchParams.get('master'); }catch(e){} if(q0===null) decide(false); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
 })();
