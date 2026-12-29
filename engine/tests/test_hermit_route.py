@@ -154,3 +154,15 @@ def test_a_job_tells_which_reader_reads_it(client, monkeypatch):
     body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}}
     job = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, job)
     assert client.get(f"/api/jobs/{job}").json()["reader"] == {"key": "ollama", "model": "qwen2.5:14b"}
+
+
+def test_the_promised_time_follows_the_measured_speed_and_a_finished_run_is_timed(client, monkeypatch):
+    from ptb_app import speed
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}}
+    monkeypatch.setattr(speed, "factor", lambda k, light=False: 1.0)
+    j1 = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, j1); base = client.get(f"/api/jobs/{j1}").json()["estimate_seconds"]
+    seen = []; monkeypatch.setattr(speed, "factor", lambda k, light=False: 3.0); monkeypatch.setattr(speed, "record", lambda *a: seen.append(a))
+    j2 = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, j2); r = client.get(f"/api/jobs/{j2}").json()
+    assert abs(r["estimate_seconds"] - 3 * base) <= 3 and len(seen) == 1 and seen[0][0] == "ollama" and seen[0][1] is False

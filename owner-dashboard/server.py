@@ -219,6 +219,8 @@ class H(BaseHTTPRequestHandler):
                 if is_owner:
                     import onboarding
                     for o in ov.get("organizations", []): o["setup"] = onboarding.progress(o["id"])
+                    people = licensing.personal_ids() if config.LICENSE else set()
+                    for o in ov.get("organizations", []): o["personal"] = o["id"] in people
                 return self._json(200, ov)
             mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)
             if mo:

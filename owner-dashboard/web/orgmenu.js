@@ -13,7 +13,7 @@
   const get = async (p) => { const r = await fetch(p, { credentials: "same-origin" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
 
   async function list() {
-    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state, product: o.product })); }
+    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed && o.plan !== "VIP" && !(o.profile && o.profile.plan === "personal")).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state, product: o.product })); }      // people are listed under Personal
     catch (e) { /* the licence layer is off: the plain overview has the organizations */ }
     const d = await get("api/overview");
     return (d.organizations || []).map((o) => ({ id: o.id, name: o.name, state: String(o.status || "").toLowerCase(), product: "" }));

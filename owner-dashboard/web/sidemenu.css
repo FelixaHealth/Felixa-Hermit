@@ -170,3 +170,7 @@ dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-ra
 .hsm-org .rd-strip{left:auto;gap:6px;padding:0 6px 0 22px;border:0;border-radius:8px;background:linear-gradient(90deg,rgba(20,17,10,0),#14110a 20px);flex-wrap:nowrap}
 .hsm-org .rd-q{display:none}
 .hsm-org .rd-yes,.hsm-org .rd-no{height:22px;padding:0 10px;font-size:12px}
+
+.hsm-dlg .row.split{align-items:center}.hsm-dlg .row.split input{width:84px;flex:none;margin-right:auto}.hsm-dlg form>input+input{margin-top:8px}
+.hsm-dlg .msg.err{color:#ff9a3c}
+#hsm-user .msg:empty{display:none}

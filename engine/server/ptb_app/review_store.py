@@ -150,7 +150,7 @@ def exports_dir() -> Path:
     return data_dir() / EXPORTS_NAME
 
 
-_OURS = frozenset({DB_NAME, DB_NAME + "-journal", DB_NAME + "-wal", DB_NAME + "-shm", EXPORTS_NAME, ".gitignore"})
+_OURS = frozenset({"speed.json", DB_NAME, DB_NAME + "-journal", DB_NAME + "-wal", DB_NAME + "-shm", EXPORTS_NAME, ".gitignore"})
 
 
 def _ours(p: Path) -> bool:

@@ -4,12 +4,12 @@
  <span class="badge" id="demo" hidden>Demo data</span><span class="eng" id="eng" hidden></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button>
 </header>
 <main>
-<nav class="ptabs" id="ptabs" aria-label="Master" hidden><a href="#master" data-v="master">Overview</a><a href="#orgs" data-v="orgs">Organizations</a><a href="#engine" data-v="engine">Engine</a><a href="#money" data-v="money">Billing</a></nav>
+<nav class="ptabs" id="ptabs" aria-label="Master" hidden><a href="#master" data-v="master">Overview</a><a href="#orgs" data-v="orgs">Organizations</a><a href="#personal" data-v="personal">Personal</a><a href="#engine" data-v="engine">Engine</a><a href="#money" data-v="money">Billing</a></nav>
 <div class="psub" id="psub" hidden><a href="#engine" data-v="engine">Engines</a><a href="#models" data-v="models">Trained models</a></div>
 <div id="v-master" role="tabpanel" aria-labelledby="tab-master">
  <section id="mm" hidden>
   <section class="aibar" data-t="over" aria-label="AI connections"><div class="tiles" id="ollama" aria-live="polite"><div class="hk-think" role="status"><span class="hk-key" aria-hidden="true"></span><span class="hk-cap">Checking the AI connections</span></div></div><div class="aisign" id="aisign" hidden></div></section>
-  <div class="mbar" data-t="over orgs"><div class="seg2" role="group" aria-label="Period"><button class="chip rng" data-r="7" aria-pressed="false">7 days</button><button class="chip rng" data-r="30" aria-pressed="true">30 days</button><button class="chip rng" data-r="90" aria-pressed="false">90 days</button></div>
+  <div class="mbar" data-t="over orgs personal"><div class="seg2" role="group" aria-label="Period"><button class="chip rng" data-r="7" aria-pressed="false">7 days</button><button class="chip rng" data-r="30" aria-pressed="true">30 days</button><button class="chip rng" data-r="90" aria-pressed="false">90 days</button></div>
    <span class="note">Counts only.</span></div>
   <div class="kpis" id="kpis" data-t="over" aria-live="polite"></div>
   <div class="g2" id="ptab-card" data-t="over">
@@ -18,12 +18,12 @@
    <section class="card"><div class="ch"><h2>Versions and readers</h2><span class="grow"></span><span class="pill" id="behind" hidden></span></div><div id="fleet"></div></section>
   </div>
  </section>
- <h1 id="h1" data-t="over orgs">All organizations</h1>
+ <h1 id="h1" data-t="over orgs personal">All organizations</h1>
  <section class="totals" id="totals" data-t="over orgs" aria-live="polite"></section>
- <div class="lock" data-t="over orgs" role="note">🔒 Chat text is locked. Numbers only.</div>
- <div class="colsbar" id="colsbar" data-t="orgs"><button type="button" class="ibtn" id="allcols" aria-pressed="false">All columns</button></div>
- <div class="cols" id="cols" data-t="over orgs">
-  <section class="card"><h2>Organizations</h2><div class="scroll"><table id="orgtable"><thead><tr><th>Name</th><th>Region</th><th>Plan</th><th>Status</th><th id="thSetup">Setup</th><th class="n">Workplaces</th><th class="n">People</th><th class="n" id="thTok">Tokens</th><th class="n" id="thCost">Cost</th><th id="thRdr">Reader</th><th id="thApp">App</th><th>Last active</th></tr></thead><tbody id="orgs"></tbody><tfoot id="orgs-foot"></tfoot></table></div><p class="note" id="bill-note"></p><p class="empty" id="empty" hidden>No organizations yet.</p></section>
+ <div class="lock" data-t="over orgs personal" role="note">🔒 Chat text is locked. Numbers only.</div>
+ <div class="colsbar" id="colsbar" data-t="orgs personal"><button type="button" class="ibtn" id="allcols" aria-pressed="false">All columns</button></div>
+ <div class="cols" id="cols" data-t="over orgs personal">
+  <section class="card"><h2 id="orgtitle">Organizations</h2><div class="scroll"><table id="orgtable"><thead><tr><th>Name</th><th>Region</th><th>Plan</th><th>Status</th><th id="thSetup">Setup</th><th class="n">Workplaces</th><th class="n">People</th><th class="n" id="thTok">Tokens</th><th class="n" id="thCost">Cost</th><th id="thRdr">Reader</th><th id="thApp">App</th><th>Last active</th></tr></thead><tbody id="orgs"></tbody><tfoot id="orgs-foot"></tfoot></table></div><p class="note" id="bill-note"></p><p class="empty" id="empty" hidden>No organizations yet.</p></section>
   <aside class="card panel" id="panel" aria-label="Details" hidden>
    <div class="phead"><button class="ibtn" id="back" aria-label="Back to workplaces" hidden>&#8249; Back</button><h2 id="ptitle"></h2>
     <button class="ibtn" id="wide" aria-label="Expand" aria-pressed="false" title="Expand">&#10530;</button><button class="ibtn" id="close" aria-label="Close" title="Close (Esc)">&#10005;</button></div>
@@ -74,12 +74,15 @@
 
 <div id="v-engine" role="tabpanel" aria-labelledby="eng-h" hidden>
 <h2 id="eng-h" class="vh">Engine</h2>
- <section class="card" id="readers" hidden><h2>Default engines</h2><p class="muted">Switch each one on or off. Hermit engine and Phantom engine are two separate engines with their own algorithms; off stops sending that engine its work. Off removes a login from the readers. When on, the chat text goes to that company only for a reader that needs it, and your switch is the consent. Made-up chats only.</p>
- <label class="tog"><input type="checkbox" id="swHermit"><span><b>Hermit engine</b><small>Hermit's own algorithm: escalation only. Read by Ollama on the engine computer.</small></span></label>
- <label class="tog"><input type="checkbox" id="swPhantom"><span><b>Phantom engine</b><small>Phantom's own algorithm, not Hermit's. Reads much more than Hermit: community health, vibe check, tracks and more. Also read by Ollama. Needs HERMIT_PHANTOM=1 on the engine computer.</small></span></label>
- <label class="tog"><input type="checkbox" id="swClaude"><span><b>Claude login</b><small>Uses the Claude command on the engine computer, signed in with your Claude account.</small></span></label>
- <label class="tog"><input type="checkbox" id="swCodex"><span><b>OpenAI login</b><small>Uses the Codex command on the engine computer, signed in with your ChatGPT account.</small></span></label>
- <div class="row"><button type="button" id="swSpeed" class="chip" title="Seconds one question takes through the Claude login">Speed</button><span class="muted" id="swMsg" role="status"></span></div></section>
+ <section class="card" id="readers" hidden><div class="ch"><h2>Default engines</h2><details class="info"><summary aria-label="About the default engines" title="About the default engines">i</summary><div class="infobody"><p>Switch each one on or off. Hermit engine and Phantom engine are two separate engines with their own algorithms; off stops sending that engine its work. Off removes a login from the readers. When on, the chat text goes to that company only for a reader that needs it, and your switch is the consent. Made-up chats only.</p>
+  <ul><li><b>Hermit engine.</b> Hermit's own algorithm: escalation only. Read by Ollama on the engine computer.</li><li><b>Phantom engine.</b> Phantom's own algorithm, not Hermit's. Reads much more than Hermit: community health, vibe check, tracks and more. Also read by Ollama. Needs HERMIT_PHANTOM=1 on the engine computer.</li><li><b>Claude login.</b> Uses the Claude command on the engine computer, signed in with your Claude account.</li><li><b>OpenAI login.</b> Uses the Codex command on the engine computer, signed in with your ChatGPT account.</li></ul></div></details></div>
+ <div class="engrow"><div class="tiles swtiles">
+  <label class="tog tile" title="Hermit engine: Hermit's own algorithm, escalation only. Read by Ollama on the engine computer."><input type="checkbox" id="swHermit"><span class="eic big" data-ic="hermit"></span><div class="tt"><b>Hermit engine</b><span class="tstat"></span></div></label>
+  <label class="tog tile" title="Phantom engine: Phantom's own algorithm. Reads community health, vibe check, tracks and more. Also read by Ollama."><input type="checkbox" id="swPhantom"><span class="eic big" data-ic="phantom"></span><div class="tt"><b>Phantom engine</b><span class="tstat"></span></div></label>
+  <label class="tog tile" title="Claude login: the Claude command on the engine computer, signed in with your Claude account."><input type="checkbox" id="swClaude"><span class="eic big" data-ic="claude_login"></span><div class="tt"><b>Claude login</b><span class="tstat"></span></div></label>
+  <label class="tog tile" title="OpenAI login: the Codex command on the engine computer, signed in with your ChatGPT account."><input type="checkbox" id="swCodex"><span class="eic big" data-ic="openai_login"></span><div class="tt"><b>OpenAI login</b><span class="tstat"></span></div></label></div>
+  <button type="button" id="swSpeed" class="speedbtn" aria-label="Speed" title="Speed: seconds one question takes through the Claude login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button></div>
+ <p class="note swmsg" id="swMsg" role="status"></p></section>
  <section class="card" id="prodcard"><div class="ch"><h2>Who has Hermit and Phantom</h2></div><div id="prodsw"></div>
   <p class="note">One switch per organization and product. During the 14-day trial everything is open, whatever the switch says; after it the switch decides. Hermit is on unless you switch it off. Phantom is off until you switch it on (or a purchase does). The customer has no choice.</p></section>
  <section class="card"><div class="ch"><h2>All engines</h2></div><div class="scroll"><table class="tbl" id="enginelist"><thead><tr><th>Engine</th><th>Kind</th><th>Provider</th><th class="n">In / out per 1M tokens</th><th>Master switch</th><th>Organizations</th></tr></thead><tbody></tbody></table></div>
