@@ -21,6 +21,12 @@ class Personal(unittest.TestCase):
         rows = dict(L._profile_rows(p)); self.assertIn("Date of birth", rows)
         self.assertNotIn("plan", L._profile({"plan": "personal", "dob": "2015-01-01", "profile": {"features": ["Wizard"]}}))
 
+    def test_the_disclaimer_is_dated_when_agreed(self):
+        p = L._profile({"plan": "personal", "dob": "1990-05-17", "disclaimer": True, "profile": {"features": ["Wizard"]}})
+        self.assertRegex(p["disclaimer_at"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertIn("Agreed: Wizard cannot detect real danger", dict(L._profile_rows(p)))
+        self.assertNotIn("disclaimer_at", L._profile({"plan": "personal", "dob": "1990-05-17", "profile": {"features": ["Wizard"]}}))
+
 
 if __name__ == "__main__":
     unittest.main()

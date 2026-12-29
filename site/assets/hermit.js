@@ -111,10 +111,10 @@
   /* the request form is the same one the apps show (felixa-form.js); the small dialog below only shows the answer of a request that is already sent */
   var PHN=document.body.classList.contains('phantom');
   function pendingReq(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); return (o&&o.id&&o.secret)?o:null; }catch(e){ return null; } }
-  function loadForm(cb,bad){ if(window.FelixaForm){ cb(); return; } var s=document.createElement('script'); s.src=PHN?'/assets/felixa-form-phantom.js?v=3':'/assets/felixa-form.js?v=2'; s.onload=cb; s.onerror=bad; document.head.appendChild(s); }
+  function loadForm(cb,bad){ if(window.FelixaForm){ cb(); return; } var s=document.createElement('script'); s.src=PHN?'/assets/felixa-form-phantom.js?v=3':'/assets/felixa-form.js?v=3'; s.onload=cb; s.onerror=bad; document.head.appendChild(s); }
   function openForm(note){
     var cfg={mode:'access',onSubmit:function(d){
-      var body={name:d.name,email:d.email,org_name:d.org_name,profile:d.profile,options:d.options,plan:d.plan,dob:d.dob,product:PROD,app:PROD};
+      var body={name:d.name,email:d.email,org_name:d.org_name,profile:d.profile,options:d.options,plan:d.plan,dob:d.dob,disclaimer:d.disclaimer,product:PROD,app:PROD};
       return api('POST','/api/license/request',body).then(function(x){
         if(x.status===201&&x.json.request_id){ try{localStorage.setItem(KEY,JSON.stringify({id:x.json.request_id,secret:x.json.poll_secret}));}catch(e){} return {ok:true}; }
         return {error:x.status===429?'Too many requests. Wait a little and try again.':x.status===400?'The Felixa team did not accept these details.':x.status===0?'Cannot reach Felixa. Check the connection.':(x.json&&x.json.error)||'That did not work (error '+x.status+').'}; }); },
