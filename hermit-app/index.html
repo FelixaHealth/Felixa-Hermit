@@ -5514,7 +5514,7 @@ const FOROWS={};
      const key=(cls,name,icon,tap)=>{ const k=mk('button','ib fo-radar '+cls); k.type='button'; k.title=name; k.setAttribute('aria-label',name+': '+r[0]); k.innerHTML=sv(icon); k.addEventListener('click',e=>{ e.stopPropagation(); tap(); }); ev.append(k); };
      key('fo-open','Open','<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',()=>{ window.HMTORADAR=false; if(window.ANRESULT) window.ANRESULT(r,src); });
      key('fo-to','Show on the Radar','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/>',()=>{ window.HMTORADAR=false; if(window.ANRADAR) window.ANRADAR(src.id,src.real||src.id); });
-     key('fo-an','Analyze','<path d="M5 20v-6M12 20V9M19 20V4"/>',()=>{ window.HMTORADAR=false; window.show('source'); if(window.ANUSE) window.ANUSE(src.id); if(window.ANOPEN) window.ANOPEN(1); window.scrollTo(0,0); }); }
+     key('fo-an','Analyze','<path d="M5 20v-6M12 20V9M19 20V4"/>',()=>{ window.HMTORADAR=false; window.show('source'); if(window.ANUSE) window.ANUSE(src.id); if(window.ANFRESH) window.ANFRESH(); if(window.ANOPEN) window.ANOPEN(4); window.scrollTo(0,0); }); }
    ev.append(b); d.appendChild(ev); });
   recList(d,f,recs); return tools(d,f); }
  /* a phone has no buttons on a folder's row: adding an event and renaming sit inside the opened folder */
@@ -8070,7 +8070,7 @@ show('radar');
       box.innerHTML=files.length?`<details class="db-card"${box.dataset.shut?'':' open'}><summary>${art}<b>Files</b><small>${files.length}<span class="db-w">${files.length===1?' file':' files'}</span></small><span class="db-x" aria-hidden="true"></span></summary><ul class="rows" aria-label="Files">${files.map(row).join('')}</ul></details>`:'';
       const card=box.querySelector('details'); if(card) card.ontoggle=()=>{ box.dataset.shut=card.open?'':'1'; };
       box.querySelectorAll('.db-fn').forEach(c=>{ c.onclick=()=>{ window.show('source'); detail(+c.dataset.id); }; });
-      box.querySelectorAll('.db-go').forEach(c=>{ c.onclick=()=>{ window.show('source'); if(window.ANUSE) window.ANUSE(+c.dataset.use); if(window.ANOPEN) window.ANOPEN(1); window.scrollTo(0,0); }; });
+      box.querySelectorAll('.db-go').forEach(c=>{ c.onclick=()=>{ window.show('source'); if(window.ANFRESH) window.ANFRESH(); if(window.ANUSE) window.ANUSE(+c.dataset.use); if(window.ANOPEN) window.ANOPEN(4); window.scrollTo(0,0); }; });
       box.querySelectorAll('.db-radar').forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); const r=S.find(x=>x.id===+b.dataset.use); if(r&&window.ANRADAR) window.ANRADAR(r.id,r.real||r.id); }; });
       box.querySelectorAll('.so-del').forEach(b=>{ let t=0; const calm=()=>{ clearTimeout(t); b.classList.remove('ask'); b.textContent='\u2212'; };
         b.onblur=calm; b.onclick=async e=>{ e.stopPropagation(); if(!b.classList.contains('ask')){ b.classList.add('ask'); b.textContent='Remove?'; b.focus(); t=setTimeout(calm,4000); return; }
@@ -9608,7 +9608,7 @@ show('radar');
     R.land(()=>quick(id),()=>{ if(key&&PTB.res) FREAD.set(key,{res:PTB.res,meta:PTB.meta,msgs:PTB.msgs}); }); };
   function quick(id){ reset(); choose(id); run(); return ran(); }
   /* stop the reading that is going: its temporary copy is thrown away and the page says it stopped */
-  window.ANSTOP=()=>{ const p=st&&st.prog; if(!p||p.done||p.err) return; if(p.stop) p.stop(); if(p.fname&&p.row) window.FOLH.drop(p.fname,p.row); st.prog=Object.assign({},p,{err:'Stopped.',fname:null}); paintPanel(); };
+  window.ANSTOP=()=>{ const p=st&&st.prog; if(licRun&&!p){ licStop=true; st.prog={items:[],w:[],ok:[],done:false,live:false,fname:null,err:'Stopped.'}; paintPanel(); return; } if(!p||p.done||p.err) return; if(p.stop) p.stop(); if(p.fname&&p.row) window.FOLH.drop(p.fname,p.row); st.prog=Object.assign({},p,{err:'Stopped.',fname:null}); paintPanel(); };
   /* how the reading that was just started ends: '' when it is ready, else what went wrong */
   function ran(){ return new Promise(done=>{ let n=0; const t=setInterval(()=>{ const p=st.prog; if(p&&(p.done||p.err)){ clearInterval(t); done(p.err||''); }
       else if(!p&&!licRun){ clearInterval(t); window.show('source'); done('The reading did not start.'); }
@@ -10136,11 +10136,11 @@ show('radar');
     }catch(e){ window.FOLH.drop(fname,row); if(st.prog!==p) return; p.fname=null; p.err=R.why(e); p.done=false; }
     paintPanel(); const b=$('fl-res'); if(b) b.focus();
   }
-  let licRun=false;
+  let licRun=false, licStop=false;
   function run(){       /* the master is asked first (docs/LICENSE_API.md route 5) when the licence layer is on; scheduling an event reads nothing, so it is not counted */
     const L=window.HermitLicense;
     if(L&&window.__planMsg&&window.__planMsg()&&!sched()){ const r0=cur(); if(!r0||!r0.real){ run1(); return; } }          /* the plan reads with the engine and this copy has none: the message is shown, no use is counted */
-    if(L&&L.gate()&&!sched()){ if(licRun) return; licRun=true; L.use().then(r=>{ licRun=false; if(r.ok) run1(); else paintPanel(); }); return; }
+    if(L&&L.gate()&&!sched()){ if(licRun){ licStop=false; return; } licRun=true; licStop=false; st.prog=null; L.use().then(r=>{ licRun=false; if(licStop){ licStop=false; return; } if(r.ok) run1(); else paintPanel(); }); return; }
     run1();
   }
   function run1(){
@@ -12978,7 +12978,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
     if(!t.adding) t.adding=window.HermitSource.add(sourceFile(t.kept)).catch(function(e){ t.adding=null; throw e; });
     return t.adding;
   }
-  function onward(note,name){ if(d.documentElement.classList.contains('vip')){ vipRead(name); return; } if(window.show) window.show('source'); if(window.ANOPEN) window.ANOPEN(1); if(note) flash(note); }      /* step 2, Timeframe */
+  function onward(note,name){ if(d.documentElement.classList.contains('vip')){ vipRead(name); return; } if(window.show) window.show('source'); if(window.ANFRESH) window.ANFRESH(); if(window.ANOPEN) window.ANOPEN(4); if(note) flash(note); }      /* step 2, Timeframe */
   var vipQuiet=0;
   function vipTell(t,stays){ var e=d.getElementById('vip-say'); if(!e) return; clearTimeout(vipQuiet);
     if(/at least 5 messages/.test(t||'')) t='Too short for the Radar: it needs at least 5 spoken turns.';
@@ -18308,6 +18308,7 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
       var press=function(q){ return function(){ var b=li.querySelector(q); if(b) b.click(); }; }, day=li.dataset.day;
       if(has) name=has;
       var keys=[['eye','View',press('.db-eye')]]; if(li.querySelector('.db-radar')) keys.push(['rad','Show on the Radar',press('.db-radar')]); if(li.querySelector('.db-go:not([disabled])')) keys.push(['bars','Analyze',press('.db-go')]);
+      else if(src.real&&src.st==='Ready') keys.push(['bars','Analyze',function(){ window.show('source'); window.ANFRESH(); window.ANUSE(src.id); window.ANOPEN(4); window.scrollTo(0,0); }]);
       if(/^Document /.test(name)&&src.real) keys[0]=['eye','View',function(){ openDoc(src.real); }];
       var meta=li.querySelector('.rw-m'); meta=meta?(meta.firstChild?meta.firstChild.textContent:''):'';
       return {id:'t:'+(src.real||src.id),kind:'Text',icon:'txt',pick:src.real&&src.st==='Ready'&&!/^Document /.test(name)?{id:'t:'+src.real,type:'text',real:src.real,name:name}:null,name:name,meta:meta,at:stamp(day?day+'T12:00:00':src.at),keys:keys};
@@ -18316,13 +18317,13 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
   function recordings(){ return window.HmRecs?window.HmRecs.all():[]; }
   function voices(recs){
     return recs.map(function(r){ var s=Math.floor(r.seconds||0), two=function(n){ return String(n).padStart(2,'0'); }, R=function(){ return window.HermitRec; };
-      return {id:'v:'+r.id,kind:'Voice',icon:'mic',pick:{id:'v:'+r.id,type:'voice',rec:r.id,name:r.name},name:r.name,meta:two(Math.floor(s/60))+':'+two(s%60),at:stamp(r.recorded),keys:[['eye','Open',function(){ R().show(r.id); }],['rad','Show on the Radar',function(){ R().radar(r.id); }],['bars','Analyze',function(){ R().send(r.id,this); }]]};
+      return {id:'v:'+r.id,kind:'Voice',icon:'mic',pick:{id:'v:'+r.id,type:'voice',rec:r.id,name:r.name},name:r.name,meta:two(Math.floor(s/60))+':'+two(s%60),at:stamp(r.recorded),keys:[['eye','Open',function(){ R().show(r.id); }],['rad','Show on the Radar',function(){ R().radar(r.id); }],['bars','Analyze',function(){ prepare([{id:'v:'+r.id,type:'voice',rec:r.id,name:r.name}]); }]]};
     });
   }
   function results(){
     return (window.FOLH&&window.FOLH.rows?window.FOLH.rows():[]).filter(function(r){ return /^(Result|Run) \d+/.test(r[0])&&r[2]!=='not read'; }).map(function(r){
       var src=r[8]&&window.ANSRC&&window.ANSRC(r[8]);
-      var keys=src?[['eye','Open',function(){ window.ANRESULT(r,src); }],['rad','Show on the Radar',function(){ window.ANRADAR(src.id,src.real||src.id); }],['bars','Analyze',function(){ window.show('source'); window.ANUSE(src.id); window.ANOPEN(1); window.scrollTo(0,0); }]]:[];
+      var keys=src?[['eye','Open',function(){ window.ANRESULT(r,src); }],['rad','Show on the Radar',function(){ window.ANRADAR(src.id,src.real||src.id); }],['bars','Analyze',function(){ window.show('source'); window.ANFRESH(); window.ANUSE(src.id); window.ANOPEN(4); window.scrollTo(0,0); }]]:[];
       var said=src&&own(owners(),src), title=r[0].replace(': ',' \u00b7 '); if(said) title=title.replace(/\u00b7 .*/,'\u00b7 '+said);
       return {id:src?'t:'+(src.real||src.id):'',kind:'Results',icon:'rep',name:title,meta:r[2],at:stamp(r[1]+'T12:00:00'),keys:keys};
     });
