@@ -128,6 +128,9 @@ def _open(prepared: Sequence[Mapping]) -> list[dict]:
     return [{**m, "hand": False, "pasted": False, "contact": False, "block": False} for m in prepared]
 
 
+LIVE_LEAD = 12                                                                         # earlier lines shown in front of the newest ones when listening live
+
+
 def _shown(prepared: Sequence[Mapping], idx: Sequence[int], lead: int) -> list[int]:
     return list(range(max(0, idx[0] - lead), idx[-1] + 1))
 
@@ -274,7 +277,7 @@ def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, tox: Seque
 
 
 async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DEFAULT_ENGINE, consent: bool = False, caller: Any = None, layers: Sequence[str] = LAYERS, progress: Callable[[int, int], Any] | None = None, teacher: list | None = None,
-                    escalation_options: Sequence[str] = (), tension_prompt: str = "v2") -> HermitRead:
+                    escalation_options: Sequence[str] = (), tension_prompt: str = "v2", live_last: int = 0) -> HermitRead:
     """Reads `prepared` (the app's message dicts: i, label, text, and optionally hand, pasted, contact, block, src_id, reply_to) with the AI. NEVER raises, except asyncio.CancelledError.
     `escalation_options`: which variants of the escalation prompt to read with (escalation_ai.system_prompt: "banter_guard", "spam_not_attack", "who_presses", "model_v2"); none (the default) is the default prompt, byte for byte. `tension_prompt`: "v1" or "v2", the instructions of the tension layer (read only when that layer runs).
     `progress(done_windows, total_windows)` is called after each window of any layer (a callback that raises never stops the reading). `caller`: replaces the real one (tests); None makes the engine's own (callers.make_caller). Without the tick for a cloud engine, or with an engine that is not allowed, nothing is sent and every message is `unavailable`."""
@@ -284,10 +287,12 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
         if problem: return _empty(prepared, layers, engine, model, problem, "unavailable")
         prep = _open(prepared)
         if not prep: return _empty(prepared, layers, engine, model, None, "missing")
+        if live_last > 0:                                                                  # live listening: only the newest lines are read for marks; everything said before stays in front of them as context
+            for k in [k for k, m in enumerate(prep) if tracks_ai.readable(m)][:-live_last]: prep[k] = {**prep[k], "ctx": True}
         real = caller if caller is not None else callers.make_caller(engine)
         if real is None: return _empty(prepared, layers, engine, model, "engine_not_allowed", "unavailable")
         counts = {l: Counter() for l in layers}; codes = {l: Counter() for l in layers}; guards = {l: _Guard(real, counts[l], codes[l], l, teacher) for l in layers}
-        esc_stats: Counter = Counter(); tox_stats: Counter = Counter(); dem_stats: Counter = Counter(); ten_stats: Counter = Counter(); lead = escalation_ai.LEAD
+        esc_stats: Counter = Counter(); tox_stats: Counter = Counter(); dem_stats: Counter = Counter(); ten_stats: Counter = Counter(); lead = escalation_ai.LEAD if live_last <= 0 else LIVE_LEAD
         budget = tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])
         opts = ptb_reader.ReaderOpts(read_timeout=170.0, breaker=BREAKER, retry=RETRY); part: dict[str, tuple[int, int]] = {}
 

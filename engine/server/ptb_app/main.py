@@ -240,6 +240,7 @@ class LiveReadIn(Strict):
     sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"] = "balanced"
     context: Literal["private", "workplace", "customer_service", "online_community"] = "online_community"      # the situation picked on the Radar
     ai: Optional[EngineIn] = None
+    newest: Optional[int] = Field(None, ge=1, le=30)       # with `ai`: only the newest this-many lines are read for marks; the earlier lines are shown to the AI as what was said before
 
 
 class SourceAnalyseIn(Strict):
@@ -958,6 +959,7 @@ def create_app() -> FastAPI:
         req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": body.sensitivity, "engine": {"key": "rules", "model": None, "mode": None},
                "context": {"key": body.context, "areas": contexts.area_labels(body.context, []) or [], "banter": contexts.banter_of(body.context, None)},
                "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": ["escalation"], "fem": True}
+        if body.ai and body.newest: req["live_newest"] = body.newest
         if body.engine == "phantom" and not phantom_family.available(): return err(404, "not_found", "Phantom is not switched on here.")
         eng = None
         if body.ai and body.engine == "hermit":

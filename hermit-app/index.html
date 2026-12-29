@@ -15943,8 +15943,8 @@ body.live-radar #radar{padding-bottom:150px}</style>
 <script id="hm-liverad">/* The microphone on Hermit's Radar. Each sentence heard becomes a message with a mark by the escalation model (T, I, E, or calm), made on this device
    from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
 window.LiveRadar=(function(){
-  var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false,full=null,phan=null,deep=null,ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0},idle=false,gen=0,off=false,busy={},again={},lifted=0,lift=0;
-  function reset(){ unplay(); zoom(''); msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; deep=null; clearTimeout(ai.timer); ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0}; started=0; noted={at:0,text:''}; gen++; off=false; busy={}; again={}; lifted=0; lift=0; dismissed=0; hush=false; strip(); }
+  var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false,full=null,phan=null,deep=null,past=[],ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0},idle=false,gen=0,off=false,busy={},again={},lifted=0,lift=0;
+  function reset(){ unplay(); zoom(''); msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; deep=null; past=[]; clearTimeout(ai.timer); ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0}; started=0; noted={at:0,text:''}; gen++; off=false; busy={}; again={}; lifted=0; lift=0; dismissed=0; hush=false; strip(); }
   function mark(n,m){ marks.push({exchange_id:'mic',n:n,mark:m}); }
   function add(who,text,heard){
     if(rp) reset();
@@ -15970,15 +15970,21 @@ window.LiveRadar=(function(){
   /* the AI reading: the same reader as a full analysis, asked in the background. It is slower than the word rules (several seconds), so they stay the fast alarm and the AI then places
      tension (T) and the tense replies (T prime) by their definition, and adds what the word lists miss. The server picks the reader; where it has none, nothing changes */
   function askAI(){
+    var wiz=document.documentElement.classList.contains('wiz'), fresh=msgs.length-ai.seen;
+    if(wiz&&ai.quiet&&fresh>=5){ clearTimeout(ai.timer); ai.timer=0; ai.quiet=false; }
     if(ai.off||ai.busy||ai.timer||msgs.length<2||msgs.length<=ai.seen) return;
-    var wait=ai.at+21000-Date.now(); if(wait>0){ ai.timer=setTimeout(function(){ ai.timer=0; askAI(); },wait); return; }
-    ai.busy=true; ai.at=Date.now(); var mine=gen, me=ai, first=Math.max(0,msgs.length-60), sent=msgs.slice(first), upto=msgs.length;
+    var wait=wiz?(fresh>=5?ai.at+2500-Date.now():ai.at+7000-Date.now()):ai.at+21000-Date.now(); if(wait>0){ ai.timer=setTimeout(function(){ ai.timer=0; askAI(); },wait); return; }
+    if(wiz&&fresh<5&&!ai.quiet){ ai.quiet=true; ai.timer=setTimeout(function(){ ai.timer=0; ai.quiet=false; if(msgs.length-ai.seen<5) ai.go=true; askAI(); },6000); return; }
+    if(wiz&&fresh<5&&!ai.go) return;
+    ai.go=false; ai.busy=true; ai.at=Date.now(); var mine=gen, me=ai, newest=wiz?Math.min(fresh,10):0, first=Math.max(0,wiz?Math.max(0,ai.seen-12):msgs.length-60), sent=msgs.slice(first), upto=msgs.length;
     say();
-    fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:'hermit',ai:true,sensitivity:SENS[sens()][0],context:PLACES[place()][1],messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
+    var req={engine:'hermit',ai:true,sensitivity:SENS[sens()][0],context:PLACES[place()][1],messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })}; if(newest) req.newest=newest;
+    fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)})
       .then(function(r){ if(r.status===429) return null; if(!r.ok){ if(r.status<500||++me.failed>2) me.off=true; return null; } return r.json(); })
-      .then(function(j){ if(!j||mine!==gen) return; if(!j.ai||!j.result){ me.off=true; return; } deep={res:j.result,first:first,upto:upto}; keepTense(me,j.result,first,upto); me.seen=upto; me.failed=0; escalated(); draw(); },function(){ if(++me.failed>2) me.off=true; })
+      .then(function(j){ if(!j||mine!==gen) return; if(!j.ai||!j.result){ me.off=true; return; } if(wiz&&deep) past.push(deep); if(past.length>60) past.shift(); deep={res:j.result,first:first,upto:upto}; keepTense(me,j.result,first,upto); me.seen=upto; me.failed=0; escalated(); draw(); },function(){ if(++me.failed>2) me.off=true; })
       .then(function(){ if(mine!==gen) return; me.busy=false; say(); askAI(); });
   }
+  function allDeep(){ return deep?past.concat([deep]):[]; }
   /* the tense signals the AI reader found are kept for the whole talk, though each reading covers only its latest lines */
   function keepTense(me,res,first,upto){
     var t=((res.hermit||{}).tension||{}).candidates; if(!t) return;
@@ -16013,7 +16019,7 @@ window.LiveRadar=(function(){
     });
     box.scrollTop=at;
   }
-  function tense(){ return deep?(((deep.res.fem||{}).tension||{}).t_react||[]).map(function(x){ return {exchange_id:'mic',n:+x.n+deep.first,mark:'T\u2032',kind:String(x.kind).replace('_','-')}; }):[]; }
+  function tense(){ var o=[]; allDeep().forEach(function(d){ (((d.res.fem||{}).tension||{}).t_react||[]).forEach(function(x){ o.push({exchange_id:'mic',n:+x.n+d.first,mark:'T\u2032',kind:String(x.kind).replace('_','-')}); }); }); return o; }
   /* where the AI has read, its T replaces the word rules' T */
   function notT(list){ return deep?list.filter(function(m){ return !(m.mark==='T'&&m.n<=deep.upto); }):list; }
   /* not every T ends in hurt. Each one is watched for the next four turns: it led to I or E, it passed (four turns without, or calming words), or it is still open */
@@ -16045,12 +16051,13 @@ window.LiveRadar=(function(){
   }
   function engineStages(){
     var out={};
-    [full,deep].forEach(function(f){ if(f) (((f.res.fem||{}).exchange_results)||[]).forEach(function(e){ (((e.loud||{}).by_message)||[]).forEach(function(b){ var n=+b.n+f.first; out[n]=Math.max(out[n]||0,+b.stage); }); }); });
-    if(deep) marksOf(deep).filter(function(m){ return m.mark==='T'; }).concat(tense()).forEach(function(m){ out[m.n]=Math.max(out[m.n]||0,1); });
+    [full].concat(allDeep()).forEach(function(f){ if(f) (((f.res.fem||{}).exchange_results)||[]).forEach(function(e){ (((e.loud||{}).by_message)||[]).forEach(function(b){ var n=+b.n+f.first; out[n]=Math.max(out[n]||0,+b.stage); }); }); });
+    if(deep) engineAI().filter(function(m){ return m.mark==='T'; }).concat(tense()).forEach(function(m){ out[m.n]=Math.max(out[m.n]||0,1); });
     return out;
   }
   function marksOf(f){ return f?((f.res.fem||{}).marks||[]).map(function(m){ return {exchange_id:'mic',n:+m.n+f.first,mark:m.mark}; }):[]; }
-  function engineMarks(){ return notT(marksOf(full)).concat(marksOf(deep)); }
+  function engineAI(){ var o=[]; allDeep().forEach(function(d){ o=o.concat(marksOf(d)); }); return o; }
+  function engineMarks(){ return notT(marksOf(full)).concat(engineAI()); }
   /* a new step up found by the engine also moves the palm of the recording window */
   function escalated(){
     var st=engineStages(), top=0;
@@ -16163,7 +16170,7 @@ window.LiveRadar=(function(){
     if(rp) return raw>=3?3:raw>=2?2:1;
     var from=Math.max(dismissed,msgs.length-4), signs=0, need=[3,2,2,1][sens()]+(PLACES[place()][0]==='Moderate'?1:0);
     for(var i=from;i<msgs.length;i++) if(stageAt(i)>0&&(msgs[i].tags||[]).some(function(t){ return t!=='Quieter'&&t!=='Slower'&&t!=='Calm move'; })) signs++;
-    var agreed=marksOf(deep).some(function(m){ return (m.mark==='I'||m.mark==='E')&&m.n>from; });
+    var agreed=engineAI().some(function(m){ return (m.mark==='I'||m.mark==='E')&&m.n>from; });
     if(raw<2&&sens()<3) return 1;
     return agreed||signs>=need?(raw>=3?3:2):1;
   }
@@ -16190,7 +16197,7 @@ window.LiveRadar=(function(){
     var got=[], hard=top>=3;
     var add=function(code,name,why,n,toxic,sure){ if(!name) return; var had=got.filter(function(x){ return x.name===name; })[0];
       if(had){ had.n=Math.max(had.n,n||1); had.toxic=had.toxic||!!toxic; had.sure=Math.max(had.sure,sure||0); } else got.push({code:code||'\u00b7',name:name,why:why||'',n:n||1,toxic:!!toxic,sure:sure||0}); };
-    [full,deep,rp?{res:(typeof PTB!=='undefined'&&PTB.res)||STM.res||{}}:null].forEach(function(src){ var r=src?src.res:{};
+    [full].concat(allDeep(),[rp?{res:(typeof PTB!=='undefined'&&PTB.res)||STM.res||{}}:null]).forEach(function(src){ var r=src?src.res:{};
     (r.patterns||[]).forEach(function(p){ add(p.code||codes()[p.key],p.name||p.title,p.definition,1,p.tier==='toxic',typeof p.confidence==='number'?p.confidence:0); });
     (((r.candidates||{}).flags)||[]).forEach(function(f){ var b=f.behaviour||{}; add(b.id,b.name,b.shows,f.occurrences,((f.risk||{}).level||0)>=4,(f.confidence||{}).value); });
     ['safety','conflict'].forEach(function(g){ (((r[g]||{}).matches)||[]).forEach(function(m){ if(m.valence!=='constructive') add(m.id,m.name,m.basis,1,g==='safety'); }); });
@@ -16349,7 +16356,7 @@ window.LiveRadar=(function(){
     if(idle&&!rp){ v.querySelector('strong').textContent='READY'; v.querySelector('.hc-mean').textContent='Tap the microphone.'; v.querySelector('em').textContent=''; v.querySelector('p').textContent=''; }
     lay(); track();
   }
-  function reread(){ full=null; deep=null; ai.seen=0; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); askAI(); } }
+  function reread(){ full=null; deep=null; past=[]; ai.seen=0; lifted=0; say(); if(msgs.length){ ask('hermit'); ask('phantom'); askAI(); } }
   function hand(k){ hand_={k:k,until:performance.now()+1000}; var h=con().querySelector('.hc-hand'); h.dataset.k=k; clearTimeout(hand_.off); hand_.off=setTimeout(function(){ delete h.dataset.k; },1000); }
   var again_; window.addEventListener('resize',function(){ clearTimeout(again_); again_=setTimeout(function(){ if(shown) say(); },150); });
   /* the tracks: the stage and the voice as round 3D lines whose colour moves gradually, who spoke between them, the time under all */
