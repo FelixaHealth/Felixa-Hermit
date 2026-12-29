@@ -55,7 +55,7 @@
     const groups = [];
     if (owner) groups.push({ k: "orgs", special: "orgs" });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
-    if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Felixa Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
+    if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["licences", "Manage Access", "licences.html", ICON.people], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
     else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });
@@ -234,6 +234,49 @@
     else { tx.textContent = "Updating\u2026"; location.reload(); return; }
     setTimeout(() => { tx.textContent = name; b.disabled = false; }, 2500);
   }
+
+  /* ---- a small x and a swipe to the left remove a row: the row itself asks once, then the removal runs ---- */
+  const X_PATH = "M6 6l12 12M18 6L6 18";
+  function rowX(row, name, run) {
+    if (!row || row.querySelector(":scope > .rdx")) return;
+    row.classList.add("rd"); row.style.touchAction = "pan-y";
+    const x = el("button", { class: "rdx", type: "button", title: "Remove", "aria-label": "Remove " + name }, svg(X_PATH));
+    row.append(x);
+    let strip = null, timer = 0, suppress = 0;
+    const close = () => { clearTimeout(timer); if (strip) { strip.remove(); strip = null; } row.classList.remove("rd-ask"); };
+    const ask = () => {
+      if (strip) return;
+      const yes = el("button", { class: "rd-yes", type: "button" }, "Remove"), no = el("button", { class: "rd-no", type: "button" }, "Cancel");
+      strip = el("div", { class: "rd-strip", role: "alertdialog", "aria-label": "Remove " + name }, el("span", { class: "rd-q" }, "Remove " + name + "?"), yes, no);
+      row.classList.add("rd-ask"); row.append(strip); yes.focus({ preventScroll: true });
+      timer = setTimeout(close, 8000);
+      strip.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); });
+      no.addEventListener("click", close);
+      yes.addEventListener("click", async () => {
+        yes.disabled = no.disabled = true; clearTimeout(timer); yes.textContent = "Removing\u2026";
+        try { await run(); } catch (e) { yes.textContent = "Could not remove"; setTimeout(close, 2200); }
+      });
+    };
+    x.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); ask(); });
+    row.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    row.addEventListener("dragstart", (e) => e.preventDefault());      // a mouse drag on a link would otherwise carry the link away instead of swiping
+    document.addEventListener("pointerdown", (e) => { if (strip && !row.contains(e.target)) close(); });
+    let sx = 0, sy = 0, dx = 0, on = false, live = false;
+    row.addEventListener("pointerdown", (e) => { if (e.target.closest(".rd-strip,.rdx") || (e.pointerType === "mouse" && e.button !== 0)) return; sx = e.clientX; sy = e.clientY; dx = 0; on = true; live = false; });
+    row.addEventListener("pointermove", (e) => {
+      if (!on) return; dx = e.clientX - sx; const dy = e.clientY - sy;
+      if (!live && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.5) live = true;
+      if (live) { row.style.transition = "none"; row.style.transform = "translateX(" + Math.max(-90, Math.min(0, dx)) + "px)"; }
+    });
+    const end = () => {
+      if (!on) return; on = false; row.style.transition = ""; row.style.transform = "";
+      if (live && dx < -56) { suppress = Date.now() + 500; ask(); } else if (live) suppress = Date.now() + 500;
+      live = false;
+    };
+    row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end);
+    row.addEventListener("click", (e) => { if (Date.now() < suppress && !e.target.closest(".rd-strip")) { e.preventDefault(); e.stopPropagation(); } }, true);      // the tap that ends a swipe is not a click on the link
+  }
+  window.FelixaRowX = rowX;
   async function signOut() {
     try { await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "login.html";
@@ -242,7 +285,7 @@
   /* ---- the organizations of the menu, the sections of the Master page, and the Jump palette ---- */
   const get = async (u) => { const r = await fetch(u, { credentials: "same-origin" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
   async function orgList() {
-    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state })); }
+    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state, rm: true })); }
     catch (e) { /* the licence layer is off: the plain overview has the organizations */ }
     const d = await get("api/overview");
     return (d.organizations || []).map((o) => ({ id: o.id, name: o.name, state: String(o.status || "").toLowerCase() }));
@@ -261,9 +304,20 @@
       sub.append(el("li", { class: "hsm-findrow" }, find));
     }
     sub.append(...rows); mark();
+    rows.forEach((r, i) => { const o = orgs[i]; if (o.rm) rowX(r, o.name, () => removeOrg(o.id, o.name)); });
   }
+  async function removeOrg(id, name) {
+    const r = await fetch("api/license/admin/remove-org", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ org_id: id, confirm_name: name }) });
+    if (!r.ok) throw new Error(String(r.status));
+    if (new URLSearchParams(location.search).get("org") === id) { location.href = "./"; return; }      // the folder of a removed organization closes
+    window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id } }));
+  }
+  window.addEventListener("felixa-org-removed", (e) => {      // the menu forgets the organization at once, wherever it was removed
+    if (!menu) return; const a = menu.querySelector('a[data-k="org:' + e.detail.id + '"]'); const li = a && a.closest("li.hsm-org"); if (li) li.remove();
+    const n = menu.querySelectorAll("li.hsm-org").length, c = menu.querySelector('li[data-g="orgs"] .hsm-count'); if (c) c.textContent = String(n);
+  });
 
-  const TAB_LABELS = [["master", "Overview"], ["orgs", "Organizations"], ["engine", "Engine"], ["models", "Trained models"], ["money", "Money"]];      // the tabs of the Master page, for the Jump window on the other pages
+  const TAB_LABELS = [["master", "Overview"], ["orgs", "Organizations"], ["engine", "Engine"], ["models", "Trained models"], ["money", "Billing"]];      // the tabs of the Master page, for the Jump window on the other pages
 
   const owner = () => !!(me && (me.is_owner || me.owner));
   function items() {                                         // everything the Jump palette can open: the rows of the menu
