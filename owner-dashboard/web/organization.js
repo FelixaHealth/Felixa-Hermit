@@ -208,7 +208,7 @@ function drawKeys() {
 function drawPayments() {
   const box = $("f-payments"); box.textContent = ""; const o = ORG, cur = o.currency || "USD";
   box.append(el("h2", "", "Payments"));
-  box.append(el("p", "muted", "Money is recorded by hand: an entry can be added, never changed. Balance: " + money(o.balance_cents || 0, cur) + (o.balance_cents > 0 ? " owed." : ".")));
+  box.append(el("p", "muted", "Billing is recorded by hand: an entry can be added, never changed. Balance: " + money(o.balance_cents || 0, cur) + (o.balance_cents > 0 ? " owed." : ".")));
   const price = input("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01", placeholder: "No price" });
   const per = el("select"); for (const [v, t] of [["", "No period"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "per year"], ["once", "one time"]]) { const op = el("option"); op.value = v; op.textContent = t; per.append(op); } per.value = o.price_period || "";
   const cu = input("text", cur, { maxlength: "3", size: "4" }), next = input("date", day(o.next_charge)), note = input("text", o.pay_note || "", { maxlength: "500" });

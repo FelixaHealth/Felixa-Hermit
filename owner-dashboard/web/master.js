@@ -1,9 +1,9 @@
 /* Felixa Master: tabs, activity, versions and readers, audit log, price. For the platform owner. Customers keep the plain dashboard.
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
-  const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // Overview, Organizations and Money share the Master page (a tab shows its blocks); Engine and Trained models are their own pages
+  const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // Overview, Organizations and Billing share the Master page (a tab shows its blocks); Engine and Trained models are their own pages
   const TABS = {master: 'over', orgs: 'orgs', money: 'money'};
-  const ALIAS = {price: 'money', 's-prices': 'money', 's-orgs': 'orgs', 's-audit': 'master:aud', 's-activity': 'master:act', 's-versions': 'master:ver', 's-numbers': 'master', 's-ai': 'master'};      // older addresses still work
+  const ALIAS = {billing: 'money', price: 'money', 's-prices': 'money', 's-orgs': 'orgs', 's-audit': 'master:aud', 's-activity': 'master:act', 's-versions': 'master:ver', 's-numbers': 'master', 's-ai': 'master'};      // older addresses still work
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
   const when = ts => new Date(ts * 1000).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short'});
@@ -24,7 +24,7 @@
   }
 
   /* ---- tabs ---- */
-  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Felixa Phantom', 'phantom'], 'app-community': ['Felixa Phantom', 'phantom']};
+  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Phantom', 'phantom'], 'app-community': ['Phantom', 'phantom']};
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
     for (const k in VIEWS) $(VIEWS[k]).hidden = true;
@@ -33,7 +33,7 @@
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
     try {
       const a = await api('api/activity?days=' + days + '&app=' + key);
-      if (key === 'phantom' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Felixa Phantom is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
+      if (key === 'phantom' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Phantom is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
       const wk = a.days === 7 ? 'this period' : 'this week';
       const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
         ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];

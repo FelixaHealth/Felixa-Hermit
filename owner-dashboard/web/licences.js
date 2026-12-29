@@ -47,6 +47,9 @@ async function api(path, body) {
   if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
   return d;
 }
+// a small x and a swipe to the left ask once inside the row, then remove the organization or the person (the menu script draws the row)
+const rowx = (row, name, run) => { const go = () => window.FelixaRowX && window.FelixaRowX(row, name, run); if (window.FelixaRowX) go(); else addEventListener('DOMContentLoaded', go); };
+const removeRow = (id, name) => async () => { try { await api('api/license/admin/remove-org', { org_id: id, confirm_name: name }); } catch (e) { say(e.message, true); throw e; } window.dispatchEvent(new CustomEvent('felixa-org-removed', { detail: { id } })); say(name + ' was removed.'); await loadAll(); };
 async function act(fn, ok) { try { await fn(); if (ok) say(ok); await loadAll(); } catch (e) { say(e.message, true); } }
 function left(o) {
   const now = Date.now() / 1000, t = o.state === 'active' ? o.paid_until : o.trial_ends;
@@ -101,7 +104,7 @@ function renderOrgs() {
     const cap = k => (o.limits[k] == null ? '\u221e' : o.limits[k]);
     a.append(el('div', 'sub', 'Used ' + ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join(' \u00b7 ') + ' \u00b7 ' + o.installs + ' device' + (o.installs === 1 ? '' : 's')));
     if (o.removal_requested) a.append(el('span', 'apill', 'Removal requested ' + day(o.removal_requested)));
-    a.append(el('span', 'go', 'Manage access \u2192')); box.append(a);
+    a.append(el('span', 'go', 'Manage access \u2192')); box.append(a); rowx(a, o.org_name, removeRow(o.org_id, o.org_name));
   }
 }
 const PLANDAYS2 = { month: 30, days60: 60, days90: 90, months6: 182, year: 365, once: 30 };
@@ -320,6 +323,7 @@ function renderVip(v) {
     if (p.addon) row.append(el('span', 'apill', 'Add-on'));
     row.append(el('span', 'apill ' + (p.on ? 'active' : 'locked'), p.on ? 'to ' + new Date(p.until * 1000).toLocaleDateString('en-CA', { day: 'numeric', month: 'short' }) : 'Ended'), el('span', 'muted', p.used + '/' + v.month_limit), more);
     box.append(row);
+    if (!p.addon) rowx(row, p.name, removeRow(p.org_id, p.name));      // an add-on belongs to an organization that stays
   }
 }
 $('vipform').addEventListener('submit', e => {

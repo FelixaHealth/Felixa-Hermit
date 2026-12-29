@@ -40,5 +40,24 @@ class UpdateCheck(Base):
         self.assertIn('"Up to date"', js)
 
 
+class Labels(unittest.TestCase):
+    def test_the_money_tab_reads_billing_and_the_phantom_row_reads_phantom(self):
+        idx, menu, js = read("index.html"), read("sidemenu.js"), read("master.js")
+        self.assertIn('<a href="#money" data-v="money">Billing</a>', idx); self.assertNotIn(">Money<", idx)
+        self.assertIn('["money", "Billing"]', menu); self.assertNotIn('"Money"', menu)
+        self.assertIn('label: "Phantom"', menu); self.assertNotIn('label: "Felixa Phantom"', menu)
+        self.assertNotIn("'Felixa Phantom'", js); self.assertIn("billing: 'money'", js)
+
+
+class RowRemoval(unittest.TestCase):
+    def test_organizations_and_people_get_a_small_x_and_a_swipe_that_asks_once_in_the_row(self):
+        menu, hub, css = read("sidemenu.js"), read("licences.js"), read("sidemenu.css")
+        self.assertIn("window.FelixaRowX = rowX", menu); self.assertIn('"pointermove"', menu); self.assertIn("dx < -56", menu)
+        self.assertIn('api/license/admin/remove-org', menu); self.assertIn("rowX(r, o.name", menu)
+        self.assertIn("rowx(a, o.org_name", hub); self.assertIn("if (!p.addon) rowx(row, p.name", hub)      # a VIP add-on belongs to an organization that stays
+        for c in (".rdx", ".rd-strip", ".rd-yes"): self.assertIn(c, css)
+        self.assertNotIn("#4aa3ff", css)      # no blue dot
+
+
 if __name__ == "__main__":
     unittest.main()

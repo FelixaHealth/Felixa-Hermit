@@ -188,7 +188,7 @@ details#audit[open]>summary{margin-bottom:8px}
 .orgs-go{width:100%;min-height:42px;border:0;border-radius:10px;background:var(--grad);color:#1a1203;cursor:pointer;font:inherit;font-weight:700}.orgs-go:disabled{opacity:.6}
 .orgs-msg{margin:6px 0 0;font-size:14px;color:var(--muted)}.orgs-msg:empty{display:none}
 
-/* ---- Master as four tabs: Overview, Organizations, Engine, Money ---- */
+/* ---- Master as four tabs: Overview, Organizations, Engine, Billing ---- */
 .ptabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 14px;position:sticky;top:0;z-index:30;padding:8px 0 10px;background:linear-gradient(180deg,#070605 78%,rgba(7,6,5,0))}
 .ptabs[hidden],.psub[hidden]{display:none}
 .ptabs a{display:inline-flex;align-items:center;height:38px;padding:0 20px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;font-weight:600}

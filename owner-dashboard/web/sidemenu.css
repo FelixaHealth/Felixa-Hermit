@@ -109,7 +109,7 @@ html.hsm-folded .hsm-jump .tx,html.hsm-folded .hsm-jump kbd{display:none}
 @media (max-width:800px){html.hsm-folded .hsm-jump{width:calc(100% - 20px);margin:10px 10px 2px;justify-content:flex-start;padding:0 10px}html.hsm-folded .hsm-jump .tx,html.hsm-folded .hsm-jump kbd{display:revert}}
 /* organizations in the menu */
 .hsm-dot{width:9px;height:9px;border-radius:50%;background:#6b6455;flex:none;margin:0 3px}
-.hsm-dot.ok{background:#3ecf8e}.hsm-dot.trial{background:#4aa3ff}.hsm-dot.warn{background:#ff9f43}
+.hsm-dot.ok{background:#3ecf8e}.hsm-dot.trial{background:#ffd866}.hsm-dot.warn{background:#ff9f43}
 .hsm-org .hsm-i{padding-left:8px}
 .hsm-newrow .hsm-i{color:var(--hsm-gold)}
 .hsm-newrow .hsm-i .ic{color:var(--hsm-gold)}
@@ -151,3 +151,22 @@ dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-ra
 /* the logo and name at the top are the way home (the menu has no Master row) */
 .hsm-home{display:flex;align-items:center;gap:10px;min-width:0;color:inherit;text-decoration:none;border-radius:8px}
 .hsm-home:hover .hsm-brand b{color:var(--hsm-gold)}
+
+/* small x and swipe to remove a row */
+.rd{position:relative}
+.rdx{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--hsm-muted,#9a8f78);opacity:.45;cursor:pointer;display:grid;place-items:center;transition:opacity .12s,color .12s,background .12s}
+.rdx svg{width:11px;height:11px;stroke-width:2.2}
+.rd:hover>.rdx,.rdx:focus-visible{opacity:1;color:#ffc21a;background:rgba(255,194,26,.12)}
+.hsm-org.rd .hsm-i{padding-right:30px}
+.acard.rd .row{padding-right:26px}.acard.rd>.rdx{top:14px;right:12px;transform:none}
+.rd-strip{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:8px;padding:0 8px;border:1px solid rgba(255,194,26,.55);border-radius:inherit;background:#14110a;color:#f2ead8;font-size:13px;flex-wrap:wrap;justify-content:flex-end}
+.rd-q{flex:1 1 90px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acard .rd-strip{justify-content:center;padding:12px;text-align:center}.acard .rd-q{flex:1 0 100%;white-space:normal;font-size:15px;font-weight:600}
+.rd-yes,.rd-no{height:26px;padding:0 12px;border-radius:8px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid rgba(255,194,26,.55);background:transparent;color:#f2ead8}
+.rd-yes{background:linear-gradient(180deg,#ffbd3d,#f7a21b);border-color:#f7a21b;color:#1a1204;box-shadow:0 2px 0 #b9730a,0 4px 10px rgba(247,162,27,.25)}
+.rd-yes:disabled,.rd-no:disabled{opacity:.7;cursor:default}
+@media (prefers-reduced-motion:no-preference){.rd{transition:transform .18s ease}}
+.acard .rd-strip{align-content:center}
+.hsm-org .rd-strip{left:auto;gap:6px;padding:0 6px 0 22px;border:0;border-radius:8px;background:linear-gradient(90deg,rgba(20,17,10,0),#14110a 20px);flex-wrap:nowrap}
+.hsm-org .rd-q{display:none}
+.hsm-org .rd-yes,.hsm-org .rd-no{height:22px;padding:0 10px;font-size:12px}
