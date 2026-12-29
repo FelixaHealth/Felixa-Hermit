@@ -101,89 +101,63 @@ function drawTime() {
 const OPENAI_LOGIN = "openai_login";
 const PHANTOM = "phantom";                                  // the Phantom engine: assigned here like the other engines (kept as the organization's add-on)
 function engineKeyRow(provider) { return (((KEYS && (KEYS.orgs || []).find((x) => x.org_id === ORG.org_id)) || {}).engine_keys || []).find((k) => k.provider === provider); }
+const shortName = (t) => t.replace(/^(Claude|Gemini|Mistral|DeepSeek) /, "").replace(/^GPT-(\d+ mini)$/, "$1").replace(/^GPT-[\d.]+ (?=[A-Z])/, "").replace(/^[\d.]+ (?=[A-Z])/, "").replace(/ [\d.]+$/, "");
 function drawEngines() {
-  const box = $("f-engines"); box.textContent = ""; const o = ORG, models = PRICE_MODELS || [], extra = new Set(o.engine_models || []);
+  const box = $("f-engines"); box.textContent = ""; const o = ORG, models = PRICE_MODELS || [], extra = new Set(o.engine_models || []), hermit = o.product === "hermit";
   const byId = Object.fromEntries(models.map((m) => [m.model, m]));
-  box.append(el("h2", "", "Engine"));
-  box.append(el("p", "muted", "Which engines this organization may use. Customers never see this."));
-  const chips = el("div", "chips");
-  const chip = (t, warn) => chips.append(el("span", "chip" + (warn ? " warn" : ""), t));
-  if (o.product === "hermit") { if (o.engine === "engine" || o.engine === "engine_claude") chip("Hermit engine"); if (o.engine === "claude_login" || o.engine === "engine_claude") chip("Claude login"); } else chip(ENGINE_NAME[o.engine] || o.engine);
-  if (extra.has(OPENAI_LOGIN)) chip("OpenAI login");
-  if (extra.has(PHANTOM)) chip("Phantom engine");
-  for (const m of extra) if (m !== OPENAI_LOGIN && m !== PHANTOM) { const mm = byId[m], k = mm && engineKeyRow(mm.provider); chip(((mm || {}).label || m) + (k && !k.connected ? " \u00b7 needs an API key" : ""), k && !k.connected); }
-  box.append(chips);
+  const head = el("div", "eng-h"), info = el("details", "eng-i");
+  info.append(el("summary", "", "i"), el("p", "muted small", "A tap switches an engine on or off for this organization and saves it. Customers never see this list. Hermit engine and Claude login read by default. Claude and GPT engines read on an active plan with the provider's key; OpenAI login reads for testing organizations. Other engines are recorded for the organization."));
+  info.firstChild.setAttribute("aria-label", "About engines");
+  head.append(el("h2", "", "Engine"), info); box.append(head);
 
-  const d = el("details", "oengd"); d.append(el("summary", "", "Change the engines"));
-  const readers = el("div", "oeng-sec"), a = input("checkbox"), b = input("checkbox"), oa = input("checkbox"), pe = input("checkbox"); let phSel = null;
-  readers.append(el("h3", "", "Readers"));
-  const rd = (cb, name, sub) => { const l = el("label", "chk"); l.append(cb, el("span", "ot", el("b", "", name), el("small", "muted", sub))); readers.append(l); };
-  if (o.product === "hermit") {
-    a.checked = o.engine === "engine" || o.engine === "engine_claude"; b.checked = o.engine === "claude_login" || o.engine === "engine_claude";
-    rd(a, "Hermit engine", "Reads on your own machine (Ollama). Part of the default for new organizations.");
-    rd(b, "Claude login", "Reads inside claude.ai with your account. Part of the default for new organizations.");
+  const save = (body, what) => { box.querySelectorAll("button").forEach((x) => { x.disabled = true; }); act(() => api("api/license/admin/set", { org_id: o.org_id, ...body }), what); };
+  const row = (name) => { const r = el("div", "eng-row"), set = el("div", "eng-set"); r.append(el("span", "eng-n", name), set); box.append(r); return set; };
+  const eng = (set, text, on, tap) => { const x = button(text, "eng", tap); x.setAttribute("aria-pressed", on ? "true" : "false"); set.append(x); return x; };
+  const toggled = (list, k) => (list.includes(k) ? list.filter((v) => v !== k) : [...list, k]);
+  const extraTap = (k, label) => save({ engine_models: toggled([...extra], k) }, label + (extra.has(k) ? " is off." : " is on."));
+
+  /* the readers: an organization keeps at least one */
+  const readers = row("Readers");
+  if (hermit) {
+    const on = o.engine === "engine_claude" ? ["engine", "claude_login"] : [o.engine];
+    for (const [k, label] of [["engine", "Hermit"], ["claude_login", "Claude"]]) eng(readers, label, on.includes(k), () => {
+      const next = toggled(on, k);
+      if (!next.length) { say("One of Hermit engine and Claude login stays on: the app reads with it.", true); return; }
+      save({ engine: next.length === 2 ? "engine_claude" : next[0] }, label + (on.includes(k) ? " is off." : " is on."));
+    });
   } else {
-    phSel = el("select"); for (const k of (o.engine_keys || ["claude", "local"])) { const op = el("option"); op.value = k; op.textContent = ENGINE_NAME[k] || k; phSel.append(op); } phSel.value = o.engine; readers.append(field("Reader", phSel));
+    const on = String(o.engine || "").split(",").filter(Boolean);
+    for (const k of (o.engine_keys || ["claude", "local"])) eng(readers, ENGINE_NAME[k] || k, on.includes(k), () => {
+      const next = toggled(on, k);
+      if (!next.length) { say("One reader stays on: the app reads with it.", true); return; }
+      save({ engine: next.join(",") }, (ENGINE_NAME[k] || k) + (on.includes(k) ? " is off." : " is on."));
+    });
   }
-  oa.checked = extra.has(OPENAI_LOGIN);
-  rd(oa, "OpenAI login", "Reads with the Codex command, signed in with your ChatGPT account. It also needs its switch on in the Master page (Readers).");
-  d.append(readers);
-  if (o.product === "hermit") {
-    const engs = el("div", "oeng-sec"); engs.append(el("h3", "", "Engines"));
-    pe.checked = extra.has(PHANTOM);
-    const l = el("label", "chk"); l.append(pe, el("span", "ot", el("b", "", "Phantom engine"), el("small", "muted", "Community health, the 13 signals, badges, alerts and Vibe Check. Reads with the same readers as Hermit. It needs HERMIT_PHANTOM on the engine computer (see the Engine page).")));
-    engs.append(l); d.append(engs);
-  }
+  eng(readers, "OpenAI", extra.has(OPENAI_LOGIN), () => extraTap(OPENAI_LOGIN, "OpenAI login"));
+  if (hermit) eng(row("Add-on"), "Phantom", extra.has(PHANTOM), () => extraTap(PHANTOM, "Phantom engine"));
 
-  const picks = {}, keyIn = {}, keyBox = {};
-  const sec = el("div", "oeng-sec"); sec.append(el("h3", "", "More engines (the price list)"));
-  sec.append(el("p", "muted small", "An engine you tick here needs the API key of its provider for this organization. The key field opens when you tick one."));
-  if (!models.length) sec.append(el("p", "muted", "The price list could not be loaded."));
   const groups = {}; for (const m of models) (groups[m.provider || "Other"] = groups[m.provider || "Other"] || []).push(m);
-  const refreshKeys = () => { for (const [prov, list] of Object.entries(groups)) { const on = list.some((m) => picks[m.model].checked); if (keyBox[prov]) keyBox[prov].hidden = !on; } };
   for (const [prov, list] of Object.entries(groups)) {
-    sec.append(el("h4", "", prov)); const grid = el("div", "oeng-grid");
-    for (const m of list) { const cb = input("checkbox"); cb.checked = extra.has(m.model); cb.addEventListener("change", refreshKeys); picks[m.model] = cb; const lab = el("label", "chk"); lab.append(cb, el("span", "ot", el("b", "", m.label), el("small", "muted", "$" + m.cost_in.toFixed(2) + " in / $" + m.cost_out.toFixed(2) + " out per 1M tokens"))); grid.append(lab); }
-    sec.append(grid);
+    const set = row(prov);
+    for (const m of list) eng(set, shortName(m.label), extra.has(m.model), () => extraTap(m.model, m.label)).title = m.label + " · $" + m.cost_in.toFixed(2) + " in / $" + m.cost_out.toFixed(2) + " out per 1M tokens";
     const kr = engineKeyRow(prov);
-    if (kr) {
-      const kb = el("div", "oeng-key"); keyBox[prov] = kb;
-      const inp = input("password", null, { autocomplete: "off", placeholder: kr.connected ? "Replace the " + prov + " API key" : prov + " API key", "aria-label": prov + " API key" }); keyIn[prov] = inp;
-      kb.append(el("span", "st " + (kr.connected ? "active" : "trial"), kr.connected ? "API key in place" : "API key needed"), inp);
-      if (kr.connected) kb.append(button("Remove key", "", () => { if (confirm("Remove the " + prov + " API key of " + o.org_name + "?")) act(() => api("api/keys/admin/set", { org_id: o.org_id, source: kr.source, remove: true }), prov + " key removed."); }));
-      sec.append(kb);
-    }
+    if (!kr || !list.some((m) => extra.has(m.model))) continue;
+    const kb = el("div", "eng-key"), inp = input("password", null, { autocomplete: "off", placeholder: kr.connected ? "New " + prov + " key" : prov + " API key", "aria-label": prov + " API key" });
+    kb.append(el("span", "st " + (kr.connected ? "active" : "trial"), kr.connected ? "Key in place" : "Key needed"), inp, button("Save key", "eng", () => {
+      if (!inp.value.trim()) { inp.focus(); return; }
+      act(() => api("api/keys/admin/set", { org_id: o.org_id, source: kr.source, secret: inp.value.trim() }), prov + " key saved.");
+    }));
+    if (kr.connected) { const rm = button("✕", "eng", () => { if (confirm("Remove the " + prov + " API key of " + o.org_name + "?")) act(() => api("api/keys/admin/set", { org_id: o.org_id, source: kr.source, remove: true }), prov + " key removed."); }); rm.title = "Remove the " + prov + " key"; rm.setAttribute("aria-label", rm.title); kb.append(rm); }
+    box.append(kb);
   }
-  refreshKeys();
-  for (const k of extra) if (k !== OPENAI_LOGIN && k !== PHANTOM && !byId[k]) { const cb = input("checkbox"); cb.checked = true; picks[k] = cb; const lab = el("label", "chk"); lab.append(cb, el("span", "ot", el("b", "", k), el("small", "muted", "No longer in the price list"))); sec.append(lab); }
-  d.append(sec);
-  const row = el("div", "orow");
-  row.append(button("Save engines", "primary", async () => {
-    const body = { org_id: o.org_id };
-    if (o.product === "hermit") {
-      const v = a.checked && b.checked ? "engine_claude" : a.checked ? "engine" : b.checked ? "claude_login" : "";
-      if (!v) { say("Keep Hermit engine or Claude login ticked: the app reads with one of them. The other engines are added to it.", true); return; }
-      if (v !== o.engine) body.engine = v;
-    } else if (phSel.value !== o.engine) body.engine = phSel.value;
-    const list = Object.entries(picks).filter(([, cb]) => cb.checked).map(([k]) => k); if (oa.checked) list.push(OPENAI_LOGIN); if (o.product === "hermit" ? pe.checked : extra.has(PHANTOM)) list.push(PHANTOM);
-    const typed = Object.entries(keyIn).filter(([prov, i]) => i.value.trim() && Object.values(groups[prov] || []).some((m) => picks[m.model].checked));
-    const missing = Object.entries(groups).filter(([prov, l]) => l.some((m) => picks[m.model].checked) && !(engineKeyRow(prov) || {}).connected && !(keyIn[prov] && keyIn[prov].value.trim())).map(([prov]) => prov);
-    const engChanged = JSON.stringify([...list].sort()) !== JSON.stringify([...extra].sort());
-    if (engChanged) body.engine_models = list;
-    if (Object.keys(body).length === 1 && !typed.length) { say("Nothing changed."); return; }
-    if (missing.length && !confirm("No API key yet for: " + missing.join(", ") + ".\n\nThe engines are saved, but they cannot be used until the key is added. Save anyway?")) return;
-    if (!confirm("Save the engines of " + o.org_name + "?")) return;
-    act(async () => {
-      for (const [prov, i] of typed) await api("api/keys/admin/set", { org_id: o.org_id, source: engineKeyRow(prov).source, secret: i.value.trim() });
-      if (Object.keys(body).length > 1) await api("api/license/admin/set", body);
-    }, "Engines saved.");
+  const gone = [...extra].filter((k) => k !== OPENAI_LOGIN && k !== PHANTOM && !byId[k]);
+  if (gone.length) { const set = row("Retired"); for (const k of gone) eng(set, k, true, () => extraTap(k, k)); }
+  if (hermit) box.append(button("Default engines", "eng eng-d", () => {
+    const body = {}; if (o.engine !== "engine_claude") body.engine = "engine_claude";
+    const keep = extra.has(PHANTOM) ? [PHANTOM] : []; if ([...extra].some((k) => k !== PHANTOM)) body.engine_models = keep;
+    if (!Object.keys(body).length) { say("The default engines are on."); return; }
+    save(body, "The default engines are on.");
   }));
-  row.append(button("Back to Hermit engine and Claude login", "", () => {
-    if (o.product !== "hermit") return; a.checked = true; b.checked = true; oa.checked = false; for (const cb of Object.values(picks)) cb.checked = false; refreshKeys();
-  }));
-  d.append(row);
-  d.append(el("p", "muted small", "The app reads today with Hermit engine and/or Claude login. OpenAI login and the other engines are assigned to the organization and recorded here; a reader that uses one of them needs the engine to support it. Keys are stored encrypted and never shown."));
-  box.append(d);
 }
 
 /* ---------- 4. keys ---------- */

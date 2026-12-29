@@ -1,5 +1,5 @@
-// Checks the organization page of Master (web/organization.js): the Phantom engine shows as a chip, has its own checkbox under "Change the engines",
-// and Save sends engine_models with or without "phantom". The page runs on a static copy of web/ with its API answers stubbed from a real overview.
+// Checks the organization page of Master (web/organization.js): each engine is one button,
+// and a tap on Phantom saves engine_models with or without "phantom". The page runs on a static copy of web/ with its API answers stubbed from a real overview.
 // Run: node owner-dashboard/checks/phantom_engine_check.js   (needs Playwright; prints one JSON line and exits 1 on a failed check; the fixture is a real overview row, emails made up)
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const path = require('path'), fs = require('fs');
 const data = JSON.parse(fs.readFileSync(process.argv[2] || path.join(__dirname, 'phantom_engine_fixture.json'), 'utf8')); const WEB = path.join(__dirname, '..', 'web'); const PORT = 18000 + Math.floor(Math.random() * 1000);
@@ -18,15 +18,14 @@ const data = JSON.parse(fs.readFileSync(process.argv[2] || path.join(__dirname, 
   });
   await pg.goto(`http://127.0.0.1:${PORT}/organization.html?org=${encodeURIComponent(data.org)}#engines`); await pg.waitForTimeout(1200);
   const box = pg.locator('#f-engines');
-  ok(await box.isVisible(), 'the Engine folder opens'); ok(/Phantom engine/.test(await box.locator('.chips').textContent()), 'the chip "Phantom engine" shows when Phantom is assigned');
-  const open = () => box.locator('details.oengd').evaluate(d => { d.open = true; });
-  await open();
-  const cb = box.locator('label.chk', { hasText: 'Phantom engine' }).locator('input'); ok(await cb.count() === 1 && await cb.isChecked(), 'the Phantom checkbox is ticked for an organization that has it');
-  await open(); await cb.uncheck(); await open(); await box.locator('button', { hasText: 'Save engines' }).click(); await pg.waitForTimeout(500);
-  let sent = posts.find(x => x.p === 'api/license/admin/set'); ok(sent && Array.isArray(sent.body.engine_models) && !sent.body.engine_models.includes('phantom') && sent.body.engine_models.includes('openai_login'), 'unticking sends the engines without phantom (and keeps the OpenAI login)');
-  posts.length = 0; await open(); await cb.check(); await open(); await box.locator('button', { hasText: 'Save engines' }).click(); await pg.waitForTimeout(500);
-  sent = posts.find(x => x.p === 'api/license/admin/set'); ok(sent && sent.body.engine_models.includes('phantom'), 'ticking sends phantom'); 
-  ok(!/No longer in the price list/.test(await box.textContent()), 'phantom is not listed as a missing price-list engine');
+  const btn = name => box.getByRole('button', { name, exact: true });
+  const tap = async name => { posts.length = 0; await btn(name).click(); await pg.waitForTimeout(500); return (posts.find(x => x.p === 'api/license/admin/set') || {}).body; };
+  ok(await box.isVisible(), 'the Engine folder opens');
+  ok(await btn('Phantom').getAttribute('aria-pressed') === 'true', 'the Phantom engine button is on for an organization that has it');
+  let sent = await tap('Phantom'); ok(sent && !sent.engine_models.includes('phantom') && sent.engine_models.includes('openai_login'), 'one tap switches Phantom off, keeps the OpenAI login and saves');
+  sent = await tap('Phantom'); ok(sent && sent.engine_models.includes('phantom'), 'one tap switches Phantom on and saves');
+  ok(await box.locator('.eng-set button.eng').count() >= 4 + data.price.price_list.models.length - 1, 'every engine has a button');
+  ok(!/Retired/.test(await box.textContent()), 'phantom is not listed as a retired engine');
   ok(errs.length === 0, 'no script errors: ' + errs.join(' | '));
   console.log(JSON.stringify({ ok: bad.length === 0, failed: bad })); await b.close(); srv.kill(); process.exit(bad.length ? 1 : 0);
 })();
