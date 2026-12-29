@@ -15979,12 +15979,9 @@ window.LiveRadar=(function(){
      tension (T) and the tense replies (T prime) by their definition, and adds what the word lists miss. The server picks the reader; where it has none, nothing changes */
   function askAI(){
     var wiz=document.documentElement.classList.contains('wiz'), fresh=msgs.length-ai.seen;
-    if(wiz&&ai.quiet&&fresh>=5){ clearTimeout(ai.timer); ai.timer=0; ai.quiet=false; }
     if(ai.off||ai.busy||ai.timer||msgs.length<2||msgs.length<=ai.seen) return;
-    var wait=wiz?(fresh>=5?ai.at+2500-Date.now():ai.at+7000-Date.now()):ai.at+21000-Date.now(); if(wait>0){ ai.timer=setTimeout(function(){ ai.timer=0; askAI(); },wait); return; }
-    if(wiz&&fresh<5&&!ai.quiet){ ai.quiet=true; ai.timer=setTimeout(function(){ ai.timer=0; ai.quiet=false; if(msgs.length-ai.seen<5) ai.go=true; askAI(); },6000); return; }
-    if(wiz&&fresh<5&&!ai.go) return;
-    ai.go=false; ai.busy=true; ai.at=Date.now(); var mine=gen, me=ai, newest=wiz?Math.min(fresh,10):0, first=Math.max(0,wiz?Math.max(0,ai.seen-12):msgs.length-60), sent=msgs.slice(first), upto=msgs.length;
+    var wait=ai.at+(wiz?3000:21000)-Date.now(); if(wait>0){ ai.timer=setTimeout(function(){ ai.timer=0; askAI(); },wait); return; }
+    ai.busy=true; ai.at=Date.now(); var mine=gen, me=ai, newest=wiz?Math.min(fresh,15):0, first=Math.max(0,wiz?Math.max(0,msgs.length-newest-12):msgs.length-60), sent=msgs.slice(first), upto=msgs.length;
     say();
     var req={engine:'hermit',ai:true,sensitivity:SENS[sens()][0],context:PLACES[place()][1],messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })}; if(newest) req.newest=newest;
     fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)})
