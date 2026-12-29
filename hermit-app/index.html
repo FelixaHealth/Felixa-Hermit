@@ -3980,7 +3980,7 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   var done=false;
   function start(){ if(done) return; done=true; try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){}
     w.classList.add('wl-out'); document.documentElement.classList.remove('wl-on');
-    if(typeof window.show==='function') window.show('overview'); else { var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); }
+    if(typeof window.show==='function') window.show(document.documentElement.classList.contains('wiz')?'radar':'overview'); else { var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); }
     setTimeout(function(){ if(done){ w.hidden=true; if(F) F.pause(); } },460); }
   go.addEventListener('click',start);
   /* the Hermit logo in the sidebar opens the Welcome screen again, without reloading the page */
@@ -5002,7 +5002,7 @@ function manUp(id){
 const _showC=show; show=function(id){ _showC(id); if(id==='connect'&&window.CONNECT) window.CONNECT(document.getElementById('cn-host')); else if(window.ANBACK) window.ANBACK(); };
 const _dman=drawManual; drawManual=function(id){ const bar=document.querySelector('#manual .man-up'); if(bar) bar.remove(); const sc=document.getElementById('manual'); sc.ondragover=sc.ondragleave=sc.ondrop=null; document.getElementById('man-b').classList.remove('man-wide'); _dman(id); if(UPM.has(id)) manUp(id); };
 
-function show(id){ if(id==='moderation'){ show('radar'); return; } { const t=document.getElementById('temtrac'); if(t&&t.classList.contains('hr-only')){ t.classList.remove('hr-only'); t.querySelector('.top h1').textContent='Traction (TEM)'; } } if(id==='folders'){ show('events'); const f=document.getElementById('folders'); if(f) f.scrollIntoView({block:'nearest'}); return; } if(id==='hr'){ const f=document.getElementById('rm-fold'), was=f.getAttribute('aria-expanded')==='true'; show('temtrac'); rmFold(was); const t=document.getElementById('temtrac'); t.classList.add('hr-only'); t.querySelector('.top h1').textContent='High Risk'; $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s==='hr')); const mt=document.getElementById('mtitle'); if(mt) mt.textContent='High Risk'; window.scrollTo(0,0); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['results','empathy','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
+function show(id){ if(document.documentElement.classList.contains('wiz')&&id!=='radar'){ id='radar'; } if(id==='moderation'){ show('radar'); return; } { const t=document.getElementById('temtrac'); if(t&&t.classList.contains('hr-only')){ t.classList.remove('hr-only'); t.querySelector('.top h1').textContent='Traction (TEM)'; } } if(id==='folders'){ show('events'); const f=document.getElementById('folders'); if(f) f.scrollIntoView({block:'nearest'}); return; } if(id==='hr'){ const f=document.getElementById('rm-fold'), was=f.getAttribute('aria-expanded')==='true'; show('temtrac'); rmFold(was); const t=document.getElementById('temtrac'); t.classList.add('hr-only'); t.querySelector('.top h1').textContent='High Risk'; $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s==='hr')); const mt=document.getElementById('mtitle'); if(mt) mt.textContent='High Risk'; window.scrollTo(0,0); return; } if(id==='source'){ show('flow'); if(window.ANOPEN) window.ANOPEN(0); return; } if(MOVED[id]){ show('overview'); const t=document.getElementById(id); if(t){ ovfSet(t.closest('.ovf'),true); t.scrollIntoView(); } return; } const real=RES[id]?'results':(MANS[id]?'manual':id); if(id==='patterns') setTimeout(()=>{ try{OLD.drawPending(); window.dispatchEvent(new Event('resize'));}catch(e){} },30); $$('main > section').forEach(s=>s.classList.toggle('hide',s.id!==real)); $$('.nv').forEach(b=>b.classList.toggle('on',b.dataset.s===(id==='setup'?'overview':id))); if(WP.includes(id)) wpFold(true); if(['profiles','hermit'].includes(id)) hmFold(true); if(['results','empathy','fem','traction','patterns','flags','tem','temtrac','hr','dem','demtrac'].includes(id)) rpFold(true); if(['fem','traction'].includes(id)) rfFold(true); if(['tem','temtrac','hr'].includes(id)) rmFold(true); if(['dem','demtrac'].includes(id)) rdFold(true); if(id==='bpt'||id==='deciphier'||MANS[id]) apFold(true); if(MANS[id]) mnFold(true); if(id==='radar'||id==='moderation') lvFold(true);
  if(real==='results'){ const r=RES[id]; document.querySelector('#results .top h1').textContent=r[1]; document.getElementById('results').classList.toggle('fl-only',id==='flags'); document.querySelector('#resbox .res-head').classList.toggle('hide',id!=='results'); Object.values(RES).forEach(x=>document.getElementById(x[0]).classList.toggle('hide',x[0]!==r[0])); }
   { const mt=document.getElementById('mtitle'), on=document.querySelector('.nv.on'); if(mt&&on) mt.textContent=on.dataset.title||on.textContent.trim(); if(id==='setup'&&mt) mt.textContent='Environment'; const pt={events:'Database',policies:'Policies'}[id]; if(pt&&mt) mt.textContent=pt; }
  { const vs=document.getElementById('vsw-res'); if(vs) vs.classList.toggle('hide',id!=='results'); }
@@ -14130,7 +14130,14 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var ctl=typeof AbortController==='function'?new AbortController():null, t=ctl?setTimeout(function(){ ctl.abort(); },6000):0;
     return fetch('/api/gate/plan',{cache:'no-store',credentials:'same-origin',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ clearTimeout(t); return (j&&j.plan&&typeof j.plan==='object')?j.plan:null; },function(){ clearTimeout(t); return null; }); }
   /* Felixa VIP: its own colours, and for a plan without the microphone, where to buy it (GET /api/gate/plan says both) */
-  function vipLook(){ var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
+  /* Wizard: the personal app (GET /api/gate/plan says brand wizard): its own bar and two tabs, the Radar and the Insights */
+  var wizShown=false;
+  function wizLook(){ var on=!!(srv&&srv.brand==='wizard'); document.documentElement.classList.toggle('wiz',on); if(!on) return;
+    document.title='Wizard'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#0b0709';
+    if(!wizShown){ wizShown=true; document.getElementById('wz-set').onclick=function(){ var s=document.getElementById('sbf-set'); if(s) s.click(); };
+      document.getElementById('wz-out').onclick=function(){ fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'}).then(function(r){ if(r.ok){ try{ window.HKEEP.forget(); }catch(e){} location.replace('/login.html'); } }); };
+      if(typeof window.show==='function') window.show('radar'); } }
+  function vipLook(){ wizLook(); var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
     document.title='Felixa VIP'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#170C04'; }
   window.HermitVip={offer:function(){ return srv&&srv.features&&srv.features.record===false?(srv.vip||{}):null; },
     refresh:function(){ return serverPlan().then(function(p){ if(p){ srv=p; featApply(); vipLook(); } }); }};
@@ -18269,6 +18276,18 @@ html body #dbx button.dbx-name{flex:0 1 auto;min-width:0;min-height:0!important;
 #dbx .dbx-track i{display:block;height:100%;background:#f7a21b}
 body.dbx-list #events>:not(#dbx),body.dbx-list #folders{display:none!important}
 html body #events>.top .orgback,html body #events>.top .env-badge{display:none!important}
+
+/* Wizard: the personal app. One top bar, two tabs, burgundy velvet. */
+#wz-top{display:none}
+html.wiz{--page:#0b0709;--card:#220c14;--s1:#2d1019;--line:rgba(143,42,66,.30);--line2:rgba(168,51,78,.50);--ink:#f6e6ea;--ink2:#d9b3bd;--ink3:#b08a95;--gold:#e0708a;--grad:linear-gradient(180deg,#a8334e,#6d1a2d 60%,#4a1220)}
+html.wiz body{background:#0b0709!important;color:#f6e6ea}
+html.wiz #sbar,html.wiz #mbar,html.wiz #menubtn{display:none!important}
+html.wiz .app{grid-template-columns:minmax(0,1fr)!important}
+html.wiz body{padding:56px 0 0}
+html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#0b0709;border-bottom:1px solid #3a1120}
+html.wiz #wz-top img{height:30px;width:auto}html.wiz #wz-top b{flex:1;font:700 17px/1 system-ui,Arial;letter-spacing:.02em;color:#f6e6ea}
+html.wiz #wz-top button{width:38px;height:38px;border-radius:50%;border:1px solid #6b1a2c;background:linear-gradient(180deg,#3a1220,#1d0911);display:grid;place-items:center;color:#f0c8d2;cursor:pointer;padding:0}
+html.wiz #wz-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script id="dbx-code">
 /* The Database: one environment, filtered by Text, Voice or Results, one row each. Upload and record go straight in.
@@ -18566,5 +18585,6 @@ html body #events>.top .orgback,html body #events>.top .env-badge{display:none!i
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
+<div id="wz-top"><img src="icons/felixa-logo.webp" alt=""><b>Wizard</b><button type="button" id="wz-set" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" id="wz-out" title="Logout" aria-label="Logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
 </body>
 </html>

@@ -349,6 +349,7 @@ def _request_options(v, cat: dict) -> list | None:
     return [k for k in v if k != "analysis"]
 
 
+WIZARD_FEATURES = ("live",)      # what a personal account (Wizard) can open: its one page
 PROFILE_SIZES = ("0–5", "6–20", "21–100", "101+")
 
 
@@ -1276,7 +1277,11 @@ def plan_of(org_id: str) -> dict | None:
             return None
         state, reason = compute(lic, now)
         extra = vip.plan_extra(c, lic, org_id, state, now)
-        return {"state": state, "features": {**features_of(lic), "record": extra.pop("record")}, **extra, "limits": _limits_of(lic), "used": _used(c, org_id, now),
+        feats = {**features_of(lic), "record": extra.pop("record")}
+        if not extra.get("brand") and _stored_profile(c, org_id).get("plan") == "personal":      # a person, not an organisation: Wizard, with its one page
+            extra["brand"] = "wizard"
+            feats = {k: (k in WIZARD_FEATURES or k == "record") and v is not False for k, v in feats.items()}
+        return {"state": state, "features": feats, **extra, "limits": _limits_of(lic), "used": _used(c, org_id, now),
                 "message": _message(state, reason, lic, now) if state in ("trial", "active") else ""}
 
 
