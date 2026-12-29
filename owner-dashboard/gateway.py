@@ -851,7 +851,8 @@ def _live_reader(org):
     if not engine:
         _, engine = engine_connector.reader_for_app()
     if not engine or engine.get("reader") != "hermit": return None
-    return engine if _not_in_plan(org, "tension") else {**engine, "tension_layer": True}
+    wizard = (_plan(org) or {}).get("brand") == "wizard"                  # Wizard's tone words (Upset, Sarcastic, ...) are its core, whatever the plan limits
+    return engine if _not_in_plan(org, "tension") and not wizard else {**engine, "tension_layer": True}
 
 
 def _ai_read(h, org, target):

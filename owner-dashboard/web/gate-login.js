@@ -17,14 +17,15 @@
     $('trial').hidden = !(canTrial && first); $('more').hidden = !(canAsk && first);
   }
   function run(btn, fn) { btn.disabled = true; say(''); fn().catch(function () { say('Could not reach the server. Try again.'); }).then(function () { btn.disabled = false; }); }
-  function done(a) { if (a[0].ok) { signedInAgain(); location.replace('/'); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
+  var HOME = /^\/wizard\//.test(location.pathname) ? '/wizard/' : '/';              // each door leads back to its own app
+  function done(a) { if (a[0].ok) { signedInAgain(); location.replace(HOME); return true; } say(a[1].message || a[1].error || 'That did not work. Try again.'); return false; }
 
   // 0. a device that already holds a licence signs in with it, without a code. Not after Logout (a button then offers it), and not twice within a minute if the cookie was not taken.
   function licence() { try { var t = JSON.parse(localStorage.getItem('hermit.license') || '{}').token; return typeof t === 'string' ? t : ''; } catch (e) { return ''; } }
   function signedInAgain() { document.cookie = 'hg_out=; Path=/; Max-Age=0'; }
   function byLicence() {
     return fetch('/api/gate/licence', { method: 'POST', headers: { Authorization: 'Bearer ' + licence() }, credentials: 'same-origin' }).then(function (r) {
-      if (r.ok) { signedInAgain(); location.replace('/'); return true; }
+      if (r.ok) { signedInAgain(); location.replace(HOME); return true; }
       return r.json().catch(function () { return {}; }).then(function (j) { say(r.status === 403 ? j.message || '' : ''); return false; });
     }, function () { say(''); return false; });
   }
@@ -128,7 +129,7 @@
   function offer(enrol) {
     if (cond) cond.abort();                                                                   // only one passkey request can wait at a time
     ['f', 'fa', 'fo', 'fc'].forEach(function (k) { $(k).hidden = true; }); extras(); $('offer').hidden = false; $('lead').textContent = 'Welcome'; say('');
-    $('offerLater').onclick = function () { try { localStorage.setItem('hermit.face.later', String(Date.now() + 7 * 864e5)); } catch (e) { /* private mode */ } location.replace('/'); };
+    $('offerLater').onclick = function () { try { localStorage.setItem('hermit.face.later', String(Date.now() + 7 * 864e5)); } catch (e) { /* private mode */ } location.replace(HOME); };
     $('offerGo').onclick = function () { run($('offerGo'), function () { return setUp(enrol); }); };
   }
   function label() { var ua = navigator.userAgent; return /iPhone|iPad/.test(ua) ? 'iPhone or iPad' : /Android/.test(ua) ? 'Android phone' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'This device'; }
@@ -141,10 +142,10 @@
         var r = cred.response;
         return post('/api/gate/passkey/register', { ticket: o.ticket, id: cred.id, clientDataJSON: enc(r.clientDataJSON), attestationObject: enc(r.attestationObject), label: label() }).then(function (b) {
           if (!b[0].ok) { say(b[1].error || 'That did not work. Try again.'); return; }
-          mark(); say('Done. Next time press Sign in with a passkey.', true); setTimeout(function () { location.replace('/'); }, 1400);
+          mark(); say('Done. Next time press Sign in with a passkey.', true); setTimeout(function () { location.replace(HOME); }, 1400);
         });
       }, function (e) {
-        if (e && e.name === 'InvalidStateError') { mark(); location.replace('/'); return; }          // this device already holds a passkey for the account
+        if (e && e.name === 'InvalidStateError') { mark(); location.replace(HOME); return; }          // this device already holds a passkey for the account
         say('Face ID was cancelled or is not set up on this device. Press Set up to try again, or Not now.');
       });
     });
