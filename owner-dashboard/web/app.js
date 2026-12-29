@@ -26,7 +26,39 @@ async function api(url) {
 }
 const fail = (el, m) => clear(el).append(h('p', {class: 'error', role: 'alert'}, m));
 
-let ME = null;
+let ME = null, SHOW_ARCH = false;
+const ICON_P = {edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', box: 'M3 5h18v4H3zM5 9v10h14V9M10 13h4', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'};
+const ricon = d => { const s = h('svg', {viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'}, h('path', {d})); return s; };
+async function rpost(path, body) {
+  const r = await fetch(path, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({})); if (r.status === 401) { location.href = 'login.html'; throw new Error('signed out'); }
+  if (!r.ok) throw new Error(j.error || j.message || 'Could not do that'); return j;
+}
+function rowActions(o) {                                                    // edit, archive and remove: icons only, the name shows on hover; removing asks once in the same row
+  const stop = fn => ev => { ev.preventDefault(); ev.stopPropagation(); fn(ev); };
+  const b = (cls, title, icon, fn) => h('button', {type: 'button', class: 'rbtn ' + cls, title, 'aria-label': title + ' ' + o.name, onclick: stop(fn)}, ricon(icon));
+  const box = h('span', {class: 'racts'});
+  const idle = () => { clear(box).append(b('edit', 'Edit', ICON_P.edit, () => editDialog(o)), b(o.archived ? 'unarch on' : 'arch', o.archived ? 'Take out of the archive' : 'Archive', ICON_P.box, async () => { try { await rpost('api/license/admin/archive-org', {org_id: o.id, archive: !o.archived}); load(); } catch (e) { alert(e.message); } }), b('del', 'Remove', ICON_P.trash, ask)); };
+  const ask = () => { const yes = h('button', {type: 'button', class: 'rconf yes', onclick: stop(async () => { yes.disabled = true; yes.textContent = 'Removing\u2026'; try { await rpost('api/license/admin/remove-org', {org_id: o.id, confirm_name: o.name}); window.dispatchEvent(new CustomEvent('felixa-org-removed', {detail: {id: o.id}})); load(); } catch (e) { yes.textContent = 'Could not remove'; setTimeout(idle, 2200); } })}, 'Remove'), no = h('button', {type: 'button', class: 'rconf', onclick: stop(idle)}, 'Cancel'); clear(box).append(yes, no); yes.focus(); setTimeout(() => { if (box.contains(yes) && !yes.disabled) idle(); }, 8000); };
+  idle(); return box;
+}
+function archChip(n) {                                                      // "Archived 2": shows or hides the archived rows
+  let c = $('showarch'); const bar = $('colsbar'); if (!bar) return;
+  if (!c) { c = h('button', {type: 'button', class: 'ibtn', id: 'showarch', 'aria-pressed': 'false', onclick: () => { SHOW_ARCH = !SHOW_ARCH; load(); }}); bar.append(c); }
+  c.hidden = !(n || SHOW_ARCH); c.textContent = 'Archived ' + (n || ''); c.setAttribute('aria-pressed', String(SHOW_ARCH));
+}
+function editDialog(o) {
+  let d = $('org-edit'); if (d) d.remove();
+  const person = !!o.personal, name = h('input', {type: 'text', maxlength: '80', value: o.name, 'aria-label': 'Name', autocomplete: 'off'}), mail = h('input', {type: 'email', maxlength: '200', value: o.contact_email || '', placeholder: 'E-mail', 'aria-label': 'E-mail', autocomplete: 'off'});
+  const reg = h('select', {'aria-label': 'Region'}, h('option', {value: 'US'}, 'US'), h('option', {value: 'EU'}, 'EU')); reg.value = o.region;
+  const msg = h('p', {class: 'msg', role: 'status', 'aria-live': 'polite'}), go = h('button', {type: 'submit', class: 'go'}, 'Save'), close = h('button', {type: 'button'}, 'Close');
+  const form = h('form', {novalidate: 'novalidate'}, h('h2', {}, person ? 'Edit user' : 'Edit organization'), name, mail, ...(person ? [] : [reg]), h('div', {class: 'row'}, close, go), msg);
+  d = h('dialog', {class: 'hsm-dlg', id: 'org-edit'}, form); document.body.append(d); close.onclick = () => d.close(); d.addEventListener('close', () => d.remove());
+  form.addEventListener('submit', async ev => { ev.preventDefault(); go.disabled = true; msg.textContent = '';
+    try { const body = {org_id: o.id, name: name.value, contact_email: mail.value}; if (!person) body.region = reg.value; await rpost('api/license/admin/edit-org', body); d.close(); load(); }
+    catch (e) { msg.className = 'msg err'; msg.textContent = e.message; go.disabled = false; } });
+  d.showModal(); name.focus(); name.select();
+}
 const roleOf = org => ME.is_owner ? 'owner' : ((ME.orgs.find(o => o.id === org) || {}).role || 'viewer');
 const canEdit = org => ['owner', 'admin'].includes(roleOf(org));
 
@@ -41,20 +73,24 @@ async function load() {
     if ($('docslink')) $('docslink').hidden = !me.is_owner;
     $('h1').textContent = me.is_owner ? 'All organizations' : 'Your organization';
     $('thSetup').hidden = !me.is_owner; $('thTok').hidden = $('thCost').hidden = $('thRdr').hidden = $('thApp').hidden = !me.is_owner;
-    const t = d.totals;
+    const owner = me.is_owner, all = d.organizations, kept = all.filter(o => !o.removed), shown = kept.filter(o => SHOW_ARCH || !o.archived), nArch = kept.filter(o => o.archived).length;
+    d.organizations = shown;
+    const t = {...d.totals, organizations: shown.length, workplaces: shown.reduce((a, o) => a + o.workplaces, 0), people: shown.reduce((a, o) => a + o.people, 0)};
     clear($('totals')).append(...[['Organizations', fmt(t.organizations)], ['Workplaces', fmt(t.workplaces)], ['People', fmt(t.people)],
       ['Flags this week', fmt(t.flags_week)], ...(t.tokens === undefined ? [] : [['Tokens, 30 days', short(t.tokens)], ['Cost, 30 days', usd(t.cost), t.prices_confirmed ? '' : 'Estimated']])]
       .map(([l, v, tag]) => h('div', {class: 'tot'}, h('b', {}, v), h('span', {}, l), tag ? h('em', {class: 'tag'}, tag) : null)));
     $('empty').hidden = d.organizations.length > 0;
     clear($('orgs')).append(...d.organizations.map(o => {
       const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': 'Show workplaces of ' + o.name, 'data-id': o.id, 'data-kind': o.personal ? 'personal' : 'org'},
-        h('td', {}, o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
+        h('td', {}, owner ? h('div', {class: 'nrow'}, h('span', {class: 'nm'}, o.name), rowActions(o)) : o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
         ...(me.is_owner ? [h('td', {title: o.setup && o.setup.next ? 'Next: ' + o.setup.next : 'All steps done'}, o.setup ? h('span', {class: 'pill' + (o.setup.done === o.setup.total ? '' : ' warn')}, o.setup.done + '/' + o.setup.total) : '–')] : []),
         h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost)), h('td', {}, READER[o.reader] || o.reader || '–'), h('td', {}, o.app_version ? 'v' + o.app_version : '–')] : []), h('td', {}, o.last_active));
+      if (o.archived) tr.classList.add('archived');
       const go = () => showOrg(tr, o.id);
       tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       return tr;
     }));
+    archChip(nArch);
     document.dispatchEvent(new Event('orgs-rendered'));                              // the owner's Master adds the monthly fee columns
     if (!me.is_owner && d.organizations.length === 1) showOrg($('orgs').firstChild, d.organizations[0].id);
   } catch (e) { if (e.message !== 'signed out') fail($('totals'), 'Could not load the dashboard. Reload the page.'); }

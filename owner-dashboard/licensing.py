@@ -1607,7 +1607,8 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
             "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
-            "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"]}
+            "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"],
+            "archived": bool(c.execute("SELECT 1 FROM lic_settings WHERE key=?", (f"archived:{org_id}",)).fetchone())}
 
 
 def admin_get(h, p: str) -> None:
@@ -1729,6 +1730,10 @@ def admin_post(h, p: str) -> None:
                 return _admin_remove_org(h, c, me, b)
             if p == "/api/license/admin/restore-org":
                 return _admin_restore_org(h, c, me, b)
+            if p == "/api/license/admin/archive-org":
+                return _admin_archive_org(h, c, me, b)
+            if p == "/api/license/admin/edit-org":
+                return _admin_edit_org(h, c, me, b)
             if p == "/api/license/admin/options":
                 return h._json(200, _save_catalog(c, me, b))
             if p == "/api/license/admin/newsletter/remove":
@@ -1835,6 +1840,8 @@ def _admin_set(h, c, me: str, b: dict) -> None:
         if not isinstance(b["suspended"], bool):
             raise ValueError("suspended must be true or false")
         upd["suspended"] = int(b["suspended"])
+        if not b["suspended"]:
+            c.execute("DELETE FROM lic_settings WHERE key=?", (f"archived:{org_id}",))      # resumed by hand: no longer archived
     if "limits" in b:
         lm = b["limits"]
         if not isinstance(lm, dict):
@@ -2146,6 +2153,91 @@ def _admin_restore_org(h, c, me: str, b: dict) -> None:
     store_audit(c, me, "lic.restore", org_id, None)
     _event(c, "restore", org_id, f"{o['name']} was brought back by the owner.", None)
     return h._json(200, {"org_id": org_id, "state": state})
+
+
+def archived_ids() -> set:
+    """The ids of the organisations the owner archived (tidied out of the lists; locked like a pause until they come back)."""
+    with _db() as c:
+        return {r["key"][9:] for r in c.execute("SELECT key FROM lic_settings WHERE key LIKE 'archived:%'").fetchall()}
+
+
+def contact_emails() -> dict:
+    with _db() as c:
+        return {r["org_id"]: r["contact_email"] or "" for r in c.execute("SELECT org_id, contact_email FROM licenses").fetchall()}
+
+
+def removed_ids() -> set:
+    with _db() as c:
+        return {r["org_id"] for r in c.execute("SELECT org_id FROM licenses WHERE removed IS NOT NULL").fetchall()}
+
+
+def _admin_archive_org(h, c, me: str, b: dict) -> None:
+    """{org_id, archive: true|false}. Archiving pauses the organisation (every device locks at its next check) and keeps whether it was paused before; archiving back puts that back.
+    Nothing is deleted. A removed organisation cannot be archived: bring it back first."""
+    org_id = str(b.get("org_id") or ""); on = b.get("archive")
+    if not isinstance(on, bool):
+        return h._err(400, "archive must be true or false")
+    o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
+    if not o:
+        return h._err(404, "Not found")
+    ensure_license(org_id, c)
+    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if lic["removed"]:
+        return h._err(409, "This organisation was removed. Bring it back first.")
+    key = f"archived:{org_id}"; mark = c.execute("SELECT value FROM lic_settings WHERE key=?", (key,)).fetchone()
+    if on and not mark:
+        c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?)", (key, json.dumps({"prior": int(lic["suspended"]), "ts": _now()})))
+        c.execute("UPDATE licenses SET suspended=1 WHERE org_id=?", (org_id,))
+    elif not on and mark:
+        try:
+            prior = int(json.loads(mark["value"]).get("prior", 0))
+        except (ValueError, AttributeError):
+            prior = 0
+        c.execute("DELETE FROM lic_settings WHERE key=?", (key,))
+        c.execute("UPDATE licenses SET suspended=? WHERE org_id=?", (prior, org_id))
+    else:
+        return h._json(200, {"org_id": org_id, "archived": on})
+    row = _org_row(c, org_id)
+    c.execute("UPDATE licenses SET last_state=? WHERE org_id=?", (row["state"], org_id))      # no "licence locked" notice for a tidy-up
+    _sync_org_status(c, org_id, row["state"])
+    store_audit(c, me, "lic.archive" if on else "lic.unarchive", org_id, None)
+    _event(c, "archive", org_id, f"{o['name']} was {'archived' if on else 'taken out of the archive'} by the owner.", None)
+    return h._json(200, {"org_id": org_id, "archived": on, "state": row["state"]})
+
+
+def _admin_edit_org(h, c, me: str, b: dict) -> None:
+    """{org_id, name?, contact_email?, region?}: the plain details of an organisation or a person. The id never changes."""
+    org_id = str(b.get("org_id") or "")
+    o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
+    if not o:
+        return h._err(404, "Not found")
+    ensure_license(org_id, c)
+    upd_o, upd_l, said = {}, {}, []
+    if "name" in b:
+        name = " ".join(str(b["name"] or "").split())
+        if not 1 <= len(name) <= 80:
+            return h._err(400, "The name must be 1 to 80 characters")
+        if name != o["name"]:
+            upd_o["name"] = name; said.append("name")
+    if "region" in b:
+        if b["region"] not in ("US", "EU"):
+            return h._err(400, "The region is US or EU")
+        if b["region"] != o["region"]:
+            upd_o["region"] = b["region"]; said.append("region")
+    if "contact_email" in b:
+        mail = str(b["contact_email"] or "").strip().lower()
+        if mail and not EMAIL.fullmatch(mail):
+            return h._err(400, "That e-mail address does not look right")
+        if mail != (c.execute("SELECT contact_email FROM licenses WHERE org_id=?", (org_id,)).fetchone()[0] or ""):
+            upd_l["contact_email"] = mail; said.append("e-mail")
+    if not said:
+        return h._json(200, {"org_id": org_id, "changed": []})
+    if upd_o:
+        c.execute("UPDATE orgs SET " + ", ".join(f"{k}=?" for k in upd_o) + " WHERE id=?", (*upd_o.values(), org_id))
+    if upd_l:
+        c.execute("UPDATE licenses SET " + ", ".join(f"{k}=?" for k in upd_l) + " WHERE org_id=?", (*upd_l.values(), org_id))
+    store_audit(c, me, "lic.edit", org_id, ",".join(said))
+    return h._json(200, {"org_id": org_id, "changed": said})
 
 
 def _admin_setup_confirm(h, c, me: str, b: dict) -> None:

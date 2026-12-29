@@ -107,6 +107,51 @@ class Restore(Base):
         self.assertIn("restore-org", read("licences.js")); self.assertIn("'Restore'", read("licences.js")); self.assertIn("restore-org", read("organization.js"))
 
 
+class ArchiveEdit(Base):
+    def post(self, path, body): return self.call("POST", "/api/license/admin/" + path, body, headers=self.owner())
+
+    def overview(self):
+        s, d, _ = self.call("GET", "/api/overview", headers=self.owner()); self.assertEqual(s, 200); return {o["id"]: o for o in d["organizations"]}
+
+    def test_archive_pauses_and_hides_and_taking_out_puts_everything_back(self):
+        d = self.signup(); org, tok = d["org_id"], d["token"]
+        self.assertEqual(self.status(tok)["state"], "trial")
+        s, r, _ = self.post("archive-org", {"org_id": org, "archive": True}); self.assertEqual(s, 200, r)
+        st = self.status(tok); self.assertEqual((st["state"], st["reason"]), ("locked", "suspended")); self.assertTrue(self.overview()[org]["archived"])
+        s, r, _ = self.post("archive-org", {"org_id": org, "archive": False}); self.assertEqual(s, 200, r)
+        self.assertEqual(self.status(tok)["state"], "trial"); self.assertFalse(self.overview()[org]["archived"])
+
+    def test_an_organization_paused_before_stays_paused_after_the_archive(self):
+        d = self.signup(); org, tok = d["org_id"], d["token"]
+        self.admin_set(org, suspended=True)
+        self.post("archive-org", {"org_id": org, "archive": True}); self.post("archive-org", {"org_id": org, "archive": False})
+        self.assertEqual(self.status(tok)["reason"], "suspended")
+
+    def test_resuming_by_hand_ends_the_archive(self):
+        d = self.signup(); org = d["org_id"]
+        self.post("archive-org", {"org_id": org, "archive": True}); self.admin_set(org, suspended=False)
+        self.assertFalse(self.overview()[org]["archived"])
+
+    def test_a_removed_organization_cannot_be_archived_and_the_overview_flags_it(self):
+        d = self.signup(); org = d["org_id"]; name = self.overview()[org]["name"]
+        self.post("remove-org", {"org_id": org, "confirm_name": name})
+        self.assertEqual(self.post("archive-org", {"org_id": org, "archive": True})[0], 409); self.assertTrue(self.overview()[org]["removed"])
+
+    def test_edit_changes_name_region_and_e_mail_and_checks_them(self):
+        d = self.signup(); org = d["org_id"]
+        s, r, _ = self.post("edit-org", {"org_id": org, "name": "  New   Name ", "region": "US", "contact_email": "Ada@Example.com"}); self.assertEqual(s, 200, r); self.assertEqual(sorted(r["changed"]), ["e-mail", "name", "region"])
+        row = self.overview()[org]; self.assertEqual((row["name"], row["region"], row["contact_email"]), ("New Name", "US", "ada@example.com"))
+        self.assertEqual(self.post("edit-org", {"org_id": org, "name": ""})[0], 400); self.assertEqual(self.post("edit-org", {"org_id": org, "region": "MARS"})[0], 400)
+        self.assertEqual(self.post("edit-org", {"org_id": org, "contact_email": "nope"})[0], 400)
+        self.assertEqual(self.post("edit-org", {"org_id": org, "name": "New Name"})[1]["changed"], []); self.assertEqual(self.post("edit-org", {"org_id": "nobody", "name": "x"})[0], 404)
+        s, _, _ = self.call("POST", "/api/license/admin/edit-org", {"org_id": org, "name": "x"}, headers=self.viewer()); self.assertIn(s, (403, 404))
+
+    def test_the_table_has_the_three_icons_and_the_archive_chip(self):
+        js, css = read("app.js"), read("master.css")
+        for t in ("api/license/admin/archive-org", "api/license/admin/edit-org", "api/license/admin/remove-org", "function rowActions", "function archChip", "All users" if False else "function editDialog"): self.assertIn(t, js)
+        self.assertIn(".rbtn", css); self.assertNotIn("#6fb3ff", css)      # no blue pill
+
+
 class EngineRow(unittest.TestCase):
     def test_the_four_switches_are_one_row_of_tiles_with_the_overview_icons_and_the_speed_button_ends_the_row(self):
         idx, js, css = read("index.html"), read("master.js"), read("master.css")

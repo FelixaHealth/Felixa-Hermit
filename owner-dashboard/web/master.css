@@ -24,7 +24,7 @@ body.master .lock{background:rgba(255,194,26,.07);border:1px solid var(--line);c
 body.master th{color:var(--ink3);border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.06em}
 body.master td{border-bottom:1px solid rgba(255,194,26,.08);padding:7px 8px}
 body.master #orgs tr:hover,body.master #orgs tr.sel{background:rgba(255,194,26,.09)}
-body.master .st{border:1px solid var(--line2);background:transparent;color:var(--muted)}body.master .st.Active{color:var(--ok);border-color:rgba(61,220,132,.45)}body.master .st.Trial{color:#6fb3ff;border-color:rgba(111,179,255,.45)}body.master .st.Paused{color:var(--warn);border-color:rgba(255,176,32,.45)}
+body.master .st{border:1px solid var(--line2);background:transparent;color:var(--muted)}body.master .st.Active{color:var(--ok);border-color:rgba(61,220,132,.45)}body.master .st.Trial{color:#ffd866;border-color:rgba(255,216,102,.45)}body.master .st.Paused{color:var(--warn);border-color:rgba(255,176,32,.45)}
 body.master .wp{background:var(--p2);border:1px solid var(--line);color:var(--ink)}body.master .wp:hover,body.master .wp.sel{background:rgba(255,194,26,.1);border-color:var(--line2)}body.master .wp small{color:var(--muted)}
 body.master .mini div{background:var(--p2);color:var(--muted)}body.master .mini b{color:var(--gold)}
 body.master .ibtn,body.master .chip,body.master select,body.master .seg button{height:28px;border:1px solid var(--line2);background:var(--p2);color:var(--ink);border-radius:8px;padding:0 12px;cursor:pointer;font:inherit}
@@ -262,3 +262,15 @@ body.master button.eng-d{margin-top:8px}
 
 /* a user is a person: no region, set-up steps, workplaces or people to count */
 #v-master[data-tab="personal"] #orgtable :is(th,td):is(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+
+/* edit, archive and remove sit at the end of the name, icons only; the confirmation replaces them in the same cell */
+.nrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.nrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.racts{display:inline-flex;align-items:center;gap:2px;flex:none;opacity:.55;transition:opacity .12s}
+tr:hover .racts,tr:focus-within .racts,.racts:has(.rconf){opacity:1}
+.rbtn{width:24px;height:24px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.rbtn svg{width:14px;height:14px}.rbtn:hover,.rbtn:focus-visible{color:#ffc21a;background:rgba(255,194,26,.12)}.rbtn.unarch,.rbtn.on{color:#ffc21a}
+.rbtn.del:hover{color:#ff9a3c;background:rgba(255,154,60,.12)}
+.rconf{height:24px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,194,26,.5);background:transparent;color:var(--ink);font:600 12px/1 inherit;cursor:pointer}
+.rconf.yes{background:linear-gradient(180deg,#ffbd3d,#f7a21b);border-color:#f7a21b;color:#1a1204;box-shadow:0 2px 0 #b9730a;margin-right:4px}
+#orgs tr.archived{opacity:.55}
+#showarch{margin-left:8px}

@@ -69,7 +69,7 @@
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
     if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
     if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#psub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
-    { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Users' : 'Organizations'; const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All users' : 'All organizations'; }
+    { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Users' : 'Organizations'; { const ft = q('#orgs-foot td'); if (ft) ft.textContent = t === 'personal' ? 'All users' : 'All organizations'; } const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All users' : 'All organizations'; }
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') { readerIcons(); engines(); }
@@ -200,7 +200,7 @@
       const cols = [...head.children], totals = {[costTh ? cols.indexOf(costTh) : -1]: money(t.ai_cost_cents)};
       const first = cols.length - BILL_COLS.length - 1;                                           // the first fee column
       [t.live_usage_cents, t.report_usage_cents, t.deciphier_cents, t.total_cents].forEach((v, i) => { totals[first + i] = money(v); });
-      foot.append(h('tr', {class: 'orgs-total'}, ...cols.map((c, i) => h('td', {class: totals[i] ? 'n' : ''}, i === 0 ? 'All organizations' : (totals[i] || '')))));
+      foot.append(h('tr', {class: 'orgs-total'}, ...cols.map((c, i) => h('td', {class: totals[i] ? 'n' : ''}, i === 0 ? ($('v-master').dataset.tab === 'personal' ? 'All users' : 'All organizations') : (totals[i] || '')))));
     }
     $('bill-note').textContent = `Last ${b.days} days, the period chosen above. Fees: the AI cost at list price plus any markup and per-1,000-message fee you set, Live and Reports apart. ${b.prices_confirmed ? '' : 'Engine prices are estimates until you confirm them in the price list.'}`;
   }
