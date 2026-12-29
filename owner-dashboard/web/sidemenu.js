@@ -42,6 +42,7 @@
     section: "M4 6h16M4 12h10M4 18h13",
     plus: "M12 5v14M5 12h14",
     org: "M4 21V5l8-2v18M12 9l8 2v10M7 8h2M7 12h2M7 16h2M15 14h2M15 18h2",
+    refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
     ghost: "M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11h.01M14.5 11h.01",
   };
   const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" ? "lab" : p === "" ? "master" : "", file: p, hash: location.hash.slice(1) }; };
@@ -88,7 +89,7 @@
       li.append(b, sub); ul.append(li);
     };
     for (const g of groups) { if (g.special === "orgs") mkOrgs(); else mkGroup(g.k, g.label, g.icon, g.items, g.href, g.home); }
-    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "upd", icon: ICON.refresh, label: "Check for updates" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -222,6 +223,17 @@
       document.body.append(box);
     }).catch(() => {});
   }
+  const buildNow = async () => { try { const r = await fetch("healthz", { cache: "no-store", credentials: "same-origin" }); return r.ok ? ((await r.json()).build || "") : null; } catch (e) { return null; } };
+  const loadedBuild = buildNow();      // the mark of the pages this screen was opened with
+  async function checkUpdate(b) {      // the row itself tells the answer, then returns to its name
+    if (b.disabled) return;
+    const tx = b.querySelector(".tx"), name = tx.textContent; b.disabled = true; tx.textContent = "Checking\u2026";
+    const then = await loadedBuild, now = await buildNow();
+    if (now !== null && then && now === then) tx.textContent = "Up to date";
+    else if (now === null) tx.textContent = "No connection";
+    else { tx.textContent = "Updating\u2026"; location.reload(); return; }
+    setTimeout(() => { tx.textContent = name; b.disabled = false; }, 2500);
+  }
   async function signOut() {
     try { await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "login.html";
@@ -305,6 +317,7 @@
       if (b.dataset.act === "neworg") { if (mobile()) openDrawer(false); const ob = document.getElementById("orgs-btn"); if (ob) { if (ob.getAttribute("aria-expanded") !== "true") ob.click(); setTimeout(() => { const nb = document.querySelector(".orgs-newbtn"); if (nb && nb.getAttribute("aria-expanded") !== "true") nb.click(); }, 80); } else location.href = "./"; return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
       if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
+      if (b.dataset.act === "upd") { checkUpdate(b); return; }
       if (b.dataset.act === "out") { signOut(); return; }
       if (b.matches("button.hsm-i[aria-controls]")) {
         if (root.classList.contains("hsm-folded") && !mobile()) { setFolded(false); setGroup(b, true); saveGroups(); return; }
