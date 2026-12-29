@@ -174,3 +174,4 @@ dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-ra
 .hsm-dlg .row.split{align-items:center}.hsm-dlg .row.split input{width:84px;flex:none;margin-right:auto}.hsm-dlg form>input+input{margin-top:8px}
 .hsm-dlg .msg.err{color:#ff9a3c}
 #hsm-user .msg:empty{display:none}
+.hsm-dlg select{width:100%;height:40px;padding:0 10px;margin-top:8px;border-radius:8px;border:1px solid var(--hsm-line);background:var(--hsm-p);color:var(--hsm-ink);font:inherit}.hsm-dlg form>input+input{margin-top:8px}

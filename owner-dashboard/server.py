@@ -220,7 +220,10 @@ class H(BaseHTTPRequestHandler):
                     import onboarding
                     for o in ov.get("organizations", []): o["setup"] = onboarding.progress(o["id"])
                     people = licensing.personal_ids() if config.LICENSE else set()
-                    for o in ov.get("organizations", []): o["personal"] = o["id"] in people
+                    gone, kept = (licensing.removed_ids(), licensing.archived_ids()) if config.LICENSE else (set(), set())
+                    for o in ov.get("organizations", []): o["personal"] = o["id"] in people; o["removed"] = o["id"] in gone; o["archived"] = o["id"] in kept
+                    mails = licensing.contact_emails() if config.LICENSE else {}
+                    for o in ov.get("organizations", []): o["contact_email"] = mails.get(o["id"], "")
                 return self._json(200, ov)
             mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)
             if mo:

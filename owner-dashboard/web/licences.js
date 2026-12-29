@@ -80,9 +80,10 @@ const orgLink = (id) => 'organization.html?org=' + encodeURIComponent(id) + '#ac
 function renderRemoved() {
   const gone = ORGS.filter(o => o.removed), box = $('remlist'); box.textContent = ''; $('removedcard').hidden = !gone.length; $('remcount').textContent = gone.length || '';
   for (const o of gone) {
-    const row = el('div'), t = el('div', 't'), b = el('a', 'button', 'Open'); b.href = orgLink(o.org_id);
+    const row = el('div'), t = el('div', 't'), b = el('a', 'button', 'Open'), back = el('button', 'primary', 'Restore'); b.href = orgLink(o.org_id); back.type = 'button'; back.title = 'Bring it back';
+    back.addEventListener('click', async () => { back.disabled = true; try { await api('api/license/admin/restore-org', { org_id: o.org_id }); say(o.org_name + ' is back.'); setTimeout(() => location.reload(), 700); } catch (e) { say(e.message, true); back.disabled = false; } });
     t.append(el('strong', '', o.org_name), el('div', 'muted', pshort(o.product) + ' \u00b7 removed ' + day(o.removed) + (o.contact_email ? ' \u00b7 ' + o.contact_email : '')));
-    row.append(t, b); box.append(row);
+    row.append(t, back, b); box.append(row);
   }
 }
 // one card per organization: who, where it stands, how long, and a way in to manage its access
