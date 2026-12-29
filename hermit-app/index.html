@@ -14126,6 +14126,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var cards='', live=null;
     if(!seen.length&&window.LiveRadar&&LiveRadar.found){ try{ live=WZLIVE(LiveRadar.found()); }catch(e){ live=null; } }
     if(live&&live.rows.length){ cards+='<div class="wz-c"><b>What is happening <span class="wz-i" title="These are readings of the messages, not proof of what anyone means.">i</span></b>'+live.rows.map(function(r){ return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(r.name)+'</b><span>'+esc2(r.text)+'</span></div></div>'; }).join('')+'</div>'; hint=live.hint; if(top&&top.s<2&&live.rows[0]) head=esc2(live.rows[0].head)+' <span class="wz-i" title="Tap a dot to say who you are.">i</span>'; }
+    if(!seen.length&&!(live&&live.rows.length)&&ps.length&&window.LiveRadar&&LiveRadar.aiState){ var as=LiveRadar.aiState(); cards+='<div class="wz-c"><b>What is happening</b><p>'+(as==='off'?'The AI reader is not available right now. Only word rules are listening.':as==='wait'?'Reading the latest messages.':'Nothing worrying so far.')+'</p></div>'; }
     if(seen.length){ cards+='<div class="wz-c"><b>What is happening <span class="wz-i" title="These are readings of the messages, not proof of what anyone means.">i</span></b>'+seen.map(function(s){ var nm=((window.QCATS||[])[s.k]||{}).short||'';
         return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(nm)+'</b><span>'+esc2(String(s.w||'Someone'))+' '+esc2(WZSAY[s.k]||'')+'</span></div></div>'; }).join('')+'</div>';
       hint=WZREPLY[seen[0].k]||''; }
@@ -16567,7 +16568,8 @@ window.LiveRadar=(function(){
     var pats=[]; try{ pats=patterns(0).list||[]; }catch(e){}
     return {people:out,patterns:pats.filter(function(x){ return x.name; }).slice(0,3)};
   }
-  return {found:found,confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,bad:bad,saved:function(){ return !!rp; },wait:function(){ waiting=true; close(); idle=false; document.body.classList.add('radar-wait'); window.show('radar'); ready(); },done:function(){ waiting=false; blank=false; document.body.classList.remove('radar-wait'); },fresh:function(){ close(); blank=true; ready(); },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
+  function aiState(){ return ai.off?'off':(deep?'on':'wait'); }
+  return {aiState:aiState,found:found,confirmed:function(){ return level()>=2; },hushed:function(){ var h=hush; hush=false; return h; },leave:leave,add:add,open:open,ready:ready,hide:hide,close:close,reset:reset,lift:function(){ var v=lift; lift=0; return v; },note:function(t){ noted={at:performance.now(),text:t}; say(); },hand:function(k){ if(shown) hand(k); },count:function(){ return msgs.length; },avatar:avatar,bad:bad,saved:function(){ return !!rp; },wait:function(){ waiting=true; close(); idle=false; document.body.classList.add('radar-wait'); window.show('radar'); ready(); },done:function(){ waiting=false; blank=false; document.body.classList.remove('radar-wait'); },fresh:function(){ close(); blank=true; ready(); },words:function(){ return msgs.map(function(m){ return {who:m.who,text:m.text}; }); }};
 })();
 </script>
 <style>/* the Radar's keys on a person's pages: one row at the foot, the way back first */
