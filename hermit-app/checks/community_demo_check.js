@@ -13,8 +13,8 @@ const APP = path.join(__dirname, '..'), PORT = 19200 + Math.floor(Math.random() 
   const text = async pg => { const f = frame(pg); return f ? f.evaluate(() => ({ h1: (document.querySelector('h1') || {}).textContent || '', sig: (document.querySelector('#main') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 160), len: document.body.innerText.length, svg: document.querySelectorAll('svg').length, note: /A sample chat: the numbers are an example/.test(document.body.innerText), pw: /Phantom|Vibe|Sentiment|Heated|Empathy|Health Score|Badges/.test(document.body.innerText) })) : null; };
   { const { pg, cx, errs, reqs } = await open(true);
     ok(await pg.locator('#cm-fold').isVisible(), 'the Community group is there on the demo chat');
-    await pg.locator('#cm-fold').click(); await pg.waitForTimeout(2500); let t = await text(pg);
-    ok(t && t.len > 400 && t.svg > 5 && t.note && t.pw, 'the Community title opens the overview of the demo chat with content and the demo note: ' + JSON.stringify(t));
+    await pg.locator('#cm-fold').click(); await pg.locator('#cm-items [data-pk="results"]').click(); await pg.waitForTimeout(2500); let t = await text(pg);
+    ok(t && t.len > 400 && t.svg > 5 && t.note && t.pw, 'the Overview row opens the overview of the demo chat with content and the demo note: ' + JSON.stringify(t));
     ok(await pg.locator('#phantom').evaluate(e => !e.classList.contains('hide')), 'and the Community page is the one in view');
     const seen = new Set();
     for (const name of ['Vibe Check', 'Sentiment', 'Badges & Alerts', 'Heated Language']) { await pg.locator('#cm-items .nv, #rp-items [data-pk]', { hasText: name }).first().click(); await pg.waitForTimeout(1300); t = await text(pg); seen.add(t && t.sig);
@@ -30,9 +30,9 @@ const APP = path.join(__dirname, '..'), PORT = 19200 + Math.floor(Math.random() 
     ok(reqs.length === 0, 'no request went to an engine for the demo: ' + reqs.join(' | '));
     ok(errs.length === 0, 'no script errors: ' + errs.join(' | ')); await cx.close(); }
   // an organization without Phantom does not get the demo
-  { const { pg, cx } = await open(false); await pg.locator('#cm-fold').click(); await pg.waitForTimeout(800); { const g = await pg.locator('#ph-gate').textContent(); ok(!frame(pg) && /not switched on/.test(g), 'without Phantom the page asks for access, no demo: frame=' + !!frame(pg) + ' gate=' + g.slice(0, 80)); } await cx.close(); }
+  { const { pg, cx } = await open(false); await pg.locator('#cm-fold').click(); await pg.locator('#cm-items [data-pk="results"]').click(); await pg.waitForTimeout(800); { const g = await pg.locator('#ph-gate').textContent(); ok(!frame(pg) && /not switched on/.test(g), 'without Phantom the page asks for access, no demo: frame=' + !!frame(pg) + ' gate=' + g.slice(0, 80)); } await cx.close(); }
   // a real result with Phantom pages takes over from the demo
-  { const { pg, cx } = await open(true); await pg.locator('#cm-fold').click(); await pg.waitForTimeout(2200);
+  { const { pg, cx } = await open(true); await pg.locator('#cm-fold').click(); await pg.locator('#cm-items [data-pk="results"]').click(); await pg.waitForTimeout(2200);
     await pg.route('**/api/jobs/jobZ/phantom/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body><h1>Real page</h1></body></html>' }));
     await pg.evaluate(() => { const d = JSON.parse(document.getElementById('demo-result').textContent); window.setPatternResult({ ...d, family: 'both', phantom: { status: 'complete', pages_base: '/api/jobs/jobZ/phantom/', page_keys: ['results', 'results/vibe'], read: 5 } }, { source: 'live' }, []); });
     await pg.waitForTimeout(1500); ok(await pg.locator('#ph-frame').evaluate(e => !e.hasAttribute('srcdoc') && /jobZ\/phantom\//.test(e.getAttribute('src') || '')), 'a real result replaces the demo pages with its own'); await cx.close(); }
