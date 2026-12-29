@@ -118,6 +118,20 @@ def reader_for_app():
     if not st["engine"]: return None, None
     return st["engine"], _engine(KEYS[st["engine"]])
 
+def speed_test(rounds=2):
+    """Seconds one tiny question takes through the Claude login, asked `rounds` times in a row (the first includes the start-up of the Claude command). Nothing from any chat is sent."""
+    pick = tester_reader("claude_cli")
+    if not pick: return {"ok": False, "message": "Claude login is off or not signed in."}
+    eng = {k: v for k, v in pick[1].items() if k in ("key", "model", "consent_cloud")}
+    secs = []
+    for _ in range(max(1, int(rounds))):
+        t0 = time.monotonic()
+        try: r = _post_json("/api/ai/read", {"prompt": "Reply with the single word: ok", "engine": eng}, 125)
+        except Exception: return {"ok": False, "seconds": secs, "message": "The engine did not answer in time."}
+        if not isinstance(r, dict) or not r.get("text"): return {"ok": False, "seconds": secs, "message": "The Claude login gave no answer."}
+        secs.append(round(time.monotonic() - t0, 1))
+    return {"ok": True, "seconds": secs}
+
 def tester_reader(key, model=None):
     """(label, engine object) for a testing organization's pick, or None. Only the Claude login and the OpenAI login (each when the owner switched it on and it is signed in), the Hermit engine and the word rules; never a key-based API."""
     want = {"claude_cli": "claude_login", "codex_cli": "codex_login", "ollama": "hermit_engine", "rules": "word_rules"}.get(key)

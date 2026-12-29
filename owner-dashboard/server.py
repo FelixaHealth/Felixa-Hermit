@@ -336,6 +336,10 @@ class H(BaseHTTPRequestHandler):
                 if not who: return self._err(401, "Not signed in")
                 return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
+            if p == "/api/engine/speed":
+                who = self._who()
+                if not who or not who[1]: return self._err(404, "Not found")
+                import engine_connector; return self._json(200, engine_connector.speed_test())
             if p == "/api/engine/switches":
                 who = self._who()
                 if not who or not who[1]: return self._err(404, "Not found")
