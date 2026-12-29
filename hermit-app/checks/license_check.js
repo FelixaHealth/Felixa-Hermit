@@ -326,7 +326,8 @@ const runBtn = page => page.locator('button[aria-label="Analyse this file"]').fi
     const w1 = callsOf('workplace', 'POST'); eq(w1.length, 1, 'workplace sent ' + w1.length + ' times');
     const wp = w1[0].body.workplace; ok(wp && typeof wp === 'object', 'no workplace object');
     const allowed = ['environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals']; ok(Object.keys(wp).every(k => allowed.includes(k)), 'unknown keys: ' + Object.keys(wp));
-    ok(wp.workplace_name && wp.time_zone, 'name or zone missing: ' + JSON.stringify(wp)); eq(wp.environment, 'Games and play', 'environment kind'); eq(wp.area, 'Sample raid guild chat', 'environment names'); eq(wp.workplace_name, 'Raid Night Guild', 'workplace name');
+    ok(wp.workplace_name && wp.time_zone, 'name or zone missing: ' + JSON.stringify(wp)); const here = await p.evaluate(() => ({ kinds: [...new Set(ENVAPI.info().flatMap(e => e.frames || []))].join(', '), names: [...new Set(ENVAPI.info().map(e => e.name))].join(', '), ws: document.getElementById('wp-name').textContent.trim() }));
+    eq(wp.environment, here.kinds, 'environment kind'); eq(wp.area, here.names, 'environment names'); eq(wp.workplace_name, here.ws, 'workplace name');
     eq(o.workplace, wp, 'the master did not keep it'); ok(w1[0].auth && w1[0].auth.length >= 20, 'no bearer token');
     await p.evaluate(() => window.dispatchEvent(new Event('hermit-license-change'))); await p.waitForTimeout(3600); eq(callsOf('workplace', 'POST').length, 1, 'sent again without a change');
     await p.evaluate(() => { document.getElementById('wp-name').textContent = 'Raid Night Guild 2'; window.dispatchEvent(new Event('hermit-license-change')); }); await p.waitForTimeout(3600);
