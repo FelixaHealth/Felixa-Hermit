@@ -654,7 +654,7 @@ def lease(limit: int, now: int | None = None, both: bool = False) -> list[dict]:
             if claude and not both:                                      # it waits for a worker that can read with Hermit and Claude
                 continue
             c.execute("UPDATE contrib_inbox SET state='leased', lease_until=? WHERE chat_id=?", (now + LEASE_SECONDS, r["chat_id"]))
-            out.append({"chat_id": r["chat_id"], "claude": claude, "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(atrest.dec_text(r["messages"]))]})
+            out.append({"chat_id": r["chat_id"], **({"claude": True} if claude else {}), "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(atrest.dec_text(r["messages"]))]})
     return out
 
 

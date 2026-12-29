@@ -368,7 +368,7 @@ class Worker(Base):
         try:
             self.share(self.register())
             with C._db() as c: c.execute("UPDATE contrib_inbox SET claude=0")          # the row of a chat accepted under the earlier agreement
-            (got,) = C.lease(1, both=True); self.assertIs(got["claude"], False)
+            (got,) = C.lease(1, both=True); self.assertNotIn("claude", got)
         finally: EC._claude_login_on, C.start_worker = keep
 
     def test_real_app_is_listed_while_contributions_are_on_and_not_before(self):
