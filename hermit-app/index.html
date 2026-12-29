@@ -14179,7 +14179,14 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     pd.querySelector('.wzp-ok').onclick=function(){ var s=ta.value.trim(); if(s.length<20){ ta.focus(); return; } pd.hidden=true; ta.value=''; sendFile(new File([s],'chat.txt',{type:'text/plain'})); };
     ta.addEventListener('paste',function(e){ var fs=e.clipboardData&&e.clipboardData.files; if(fs&&fs.length){ e.preventDefault(); pd.hidden=true; sendFile(fs[0]); } });      /* a copied file or picture pasted into the box is sent as a file */
     ['dragover','drop'].forEach(function(n){ document.addEventListener(n,function(e){ if(!document.documentElement.classList.contains('wz-idle')) return; e.preventDefault(); if(n==='drop'){ var fs=e.dataTransfer&&e.dataTransfer.files; if(fs&&fs.length) sendFile(fs[0]); } }); });      /* on a computer, a file dropped on the page is sent too */
-    go.onclick=function(){ if(mode==='paste'){ say(''); pd.hidden=false; ta.focus(); return; } if(mode==='file'){ say(''); pick.click(); return; } var r=document.querySelector('#hm-con .hc-mic'); if(r) r.click(); };
+    var openBox=function(s){ if(s) ta.value=s; pd.hidden=false; ta.focus(); };
+    var pasteNow=async function(){ say('');
+      try{ var its=await navigator.clipboard.read();
+        for(var i=0;i<its.length;i++){ var ty=its[i].types.filter(function(x){ return /^image\//.test(x); })[0]; if(ty){ var bl=await its[i].getType(ty); sendFile(new File([bl],'chat.'+(ty.split('/')[1]||'png'),{type:ty})); return; } }
+        for(var j=0;j<its.length;j++){ if(its[j].types.indexOf('text/plain')>=0){ var tx=(await (await its[j].getType('text/plain')).text()).trim(); if(tx.length>=20){ sendFile(new File([tx],'chat.txt',{type:'text/plain'})); return; } openBox(tx); return; } }
+      }catch(e){}
+      openBox(); };
+    go.onclick=function(){ if(mode==='paste'){ pasteNow(); return; } if(mode==='file'){ say(''); pick.click(); return; } var r=document.querySelector('#hm-con .hc-mic'); if(r) r.click(); };
     var WZW=['Reading every message','Finding who talks to whom','Listening for sarcasm','Spotting pressure and hidden steering','Noticing who gets left out','Putting your map together'];
     window.wizWait=function(on){ var w=document.getElementById('wz-wait'); clearInterval(window.wizWait.t);
       if(!on){ if(w) w.remove(); return; } if(w) w.remove();
