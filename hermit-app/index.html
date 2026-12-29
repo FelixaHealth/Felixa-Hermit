@@ -14104,16 +14104,22 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   /* Wizard's map: each person is a dot; the hotter the person, the bigger and brighter the dot and the thicker its line (the same live reading the dial used) */
   var WZST=['Calm','Uneasy','Tense','Heated','Crisis'];
   function wizMap(){ var c=document.querySelector('#radar .chart'); if(c) c.classList.add('wz-first'); if(!c||typeof RDP==='undefined'||typeof rdStage!=='function') return;
-    var box=document.getElementById('wz-map'); if(!box){ box=document.createElement('div'); box.id='wz-map'; c.insertBefore(box,c.firstChild); }
-    var ps=RDP||[], n=(typeof RD==='object'&&RD.n)||1, W=340, H=250, cx=W/2, cy=H/2, rx=130, ry=88, top=null, o='';
-    var sts=ps.map(function(p){ var s=0; try{ s=rdStage(p,n)||0; }catch(e){} return s; }); sts.forEach(function(s,i){ if(!top||s>top.s) top={s:s,p:ps[i]}; });
-    o+='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="group" aria-label="People and how heated each one is"><defs><radialGradient id="wzg"><stop offset="0" stop-color="#e0708a"/><stop offset="1" stop-color="#6d1a2d"/></radialGradient></defs>';
-    var pos=ps.map(function(p,i){ var a=-Math.PI/2+i*2*Math.PI/Math.max(ps.length,1); return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]; });
-    pos.forEach(function(q,i){ var s=sts[i]; o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="'+(s>=3?'#e0708a':'#6b1a2c')+'" stroke-width="'+(1.5+s)+'"/>'; });
-    o+='<circle cx="'+cx+'" cy="'+cy+'" r="20" fill="url(#wzg)"/>';
-    pos.forEach(function(q,i){ var s=sts[i]; o+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(13+s*3)+'" fill="'+(s>=2?'url(#wzg)':'#3a1220')+'" stroke="#a8334e"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" fill="#f6e6ea" font-size="11" font-family="system-ui" text-anchor="middle">'+String(ps[i]).replace(/[<&]/g,'').slice(0,6)+'</text>'; });
+    var box=document.getElementById('wz-map'); if(!box){ box=document.createElement('div'); box.id='wz-map'; c.insertBefore(box,c.firstChild); box.addEventListener('click',function(e){ var g=e.target.closest&&e.target.closest('[data-p]'); if(g){ try{ localStorage.setItem('wizard.you',g.getAttribute('data-p')); }catch(x){} wizMap(); } }); }
+    var ps=RDP||[], n=Math.floor((typeof RD==='object'&&RD.n)||1), W=340, H=250, cx=W/2, cy=H/2, rx=130, ry=88, top=null, o='';
+    var you=''; try{ you=localStorage.getItem('wizard.you')||''; }catch(e){} if(ps.indexOf(you)<0) you=ps[0]||'';
+    var sts={}; ps.forEach(function(p){ var s=0; try{ s=rdStage(p,n)||0; }catch(e){} sts[p]=s; if(p!==you&&(!top||s>top.s)) top={s:s,p:p}; });
+    var pr={}; try{ for(var k=2;k<=n;k++){ var m1=STM.msgs.get(k-1), m2=STM.msgs.get(k), a1=m1&&String(m1.who||''), b1=m2&&String(m2.who||''); if(a1&&b1&&a1!==b1&&ps.indexOf(a1)>=0&&ps.indexOf(b1)>=0){ var key=[a1,b1].sort().join('|'); pr[key]=(pr[key]||0)+1; } } }catch(e){}
+    var others=ps.filter(function(p){ return p!==you; }), pos={}; pos[you]=[cx,cy];
+    others.forEach(function(p,i){ var a=-Math.PI/2+i*2*Math.PI/Math.max(others.length,1); pos[p]=[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]; });
+    o+='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="group" aria-label="You and the people you talk with, and how heated each one is"><defs><radialGradient id="wzg"><stop offset="0" stop-color="#e0708a"/><stop offset="1" stop-color="#6d1a2d"/></radialGradient></defs>';
+    var ln=function(p,q,w,c){ o+='<line x1="'+pos[p][0].toFixed(1)+'" y1="'+pos[p][1].toFixed(1)+'" x2="'+pos[q][0].toFixed(1)+'" y2="'+pos[q][1].toFixed(1)+'" stroke="'+c+'" stroke-width="'+w+'"/>'; };
+    Object.keys(pr).forEach(function(k){ var pq=k.split('|'); if(pq[0]!==you&&pq[1]!==you) ln(pq[0],pq[1],Math.min(1+pr[k]/4,3),'#4a1627'); });
+    others.forEach(function(p){ var s=sts[p], c=pr[[you,p].sort().join('|')]||0; ln(you,p,1.5+s,s>=3?'#e0708a':(c?'#8f2a42':'#4a1627')); });
+    ps.forEach(function(p){ var s=sts[p], q=pos[p], me=p===you, r=me?22:13+s*3, lab=me?'You':String(p).replace(/[<&]/g,'').slice(0,6);
+      o+='<g data-p="'+String(p).replace(/[<&"]/g,'')+'" style="cursor:pointer"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+r+'" fill="'+(me||s>=2?'url(#wzg)':'#3a1220')+'" stroke="#a8334e"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" fill="#f6e6ea" font-size="11" font-family="system-ui" text-anchor="middle">'+lab+'</text></g>'; });
     o+='</svg>';
-    var head=ps.length?(top&&top.s>=2?esc2(String(top.p))+' is '+WZST[top.s].toLowerCase():'All calm'):'Waiting for a conversation';
+    var head=ps.length>1?(top&&top.s>=2?esc2(String(top.p))+' is '+WZST[top.s].toLowerCase():'All calm'):(ps.length?'Only you so far':'Waiting for a conversation');
+    head+=' <span class="wz-i" title="Tap a dot to say who you are.">i</span>';
     /* what is happening: the engine's own readings (its 12 questions) for the latest exchanges, said plainly, and one calm reply for the latest */
     var seen=[], hint='';
     try{ (RDDET||[]).filter(function(d){ return d.n<=n&&d.beh>=0; }).slice(-6).reverse().forEach(function(d){ if(seen.length<3&&!seen.some(function(s){ return s.k===d.beh; })) seen.push({k:d.beh,w:(typeof whoAt==='function'?whoAt(d.n):'')||''}); }); }catch(e){}
@@ -14122,7 +14128,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
         return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(nm)+'</b><span>'+esc2(String(s.w||'Someone'))+' '+esc2(WZSAY[s.k]||'')+'</span></div></div>'; }).join('')+'</div>';
       hint=WZREPLY[seen[0].k]||''; }
     if(hint) cards+='<div class="wz-c"><b>You could say</b><p>\u201C'+esc2(hint)+'\u201D</p></div>';
-    box.innerHTML='<div class="wz-h">'+head+'</div>'+(ps.length?o:'')+cards; }
+    var html='<div class="wz-h">'+head+'</div>'+(ps.length?o:'')+cards; if(box._last!==html){ box._last=html; box.innerHTML=html; } }
   var WZSAY=['is making others doubt a person.','is steering what you do in a hidden way.','keeps pushing an idea or asking again.','is setting people against each other.','is being left out.','is being made to look bad.','is making it hard to say no.','is making you lean on them.','is using rank to get their way.','is trying to upset or provoke.','is stirring up arguments.','is dodging responsibility.'];
   var WZREPLY=['I would rather hear that from them directly.','I need time to think. I will answer later.','I heard you. I will decide in my own time.','I will not take sides. I will talk to each of you.','I would like to be part of this.','I would rather hear that from them directly.','I need time to think. I will answer later.','Thank you for the help. I also need to decide for myself.','I hear you. I would like to understand the reason.','I want to talk about this when we are both calm.','I will not pass that on. Let us talk about it together.','Can we go back to what we agreed?'];
   function esc2(s){ return s.replace(/[<>&]/g,''); }
@@ -18282,6 +18288,7 @@ html.wiz #radar .chart{background:linear-gradient(180deg,rgba(143,42,66,.22),rgb
 html.wiz #rdgrid{grid-template-columns:minmax(0,1fr)!important}html.wiz #radar .chart{overflow:hidden}
 html.wiz #wz-map .wz-c{margin:12px 0 0;padding:14px;border-radius:16px;border:1px solid #6b1a2c;background:linear-gradient(180deg,rgba(143,42,66,.22),rgba(69,16,28,.45));color:#f6e6ea}html.wiz #wz-map .wz-c>b{font-size:16px}html.wiz #wz-map .wz-c p{margin:6px 0 0;font-size:16px;line-height:1.45;color:#ffe3ea}
 html.wiz #wz-map .wz-f{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #4a1627}html.wiz #wz-map .wz-f:first-of-type{border-top:0}html.wiz #wz-map .wz-d{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:#e0708a}html.wiz #wz-map .wz-f b{display:block;font-size:14px}html.wiz #wz-map .wz-f span{color:#d9b3bd;font-size:13px}html.wiz #wz-map .wz-i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid #a8334e;font:italic 11px serif;color:#d9b3bd;vertical-align:middle;margin-left:4px;cursor:help}
+html.wiz #hm-con,html.wiz #hm-con .hc-slot,html.wiz #hm-con .hc-mid{pointer-events:none}html.wiz #hm-con button,html.wiz #hm-con a{pointer-events:auto}html.wiz #wz-map{position:relative;z-index:2}
 html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}
 html.wiz #wz-top img{height:30px;width:auto}html.wiz #wz-top b{flex:1;font:700 17px/1 system-ui,Arial;letter-spacing:.02em;color:#f6e6ea}
 html.wiz #wz-top button{width:38px;height:38px;border-radius:50%;border:1px solid #6b1a2c;background:linear-gradient(180deg,#3a1220,#1d0911);display:grid;place-items:center;color:#f0c8d2;cursor:pointer;padding:0}
