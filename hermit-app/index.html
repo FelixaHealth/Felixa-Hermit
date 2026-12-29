@@ -14098,7 +14098,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var wizShown=false;
   function wizLook(){ var on=window.HDOOR==='/wizard'||!!(srv&&srv.brand==='wizard'); if(on&&wizShown) wizWords(); document.documentElement.classList.toggle('wiz',on); if(!on) return;
     document.title='Wizard'; var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content='#3a0f1c';
-    if(!wizShown){ wizShown=true; document.getElementById('wz-set').onclick=function(){ var s=document.getElementById('sbf-set'); if(s) s.click(); };
+    if(!wizShown){ wizShown=true; wizSettings();
       document.getElementById('wz-out').onclick=function(){ fetch('/api/gate/logout',{method:'POST',credentials:'same-origin'}).then(function(r){ if(r.ok){ try{ window.HKEEP.forget(); }catch(e){} location.replace('/login.html'); } }); };
       if(typeof window.show==='function') window.show('radar'); wizWords(); setInterval(wizMap,500); wizMap(); var rr=document.getElementById('radar'); if(rr&&window.MutationObserver) new MutationObserver(function(){ wizWords(); }).observe(rr,{childList:true,subtree:true,characterData:true}); } }
   /* Wizard's map: each person is a dot; the hotter the person, the bigger and brighter the dot and the thicker its line (the same live reading the dial used) */
@@ -14132,6 +14132,16 @@ html.hm .cs-msg.bad{color:#ffb3a8}
   var WZSAY=['is making others doubt a person.','is steering what you do in a hidden way.','keeps pushing an idea or asking again.','is setting people against each other.','is being left out.','is being made to look bad.','is making it hard to say no.','is making you lean on them.','is using rank to get their way.','is trying to upset or provoke.','is stirring up arguments.','is dodging responsibility.'];
   var WZREPLY=['I would rather hear that from them directly.','I need time to think. I will answer later.','I heard you. I will decide in my own time.','I will not take sides. I will talk to each of you.','I would like to be part of this.','I would rather hear that from them directly.','I need time to think. I will answer later.','Thank you for the help. I also need to decide for myself.','I hear you. I would like to understand the reason.','I want to talk about this when we are both calm.','I will not pass that on. Let us talk about it together.','Can we go back to what we agreed?'];
   function esc2(s){ return s.replace(/[<>&]/g,''); }
+  /* Wizard's top menu: where the conversation happens. Romantic, Social or Business; the choice sets how early the reading flags (the same environment setting Hermit uses) */
+  var WZENV=[['romantic','Romantic'],['social','Social'],['work','Business']];
+  function wizEnv(){ var v=''; try{ v=localStorage.getItem('wizard.env')||''; }catch(e){} return WZENV.some(function(x){ return x[0]===v; })?v:'social'; }
+  function wizApplyEnv(k,tries){ try{ if(window.WSENV){ window.WSENV.set('ad',k); return; } }catch(e){} if((tries||0)<20) setTimeout(function(){ wizApplyEnv(k,(tries||0)+1); },500); }
+  function wizSettings(){ var sh=document.createElement('div'); sh.id='wz-menu';
+    sh.innerHTML=WZENV.map(function(x){ return '<button type="button" data-k="'+x[0]+'">'+x[1]+'</button>'; }).join('');
+    document.body.appendChild(sh);
+    var paint=function(){ var k=wizEnv(); [].forEach.call(sh.children,function(b){ b.classList.toggle('on',b.dataset.k===k); }); };
+    paint(); wizApplyEnv(wizEnv());
+    sh.onclick=function(e){ var b=e.target.closest('button'); if(!b) return; try{ localStorage.setItem('wizard.env',b.dataset.k); }catch(x){} wizApplyEnv(b.dataset.k); paint(); }; }
   function wizWords(){ var root=document.getElementById('radar'); if(!root) return; var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n; while((n=w.nextNode())){ if(/Radar/i.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard'); } root.querySelectorAll('[title],[aria-label]').forEach(function(e){ ['title','aria-label'].forEach(function(a){ var v=e.getAttribute(a); if(v&&/radar/i.test(v)) e.setAttribute(a,v.replace(/Radar/g,'Wizard').replace(/radar/g,'wizard')); }); }); }
   if(window.HDOOR==='/wizard'){ var wizGo=function(){ try{ wizLook(); }catch(e){} }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wizGo); else setTimeout(wizGo,0); }
   function vipLook(){ wizLook(); var on=oneRadar(); document.documentElement.classList.toggle('vip',on); if(!on) return;
@@ -18283,12 +18293,22 @@ html.wiz .app{grid-template-columns:minmax(0,1fr)!important}
 html.wiz body{padding:56px 0 0}
 html.wiz main,html.wiz .app>main,html.wiz #hm-con,html.wiz .hc-mid,html.wiz.hm body #hm-con .hc-slot,html.wiz body #hm-con .hc-slot{background:transparent!important}html.wiz #radar{border-color:rgba(224,112,138,.35)!important}
 html.wiz #radar>.top,html.wiz #rdsvg,html.wiz #radar>.chart:not(.wz-first),html.wiz #rdgrp{display:none!important}
-html.wiz #wz-map{display:block;padding:14px 4px 2px}html.wiz #wz-map .wz-h{margin:0 0 6px;font:700 20px/1.2 system-ui,Arial;text-transform:none;letter-spacing:0;color:#f6e6ea}html.wiz #wz-map svg{display:block;width:100%;height:auto;max-height:300px}
+html.wiz #wz-map{display:block;padding:78px 4px 2px}html.wiz #wz-map .wz-h{margin:0 0 6px;font:700 20px/1.2 system-ui,Arial;text-transform:none;letter-spacing:0;color:#f6e6ea}html.wiz #wz-map svg{display:block;width:100%;height:auto;max-height:300px}
 html.wiz #radar .chart{background:linear-gradient(180deg,rgba(143,42,66,.22),rgba(69,16,28,.45))!important;border:1px solid #6b1a2c!important;border-radius:16px}
 html.wiz #rdgrid{grid-template-columns:minmax(0,1fr)!important}html.wiz #radar .chart{overflow:hidden}
 html.wiz #wz-map .wz-c{margin:12px 0 0;padding:14px;border-radius:16px;border:1px solid #6b1a2c;background:linear-gradient(180deg,rgba(143,42,66,.22),rgba(69,16,28,.45));color:#f6e6ea}html.wiz #wz-map .wz-c>b{font-size:16px}html.wiz #wz-map .wz-c p{margin:6px 0 0;font-size:16px;line-height:1.45;color:#ffe3ea}
 html.wiz #wz-map .wz-f{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #4a1627}html.wiz #wz-map .wz-f:first-of-type{border-top:0}html.wiz #wz-map .wz-d{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:#e0708a}html.wiz #wz-map .wz-f b{display:block;font-size:14px}html.wiz #wz-map .wz-f span{color:#d9b3bd;font-size:13px}html.wiz #wz-map .wz-i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid #a8334e;font:italic 11px serif;color:#d9b3bd;vertical-align:middle;margin-left:4px;cursor:help}
 html.wiz #hm-con,html.wiz #hm-con .hc-slot,html.wiz #hm-con .hc-mid{pointer-events:none}html.wiz #hm-con button,html.wiz #hm-con a{pointer-events:auto}html.wiz #wz-map{position:relative;z-index:2}
+html.wiz #wz-menu{position:fixed;left:0;right:0;top:56px;z-index:59;display:flex;gap:8px;padding:8px 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}html.wiz #wz-menu button{flex:1;height:36px;border-radius:999px;border:1px solid #6b1a2c;background:transparent;color:#e8cdd4;font:600 13.5px system-ui,Arial;cursor:pointer}html.wiz #wz-menu button.on{border:0;color:#fff0f3;background:linear-gradient(180deg,#a8334e,#6d1a2d 60%,#4a1220);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(69,16,28,.6)}
+/* Wizard while listening: the map only, with pause and save */
+html.wiz body #hm-con#hm-con .hc-sig,html.wiz body #hm-con#hm-con .hc-tox,html.wiz body #hm-con#hm-con .hc-pat,html.wiz body #hm-con#hm-con .hc-head,html.wiz body #hm-con#hm-con .hc-verdict,html.wiz body #hm-con#hm-con .hc-sits,html.wiz body #hm-con#hm-con .hc-vf,html.wiz body #hm-con#hm-con #hm-trk,html.wiz body #hm-con#hm-con .hc-zx{display:none!important}
+html.wiz body #hm-con#hm-con{top:104px!important;bottom:150px!important;height:auto!important;padding:0 8px!important;z-index:5!important;overflow:auto!important;display:block!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html.wiz body #hm-con#hm-con .hc-mid{display:block!important;height:auto!important;width:100%!important}html.wiz body #hm-con#hm-con .hc-slot{width:100%!important;height:auto!important;max-width:none!important;min-height:0!important}
+html.wiz #vr-win .vr-acts [class*=vr-rada],html.wiz #vr-win .vr-acts [aria-label^=Beep],html.wiz #vr-win .vr-acts [aria-label=Transcript]{display:none!important}
+html.wiz #wz-map{padding-top:14px!important}
+html.wiz #vr-win,html.wiz #vr-win .vr-acts{background:#2d0b16!important;border-color:#6b1a2c!important;box-shadow:none!important}html.wiz #vr-win .vr-act{background:transparent!important;border:1px solid #6b1a2c!important;color:#e8cdd4!important;box-shadow:none!important}html.wiz #vr-win{border-top:1px solid #6b1a2c!important}
+html.wiz #vr-win>*:not(.vr-acts){background:#2d0b16!important}html.wiz #vr-win .vr-act::before,html.wiz #vr-win .vr-act::after{display:none!important}
+html.wiz #vr-win .vr-act *{background:transparent!important;box-shadow:none!important;filter:none!important}
 html.wiz #wz-top{display:flex;position:fixed;left:0;right:0;top:0;z-index:60;height:56px;align-items:center;gap:10px;padding:0 14px;background:#2d0b16;border-bottom:1px solid #6b1a2c}
 html.wiz #wz-top img{height:30px;width:auto}html.wiz #wz-top b{flex:1;font:700 17px/1 system-ui,Arial;letter-spacing:.02em;color:#f6e6ea}
 html.wiz #wz-top button{width:38px;height:38px;border-radius:50%;border:1px solid #6b1a2c;background:linear-gradient(180deg,#3a1220,#1d0911);display:grid;place-items:center;color:#f0c8d2;cursor:pointer;padding:0}
@@ -18590,6 +18610,6 @@ html.wiz #wz-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
-<div id="wz-top"><img src="icons/felixa-logo.webp" alt=""><b>Wizard</b><button type="button" id="wz-set" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button><button type="button" id="wz-out" title="Logout" aria-label="Logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+<div id="wz-top"><img src="icons/felixa-logo.webp" alt=""><b>Wizard</b><button type="button" id="wz-out" title="Logout" aria-label="Logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
 </body>
 </html>
