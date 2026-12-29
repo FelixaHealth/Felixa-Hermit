@@ -184,6 +184,7 @@ function openSetup(mode, ref) {
   $('sd-asked').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
   if (!$('sd-price').value) $('sd-cur').value = priceOf(product).currency || 'USD';
+  if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; $('sd-cur').value = 'CAD'; }       // a personal request: 14 days free, then CA$6.99 a month
   $('sd-later').hidden = mode !== 'request'; planChanged();
   if (!dlg.open) dlg.showModal();
 }

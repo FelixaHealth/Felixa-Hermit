@@ -400,6 +400,22 @@ def _personal(b):
     return (age >= 18), d
 
 
+PERSONAL_PRICE = {"trial_days": 14, "price_cents": 699, "price_period": "month", "currency": "CAD"}
+
+
+def _with_personal(req, sp):
+    """A personal request (Wizard) is approved at CA$6.99 a month after 14 free days, unless the setup already says otherwise."""
+    if not isinstance(sp, dict) or not req:
+        return sp
+    try:
+        prof = json.loads(req["profile"] or "{}")
+    except (ValueError, TypeError):
+        prof = {}
+    if not isinstance(prof, dict) or prof.get("plan") != "personal":
+        return sp
+    return {**PERSONAL_PRICE, **sp}
+
+
 def _profile_rows(p: dict) -> list:
     rows = []
     if p.get("plan") == "personal":
@@ -2058,7 +2074,7 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
         if "setup" not in b and lic["setup"] == "ready":
             sp = None                                         # an organisation that is already set up: the code is released as before, nothing about it changes
         else:
-            sp = _parse_setup(lic, b.get("setup", {}))
+            sp = _parse_setup(lic, _with_personal(r, b.get("setup", {})))
     else:
         name = _text(b, "org_name", 1, 80) if b.get("org_name") else r["org_name"]
         if not name:
@@ -2071,7 +2087,7 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
             return h._json(200, {"request_id": rid, "status": "reviewing", "org_id": org_id, "released": False})
         org_id = _new_org(c, name, "EU", "Main", r["email"].lower(), r["name"], product=r["product"])
         lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
-        sp = _parse_setup(lic, b["setup"])
+        sp = _parse_setup(lic, _with_personal(r, b["setup"]))
     if sp is not None:
         _apply_setup(c, org_id, sp, now)
     code, exp = _release(c, me, org_id, r["email"], r["name"], now)
@@ -2115,10 +2131,10 @@ def _admin_setup_confirm(h, c, me: str, b: dict) -> None:
         return h._err(409, "This organisation was removed.")
     if lic["setup"] != "pending":
         return h._err(409, "This organisation is already set up")
-    sp = _parse_setup(lic, b.get("setup") if "setup" in b else None)
+    req = c.execute("SELECT * FROM lic_requests WHERE org_id=? AND status='pending' ORDER BY ts DESC LIMIT 1", (org_id,)).fetchone()
+    sp = _parse_setup(lic, _with_personal(req, b.get("setup") if "setup" in b else None))
     now = _now()
     _apply_setup(c, org_id, sp, now)
-    req = c.execute("SELECT * FROM lic_requests WHERE org_id=? AND status='pending' ORDER BY ts DESC LIMIT 1", (org_id,)).fetchone()
     to = req["email"] if req else (lic["contact_email"] or "")
     code, exp = _release(c, me, org_id, to, req["name"] if req else (lic["contact_name"] or "there"), now)
     if req:
