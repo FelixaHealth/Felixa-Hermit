@@ -27,6 +27,9 @@ class Personal(unittest.TestCase):
         self.assertIn("Agreed: Wizard cannot recognise an emergency", dict(L._profile_rows(p)))
         self.assertNotIn("disclaimer_at", L._profile({"plan": "personal", "dob": "1990-05-17", "profile": {"features": ["Wizard"]}}))
 
+    def test_a_personal_account_can_listen_upload_and_paste(self):
+        self.assertTrue({"live", "upload", "analysis"} <= set(L.WIZARD_FEATURES))
+
 
 if __name__ == "__main__":
     unittest.main()
