@@ -47,7 +47,27 @@ function drawHead() {
 }
 
 /* ---------- 1. products ---------- */
+function drawWizardProducts() {
+  const box = $("f-products"); box.textContent = ""; const o = ORG, fns = o.wizard_functions || [], have = o.wizard || {};
+  box.append(el("h2", "", "Products"));
+  box.append(el("p", "muted", "This account has Felixa Wizard (personal use). Switch off a function and the app hides it at its next licence check."));
+  const grid = el("div", "ofeats"), boxes = {};
+  for (const f of fns) {
+    const lab = el("label", "chk ofeat"), cb = input("checkbox"); cb.checked = have[f.key] !== false; boxes[f.key] = cb;
+    const t = el("span", "ot"); t.append(el("b", "", f.label), el("small", "muted", f.description));
+    lab.append(cb, t, el("span", "op", f.key === "analysis" ? "Part of every plan" : "Included")); grid.append(lab);
+  }
+  box.append(grid);
+  const row = el("div", "orow");
+  row.append(button("Save products", "primary", () => {
+    const body = {}; for (const [k, cb] of Object.entries(boxes)) if (cb.checked !== (have[k] !== false)) body[k] = cb.checked;
+    if (!Object.keys(body).length) { say("Nothing changed."); return; }
+    act(() => api("api/license/admin/wizard", { org_id: o.org_id, switches: body }), "Products saved.");
+  }));
+  box.append(row);
+}
 function drawProducts() {
+  if (ORG && ORG.profile && ORG.profile.plan === "personal" && ORG.wizard_functions) return drawWizardProducts();
   const box = $("f-products"); box.textContent = "";
   const o = ORG, labels = Object.fromEntries(((CAT && CAT.items) || []).map((i) => [i.key, i]));
   box.append(el("h2", "", "Products"));

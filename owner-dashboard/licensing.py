@@ -349,7 +349,19 @@ def _request_options(v, cat: dict) -> list | None:
     return [k for k in v if k != "analysis"]
 
 
-WIZARD_FEATURES = ("live", "upload", "analysis")      # what a personal account (Wizard) can open: listening, and reading an uploaded or pasted chat
+WIZARD_FEATURES = ("live", "upload", "analysis", "heated", "sentiment")      # what a personal account (Wizard) can open: listening, reading an uploaded or pasted chat, and its two extra cards
+WIZARD_FUNCTIONS = (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan."), ("upload", "Upload and paste chats", "Bring a chat file, a zip, a pasted text or a pasted picture into Wizard."),
+                    ("live", "Live listening and Record", "Listen to a conversation while it happens and read it every 3 seconds."), ("heated", "Heated language", "The moments where the wording gets heated: who, when and how heated."),
+                    ("sentiment", "Sentiment", "A breakdown of messages by positive, neutral and negative tone, for the chat and for each person."))
+WIZARD_KEYS = tuple(k for k, _, _ in WIZARD_FUNCTIONS)
+
+
+def wizard_switches(c, org_id: str) -> dict:
+    """The functions of a personal account that Master keeps on or switches off: every one is on until the owner switches it off."""
+    r = c.execute("SELECT value FROM lic_settings WHERE key=?", (f"wizard:{org_id}",)).fetchone()
+    try: d = json.loads(r["value"]) if r else {}
+    except ValueError: d = {}
+    return {k: bool(d.get(k, True)) for k in WIZARD_KEYS}
 PROFILE_SIZES = ("0–5", "6–20", "21–100", "101+")
 
 
@@ -1303,7 +1315,8 @@ def plan_of(org_id: str) -> dict | None:
         if not extra.get("brand") and _stored_profile(c, org_id).get("plan") == "personal":      # a person, not an organisation: Wizard, with its one page
             extra["brand"] = "wizard"
             extra["disclaimer_at"] = _stored_profile(c, org_id).get("disclaimer_at", "")
-            feats = {k: (k in WIZARD_FEATURES or k == "record") and v is not False for k, v in feats.items()}
+            wz = wizard_switches(c, org_id)
+            feats = {k: (k in WIZARD_FEATURES or k == "record") and v is not False and wz.get(k, True) for k, v in {**feats, "heated": True, "sentiment": True}.items()}
         return {"state": state, "features": feats, **extra, "limits": _limits_of(lic), "used": _used(c, org_id, now),
                 "message": _message(state, reason, lic, now) if state in ("trial", "active") else ""}
 
@@ -1606,7 +1619,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "plan": o["plan"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
+            "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "wizard": wizard_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"],
             "archived": bool(c.execute("SELECT 1 FROM lic_settings WHERE key=?", (f"archived:{org_id}",)).fetchone())}
 
@@ -1698,6 +1711,15 @@ def admin_post(h, p: str) -> None:
                 return _admin_set(h, c, me, b)
             if p == "/api/license/admin/ledger":
                 return _admin_ledger(h, c, me, b)
+            if p == "/api/license/admin/wizard":                  # a personal account: which of Wizard's functions stay on
+                org_id = str(b.get("org_id") or "")
+                if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): return h._err(404, "Not found")
+                new = b.get("switches")
+                if not isinstance(new, dict) or not new or any(k not in WIZARD_KEYS or not isinstance(v, bool) for k, v in new.items()): return h._err(400, "switches must be an object of Wizard function keys with true or false")
+                now = {**wizard_switches(c, org_id), **new}
+                c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (f"wizard:{org_id}", json.dumps(now)))
+                store_audit(c, me, "lic.wizard", org_id, ",".join(f"{k}={'on' if v else 'off'}" for k, v in sorted(new.items())))
+                return h._json(200, {"wizard": now})
             if p == "/api/license/admin/workplace":
                 org_id = str(b.get("org_id") or "")
                 if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone():

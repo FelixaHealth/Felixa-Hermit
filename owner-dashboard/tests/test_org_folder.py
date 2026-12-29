@@ -391,5 +391,15 @@ class PersonalPrice(Base):
         s, d, _ = self.call("POST", "/api/license/admin/setup/confirm", {"org_id": a["org_id"], "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, d)
         r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"]), (699, "month", "CAD"))
 
+    def test_a_personal_account_has_every_wizard_function_on_and_master_can_switch_one_off(self):
+        s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a); org = a["org_id"]
+        r = self.row(org); self.assertEqual(r["wizard"], {k: True for k in ("analysis", "upload", "live", "heated", "sentiment")}); self.assertEqual(len(r["wizard_functions"]), 5)
+        plan = L.plan_of(org)["features"]; self.assertTrue(plan["heated"] and plan["sentiment"] and plan["upload"] and plan["live"])
+        s, d, _ = self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"sentiment": False}}, headers=self.owner()); self.assertEqual(s, 200, d)
+        self.assertEqual(d["wizard"]["sentiment"], False); self.assertTrue(d["wizard"]["heated"])
+        plan = L.plan_of(org)["features"]; self.assertFalse(plan["sentiment"]); self.assertTrue(plan["heated"])
+        self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"nonsense": True}}, headers=self.owner())[0], 400)
+        self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"live": False}}, headers=None)[0] in (401, 403, 404), True)
+
     def test_the_approve_window_fills_in_the_personal_price(self):
         self.assertIn("$('sd-price').value = '6.99'", read("licences.js")); self.assertIn("'CAD'", read("licences.js"))

@@ -166,3 +166,16 @@ def test_the_promised_time_follows_the_measured_speed_and_a_finished_run_is_time
     seen = []; monkeypatch.setattr(speed, "factor", lambda k, light=False: 3.0); monkeypatch.setattr(speed, "record", lambda *a: seen.append(a))
     j2 = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, j2); r = client.get(f"/api/jobs/{j2}").json()
     assert abs(r["estimate_seconds"] - 3 * base) <= 3 and len(seen) == 1 and seen[0][0] == "ollama" and seen[0][1] is False
+
+
+def test_a_mood_run_says_when_the_mood_pass_could_not_read(client, monkeypatch):
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    from ptb_app import mood_ai
+    async def boom(*a, **k): raise RuntimeError("down")
+    monkeypatch.setattr(mood_ai, "read", boom)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}, "mood": True}
+    job = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
+    assert res["state"] == "done" and res["result"]["mood"]["status"] == "unavailable"
+    body.pop("mood"); job = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, job)
+    assert "mood" not in client.get(f"/api/jobs/{job}").json()["result"]

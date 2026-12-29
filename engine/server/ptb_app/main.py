@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, alongside, atrest, callers, categories, chat, chat_names, ingest, config, contexts, estimate, speed, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, alongside, atrest, callers, categories, chat, chat_names, ingest, config, contexts, estimate, speed, mood_ai, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -247,6 +247,7 @@ class SourceAnalyseIn(Strict):
     policies: Optional[PoliciesIn] = None
     engine: Optional[EngineIn] = None                      # the chosen reader; none = the word rules, as before
     light: Optional[bool] = None                           # Wizard: the High Risk layer is left out of the AI reading, so the other layers get the AI slots sooner
+    mood: Optional[bool] = None                            # Wizard: one more light AI pass marks each message positive or negative (mood_ai.py); the result gets `mood`
     alongside: Optional[Literal["ollama"]] = None          # Ollama reads too, beside an AI reader (alongside.py): it never changes the result
     timeframe: Optional[TimeframeIn] = None                # the choices of the Analytics steps, as for an uploaded file; left out = everything, Balanced
     volume: Optional[VolumeIn] = None
@@ -269,6 +270,7 @@ def policy_list_of(p: Optional[PoliciesIn]):
 class AnalyseIn(Strict):
     upload_id: str = Field(max_length=64)
     light: Optional[bool] = None                           # Wizard: the High Risk layer is left out of the AI reading
+    mood: Optional[bool] = None                            # Wizard: the mood pass (mood_ai.py)
     timeframe: TimeframeIn
     volume: VolumeIn
     sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"]
@@ -870,6 +872,7 @@ def create_app() -> FastAPI:
                "focus": body.focus.model_dump() if body.focus else None, "ignored_lines": up.get("ignored", 0), "repeated_messages": up.get("repeated", 0), "tracks": list(body.tracks),
                "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None, "policy_list": plist}
         if body.light: req["light"] = True
+        if body.mood: req["mood"] = True
         jid = store.new_job(body.upload_id); store.set_reader(jid, eng["key"], eng.get("model"))
         for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
         for k in [k for k in _fem_last if store.job(k) is None]: del _fem_last[k]
@@ -1017,6 +1020,7 @@ def create_app() -> FastAPI:
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
         if body and body.light: req["light"] = True
+        if body and body.mood: req["mood"] = True
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                 # None for the word rules
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
@@ -1615,6 +1619,25 @@ def _progress(jid: str):
     return cb
 
 
+def _mood(messages, req, caller, tick=None) -> dict:
+    """Wizard's mood pass: each message positive, negative or neither. A failure leaves the rest of the result as it is and says so."""
+    try:
+        scoped = pipeline.scope(messages, req["timeframe"], req["volume"])[0]
+        got = asyncio.run(mood_ai.read(pipeline.prepare(scoped), caller, req["engine"].get("model") or "", config.ai_parallel(req["engine"]["key"]), tick))
+        return got if got["read"] else {**got, "status": "unavailable"}
+    except Exception as e:
+        if isinstance(e, (asyncio.CancelledError, _JobGone)): raise
+        return {"status": "unavailable", "read": 0, "positive": [], "negative": []}
+
+
+def _mood_tick(jid: str):
+    def cb(done, total):
+        if store.job(jid) is None: raise _JobGone()
+        store.meter(jid, 85 + int(14 * done / max(1, total)), None)
+    return cb
+
+
+_mood_jobs: set = set()                                # jobs with a mood pass after the reading: the reading fills the first 85 percent
 _promise: dict = {}                                     # job id -> (engine key, light, the engine's own promise in seconds, the speed factor used, start time)
 
 
@@ -1622,7 +1645,7 @@ def _meter(jid: str):
     def cb(percent, left):
         if store.job(jid) is None: raise _JobGone()
         p = _promise.get(jid)
-        store.meter(jid, percent, None if left is None or not p else left * p[3])
+        store.meter(jid, int(percent * 0.85) if jid in _mood_jobs else percent, None if left is None or not p else left * p[3])
     return cb
 
 
@@ -1641,7 +1664,10 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
                 caller = callers.make_caller(req["engine"]["key"])
                 if hasattr(caller, "cancel"): _cancellers.setdefault(jid, caller.cancel)
             req["focus_plan"] = _focus_plan(req, caller, messages)
+            with_mood = bool(req.get("mood")) and caller is not None and req["engine"]["key"] != "rules"
+            if with_mood: _mood_jobs.add(jid)
             result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid), meter=_meter(jid))
+            if with_mood: result["mood"] = _mood(messages, req, caller, _mood_tick(jid))
             ph = result.get("phantom")
             if isinstance(ph, dict) and "pages" in ph:                                       # Phantom's own result pages stay beside the job, not in the result the app downloads
                 pages = ph.pop("pages")
@@ -1661,7 +1687,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
             log.error("analysis failed: %s", type(e).__name__)
             store.fail(jid, "internal", "Something went wrong while reading your chat. Nothing was saved.", settle=pipeline.settle_partial)
         finally:
-            _cancellers.pop(jid, None); _promise.pop(jid, None)
+            _cancellers.pop(jid, None); _promise.pop(jid, None); _mood_jobs.discard(jid)
 
 
 app = create_app()
