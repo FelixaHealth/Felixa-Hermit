@@ -59,20 +59,26 @@ HA_FILES = {"/terms-accept.html", "/terms-accept.js", "/legal.css", "/login.html
 HA_MAX_BODY = 100 * 1024 * 1024
 # Felixa VIP: the same app and server behind its own address, with its own name and icon, so it installs as its own app. The app shows its one VIP page there.
 VIP_PREFIX = "/vip"
-VIP_STATIC = {VIP_PREFIX + "/manifest.webmanifest": "/assets/vip.webmanifest"}
-VIP_HEAD = ((rb"<title>[^<]*</title>", b"<title>Felixa VIP</title>"),
-            (rb'(<meta name="apple-mobile-web-app-title" content=")[^"]*', rb"\1Felixa VIP"),
-            (rb'(<meta name="theme-color" content=")[^"]*', rb"\1#170C04"),
-            (rb'(<link rel="apple-touch-icon" href=")[^"]*', rb"\1/assets/vip-180.png"),
-            (rb'(<link rel="icon" type="image/png" href=")[^"]*', rb"\1/assets/vip-favicon.png"))
+# the doors: each has its own address, name, colour and icons, and shows its own page of the one app
+DOORS = {"/vip": ("Felixa VIP", "#170C04", "vip"), "/wizard": ("Wizard", "#0B0709", "wizard")}
+VIP_STATIC = {d + "/manifest.webmanifest": "/assets/" + v[2] + ".webmanifest" for d, v in DOORS.items()}
+def door_of(p):
+    """The door a path belongs to (/vip or /wizard), or ''."""
+    return next((d for d in DOORS if p == d or p.startswith(d + "/")), "")
 
-def vip_rewrite(data, path):
-    """The pages' name and icons, for the VIP address. Only the head is touched."""
+def vip_rewrite(data, path, door=VIP_PREFIX):
+    """The pages' name and icons, for a door's address. Only the head is touched."""
     if path not in ("/", "/index.html", "/login.html", "/join.html", "/terms-accept.html"): return data
+    name, color, key = DOORS[door]
     head, sep, rest = data.partition(b"</head>")
-    for pat, new in VIP_HEAD: head = re.sub(pat, new, head, count=1)
+    for pat, new in ((rb"<title>[^<]*</title>", b"<title>" + name.encode() + b"</title>"),
+                     (rb'(<meta name="apple-mobile-web-app-title" content=")[^"]*', rb"\1" + name.encode()),
+                     (rb'(<meta name="theme-color" content=")[^"]*', rb"\1" + color.encode()),
+                     (rb'(<link rel="apple-touch-icon" href=")[^"]*', rb"\1/assets/" + key.encode() + b"-180.png"),
+                     (rb'(<link rel="icon" type="image/png" href=")[^"]*', rb"\1/assets/" + key.encode() + b"-favicon.png")):
+        head = re.sub(pat, new, head, count=1)
     if path in ("/login.html", "/join.html"):                      # its script sends the visitor on: it has to be the copy that knows this address
-        for name in (b"/gate-login.js", b"/gate-join.js"): rest = rest.replace(b'src="' + name, b'src="' + VIP_PREFIX.encode() + name)
+        for nm in (b"/gate-login.js", b"/gate-join.js"): rest = rest.replace(b'src="' + nm, b'src="' + door.encode() + nm)
     return head + sep + rest
 HA_MOVES = (('"/manifest.webmanifest', '"%s/manifest.webmanifest'), ('"/icons/', '"%s/icons/'), ("register('/sw.js')", "register('%s/sw.js')"), ("location.replace('/')", "location.replace('%s/')"))
 
@@ -177,8 +183,8 @@ class H(SimpleHTTPRequestHandler):
         """True when the request is for the Hermit app with its engine and was answered here (HERMIT_APP_UPSTREAM set). Otherwise the site's own copy answers."""
         p = self.path.split("?")[0]
         if not HA_UP or len(SECRET) < 16: return False
-        vip = p == VIP_PREFIX or p.startswith(VIP_PREFIX + "/")
-        prefix = VIP_PREFIX if vip else HA_PREFIX
+        door = door_of(p); vip = bool(door)
+        prefix = door if vip else HA_PREFIX
         if p in VIP_STATIC: self.path = VIP_STATIC[p]; return False
         if p == prefix: self.send_response(301); self.send_header("Location", prefix + "/" + self.path[len(prefix):]); self.send_header("Content-Length", "0"); self.end_headers(); return True
         under = p.startswith(prefix + "/")
@@ -204,7 +210,7 @@ class H(SimpleHTTPRequestHandler):
             self._plain(502, b"Hermit is not reachable right now."); return True
         finally: conn.close()
         data = hermit_rewrite(data, target.split("?")[0], prefix)
-        if vip and (r.getheader("Content-Type") or "").startswith("text/html"): data = vip_rewrite(data, target.split("?")[0])
+        if vip and (r.getheader("Content-Type") or "").startswith("text/html"): data = vip_rewrite(data, target.split("?")[0], door)
         self._raw = True
         self.send_response(r.status)
         for k, v in r.getheaders():
@@ -213,7 +219,7 @@ class H(SimpleHTTPRequestHandler):
             if lk == "location":
                 if v.startswith(origin): v = v[len(origin):] or "/"
                 if v == "/": v = HA_PREFIX + "/"
-                if vip and v.startswith("/") and not v.startswith("//"): v = VIP_PREFIX + ("/" if v == HA_PREFIX + "/" else v)      # the sign-in page and the app stay inside the VIP address
+                if vip and v.startswith("/") and not v.startswith("//"): v = door + ("/" if v == HA_PREFIX + "/" else v)      # the sign-in page and the app stay inside the VIP address
             self.send_header(k, v)
         if under and not vip and trying and not tried: self.send_header("Set-Cookie", "hg_try=1; Path=/; Secure; HttpOnly; SameSite=Lax")
         self.send_header("Content-Length", str(len(data))); self.end_headers()

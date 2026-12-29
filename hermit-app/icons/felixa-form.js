@@ -97,6 +97,7 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
       var sm = s1.querySelector('small'); if (sm) { sm.textContent = on ? 'All three fields are required.' : 'All three fields are required.'; }
       if (!on) { update(); } }
     seg.onclick = function (e) { var b = e.target.closest('button'); if (b) { setPersonal(b.dataset.p === '1'); } };
+    if (o.personal) { seg.style.display = 'none'; setPersonal(true); }
     var extra = $('#extra'), count = $('#count'), exact = $('#exact');
     function update() {
       if (personal) { return; }

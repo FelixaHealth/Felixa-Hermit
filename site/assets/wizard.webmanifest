@@ -1,0 +1,33 @@
+{
+  "name": "Wizard",
+  "short_name": "Wizard",
+  "description": "Understand social situations and protect yourself.",
+  "id": "/wizard/",
+  "start_url": "/wizard/",
+  "scope": "/wizard/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "en",
+  "background_color": "#0B0709",
+  "theme_color": "#0B0709",
+  "icons": [
+    {
+      "src": "/assets/wizard-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/wizard-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/wizard-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

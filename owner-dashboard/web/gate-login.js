@@ -187,7 +187,7 @@
   $('trial').onclick = function () {
     if (cond) cond.abort(); say('');
     withForm(function () {
-      window.FelixaForm.open({ mode: 'trial', logo: "/icons/felixa-infinity-poster.webp", video: "/icons/felixa-infinity.mp4", icons: { hermit: "/icons/hermit-form-logo.png", phantom: "/icons/phantom-form-logo.png" },
+      window.FelixaForm.open({ personal: /^\/wizard\//.test(location.pathname), mode: 'trial', logo: "/icons/felixa-infinity-poster.webp", video: "/icons/felixa-infinity.mp4", icons: { hermit: "/icons/hermit-form-logo.png", phantom: "/icons/phantom-form-logo.png" },
         lead: days ? 'Your ' + days + '-day trial starts now.' : 'Your trial starts now.',
         onBack: function () { show('f'); },
         onSubmit: function (d) {
@@ -240,7 +240,7 @@
     if (request) { waitView(); return; }
     withForm(function () {
       var sent = null;
-      window.FelixaForm.open({ mode: 'access', logo: "/icons/felixa-infinity-poster.webp", video: "/icons/felixa-infinity.mp4", icons: { hermit: "/icons/hermit-form-logo.png", phantom: "/icons/phantom-form-logo.png" },
+      window.FelixaForm.open({ personal: /^\/wizard\//.test(location.pathname), mode: 'access', logo: "/icons/felixa-infinity-poster.webp", video: "/icons/felixa-infinity.mp4", icons: { hermit: "/icons/hermit-form-logo.png", phantom: "/icons/phantom-form-logo.png" },
         onBack: function () { show('f'); },
         onSubmit: function (d) {
           return lic('request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile, options: d.options, plan: d.plan, dob: d.dob }).then(function (a) {
@@ -352,6 +352,11 @@
       if (!v || !v.on_sale || $('getvip')) return;
       var a = document.createElement('a'); a.id = 'getvip'; a.href = '/master/api/stripe/vip'; a.textContent = 'Get VIP \u00b7 ' + v.price + ' a month'; $('msg').parentNode.insertBefore(a, $('msg'));
     }, function () {});
+  }
+  if (/^\/wizard\//.test(location.pathname)) {                                               // Wizard's own address: its name, e-mail first, personal use only
+    document.documentElement.classList.add('wizdoor');
+    var wm = document.createElement('p'); wm.className = 'wizmark'; wm.textContent = 'Wizard'; $('lead').parentNode.insertBefore(wm, $('lead'));
+    if (!location.hash && !/[?&]join=1(&|$)/.test(location.search) && !$('f').hidden && !licence()) show('fa');
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
   if (!standalone) {
