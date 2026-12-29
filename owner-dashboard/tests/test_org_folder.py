@@ -357,3 +357,39 @@ class Workplace(Base):
         L._READY.discard(CFG.DB_PATH)
         g = self.admin_get(o)[1]; self.assertEqual([(x["id"], x["workplace"]["workplace_name"], x["updated"]) for x in g["workplaces"]], [("main", "Old", 1700000000)])
         with L._db() as c: self.assertIsNone(c.execute("SELECT 1 FROM sqlite_master WHERE name='lic_workplace'").fetchone())
+
+
+class PersonalPrice(Base):
+    """A personal request (Wizard) is approved at CA$6.99 a month after 14 free days, unless the owner says otherwise."""
+    def ask(self, personal=True, **extra):
+        body = {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", **extra}
+        if personal: body.update({"plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}})
+        s, d, _ = self.call("POST", "/api/license/request", body); self.assertEqual(s, 201, d); return d["request_id"]
+
+    def row(self, org):
+        return next(o for o in self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["orgs"] if o["org_id"] == org)
+
+    def decide(self, rid, **kw):
+        return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve", **kw}, headers=self.owner())
+
+    def test_an_empty_setup_gives_the_personal_price_and_the_14_free_days(self):
+        s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"], r["state"]), (699, "month", "CAD", "trial"))
+        self.assertAlmostEqual(r["trial_ends"], time.time() + 14 * 86400, delta=120)
+
+    def test_what_the_owner_sets_wins_over_the_personal_price(self):
+        s, a, _ = self.decide(self.ask(), setup={"price_cents": 999, "currency": "USD", "trial_days": 30}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["currency"], r["price_period"]), (999, "USD", "month"))
+        self.assertAlmostEqual(r["trial_ends"], time.time() + 30 * 86400, delta=120)
+
+    def test_an_organization_request_has_no_price_unless_set(self):
+        s, a, _ = self.decide(self.ask(personal=False), setup={}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"]), (0, None))
+
+    def test_a_personal_request_held_for_setup_gets_the_price_when_it_is_confirmed(self):
+        s, a, _ = self.decide(self.ask(), hold=True); self.assertEqual(s, 200, a)
+        s, d, _ = self.call("POST", "/api/license/admin/setup/confirm", {"org_id": a["org_id"], "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, d)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"]), (699, "month", "CAD"))
+
+    def test_the_approve_window_fills_in_the_personal_price(self):
+        self.assertIn("$('sd-price').value = '6.99'", read("licences.js")); self.assertIn("'CAD'", read("licences.js"))
