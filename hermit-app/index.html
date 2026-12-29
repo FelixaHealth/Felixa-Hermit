@@ -4027,10 +4027,9 @@ html.hm .dg-pill-t,html.hm .dg-chip-t{fill:#1f1e1d}
   </div>
   <button class="nv nvplus nv-top" data-s="insights" data-title="Insights" type="button"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0 0 12 3z"/></svg>Insights</button>
   <button class="nv nvplus nv-top" data-s="reports" data-title="Reports" type="button"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h10l5 5v15H5ZM14 2v6h6M9 17v-3M13 17V10M17 17v-5"/></svg>Reports</button>
+  <button class="nv nvplus nv-top" id="nv-radar" data-s="radar" data-title="Radar" type="button"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5Q-2 12 5 19M19 5Q26 12 19 19M8 8Q4 12 8 16M16 8Q20 12 16 16M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Radar</button>
   <button class="grp grpbtn g-live" id="lv-fold" type="button" aria-expanded="true" aria-controls="lv-items"><svg class="wpic" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5Q-2 12 5 19M19 5Q26 12 19 19M8 8Q4 12 8 16M16 8Q20 12 16 16M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Live<span class="chev" aria-hidden="true">&#9656;</span></button>
   <div id="lv-items">
-  <button class="nv" data-s="connect" data-title="Connect"><i class="dot d-s1"></i>Connect</button>
-  <button class="nv" data-s="radar"><svg class="nic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><i class="dot d-s1"></i>Radar</button>
   <button class="nv" data-s="moderation" data-title="Moderation"><i class="dot d-s1"></i>Moderation</button>
   
   </div>
@@ -5007,7 +5006,7 @@ function show(id){ if(document.documentElement.classList.contains('wiz')&&id!=='
  window.scrollTo(0,0); if(MANS[id]) drawManual(id); if(id==='hermit') drawHermit(); if(id==='profiles') drawProfiles(); if(id==='fem')drawFem(); if(id==='traction')drawTraction(); if(id==='tem')drawTem(); if(id==='temtrac'){ drawTemTrac(); drawHr(); } if(id==='bpt'){ drawBpt(); setTimeout(fitBpt,120); setTimeout(fitBpt,700); const f=document.getElementById('bpt-frame'); if(!f.dataset.on){ f.onload=function(){ fitBpt(); setTimeout(fitBpt,300); }; f.srcdoc=document.getElementById('bpt-src').textContent+'<scr'+'ipt>('+BPT_JS.toString()+')()</scr'+'ipt>'; f.dataset.on=1; } } if(id==='hr') drawHr(); if(id==='radar'||id==='moderation')drawRadar(); else stopRadar(); if(id!=='results') stopOvRadar(); document.getElementById('ov-radar').classList.toggle('hide',id!=='results'); if(id==='dem')drawDem(); if(id==='demtrac')drawDemTrac(); if(id==='results'){ drawOvChart(); drawOvRadar(); } if(id==='reports')drawReports(); }(document.getElementById('te-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('te-fold').getAttribute('aria-expanded')!=='true'; teFold(open); });
 (document.getElementById('dem-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('dem-fold').getAttribute('aria-expanded')!=='true'; demFold(open); });
 (document.getElementById('pt-fold')||document.createElement('i')).addEventListener('click',()=>{ const open=document.getElementById('pt-fold').getAttribute('aria-expanded')!=='true'; ptFold(open); });
-document.getElementById('wp-fold').addEventListener('click',()=>{ const open=document.getElementById('wp-fold').getAttribute('aria-expanded')==='true', onOv=!document.getElementById('overview').classList.contains('hide'); if(!open||!onOv){ show('overview'); } else wpFold(false); });
+document.getElementById('wp-fold').addEventListener('click',()=>wpFold(document.getElementById('wp-fold').getAttribute('aria-expanded')!=='true'));
 document.getElementById('hm-fold').addEventListener('click',()=>{ const open=document.getElementById('hm-fold').getAttribute('aria-expanded')==='true', onH=!document.getElementById('hermit').classList.contains('hide'); if(!open||!onH) show('hermit'); else hmFold(false); });
 document.getElementById('lv-fold').addEventListener('click',()=>lvFold(document.getElementById('lv-fold').getAttribute('aria-expanded')!=='true'));
 document.getElementById('rp-fold').addEventListener('click',()=>rpFold(document.getElementById('rp-fold').getAttribute('aria-expanded')!=='true'));
@@ -6633,7 +6632,7 @@ function ptbName(key){ const l=plib(key); return l?l.name:key; }
 /* Community: Phantom's own result pages inside the Hermit app. The engine draws them with Phantom's own app (engine/phantom, unchanged) and serves them beside the job (result.phantom.pages_base). They sit in one more folded group of the side menu, "Community", directly under Analysis; every Hermit item stays where it was. Master says what the organization has (GET /api/gate/products): without Phantom the group is pale and asks for access; with it, the group opens the pages as soon as a result has them. The standalone demo page (no Master) shows nothing of it. */
 (function(){
   const MENU=[['Overview','results'],['Vibe Check','results/vibe'],['Sentiment','results/sentiment'],['Badges & Alerts','results/alerts'],['High Risk','safety'],['Heated Language','track/escalation']];
-  const HERMIT_GROUPS=['lv-fold','hm-fold','rp-fold','ap-fold'];
+  const HERMIT_GROUPS=['nv-radar','lv-fold','hm-fold','rp-fold','ap-fold'];
   let items=[], heated=null, P=null, PROD=null, lastRes=null, fold=null, list=null, sec=null, frame=null, gate=null, key='results', built=false, open=false;
   const el=(tag,cls,text)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null&&text!=='') e.textContent=String(text); return e; };
   const st=document.createElement('style'); st.textContent='.ph-off{display:none!important}#cm-fold.ph-pale{opacity:.5}#cm-items.ph-dim{opacity:.62}#cm-items .nv.on{font-weight:700}.sb #cm-fold{--gc:#3fbf6b}#ph-gate{max-width:560px;margin:96px auto;padding:0 24px;text-align:center;color:var(--ink,#e9e6df);font:16px/1.5 system-ui}#ph-gate .ph-title{margin:0 0 8px;font:700 22px system-ui;text-transform:none;letter-spacing:0;color:inherit}#ph-gate p{margin:0 0 18px;color:var(--ink3,#9a9486)}#ph-gate button{padding:10px 26px;border-radius:999px;border:1.5px solid #ffb800;background:rgba(255,184,0,.12);color:inherit;font:700 15px system-ui;cursor:pointer}#ph-gate button[disabled]{opacity:.6;cursor:default}#ph-frame{width:100%;border:0;display:block;min-height:480px;background:transparent}'; document.head.appendChild(st);
@@ -13164,7 +13163,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
 
   /* the button: in the top bar on a phone, at the top of the side menu on a wider screen (at the top right while that menu is folded away). A plan without uploads hides it */
   var btn=d.createElement('button');
-  btn.type='button'; btn.id='vr-top'; btn.innerHTML='<svg class="vr-radar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 4.5a8 8 0 0 0 0 15"/><path class="other" d="M14.5 4.5a8 8 0 0 1 0 15"/><path class="near" d="M9 9a3.5 3.5 0 0 0 0 6M15 9a3.5 3.5 0 0 1 0 6"/><circle class="echo" cx="12" cy="12" r="2.2"/></svg>'; btn.title='Record a conversation (up to 60 minutes)';
+  btn.type='button'; btn.id='vr-top'; btn.innerHTML='<svg class="vr-radar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5Q-2 12 5 19M19 5Q26 12 19 19M8 8Q4 12 8 16M16 8Q20 12 16 16"/><circle class="echo" cx="12" cy="12" r="2.2"/></svg>'; btn.title='Record a conversation (up to 60 minutes)';
   btn.setAttribute('aria-label','Radar VIP: record a conversation, up to 60 minutes');
   btn.addEventListener('click',function(){ open(''); });
   var narrow=window.matchMedia('(max-width:900px)');
@@ -14700,19 +14699,17 @@ html body #sbar#sbar .sbf:has(#sbf-terms:not([hidden])) :is(#sx2-set,#sbf-terms,
  const setIcon=(fold,src)=>{ const s=fold.querySelector('svg.wpic'); const i=el('img','sx2-ic'); i.src=src; i.alt=''; i.setAttribute('aria-hidden','true'); if(s) s.replaceWith(i); else if(!fold.querySelector('img.sx2-ic')) fold.prepend(i); };
  const setLabel=(fold,txt)=>{ [...fold.childNodes].forEach(n=>{ if(n.nodeType===3&&n.textContent.trim()) n.textContent=txt; }); };
  const alias=(fold,words)=>{ if(fold.querySelector('.sx2-al')) return; const a=el('span','sx2-al'); a.hidden=true; a.textContent=' '+words; fold.append(a); };
- /* the title opens the landing page and opens the group; the arrow only opens or closes it */
+ /* the whole row and its arrow open or close the group */
  function split(fold,open,landing,name){ if(fold.parentNode.classList&&fold.parentNode.classList.contains('sx2-gr')) return; const w=el('div','sx2-gr'); fold.parentNode.insertBefore(w,fold); w.append(fold);
    const b=el('button','sx2-chev'); b.type='button'; b.setAttribute('aria-controls',fold.getAttribute('aria-controls')); const sync=()=>{ const o=fold.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(o)); b.setAttribute('aria-label',(o?'Collapse ':'Expand ')+name); b.title=b.getAttribute('aria-label'); }; sync(); w.append(b);
    try{ new MutationObserver(sync).observe(fold,{attributes:true,attributeFilter:['aria-expanded']}); }catch(e){}
-   fold.addEventListener('click',e=>{ if(bypass[fold.id]) return; e.stopImmediatePropagation(); e.preventDefault(); const l=landing(); if(l) l.click(); open(true); },true);
    b.addEventListener('click',e=>{ e.stopPropagation(); bypass[fold.id]=true; try{ fold.click(); }finally{ bypass[fold.id]=false; } }); }
  function escalation(){ const f=document.getElementById('rp-fold'); if(!f||f.dataset.sx2) return; f.dataset.sx2='1';
    setIcon(f,IMG.escalation); setLabel(f,'Escalation'); alias(f,'review');
-   const rev=sb.querySelector('#rp-items > .nv[data-s="results"]'); if(rev) rev.hidden=true;
    split(f,o=>{ if(typeof rpFold==='function') rpFold(o); },()=>sb.querySelector('#rp-items > .nv[data-s="results"]'),'Escalation'); }
  function community(){ const f=document.getElementById('cm-fold'); if(!f||f.dataset.sx2) return; f.dataset.sx2='1';
    setIcon(f,IMG.interactions); alias(f,'overview');
-   const ov=sb.querySelector('#cm-items > .nv[data-pk="results"]'), hr=sb.querySelector('#cm-items > .nv[data-pk="safety"]'); if(ov) ov.hidden=true; if(hr) hr.hidden=true;
+   const hr=sb.querySelector('#cm-items > .nv[data-pk="safety"]'); if(hr) hr.hidden=true;
    split(f,()=>{},()=>sb.querySelector('#cm-items > .nv[data-pk="results"]'),'Interactions'); }
  function live(){ const m=sb.querySelector('#lv-items > .nv[data-s="moderation"]'); if(m) m.hidden=true; }
  function settings(){ if(document.getElementById('sx2-set')) return; const after=document.getElementById('lv-items'), set=document.getElementById('sbf-set'); if(!after||!set) return;
@@ -15245,7 +15242,7 @@ html body #sbar#sbar .wprow .grpbtn{padding-right:12px}
 (function(){
  var f=document.getElementById('wp-fold'), a=document.querySelector('#sbar .wparrow'), list=document.getElementById('wp-items'); if(!f||!a||!list) return;
  function sync(){ var o=f.getAttribute('aria-expanded')==='true'; a.setAttribute('aria-expanded',String(o)); a.setAttribute('aria-label',o?'Hide environments':'Show environments'); a.title=a.getAttribute('aria-label'); }
- a.addEventListener('click',function(e){ e.stopPropagation(); if(typeof wpFold==='function') wpFold(f.getAttribute('aria-expanded')!=='true'); });      /* the arrow only opens or closes; the name opens the organization page */
+ a.addEventListener('click',function(e){ e.stopPropagation(); if(typeof wpFold==='function') wpFold(f.getAttribute('aria-expanded')!=='true'); });      /* the arrow and the name open or close; the building key on the top bar opens the organization page */
  new MutationObserver(sync).observe(f,{attributes:true,attributeFilter:['aria-expanded']}); sync();
 })();
 </script>
@@ -15399,9 +15396,6 @@ section.envpage>.top .envact{flex:none;margin:0 0 0 auto;width:36px;height:36px}
  ['events','policies'].forEach(function(id){ var top=document.querySelector('section#'+id+'.envpage>.top'); if(!top) return;
    var k=document.createElement('button'); k.type='button'; k.className='orgback'; k.setAttribute('aria-label','Back to the organization'); k.title='Back to the organization'; k.textContent='\u2039';
    k.addEventListener('click',function(){ show('overview'); window.scrollTo(0,0); }); top.prepend(k); });
- /* on a phone the organization's name shows its page, so the menu gets out of the way; the arrow beside it keeps the menu open */
- var sb=document.getElementById('sbar');
- sb.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#wp-fold')&&matchMedia('(max-width:900px)').matches) setTimeout(function(){ var x=document.getElementById('sbclose'); if(x&&sb.classList.contains('open')) x.click(); },0); },true);
 })();
 </script>
 <style id="sb-phone">
@@ -15471,6 +15465,9 @@ html body #sbar#sbar .nv.nvplus,html body #sbar#sbar #lv-fold{width:calc(100% - 
 #abt-guides .abt-list{display:flex;flex-wrap:wrap;gap:8px}
 #abt-guides button{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer}
 #abt-engine{margin-top:12px}
+</style>
+<style>/* Radar is one row in the menu */
+html body #sbar#sbar#sbar#sbar :is(#lv-fold,#lv-items){display:none!important}
 </style>
 <style id="smp-style">
 #smp{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
@@ -17870,7 +17867,7 @@ html body #results.pred-only #resbox #pr-grid .pr-card:has(.pr-test b) .pr-top::
  [sb.querySelector('.nv[data-s="pmap"]'),sb.querySelector('.nv[data-s="profiles"]'),'rf-fold','rf-items','rm-fold','rm-items'].forEach(x=>{ const n=typeof x==='string'?document.getElementById(x):x; if(n) box.append(n); });
  const open=o=>{ head.setAttribute('aria-expanded',String(o)); box.classList.toggle('hide',!o); chev.setAttribute('aria-expanded',String(o)); chev.setAttribute('aria-label',(o?'Collapse':'Expand')+' Patterns'); chev.title=chev.getAttribute('aria-label'); };
  open(false);
- head.addEventListener('click',()=>{ open(true); const m=box.querySelector('.nv[data-s="pmap"]'); if(m) m.click(); });
+ head.addEventListener('click',()=>open(head.getAttribute('aria-expanded')!=='true'));
  chev.addEventListener('click',e=>{ e.stopPropagation(); open(head.getAttribute('aria-expanded')!=='true'); });
  /* a pattern page opens this group, and leaves Escalation as it was */
  const show0=window.show; window.show=function(id){ const mine=['pmap','profiles','patterns','fem','traction','tem','temtrac'].includes(id), was=rf.getAttribute('aria-expanded')==='true'; const r=show0.apply(this,arguments); if(mine){ open(true); if(typeof rpFold==='function') rpFold(was); } return r; };

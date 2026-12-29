@@ -28,7 +28,7 @@ const PHANTOM = { status: 'complete', pages_base: '/api/jobs/jobX/phantom/', pag
   ok(await pg.locator('#cm-items').isVisible(), 'a click unfolds it');
   const items = await pg.locator('#cm-items .nv:not(.ph-off)').allTextContents(); ok(items.join('|') === 'Overview|Vibe Check|Empathy|Badges & Alerts|High Risk', 'the menu lists only the pages this run has, in order: ' + items.join('|'));
   ok(!(await pg.locator('#cm-items').textContent()).match(/Trends|Conflict|De-escalation|Track/), 'no Trends, Conflict, De-escalation or Track');
-  await pg.locator('#cm-fold').click(); await pg.waitForTimeout(600);
+  await pg.locator('#cm-items [data-pk="results"]').click(); await pg.waitForTimeout(600);
   ok(await pg.locator('#phantom').isVisible() && await pg.locator('main > section:not(.hide)').count() === 1, 'an item opens the page alone');
   ok((await pg.locator('#ph-frame').getAttribute('src')) === '/api/jobs/jobX/phantom/results', 'the frame loads the overview of this job');
   const f = pg.frameLocator('#ph-frame'); ok(/Phantom page: results/.test(await f.locator('h1').textContent()), 'the frame shows the page the engine sent');
