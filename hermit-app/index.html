@@ -18756,6 +18756,7 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
       ['id','onclick','tabindex','role'].forEach(function(n){ if(!(a instanceof SVGElement)) to[i].removeAttribute(n); }); to[i].removeAttribute('class');
     });
     gone.forEach(function(x){ x.remove(); });
+    [].slice.call(c.querySelectorAll('*')).forEach(function(x){ if(!x.children.length&&/^Records cannot be opened/.test(String(x.textContent).trim())) x.remove(); });
     c.querySelectorAll('p').forEach(function(x){ if(/^\s*In messages from/.test(x.textContent)){ var h=x.previousElementSibling; if(h&&/^what we noticed$/i.test(h.textContent.trim())) h.remove(); x.remove(); } });
     c.querySelectorAll('details').forEach(function(d){ if(!d.textContent.trim()){ d.remove(); return; } d.setAttribute('open',''); var m=document.createElement('summary'); m.setAttribute('style','display:none'); d.prepend(m); });
     c.style.margin='0'; c.style.position='relative'; c.style.top=c.style.left='0'; c.style.maxWidth='100%';
@@ -18780,7 +18781,6 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     ['demtrac','.pie-card','What happened after','The share of calming moves that were accepted, rejected or left unanswered.'],
     ['demtrac','table.tox-t','Calming behaviours','Each kind of calming move, and the messages that carry it.'],
     ['empathy','.ew-bars','Care for each other','How often people showed care, and how often someone struggling was brushed off.'],
-    ['patterns','#patterns','Early warning patterns','Small habits that often come before an open argument.'],
     ['profiles','#prof-body','Profiles','One card for each person: how much they wrote, how high the tension stood after their messages, and the role they took in a pattern. It describes this chat only.'],
     ['results','forecast','What may come next','The chance of each outcome over the next 20 messages. It is an estimate, and people can change course.']
   ];
@@ -18810,6 +18810,50 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     return out;
   }
   function visible(){ var f=document.getElementById('phantom'); if(f&&!f.classList.contains('hide')){ var fr=document.getElementById('ph-frame'); if(fr&&!fr.classList.contains('ph-off')&&fr.contentDocument) return {frame:fr}; } return {none:true}; }
+  /* Vibe Check, Sentiment and Badges & Alerts */
+  var T=function(e){ return e?String(e.textContent).replace(/\s+/g,' ').trim():''; };
+  var all=function(e,q){ return [].slice.call(e.querySelectorAll(q)); };
+  function rows(e){ return all(e,'tbody tr').map(function(tr){ return all(tr,'td').map(T); }).filter(function(c){ return c.length; }); }
+  function bar(name,share,colour,value){ return '<div class="row"><span class="nm">'+esc(name)+'</span><span class="tr"><i style="width:'+Math.max(0,Math.min(100,share))+'%;background:'+colour+'"></i></span><strong>'+esc(value)+'</strong></div>'; }
+  function tiles(a){ return '<div class="tiles">'+a.map(function(t){ return '<div><strong>'+esc(t[0])+'</strong><small>'+esc(t[1])+'</small></div>'; }).join('')+'</div>'; }
+  var FLAG={R:'#d9573a',Y:'#c9a227',G:'#5f9e45'};
+  function group(main,flagged){
+    var h='', v=main.querySelector('#vibe-check'), sen=main.querySelector('#behaviour'), al=main.querySelector('#alerts'), bd=main.querySelector('#badges');
+    if(v){
+      var kp=all(v,'.vc-kpi').map(function(k){ return [T(k.querySelector('strong')),T(k.querySelector('span'))]; }).filter(function(k){ return /messages|flagged/.test(k[1]); });
+      h+=tiles([[T(v.querySelector('.vc-score-num'))+' / 10',T(v.querySelector('.vc-badge'))||'friendliness']].concat(kp));
+      all(v,'table').forEach(function(t){ var head=T(t.querySelector('th')), r=rows(t); if(!r.length) return;
+        if(/^Sentiment/.test(head)) h+='<h3>Tone of the messages</h3>'+r.map(function(c){ return bar(c[0],parseFloat(c[2])||0,/^Friend/.test(c[0])?'#5f9e45':/^Unfriend/.test(c[0])?'#d9573a':'#a8a08a',c[2]); }).join('');
+        else if(/^Toxicity/.test(head)){ var m=Math.max.apply(null,r.map(function(c){ return +c[1]||0; }).concat(1)); h+='<h3>Kinds of toxicity</h3>'+r.map(function(c){ return bar(c[0],100*(+c[1]||0)/m,'#d9573a',c[1]); }).join(''); } });
+      all(v,'.vc-flags li').forEach(function(li){ var t=T(li.querySelector('.vc-msg')).replace(/^\u201c|\u201d$/g,''); if(t) (flagged[t]=flagged[t]||[]).push(T(li.querySelector('.vc-sev'))); });
+      all(v,'.vc-card').forEach(function(c){ h+='<h3>'+esc(T(c.querySelector('h3')))+'</h3><p>'+esc(T(c.querySelector('p')))+'</p>'; });
+      return {why:'How friendly the group sounded as a whole. The score runs from 0 to 10, and a higher score means a warmer chat.',html:h};
+    }
+    if(sen){
+      all(sen,'.family-links a').forEach(function(a){ h+='<p class="chip">'+esc(T(a).replace(/\s*See the messages.*$/,''))+'</p>'; });
+      var sig=all(sen,'table').map(rows).filter(function(r){ return r.length&&r[0].length>4; })[0]||[];
+      var seen=sig.filter(function(c){ return parseFloat(c[2])>0; }), quiet=sig.filter(function(c){ return !(parseFloat(c[2])>0); }).map(function(c){ return c[0]; });
+      var top=Math.max.apply(null,seen.map(function(c){ return +c[2]; }).concat(1));
+      if(seen.length) h+='<h3>Each tone</h3>'+seen.map(function(c){ return bar(c[0],100*c[2]/top,/Positive/.test(c[1])?'#5f9e45':/Toxic/.test(c[1])?'#d9573a':'#e09a1a',c[3]); }).join('');
+      if(quiet.length) h+='<p class="why">Not heard: '+esc(quiet.join(', '))+'.</p>';
+      return h?{why:'Which tones the messages carried. Each bar shows strength, and the figure shows the share of messages with that tone.',html:h}:null;
+    }
+    if(al||bd){
+      var line=function(f,title,text){ return '<div class="chip pt"><b class="badge" style="background:'+(FLAG[f]||'#a8a08a')+'">'+esc(f)+'</b><div><p><b>'+esc(title)+'</b></p>'+(text?'<p>'+esc(text)+'</p>':'')+'</div></div>'; };
+      if(al){
+        all(al,'table').filter(function(t){ return !t.closest('.all-alerts'); }).forEach(function(t){
+          all(t,'tbody tr').forEach(function(tr){ var c=all(tr,':scope>td'); if(c.length<4) return;
+            var title=c[3].querySelector('.vc-alert-title');
+            if(title) h+=line(T(c[0]),T(title),[T(c[3].querySelector('.vc-alert-detail')).replace(/\s*It is quoted under Flagged messages\./,''),T(c[3].querySelector('.ab-try p'))].filter(Boolean).join(' '));
+            else h+=line(T(c[0]),T(c[2]),T(c[1])+' \u00b7 messages: '+T(c[3])); }); });
+      }
+      var none=[]; if(bd) rows(bd).forEach(function(c){ if(c.length<3) return; if(/Earned/i.test(c[1])) h+=line(c[0],c[2],'Badge earned'); else none.push(c[2].split(' ').length>4?c[2].split(' ').slice(0,3).join(' '):c[2]); });
+      var names=[]; if(bd) all(bd,'tbody tr').forEach(function(tr){ var c=all(tr,':scope>td'); if(c.length>2&&!/Earned/i.test(T(c[1]))){ var n=c[2].querySelector('strong'); if(n) names.push(T(n)); } });
+      if(names.length) h+='<p class="why">Badges still open: '+esc(names.join(', '))+'.</p>';
+      return h?{why:'What to look at first, and what the group did well. An alert is a prompt to read the messages, and a model can be wrong.',html:h}:null;
+    }
+    return null;
+  }
   var STAGE=['Calm','Tension','Incident','Escalation','Breakdown'];
   async function collect(busy){
     var lines=window.HMLINES?window.HMLINES():[], code=function(x){ return x.pid?x.pid.slice(2,6):x.who; };
@@ -18823,7 +18867,7 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     document.querySelectorAll('#results p').forEach(function(p){ var t=String(p.textContent).replace(/\s+/g,' ').trim(); if(/^In messages from/.test(t)&&!seen[t]){ seen[t]=1; between.push(t); } });
     var tips=[]; document.querySelectorAll('#results .in-ways li').forEach(function(li){ var t=String(li.textContent).replace(/\s+/g,' ').trim(); if(t&&tips.indexOf(t)<0) tips.push(t); });
     var charts_=await graphs(busy);
-    var extra=[];
+    var extra=[], flagged={};
     var keys=[].slice.call(document.querySelectorAll('#cm-items .nv')).filter(function(b){ return !b.hidden&&!b.classList.contains('ph-off')&&b.dataset.pk; });
     for(var i=0;i<keys.length;i++){
       var b=keys[i], name=b.textContent.trim(); busy.textContent='Reading '+name;
@@ -18832,14 +18876,14 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
       var fr=document.getElementById('ph-frame'), v=visible();
       if(v.none||!v.frame) continue;
       var main=v.frame.contentDocument.querySelector('main')||v.frame.contentDocument.body;
-      if(main) extra.push({title:name,lines:words(main),pics:[].filter.call(main.querySelectorAll('svg'),function(q){ var r=q.getBoundingClientRect(); return r.width>150&&r.height>40; }).map(copy)});
+      var got=main&&group(main,flagged); if(got) extra.push({title:name,why:got.why,html:got.html});
     }
-    var quotes=lines.filter(function(x){ return x.marks.length||x.tags.length; }).map(function(x){
-      return {n:x.n,at:x.at?String(x.at).slice(0,16).replace('T',' '):'',who:code(x),pid:x.pid,stage:x.stage,tags:x.tags,text:x.text};
+    var quotes=lines.filter(function(x){ return x.marks.length||x.tags.length||flagged[x.text.trim()]; }).map(function(x){
+      var f=flagged[x.text.trim()]; return {n:x.n,at:x.at?String(x.at).slice(0,16).replace('T',' '):'',who:code(x),pid:x.pid,stage:x.stage,tags:f?x.tags.filter(function(t){ return f.indexOf(t)<0; }).concat(f):x.tags,text:x.text};
     });
     var ids=(typeof PTB!=='undefined'&&PTB.res&&PTB.res.writers&&PTB.res.writers.ids)||{}, short=function(n){ var id=ids[n]; if(id) return String(id).slice(2,6); var l=lines.filter(function(x){ return x.who===n; })[0]; return l?code(l):String(n); };
     var points=[]; lines.forEach(function(x){ ['T','I','E','B'].forEach(function(m){ if(x.marks.indexOf(m)>=0) points.push({m:m,n:x.n,at:x.at?String(x.at).slice(11,16):'',who:code(x),text:x.text}); }); });
-    var flows=((typeof PTB!=='undefined'&&PTB.res&&PTB.res.patterns)||[]).map(function(q){ var steps=((q.mechanism&&q.mechanism.steps)||[]).map(function(t){ return {who:short(t.who),n:t.n,label:t.label||'',type:t.type||'',text:t.excerpt||''}; }); return {name:q.name,def:q.definition||'',sure:q.confidence||'',steps:steps}; }).filter(function(q){ return q.steps.length; });
+    var flows=((typeof PTB!=='undefined'&&PTB.res&&PTB.res.patterns)||[]).map(function(q){ var steps=((q.mechanism&&q.mechanism.steps)||[]).map(function(t){ return {who:short(t.who),n:t.n,label:t.label||'',type:t.type||'',text:t.excerpt||''}; }); return {name:q.name,def:q.definition||'',sure:q.confidence||'',steps:steps,does:q['function']||'',confusing:q.why_confusing||'',other:[].concat(q.alternatives||[]),check:[].concat(q.what_to_check||[])}; }).filter(function(q){ return q.steps.length; });
     var told_={}; points.forEach(function(q){ told_[q.n]=1; }); quotes=quotes.filter(function(q){ return !told_[q.n]; });      /* a message shown as a tension point is not quoted a second time */
     return {points:points,flows:flows,stages:lines.map(function(x){ return x.stage; }),v:2,head:head,sub:sub,top:top,count:lines.length,people:order.map(function(k){ return people[k]; }),between:between,tips:tips,graphs:charts_,extra:extra,quotes:quotes,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color};
   }
@@ -18854,22 +18898,27 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     return card('Tension points','The moments where the conversation changed step. Taller bars mean higher tension, and each letter marks where a step began.',bars+(list||'<p>No tension point was reached.</p>'));
   }
   function flows(r){
-    return (r.flows||[]).map(function(q){
-      var left=q.steps[0].who;
+    var told={}, len=(r.stages||[]).length||1;
+    var line=(r.flows||[]).length?card('Pattern timeline','Each dot is one step of a pattern, placed where it happened in the chat.',r.flows.map(function(q){ return '<div class="tl"><span>'+esc(q.name)+'</span><em>'+q.steps.map(function(t){ return '<i style="left:'+Math.round(100*(t.n-1)/Math.max(1,len-1))+'%"></i>'; }).join('')+'</em></div>'; }).join('')+'<div class="ax"><span>Message 1</span><span>'+len+'</span></div>'):'';
+    return line+(r.flows||[]).map(function(q){
+      var left=q.steps[0].who, more='';
+      if(!told[q.name]){ told[q.name]=1; var list=function(a){ return '<ul>'+a.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>'; };
+        more=(q.does?'<h3>What it does</h3><p>'+esc(q.does)+'</p>':'')+(q.confusing?'<h3>Why it can feel confusing</h3><p>'+esc(q.confusing)+'</p>':'')+((q.other||[]).length?'<h3>Other explanations</h3>'+list(q.other):'')+((q.check||[]).length?'<h3>What to check</h3>'+list(q.check):'');
+        if(more) more='<details class="more"><summary>i</summary>'+more+'</details>'; }
       var steps=q.steps.map(function(t,i){ var side=t.who===left?'l':'r'; return (i?'<div class="arrow '+side+'">'+(side==='r'?'\u2198':'\u2199')+'</div>':'')+'<div class="step '+side+'"><small><b>'+esc(t.who)+'</b> \u00b7 #'+t.n+' \u00b7 '+esc(t.label)+'</small><p>\u201c'+esc(t.text)+'\u201d</p></div>'; }).join('');
-      return card('Pattern: '+q.name,q.def+(q.sure?' Confidence: '+q.sure+'.':''),'<div class="flow">'+steps+'</div>');
+      return card('Pattern: '+q.name,q.def+(q.sure?' Confidence: '+q.sure+'.':''),'<div class="flow">'+steps+'</div>'+more);
     }).join('');
   }
   function card(title,why,inner){ return '<section class="rc"><h2>'+esc(title)+'</h2>'+(why?'<p class="why">'+esc(why)+'</p>':'')+inner+'</section>'; }
   function body(r){
     var toxic=r.people.reduce(function(n,x){ return n+x.hot; },0), max=Math.max.apply(null,[1].concat(r.people.map(function(x){ return x.hot; })));
     var h='<div class="rc hero"><b class="s" style="background:'+COL[r.top]+'">S'+r.top+'</b><div><h2>'+esc(r.head)+'</h2><p class="why">'+esc(r.sub)+'</p></div></div>';
-    h+='<div class="tiles">'+[[r.count,'messages'],[r.people.length,'people'],[toxic,'toxic'],[r.between.length,'patterns']].map(function(t){ return '<div><strong>'+t[0]+'</strong><small>'+t[1]+'</small></div>'; }).join('')+'</div>';
+    h+='<div class="tiles">'+[[r.count,'messages'],[r.people.length,'people'],[toxic,'toxic'],[(r.flows||[]).length,'patterns']].map(function(t){ return '<div><strong>'+t[0]+'</strong><small>'+t[1]+'</small></div>'; }).join('')+'</div>';
     h+=card('Who sent the sharp messages','Each bar counts one person\u2019s messages with toxic wording. It shows the words used, and leaves the reason open.',r.people.map(function(x){ return '<div class="row"><b class="who">'+esc(x.who)+'</b><span class="tr"><i style="width:'+Math.round(100*x.hot/max)+'%"></i></span><strong>'+x.hot+' of '+x.all+'</strong></div>'; }).join(''));
     if(r.between.length) h+=card('Between people','Moves one person repeatedly made towards another.',r.between.map(function(t){ return '<p class="chip">'+esc(t.replace(/^In messages from /,''))+'</p>'; }).join(''));
     h+=tension(r)+flows(r);
     r.graphs.forEach(function(g){ h+=card(g.title,g.why,'<div class="pic">'+g.pic+'</div>'); });
-    r.extra.forEach(function(x){ h+=card(x.title,'How the group as a whole was doing.',x.pics.map(function(c){ return '<div class="pic">'+c+'</div>'; }).join('')+x.lines.map(function(l){ return '<p>'+esc(l)+'</p>'; }).join('')); });
+    r.extra.forEach(function(x){ if(x.html){ h+=card(x.title,x.why,x.html); return; } h+=card(x.title,'How the group as a whole was doing.',(x.pics||[]).map(function(c){ return '<div class="pic">'+c+'</div>'; }).join('')+x.lines.map(function(l){ return '<p>'+esc(l)+'</p>'; }).join('')); });
     if(r.tips.length) h+=card('Try next','Small steps that lower the heat.',r.tips.map(function(t,i){ return '<p class="chip"><b>'+(i+1)+'</b> '+esc(t)+'</p>'; }).join(''));
     h+=card('Moments to read','The messages behind the findings. Read them in context before you judge anyone.',r.quotes.length?r.quotes.map(function(q){ return '<div class="chip"><small>'+esc(['#'+q.n,q.at,q.who,q.pid,q.stage?'S'+q.stage:''].concat(q.tags).filter(Boolean).join(' \u00b7 '))+'</small><p>\u201c'+esc(q.text)+'\u201d</p></div>'; }).join(''):'<p>No message was flagged.</p>');
     return '<div class="rb">'+h+'</div>';
@@ -18907,6 +18956,9 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     +'.rb .heat{display:flex;gap:2px;align-items:flex-end;height:104px;border-bottom:1px solid #8a794455}.rb .heat i{flex:1;min-width:0;border-radius:3px 3px 0 0;position:relative;box-shadow:inset 0 2px 0 #fff5,inset -2px 0 0 #0002}.rb .heat em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:800 11px system-ui;color:#ffe08a}.rb.white .heat em{color:#7a5200}.rb .ax{display:flex;justify-content:space-between;font-size:11px;color:#a99a72;margin:3px 0 4px}'
     +'.rb .pt{display:flex;gap:9px;align-items:flex-start}.rb .badge{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;box-shadow:0 2px 0 #0006}.rb .chip.pt b.badge{color:#fff}'
     +'.rb .flow{display:flex;flex-direction:column}.rb .step{width:80%;background:#0f0d08;border-radius:12px;padding:6px 10px;box-shadow:0 3px 0 #0005}.rb .step.r{align-self:flex-end;background:#261c0a}.rb.white .step{background:#f4f1e8;box-shadow:0 3px 0 #0000001a}.rb.white .step.r{background:#fdf0d2}.rb .step small b{color:#f7a21b}.rb.white .step small b{color:#8a5d00}.rb .arrow{align-self:center;color:#f7a21b;font-size:17px;line-height:1.1}'
+    +'.rb h3{margin:10px 0 4px;font-size:13px;text-transform:none;letter-spacing:0;color:#f4ecd8}.rb.white h3{color:#1d190f}.rb .nm{width:96px;font-size:12px}.rb ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.45}.rb .rc .tiles>div{margin:0}'
+    +'.rb .tl{display:flex;align-items:center;gap:8px;min-height:26px}.rb .tl span{width:42%;font-size:11.5px;line-height:1.2}.rb .tl em{flex:1;position:relative;height:4px;margin:0 5px;border-radius:2px;background:#8a794455}.rb .tl i{position:absolute;top:-3px;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:linear-gradient(180deg,#ffd47a,#e08a0a);box-shadow:0 2px 0 #0005}'
+    +'.rb details.more summary{list-style:none;width:22px;height:22px;margin:6px 0 0 auto;border-radius:50%;border:1px solid #c9a227;color:#c9a227;text-align:center;font:italic 700 13px/22px Georgia,serif;cursor:pointer}.rb details.more summary::-webkit-details-marker{display:none}'
     +'.rb .pic table{width:100%}.rb .pic td:first-child,.rb .pic th:first-child{min-width:150px}.rb .chip{background:#0f0d08;border-radius:10px;padding:6px 10px;margin-top:5px}.rb.white .chip{background:#f7f3e8}.rb .chip b{color:#f7a21b}.rb.white .chip b{color:#b06f00}.rb .pic{overflow-x:auto;max-width:100%}.rb .pic+.pic{margin-top:8px}';
   var made=null, busyNow=false;      /* the report of the result on screen, collected once */
   function live(){ return typeof PTB!=='undefined'&&!!PTB.res&&!!PTB.meta&&PTB.meta.source==='live'; }
