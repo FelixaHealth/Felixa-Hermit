@@ -25,16 +25,31 @@ def seed():
                 lo, me, hi, he = lv
                 ts = now - d * 86400 - 3600 - (30 * 86400 if status == "Paused" else 0) * 0
                 if status == "Paused": ts -= 12 * 86400
-                store.record_stats(oid, wname, ch, lo, me, hi, he, ts=ts)
-                store.record_usage(oid, wname, "hermit_engine", ch, 0, 0, ts=ts)
+                md = "live" if (oid == "harbor" and wname == "Community Discord") else "report"      # one workplace is read live, the others in reports
+                store.record_stats(oid, wname, ch, lo, me, hi, he, ts=ts, mode=md)
+                store.record_usage(oid, wname, "hermit_engine", ch, 0, 0, ts=ts, mode=md)
                 store.record_usage(oid, wname, "word_rules", round(ch * 0.02), 0, 0, ts=ts)
                 store.record_usage(oid, wname, "transcription", round(ch * 0.01), 0, 0, ts=ts)
                 store.record_usage(oid, wname, "file_uploads", round(ch * 0.005), 0, 0, ts=ts)
                 if oid == "harbor":
-                    c = round(ch * 0.05); store.record_usage(oid, wname, "anthropic_api", c, round(c * 2000), round(c * 500), "claude-haiku-5-5", ts=ts)
+                    c = round(ch * 0.05); store.record_usage(oid, wname, "anthropic_api", c, round(c * 2000), round(c * 500), "claude-haiku-5-5", ts=ts, mode=md)
                 if oid == "lakeview":
                     c = round(ch * 0.03); store.record_usage(oid, wname, "openai_api", c, round(c * 1800), round(c * 400), "gpt-5-mini", ts=ts)
 
+    # installs, downloads, versions and readers for the Felixa Master screens
+    day = 86400; r2 = random.Random(11); chans = ("web", "desktop", "phone", "mac")
+    reader = {"northwind": "hermit_engine", "harbor": "claude_login", "lakeview": "hermit_engine", "brightkids": "word_rules"}
+    ver = {"northwind": "0.1.0", "harbor": "0.1.0", "lakeview": "0.0.9", "brightkids": "0.0.9"}
+    for oid, name, region, plan, status, wps in DEMO:
+        for wname, people, chats in wps:
+            store.touch_fleet(oid, wname, ver[oid], "0.1.0", reader[oid], ts=now - r2.randint(0, 3) * day - 600)
+            for i in range(2 if status != "Paused" else 1):
+                iid = f"demo-{oid}-{wname[:4]}-{i}".replace(" ", "")
+                store.record_event("install", iid, r2.choice(chans), ver[oid], oid, wname, ts=now - r2.randint(1, 25) * day)
+                store.record_event("first_open", iid, "web", ver[oid], oid, wname, ts=now - r2.randint(0, 24) * day)
+            if oid != "brightkids": store.record_event("deciphier_download", "", "mac", ver[oid], oid, wname, ts=now - r2.randint(0, 20) * day)
+        store.audit("owner@example.com", "login", None, None)
+    store.record_purchase("harbor", "deciphier", 2, None, "demo")
 
 # ---- demo data for the Teach page: invented sample chats, three invented raters, two known-answer chats. No model results (those come from the Mac pipeline).
 OPEN = ["ok round two", "ready when you are", "lets run it back", "who is picking the map", "back online"]

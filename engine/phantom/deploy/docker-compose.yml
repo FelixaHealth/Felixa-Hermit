@@ -1,0 +1,26 @@
+# Felixa Phantom on the same server and in the same style as Hermit's: Phantom listens on 127.0.0.1 only, Caddy is the only public door (HTTPS).
+# Light setup: no model on the server, Claude reads through an API key (FELIXA_NO_LOCAL_MODEL=1).
+# Nothing from the analyses leaves this server: the master (see MASTER.md) is never sent results.
+services:
+  phantom:
+    build: ..
+    restart: unless-stopped
+    shm_size: 1gb                      # the visits' workspaces live in memory
+    ports: [ "127.0.0.1:8830:8080" ]
+    environment:
+      FELIXA_NO_LOCAL_MODEL: "1"
+      FELIXA_VAULT: "1"             # nothing of a customer is kept here: each visit lives in memory and the device keeps the workspace (see ../vault.py)
+      FELIXA_ANTHROPIC_API_KEY: ${FELIXA_ANTHROPIC_API_KEY:?set FELIXA_ANTHROPIC_API_KEY in .env}
+      FELIXA_MASTER_URL: ${FELIXA_MASTER_URL:?set FELIXA_MASTER_URL in .env (the Felixa master, like Hermit)}   # who may use the app, which reader, options and caps
+      FELIXA_REQUEST_URL: ${FELIXA_REQUEST_URL:-https://www.felixahealth.com/phantom}                           # where a person asks for access
+      FELIXA_PASSWORD: ${FELIXA_PASSWORD:-}                  # not needed with the master; leave empty
+      FELIXA_ALLOWED_HOSTS: ${PHANTOM_DOMAIN:?set PHANTOM_DOMAIN in .env}
+      FORWARDED_ALLOW_IPS: "*"
+    volumes: [ "phantom-data:/data" ]
+  caddy:
+    image: caddy:2
+    network_mode: host
+    restart: unless-stopped
+    environment: { PHANTOM_DOMAIN: "${PHANTOM_DOMAIN:?set PHANTOM_DOMAIN in .env}" }
+    volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data" ]
+volumes: { phantom-data: {}, caddy-data: {} }

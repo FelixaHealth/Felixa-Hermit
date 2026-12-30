@@ -11,6 +11,7 @@ SECURE_COOKIE = os.environ.get("HERMIT_SECURE", "0") == "1"      # set to 1 when
 DEMO = os.environ.get("HERMIT_DEMO", "0") == "1"                  # fills an empty database with demo data
 MIN_PASSWORD = max(1, int(os.environ.get("HERMIT_MIN_PASSWORD", "12")))   # 12 by default; lower it only on a private test machine
 NO_2FA = os.environ.get("HERMIT_NO_2FA", "0") == "1"   # 1 skips the authenticator code at sign-in; only for a private test machine
+PHANTOM_SIGNIN_CODE = os.environ.get("HERMIT_PHANTOM_SIGNIN_CODE", "0") == "1"   # 1 asks Phantom people for the authenticator code at every sign-in; by default they sign in with e-mail and password only (the code is given once, when the account is made)
 SESSION_HOURS = int(os.environ.get("HERMIT_SESSION_HOURS", "12"))
 DB_PATH = os.path.join(DATA, "hermit.db")
 PRICING_PATH = os.environ.get("HERMIT_PRICING", os.path.join(ROOT, "pricing.json"))
@@ -29,7 +30,12 @@ def _secret(env: str, filename: str) -> str:
 
 
 SECRET = _secret("HERMIT_SECRET", "secret.key")             # signs the sign-in ticket
+VAULT = _secret("HERMIT_VAULT_KEY", "vault.key")           # encrypts the keys stored in the database
 INGEST_KEY = _secret("HERMIT_INGEST_KEY", "ingest.key")     # the key Felixa apps send with usage numbers
+
+VERSION = os.environ.get("HERMIT_VERSION", "0.1.0")                 # this dashboard
+LATEST_VERSION = os.environ.get("HERMIT_LATEST_VERSION", "0.1.0")   # the newest app release; workplaces on another version show as "behind"
+EVENT_LIMIT = int(os.environ.get("HERMIT_EVENT_LIMIT", "60"))       # anonymous pings accepted per minute per address
 # Pages (the Hermit app, served by the engine) whose 'Add to Teach queue' chat the Teach page accepts (postMessage, checked by origin). Comma separated origins.
 APP_ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("HERMIT_APP_ORIGINS", "http://127.0.0.1:8795,http://localhost:8795,http://127.0.0.1:8796,http://localhost:8796").split(",") if o.strip()}
 
@@ -43,12 +49,23 @@ def _link(v: str) -> str:
 PHANTOM_APP_LINK = _link(os.environ.get("HERMIT_PHANTOM_APP_LINK", ""))   # where a customer opens Felixa Phantom; goes into the approval mail of a Phantom organisation. Empty: the mail has no link line
 APP_LINK = _link(os.environ.get("HERMIT_APP_LINK", ""))      # the address a customer opens the app at; goes into the approval mail. Empty: the mail has no link line
 MASTER_EMAIL = os.environ.get("HERMIT_MASTER_EMAIL", "play@felixagaming.com").strip()
+MAIL_NAME = "Felixa Health"      # every mail comes from this name, whatever app or settings sit behind it
+SEND_FROM = "connect@felixahealth.com"      # Felixa writes from one address, so that every reply reaches the same inbox
+def branded(sender):
+    """The From line of a mail. Any Felixa address, whatever the settings name, sends as connect@; another address (a self-run copy) stays. The name is always Felixa Health."""
+    import email.utils
+    addr = email.utils.parseaddr(str(sender or ""))[1]
+    if addr.rsplit("@", 1)[-1].lower() in ("felixahealth.com", "felixagaming.com"): addr = SEND_FROM
+    return f"{MAIL_NAME} <{addr}>" if addr else str(sender or "")
 MAIL_FROM = os.environ.get("HERMIT_MAIL_FROM", "").strip() or MASTER_EMAIL
+PHANTOM_MAIL_FROM = os.environ.get("HERMIT_PHANTOM_MAIL_FROM", "").strip()        # sender of Phantom's mails to its customers ("Felixa Phantom <phantom@...>"); empty: Master's sender
+PHANTOM_URL = os.environ.get("HERMIT_PHANTOM_URL", "https://www.felixahealth.com/phantom/app/").strip().rstrip("/")      # where a Phantom customer opens Phantom; the button in their mails
+MASTER_MAIL_FROM = os.environ.get("HERMIT_MASTER_MAIL_FROM", "").strip() or MAIL_FROM     # sender of Felixa Master's own mails (rater invites, owner notices); Hermit's customer mails use HERMIT_MAIL_FROM
 SMTP_HOST = os.environ.get("HERMIT_SMTP_HOST", "").strip()                    # empty: outbox mode (nothing is sent; mails are kept in data/outbox for the owner)
 SMTP_PORT = int(os.environ.get("HERMIT_SMTP_PORT", "587") or 587)
 SMTP_USER = os.environ.get("HERMIT_SMTP_USER", "")
-SMTP_PASS = os.environ.get("HERMIT_SMTP_PASS", "")                            # never logged, never written to a file by this program
-SMTP_TLS = os.environ.get("HERMIT_SMTP_TLS", "starttls").strip().lower()      # starttls, ssl or none
+SMTP_PASS = os.environ.get("HERMIT_SMTP_PASS") or os.environ.get("HERMIT_SMTP_PASSWORD", "")                            # never logged, never written to a file by this program
+SMTP_TLS = (os.environ.get("HERMIT_SMTP_TLS", "").strip().lower() or ("ssl" if SMTP_PORT == 465 else "starttls"))      # starttls, ssl or none; port 465 means ssl unless set
 
 # Where the contributed chats are read. "local" (default): a thread inside this program calls the engine at HERMIT_ENGINE_URL. "pull": no thread starts, chats wait in the inbox until
 # the pull worker (pull_worker.py, run on the computer that has Ollama and the engine) leases them over the worker routes and sends the results back.
@@ -65,7 +82,7 @@ CLIENT_IP_HEADER = os.environ.get("HERMIT_CLIENT_IP_HEADER", "").strip()
 
 # ---- licences (docs/LICENSE_API.md). Everything here is off until HERMIT_LICENSE=1.
 LICENSE = os.environ.get("HERMIT_LICENSE", "0") == "1"
-TRIAL_DAYS = max(1, int(os.environ.get("HERMIT_TRIAL_DAYS", "14") or 14))
+TRIAL_DAYS = 14                      # every new organization gets a 14-day trial (the owner's rule, 2026-12-08). It is not an environment setting; the owner can still move one organization's end date by hand
 SELF_SIGNUP = os.environ.get("HERMIT_SELF_SIGNUP", "1") != "0"                 # the default; the owner can switch it in the dashboard (saved in the database)
 
 
@@ -81,7 +98,7 @@ def _limits(raw: str) -> tuple:
 
 
 DEFAULT_LIMITS = _limits(os.environ.get("HERMIT_DEFAULT_LIMITS", "10,30,200"))
-FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "teach")
+FEATURE_KEYS = ("analysis", "upload", "live", "stage", "escalation", "toxic", "deescalation", "patternmap", "results", "predictive", "tension", "decipher", "chat", "health", "teach")
 
 
 def _features(raw: str) -> dict:
@@ -95,12 +112,12 @@ def _features(raw: str) -> dict:
 DEFAULT_FEATURES = _features(os.environ.get("HERMIT_DEFAULT_FEATURES", ""))        # options a new organisation starts with (the owner can save another default in the dashboard)
 APP_FILE = os.environ.get("HERMIT_APP_FILE", os.path.join(ROOT, "web", "hermit-app.html"))   # the built app file served to approved people (route 8)
 ENGINE_KEYS = ("claude_login", "engine", "engine_claude")                              # the readers the master can assign (docs/SETUP_GATE_API.md)
-DEFAULT_ENGINE = os.environ.get("HERMIT_DEFAULT_ENGINE", "claude_login").strip().lower()
+DEFAULT_ENGINE = os.environ.get("HERMIT_DEFAULT_ENGINE", "engine_claude").strip().lower()
 if DEFAULT_ENGINE not in ENGINE_KEYS:
-    DEFAULT_ENGINE = "claude_login"                                                    # an unknown word falls back to the testing default
+    DEFAULT_ENGINE = "engine_claude"                                                   # an unknown word falls back to the default: Hermit engine and Claude login together
 # The products the master serves. Hermit is the original; Phantom has its own readers and options but the same request, setup, code, cap and payment flow.
 PRODUCTS = {
     "hermit": {"name": "Felixa Hermit", "features": FEATURE_KEYS, "engines": ENGINE_KEYS, "engine": DEFAULT_ENGINE},
-    "phantom": {"name": "Felixa Phantom", "features": ("analysis", "upload", "tracks", "highrisk", "pdf", "teach"), "engines": ("claude", "local"), "engine": "claude"},
+    "phantom": {"name": "Felixa Phantom", "features": ("analysis", "upload", "vibe", "sentiment", "heated", "empathy", "badges", "highrisk", "pdf", "teach"), "engines": ("claude_login", "openai_login", "ollama", "claude", "local"), "engine": "claude"},
 }
 STATUS_TTL = max(60, int(os.environ.get("HERMIT_STATUS_TTL", "3600") or 3600))

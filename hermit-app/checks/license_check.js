@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock_claude.js'), 'utf8');
-const SAMPLE = path.join(ROOT, 'demo', 'sample_chat.txt');
+const SAMPLE = path.join(ROOT, 'demo', 'sample_raid_night.txt');
 const LOADER_DIR = path.join(ROOT, 'loader');
 const SHOTS = process.env.LICENSE_SHOTS || path.join(os.tmpdir(), 'hermit-license-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -67,8 +67,10 @@ const master = http.createServer((req, res) => {
       const b = body || {}; if (!b.org_name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.contact_email || '') || !b.contact_name) return send(400, { error: 'bad' });
       if (M.emails[b.contact_email]) return send(409, { error: 'exists' });
       const o = newOrg(b.org_name); o.contact = b; o.workplace = b.workplace || null; M.emails[b.contact_email] = o.id; M.notice = (M.notice || []).concat([{ kind: 'signup', org: o.id }]);
+      if (b.want_code === true) return send(201, { org_id: o.id, code: newCode(o, 1), state: 'trial', trial_ends: o.trial_ends });
       return send(201, { org_id: o.id, token: newToken(o), state: 'trial', trial_ends: o.trial_ends });
     }
+    if (route === 'member/setup' && req.method === 'POST') { M.log.push('member/setup'); return org ? send(200, { ok: true, email: 'x@example.org' }) : send(401, { error: 'Not allowed' }); }
     if (route === 'activate' && req.method === 'POST') {
       const c = M.codes[String((body || {}).code || '')]; if (!c || c.uses >= c.max) return send(404, { error: 'code' });
       c.uses++; const o = M.orgs[c.org]; return send(200, Object.assign({ org_id: o.id, token: newToken(o) }, statusOf(o)));
@@ -91,6 +93,11 @@ const master = http.createServer((req, res) => {
       if (b.ref && org.uses.some(x => x.ref === b.ref)) return send(200, Object.assign({ allowed: true }, s));
       for (const k of ['week', 'month', 'year']) if (s.remaining[k] != null && s.remaining[k] < n) return send(402, Object.assign({ allowed: false }, s, { reason: 'limit_' + k }));
       org.uses.push({ ts: nowS(), n, ref: b.ref || null }); return send(200, Object.assign({ allowed: true }, statusOf(org)));
+    }
+    if (route === 'workplace' && req.method === 'POST') {
+      const w = (body || {}).workplace; const keys = ['environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals'];
+      if (!w || typeof w !== 'object' || Object.keys(w).some(k => !keys.includes(k)) || Object.values(w).some(v => typeof v === 'string' && v.length > 200)) return send(400, { error: 'workplace' });
+      org.workplace = w; return send(200, { ok: true });
     }
     if (route === 'app' && req.method === 'GET') {
       const s = statusOf(org); if (s.state === 'locked') return send(402, Object.assign({ allowed: false }, s));
@@ -147,7 +154,7 @@ const open1 = (page, id) => page.locator('dialog#' + id + '[open]');
 const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: false });
 const anyOpen = page => page.evaluate(() => [...document.querySelectorAll('dialog')].some(d => d.open));
 async function waitIdle(page, ms) { await page.waitForTimeout(ms || 400); }
-async function openSettings(page) { await page.click('#sbf-set'); await page.getByRole('menuitem', { name: 'Licence' }).click(); await page.locator('dialog#lc-set[open]').waitFor(); }
+async function openSettings(page) { await page.click('#sx2-set'); await page.getByRole('menuitem', { name: 'Licence' }).click(); await page.locator('dialog#lc-set[open]').waitFor(); }
 async function signUp(page, org, email) {       // the whole first-run path: Start a free trial, fill, confirm
   await open1(page, 'lc-setup').waitFor({ timeout: 6000 });
   await page.getByRole('button', { name: /Start a free trial/ }).click();
@@ -163,12 +170,12 @@ async function withToken(page, org) {            // a device that already belong
 async function pmAnalyse(page) { await page.evaluate(() => show('pmap')); await page.waitForTimeout(300); await page.setInputFiles('#pm-file', [SAMPLE]); }
 async function wizardToRun(page) {       // Source -> Run with the built-in reader (needs the mock answers)
   await page.locator('#sbar button', { hasText: '+' }).nth(1).click(); await page.waitForTimeout(700);
-  await page.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await page.waitForTimeout(1200);
-  await page.locator('.so-opt').first().click(); await page.waitForTimeout(800);
+  await page.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await page.waitForTimeout(1200);
+  await page.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await page.waitForTimeout(800);
   await page.setInputFiles('#fz-in', [SAMPLE]); await page.waitForTimeout(1500);
   await page.locator('text=Skip to Run').first().click(); await page.waitForTimeout(600);
 }
-const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).first();
+const runBtn = page => page.locator('button[aria-label="Analyse this file"]').first();
 
 (async () => {
   resetMaster();
@@ -181,7 +188,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     ok(!(await anyOpen(p)), 'a dialog is open'); eq(M.log.length, 0, 'the master was called');
     eq(await p.evaluate(() => [window.HermitLicense.on(), window.HermitLicense.gate()]), [false, false]);
     eq(await p.evaluate(() => localStorage.getItem('hermit.license')), null, 'something stored');
-    await p.click('#sbf-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count()), 'menu item shown'); await p.keyboard.press('Escape');
+    await p.click('#sx2-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count()), 'menu item shown'); await p.keyboard.press('Escape');
     await pmAnalyse(p); await p.waitForFunction(() => /Live result for/.test(document.getElementById('pm-src').textContent), null, { timeout: 15000 });
     eq(M.log.length, 0, 'the master was called by an analysis'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
@@ -189,7 +196,7 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   await step('the master answers 404 on the config route: layer off, one question asked, nothing shown', async () => {
     resetMaster(); M.enabled = false; const p = await open(); await gom(p); await waitIdle(p, 800);
     ok(!(await anyOpen(p)), 'a dialog is open'); eq(M.log.filter(r => r.path.startsWith('/api/license/')).map(r => r.path), ['/api/license/config'], 'what was asked');
-    eq(await p.evaluate(() => window.HermitLicense.on()), false); await p.click('#sbf-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count())); await p.keyboard.press('Escape');
+    eq(await p.evaluate(() => window.HermitLicense.on()), false); await p.click('#sx2-set'); ok(!(await p.getByRole('menuitem', { name: 'Licence' }).count())); await p.keyboard.press('Escape');
     await pmAnalyse(p); await p.waitForFunction(() => /Live result for/.test(document.getElementById('pm-src').textContent), null, { timeout: 15000 });
     eq(callsOf('use').length, 0, 'use asked while off'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
@@ -263,7 +270,9 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   await step('code: a wrong or used-up code is refused in plain words, a good code joins the organisation', async () => {
     resetMaster(); const o = newOrg('Night Owls'), code = newCode(o, 1); const p = await open(); await gom(p); const d = open1(p, 'lc-setup'); await d.waitFor({ timeout: 6000 });
     await p.getByRole('button', { name: /I have a code/ }).click(); await p.getByLabel('Code').fill('NOPE'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(400);
-    ok(/not valid, or it is used up/.test(await d.locator('.cb-msg').textContent()), 'no message for a wrong code'); ok(await d.isVisible());
+    ok(/12 letters and numbers/.test(await d.locator('.cb-msg').textContent()), 'a short code gets no hint about the length'); ok(await d.isVisible());
+    await p.getByLabel('Code').fill('abcd-efgh-jklm'); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(400);
+    { const t = await d.locator('.cb-msg').textContent(); ok(/not valid, or it is used up/.test(t) && !/12 letters/.test(t), 'no message for a wrong code of the right length'); }
     M.forced.push({ route: 'activate', status: 429 }); await p.getByRole('button', { name: 'Activate' }).click(); await p.waitForTimeout(400); ok(/Too many tries/.test(await d.locator('.cb-msg').textContent()));
     await p.getByLabel('Code').fill('  ' + code.slice(0, 6) + ' ' + code.slice(6) + ' '); await p.getByRole('button', { name: 'Activate' }).click();
     await p.waitForFunction(() => !document.querySelector('dialog#lc-setup')); await waitIdle(p, 500);
@@ -309,6 +318,32 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     eq(await d.locator('[role=progressbar]').evaluateAll(a => a.map(x => [x.getAttribute('aria-valuenow'), x.getAttribute('aria-valuemax')])), [['4', '10'], ['7', '30'], ['7', '200']]);
     eq(await d.locator('button').allTextContents(), ['Check now', 'Leave this organisation', 'Close']); await shot(p, 'settings');
     const n0 = callsOf('status').length; await p.getByRole('button', { name: 'Check now' }).click(); await p.waitForTimeout(500); ok(callsOf('status').length > n0, 'Check now asked nothing'); await p.ctx.close();
+  });
+
+  await step('the app tells the master its workplace (labels and numbers only), once, and again only when it changes; a refusal never blocks anything', async () => {
+    resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
+    await p.waitForTimeout(8500);
+    const w1 = callsOf('workplace', 'POST'); eq(w1.length, 1, 'workplace sent ' + w1.length + ' times');
+    const wp = w1[0].body.workplace; ok(wp && typeof wp === 'object', 'no workplace object');
+    const allowed = ['environment', 'workplace_name', 'members', 'time_zone', 'area', 'channel', 'role', 'goals']; ok(Object.keys(wp).every(k => allowed.includes(k)), 'unknown keys: ' + Object.keys(wp));
+    ok(wp.workplace_name && wp.time_zone, 'name or zone missing: ' + JSON.stringify(wp)); const here = await p.evaluate(() => ({ kinds: [...new Set(ENVAPI.info().flatMap(e => e.frames || []))].join(', '), names: [...new Set(ENVAPI.info().map(e => e.name))].join(', '), ws: document.getElementById('wp-name').textContent.trim() }));
+    eq(wp.environment, here.kinds, 'environment kind'); eq(wp.area, here.names, 'environment names'); eq(wp.workplace_name, here.ws, 'workplace name');
+    eq(o.workplace, wp, 'the master did not keep it'); ok(w1[0].auth && w1[0].auth.length >= 20, 'no bearer token');
+    await p.evaluate(() => window.dispatchEvent(new Event('hermit-license-change'))); await p.waitForTimeout(3600); eq(callsOf('workplace', 'POST').length, 1, 'sent again without a change');
+    await p.evaluate(() => { document.getElementById('wp-name').textContent = 'Raid Night Guild 2'; window.dispatchEvent(new Event('hermit-license-change')); }); await p.waitForTimeout(3600);
+    eq(callsOf('workplace', 'POST').length, 2, 'not sent after a change'); eq(o.workplace.workplace_name, 'Raid Night Guild 2'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+  });
+
+  await step('Settings: Check for updates says so when the app is current, and loads the newest copy when the master has a newer one', async () => {
+    resetMaster(); const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o);
+    await gom(p); await waitIdle(p, 900); await p.evaluate(v => { const s = JSON.parse(localStorage.getItem('hermit.license') || '{}'); s.app_version = v; localStorage.setItem('hermit.license', JSON.stringify(s)); }, M.appVersion || 'v0');   /* this copy is the master's current one */
+    await p.evaluate(() => document.getElementById('sbf-set').click()); await p.waitForTimeout(300);
+    const row = p.locator('.sbm .sbm-i', { hasText: 'Check for updates' }); eq(await row.count(), 1, 'no Check for updates row');
+    const n0 = callsOf('status').length; await row.click(); await p.waitForTimeout(900); ok(callsOf('status').length > n0, 'asked nothing');
+    ok(/up to date/.test(await p.evaluate(() => (document.getElementById('lc-toast') || {}).textContent || '')), 'did not say it is up to date: ' + await p.evaluate(() => typeof window.HermitLicense + ' keys ' + Object.keys(window.HermitLicense || {}).join(',') + ' | ' + [...document.querySelectorAll('[id*=toast],[class*=toast]')].map(x => x.id + ':' + x.textContent).join(';')));
+    M.appVersion = 'v2'; await p.evaluate(() => document.getElementById('sbf-set').click());   /* the master's v2 is newer than the stored copy */ await p.waitForTimeout(300);
+    const nav = p.waitForEvent('framenavigated', { timeout: 4000 }).then(() => true, () => false);
+    await p.locator('.sbm .sbm-i', { hasText: 'Check for updates' }).click(); ok(await nav, 'the page was not reloaded for a newer version'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('Settings: Leave this organisation asks first; "No" keeps it, "Yes" forgets the token and opens the set-up window', async () => {
@@ -449,6 +484,18 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
   const shown = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && !e.closest('.lc-off'); }, sel);
   const sectionNow = p => p.evaluate(() => { const s = document.querySelector('main > section:not(.hide)'); return s && s.id; });
 
+  await step('a device set up for an organisation reads Logout, and Logout makes it leave and goes back to the sign-in page', async () => {
+    const { p } = await withFeatures({});
+    await p.evaluate(() => { const w = document.getElementById('welcome'); if (w) w.remove(); }); await p.waitForTimeout(600);
+    eq(await p.evaluate(() => document.getElementById('sbf-login').querySelector('.sbf-l').textContent), 'Logout', 'a set-up device: the last row reads Logout');
+    await p.evaluate(() => { window.__still = 1; });
+    await p.evaluate(() => { const L = window.HermitLicense, o = L.signOut; L.signOut = function () { try { return o.apply(this, arguments); } finally { try { sessionStorage.setItem('after-signout', localStorage.getItem('hermit.license') || 'none'); } catch (e) {} } }; });   // the stand-in seeds the token on every load, so what Logout left behind is read right after it ran
+    await p.click('#sbf-login'); await p.waitForTimeout(1500);
+    eq(await p.evaluate(() => sessionStorage.getItem('after-signout')), 'none', 'Logout forgot the organisation on this device');
+    ok(await p.evaluate(() => !window.__still) && !/app\.html/.test(p.url()), 'and the page leaves the app for the folder of the loader (the sign-in page), not a set-up dialog (' + p.url() + ')');
+    await p.ctx.close();
+  });
+
   await step('every option on, and an old answer with no features at all: nothing is hidden, no page is refused', async () => {
     for (const noF of [false, true]) {
       resetMaster(); M.noFeatures = noF; const o = newOrg('Night Owls'); const p = await open(); await withToken(p, o); await gom(p); await waitIdle(p, 900);
@@ -498,10 +545,16 @@ const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).
     await p.evaluate(() => show('radar')); await p.waitForTimeout(250); eq(await sectionNow(p), 'radar'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
-  await step('a group goes when every item in it is off (Reports) and the page you were on is left', async () => {
-    const { p } = await withFeatures({ results: false, patternmap: false, escalation: false, toxic: false, deescalation: false });
+  await step('a group goes when every item in it is off (Reports, which holds Stage Chart and Profiles too) and the page you were on is left', async () => {
+    const { p } = await withFeatures({ results: false, patternmap: false, escalation: false, toxic: false, deescalation: false, stage: false });
     ok(await p.evaluate(() => document.getElementById('rp-fold').classList.contains('lc-off') && document.getElementById('rp-items').classList.contains('lc-off')), 'the Reports group is still shown');
-    ok(!(await p.evaluate(() => document.getElementById('hm-fold').classList.contains('lc-off'))), 'Hermit group hidden although on'); await p.ctx.close();
+    await p.ctx.close();
+  });
+
+  await step('Reports stays while Stage Chart and Profiles are on, even with its other pages off', async () => {
+    const { p } = await withFeatures({ results: false, patternmap: false, escalation: false, toxic: false, deescalation: false });
+    ok(!(await p.evaluate(() => document.getElementById('rp-fold').classList.contains('lc-off'))), 'the Reports group went although Stage Chart and Profiles are on');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#rp-items > .nv[data-s]')].filter(b => !b.classList.contains('lc-off')).map(b => b.dataset.s).join() === 'hermit,profiles'), 'Stage chart and Profiles are the pages left in Reports'); await p.ctx.close();
   });
 
   await step('offline: the last answer\'s options still apply after a reload while the master cannot be reached', async () => {

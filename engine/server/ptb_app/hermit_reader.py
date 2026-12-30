@@ -14,7 +14,7 @@ Replacement rule (owner, 2026-11-19): no word-rule screen is needed. A message t
 Privacy: every prompt goes through callers._outgoing BEFORE the caller sees it (contact details hidden, names too when the caller hides them); the real callers do it again, which changes nothing. Nothing is stored or logged here. The result holds codes,
 numbers and statuses; the High Risk acts also hold the few words (at most 160 characters) the proof needs, in memory only, so the page's wiring must not keep them; names of the owner's roster (HERMIT_NAME_ROSTER) are replaced in them.
 Cloud consent (kept from main.py / safety_ai.py): the Claude login (claude_cli) sends text to Anthropic, so it is refused with reason `consent_required` unless `consent is True` (the tick whose words are main.CONSENT_TEXT["claude_cli"]).
-No other cloud engine is allowed. The local Ollama needs no tick. Unvalidated: no accuracy of this reader has been measured."""
+The same holds for the OpenAI login (codex_cli) and for the paid API keys (anthropic, openai: owner decision 2026-12-23, licensed customers choose their engine and pay for what they use). The local Ollama needs no tick. Unvalidated: no accuracy of this reader has been measured."""
 from __future__ import annotations
 import asyncio, inspect, time
 from collections import Counter
@@ -30,9 +30,9 @@ READER_VERSION = "hermit-reader-0.1"
 LAYERS = ("cues", "escalation", "toxic", "dem", "high_risk")
 OPTIONAL_LAYERS = ("tension",)                  # layers that run only when asked for by name (never in the default set): the tension layer is behind a setting that is OFF by default (config.tension_layer)
 ALL_LAYERS = LAYERS + OPTIONAL_LAYERS
-ENGINES = ("claude_cli", "codex_cli", "ollama")              # the only two the Safety passes accept
+ENGINES = ("claude_cli", "codex_cli", "ollama", "anthropic", "openai")     # every engine reads the same way; anthropic and openai are the paid API keys (owner decision 2026-12-23)
 DEFAULT_ENGINE = "claude_cli"                   # owner decision 2026-11-19; its readings are the teacher examples (tracks_teach.py, empathy_teach.py); the tick is still needed
-CLOUD = frozenset({"claude_cli", "codex_cli"})
+CLOUD = frozenset({"claude_cli", "codex_cli", "anthropic", "openai"})
 BREAKER = 2                                     # failed windows in a row before the rest of a layer is `unavailable` (the engine's default)
 RETRY = 1
 CALL_FAILED = frozenset({"timeout", "unavailable", "call_failed"})          # a call that failed outright: not retried
@@ -103,7 +103,7 @@ class _Guard:
 
 
 def consent_problem(engine: str, consent: Any) -> str | None:
-    """None when the engine may be used, else a code: engine_not_allowed, or consent_required (the Claude login without the tick that the text may go to Anthropic)."""
+    """None when the engine may be used, else a code: engine_not_allowed, or consent_required (a cloud engine without the tick that the text may go to Anthropic or OpenAI)."""
     if engine not in ENGINES: return "engine_not_allowed"
     if engine in CLOUD and consent is not True: return "consent_required"
     return None
@@ -126,6 +126,9 @@ def prompt_sizes() -> dict[str, dict[str, int]]:
 def _open(prepared: Sequence[Mapping]) -> list[dict]:
     """Every message is read (owner, 2026-11-19): no hand-off screen, and a pasted block, a contact-only line or a list block is read too. Their text is masked like all text (callers._outgoing) and cut like all text (400 characters for the cues)."""
     return [{**m, "hand": False, "pasted": False, "contact": False, "block": False} for m in prepared]
+
+
+LIVE_LEAD = 12                                                                         # earlier lines shown in front of the newest ones when listening live
 
 
 def _shown(prepared: Sequence[Mapping], idx: Sequence[int], lead: int) -> list[int]:
@@ -274,7 +277,7 @@ def _build(total: int, status: Mapping, cues: Mapping, esc: Sequence, tox: Seque
 
 
 async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DEFAULT_ENGINE, consent: bool = False, caller: Any = None, layers: Sequence[str] = LAYERS, progress: Callable[[int, int], Any] | None = None, teacher: list | None = None,
-                    escalation_options: Sequence[str] = (), tension_prompt: str = "v2") -> HermitRead:
+                    escalation_options: Sequence[str] = (), tension_prompt: str = "v2", live_last: int = 0) -> HermitRead:
     """Reads `prepared` (the app's message dicts: i, label, text, and optionally hand, pasted, contact, block, src_id, reply_to) with the AI. NEVER raises, except asyncio.CancelledError.
     `escalation_options`: which variants of the escalation prompt to read with (escalation_ai.system_prompt: "banter_guard", "spam_not_attack", "who_presses", "model_v2"); none (the default) is the default prompt, byte for byte. `tension_prompt`: "v1" or "v2", the instructions of the tension layer (read only when that layer runs).
     `progress(done_windows, total_windows)` is called after each window of any layer (a callback that raises never stops the reading). `caller`: replaces the real one (tests); None makes the engine's own (callers.make_caller). Without the tick for a cloud engine, or with an engine that is not allowed, nothing is sent and every message is `unavailable`."""
@@ -284,10 +287,12 @@ async def read_chat(prepared: Sequence[Mapping], *, model: str, engine: str = DE
         if problem: return _empty(prepared, layers, engine, model, problem, "unavailable")
         prep = _open(prepared)
         if not prep: return _empty(prepared, layers, engine, model, None, "missing")
+        if live_last > 0:                                                                  # live listening: only the newest lines are read for marks; everything said before stays in front of them as context
+            for k in [k for k, m in enumerate(prep) if tracks_ai.readable(m)][:-live_last]: prep[k] = {**prep[k], "ctx": True}
         real = caller if caller is not None else callers.make_caller(engine)
         if real is None: return _empty(prepared, layers, engine, model, "engine_not_allowed", "unavailable")
         counts = {l: Counter() for l in layers}; codes = {l: Counter() for l in layers}; guards = {l: _Guard(real, counts[l], codes[l], l, teacher) for l in layers}
-        esc_stats: Counter = Counter(); tox_stats: Counter = Counter(); dem_stats: Counter = Counter(); ten_stats: Counter = Counter(); lead = escalation_ai.LEAD
+        esc_stats: Counter = Counter(); tox_stats: Counter = Counter(); dem_stats: Counter = Counter(); ten_stats: Counter = Counter(); lead = escalation_ai.LEAD if live_last <= 0 else LIVE_LEAD
         budget = tracks_ai.CHARS.get(engine, tracks_ai.CHARS["ollama"])
         opts = ptb_reader.ReaderOpts(read_timeout=170.0, breaker=BREAKER, retry=RETRY); part: dict[str, tuple[int, int]] = {}
 

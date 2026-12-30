@@ -1,10 +1,10 @@
-/* Teaching dashboard (owner only): how each rater answers, how raters agree, the known-answer scores, and how the model is learning.
-   Loaded before teach.js; it uses S, api, esc, $, render, showChat and the set-up panel (toolsHTML) from teach.js when they are called. */
+/* Teaching dashboard (owner only), the first tab of Results: how the model is learning, how each rater answers, how raters agree, and the disagreements to settle.
+   Loaded before teach.js; it uses S, esc, render, showChat and setHash from teach.js when they are called. */
 const TeachDash = (() => {
   const pct = (v) => (v === null || v === undefined ? "–" : v + "%");
   const tone = (v) => (v === null || v === undefined ? "na" : v >= 80 ? "good" : v >= 60 ? "mid" : "low");
   const bar = (v) => `<svg class="mbar" width="64" height="8" viewBox="0 0 64 8" aria-hidden="true"><rect width="64" height="8" rx="4" class="mb0"/><rect width="${v === null || v === undefined ? 0 : Math.round(0.64 * v)}" height="8" rx="4" class="mb1 t-${tone(v)}"/></svg>`;
-  const lown = (p) => (p.low_n ? ' <span class="lown" title="Fewer than 30 shared chats. Do not read much into this number.">low n</span>' : "");
+  const lown = (p) => (p.low_n ? ' <span class="lown" title="Fewer than 30 shared chats. Do not read much into this number.">few answers</span>' : "");
   const cellPair = (p) => `<td class="num ${tone(p.pct)}"><b>${pct(p.pct)}</b>${bar(p.pct)}<small>${p.agree} of ${p.shared} chats${lown(p)}</small></td>`;
   const BLOCK = { tie: "Turning points", th: "Danger" };
 
@@ -42,44 +42,36 @@ const TeachDash = (() => {
   }
   function ratersHTML(d) {
     if (!d.raters.length) return '<p class="empty2">No answers yet. The numbers appear after raters answer chats.</p>';
-    return `<div class="tscroll"><table class="grid" aria-label="Raters"><thead><tr><th>Rater</th><th>Answers</th><th>Chats</th><th>Agreed with reader A</th><th>Reader B</th><th>Own marks</th><th>None</th><th>Average time</th><th>Agrees with the other raters</th><th>Known answers (only you see this)</th></tr></thead><tbody>
-      ${d.raters.map((r) => `<tr><th scope="row">${esc(r.rater_id)}${r.flag ? `<span class="flag" title="${esc(r.flag)}">Check</span>` : ""}</th><td class="num">${r.answers}</td><td class="num">${r.chats}</td>${["a", "b", "n", "z"].map((k) => `<td class="num">${r.answers ? Math.round(100 * r.share[k]) + "%" : "–"}</td>`).join("")}<td class="num">${r.avg_seconds === null ? "–" : r.avg_seconds + " s"}</td><td class="num ${tone(r.agree_pct)}"><b>${pct(r.agree_pct)}</b>${bar(r.agree_pct)}<small>${r.agree_shared ? r.agree_shared + " shared answers" : "no shared chats yet"}${r.agree_shared && r.agree_shared < d.low_n ? ' <span class="lown">low n</span>' : ""}</small></td><td>${goldText(r.gold)}</td></tr>${r.flag ? `<tr class="flagrow"><td colspan="10"><b>${esc(r.rater_id)}:</b> ${esc(r.flag)}</td></tr>` : ""}`).join("")}</tbody></table></div>
-      <p class="sub">Reader A and reader B are the two readers of each chat (usually Ollama and Claude). "Agreed with" counts how often the rater picked that reader's marks.</p>`;
+    return `<div class="tscroll"><table class="grid" aria-label="Raters"><thead><tr><th>Rater</th><th>Answers</th><th>Chats</th><th>Picked reader A</th><th>Picked reader B</th><th>Own marks</th><th>No marks</th><th>Average time</th><th>Agrees with the other raters</th><th>Known answers (only you see this)</th></tr></thead><tbody>
+      ${d.raters.map((r) => `<tr><th scope="row">${esc(r.rater_id)}${r.flag ? `<span class="flag" title="${esc(r.flag)}">Check</span>` : ""}</th><td class="num">${r.answers}</td><td class="num">${r.chats}</td>${["a", "b", "n", "z"].map((k) => `<td class="num">${r.answers ? Math.round(100 * r.share[k]) + "%" : "–"}</td>`).join("")}<td class="num">${r.avg_seconds === null ? "–" : r.avg_seconds + " s"}</td><td class="num ${tone(r.agree_pct)}"><b>${pct(r.agree_pct)}</b>${bar(r.agree_pct)}<small>${r.agree_shared ? r.agree_shared + " shared answers" : "no shared chats yet"}${r.agree_shared && r.agree_shared < d.low_n ? ' <span class="lown">few answers</span>' : ""}</small></td><td>${goldText(r.gold)}</td></tr>${r.flag ? `<tr class="flagrow"><td colspan="10"><b>${esc(r.rater_id)}:</b> ${esc(r.flag)}</td></tr>` : ""}`).join("")}</tbody></table></div>
+      <p class="sub">Reader A and reader B are the two readers of each chat, usually Ollama and Claude. The "Picked" columns show how often the rater chose that reader's marks.</p>`;
   }
   function pairsHTML(d) {
     if (!d.pairs.length) return '<p class="empty2">No two raters have answered the same chat yet.</p>';
     return `<div class="tscroll"><table class="grid" aria-label="Agreement between raters"><thead><tr><th>Raters</th><th>Turning points: T, I and E on exactly the same messages</th><th>Danger: both say Toxic or High Risk is there, or both say not</th></tr></thead><tbody>${d.pairs.map((p) => `<tr><th scope="row">${esc(p.a)} and ${esc(p.b)}</th>${cellPair(p.tie)}${cellPair(p.danger)}</tr>`).join("")}</tbody></table></div>
-      <p class="sub">Only chats both raters answered count. A chat a rater left for someone else does not count. "Low n" means fewer than ${d.low_n} shared chats.</p>`;
+      <p class="sub">Only chats both raters answered count. A chat a rater left for someone else does not count. "Few answers" means fewer than ${d.low_n} shared chats, so the percentage can swing a lot.</p>`;
   }
   function disHTML(d) {
     if (!d.disagreement_count) return '<p class="empty2">No disagreements. Every shared answer matches.</p>';
     const rows = d.disagreements.slice(0, 40);
     return `<p class="sub">${d.disagreement_count} ${d.disagreement_count === 1 ? "answer where" : "answers where"} raters differ. Open one, then answer it yourself. Your answer is the newest, so it is the one the training file uses.</p>
-      <ul class="dislist">${rows.map((x) => `<li><div><b>${esc(x.item)}</b> <span class="blk2">${BLOCK[x.block]}</span>${x.gold ? ' <span class="badge gold">Known answer</span>' : ""}<ul>${x.picks.map((p) => `<li><b>${esc(p.rater_id)}</b> ${esc(p.says)}</li>`).join("")}</ul></div><button class="b chg" data-adj="${esc(x.item)}">Open this chat</button></li>`).join("")}</ul>${d.disagreement_count > rows.length ? `<p class="sub">Showing the first ${rows.length}.</p>` : ""}`;
+      <ul class="dislist">${rows.map((x) => `<li><div><b>${esc(x.item)}</b> <span class="blk2">${BLOCK[x.block]}</span>${x.gold ? ' <span class="badge gold">Known answer</span>' : ""}<ul>${x.picks.map((p) => `<li><b>${esc(p.rater_id)}</b> ${esc(p.says)}</li>`).join("")}</ul></div><button class="btn small" type="button" data-adj="${esc(x.item)}">Open this chat</button></li>`).join("")}</ul>${d.disagreement_count > rows.length ? `<p class="sub">Showing the first ${rows.length}.</p>` : ""}`;
   }
 
-  function html() {
-    const D = S.dash;
-    if (!D) return `<main class="dashpage"><h2>Teaching dashboard</h2><p>Loading…</p></main>`;
+  /* The body of the Teaching dashboard tab on the Results page. D is the answer of /api/teach/dashboard. */
+  function body(D) {
     const anyAnswers = D.raters.reduce((s, r) => s + r.answers, 0);
-    return `<main class="dashpage"><div class="dashhead"><h2>Teaching dashboard</h2><p class="sub">${D.raters.length} ${D.raters.length === 1 ? "rater" : "raters"} · ${anyAnswers} answers · ${D.gold_items} known-answer ${D.gold_items === 1 ? "chat" : "chats"}. Raters are shown by ID. Only you see this page.</p></div>
+    return `<p class="lead">${D.raters.length} ${D.raters.length === 1 ? "rater" : "raters"}, ${anyAnswers} answers and ${D.gold_items} known-answer ${D.gold_items === 1 ? "chat" : "chats"}. Raters are shown by ID. Only you see this page.</p>
       <section class="panel" aria-labelledby="h-model"><h2 id="h-model">How is the model learning?</h2>${modelsHTML(D.models)}</section>
       <section class="panel" aria-labelledby="h-raters"><h2 id="h-raters">Raters</h2>${ratersHTML(D)}</section>
       <section class="panel" aria-labelledby="h-pairs"><h2 id="h-pairs">How the raters agree with each other</h2>${pairsHTML(D)}</section>
-      <section class="panel" aria-labelledby="h-dis"><h2 id="h-dis">Disagreements to settle</h2>${disHTML(D)}</section>
-      ${toolsHTML()}<div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div></main>`;
+      <section class="panel" aria-labelledby="h-dis"><h2 id="h-dis">Disagreements to settle</h2>${disHTML(D)}</section>`;
   }
   function wire() {
-    wireTools();
     document.querySelectorAll("[data-adj]").forEach((b) => (b.onclick = async () => {
       try { await showChat(b.dataset.adj); S.view = "play"; setHash("rate"); S.msg = "Answer this chat yourself. Your answer replaces the others in the training file."; render(); window.scrollTo(0, 0); }
       catch (e) { S.msg = e.message; render(); }
     }));
   }
-  async function open() {
-    S.view = "dash"; S.dash = null; S.tdata = null; render();
-    try { const [d] = await Promise.all([api("/api/teach/dashboard"), loadTools()]); S.dash = d; } catch (e) { S.msg = e.message; S.view = "play"; }
-    render();
-  }
-  return { html, wire, open, modelsHTML, pct, tone };
+  return { body, wire, modelsHTML, pct, tone };
 })();

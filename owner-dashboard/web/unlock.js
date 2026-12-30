@@ -22,13 +22,13 @@
   $("u-allow").addEventListener("click", async () => {
     if (!pending || busy) return; busy = true; const o = pending;
     try {
-      const d = await api("/api/owner/unlock", { origin: o });
+      const d = await api("api/owner/unlock", { origin: o });
       toApp({ type: "hermit-owner-unlock", token: d.token, expires: d.expires }, o);
       done("Allowed. The Hermit page can change the engine settings until " + new Date(d.expires * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ". You can close this tab.");
     } catch (e) { done(e.message || "It did not work.", true); toApp({ type: "hermit-owner-unlock", cancelled: true }, o); } finally { busy = false; }
   });
   $("u-cancel").addEventListener("click", () => { if (!pending) return; toApp({ type: "hermit-owner-unlock", cancelled: true }, pending); done("Cancelled. Nothing was allowed."); });
-  api("/api/owner/unlock").then((d) => {
+  api("api/owner/unlock").then((d) => {
     origins = d.app_origins || [];
     for (const o of origins) toApp({ type: "hermit-owner-unlock-ready" }, o);       // only the window at that origin receives it
     say("Waiting for the Hermit app ...");

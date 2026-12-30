@@ -9,8 +9,8 @@ No message text is written to a log. The IP address is used for a counter in mem
 from __future__ import annotations
 import contextlib, hashlib, hmac, json, logging, os, re, secrets, threading, time
 from urllib.parse import parse_qs, urlsplit
-import config, store
-import mailer
+import atrest, config, store
+import mailout, mail_html
 import teach_ingest as I
 import teach_patterns as P
 import teach_store as T
@@ -38,7 +38,9 @@ WORKER_PER_MINUTE = 120        # calls on the worker routes per address
 WORKER_BAD_KEYS = 20           # wrong or missing keys per address in WORKER_BAD_WINDOW seconds, then 429
 WORKER_BAD_WINDOW = 600
 PERMANENT_REASONS = ("no_windows",)      # a fail reason that ends the chat at once (the chat has no window of 4 messages), as the in-process worker does
-WORKER_PATHS = ("/api/contribute/inbox/pending", "/api/contribute/inbox/complete", "/api/contribute/inbox/fail")
+WORKER_PATHS = ("/api/contribute/inbox/pending", "/api/contribute/inbox/complete", "/api/contribute/inbox/fail",
+                "/api/contribute/worker/export/train", "/api/contribute/worker/export/heldout",
+                "/api/contribute/worker/status")     # the last two: the Mac training agent fetches the Teach exports with the same worker key
 
 INBOX_DDL = """
 CREATE TABLE IF NOT EXISTS contrib_inbox(chat_id TEXT PRIMARY KEY, install_id TEXT NOT NULL, content_hash TEXT NOT NULL, messages TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL,
@@ -68,6 +70,24 @@ def _setup(c) -> None:
         c.executescript("ALTER TABLE contrib_inbox RENAME TO contrib_inbox_old;" + INBOX_DDL +
                         "INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created, state, attempts, not_before) "
                         "SELECT chat_id, install_id, content_hash, messages, size, created, state, attempts, not_before FROM contrib_inbox_old; DROP TABLE contrib_inbox_old;")
+    if "claude" not in {r[1] for r in c.execute("PRAGMA table_info(contrib_inbox)").fetchall()}:
+        c.execute("ALTER TABLE contrib_inbox ADD COLUMN claude INTEGER NOT NULL DEFAULT 0")          # 1: shared under an agreement that names Claude as a reader
+
+
+def claude_wanted(flag) -> bool:
+    """Whether Claude reads this chat beside Hermit: the person agreed to it, and the owner's Claude login switch is on."""
+    import engine_connector
+    return bool(flag) and engine_connector._claude_login_on()
+
+
+def claude_here() -> bool:
+    """Whether the engine this process reads with has both Hermit and Claude."""
+    import engine_connector
+    try:
+        engines = {e["key"]: e for e in engine_connector._get("/api/options", 5)["engines"]}
+    except Exception:
+        return False
+    return all(engines.get(k, {}).get("available") for k in ("ollama", "claude_cli"))
 
 
 @contextlib.contextmanager
@@ -194,9 +214,12 @@ def _too_many(key: str) -> bool:
 
 
 # ---- mail notices for the master (no personal data)
-def _notify(subject: str, body: str, kind: str) -> None:
+def _notify(subject: str, body: str, kind: str, html: str | None = None) -> None:
     def go():
-        mailer.send(config.MASTER_EMAIL, subject, body, kind)
+        if html:
+            mailout.send(config.MASTER_EMAIL, subject, body, kind, html=html)
+        else:
+            mailout.send(config.MASTER_EMAIL, subject, body, kind)
     if SYNC_MAIL:
         go()
     else:
@@ -331,6 +354,12 @@ def register(h) -> None:
     cur = terms(product)
     if b.get("terms_version") != cur["version"] or b.get("terms_hash") != cur["hash"]:
         return _fail(h, 409, "The terms have changed. Fetch them again.")
+    iid, token = give(product, cur)
+    _reply(h, 200, {"install_id": iid, "token": token})
+
+
+def give(product: str, cur: dict) -> tuple[str, str]:
+    """Records one "yes" to the sharing terms `cur` and makes the install that may share: (install id, its token)."""
     token = secrets.token_urlsafe(32)
     with _db(immediate=True) as c:
         iid = _install_id(c)
@@ -339,8 +368,10 @@ def register(h) -> None:
         total = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM contrib_installs").fetchone()
     log.info("contribute register %s terms=%s", iid, cur["version"])
     _notify(f"{'Phantom' if product == 'phantom' else 'Hermit'}: a person agreed to share chats ({iid})",
-            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {cur['version']}\nInstalls so far: {total[0]} ({total[1] or 0} not revoked)\n\nThis notice holds no personal data.\n", "contribute.register")
-    _reply(h, 200, {"install_id": iid, "token": token})
+            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {cur['version']}\nInstalls so far: {total[0]} ({total[1] or 0} not revoked)\n\nThis notice holds no personal data.\n", "contribute.register",
+            mail_html.render("phantom" if product == "phantom" else "hermit", "New chat sharer", "A person agreed to share chats to help teach " + ("Phantom" if product == "phantom" else "Hermit") + ". This notice holds no personal data.",
+                             [("Install", iid), ("Terms version", cur["version"]), ("Installs so far", f"{total[0]} ({total[1] or 0} still sharing)"), ("Time", _stamp())], "Open Teach in Master", f"{config.PUBLIC_URL}/teach.html"))
+    return iid, token
 
 
 def _valid_messages(raw) -> list[dict] | None:
@@ -363,6 +394,9 @@ def chat(h) -> None:
     inst = _auth(h)
     if not inst:
         return _fail(h, 401, "Not allowed")
+    cur = terms(inst["product"])
+    if (inst["terms_version"], inst["terms_hash"]) != (cur["version"], cur["hash"]):
+        return _fail(h, 409, "The sharing terms changed. Read and agree again in Settings, under Sharing for training.")
     b = _json_body(h, MAX_BODY)
     if b.get("rights") is not True:
         return _fail(h, 400, "Confirm that you have the right to share this chat")
@@ -382,7 +416,7 @@ def chat(h) -> None:
         if r["day"] == day and r["day_count"] >= DAILY_CAP:
             return _fail(h, 429, f"At most {DAILY_CAP} chats a day. Try again tomorrow.")
         c.execute("UPDATE contrib_installs SET day=?, day_count=? WHERE install_id=?", (day, (r["day_count"] + 1) if r["day"] == day else 1, inst["install_id"]))
-        c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created) VALUES(?,?,?,?,?,?)", (cid, inst["install_id"], chash, body, len(body), _now()))
+        c.execute("INSERT INTO contrib_inbox(chat_id, install_id, content_hash, messages, size, created, claude) VALUES(?,?,?,?,?,?,?)", (cid, inst["install_id"], chash, atrest.enc_text(body), len(body), _now(), int(inst["product"] == "hermit")))
         pos = c.execute("SELECT COUNT(*) FROM contrib_inbox WHERE state IN ('pending','working','leased')").fetchone()[0]
     log.info("contribute chat accepted %s messages=%d", inst["install_id"], len(masked))
     start_worker()
@@ -413,7 +447,9 @@ def revoke(h) -> None:
     store.audit("contributor:" + iid, "contribute.revoke", None, f"{gone} windows")
     log.info("contribute revoke %s inbox=%d items=%d", iid, waiting, gone)
     _notify(f"Hermit: a person stopped sharing ({iid})",
-            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {inst['terms_version']}\nChats removed from the waiting list: {waiting}\nWindows removed from the queue: {gone}\n\nThis notice holds no personal data.\n", "contribute.revoke")
+            f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {inst['terms_version']}\nChats removed from the waiting list: {waiting}\nWindows removed from the queue: {gone}\n\nThis notice holds no personal data.\n", "contribute.revoke",
+            mail_html.render("hermit", "A sharer stopped sharing", "A person withdrew consent to share chats. Their waiting chats and queued windows were deleted. This notice holds no personal data.",
+                             [("Install", iid), ("Terms version", inst["terms_version"]), ("Chats removed from the waiting list", waiting), ("Windows removed from the queue", gone), ("Time", _stamp())], "Open Teach in Master", f"{config.PUBLIC_URL}/teach.html"))
     _reply(h, 200, {"revoked": True, "inbox_deleted": waiting, "items_deleted": gone})
 
 
@@ -482,8 +518,12 @@ def _link(install_id: str, item_id: str) -> None:
 def _next():
     now = _now()
     with _db(immediate=True) as c:
-        r = c.execute("SELECT chat_id, install_id, messages, attempts FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created LIMIT 1", (now,)).fetchone()
+        rows = c.execute("SELECT chat_id, install_id, messages, attempts, claude FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created", (now,)).fetchall()
+        both = any(claude_wanted(x["claude"]) for x in rows) and claude_here()
+        r = next((x for x in rows if both or not claude_wanted(x["claude"])), None)
         if not r:
+            if rows:                                                     # waiting for Claude: look again later
+                return None, now + RETRY_DELAY
             return None, c.execute("SELECT MIN(not_before) FROM contrib_inbox WHERE state='pending'").fetchone()[0]
         c.execute("UPDATE contrib_inbox SET state='working' WHERE chat_id=?", (r["chat_id"],))
         return dict(r), None
@@ -516,11 +556,14 @@ def _run_one(row: dict) -> None:
                 break
         time.sleep(BUSY_WAIT)
     try:
-        msgs = json.loads(row["messages"])
-        I.process(job, msgs, False, id_prefix=_prefix_for(row["install_id"]), on_item=lambda item: _link(row["install_id"], item))
+        msgs = json.loads(atrest.dec_text(row["messages"]))
+        claude = claude_wanted(row.get("claude"))
+        I.process(job, msgs, claude, 1.0 if claude else 0.10, id_prefix=_prefix_for(row["install_id"]), on_item=lambda item: _link(row["install_id"], item))
         _finish(row["chat_id"], "done", row["attempts"] + 1)
     except I.Cancelled:
         pass                                                              # revoked: the row is already gone
+    except atrest.Locked:                                                 # the storage key is missing or wrong: the chat waits, and no try is counted against it
+        _finish(row["chat_id"], "retry", row["attempts"], RETRY_DELAY)
     except Exception as e:
         log.warning("contribute chat could not be read: %s", type(e).__name__)
         n = row["attempts"] + 1
@@ -598,27 +641,38 @@ def _expire_leases(c, now: int) -> None:
             c.execute("UPDATE contrib_inbox SET state='pending', attempts=?, lease_until=0, not_before=? WHERE chat_id=?", (n, now, r["chat_id"]))
 
 
-def lease(limit: int, now: int | None = None) -> list[dict]:
+def lease(limit: int, now: int | None = None, both: bool = False) -> list[dict]:
     """Leases up to `limit` waiting chats for LEASE_SECONDS, oldest first. Returns [{"chat_id", "messages": [{who, text, at}]}] (the masked text; never the install id)."""
     now = _now() if now is None else now
     out = []
     with _db(immediate=True) as c:
         _expire_leases(c, now)
-        for r in c.execute("SELECT chat_id, messages FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created, chat_id LIMIT ?", (now, limit)).fetchall():
+        for r in c.execute("SELECT chat_id, messages, claude FROM contrib_inbox WHERE state='pending' AND not_before<=? ORDER BY created, chat_id", (now,)).fetchall():
+            if len(out) >= limit:
+                break
+            claude = claude_wanted(r["claude"])
+            if claude and not both:                                      # it waits for a worker that can read with Hermit and Claude
+                continue
             c.execute("UPDATE contrib_inbox SET state='leased', lease_until=? WHERE chat_id=?", (now + LEASE_SECONDS, r["chat_id"]))
-            out.append({"chat_id": r["chat_id"], "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(r["messages"])]})
+            out.append({"chat_id": r["chat_id"], **({"claude": True} if claude else {}), "messages": [{"who": m["who"], "text": m["text"], "at": m.get("at")} for m in json.loads(atrest.dec_text(r["messages"]))]})
     return out
 
 
 def worker_get(h, p: str) -> None:
-    if p != WORKER_PATHS[0]:
+    if p not in (WORKER_PATHS[0], WORKER_PATHS[3], WORKER_PATHS[4]):
         return _fail(h, 404, "Not found")
     if not _worker_gate(h):
         return
+    if p in (WORKER_PATHS[3], WORKER_PATHS[4]):                     # Teach answers for training on the owner's Mac: the same rows as the owner's export (masked, consent only, no gold)
+        held = p.endswith("heldout")
+        rows = T.export_rows(held)
+        store.audit("mac", "teach.export." + ("heldout" if held else "train"), None, f"{len(rows)} rows, worker key")
+        body = ("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + ("\n" if rows else "")).encode()
+        return h._send(200, body, "application/x-ndjson")
     q = parse_qs(urlsplit(h.path).query).get("limit", ["1"])[0]
     if not q.isdigit() or not 1 <= int(q) <= PULL_MAX:
         return h._json(400, {"error": f"limit is a number from 1 to {PULL_MAX}"})
-    chats = lease(int(q))
+    chats = lease(int(q), both=parse_qs(urlsplit(h.path).query).get("claude", [""])[0] == "1")
     if chats:
         log.info("contribute lease chats=%d", len(chats))
     h._json(200, {"chats": chats})
@@ -650,8 +704,8 @@ def _check_item(it) -> dict:
         raise ValueError("a and b are objects")
     T._clean_marks(a, len(clean)); T._clean_marks(b, len(clean))               # marks inside the window, as add_item will check again
     ra, rb = it.get("reader_a") or "ollama", it.get("reader_b") or "rules"
-    if ra not in ("ollama", "rules") or rb not in ("ollama", "rules"):
-        raise ValueError("readers are ollama or rules (the Claude reader is off for shared chats)")
+    if ra not in ("ollama", "rules") or rb not in ("ollama", "rules", "claude"):
+        raise ValueError("readers are ollama, rules or claude")
     stages = it.get("stages")
     if stages is not None and not isinstance(stages, list):
         raise ValueError("stages is a list")
@@ -678,7 +732,7 @@ def complete(h) -> None:
     args = [_check_item(it) for it in items]                                    # all checked before any is stored
     with _db(immediate=True) as c:
         _expire_leases(c, _now())
-        row = c.execute("SELECT install_id, state FROM contrib_inbox WHERE chat_id=?", (cid,)).fetchone()
+        row = c.execute("SELECT install_id, state, claude FROM contrib_inbox WHERE chat_id=?", (cid,)).fetchone()
         live = row and c.execute("SELECT 1 FROM contrib_installs WHERE install_id=? AND revoked_at IS NULL", (row["install_id"],)).fetchone()
     if not row or not live:
         return _gone(h)                                                         # revoked while the chat was being read: nothing is stored
@@ -686,6 +740,8 @@ def complete(h) -> None:
         return h._json(200, {"ok": True, "already_done": True, "added": 0, "skipped": 0})
     if row["state"] not in ("leased", "pending"):
         return h._json(409, {"error": "This chat is not waiting for the pull worker"})
+    if not row["claude"] and any(a["reader_b"] == "claude" for a in args):
+        return h._json(400, {"error": "This chat was not shared for Claude to read"})
     added = skipped = 0
     if _prefix_for(row["install_id"]) == "phn-":                                # a chat shared from Phantom belongs to the Phantom engine's pool
         for a in args:
@@ -728,12 +784,42 @@ def fail(h) -> None:
     h._json(200, {"ok": True, "released": True, "state": state})
 
 
+TRAINER_PATHS = (WORKER_PATHS[3], WORKER_PATHS[4], WORKER_PATHS[5])          # the three routes of the Mac training agent
+TRAINER_STATES = ("starting", "running", "completed", "failed", "stopped")
+
+
+def _clip(v, n):
+    return str(v)[:n] if isinstance(v, (str, int, float)) and not isinstance(v, bool) else None
+
+
+def clean_trainer_status(b: dict) -> dict:
+    """What the Mac training agent may tell Master: a job id, a state, the step it is on and plain numbers. Text is cut short and only known fields are kept; no chat text ever belongs here."""
+    st = _clip(b.get("state"), 20)
+    if st not in TRAINER_STATES:
+        raise ValueError("bad state")
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    steps = [{"name": _clip(x.get("name"), 40), "at": num(x.get("at"))} for x in (b.get("steps") or [])[-20:] if isinstance(x, dict)]
+    counts = {k: int(b["dataset"][k]) for k in ("items", "train", "valid") if isinstance(b.get("dataset"), dict) and isinstance(b["dataset"].get(k), int)}
+    return {"job": _clip(b.get("job"), 60), "kind": _clip(b.get("kind"), 20), "state": st, "step": _clip(b.get("step"), 40), "started": num(b.get("started")),
+            "finished": num(b.get("finished")), "error": _clip(b.get("error"), 300), "steps": steps, "dataset": counts, "received": int(time.time())}
+
+
+def trainer_status() -> dict | None:
+    try:
+        return json.loads(store.get_setting("trainer_status", "") or "null")
+    except ValueError:
+        return None
+
+
 def worker_post(h, p: str) -> None:
-    if p not in WORKER_PATHS[1:]:
+    if p not in WORKER_PATHS[1:3] + (WORKER_PATHS[5],):
         return _fail(h, 404, "Not found")
     if not _worker_gate(h):
         return
     try:
+        if p == WORKER_PATHS[5]:
+            store.set_setting("trainer_status", json.dumps(clean_trainer_status(_json_body(h, 8192))))
+            return h._json(200, {"ok": True})
         complete(h) if p == WORKER_PATHS[1] else fail(h)
     except _TooBig:
         h._json(413, {"error": "That is too much to send at once"})
@@ -752,7 +838,7 @@ def contributors() -> dict:
         states = {r[0]: r[1] for r in c.execute("SELECT state, COUNT(*) FROM contrib_inbox GROUP BY state")}
     inbox = {"waiting": states.get("pending", 0), "reading": states.get("working", 0) + states.get("leased", 0), "failed": states.get("failed", 0), "done": states.get("done", 0), "mode": config.CONTRIB_WORKER}
     return {"inbox": inbox, "installs": [{"install_id": r["install_id"], "consented_at": r["created"], "terms_version": r["terms_version"], "chats": r["chats"], "pending": r["pending"],
-                          "windows": r["windows"], "revoked_at": r["revoked_at"]} for r in rows], "outbox": len(mailer.list_outbox())}
+                          "windows": r["windows"], "revoked_at": r["revoked_at"]} for r in rows], "outbox": len(mailout.list_outbox())}
 
 
 def send_invite(email: str, rater_id: str, link: str) -> str:
@@ -764,4 +850,8 @@ def send_invite(email: str, rater_id: str, link: str) -> str:
             "It takes a few minutes per chat and you can stop any time.\n\n"
             "Please keep every chat you see confidential. Do not copy, share or discuss them. You will be asked to agree to this in writing the first time you sign in.\n\n"
             f"Questions: write to {config.MASTER_EMAIL}.\n")
-    return mailer.send(email, "Your invitation to rate chats for Felixa Hermit", body, "invite")
+    html = mail_html.to_customer("Rate chats for Felixa Hermit",
+                                 "You have been invited to help rate chats. Choose your own password and set up your authenticator; the link works for 72 hours. You read short chats with the speakers shown as P1, P2 and so on, "
+                                 f"and mark where the mood turns tense. Please keep every chat confidential. Questions: write to {config.MASTER_EMAIL}.",
+                                 [("Your rater ID", rater_id)], "Choose your password", url)
+    return mailout.send(email, "Your invitation to rate chats for Felixa Hermit", body, "invite", html=html)

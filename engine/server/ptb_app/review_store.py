@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
-from . import mask, review_vocab as V
+from . import atrest, mask, review_vocab as V
 
 log = logging.getLogger("ptb")
 APP_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -150,7 +150,7 @@ def exports_dir() -> Path:
     return data_dir() / EXPORTS_NAME
 
 
-_OURS = frozenset({DB_NAME, DB_NAME + "-journal", DB_NAME + "-wal", DB_NAME + "-shm", EXPORTS_NAME, ".gitignore"})
+_OURS = frozenset({"speed.json", DB_NAME, DB_NAME + "-journal", DB_NAME + "-wal", DB_NAME + "-shm", EXPORTS_NAME, ".gitignore"})
 
 
 def _ours(p: Path) -> bool:
@@ -307,7 +307,7 @@ def _decode(r: sqlite3.Row) -> dict:
     j = lambda s, d: (json.loads(s) if s else d)
     return {"id": r["id"], "created_at": r["created_at"], "updated_at": r["updated_at"], "reviewer": r["reviewer"], "item_type": r["item_type"], "item_key": r["item_key"], "item_ref": r["item_ref"],
             "engine": j(r["engine"], {}), "engine_sig": r["engine_sig"], "versions": j(r["versions"], {}), "engine_level": r["engine_level"], "engine_confidence": r["engine_confidence"],
-            "engine_band": r["engine_band"], "verdict": r["verdict"], "reasons": j(r["reasons"], []), "excerpts": j(r["excerpts"], []), "context_before": j(r["context_before"], []),
+            "engine_band": r["engine_band"], "verdict": r["verdict"], "reasons": j(r["reasons"], []), "excerpts": j(atrest.dec_text(r["excerpts"]), []), "context_before": j(atrest.dec_text(r["context_before"]), []),
             "roles": j(r["roles"], None), "run_hash": r["run_hash"]}
 
 
@@ -357,13 +357,14 @@ def rescreen(con: sqlite3.Connection) -> int:
     changed = 0; share = {"memo": {}, "check": RI._joined_check(), "masks": {}}                  # the same lines come back again and again: each is screened and masked once
     with con:
         for r in con.execute("SELECT id, reviewer, excerpts, context_before FROM reviews ORDER BY id").fetchall():
-            try: before_old = json.loads(r["context_before"] or "[]"); ex_old = json.loads(r["excerpts"] or "[]")
+            was_ex, was_before = atrest.dec_text(r["excerpts"]), atrest.dec_text(r["context_before"])       # outside the try: a locked store must stop here, never read as empty
+            try: before_old = json.loads(was_before or "[]"); ex_old = json.loads(was_ex or "[]")
             except ValueError: before_old, ex_old = [], []
             before, ex = _screened_raw(_lines(before_old, MAX_CONTEXT), _lines(ex_old, MAX_EXCERPTS), share)
             name = r["reviewer"] if r["reviewer"] and not _held_name(r["reviewer"]) else DEFAULT_REVIEWER
             new = (json.dumps(ex, ensure_ascii=False), json.dumps(before, ensure_ascii=False), name)
-            if new != (r["excerpts"], r["context_before"], r["reviewer"]):
-                con.execute("UPDATE reviews SET excerpts=?, context_before=?, reviewer=? WHERE id=?", (*new, r["id"])); changed += 1
+            if new != (was_ex, was_before, r["reviewer"]):
+                con.execute("UPDATE reviews SET excerpts=?, context_before=?, reviewer=? WHERE id=?", (atrest.enc_text(new[0]), atrest.enc_text(new[1]), new[2], r["id"])); changed += 1
         m = con.execute("SELECT value FROM meta WHERE key='reviewer'").fetchone()
         if m is not None and _held_name(m["value"]): con.execute("UPDATE meta SET value=? WHERE key='reviewer'", (DEFAULT_REVIEWER,))
     return changed
@@ -592,7 +593,7 @@ class ReviewStore:
                     run = self._hash(con, material); sig = engine_sig(r["engine"], r["versions"])
                     old = con.execute("SELECT id FROM reviews WHERE run_hash=? AND engine_sig=? AND item_type=? AND item_ref=?", (run, sig, r["item_type"], r["item_ref"])).fetchone()
                     vals = (r["reviewer"], r["item_key"], json.dumps(r["engine"]), json.dumps(r["versions"]), r["engine_level"], r["engine_confidence"], r["engine_band"], r["verdict"],
-                            json.dumps(r["reasons"]), json.dumps(r["excerpts"], ensure_ascii=False), json.dumps(r["context_before"], ensure_ascii=False), json.dumps(r["roles"]) if r["roles"] else None)
+                            json.dumps(r["reasons"]), atrest.enc_text(json.dumps(r["excerpts"], ensure_ascii=False)), atrest.enc_text(json.dumps(r["context_before"], ensure_ascii=False)), json.dumps(r["roles"]) if r["roles"] else None)
                     if old is None:
                         cur = con.execute("INSERT INTO reviews (created_at, updated_at, reviewer, item_type, item_key, item_ref, engine, engine_sig, versions, engine_level, engine_confidence, engine_band, "
                                           "verdict, reasons, excerpts, context_before, roles, run_hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

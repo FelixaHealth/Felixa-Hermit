@@ -51,7 +51,7 @@ class AppDocs(Base):
         main = text[text.index("<main"):]
         self.assertEqual([h for h in re.findall(r'<a [^>]*href="([^"]*)"', main) if not h.startswith("#")], [])
         head = text[:text.index("<main")]
-        self.assertIn('href="/"', head); self.assertIn('href="/licences.html"', head)
+        self.assertIn('href="./"', head); self.assertIn('href="licences.html"', head)       # relative, so the Master also works under a path
 
     def test_the_stylesheet_is_served_with_the_right_type_and_defines_the_variables_the_figures_use(self):
         s, body, r = self.get("/appdocs.css"); self.assertEqual(s, 200); self.assertTrue(r.getheader("Content-Type").startswith("text/css"))
@@ -61,11 +61,11 @@ class AppDocs(Base):
         text, _ = self.page()
         self.assertRegex(text, r"(?i)engine")                                  # owner only on purpose: these pages say what a customer must not read
 
-    def test_the_owner_page_links_to_it_for_owners_only(self):
-        with open(os.path.join(config.WEB if hasattr(config, "WEB") else os.path.join(os.path.dirname(__file__), "..", "web"), "index.html"), encoding="utf8") as f: idx = f.read()
-        self.assertIn('id="docslink" href="/appdocs.html" hidden', idx)
-        with open(os.path.join(os.path.dirname(__file__), "..", "web", "app.js"), encoding="utf8") as f: js = f.read()
-        self.assertIn("$('docslink').hidden = !me.is_owner;", js)
+    def test_the_owner_menu_links_to_it_for_owners_only(self):
+        # the Master's side menu (sidemenu.js) builds its items from /api/me; the documentation entry is added only for the owner
+        with open(os.path.join(os.path.dirname(__file__), "..", "web", "sidemenu.js"), encoding="utf8") as f: js = f.read()
+        self.assertIn('if (owner) groups.push({ k: "about", label: "About"', js); self.assertIn('["appdocs", "App documentation", "appdocs.html"', js)      # the owner's About group holds it
+        self.assertIn('"appdocs.html"', js)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body.mlogin{display:grid;place-items:center;padding:24px 0;overflow:auto;color:#f5efe4;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse 80% 55% at 50% 30%,#2a1a08 0,#10100f 40%,#06080c 100%)}
+body.mlogin::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1.4px 1.4px at 12% 22%,rgba(255,214,130,.7),transparent),radial-gradient(1.2px 1.2px at 82% 18%,rgba(255,214,130,.55),transparent),radial-gradient(1.6px 1.6px at 70% 74%,rgba(255,200,110,.5),transparent),radial-gradient(1.2px 1.2px at 24% 80%,rgba(255,214,130,.6),transparent),radial-gradient(1px 1px at 48% 10%,rgba(255,236,190,.6),transparent),radial-gradient(1.4px 1.4px at 90% 52%,rgba(255,214,130,.5),transparent)}
+.frame{position:relative;width:min(400px,calc(100vw - 32px));min-height:540px;padding:34px 30px 28px;text-align:center;border-radius:18px;background:linear-gradient(180deg,rgba(24,18,8,.92),rgba(10,9,7,.94));border:2px solid transparent;
+ background-image:linear-gradient(180deg,#181208,#0a0907),linear-gradient(135deg,#fff0a0 0%,#ffc21a 30%,#a8720d 55%,#ffd75e 80%,#ff9a1f 100%);background-origin:border-box;background-clip:padding-box,border-box;
+ box-shadow:0 0 0 1px rgba(255,194,26,.25),0 0 0 7px #0a0907,0 0 0 8px rgba(255,194,26,.55),0 0 46px rgba(255,170,40,.28),0 24px 60px rgba(0,0,0,.6)}
+.tab{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:3px 18px;border-radius:999px;font:700 12px/18px system-ui;letter-spacing:.32em;text-indent:.32em;color:#1a1203;background:linear-gradient(180deg,#fff0a0,#ffc21a 50%,#d9890f);box-shadow:0 2px 12px rgba(255,170,40,.5)}
+.corner{position:absolute;width:16px;height:16px;border:2px solid #ffd75e;pointer-events:none}
+.c1{top:9px;left:9px;border-right:0;border-bottom:0;border-top-left-radius:8px}.c2{top:9px;right:9px;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.c3{bottom:9px;left:9px;border-right:0;border-top:0;border-bottom-left-radius:8px}.c4{bottom:9px;right:9px;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.sub{margin:4px 0 14px;min-height:22px;color:#c9bda5;font-size:16px}
+[hidden]{display:none!important}
+form{display:grid;gap:6px;text-align:left}
+label{font-size:13px;color:#b3a995;margin-top:6px}
+input{width:100%;height:38px;border-radius:9px;border:1px solid rgba(255,194,26,.34);background:#100e0b;color:#f5efe4;padding:0 12px;font:inherit;font-size:16px}
+input:focus{outline:2px solid #ffc21a;outline-offset:1px}
+#code{text-align:center;letter-spacing:.4em;font-size:20px}
+.go{height:38px;margin-top:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff7a1f 100%);color:#1a1203;font:700 16px system-ui;cursor:pointer;animation:btn 2.8s ease-in-out infinite}
+.go[disabled]{opacity:.6;cursor:default;animation:none}
+.error{margin:12px 0 0;min-height:20px;color:#ff9d8f}
+.wch{display:inline-flex;justify-content:center;white-space:pre}.wx{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;color:#ffc21a;text-shadow:0 0 9px rgba(255,194,26,.75)}.ww{display:inline-block;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes scan{0%{top:-6%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:104%;opacity:0}}
+@keyframes rise{from{opacity:0;transform:translate(-50%,-50%) scale(.78)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes float{0%,100%{margin-top:0}50%{margin-top:-7px}}
+@keyframes btn{0%,100%{box-shadow:0 0 0 1px rgba(255,214,120,.6),0 8px 24px rgba(255,138,31,.3)}50%{box-shadow:0 0 0 1px rgba(255,230,160,.9),0 10px 34px rgba(255,138,31,.6)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.logo{display:block;width:300px;max-width:78vw;height:auto;margin:0 auto 6px;image-rendering:auto}
+.ttl{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:2px}
+.key{flex:none;filter:none}
+h1{margin:0;min-height:30px;font:800 26px/1 "Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff7a1f 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.wx{-webkit-text-fill-color:#ffc21a;text-shadow:none}
+.face{width:100%;height:40px;margin:0 0 4px;border-radius:999px;border:1px solid rgba(255,194,26,.6);background:rgba(255,194,26,.08);color:#ffd75e;font:600 15px system-ui;cursor:pointer}.face:hover{background:rgba(255,194,26,.16)}.face[hidden]{display:none}.face[disabled]{opacity:.6;cursor:default}
+
+/* no frame: the logo, the title and the form on the page itself */
+.frame{background:none;border:0;box-shadow:none;min-height:0;padding:10px 24px}
+.tab,.corner{display:none}
+.ttl{margin-top:2px}
+
+.lnk{background:none;border:0;color:#ffc21a;font:600 13px system-ui;cursor:pointer;margin:6px auto 0;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}.lnk:hover{color:#ffd75e}
+.note{margin:12px 0 0;min-height:20px;color:#c9bda5;font-size:14px;text-align:center}
+
+/* the layout of the reference: fields with hints, the keep-signed-in row, a gold Sign in, a passkey button */
+form{gap:10px}
+.opts{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 4px}
+.keep{display:flex;align-items:center;gap:8px;color:#d6ccb8;font-size:14px;cursor:pointer}.keep input{width:17px;height:17px;accent-color:#ffc21a;margin:0}
+.opts .lnk{margin:0;padding:0;font-size:13px}
+.face{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:12px 0 0;border-radius:12px;border:1px solid rgba(255,194,26,.4);background:rgba(255,194,26,.06);color:#f5efe4;font:600 15px system-ui;cursor:pointer}.face:hover{background:rgba(255,194,26,.14)}.face[hidden]{display:none}
+.go{height:46px;margin-top:4px}
+
+/* the other pages of Master (reset, invitation, change password) wear the same black and orange */
+.who{margin:0 0 12px;color:#c9bda5;font-size:14px;text-align:center}
+a.go{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px}
+section#done input{width:100%}
+.frame p{text-align:center}
+.mstars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body.mlogin .frame{z-index:1}
+
+/* Felixa Infinity: the animated logo on every Master page that has a logo */
+video.logo.sil{width:300px;max-width:78vw;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
+@media(max-height:760px){video.logo.sil{width:200px}}
+.tl{margin:14px 0 0;font-size:13px}.tl a{color:#ffd75e;text-underline-offset:3px}

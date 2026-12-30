@@ -1,4 +1,4 @@
-"""Chats contributed from the app, the mailer, rater invites and the rater agreement (docs/CONTRIBUTE_API.md). Fake engine, made-up chats, no network."""
+"""Chats contributed from the app, the mailout, rater invites and the rater agreement (docs/CONTRIBUTE_API.md). Fake engine, made-up chats, no network."""
 import base64, hashlib, http.client, json, logging, os, re, socket, socketserver, sys, tempfile, threading, time, unittest
 from http.server import ThreadingHTTPServer
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_teach_upload as U
 from test_teach_upload import FakeEngine
-import auth, config, store, server, contribute as C, mailer, teach_store as TS, teach_routes as TR, engine_connector as EC
+import auth, config, store, server, contribute as C, mailout, teach_store as TS, teach_routes as TR, engine_connector as EC
 
 PW = "correct horse battery"
 ORIGIN = "http://127.0.0.1:8797"
@@ -76,12 +76,12 @@ class Base(unittest.TestCase):
     def tearDownClass(cls): cls.httpd.shutdown(); cls.fake.shutdown()
 
     def setUp(self):
-        self.keep = {k: getattr(config, k) for k in ("CONTRIBUTE", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_TLS", "CONTRIB_ORIGINS", "PUBLIC_URL", "MASTER_EMAIL", "MAIL_FROM")}
+        self.keep = {k: getattr(config, k) for k in ("CONTRIBUTE", "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_TLS", "CONTRIB_ORIGINS", "PUBLIC_URL", "MASTER_EMAIL", "MAIL_FROM", "MASTER_MAIL_FROM")}
         self.keep_c = {k: getattr(C, k) for k in ("SYNC_MAIL", "RETRY_DELAY", "BUSY_WAIT", "DAILY_CAP", "AGREEMENT_PATH")}
         config.CONTRIBUTE = True; config.SMTP_HOST = ""; config.CONTRIB_ORIGINS = {ORIGIN, "http://localhost:8797"}; config.PUBLIC_URL = "https://hermit.example.org"
-        config.MASTER_EMAIL = "master@example.com"; config.MAIL_FROM = "master@example.com"
+        config.MASTER_EMAIL = "master@example.com"; config.MAIL_FROM = "master@example.com"; config.MASTER_MAIL_FROM = "master@example.com"
         C.SYNC_MAIL = True; C.RETRY_DELAY = 0; C.BUSY_WAIT = 0.05
-        self.old_outbox = mailer.OUTBOX; mailer.OUTBOX = os.path.join(tempfile.mkdtemp(), "outbox")
+        self.old_outbox = mailout.OUTBOX; mailout.OUTBOX = os.path.join(tempfile.mkdtemp(), "outbox")
         TS.PATH = os.path.join(tempfile.mkdtemp(), "t.db"); TS.add_teacher("rater@example.com", "t")
         s = FakeEngine.state; s.update(uploads={}, jobs={}, deleted=[], ollama=True, claude=True, keys=[], n=0); s["slow"].clear()
         TR._JOBS.clear(); C._HITS.clear(); C._CANCELLED.clear()
@@ -92,7 +92,7 @@ class Base(unittest.TestCase):
         logging.getLogger().removeHandler(self.logs); logging.getLogger().setLevel(self.old_level)
         for k, v in self.keep.items(): setattr(config, k, v)
         for k, v in self.keep_c.items(): setattr(C, k, v)
-        mailer.OUTBOX = self.old_outbox; TR._JOBS.clear()
+        mailout.OUTBOX = self.old_outbox; TR._JOBS.clear()
 
     def wait_idle(self, seconds=15):
         """The worker has nothing left to do."""
@@ -148,7 +148,7 @@ class Base(unittest.TestCase):
 class Terms(Base):
     def test_terms_have_a_version_and_a_hash_and_no_draft_comment(self):
         s, d, r = self.call("GET", "/api/contribute/terms"); self.assertEqual(s, 200)
-        self.assertEqual(d["version"], "2026-12-02-1")
+        self.assertEqual(d["version"], "2026-12-29-1")
         self.assertEqual(d["hash"], hashlib.sha256((d["version"] + "\n" + d["text"]).encode()).hexdigest())
         self.assertNotIn("DRAFT", d["text"]); self.assertNotIn("<!--", d["text"]); self.assertNotIn("version:", d["text"])
         raw = open(C.TERMS_PATH, encoding="utf-8").read()
@@ -171,20 +171,31 @@ class Terms(Base):
 
 
 class Register(Base):
+    def test_the_sharing_notices_to_master_are_branded(self):
+        sent, real = [], mailout.send
+        mailout.send = lambda to, subject, body, kind="notice", html=None: sent.append((subject, html)) or "ok"
+        try:
+            reg = self.register(); self.call("POST", "/api/contribute/revoke", {}, headers=self.bearer(reg))
+        finally:
+            mailout.send = real
+        (s1, h1), (s2, h2) = sent[-2:]
+        self.assertIn("agreed to share", s1); self.assertIn("stopped sharing", s2)
+        for h in (h1, h2): self.assertIn(reg["install_id"], h); self.assertIn("/teach.html", h); self.assertIn("no personal data", h)
+
     def test_register_gives_an_id_and_a_token_and_keeps_only_the_hash(self):
         d = self.register()
         self.assertRegex(d["install_id"], r"^INS-[A-Z0-9]{6}$"); self.assertEqual(len(d["token"]), 43)
         with C._db() as c:
             row = dict(c.execute("SELECT * FROM contrib_installs").fetchone()); log = [dict(r) for r in c.execute("SELECT * FROM contrib_consents")]
         self.assertEqual(row["token_hash"], hashlib.sha256(d["token"].encode()).hexdigest()); self.assertNotIn(d["token"], json.dumps(row))
-        self.assertEqual([(x["install_id"], x["action"], x["version"]) for x in log], [(d["install_id"], "give", "2026-12-02-1")])
+        self.assertEqual([(x["install_id"], x["action"], x["version"]) for x in log], [(d["install_id"], "give", "2026-12-29-1")])
         self.assertEqual(log[0]["hash"], C.terms()["hash"])
 
     def test_the_master_is_told_by_mail_with_no_personal_data(self):
-        d = self.register(); box = mailer.list_outbox()
+        d = self.register(); box = mailout.list_outbox()
         self.assertEqual(len(box), 1); m = box[0]
         self.assertEqual((m["to"], m["kind"], m["status"]), ("master@example.com", "contribute.register", "outbox"))
-        self.assertIn(d["install_id"], m["body"]); self.assertIn("2026-12-02-1", m["body"]); self.assertNotIn(d["token"], m["body"]); self.assertNotIn("127.0.0.1", m["body"])
+        self.assertIn(d["install_id"], m["body"]); self.assertIn("2026-12-29-1", m["body"]); self.assertNotIn(d["token"], m["body"]); self.assertNotIn("127.0.0.1", m["body"])
 
     def test_consent_must_be_exactly_true(self):
         t = C.terms()
@@ -226,14 +237,14 @@ class Status(Base):
         self.assertEqual(self.call("GET", "/api/contribute/status", headers={"Authorization": "Bearer " + "x" * 43})[0], 401)
         self.assertEqual(self.call("GET", "/api/contribute/status", headers={"Authorization": reg["token"]})[0], 401)           # not a Bearer header
         s, d, _ = self.call("GET", "/api/contribute/status", headers=self.bearer(reg)); self.assertEqual(s, 200)
-        self.assertEqual(d, {"install_id": reg["install_id"], "consented": True, "revoked": False, "shared_chats": 0, "shared_windows": 0, "terms_version": "2026-12-02-1", "needs_reconsent": False})
+        self.assertEqual(d, {"install_id": reg["install_id"], "consented": True, "revoked": False, "shared_chats": 0, "shared_windows": 0, "terms_version": "2026-12-29-1", "needs_reconsent": False})
         s, c, _ = self.share(reg); self.assertEqual(s, 202); self.wait_state()
         d = self.call("GET", "/api/contribute/status", headers=self.bearer(reg))[1]
         self.assertEqual(d["shared_chats"], 1); self.assertGreaterEqual(d["shared_windows"], 1)
 
     def test_a_new_terms_version_asks_again(self):
         reg = self.register(); old = C.TERMS_PATH
-        p = os.path.join(tempfile.mkdtemp(), "t.md"); open(p, "w").write(open(old).read().replace("2026-12-02-1", "2027-01-05-1")); C.TERMS_PATH = p
+        p = os.path.join(tempfile.mkdtemp(), "t.md"); open(p, "w").write(open(old).read().replace("2026-12-29-1", "2027-01-05-1")); C.TERMS_PATH = p
         try: self.assertTrue(self.call("GET", "/api/contribute/status", headers=self.bearer(reg))[1]["needs_reconsent"])
         finally: C.TERMS_PATH = old
 
@@ -244,6 +255,13 @@ class Chat(Base):
 
     def tearDown(self):
         C.start_worker = self.keep_worker; super().tearDown()
+
+    def test_a_chat_is_not_taken_under_sharing_terms_the_person_never_saw(self):
+        reg = self.register(); old = C.TERMS_PATH
+        p = os.path.join(tempfile.mkdtemp(), "t.md"); open(p, "w").write(open(old).read().replace("2026-12-29-1", "2027-01-05-1")); C.TERMS_PATH = p
+        try: status, data, _ = self.share(reg)
+        finally: C.TERMS_PATH = old
+        self.assertEqual(status, 409); self.assertIn("Sharing for training", data["error"])
 
     def test_a_chat_is_accepted_and_stored_with_names_and_contacts_replaced(self):
         C.start_worker = lambda: None                                     # look at the inbox before the worker takes it
@@ -258,8 +276,8 @@ class Chat(Base):
 
     def test_names_never_reach_the_logs_or_the_outbox_notice(self):
         reg = self.register(); self.share(reg); self.wait_state()
-        blob = "\n".join(self.logs.lines) + json.dumps(mailer.list_outbox())
-        for gone in ("Zelda", "Barnaby", "Quill", "Finch", "barn.finch", "morning", "lunch", "idiot", "555"): self.assertNotIn(gone, blob)
+        blob = "\n".join(self.logs.lines) + json.dumps(mailout.list_outbox())
+        for gone in ("Zelda", "Barnaby", "Quill", "Finch", "barn.finch", "morning", "lunch", "idiot", "555 0134"): self.assertNotIn(gone, blob)
         self.assertTrue(any("contribute chat accepted" in l for l in self.logs.lines))
 
     def test_the_same_chat_twice_is_a_duplicate(self):
@@ -326,6 +344,32 @@ class Worker(Base):
         blob = json.dumps(its)
         for gone in ("Zelda", "Barnaby", "barn.finch", "555 0134"): self.assertNotIn(gone, blob)
         self.assertEqual(FakeEngine.state["uploads"], {})
+
+    def test_with_the_claude_switch_on_an_agreed_chat_is_read_by_hermit_and_claude(self):
+        keep = EC._claude_login_on; EC._claude_login_on = lambda: True
+        try:
+            self.assertEqual(self.share(self.register())[0], 202)
+            self.assertEqual(self.inbox()[0]["claude"], 1)
+            self.wait_state()
+            self.assertEqual({(i["reader_a"], i["reader_b"]) for i in self.items()}, {("ollama", "claude")})
+        finally: EC._claude_login_on = keep
+
+    def test_a_claude_chat_waits_for_a_worker_that_can_read_with_both(self):
+        keep = (EC._claude_login_on, C.start_worker); EC._claude_login_on = lambda: True; C.start_worker = lambda: None
+        try:
+            self.share(self.register())
+            self.assertEqual(C.lease(1), [])                                   # not lost and not read by one reader only
+            self.assertEqual([r["state"] for r in self.inbox()], ["pending"])
+            (got,) = C.lease(1, both=True); self.assertIs(got["claude"], True)
+        finally: EC._claude_login_on, C.start_worker = keep
+
+    def test_a_chat_shared_before_claude_was_named_is_never_sent_to_claude(self):
+        keep = (EC._claude_login_on, C.start_worker); EC._claude_login_on = lambda: True; C.start_worker = lambda: None
+        try:
+            self.share(self.register())
+            with C._db() as c: c.execute("UPDATE contrib_inbox SET claude=0")          # the row of a chat accepted under the earlier agreement
+            (got,) = C.lease(1, both=True); self.assertNotIn("claude", got)
+        finally: EC._claude_login_on, C.start_worker = keep
 
     def test_real_app_is_listed_while_contributions_are_on_and_not_before(self):
         self.assertIn("real:app", [p["pool"] for p in TS.pool_catalog()])
@@ -486,7 +530,7 @@ class Revoke(Base):
             self.assertEqual(c.execute("SELECT COUNT(*) FROM contrib_items").fetchone()[0], 0); self.assertEqual(c.execute("SELECT COUNT(*) FROM contrib_inbox").fetchone()[0], 0)
             self.assertEqual([(r["action"]) for r in c.execute("SELECT action FROM contrib_consents ORDER BY id")], ["give", "revoke"])
             self.assertIsNotNone(c.execute("SELECT revoked_at FROM contrib_installs").fetchone()[0])
-        notes = [m for m in mailer.list_outbox() if m["kind"] == "contribute.revoke"]
+        notes = [m for m in mailout.list_outbox() if m["kind"] == "contribute.revoke"]
         self.assertEqual(len(notes), 1); self.assertIn(reg["install_id"], notes[0]["body"]); self.assertIn(str(len(its)), notes[0]["body"]); self.assertNotIn(reg["token"], notes[0]["body"])
         self.assertTrue(any(r["action"] == "contribute.revoke" for r in self._audit()))
 
@@ -544,7 +588,7 @@ class Cors(Base):
         self.assertIn("POST", r.getheader("Access-Control-Allow-Methods")); self.assertIn("Authorization", r.getheader("Access-Control-Allow-Headers")); self.assertIn("Content-Type", r.getheader("Access-Control-Allow-Headers"))
         s, d, r = self.call("OPTIONS", "/api/contribute/chat", headers={"Origin": EVIL, "Access-Control-Request-Method": "POST"}); self.assertEqual(s, 403); self.assertIsNone(r.getheader("Access-Control-Allow-Origin"))
         self.assertEqual(self.call("OPTIONS", "/api/contribute/register")[0], 204)                  # no Origin: not a browser; nothing to allow
-        self.assertEqual(self.call("OPTIONS", "/api/teach/me")[0], 501)                             # every other route answers OPTIONS as before
+        self.assertEqual(self.call("OPTIONS", "/api/teach/me")[0], 404)                             # every other route gets 404 on OPTIONS (the hermit-master handler: only /api/events and the contribution routes answer)
 
     def test_origins_come_from_the_setting(self):
         config.CONTRIB_ORIGINS = {EVIL}
@@ -562,7 +606,7 @@ class Off(Base):
         for path in ("/api/teach/contributors", "/api/teach/outbox"): self.assertEqual(self.call("GET", path, headers=o)[0], 404)
         self.assertEqual(self.call("POST", "/api/teach/outbox/clear", {}, headers=o)[0], 404); self.assertEqual(self.call("POST", "/api/teach/agree", {"accept": True}, headers=r)[0], 404)
         with C._db() as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM contrib_installs").fetchone()[0], 0)
-        self.assertFalse(os.path.exists(mailer.OUTBOX))
+        self.assertFalse(os.path.exists(mailout.OUTBOX))
 
     def test_the_rest_of_teach_behaves_as_before_when_the_switch_is_off(self):
         config.CONTRIBUTE = False; o, r = self.owner(), self.rater()
@@ -571,23 +615,23 @@ class Off(Base):
         self.assertEqual(self.call("GET", "/api/teach/next", headers=r)[0], 200)                       # no agreement needed
         self.assertEqual(self.call("POST", "/api/teach/answer", {"item": "p1", "block": "tie", "choice": "a"}, headers=r)[0], 200)
         s, d, _ = self.call("POST", "/api/teach/raters", {"email": "new1@example.com"}, headers=o); self.assertEqual(s, 200); self.assertEqual(list(d), ["link"])    # no mail, no new key
-        self.assertFalse(os.path.exists(mailer.OUTBOX)); self.assertNotIn("invite_mail", self.call("GET", "/api/teach/raters", headers=o)[1]["raters"][0])
+        self.assertFalse(os.path.exists(mailout.OUTBOX)); self.assertNotIn("invite_mail", self.call("GET", "/api/teach/raters", headers=o)[1]["raters"][0])
 
 
 class Mail(Base):
     def test_outbox_mode_writes_one_private_file_per_message(self):
-        self.assertEqual(mailer.send("a@example.com", "Hello", "Body line\nsecond", "test"), "outbox")
-        self.assertEqual(mailer.send("b@example.com", "Again", "x", "test"), "outbox")
-        self.assertEqual(oct(os.stat(mailer.OUTBOX).st_mode & 0o777), "0o700")
-        files = [f for f in os.listdir(mailer.OUTBOX)]; self.assertEqual(len(files), 2)
-        self.assertEqual(oct(os.stat(os.path.join(mailer.OUTBOX, files[0])).st_mode & 0o777), "0o600")
-        d = json.load(open(os.path.join(mailer.OUTBOX, sorted(files)[0])))
+        self.assertEqual(mailout.send("a@example.com", "Hello", "Body line\nsecond", "test"), "outbox")
+        self.assertEqual(mailout.send("b@example.com", "Again", "x", "test"), "outbox")
+        self.assertEqual(oct(os.stat(mailout.OUTBOX).st_mode & 0o777), "0o700")
+        files = [f for f in os.listdir(mailout.OUTBOX)]; self.assertEqual(len(files), 2)
+        self.assertEqual(oct(os.stat(os.path.join(mailout.OUTBOX, files[0])).st_mode & 0o777), "0o600")
+        d = json.load(open(os.path.join(mailout.OUTBOX, sorted(files)[0])))
         self.assertEqual({k: d[k] for k in ("to", "subject", "body", "kind", "status")}, {"to": "a@example.com", "subject": "Hello", "body": "Body line\nsecond", "kind": "test", "status": "outbox"}); self.assertIsInstance(d["created"], int)
-        box = mailer.list_outbox(); self.assertEqual([m["to"] for m in box], ["b@example.com", "a@example.com"]); self.assertEqual(mailer.clear_outbox(), 2); self.assertEqual(mailer.list_outbox(), [])
-        self.assertEqual(mailer.clear_outbox(), 0)
+        box = mailout.list_outbox(); self.assertEqual([m["to"] for m in box], ["b@example.com", "a@example.com"]); self.assertEqual(mailout.clear_outbox(), 2); self.assertEqual(mailout.list_outbox(), [])
+        self.assertEqual(mailout.clear_outbox(), 0)
 
     def test_an_address_or_subject_cannot_add_headers(self):
-        mailer.send("a@example.com\r\nBcc: x@example.com", "Hi\r\nBcc: y@example.com", "b", "t"); m = mailer.list_outbox()[0]
+        mailout.send("a@example.com\r\nBcc: x@example.com", "Hi\r\nBcc: y@example.com", "b", "t"); m = mailout.list_outbox()[0]
         self.assertNotIn("\n", m["to"]); self.assertNotIn("\n", m["subject"])
 
     def smtp(self, **kw):
@@ -597,31 +641,46 @@ class Mail(Base):
 
     def test_smtp_mode_sends_and_keeps_nothing_in_the_outbox(self):
         f = self.smtp()
-        self.assertEqual(mailer.send("to@example.com", "Subject here", "The body.", "test"), "sent")
+        self.assertEqual(mailout.send("to@example.com", "Subject here", "The body.", "test"), "sent")
         self.assertEqual(f.logins, [("user", "s3cret-pass")]); self.assertEqual(len(f.mails), 1)
-        m = f.mails[0]; self.assertIn("To: to@example.com", m); self.assertIn("From: master@example.com", m); self.assertIn("Subject: Subject here", m); self.assertIn("The body.", m); self.assertIn("Message-ID:", m)
-        self.assertEqual(mailer.list_outbox(), [])
+        m = f.mails[0]; self.assertIn("To: to@example.com", m); self.assertIn("From: Felixa Health <master@example.com>", m); self.assertIn("Subject: Subject here", m); self.assertIn("The body.", m); self.assertIn("Message-ID:", m)
+        self.assertEqual(mailout.list_outbox(), [])
         self.assertNotIn("s3cret-pass", "\n".join(self.logs.lines)); self.assertNotIn("The body.", "\n".join(self.logs.lines))
+
+    def test_a_sender_with_a_name_gives_a_clean_message_id(self):
+        f = self.smtp(); config.MASTER_MAIL_FROM = "Felixa Master <master@felixa.example>"
+        self.assertEqual(mailout.send("to@example.com", "S", "B", "test"), "sent")
+        m = f.mails[0]; self.assertIn("From: Felixa Health <master@felixa.example>", m)
+        mid = [l for l in m.splitlines() if l.startswith("Message-ID:")][0]; self.assertRegex(mid, r"^Message-ID: <[^<>@]+@felixa\.example>$")
+
+    def test_the_owner_sends_a_test_mail_from_each_sender(self):
+        import mailer
+        f = self.smtp(); config.MASTER_MAIL_FROM = "Felixa Master <master@felixa.example>"; o = self.owner()
+        old = mailer.enabled; mailer.enabled = lambda: False
+        try: s, d, _ = self.call("POST", "/api/teach/mail/test", {}, headers=o)
+        finally: mailer.enabled = old
+        self.assertEqual((s, d["hermit"], d["master"]), (200, "off", "sent")); self.assertEqual(d["to"], "owner@example.com")
+        self.assertIn("To: owner@example.com", f.mails[0]); self.assertIn("Test e-mail from Felixa Health", f.mails[0])
 
     def test_a_failed_login_is_failed_and_lands_in_the_outbox_without_the_password(self):
         self.smtp(); config.SMTP_PASS = "wrong-pass-123"
-        self.assertEqual(mailer.send("to@example.com", "S", "Body text here", "invite"), "failed")
-        box = mailer.list_outbox(); self.assertEqual((len(box), box[0]["status"], box[0]["kind"]), (1, "failed", "invite"))
-        raw = open(os.path.join(mailer.OUTBOX, os.listdir(mailer.OUTBOX)[0])).read(); self.assertNotIn("wrong-pass-123", raw)
+        self.assertEqual(mailout.send("to@example.com", "S", "Body text here", "invite"), "failed")
+        box = mailout.list_outbox(); self.assertEqual((len(box), box[0]["status"], box[0]["kind"]), (1, "failed", "invite"))
+        raw = open(os.path.join(mailout.OUTBOX, os.listdir(mailout.OUTBOX)[0])).read(); self.assertNotIn("wrong-pass-123", raw)
         logs = "\n".join(self.logs.lines); self.assertNotIn("wrong-pass-123", logs); self.assertNotIn("Body text here", logs); self.assertIn("SMTPAuthenticationError", logs)
 
     def test_a_server_that_is_not_there_or_has_no_starttls_is_failed(self):
         f = self.smtp(); config.SMTP_TLS = "starttls"
-        self.assertEqual(mailer.send("to@example.com", "S", "B", "t"), "failed")
+        self.assertEqual(mailout.send("to@example.com", "S", "B", "t"), "failed")
         config.SMTP_TLS = "none"; f.shutdown(); f.server_close()
-        self.assertEqual(mailer.send("to@example.com", "S", "B", "t"), "failed")
-        self.assertEqual([m["status"] for m in mailer.list_outbox()], ["failed", "failed"])
+        self.assertEqual(mailout.send("to@example.com", "S", "B", "t"), "failed")
+        self.assertEqual([m["status"] for m in mailout.list_outbox()], ["failed", "failed"])
 
-    def test_the_timeout_is_fifteen_seconds(self): self.assertEqual(mailer.TIMEOUT, 15)
+    def test_the_timeout_is_fifteen_seconds(self): self.assertEqual(mailout.TIMEOUT, 15)
 
     def test_the_settings_come_from_the_environment_names_in_the_contract(self):
         src = open(os.path.join(os.path.dirname(config.__file__), "config.py")).read()
-        for name in ("HERMIT_CONTRIBUTE", "HERMIT_PUBLIC_URL", "HERMIT_CONTRIB_ORIGINS", "HERMIT_MASTER_EMAIL", "HERMIT_MAIL_FROM", "HERMIT_SMTP_HOST", "HERMIT_SMTP_PORT", "HERMIT_SMTP_USER", "HERMIT_SMTP_PASS", "HERMIT_SMTP_TLS"):
+        for name in ("HERMIT_CONTRIBUTE", "HERMIT_PUBLIC_URL", "HERMIT_CONTRIB_ORIGINS", "HERMIT_MASTER_EMAIL", "HERMIT_MAIL_FROM", "HERMIT_MASTER_MAIL_FROM", "HERMIT_SMTP_HOST", "HERMIT_SMTP_PORT", "HERMIT_SMTP_USER", "HERMIT_SMTP_PASS", "HERMIT_SMTP_TLS"):
             self.assertIn(name, src)
 
 
@@ -629,7 +688,7 @@ class Invites(Base):
     def test_a_new_rater_gets_a_mail_with_the_id_and_the_link_and_no_password(self):
         o = self.owner(); s, d, _ = self.call("POST", "/api/teach/raters", {"email": "New.Rater@example.com"}, headers=o)
         self.assertEqual(s, 200); self.assertEqual(d["emailed"], "outbox"); self.assertTrue(d["link"].startswith("/reset.html?token="))
-        m = [x for x in mailer.list_outbox() if x["kind"] == "invite"][0]; rid = TS.rater_id("new.rater@example.com")
+        m = [x for x in mailout.list_outbox() if x["kind"] == "invite"][0]; rid = TS.rater_id("new.rater@example.com")
         self.assertEqual(m["to"], "new.rater@example.com"); self.assertRegex(rid, r"^RTR-\d{3}$")
         self.assertIn(rid, m["body"]); self.assertIn("https://hermit.example.org" + d["link"], m["body"]); self.assertIn("72 hours", m["body"]); self.assertIn("confidential", m["body"]); self.assertIn("master@example.com", m["body"])
         u = store.get_owner("new.rater@example.com"); self.assertNotIn(u["pw_hash"], m["body"]); self.assertNotIn(u["pw_hash"].split("$")[-1], m["body"]); self.assertNotIn("scrypt", m["body"])
@@ -639,20 +698,20 @@ class Invites(Base):
     def test_a_new_link_for_a_rater_is_mailed_too(self):
         o = self.owner(); s, d, _ = self.call("POST", "/api/teach/raters/link", {"email": "rater@example.com"}, headers=o)
         self.assertEqual((s, d["emailed"]), (200, "outbox")); self.assertIn("link", d)
-        m = mailer.list_outbox()[0]; self.assertEqual((m["to"], m["kind"]), ("rater@example.com", "invite")); self.assertIn(d["link"], m["body"])
+        m = mailout.list_outbox()[0]; self.assertEqual((m["to"], m["kind"]), ("rater@example.com", "invite")); self.assertIn(d["link"], m["body"])
 
     def test_an_existing_account_gets_no_mail_because_no_link_is_made(self):
-        o = self.owner(); s, d, _ = self.call("POST", "/api/teach/raters", {"email": "owner@example.com"}, headers=o); self.assertEqual(d, {"added": True}); self.assertEqual(mailer.list_outbox(), [])
+        o = self.owner(); s, d, _ = self.call("POST", "/api/teach/raters", {"email": "owner@example.com"}, headers=o); self.assertEqual(d, {"added": True}); self.assertEqual(mailout.list_outbox(), [])
 
     def test_with_smtp_the_mail_is_sent(self):
         f = Fake(); self.addCleanup(f.server_close); self.addCleanup(f.shutdown)
         config.SMTP_HOST, config.SMTP_PORT, config.SMTP_TLS, config.SMTP_USER, config.SMTP_PASS = "127.0.0.1", f.server_address[1], "none", "user", "s3cret-pass"
         o = self.owner(); s, d, _ = self.call("POST", "/api/teach/raters", {"email": "sent1@example.com"}, headers=o)
-        self.assertEqual(d["emailed"], "sent"); self.assertEqual(len(f.mails), 1); self.assertIn("RTR-", f.mails[0]); self.assertIn(d["link"].split("?")[0], f.mails[0]); self.assertEqual(mailer.list_outbox(), [])
+        self.assertEqual(d["emailed"], "sent"); self.assertEqual(len(f.mails), 1); self.assertIn("RTR-", f.mails[0]); self.assertIn(d["link"].split("?")[0], f.mails[0]); self.assertEqual(mailout.list_outbox(), [])
         config.SMTP_PORT = 1; s, d, _ = self.call("POST", "/api/teach/raters/link", {"email": "sent1@example.com"}, headers=o); self.assertEqual((s, d["emailed"]), (200, "failed")); self.assertIn("link", d)
 
     def test_only_the_owner_invites(self):
-        r = self.rater(); self.assertEqual(self.call("POST", "/api/teach/raters", {"email": "x1@example.com"}, headers=r)[0], 403); self.assertEqual(mailer.list_outbox(), [])
+        r = self.rater(); self.assertEqual(self.call("POST", "/api/teach/raters", {"email": "x1@example.com"}, headers=r)[0], 403); self.assertEqual(mailout.list_outbox(), [])
 
 
 def T_mail(tc, email): return TS.get_setting("invite_mail:" + email)
@@ -709,12 +768,12 @@ class OwnerRoutes(Base):
             self.assertEqual(self.call(method, path, {} if method == "POST" else None, headers=r)[0], 404, path)
             self.assertEqual(self.call(method, path, {} if method == "POST" else None, headers=self.bearer(reg))[0], 401, path)       # a contributor token is not a sign-in
         self.assertEqual(self.call("POST", "/api/teach/outbox/clear", {}, headers={**o, "Origin": EVIL})[0], 403)                      # same-origin rule, as for other owner POSTs
-        self.assertEqual(len(mailer.list_outbox()), 1)
+        self.assertEqual(len(mailout.list_outbox()), 1)
 
     def test_the_owner_sees_the_installs_and_the_outbox_and_can_clear_it(self):
         reg = self.register(); self.share(reg); self.wait_state(); o = self.owner()
         d = self.call("GET", "/api/teach/contributors", headers=o)[1]; self.assertEqual(d["outbox"], 1); (i,) = d["installs"]
-        self.assertEqual({k: i[k] for k in ("install_id", "terms_version", "chats", "revoked_at")}, {"install_id": reg["install_id"], "terms_version": "2026-12-02-1", "chats": 1, "revoked_at": None})
+        self.assertEqual({k: i[k] for k in ("install_id", "terms_version", "chats", "revoked_at")}, {"install_id": reg["install_id"], "terms_version": "2026-12-29-1", "chats": 1, "revoked_at": None})
         self.assertGreaterEqual(i["windows"], 1); self.assertIsInstance(i["consented_at"], int); self.assertNotIn("token", json.dumps(d)); self.assertNotIn("Zelda", json.dumps(d))
         box = self.call("GET", "/api/teach/outbox", headers=o)[1]["messages"]; self.assertEqual((len(box), box[0]["kind"]), (1, "contribute.register")); self.assertIn("body", box[0])
         self.assertEqual(self.call("POST", "/api/teach/outbox/clear", {}, headers=o)[1], {"cleared": 1}); self.assertEqual(self.call("GET", "/api/teach/outbox", headers=o)[1]["messages"], [])

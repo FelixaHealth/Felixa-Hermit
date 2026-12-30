@@ -11,7 +11,7 @@ import teach_store as T
 import teach_ingest as I
 import teach_play as PL
 import contribute as C
-import mailer
+import mailout
 
 log = logging.getLogger("hermit")
 MAX_UPLOAD = 25 * 1024 * 1024
@@ -84,6 +84,10 @@ def get(h, p: str, who):
         h._json(200, PL.state(who, pools)); return True
     if p == "/api/teach/patterns":
         h._json(200, {"patterns": P.LIBRARY, "marks": P.MARKS}); return True
+    if p == "/api/teach/taxonomy":                                         # the current behavioural taxonomy (raters read definitions too); the owner also gets every version
+        import taxonomy as TX
+        cur = TX.current()
+        h._json(200, {"taxonomy": cur, "version": cur["version"], **({"versions": TX.versions()} if owner else {})}); return True
     m = re.fullmatch(r"/api/teach/item/([A-Za-z0-9_.-]{1,64})", p)
     if m:
         it = T.item_for(who[0], m.group(1), pools)
@@ -98,8 +102,10 @@ def get(h, p: str, who):
         h._json(200, C.contributors()); return True
     if p == "/api/teach/worker-key" and config.CONTRIBUTE and config.CONTRIB_WORKER == "pull" and config.WORKER_KEY:        # owner only (checked above): the key to give the pull worker on the Mac
         store.audit(who[0], "teach.workerkey", None, "shown"); h._json(200, {"key": config.WORKER_KEY}); return True
+    if p == "/api/teach/trainer":                                       # owner only: what the Mac training agent last reported (numbers and steps, no chat text)
+        h._json(200, {"status": C.trainer_status(), "now": int(__import__("time").time())}); return True
     if p == "/api/teach/outbox" and config.CONTRIBUTE:
-        h._json(200, {"messages": mailer.list_outbox()}); return True
+        h._json(200, {"messages": mailout.list_outbox()}); return True
     if p == "/api/teach/stats":
         h._json(200, stats()); return True
     if p == "/api/teach/dashboard":
@@ -136,7 +142,17 @@ def stats() -> dict:
             "left_for_others": left, "english_only": T.english_only(), "real_first": T.real_first(), "english": langs.get("en", 0), "other_languages": sum(v for k, v in langs.items() if k != "en"), "teachers": by, "choices": ch, "share": {k: round(v / total, 3) for k, v in ch.items()}}
 
 
-OWNER_ONLY_POST = ("/api/teach/teachers", "/api/teach/teachers/remove", "/api/teach/raters", "/api/teach/raters/remove", "/api/teach/raters/link", "/api/teach/raters/pools")
+def _taxonomy_version():
+    """The taxonomy version in force when an answer is saved (the server decides it, not the browser)."""
+    try:
+        import taxonomy as TX
+        return TX.current_version()
+    except Exception:
+        return None
+
+
+OWNER_ONLY_POST = ("/api/teach/teachers", "/api/teach/teachers/remove", "/api/teach/raters", "/api/teach/raters/remove", "/api/teach/raters/link", "/api/teach/raters/pools",
+                   "/api/teach/taxonomy", "/api/teach/taxonomy/approve")
 
 
 def rater_screen() -> list[dict]:
@@ -171,6 +187,17 @@ def post(h, p: str, who):
         if not owner:
             C.agree(who[0]); store.audit(who[0], "teach.agree", None, C.agreement()["version"])
         h._json(200, {"ok": True}); return True
+    if p in ("/api/teach/taxonomy", "/api/teach/taxonomy/approve"):          # owner only (checked above): save a draft version, or approve one
+        import taxonomy as TX
+        b = h._body(limit=262144)
+        try:
+            res = TX.approve(str(b.get("version", "")), who[0]) if p.endswith("approve") else TX.propose(b.get("taxonomy"), who[0], str(b.get("note") or ""))
+        except LookupError:
+            h._err(404, "Not found"); return True
+        except ValueError as e:
+            h._err(400, str(e)); return True
+        store.audit(who[0], "teach.taxonomy." + ("approve" if p.endswith("approve") else "draft"), None, res["version"])
+        h._json(200, res); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip", "/api/teach/pattern", "/api/teach/pattern/undo", "/api/teach/tracks", "/api/teach/tracks/undo") and gated(who):
         h._err(403, AGREE_MSG); return True
     if p in ("/api/teach/answer", "/api/teach/undo", "/api/teach/skip", "/api/teach/unskip"):
@@ -186,7 +213,8 @@ def post(h, p: str, who):
             elif p.endswith("undo"):
                 T.undo_answer(item, block, who[0], pools)
             else:
-                T.save_answer(item, block, who[0], str(b.get("choice", "")), b.get("own"), int(b.get("ms") or 0), pools)
+                T.save_answer(item, block, who[0], str(b.get("choice", "")), b.get("own"), int(b.get("ms") or 0), pools,
+                              mode=str(b.get("mode") or "unknown"), taxonomy_version=_taxonomy_version())
         except LookupError:
             h._err(404, "Not found"); return True
         except (ValueError, TypeError) as e:
@@ -232,8 +260,13 @@ def post(h, p: str, who):
             h._err(400, str(e) if isinstance(e, ValueError) else "Bad request"); return True
         store.audit(who[0], "teach.gold", None, "set" if (b.get("gold") or b.get("mine")) else "cleared")
         h._json(200, {"ok": True, "gold_items": D.gold_count()}); return True
+    if p == "/api/teach/mail/test":        # owner only (checked above): one test mail from each sender, to the owner
+        import mailer
+        hermit = ("sent" if mailer.test(who[0]) else "failed") if mailer.enabled() else "off"
+        master = mailout.send(who[0], "Test e-mail from Felixa Health", f"This is a test e-mail from Felixa Health, sent from {config.branded(config.MASTER_MAIL_FROM)}.\n\nIf it reached you, rater invites and notices can be sent.\n", "test")
+        store.audit(who[0], "teach.mail.test", None, f"hermit={hermit} master={master}"); h._json(200, {"to": who[0], "hermit": hermit, "master": master}); return True
     if p == "/api/teach/outbox/clear" and config.CONTRIBUTE:
-        n = mailer.clear_outbox(); store.audit(who[0], "teach.outbox.clear", None, str(n)); h._json(200, {"cleared": n}); return True
+        n = mailout.clear_outbox(); store.audit(who[0], "teach.outbox.clear", None, str(n)); h._json(200, {"cleared": n}); return True
     if p == "/api/teach/settings":
         b = h._body()
         if "real_first" in b: T.set_setting("real_first", "1" if b.get("real_first") else "0")

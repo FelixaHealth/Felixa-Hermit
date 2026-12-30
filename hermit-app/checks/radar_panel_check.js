@@ -4,12 +4,14 @@ const { chromium } = require('playwright'); const path = require('path');
 const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const out = []; const ok = (n, c, x) => out.push({ name: n, ok: !!c, error: c ? undefined : String(x || '') });
 const PANE = { ppl: '#rdppl', pat: '#rdpatw', tox: '#rdtoxw' }, TABNAME = { ppl: 'People', pat: 'Patterns', tox: 'Toxic' };
+// Opened from a file, the page's own calls to /api/... (the members list, the licence) cannot work and each logs a console error. Those lines say nothing about the layout, so only they are skipped.
+const fileApi = m => /file:\/\/\/api\//.test(m.text() + ' ' + ((m.location() || {}).url || ''));
 (async () => {
   const b = await chromium.launch(); const errs = [];
   async function open(w, h, look) {
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
     await c.addInitScript((look) => { try { sessionStorage.setItem('hermit-welcomed', '1'); localStorage.setItem('hermit.look', look === 'light' ? 'plain' : 'gold'); } catch (e) { } }, look);
-    const p = await c.newPage(); p.on('pageerror', e => errs.push(w + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+    const p = await c.newPage(); p.on('pageerror', e => errs.push(w + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !fileApi(m)) errs.push('console: ' + m.text()); });
     await p.goto(FILE); await p.waitForSelector('#rdsvg circle', { timeout: 15000 }); await p.waitForTimeout(900);
     // stop the playback and go to the end of the demo chat, where every person has their marks
     await p.evaluate(() => { const b = document.getElementById('rdplay'); if (b && /pause/i.test(b.textContent)) b.click(); const s = document.getElementById('rdscr'); s.value = s.max; s.dispatchEvent(new Event('input', { bubbles: true })); });

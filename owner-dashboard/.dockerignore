@@ -1,6 +1,10 @@
 data/
+*.db
+*.key
+.env
 __pycache__/
-tests/
 *.pyc
+tests/
+.pytest_cache/
 master.env
 *.env

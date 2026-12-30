@@ -173,6 +173,32 @@ def _num(x):
 
 
 def models(path: str | None = None) -> dict:
+    """The learning curve. Source of truth: the model registry (models_registry, filled by the Mac through POST /api/models). The old models.json file is read only
+    when the registry is empty and a path is configured, so older setups keep working. Each row says where it came from ("source")."""
+    if path is None:
+        try:
+            import models_registry
+            reg = models_registry.list_models()
+        except Exception:
+            reg = {"models": []}
+        rows = []
+        for e in reg.get("models") or []:
+            rep = {}
+            for k, v in (e.get("report") or {}).items():
+                v = _num(v)
+                if v is None:
+                    continue
+                rep[str(k)[:40]] = round(v * 100, 1) if (0 <= v <= 1 and str(k).endswith(SCORE_SUFFIX)) else round(v, 2)
+            rows.append({"version": str(e.get("version", ""))[:60], "date": str(e.get("date", ""))[:20], "n_train_chats": int(_num(e.get("n_train_chats")) or 0),
+                         "report": rep, "gate": e.get("gate"), "task": e.get("task", "marks"), "data_rights": e.get("data_rights", "unverified"),
+                         "live": bool(e.get("live")), "source": "registry"})
+        if rows:
+            rows.sort(key=lambda m: (m["n_train_chats"], m["date"]))
+            return {"found": True, "models": rows, "source": "registry"}
+    return _models_file(path)
+
+
+def _models_file(path: str | None = None) -> dict:
     """Reads models.json: a list of {version, date, n_train_chats, report: {T_exact, I_exact, E_exact, toxic_precision, toxic_recall, high_risk_recall, false_alarms_per_100, ...}, gate}.
     Returns {found, models}. A missing or broken file is "no results yet". Shares (names ending _exact, _precision, _recall ...) between 0 and 1 become percent; larger numbers are taken as percent already."""
     path = path or MODELS_PATH

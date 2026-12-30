@@ -31,11 +31,77 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
 .code{letter-spacing:.12em;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .btn{flex:1 1 150px;min-height:46px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+#box>.btn,.inst>.btn{flex:none;margin-top:12px}#box ol{margin:8px 0 6px;padding-left:22px;line-height:1.55}#box li{margin:4px 0}
+a.btn{display:flex;flex:none;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box;margin-top:14px;width:100%;height:46px}
+.si{display:flex!important;flex-direction:column!important;gap:0!important;text-align:left!important}
+.si h1{margin:18px 0 14px!important;font:800 36px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important;background:none!important;-webkit-text-fill-color:#fff2c8!important}
+.si label{display:block!important;margin:14px 0 8px!important;font:700 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;color:#fff!important}
+.si input{box-sizing:border-box!important;width:100%!important;min-height:58px!important;padding:8px 16px!important;border-radius:14px!important;border:2px solid #6e6e6e!important;background:#0d0d0d!important;color:#fff!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-align:left!important;box-shadow:none!important;margin:0!important}
+.si input:focus,.si input:focus-visible{border-color:#ffe81a!important;outline:none!important}
+.si .pwhead{display:flex!important;justify-content:space-between!important;align-items:center!important}.si .pwhead label{margin:14px 0 8px!important}.si .pwhead .lnk{margin:14px 0 8px!important}
+.si .lnk{width:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#ffe81a!important;font:400 18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:underline!important;text-underline-offset:4px!important;cursor:pointer}
+.si .pwwrap{position:relative!important}.si .pwwrap input{padding-right:60px!important}
+.si .eye{position:absolute!important;right:6px!important;top:0!important;bottom:0!important;width:50px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer}
+.si .pri,.si .alt,.si .back{display:flex!important;align-items:center!important;justify-content:center!important;gap:14px!important;box-sizing:border-box!important;width:100%!important;flex:none!important;min-height:64px!important;margin:0!important;padding:8px 16px!important;border-radius:999px!important;color:#fff!important;font:700 24px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;text-decoration:none!important;cursor:pointer;box-shadow:none!important}
+.si .pri{margin-top:28px!important;border:2px solid #ffb02e!important;background:linear-gradient(180deg,#c98a35 0%,#6f4413 100%)!important}
+.si .alt{margin-top:14px!important;min-height:58px!important;font-size:22px!important;border:2px solid #e9cf3a!important;background:transparent!important}
+.si .back{margin-top:22px!important;border:0!important;background:none!important;color:#d8d8d8!important;font-size:20px!important}
+.si .or{display:flex!important;align-items:center!important;gap:18px!important;margin:22px 0 8px!important;color:#d8d8d8!important;font:700 22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important}
+.si .or:before,.si .or:after{content:'';flex:1;height:2px;background:#8a8a8a}
+.si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
+.si button:disabled{opacity:.5}
+.si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+.sil,.sil-logo{display:none}
+video.sil-logo{mix-blend-mode:screen;object-fit:contain;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
+/* the sign-in page: the Felixa F with its name, a bright gold Sign in button, gold-lined choices (the start screen keeps its animation) */
+body.si-on.si-in .sil{display:none!important}
+body.si-in .sil-logo{display:block!important;width:210px!important;height:auto!important;margin:8px auto 0!important}
+body.si-in .si label{font-size:19px!important}
+body.si-in .si input{border-color:#7a7a7a!important}
+body.si-in .si input:focus,body.si-in .si input:focus-visible{border-color:#f5c518!important}
+body.si-in .si .lnk{color:#f5c518!important;text-decoration:none!important;font-weight:600!important;font-size:17px!important}
+body.si-in .si .pri{margin-top:26px!important;min-height:66px!important;color:#1a1204!important;font-weight:800!important;font-size:26px!important;border:2px solid #e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+body.si-in .si .or{color:#fff!important;font-size:21px!important}
+body.si-in .si .or:before,body.si-in .si .or:after{background:#f5c518!important;height:1.5px!important}
+body.si-in .si .alt{border:2px solid #f5c518!important;border-radius:999px!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
+body.si-in .si .back{color:#cfcfcf!important}
+/* every other screen (code, forgot password, waiting, locked, set up ...): the same black page and Felixa F, a compact heading, fields and buttons */
+body.si-gen .si h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
+body.si-gen .si p{font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
+body.si-gen .si .small{font-size:14px!important;color:#b9b9b9!important}
+body.si-gen .si label{font-size:16px!important;margin:10px 0 5px!important}
+body.si-gen .si input,body.si-gen .si select{min-height:46px!important;font-size:16px!important;padding:6px 14px!important;border-radius:12px!important}
+body.si-gen .si .row{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin-top:14px!important}
+body.si-gen .si .row>.btn,body.si-gen .si>.btn,body.si-gen .si .inst>.btn{flex:1 1 140px!important;width:auto!important;min-height:48px!important;margin:0!important;padding:8px 14px!important;font-size:17px!important;border:2px solid #f5c518!important;border-radius:999px!important;background:transparent!important;color:#fff!important;font-weight:700!important}
+body.si-gen .si>.btn{flex:none!important;width:100%!important;margin-top:10px!important}
+body.si-gen .si .btn.pri{color:#1a1204!important;font-weight:800!important;border-color:#e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
+body.si-gen .sil{display:none!important}
+body.si-gen .sil-logo{display:block!important;width:170px!important;height:auto!important;margin:6px auto 0!important}
+@media(max-width:600px),(max-height:800px){body.si-gen .sil-logo{width:128px!important;margin:4px auto 0!important}}
+/* a phone, or a short window: the whole sign-in page fits without scrolling */
+@media(max-width:600px),(max-height:800px){
+body.si-in .sil-logo{width:128px!important;margin:4px auto 0!important}
+body.si-in .si label{font-size:16px!important;margin:8px 0 5px!important}
+body.si-in .si .pwhead label,body.si-in .si .pwhead .lnk{margin:8px 0 5px!important}
+body.si-in .si .lnk{font-size:15px!important}
+body.si-in .si input{min-height:46px!important;font-size:16px!important;padding:4px 14px!important;border-radius:12px!important}
+body.si-in .si .eye{width:42px!important}
+body.si-in .si .pri{margin-top:14px!important;min-height:52px!important;font-size:21px!important}
+body.si-in .si .or{margin:12px 0 2px!important;font-size:17px!important}
+body.si-in .si .alt{margin-top:9px!important;min-height:48px!important;font-size:18px!important;gap:10px!important}
+body.si-in .si .alt svg{width:24px!important;height:24px!important}
+body.si-in .si .back{margin-top:8px!important;min-height:40px!important;font-size:17px!important}
+}
+body.si-on{background:#000!important}
+body.si-on img.logo{display:none!important}
+body.si-on{justify-content:flex-start!important;padding-top:0!important}body.si-on main{margin-top:0!important}
+body.si-on .sil{display:block!important;width:min(100vw,360px)!important;height:252px!important;object-fit:cover!important;margin:0 auto 12px!important;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 4px}.lnk{align-self:flex-start;background:none;border:0;padding:4px 0;color:#ffd21f;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .btn.pri{border-color:#ff9a3c;background:linear-gradient(180deg,rgba(255,154,60,.4),rgba(255,154,60,.14))}
 .btn.danger{border-color:#ff8a7a;background:rgba(255,120,100,.16)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.msg{min-height:1.4em;font-size:15px;color:#cfd5df}.msg.bad{color:#ffb3a8}
+.msg:empty{display:none}.msg{min-height:1.4em;font-size:15px;color:#cfd5df}.msg.bad{color:#ffb3a8}
 .ask{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1.5px solid #ffd21f;border-radius:12px;background:rgba(255,210,31,.08);color:#fff2c8}
 .pay{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid rgba(255,154,60,.4);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.04);color:#e2e6ee;font-size:15.5px}
 .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a3c,#ffd21f);transition:width .2s}
@@ -51,19 +117,91 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
 </style>
 </head>
 <body>
-<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240">
+<img class="logo" src="icons/icon-512.png" alt="Felixa Hermit" width="240" height="240"><video class="sil-logo" muted loop autoplay playsinline disablepictureinpicture preload="auto" poster="icons/felixa-infinity-poster.webp" aria-label="Felixa" width="480" height="480"><source src="icons/felixa-infinity.mp4" type="video/mp4"></video><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><script src="icons/felixa-infinity.js"></script><script src="icons/felixa-form.js"></script>
 <main id="box" aria-live="polite"></main>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <noscript><p>Felixa Hermit needs JavaScript.</p></noscript>
+<script>window.hermitWelcome=function(onStart){
+  var st=document.createElement('style'); st.textContent="\n#welcome{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));box-sizing:border-box;text-align:center;color:#f3f6fb;background:radial-gradient(ellipse 80% 55% at 50% 36%,#2a1a08 0,#10100f 38%,#06080c 100%);overflow:hidden;transition:opacity .42s ease,transform .42s ease}\n#welcome[hidden]{display:none}\n#welcome.wl-out{opacity:0;transform:scale(1.04);pointer-events:none}\nhtml.wl-on,html.wl-on body{overflow:hidden}\n#welcome::before{content:\"\";position:absolute;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(1.4px 1.4px at 12% 22%,rgba(255,200,130,.7),transparent),radial-gradient(1.2px 1.2px at 82% 18%,rgba(255,200,130,.55),transparent),radial-gradient(1.6px 1.6px at 70% 74%,rgba(255,190,110,.5),transparent),radial-gradient(1.2px 1.2px at 24% 80%,rgba(255,200,130,.6),transparent),radial-gradient(1px 1px at 48% 10%,rgba(255,230,190,.6),transparent),radial-gradient(1.4px 1.4px at 90% 52%,rgba(255,200,130,.5),transparent),radial-gradient(1px 1px at 6% 56%,rgba(255,230,190,.5),transparent);animation:wlTw 5s ease-in-out infinite alternate;pointer-events:none}\n.wl-stage{position:relative;width:min(94vw,52vh,520px);height:min(94vw,52vh,520px);flex:none}\n.wl-ring{position:absolute;top:0;left:0;width:100%;height:100%}\n.wl-r1{animation:wlSpin 16s linear infinite}\n.wl-r2{animation:wlSpin 26s linear infinite reverse}\n.wl-orbit{position:absolute;top:0;left:0;width:100%;height:100%;animation:wlSpin 8s linear infinite}\n.wl-orbit i{position:absolute;top:-4px;left:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:#ffd08a;box-shadow:0 0 14px 3px rgba(255,170,70,.85)}\n.wl-disc{position:absolute;top:9%;left:9%;right:9%;bottom:9%;border-radius:50%;overflow:hidden}\n.wl-scan{position:absolute;left:0;right:0;top:-6%;height:3px;background:linear-gradient(90deg,transparent,rgba(255,214,150,.95),transparent);box-shadow:0 0 16px 4px rgba(255,170,70,.45);animation:wlScan 3.8s ease-in-out infinite}\n.wl-logowrap{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}\n.wl-logo{width:100%;height:auto;opacity:0;transform:scale(.8);display:block;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}\n.wl-stars{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden}\n.wl-stars i{position:absolute;border-radius:50%;background:#ffe9c4;box-shadow:0 0 6px 1px rgba(255,214,150,.55);opacity:.08;animation:wlBlink var(--d,6s) ease-in-out var(--l,0s) infinite alternate}\n@keyframes wlBlink{from{opacity:.06;transform:scale(.6)}to{opacity:.9;transform:scale(1.15)}}\n@media(prefers-reduced-motion:reduce){.wl-stars i{animation:none;opacity:.5}}#welcome .wl-ring,#welcome .wl-orbit,#welcome .wl-disc{display:none}#welcome{background:#000}\n#welcome.wl-ready .wl-logo{animation:wlIn .9s cubic-bezier(.2,.8,.2,1) both;}\n.wl-start{opacity:0}\n#welcome.wl-done .wl-start{animation:wlFade .6s ease both,wlBtn 2.8s ease-in-out .8s infinite}\n#welcome .wl-vw{position:relative;flex:none;width:min(100vw,calc(100vh * .46025));width:min(100vw,calc(100dvh * .46025));aspect-ratio:1320/2868}\n#welcome .wl-full{position:absolute;top:0;left:0;width:100%;height:100%;display:block;object-fit:contain;opacity:1;transform:none;animation:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}\n#welcome .wl-vw .wl-start{position:absolute;left:22%;top:83%;width:56%;height:8.6%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;color:transparent;font-size:0;opacity:1;animation:none}\n#welcome .wl-vw .wl-start svg{display:none}#welcome .wl-vw .wl-start:active{transform:scale(.97)}\n#welcome .wl-h,#welcome .wl-p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}\n.wl-w{display:inline-block;white-space:nowrap}\n.wl-ch{display:inline-flex;justify-content:center;white-space:pre;vertical-align:baseline}\n.wl-x{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;font-size:.84em;color:#FFC83A;text-shadow:0 0 9px rgba(255,200,58,.75)}\n.wl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.wl-h{margin:6px 0 0;font-size:clamp(26px,5.4vw,38px);font-weight:800;letter-spacing:.01em;color:#fff}\n.wl-p{margin:0;max-width:30em;font-size:clamp(15px,3.6vw,18px);line-height:1.55;color:#b9c2d0}\n.wl-start{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:210px;min-height:56px;margin-top:10px;padding:0 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffbb5c,#ff8a1f);color:#1b0f02;font-weight:800;font-size:20.5px;line-height:1;font-family:inherit;letter-spacing:.02em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,200,130,.6),0 10px 30px rgba(255,154,31,.38);-webkit-tap-highlight-color:transparent;touch-action:manipulation}\n.wl-start:active{transform:scale(.97)}\n.wl-start:focus-visible{outline:3px solid #fff;outline-offset:4px}\n@keyframes wlSpin{to{transform:rotate(360deg)}}\n@keyframes wlScan{0%{top:-6%;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:104%;opacity:0}}\n@keyframes wlIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}\n@keyframes wlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}\n@keyframes wlFade{from{opacity:0}to{opacity:1}}\n@keyframes wlBtn{0%,100%{box-shadow:0 0 0 1px rgba(255,200,130,.6),0 10px 30px rgba(255,154,31,.34)}50%{box-shadow:0 0 0 1px rgba(255,214,150,.9),0 12px 42px rgba(255,154,31,.62)}}\n@keyframes wlTw{from{opacity:.55}to{opacity:1}}\n@media(prefers-reduced-motion:reduce){#welcome *,#welcome::before{animation:none!important;transition:none!important}.wl-logo,.wl-start{opacity:1!important;transform:none!important}.wl-scan,.wl-orbit{display:none}}\n\n#welcome .wl-start{background:linear-gradient(180deg,#ffe08a,#e0a21c);color:#2A1A00;border-color:#B8861E;box-shadow:0 14px 30px -12px rgba(184,134,30,.75),inset 0 1px 0 rgba(255,255,255,.7)}"; document.head.appendChild(st);
+  var w=document.createElement('div'); w.id='welcome'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','wl-h');
+  w.innerHTML='<div class="wl-stars" aria-hidden="true"></div><div class="wl-vw"><video id="wl-logo" class="wl-full" aria-hidden="true" muted autoplay playsinline disablepictureinpicture preload="auto" poster="icons/welcome-full-poster.webp"><source src="icons/welcome-full.mp4" type="video/mp4"></video><button type="button" id="wl-start" class="wl-start"><span>Start</span><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div><h1 id="wl-h" class="wl-h">Welcome</h1><p class="wl-p">Felixa Hermit identifies behavioural patterns and early signs of escalation in online conversations.</p>';
+  (function(){ var box=w.querySelector('.wl-stars'), n=70, i, e, sz; for(i=0;i<n;i++){ e=document.createElement('i'); sz=(Math.random()*1.9+0.8).toFixed(1); e.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;--d:'+(4+Math.random()*6).toFixed(1)+'s;--l:-'+(Math.random()*8).toFixed(1)+'s'; box.appendChild(e); } })();
+  document.body.appendChild(w);
+  (function(){
+  var w=document.getElementById('welcome'), go=document.getElementById('wl-start'), img=document.getElementById('wl-logo'); if(!w||!go) return;
+  var seen=false;
+  if(!seen){ w.hidden=false; document.documentElement.classList.add('wl-on'); }
+  var H=w.querySelector('.wl-h'), P=w.querySelector('.wl-p'), reduce=false;
+  try{ reduce=!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  var GL='01ABCDEF23456789#$%&*+=<>/\\|?!@;:~^', cip=[];
+  function rnd(){ return GL.charAt(Math.floor(Math.random()*GL.length)); }
+  /* turn a line of text into one slot per letter: the real letter is locked in later, left to right */
+  function cipher(el){
+    var txt=el.textContent, n=0; el.setAttribute('data-final',txt); el.textContent='';
+    var sr=document.createElement('span'); sr.className='wl-sr'; sr.textContent=txt; el.appendChild(sr);
+    var vis=document.createElement('span'); vis.setAttribute('aria-hidden','true'); el.appendChild(vis);
+    var slots=[], words=txt.split(' ');
+    words.forEach(function(wd,wi){ var ws=document.createElement('span'); ws.className='wl-w';
+      for(var i=0;i<wd.length;i++){ var c=document.createElement('span'); c.className='wl-ch wl-x'; c.textContent=rnd(); ws.appendChild(c); slots.push({el:c,ch:wd.charAt(i),at:0,done:false}); }
+      vis.appendChild(ws); if(wi<words.length-1) vis.appendChild(document.createTextNode(' ')); });
+    /* fix every slot to the width of its real letter, so nothing jumps while it changes */
+    slots.forEach(function(sl){ sl.el.className='wl-ch'; sl.el.textContent=sl.ch; }); slots.forEach(function(sl){ sl.wd=sl.el.getBoundingClientRect().width; }); slots.forEach(function(sl){ sl.el.style.width=sl.wd+'px'; sl.el.className='wl-ch wl-x'; sl.el.textContent=rnd(); });
+    var o={el:el,txt:txt,slots:slots,t0:0,dur:0,done:false}; cip.push(o); return o;
+  }
+  function begin(o,delay,dur){ var now=Date.now(); o.t0=now+delay; o.dur=dur; var n=o.slots.length; o.slots.forEach(function(sl,i){ sl.at=o.t0+(i/Math.max(1,n-1))*dur*.82+Math.random()*dur*.18; }); }
+  function finish(o){ o.done=true; o.el.removeAttribute('data-final'); o.el.textContent=o.txt; o.el.setAttribute('data-decoded','1'); }
+  function tick(){ var now=Date.now(), all=true;
+    cip.forEach(function(o){ if(o.done) return; var left=0;
+      o.slots.forEach(function(sl){ if(sl.done) return; if(o.t0&&now>=sl.at){ sl.done=true; sl.el.textContent=sl.ch; sl.el.className='wl-ch'; } else { left++; if(Math.random()<.55) sl.el.textContent=rnd(); } });
+      if(!left){ finish(o); } else all=false; });
+    if(all){ clearInterval(timer); w.classList.add('wl-done'); } }
+  var timer=null, started=false, gen=0, T={h:H.textContent,p:P.textContent};
+  function ready(){ if(started) return; started=true; w.classList.add('wl-ready'); if(!reduce&&window.__wlc){ begin(window.__wlc.h,450,800); begin(window.__wlc.p,900,1500); } }
+  /* (re)start the whole welcome animation: the text scrambles into code and decodes, the rings turn, the logo rises, Start fades in */
+  function play(replay){
+    gen++; var g=gen; cip=[]; window.__wlc=null; if(timer){ clearInterval(timer); timer=null; }
+    w.classList.remove('wl-ready','wl-done','wl-out'); started=false;
+    H.textContent=T.h; P.textContent=T.p; H.removeAttribute('data-decoded'); P.removeAttribute('data-decoded');
+    void w.offsetWidth;
+    if(reduce){ w.classList.add('wl-done'); if(replay) ready(); return; }
+    try{ var oh=cipher(H), op=cipher(P); window.__wlc={h:oh,p:op}; timer=setInterval(tick,45);
+      setTimeout(function(){ if(g!==gen) return; cip.forEach(function(o){ if(!o.done) finish(o); }); w.classList.add('wl-done'); if(timer) clearInterval(timer); },7500); }
+    catch(e){ w.classList.add('wl-done'); }
+    if(replay) ready();
+  }
+  if(seen){ w.classList.add('wl-ready','wl-done'); } else { play(false); }
+  /* the animation plays its intro once (0 to 5 s); the rest (5 to 19 s: the data rings, the conversations, the stars) is cut to loop without a jump, so the welcome text stays while it keeps moving */
+  function loopIt(v){ var A=5, B=19, wrap=function(){ if(v.currentTime>=B-0.04){ v.currentTime=A; if(v.paused){ var q=v.play(); if(q&&q.catch) q.catch(function(){}); } } };
+    if(v.requestVideoFrameCallback){ var cb=function(){ wrap(); v.requestVideoFrameCallback(cb); }; v.requestVideoFrameCallback(cb); } else { v.addEventListener('timeupdate',wrap); }
+    v.addEventListener('ended',function(){ v.currentTime=A; var q=v.play(); if(q&&q.catch) q.catch(function(){}); }); }
+  if(img&&img.tagName==='VIDEO') loopIt(img);
+  function logo(){ if(img&&img.readyState<2){ img.addEventListener('loadeddata',ready); img.addEventListener('error',ready); setTimeout(ready,1500); } else { ready(); } try{ var pp=img&&img.play&&img.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',logo); else logo();
+  setTimeout(ready,2500);
+  var chk=document.getElementById('wl-check');
+  w.addEventListener('keydown',function(e){ if(e.key==='Tab'){ e.preventDefault(); var order=chk?[go,chk]:[go], i=order.indexOf(document.activeElement); i=i<0?0:(i+(e.shiftKey?order.length-1:1))%order.length; order[i].focus(); } });
+  if(chk) chk.addEventListener('click',function(){ if(typeof window.__openDiag==='function') window.__openDiag(); });
+  var done=false;
+  function start(){ if(done) return; done=true; try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){}
+    w.classList.add('wl-out'); document.documentElement.classList.remove('wl-on');
+    var b=document.querySelector('.nv[data-s="flow"]'); if(b) b.click(); else if(typeof window.show==='function') window.show('flow');
+    setTimeout(function(){ if(done) w.hidden=true; },460); }
+  go.addEventListener('click',start);
+  var done=false;
+  function start(){ if(done) return; done=true; w.classList.add('wl-out'); document.documentElement.classList.remove('wl-on'); setTimeout(function(){ w.remove(); onStart(); },460); }
+  go.addEventListener('click',start);
+  document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&!done){ e.preventDefault(); start(); } });
+  })();
+};</script>
 <script>
 (function(){
   'use strict';
-  var KEY='hermit.license', KEYM='hermit.master.url', APP='app.html', CACHE='hermit-app-v1', TRUST_MS=72*3600*1000;
+  var KEY='hermit.license', KEYM='hermit.master.url', APP='app.html', CACHE='hermit-app-v1', TRUST_MS=72*3600*1000, APP_LV='39';   /* change APP_LV to make every device download the app again at its next open (the stored copy is otherwise renewed only when Master reports a new app version) */
   var box=document.getElementById('box'), master=null, cfg=null, poll=null;
   function $(id){ return document.getElementById(id); }
   function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
   function say(t){ var l=$('live'); l.textContent=''; setTimeout(function(){ l.textContent=t; },30); }
-  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin; }catch(e){} return null; }
+  function okUrl(v){ try{ var u=new URL(String(v==null?'':v).trim()); if(u.username||u.password) return null; var h=u.hostname; if(u.protocol==='https:'||(u.protocol==='http:'&&(h==='127.0.0.1'||h==='localhost'))) return u.origin+u.pathname.replace(/\/+$/,''); }catch(e){} return null; }
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); return true; }catch(e){ return false; } }
   var mem=null;
@@ -102,53 +240,172 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
       fs.appendChild(el('p','small','The price shown is for the option on its own. We confirm everything before you pay.')); fs.hidden=false; });
     return {sel:function(){ return boxes.filter(function(b){ return b.cb.checked&&!b.cb.disabled; }); }}; }
   function mailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
-  function title(t){ box.textContent=''; stopPoll(); var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
+  function title(t){ try{ var lv=document.querySelector('video.sil-logo'); if(lv&&lv.paused){ var pp=lv.play(); if(pp&&pp.catch) pp.catch(function(){}); } }catch(e){}  box.textContent=''; box.classList.add('si'); document.body.classList.remove('si-on','si-in','si-gen'); document.body.classList.add('si-on','si-in','si-gen'); stopPoll();   /* every screen is a sign-in style screen; the start screen and the sign-in page switch parts of it off */ var h=el('h1','',t); h.tabIndex=-1; box.appendChild(h); return h; }
   function stopPoll(){ if(poll){ clearInterval(poll); poll=null; } }
   var WHY={trial_ended:'Your trial has ended',payment_overdue:'Payment is overdue',suspended:'This organisation is paused'};
 
   /* ---- keeping the app on this device: Cache Storage under app.html, answered by sw.js only from there ---- */
   function appKey(){ return new Request(new URL(APP,location.href).href); }
   function cachedApp(){ return caches.open(CACHE).then(function(c){ return c.match(appKey()); }); }
-  function storeApp(text,version){ return caches.open(CACHE).then(function(c){ return c.put(appKey(),new Response(text,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})); }).then(function(){ put({app_version:version||null}); }); }
+  function storeApp(text,version){ return caches.open(CACHE).then(function(c){ return c.put(appKey(),new Response(text,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}})); }).then(function(){ put({app_version:version||null,app_lv:APP_LV}); }); }
   function swReady(){ if(!('serviceWorker' in navigator)||!window.caches) return Promise.reject(new Error('nosw'));
     return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){ if(navigator.serviceWorker.controller) return reg; return new Promise(function(res){ var n=0, iv=setInterval(function(){ if(navigator.serviceWorker.controller||++n>40){ clearInterval(iv); res(reg); } },100); }); }); }
 
   /* ---- screens ---- */
   function loading(text){ title('Felixa Hermit'); box.appendChild(el('p','',text)); var b=el('div','bar'), i=el('i'); b.appendChild(i); box.appendChild(b); i.style.width='30%'; return i; }
   function fail(text,again){ title('Felixa Hermit'); box.appendChild(el('p','',text)); var m=msgEl(); var row=el('div','row'); row.appendChild(btn('Try again','pri',again||run)); box.appendChild(row); m(''); }
-  function choose(note,o){ o=o||{}; var h=title('Set up Hermit'); box.appendChild(el('p','',o.fromLock?'Use a different code to join another organisation, or ask for access.':'Hermit is licensed per organisation. Choose how you want to start.'));
+
+  /* ---- install as an app on this computer or phone (progressive web app) ---- */
+  var dp=null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dp=e; });
+  window.addEventListener('appinstalled',function(){ dp=null; });
+  function isInstalled(){ try{ return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)); }catch(e){ return false; } }
+  function installSteps(){ var ua=navigator.userAgent||'', tp=navigator.maxTouchPoints||0, ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&tp>1), edge=/Edg\//.test(ua), ff=/Firefox|FxiOS/.test(ua), android=/Android/.test(ua), safari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS|Firefox/.test(ua), mac=/Macintosh/.test(ua)&&!ios;
+    if(ios){ var l=['Tap the Share button (a box with an arrow) in the address bar or the browser menu.','Scroll down and tap Add to Home Screen.','Tap Add. Hermit opens full screen from your home screen.']; l.push('The list shows Open in Safari and no Add to Home Screen? Tap Open in Safari, then repeat these steps there.'); return l; }
+    if(android&&ff) return ['Tap the menu in Firefox.','Tap Install, then Add.'];
+    if(android) return ['Tap the menu in Chrome.','Tap Install app (or Add to Home screen), then Install.'];
+    if(ff) return ['Firefox on a computer cannot install web apps. Open this page in Chrome, Edge or Safari.'];
+    if(mac&&safari) return ['Open the File menu.','Choose Add to Dock, then Add.'];
+    return ['Click the install icon at the right end of the address bar, or open the browser menu.','Choose Install Felixa Hermit, then Install.']; }
+  function isIos(){ var ua=navigator.userAgent||''; return /iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1); }
+  function installBlock(q){ if(isInstalled()) return null; var wrap=el('div','inst'), steps=null;
+    var b=btn(q?'Install the app':'Download the app',q?'':'pri',function(){
+      if(dp){ var d=dp; dp=null; d.prompt(); if(d.userChoice) d.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ b.textContent='Installed'; b.disabled=true; if(steps) steps.remove(); } else { dp=d; } }); return; }
+      if(steps){ steps.remove(); steps=null; return; }
+      showSteps(); });
+    function showSteps(){ steps=el(isIos()?'details':'div','small'); if(isIos()){ var sm=el('summary','','Show the steps'); sm.style.cssText='cursor:pointer;font-weight:600;padding:12px 0'; steps.appendChild(sm); }
+      steps.appendChild(el('p','',isIos()?'iPhone and iPad have no one-tap install button. It takes three taps:':'Your browser did not offer a one-tap install. Use its menu instead:'));
+      var ol=el('ol'); installSteps().forEach(function(t){ ol.appendChild(el('li','',t)); }); steps.appendChild(ol); wrap.appendChild(steps); }
+    b.style.width='100%'; b.style.marginTop='14px';
+    if(isIos()&&navigator.share){ var sh=btn('Open the Share menu',q?'':'pri',function(){ try{ navigator.share({title:'Felixa Hermit',url:location.href.split('#')[0]}).catch(function(){}); }catch(e){} }); sh.style.width='100%'; sh.style.marginTop='14px'; wrap.appendChild(sh); }
+    else wrap.appendChild(b);
+    if(isIos()) showSteps(); return wrap; }
+  function installScreen(){ var h=title('Download Hermit'); box.appendChild(el('p','','Install Hermit as an app on your computer or phone. It opens in its own window and starts from your desktop, dock or home screen.'));
+    var ib=installBlock(); if(ib) box.appendChild(ib); else box.appendChild(el('p','small','Hermit is already installed here.'));
+    box.appendChild(btn('Continue to Hermit','',function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){} box.textContent=''; start(); })); box.appendChild(btn('Back to the website','',function(){ location.href='https://www.felixahealth.com/hermit/'; })); h.focus(); }
+  /* Open Hermit on a device that is already set up: the device passkey when one is on, otherwise the e-mail sign-in (e-mail, password, then the passcode of the authenticator app). The passkey stays on the device. */
+  var PK='hermit.passkey', pkOk=!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+  function b64(b){ var x=''; new Uint8Array(b).forEach(function(c){ x+=String.fromCharCode(c); }); return btoa(x).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  function unb64(t){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; var x=atob(t), a=new Uint8Array(x.length); for(var i=0;i<x.length;i++) a[i]=x.charCodeAt(i); return a; }
+  function rnd(n){ var a=new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function pkId(){ try{ return localStorage.getItem(PK)||''; }catch(e){ return ''; } }
+  function pkCan(){ if(!pkOk) return Promise.resolve(false); return (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable():Promise.resolve(true)).catch(function(){ return true; }); }
+  function pkMake(){ return navigator.credentials.create({publicKey:{rp:{name:'Felixa Hermit'},user:{id:rnd(16),name:'Felixa Hermit',displayName:'Felixa Hermit'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,attestation:'none',authenticatorSelection:{residentKey:'preferred',userVerification:'required',authenticatorAttachment:'platform'}}}).then(function(c){ lsSet(PK,b64(c.rawId)); }); }
+  function pkCheck(){ return navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(pkId())}],userVerification:'required',timeout:60000}}); }
+  function unlocked(){ try{ sessionStorage.setItem('hermit-unlocked','1'); }catch(e){} }
+  function isUnlocked(){ try{ return sessionStorage.getItem('hermit-unlocked')==='1'; }catch(e){ return false; } }
+  function enter(){ if(st().token&&!isUnlocked()) unlock(); else run(); }       /* every launch of Hermit on a set-up device asks first */
+  function unlock(){ signInForm(); }
+  function mailForm(){ signInForm(); }
+  /* The one sign-in page: e-mail and password, a code, or a passkey. A new device reaches it from Sign in; a set-up device sees it at every launch. */
+  var ICON_CHAT='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 8.5h8M8 12h5"/></svg>';
+  var ICON_KEY='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg>', ICON_CODE='<svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg>';
+  function signInForm(o){ o=o||{}; var h=title('Sign in'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on','si-in'); document.body.classList.remove('si-gen');
+    var em=field('Email','email','',{max:200,auto:'email'});
+    var pl=el('label','','Password'), fg=el('button','lnk','Forgot password?'); fg.type='button'; fg.addEventListener('click',function(){ forgotForm(em.value.trim()); });
+    var hd=el('div','pwhead'); hd.appendChild(pl); hd.appendChild(fg);
+    var pi=el('input'); pi.type='password'; pi.maxLength=200; pi.id='f-pw'; pi.setAttribute('autocomplete','current-password'); pl.setAttribute('for','f-pw');
+    var eye=el('button','eye'); eye.type='button'; eye.setAttribute('aria-label','Show password'); eye.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    eye.addEventListener('click',function(){ var show=pi.type==='password'; pi.type=show?'text':'password'; eye.setAttribute('aria-label',show?'Hide password':'Show password'); });
+    var pw=el('div','pwwrap'); pw.appendChild(pi); pw.appendChild(eye);
+    var go=btn('Sign in','pri',function(){ var e=em.value.trim(), p=pi.value; if(!e||!p){ m('Enter your email and your password.',true); return; } go.disabled=true; m('Signing in ...');
+      api('POST','member/signin',{product:'hermit',email:e,password:p}).then(function(r){ go.disabled=false; pi.value=''; var j=r.json||{};
+        if(r.ok&&j.step==='code'){ passForm(j.ticket); return; } if(r.ok&&j.token){ signed(j); return; }
+        m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'You could not be signed in.',true); }); });
+    box.appendChild(hd); box.appendChild(pw); var m=msgEl(); if(o.note) m(o.note,true); box.appendChild(go);
+    var or=el('div','or'); or.appendChild(el('span','','or')); box.appendChild(or);
+    var pk=btn('','alt',function(){ if(!(pkId()&&pkOk&&st().token)){ m('No passkey is saved on this device yet. Sign in with your email and password first, then choose to add one.',true); return; } m('Waiting for your fingerprint, face or PIN ...'); pkCheck().then(function(){ unlocked(); run(); }).catch(function(){ m('The passkey did not work. Try again, or use your email and password.',true); }); }); pk.innerHTML=ICON_KEY+'<span>Sign in with a passkey</span>'; box.appendChild(pk);
+    var cb=btn('','alt',function(){ codeForm({}); }); cb.innerHTML=ICON_CODE+'<span>Use a code</span>'; box.appendChild(cb);
+    var rq=btn('','alt',function(){ askForm({}); }); rq.innerHTML=ICON_CHAT+'<span>Request access</span>'; box.appendChild(rq);
+    var wb=el('a','btn back','← Back'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb);
+    em.focus(); }
+  function forgotForm(e0){ title('Forgot password'); box.appendChild(el('p','','Write the e-mail of your Hermit account. We send a link to choose a new password.')); var em=field('E-mail','email',e0||'',{max:200,auto:'email'}), m=msgEl(), row=el('div','row');
+    var go=btn('Send link','pri',function(){ var e=em.value.trim(); if(!mailOk(e)){ m('Write a valid e-mail.',true); em.focus(); return; } go.disabled=true; m('Sending ...');
+      api('POST','member/forgot',{product:'hermit',email:e}).then(function(r){ go.disabled=false; var j=r.json||{}; if(r.ok&&j.ok){ m(j.mail===false?'E-mail is not set up here. Ask your administrator for a reset link.':'If that address has an account, a link is on its way. It works once and expires in 2 hours.'); return; } m(r.status===429?'Too many tries. Wait a little and try again.':r.status===0?'Cannot reach Felixa. Check the connection and try again.':r.status===403?'This page is not allowed to reach Felixa. Open Hermit at www.felixahealth.com/hermit/app/ and try again.':r.status>=500?'Felixa had a problem sending the link. Try again in a few minutes.':'That did not work. Try again in a minute. (Error '+r.status+')',true); }); });
+    row.appendChild(go); row.appendChild(btn('Back','',function(){ mailForm(); })); box.appendChild(row); em.focus(); }
+  function passForm(ticket){ var h=title('One more step'); box.appendChild(el('p','','Enter the 6 digits from your authenticator app.')); var cd=field('Passcode','text','',{max:8,cls:'code'}), m=msgEl(), row=el('div','row');
+    cd.setAttribute('inputmode','numeric'); cd.setAttribute('autocomplete','one-time-code');
+    var go=btn('Continue','pri',function(){ var c=cd.value.replace(/\s+/g,''); if(!/^\d{6}$/.test(c)){ m('Enter the 6 digits from your authenticator app.',true); return; } go.disabled=true; m('Checking ...');
+      api('POST','member/signin/code',{product:'hermit',ticket:ticket,code:c}).then(function(r){ go.disabled=false; var j=r.json||{}; if(r.ok&&j.token){ signed(j); return; } if(j.code==='again'){ mailForm(); return; } m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'That passcode is not right.',true); }); });
+    row.appendChild(go); row.appendChild(btn('Back','',function(){ mailForm(); })); box.appendChild(row); cd.focus(); }
+  function signed(j){ unlocked(); put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); offerPasskey(); }
+  function offerPasskey(){
+    pkCan().then(function(can){ if(!can||pkId()){ run(); return; }
+      var h=title('Lock this device?'); box.appendChild(el('p','','Open Hermit here with your fingerprint, face or PIN next time.')); var m=msgEl(), row=el('div','row');
+      var yes=btn('Use a passkey','pri',function(){ yes.disabled=true; no.disabled=true; m('Use your fingerprint, face or PIN.'); pkMake().then(function(){ run(); }).catch(function(){ yes.disabled=false; no.disabled=false; m('The passkey did not work. Try again, or choose Not now.',true); }); }), no=btn('Not now','',function(){ run(); });
+      row.appendChild(yes); row.appendChild(no); box.appendChild(row); h.focus(); }); }
+  function tz(){ try{ return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')?'US':'EU'; }catch(e){ return 'EU'; } }
+  function startScreen(note){ var h=title('Felixa Hermit'); h.className='sr'; box.classList.add('si'); document.body.classList.add('si-on'); document.body.classList.remove('si-in','si-gen');
+    var trial=!(cfg&&cfg.self_signup===false), days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0;
+    var m=msgEl(); if(note) m(note,true);
+    if(trial){ var tb=btn(days?'Start free '+days+'-day trial':'Start free trial','pri',function(){ trialForm({start:true}); }); box.appendChild(tb); var or=el('div','or'); or.appendChild(el('span','','or')); box.appendChild(or); }
+    var rb=btn('','alt',function(){ askForm({start:true}); }); rb.innerHTML=ICON_CHAT+'<span>Request access</span>'; box.appendChild(rb);
+    if(!isInstalled()){ var stp=null, ios=isIos();
+      var showSteps=function(){ if(stp){ stp.remove(); stp=null; return; } stp=el(ios?'details':'div','small'); stp.style.margin='10px 4px 0'; if(ios){ var sm=el('summary','','Show the steps'); sm.style.cssText='cursor:pointer;font-weight:600;padding:8px 0'; stp.appendChild(sm); stp.open=true; }
+        stp.appendChild(el('p','',ios?'iPhone and iPad have no one-tap install button. It takes three taps:':'Your browser did not offer a one-tap install. Use its menu instead:')); var ol=el('ol'); installSteps().forEach(function(t){ ol.appendChild(el('li','',t)); }); stp.appendChild(ol); ib.after(stp); };
+      var ib=btn('','alt',function(){
+        if(ios&&navigator.share){ try{ navigator.share({title:'Felixa Hermit',url:location.href.split('#')[0].split('?')[0]}).catch(function(){}); }catch(e){} return; }
+        if(dp){ var d=dp; dp=null; d.prompt(); if(d.userChoice) d.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ ib.querySelector('span').textContent='Installed'; ib.disabled=true; if(stp){ stp.remove(); stp=null; } } else { dp=d; } }); return; }
+        showSteps(); });
+      ib.innerHTML='<img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px"><span>'+(ios&&navigator.share?'Open the Share menu':'Install app')+'</span>'; box.appendChild(ib); if(ios) showSteps(); }
+    var wb=el('a','btn back','← Back to the website'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb); h.tabIndex=-1; }
+  function choose(note,o){ o=o||{}; if(!o.fromLock){ var q0=''; try{ q0=location.search; }catch(e){} if(/[?&]start=1/.test(q0)&&!o.noStart){ startScreen(note); return; } if(/[?&]trial=1/.test(q0)&&!o.noTrial){ if(cfg&&cfg.self_signup===false) askForm({}); else trialForm({}); return; } signInForm({note:note}); return; } var h=title('Felixa Hermit'), trial=!(cfg&&cfg.self_signup===false), days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0;
+    box.appendChild(el('p','',o.fromLock?'Use a different code to join another organisation.':trial?(days?'Try Hermit free for '+days+' days. No card needed.':'Try Hermit free. No card needed.'):'Hermit is licensed per organisation.'));
     if(note){ var n=el('p','small',note); n.setAttribute('role','alert'); box.appendChild(n); }
-    var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0, signup=!(cfg&&cfg.self_signup===false);
-    if(signup) box.appendChild(big('trial','Start a free trial',(days?days+' days free. ':'')+'Set up your organisation now.',function(){ trialForm(o); })); else box.appendChild(el('p','small','Your administrator creates organisations, so a trial cannot be started here.'));
-    box.appendChild(big('code','I have a code','Your administrator gave you a code.',function(){ codeForm(o); }));
-    box.appendChild(big('ask','Ask for access','The Felixa team reviews your request and sends you a code.',function(){ askForm(o); }));
+    var row=el('div','row'); row.appendChild(btn(trial?'Start free trial':'Request access','pri',function(){ if(trial) trialForm(o); else askForm(o); })); row.appendChild(btn('Sign in','',function(){ signInForm(o); })); box.appendChild(row);
     if(o.fromLock) box.appendChild(btn('Back','',function(){ run(); }));
+    else { var ib=installBlock(true); if(ib) box.appendChild(ib); var wb=el('a','btn','← Back to the website'); wb.href='https://www.felixahealth.com/hermit/'; box.appendChild(wb); }
     h.focus(); }
-  function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); run(); }
-  function trialForm(o){ var h=title('Set up Hermit'); box.appendChild(el('p','',cfg&&+cfg.trial_days>0?'Start a '+(+cfg.trial_days)+'-day free trial. You can add people later.':'Start a free trial. You can add people later.'));
-    var nm=field('Organisation name','text','',{max:80,auto:'organization'}), cn=field('Your name','text','',{max:80,auto:'name'}), ce=field('Your e-mail','email','',{max:120,auto:'email'}), rg=field('Region','',  'EU',{options:[['EU','Europe (EU)'],['US','United States (US)']]}), wp=field('First workplace (optional)','text','',{max:80});
-    var m=msgEl(), row=el('div','row'), ask=null;
-    var go=btn('Continue','pri',function(){ var v={org_name:nm.value.trim(),contact_name:cn.value.trim(),contact_email:ce.value.trim(),region:rg.value,workplace:wp.value.trim()};
-      if(!v.org_name){ m('Write the organisation name.',true); nm.focus(); return; } if(!v.contact_name){ m('Write your name.',true); cn.focus(); return; } if(!mailOk(v.contact_email)){ m('Write a valid e-mail.',true); ce.focus(); return; }
-      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Create the organisation "'+v.org_name+'" with contact '+v.contact_email+' and start the trial?'));
-      var r2=el('div','row'), yes=btn('Yes, create it','pri',function(){ yes.disabled=true; no.disabled=true; m('Setting up ...'); var body={org_name:v.org_name,contact_email:v.contact_email,contact_name:v.contact_name,region:v.region}; if(v.workplace) body.workplace=v.workplace;
-        api('POST','signup',body).then(function(r){ if(r.status===201&&r.json&&r.json.token){ adopt(r.json); return; } yes.disabled=false; no.disabled=false; ask.remove(); ask=null;
-          m(r.status===409?'That e-mail already has an organisation. Choose Back, then "I have a code".':r.status===403?'Your administrator switched off self set-up. Ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details. Check them.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); }), no=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
-      r2.appendChild(yes); r2.appendChild(no); ask.appendChild(r2); box.insertBefore(ask,row); yes.focus(); });
-    row.appendChild(go); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); nm.focus(); }
-  function codeForm(o){ title('Set up Hermit'); box.appendChild(el('p','',o.msg||'Write the code your administrator gave you.')); var ci=field('Code','text',o.code||'',{max:40,cls:'code'}), m=msgEl(), row=el('div','row');
+  function adopt(j){ put({org_id:j.org_id,token:j.token,status:null,checked:0,req:null,pending:null}); unlocked(); run(); }
+  function trialForm(o){ o=o||{}; title('Free trial'); var days=cfg&&+cfg.trial_days>0?+cfg.trial_days:0;
+    if(!window.FelixaForm){ m0('The form did not load. Check the connection and try again.'); return; }
+    window.FelixaForm.open({mode:'trial',logo:'icons/felixa-infinity-poster.webp',video:'icons/felixa-infinity.mp4',icons:{hermit:'icons/hermit-form-logo.png',phantom:'icons/phantom-form-logo.png'},lead:days?'Your '+days+'-day trial starts now.':'Your trial starts now.',
+      onBack:function(){ if(o.start) startScreen(); else signInForm({}); },
+      onSubmit:function(d){ return api('POST','signup',{org_name:d.org_name,contact_name:d.name,contact_email:d.email,region:tz(),want_code:true,profile:d.profile,options:d.options}).then(function(r){ var j=r.json||{};
+        if(r.status===201&&(j.code||j.mailed)) return {j:j};
+        return {error:r.status===409?'That e-mail already has an organisation. Go back and sign in instead.':r.status===403?'Free trials are switched off. Go back and ask for access instead.':r.status===429?'Too many tries. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details. Check them.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').'}; }); },
+      onDone:function(r,d){ var j=(r&&r.j)||{}; codeForm({trial:true,email:d.email,code:j.code?String(j.code):'',msg:j.code?'Your code is ready. Press Activate to start your trial.':'We sent a code to '+d.email+'. Write it here and press Activate.'}); } }); }
+  function m0(t){ var p=el('p','',t); p.setAttribute('role','alert'); box.appendChild(p); }
+  function codeForm(o){ o=o||{}; title('Enter your code'); box.appendChild(el('p','',o.msg||'Write the code your administrator gave you.')); var ci=field('Code','text',o.code||'',{max:40,cls:'code'}), m=msgEl(), row=el('div','row');
     var act=btn('Activate','pri',function(){ var code=ci.value.replace(/\s+/g,''); if(!code){ m('Write the code.',true); ci.focus(); return; } act.disabled=true; m('Checking ...');
-      api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ adopt(r.json); return; } act.disabled=false; m(r.status===404?'That code is not valid, or it is used up.':r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); });
-    row.appendChild(act); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); (o.code?act:ci).focus(); }
-  function askForm(o){ title('Set up Hermit'); box.appendChild(el('p','','Tell the Felixa team who you are. You get a code once they approve.'));
-    var an=field('Your name','text','',{max:80,auto:'name'}), ae=field('Your e-mail','email','',{max:120,auto:'email'}), ao=field('Organisation','text','',{max:80}), at=field('Note (optional)','text','',{max:300}), og=optsGroup(), m=msgEl(), row=el('div','row'), ask=null;
-    var go=btn('Continue','pri',function(){ var v={name:an.value.trim(),email:ae.value.trim(),org_name:ao.value.trim(),note:at.value.trim(),opts:og.sel()};
-      if(!v.name){ m('Write your name.',true); an.focus(); return; } if(!mailOk(v.email)){ m('Write a valid e-mail.',true); ae.focus(); return; } if(!v.org_name){ m('Write the organisation.',true); ao.focus(); return; }
-      m(''); if(ask) ask.remove(); ask=el('div','ask'); ask.setAttribute('role','alert'); ask.appendChild(el('span','','Send your request for "'+v.org_name+'" to the Felixa team?'+(v.opts.length?' You chose: '+v.opts.map(function(b){ return b.label; }).join(', ')+'.':'')));
-      var r2=el('div','row'), y=btn('Yes, send it','pri',function(){ y.disabled=true; n2.disabled=true; m('Sending ...'); var body={name:v.name,email:v.email,org_name:v.org_name}; if(v.note) body.note=v.note; if(v.opts.length) body.options=v.opts.map(function(b){ return b.key; });
-        api('POST','request',body).then(function(r){ if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:v.email}}); waitForm(o); return; } y.disabled=false; n2.disabled=false; ask.remove(); ask=null; m(r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); }); }), n2=btn('No, go back','',function(){ ask.remove(); ask=null; go.focus(); });
-      r2.appendChild(y); r2.appendChild(n2); ask.appendChild(r2); box.insertBefore(ask,row); y.focus(); });
-    row.appendChild(go); row.appendChild(btn('Back','',function(){ choose(null,o); })); box.appendChild(row); an.focus(); }
+      var bad=function(r){ act.disabled=false; m(r.status===404?(code.replace(/-/g,'').length===12?'That code is not valid, or it is used up.':'That code is not valid. Activation codes have 12 letters and numbers.'):r.status===429?'Too many tries. Wait an hour, then try again.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').',true); };
+      api('POST','activate',{code:code}).then(function(r){ if(r.ok&&r.json&&r.json.token){ if(o.trial){ put({org_id:r.json.org_id,token:r.json.token,status:null,checked:0,req:null,pending:null}); unlocked(); loginForm(o.email); } else adopt(r.json); return; }
+        if(r.status===404&&!o.trial){ api('POST','member/invitation',{product:'hermit',token:code}).then(function(i){ var j=i.json||{}; if(i.ok&&j.email){ joinForm(code,j); return; } bad(i.status===429||i.status===0?i:r); }); return; }          /* not an activation code: a new member types the access code of their invitation */
+        bad(r); }); });
+    row.appendChild(act); row.appendChild(btn('Back','',function(){ if(o.fromLock) run(); else choose(null,o.trial?{}:o); })); box.appendChild(row); (o.code?act:ci).focus(); }
+  /* the first login of a new trial: e-mail and password, for the next time. Changed later in Settings. */
+  function loginForm(email){ var h=title('Create your login'); box.appendChild(el('p','','You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.'));
+    var em=field('E-mail','email',email||'',{max:200}), pw=field('Password','password','',{max:200,auto:'new-password'}), m=msgEl(), row=el('div','row'); em.readOnly=true;
+    var go=btn('Save login','pri',function(){ var p=pw.value; if(!p){ m('Choose a password.',true); pw.focus(); return; } go.disabled=true; m('Saving ...');
+      api('POST','member/setup',{product:'hermit',password:p},st().token).then(function(r){ go.disabled=false; var j=r.json||{};
+        if(r.ok&&j.ok){ pw.value=''; offerPasskey(); return; }
+        m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'The login could not be saved.',true);
+        if(r.status===409){ var c=btn('Continue','',function(){ run(); }); row.appendChild(c); } }); });
+    row.appendChild(go); box.appendChild(row); pw.focus(); }
+  /* a new member typed the access code of their invitation: they choose a password here and are signed in at once (the link of the same invitation does it on its own page, then they sign in) */
+  function joinForm(code,inv){ title('Create your login'); var min=+inv.min_password>0?+inv.min_password:12;
+    box.appendChild(el('p','','You are joining '+(inv.organization||'this workplace')+'. You use this e-mail and the password you choose to sign in next time. Use at least '+min+' characters.'));
+    var em=field('E-mail','email',inv.email||'',{max:200,auto:'username'}), pw=field('Password','password','',{max:200,auto:'new-password'}), m=msgEl(), row=el('div','row'); em.readOnly=true;
+    var go=btn('Create my login','pri',function(){ var p=pw.value; if(p.length<min){ m('Use a password of at least '+min+' characters.',true); pw.focus(); return; } go.disabled=true; m('Saving ...');
+      api('POST','member/accept',{product:'hermit',token:code,password:p}).then(function(r){ var j=r.json||{};
+        if(r.ok&&j.ok){ var next=function(){ api('POST','member/signin',{product:'hermit',email:inv.email,password:p}).then(function(s){ var k=s.json||{}; p=''; if(s.ok&&k.step==='code'){ passForm(k.ticket); return; } if(s.ok&&k.token){ signed(k); return; } signInForm({note:'Your login is ready. Sign in with your e-mail and password.'}); }); };
+          if(j.secret) keyForm(j,next); else { m('Signing you in ...'); next(); } return; }
+        go.disabled=false; m(r.status===0?'Cannot reach Felixa. Check the connection and try again.':j.error||'The login could not be saved.',true);
+        if(r.status===404||r.status===409) row.appendChild(btn('Sign in','',function(){ signInForm({}); })); }); });
+    row.appendChild(go); row.appendChild(btn('Back','',function(){ codeForm({}); })); box.appendChild(row); pw.focus(); }
+  /* the key of the authenticator app, shown once after a new member chose a password (the same key the link page shows) */
+  function keyForm(j,next){ title('One more step'); box.appendChild(el('p','','Add Hermit to your authenticator app. Choose the option to enter a setup key and type this one, or open the link on the phone that has the app. Then you enter the 6 digits the app shows.'));
+    var k=field('Key','text',j.secret,{max:80,cls:'code'}); k.readOnly=true; k.addEventListener('focus',function(){ k.select(); });
+    if(/^otpauth:\/\//.test(j.uri||'')){ var a=el('a','btn alt','Open it in my authenticator app'); a.href=j.uri; box.appendChild(a); }
+    var row=el('div','row'); row.appendChild(btn('I added it','pri',next)); box.appendChild(row); }
+  function askForm(o){ o=o||{}; title('Request access');
+    if(!window.FelixaForm){ m0('The form did not load. Check the connection and try again.'); return; }
+    window.FelixaForm.open({mode:'access',logo:'icons/felixa-infinity-poster.webp',video:'icons/felixa-infinity.mp4',icons:{hermit:'icons/hermit-form-logo.png',phantom:'icons/phantom-form-logo.png'},
+      onBack:function(){ if(o.start) startScreen(); else signInForm({}); },
+      onSubmit:function(d){ return api('POST','request',{name:d.name,email:d.email,org_name:d.org_name,profile:d.profile,options:d.options}).then(function(r){
+        if(r.status===201&&r.json&&r.json.request_id){ put({req:{id:r.json.request_id,secret:r.json.poll_secret,email:d.email}}); return {ok:true}; }
+        return {error:r.status===429?'Too many requests. Wait a little and try again.':r.status===400?'The Felixa team did not accept these details.':r.status===0?'Cannot reach Felixa. Check the connection.':'That did not work (error '+r.status+').'}; }); },
+      onDone:function(){ waitForm(o); } }); }
   function waitForm(o){ var rq=st().req||{}; title('Set up Hermit'); box.appendChild(el('p','','Your request was sent'+(rq.email?' for '+rq.email:'')+'. Waiting for the Felixa team to approve it. You can leave this page open or come back later.'));
     var m=msgEl(), row=el('div','row'), chk=btn('Check now','pri',function(){ check(true); });
     row.appendChild(chk); row.appendChild(btn('Cancel the request','danger',function(){ var q=el('div','ask'); q.setAttribute('role','alert'); q.appendChild(el('span','','Cancel your request? You can send a new one later.')); var r6=el('div','row'), yy=btn('Yes, cancel it','danger',function(){ put({req:null}); choose(null,o); }), nn=btn('No, keep waiting','',function(){ q.remove(); chk.focus(); }); r6.appendChild(yy); r6.appendChild(nn); q.appendChild(r6); box.insertBefore(q,row); nn.focus(); })); box.appendChild(row);
@@ -161,11 +418,11 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
   function locked(j,note){ var reason=j.reason||'trial_ended', h=title(WHY[reason]||'Hermit is locked'); box.appendChild(el('p','',j.message||'This licence is locked.')); box.appendChild(el('p','small','Nothing was deleted. Hermit opens again as soon as the licence is active.'));
     if(j.pay_note){ var pn=el('div','pay',String(j.pay_note)); pn.tabIndex=0; pn.setAttribute('role','region'); pn.setAttribute('aria-label','How to pay'); box.appendChild(pn); }
     var m=msgEl(), row=el('div','row'), chk=btn('I have paid, check again','pri',function(){ chk.disabled=true; m('Checking ...'); run(true); }); if(note) m(note,true);
-    row.appendChild(chk); row.appendChild(btn('Use a different code','',function(){ codeForm({fromLock:true}); })); box.appendChild(row); h.focus(); chk.focus(); }
+    row.appendChild(chk); row.appendChild(btn('Ask for full access','',function(){ askForm({fromLock:true}); })); row.appendChild(btn('Use a different code','',function(){ codeForm({fromLock:true}); })); box.appendChild(row); h.focus(); chk.focus(); }
 
   /* ---- the flow ---- */
-  function open(){ lsSet(KEYM,master); location.replace(APP); }
-  function haveAppFresh(ver){ return cachedApp().then(function(r){ if(!r) return false; var s=st(); return !(ver&&s.app_version&&s.app_version!==ver); }); }
+  function open(){ lsSet(KEYM,master); try{ sessionStorage.setItem('hermit-welcomed','1'); }catch(e){} location.replace(APP+'?go=1'); }       /* the Welcome was already shown here: the app does not show it again */       /* ?go=1 tells the service worker that the loader sent this device on, after its licence check */
+  function haveAppFresh(ver){ return cachedApp().then(function(r){ if(!r) return false; var s=st(); return s.app_lv===APP_LV&&!(ver&&s.app_version&&s.app_version!==ver); }); }
   function fetchApp(token,ver){ var bar=loading('Downloading Hermit ...');
     return api('GET','app',null,token,120000).then(function(r){ if(r.status===200&&r.text&&r.text.length>20){ bar.style.width='85%'; return storeApp(r.text,ver).then(function(){ bar.style.width='100%'; return {ok:true}; }); }
       if(r.status===402){ return {locked:true,json:r.json||{}}; } if(r.status===401) return {gone:true}; if(r.status===404) return {missing:true}; return {offline:true}; }); }
@@ -185,10 +442,31 @@ input:focus-visible,select:focus-visible{outline:2px solid #ffd21f;outline-offse
     var m=document.querySelector('meta[name="hermit-master"]'), a=m&&okUrl(m.getAttribute('content')); if(a) return a;
     return okUrl(lsGet(KEYM));
   }
+  /* A browser built into another app (the Google app, Gmail, Messages ...) has no service workers: it cannot keep or install Hermit. Say so, and offer the way out. */
+  function noWorkers(){ return !('serviceWorker' in navigator); }
+  function unsupported(){
+    var ua=navigator.userAgent||'', ios=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1), android=/Android/.test(ua);
+    var addr=location.origin+location.pathname.replace(/[^\/]*$/,'')+'?install=1';
+    title(ios?'Open Hermit in Safari':'Open Hermit in your browser');
+    box.appendChild(el('p','','This window is a browser inside another app, such as the Google app, Gmail or Messages. It cannot keep Hermit on your device or install it.'));
+    if(ios||android){ var a=el('a','btn pri','Open in '+(ios?'Safari':'Chrome')); a.style.cssText='display:flex;justify-content:center;margin-top:14px;text-decoration:none';
+      a.href=ios?addr.replace(/^https:/,'x-safari-https:'):'intent://'+addr.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end'; box.appendChild(a); }
+    var cp=btn('Copy the address','',function(){ var done=function(){ cp.textContent='Copied. Now paste it in '+(ios?'Safari':'your browser')+'.'; }; try{ navigator.clipboard.writeText(addr).then(done,function(){ cp.textContent='Select the address and copy it'; }); }catch(e){ cp.textContent='Select the address and copy it'; } });
+    cp.style.width='100%'; cp.style.marginTop='10px'; box.appendChild(cp);
+    var st=el('div','small'); st.appendChild(el('p','','If Open does nothing:')); var ol=el('ol'); ['Press Copy the address.','Open '+(ios?'Safari':'Chrome')+' on your phone.','Paste the address into the address bar and go.',ios?'Tap Share, then Add to Home Screen, then Add.':'Tap the menu, then Install app.'].forEach(function(t){ ol.appendChild(el('li','',t)); }); st.appendChild(ol); box.appendChild(st);
+    var c=el('p','small',addr); c.style.wordBreak='break-all'; box.appendChild(c); }
   function start(){ master=resolve();
+    var wantWelcome=false; try{ var sp=new URL(location.href).searchParams; wantWelcome=sp.get('welcome')==='1'||(sp.get('trial')!=='1'&&sp.get('start')!=='1'&&sp.get('install')!=='1'&&sessionStorage.getItem('hermit-welcomed')!=='1'); }catch(e){}
+    if(wantWelcome&&!noWorkers()){ box.textContent=''; window.hermitWelcome(function(){ try{ history.replaceState(null,'',location.pathname); }catch(e){}
+      /* after the Welcome screen everyone sees the Set up screen first; a device that is already set up also gets an Open Hermit card on it */
+      if(!master){ run(); return; }
+      swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; title('Set up Hermit'); choose(null,{welcome:true}); }, function(){ unsupported(); }); }); return; }
+    if(noWorkers()){ unsupported(); return; }
+    var wantInstall=false; try{ wantInstall=new URL(location.href).searchParams.get('install')==='1'; }catch(e){}
+    if(wantInstall&&!isInstalled()){ installScreen(); return; }
     if(!master){ run(); return; }
-    swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; return run(); },
-      function(){ title('Felixa Hermit'); box.appendChild(el('p','','This browser cannot keep Hermit on your device (it needs service workers and storage). Use a current Chrome, Edge, Safari or Firefox, and open this page over https.')); }); }
+    swReady().then(function(){ return api('GET','config',null,null,10000); }).then(function(r){ cfg=(r.ok&&r.json&&r.json.enabled===true)?r.json:{}; return enter(); },
+      function(){ unsupported(); }); }
   start();
 })();
 </script>

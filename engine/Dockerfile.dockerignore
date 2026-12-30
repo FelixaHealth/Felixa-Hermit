@@ -1,0 +1,14 @@
+.git
+accuracy
+docs
+owner-dashboard
+deploy/README.md
+deploy/READINESS.md
+deploy/backup.sh
+deploy/docker-compose.yml
+deploy/Caddyfile
+engine/tests
+engine/docs
+**/__pycache__
+**/*.pyc
+.github

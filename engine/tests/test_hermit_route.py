@@ -2,7 +2,8 @@
 import time
 from conftest import wait_job
 from test_hermit_reader import Fake
-from ptb_app import callers
+import pytest
+from ptb_app import callers, secrets_mem
 
 
 class Pretend(Fake):
@@ -78,9 +79,17 @@ def test_the_hermit_engine_option_runs_the_whole_analysis_with_the_hermit_reader
     assert f.n["cues"] >= 1 and f.n["escalation"] >= 1 and f.n["coercion"] >= 1 and f.n["hate"] >= 1 and f.n["toxic"] >= 1 and f.n["dem"] >= 1 and h["tem"] is not None           # all layers ran and TEM was fed
 
 
-def test_the_hermit_option_is_refused_for_the_other_cloud_engines(client):
-    r = analyse(client, {"key": "anthropic", "consent_cloud": True, "reader": "hermit"}); assert r.status_code == 400 and "reader_not_allowed" in r.text
+def test_the_hermit_option_is_refused_for_the_word_rules_and_needs_the_consent_tick_for_an_api_engine(client):
     assert analyse(client, {"key": "rules", "reader": "hermit"}).status_code == 400
+    r = analyse(client, {"key": "anthropic", "reader": "hermit"}); assert r.status_code == 400 and "consent_required" in r.text
+
+
+@pytest.mark.parametrize("key,model", [("anthropic", "claude-haiku-5-5"), ("openai", "gpt-5-mini")])
+def test_an_api_engine_reads_with_the_hermit_reader_and_says_how_many_tokens_it_used(client, monkeypatch, key, model):
+    f = Pretend(); f.tokens_in, f.tokens_out, f.calls = 1200, 340, 7; monkeypatch.setattr(callers, "make_caller", lambda k, chat=False: f); monkeypatch.setattr(secrets_mem, "has_key", lambda which="anthropic": True)
+    r = analyse(client, {"key": key, "consent_cloud": True, "reader": "hermit"}); assert r.status_code == 200, r.text
+    job = r.json()["job_id"]; wait_job(client, job); j = client.get(f"/api/jobs/{job}").json()
+    assert j["state"] == "done" and j["result"]["hermit"]["not_read"]["cues"] == [] and j["usage"] == {"model": model, "calls": f.calls, "tokens_in": 1200, "tokens_out": 340}
 
 
 def test_fem_reads_the_escalation_candidates_hermit_proposed_and_says_when_the_reader_failed(client, monkeypatch):
@@ -126,3 +135,47 @@ def test_teaching_examples_are_kept_only_when_asked_and_saved_in_a_separate_step
     assert s["teach_count"] > 0 and not list(tmp_path.iterdir())                                                # held in memory, not written yet
     r = client.post(f"/api/jobs/{job}/hermit/teach").json(); assert r["ok"] and r["count"] == s["teach_count"]
     assert len(list(tmp_path.rglob("hermit_teacher.jsonl"))) == 1 and client.get(f"/api/jobs/{job}/hermit/read").json()["teach_count"] == 0
+
+
+def test_a_light_reading_leaves_the_high_risk_layer_out(client, monkeypatch):
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}, "light": True}
+    r = client.post("/api/analyse", json=body); assert r.status_code == 200, r.text
+    job = r.json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
+    assert res["state"] == "done", res
+    assert f.n.get("cues", 0) >= 1 and f.n.get("escalation", 0) >= 1, f.n
+    assert not f.n.get("hate") and not f.n.get("toxic") and not f.n.get("dem"), f.n
+
+
+def test_a_job_tells_which_reader_reads_it(client, monkeypatch):
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}}
+    job = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, job)
+    assert client.get(f"/api/jobs/{job}").json()["reader"] == {"key": "ollama", "model": "qwen2.5:14b"}
+
+
+def test_the_promised_time_follows_the_measured_speed_and_a_finished_run_is_timed(client, monkeypatch):
+    from ptb_app import speed
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}}
+    monkeypatch.setattr(speed, "factor", lambda k, light=False: 1.0)
+    j1 = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, j1); base = client.get(f"/api/jobs/{j1}").json()["estimate_seconds"]
+    seen = []; monkeypatch.setattr(speed, "factor", lambda k, light=False: 3.0); monkeypatch.setattr(speed, "record", lambda *a: seen.append(a))
+    j2 = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, j2); r = client.get(f"/api/jobs/{j2}").json()
+    assert abs(r["estimate_seconds"] - 3 * base) <= 3 and len(seen) == 1 and seen[0][0] == "ollama" and seen[0][1] is False
+
+
+def test_a_mood_run_says_when_the_mood_pass_could_not_read(client, monkeypatch):
+    f = Pretend(); monkeypatch.setattr(callers, "ollama_models", lambda: [{"id": "qwen2.5:14b", "label": "q"}]); monkeypatch.setattr(callers, "OllamaCaller", lambda **kw: f); monkeypatch.setattr(callers, "make_caller", lambda key, **kw: f)
+    from ptb_app import mood_ai
+    async def boom(*a, **k): raise RuntimeError("down")
+    monkeypatch.setattr(mood_ai, "read", boom)
+    up = client.post("/api/demo?chat=gaming").json()
+    body = {"upload_id": up["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced", "engine": {"key": "ollama", "model": "qwen2.5:14b", "reader": "hermit"}, "context": {"key": "workplace", "areas": []}, "mood": True}
+    job = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, job); res = client.get(f"/api/jobs/{job}").json()
+    assert res["state"] == "done" and res["result"]["mood"]["status"] == "unavailable"
+    body.pop("mood"); job = client.post("/api/analyse", json=body).json()["job_id"]; wait_job(client, job)
+    assert "mood" not in client.get(f"/api/jobs/{job}").json()["result"]

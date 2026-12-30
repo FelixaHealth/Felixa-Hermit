@@ -1,5 +1,5 @@
 <!-- DRAFT: have a lawyer check this text before launch (North America) -->
-version: 2026-12-02-1
+version: 2026-12-29-1
 
 # Help improve Hermit
 
@@ -8,7 +8,9 @@ Hermit reads a chat and shows where it is heating up and how it could calm down.
 ## What you share
 - The messages of a chat you choose, one chat at a time, each time you tap "Share this chat".
 - Before they are stored, the master replaces the speaker labels with P1, P2 and so on, replaces names written inside the messages, and masks e-mail addresses, phone numbers, links and @handles.
-- Nothing else leaves your device: no account, no contacts, no files, no other chats.
+
+## Who reads it
+Two readers read each chat you share: Hermit, on the master's computer, and Claude, a service of Anthropic, to which the masked messages are sent. Both readings are kept with the chat's pieces, and raters compare them.
 
 ## Why
 To improve how Hermit reads conflict and calming, and to train a model that runs on the master's own computer.
@@ -16,16 +18,17 @@ To improve how Hermit reads conflict and calming, and to train a model that runs
 ## Who can see it
 - The Hermit master, the person who runs the master computer.
 - A small group of invited raters. They have agreed in writing to keep what they see confidential, to use only the masked text, and not to try to find out who anyone is.
-- No one else. It is not sold, not published, and not sent to an advertising or analytics service.
+- Anthropic receives the masked messages so that Claude can read them.
+- It is not sold, not published, and not sent to an advertising or analytics service.
 
 ## Where it is kept
-On the master's own computer. The master reads the chat there and keeps the pieces (windows of up to 60 messages) that it selects for rating. The rest of the chat is deleted from the inbox after reading.
+On Felixa's server. The master reads the chat and keeps the pieces (windows of up to 60 messages) that it selects for rating. The rest of the chat is deleted from the inbox after reading.
 
 ## How long
 Until you take it back with "Stop sharing and delete what I shared" in Settings, or the master deletes it.
 
 ## Taking it back
-Open Settings in the app and choose "Stop sharing and delete what I shared". The master then removes the chats waiting to be read, the pieces already selected from your chats, and the ratings given to them, and it stops accepting anything from your install.
+Open Settings in the app and choose "Stop sharing and delete what I shared". The master then removes the chats waiting to be read, the pieces already selected from your chats, and it stops accepting anything from your install.
 Be aware of one limit: if a model was already trained with your material, it cannot be un-trained. Deleting removes the stored text, not what a trained model may have learned from it. Anything the master already exported to a training file before you took it back may stay in that file.
 
 ## This is not anonymous

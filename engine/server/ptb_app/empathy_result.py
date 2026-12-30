@@ -38,6 +38,7 @@ def tracks_result(prepared: Sequence[Mapping], wanted: Sequence[str], flags: Seq
         row = tracks_mod.build(prepared, ["empathy"], flags, ai={"read": got["read"], "marks": {"empathy": care}}, min_hits=mins.get("hits"), min_read=mins.get("read"))[0]
         reading = R.build(prepared, got["tags"], got["read"], model=ai.track_model or "", model_label=config.model_label(engine_key, ai.track_model) if ai.track_model else "", windows=info["windows"],
                           windows_failed=info["windows_failed"], left_out=left, row_series=row["series"], agreement=empathy_models.agreement(engine_key, ai.track_model))
+        if ai.empathy_words: reading["words"] = ai.empathy_words
     else:
         row = tracks_mod.build(prepared, ["empathy"], flags, min_hits=mins.get("hits"), min_read=mins.get("read"))[0]; reading = None
     _tags_row(row, reading)

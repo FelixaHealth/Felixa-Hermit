@@ -1,0 +1,405 @@
+"""The Master's top bar has an Organizations button, the old top tabs and the Distribution view are gone, and each organization has its own folder page (owner only)."""
+import os, re, sys, time, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_license import Base
+import licensing as L
+
+WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web")
+
+
+def read(name):
+    with open(os.path.join(WEB, name), encoding="utf8") as f:
+        return f.read()
+
+
+class OrgFolder(Base):
+    def get(self, path, headers=None):
+        c = __import__("http.client").client.HTTPConnection("127.0.0.1", self.port)
+        c.request("GET", path, headers=headers or {}); r = c.getresponse(); body = r.read(); c.close(); return r.status, body, r
+
+    def test_the_page_is_for_the_owner_only(self):
+        s, _, r = self.get("/organization.html?org=x"); self.assertEqual((s, r.getheader("Location")), (302, "login.html"))
+        s, body, _ = self.get("/organization.html?org=x", self.viewer()); self.assertEqual(s, 404)
+        s, body, _ = self.get("/organization.html?org=x", self.owner()); self.assertEqual(s, 200); self.assertIn(b"otabs", body)
+
+    def test_the_scripts_are_served(self):
+        for f in ("organization.js", "orgmenu.js"):
+            s, body, r = self.get("/" + f); self.assertEqual(s, 200, f); self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
+
+    def test_the_page_has_the_seven_folders_in_order_the_last_is_workplace(self):
+        html = read("organization.html")
+        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["products", "time", "engines", "keys", "payments", "access", "workplace"])
+        self.assertIn(">Engine<", html); self.assertNotIn(">Engines<", html); self.assertIn(">Manage Access<", html)
+        for k in ("products", "time", "engines", "keys", "payments", "access", "workplace"):
+            self.assertIn(f'id="f-{k}"', html)
+
+    def test_the_top_tabs_and_the_distribution_view_are_gone(self):
+        idx, js = read("index.html"), read("master.js")
+        for gone in ('id="mtabs"', 'class="mtab"', 'id="v-dist"', "Distribution", 'aria-controls="v-dist"'):
+            self.assertNotIn(gone, idx, gone)
+        self.assertNotIn("distribution", js.lower()); self.assertNotIn("mtab", js)
+        self.assertNotIn('"distribution"', read("sidemenu.js"))
+
+    def test_the_price_tab_is_gone_and_the_monthly_fee_is_in_the_organizations_table(self):
+        idx, js, menu = read("index.html"), read("master.js"), read("sidemenu.js")
+        for gone in ('id="v-price"', 'id="bill"', "Monthly fee by organization", 'class="chip brg"'):
+            self.assertNotIn(gone, idx, gone)
+        self.assertNotIn('"price", "Price"', menu); self.assertNotIn("price: 'v-price'", js)
+        self.assertIn('id="orgtable"', idx); self.assertIn('id="orgs-foot"', idx); self.assertIn('id="pricesbox"', idx)       # the prices and the engine price list stay, in a box at the end of the Master page
+        for kept in ('id="p-save"', 'id="plist"', 'id="d-add"', 'id="envs"', 'id="purch"'):
+            self.assertIn(kept, idx, kept)
+        self.assertIn("function decorateOrgs", js); self.assertIn("'Monthly fee'", js)
+        self.assertIn("data-id", read("app.js")); self.assertIn("orgs-rendered", read("app.js"))
+
+    def test_new_organization_is_made_from_the_organizations_menu_the_audit_log_is_folded_and_the_switches_are_on_the_engine_page(self):
+        idx, js, menu, om = read("index.html"), read("master.js"), read("sidemenu.js"), read("orgmenu.js")
+        self.assertNotIn('id="newo"', idx); self.assertNotIn("no-add", js); self.assertNotIn("$('newo')", js)
+        self.assertIn("+ New organization", om); self.assertIn('"api/orgs"', om); self.assertIn("organization.html?org=", om); self.assertIn("#products", om)
+        self.assertRegex(idx, r'<details class="card" id="audit"')
+        v = idx[idx.index('id="v-engine"'):idx.index('id="v-models"')]
+        for here in ('id="readers"', 'id="swClaude"', 'id="swCodex"', 'id="enginelist"', 'id="plist"', 'id="c-model"'):
+            self.assertIn(here, v, here)
+        self.assertNotIn('id="readers"', idx[:idx.index('id="v-engine"')])
+        self.assertIn('["engine", "Engine"', menu); self.assertIn("function engines()", js); self.assertIn("engine: 'v-engine'", js)
+        self.assertNotIn("'/api/engine/switches'", read("app.js"))
+
+    def test_the_organizations_button_is_loaded_on_the_home_and_the_folder_page(self):
+        self.assertIn('src="orgmenu.js"', read("index.html")); self.assertIn('src="orgmenu.js"', read("organization.html"))
+        js = read("orgmenu.js")
+        self.assertIn('id: "orgs-btn"', js); self.assertIn("organization.html?org=", js); self.assertIn("api/license/admin/overview", js)
+
+    def test_the_testing_button_marks_the_organization_and_the_page_reads_it_back(self):
+        import store
+        o = self.signup()["org_id"]
+        def row():
+            with L._db() as c: return L._org_row(c, o)
+        self.assertFalse(row()["testing"])
+        store.set_test_readers(o, True); self.assertTrue(row()["testing"])
+        self.assertIn('"/appaccess", { action: "testing"', read("organization.js"))
+
+    def test_the_folders_use_only_routes_that_exist_and_show_no_secret(self):
+        js = read("organization.js")
+        for route in ("api/license/admin/overview", "api/license/admin/set", "api/license/admin/ledger", "api/license/admin/options", "api/keys/admin", "api/keys/admin/set"):
+            self.assertIn(route, js, route)
+        self.assertNotRegex(js, r"innerHTML|document\.write|eval\(")
+
+
+class EngineModels(Base):
+    def set(self, org, **kw):
+        return self.call("POST", "/api/license/admin/set", {"org_id": org, **kw}, headers=self.owner())
+
+    def row(self, org):
+        return next(o for o in self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["orgs"] if o["org_id"] == org)
+
+    def test_a_new_organization_starts_with_hermit_engine_and_claude_login_and_no_extra_engine(self):
+        o = self.signup(); r = self.row(o["org_id"]); self.assertEqual((r["engine"], r["engine_models"]), ("engine_claude", []))
+
+    def test_engines_of_the_price_list_can_be_assigned_changed_and_cleared(self):
+        o = self.signup()["org_id"]
+        s, d, _ = self.set(o, engine_models=["gpt-5", "claude-sonnet-5-5"]); self.assertEqual(s, 200, d)
+        self.assertEqual(sorted(self.row(o)["engine_models"]), ["claude-sonnet-5-5", "gpt-5"])
+        s, d, _ = self.set(o, engine_models=["gpt-5"]); self.assertEqual(s, 200, d); self.assertEqual(self.row(o)["engine_models"], ["gpt-5"])
+        s, d, _ = self.set(o, engine_models=[]); self.assertEqual(s, 200, d); self.assertEqual(self.row(o)["engine_models"], [])
+
+    def test_an_unknown_duplicate_or_malformed_list_is_refused_and_nothing_changes(self):
+        o = self.signup()["org_id"]
+        for bad in (["no-such-engine"], ["gpt-5", "gpt-5"], "gpt-5", [5], ["gpt-5"] * 41):
+            s, d, _ = self.set(o, engine_models=bad); self.assertEqual(s, 400, bad)
+        self.assertEqual(self.row(o)["engine_models"], [])
+
+    def test_the_assignment_is_audited_and_the_customer_status_never_names_an_engine_model(self):
+        o = self.signup(); self.set(o["org_id"], engine_models=["gpt-5"])
+        s, st, _ = self.call("GET", "/api/license/status", headers={"Authorization": "Bearer " + o["token"]})
+        self.assertNotIn("gpt-5", str(st)); self.assertNotIn("engine_models", str(st))
+
+    def test_the_phantom_engine_is_assigned_like_the_other_engines_and_is_the_organizations_add_on(self):
+        import store
+        o = self.signup()["org_id"]
+        self.assertNotIn("phantom", self.row(o)["engine_models"]); self.assertFalse(store.addon_on(o, "phantom"))
+        s, d, _ = self.set(o, engine_models=["phantom"]); self.assertEqual(s, 200, d)                 # only Phantom changed: that is a change, not "Nothing to change"
+        self.assertEqual(self.row(o)["engine_models"], ["phantom"]); self.assertTrue(store.addon_on(o, "phantom"))
+        s, d, _ = self.set(o, engine_models=["phantom", "openai_login", "gpt-5"]); self.assertEqual(s, 200, d)
+        self.assertEqual(sorted(self.row(o)["engine_models"]), ["gpt-5", "openai_login", "phantom"])
+        with L._db() as c: self.assertNotIn("phantom", c.execute("SELECT engine_models FROM licenses WHERE org_id=?", (o,)).fetchone()["engine_models"])   # not a model of the price list
+        s, d, _ = self.set(o, engine_models=["openai_login"]); self.assertEqual(s, 200, d)           # taken away again
+        self.assertEqual(self.row(o)["engine_models"], ["openai_login"]); self.assertFalse(store.addon_on(o, "phantom"))
+        self.assertEqual(self.set(o, engine_models=["openai_login"])[0], 400)                         # nothing changed
+        self.assertEqual(self.set(o, engine_models=["phantom", "phantom"])[0], 400)
+
+    def test_the_engine_computer_says_whether_phantom_can_run(self):
+        import engine_connector
+        old = engine_connector.families
+        try:
+            engine_connector.families = lambda: ["hermit", "phantom"]; self.assertEqual(self.call("GET", "/api/engine", headers=self.owner())[1]["families"], ["hermit", "phantom"])
+            engine_connector.families = lambda: ["hermit"]; s, d, _ = self.call("GET", "/api/engine", headers=self.owner()); self.assertEqual(d["families"], ["hermit"])
+            self.assertEqual(set(d["switches"]), {"claude_login", "codex_login"})                       # Phantom is not a switch: the readers' switches stay as they were
+        finally: engine_connector.families = old
+
+    def test_the_master_pages_list_the_phantom_engine(self):
+        self.assertIn("Phantom engine", read("master.js")); self.assertIn("'phantom'", read("master.js"))
+        org = read("organization.js"); self.assertIn("Phantom engine", org); self.assertIn('PHANTOM = "phantom"', org)
+
+    def test_the_openai_login_can_be_assigned_as_a_reader(self):
+        o = self.signup()["org_id"]
+        s, d, _ = self.set(o, engine_models=["openai_login", "gpt-5"]); self.assertEqual(s, 200, d)
+        self.assertEqual(sorted(self.row(o)["engine_models"]), ["gpt-5", "openai_login"])
+
+
+class EngineKeys(Base):
+    def keys(self):
+        return self.call("GET", "/api/keys/admin", headers=self.owner())[1]
+
+    def put(self, org, source, secret=None, remove=False):
+        b = {"org_id": org, "source": source}
+        if remove: b["remove"] = True
+        else: b["secret"] = secret
+        return self.call("POST", "/api/keys/admin/set", b, headers=self.owner())
+
+    def mine(self, org):
+        return next(o for o in self.keys()["orgs"] if o["org_id"] == org)
+
+    def test_every_provider_of_the_price_list_has_a_key_row_and_none_is_in_place_at_first(self):
+        o = self.signup()["org_id"]; rows = self.mine(o)["engine_keys"]
+        self.assertEqual([r["provider"] for r in rows][:3], ["Anthropic", "OpenAI", "Google"]); self.assertFalse(any(r["connected"] for r in rows))
+
+    def test_a_key_is_saved_encrypted_listed_as_in_place_never_shown_and_removable(self):
+        o = self.signup()["org_id"]; secret = "sk-test-0123456789abcdef"
+        s, d, _ = self.put(o, "api_openai", secret); self.assertEqual(s, 200, d)
+        row = next(r for r in self.mine(o)["engine_keys"] if r["provider"] == "OpenAI"); self.assertTrue(row["connected"])
+        self.assertNotIn(secret, str(self.keys()))
+        import sqlite3, config as C
+        raw = sqlite3.connect(C.DB_PATH).execute("SELECT secret FROM org_sources WHERE org_id=? AND source='api_openai'", (o,)).fetchone()[0]; self.assertNotIn(secret, raw)
+        s, d, _ = self.put(o, "api_openai", remove=True); self.assertEqual(s, 200, d)
+        self.assertFalse(next(r for r in self.mine(o)["engine_keys"] if r["provider"] == "OpenAI")["connected"])
+
+    def test_an_unknown_provider_or_a_short_key_is_refused(self):
+        o = self.signup()["org_id"]
+        self.assertEqual(self.put(o, "api_nosuchprovider", "sk-test-0123456789abcdef")[0], 400)
+        self.assertEqual(self.put(o, "api_openai", "short")[0], 400)
+
+    def test_engine_keys_do_not_appear_in_the_lists_an_app_or_a_customer_can_reach(self):
+        import keys as K, store
+        o = self.signup()["org_id"]; self.put(o, "api_openai", "sk-test-0123456789abcdef")
+        self.assertNotIn("api_openai", K.status(o)["services"]); self.assertNotIn("api_openai", [x["source"] for x in store.org_sources(o)])
+        self.assertIsNone(K.reveal(o, "api_openai"))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class ManageAccess(Base):
+    """Manage Access: the licence page is renamed, an organization has the folder, and Approve offers a plan."""
+    def set(self, org, **kw):
+        return self.call("POST", "/api/license/admin/set", {"org_id": org, **kw}, headers=self.owner())
+
+    def row(self, org):
+        return next(o for o in self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["orgs"] if o["org_id"] == org)
+
+    def approve(self, plan, **sp):
+        body = {"name": "Bo Test", "email": f"bo{time.time_ns()}@example.com", "org_name": f"Plan Ltd {time.time_ns()}"}
+        s, d, _ = self.call("POST", "/api/license/request", body); self.assertEqual(s, 201, d)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {"plan": plan, **sp}}, headers=self.owner())
+        return s, a
+
+    def test_the_menu_and_the_page_say_manage_access_and_the_folder_has_its_controls(self):
+        self.assertIn('["licences", "Manage Access", "licences.html"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
+        self.assertIn("<h1>Manage Access</h1>", read("licences.html"))
+        hub, hjs = read("licences.html"), read("licences.js")
+        for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"', 'id="a-price"'):
+            self.assertIn(need, hub, need)
+        for gone in ('id="detail"', 'id="orgs"', 'id="editform"'):
+            self.assertNotIn(gone, hub, gone)                                  # the one-page detail is gone: the folder of the organization is the place
+        ids = set(re.findall(r"\$\('([A-Za-z0-9_-]+)'\)", hjs))
+        self.assertEqual([i for i in sorted(ids) if f'id="{i}"' not in hub], [], "licences.js reads an id the page does not have: the page would break on load")
+        self.assertIn("organization.html?org=", hjs); self.assertIn("AccessHelp.button", hjs); self.assertNotIn("openOrg", hjs)
+        for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
+        ojs = read("organization.js"); self.assertIn("AccessHelp.button", ojs); self.assertIn("api/license/admin/remove-org", ojs)
+        js = read("organization.js")
+        for need in ("drawAccess", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/requests", "Apply the plan", "Pause access"):
+            self.assertIn(need, js, need)
+        for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
+            self.assertIn(plan, read("licences.html")); self.assertIn(plan, js)
+
+    def test_a_billing_plan_grants_its_first_period_at_approval_without_a_trial(self):
+        for plan, days, per in (("days30", 30, "month"), ("days60", 60, "days60"), ("days90", 90, "days90"), ("months6", 182, "months6"), ("year", 365, "year")):
+            s, a = self.approve(plan, price_cents=5000); self.assertEqual(s, 200, a)
+            r = self.row(a["org_id"]); self.assertEqual((r["state"], r["price_period"], r["trial_ends"]), ("active", per, None), plan)
+            self.assertAlmostEqual(r["paid_until"], time.time() + days * 86400, delta=120); self.assertEqual(r["next_charge"], r["paid_until"])
+
+    def test_one_time_use_is_one_analysis_valid_for_thirty_days(self):
+        s, a = self.approve("once", limits={"week": 50, "month": 50, "year": 50}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["state"], r["price_period"], r["limits"]), ("active", "once", {"week": 1, "month": 1, "year": 1}))
+        self.assertAlmostEqual(r["paid_until"], time.time() + 30 * 86400, delta=120); self.assertIsNone(r["next_charge"])
+
+    def test_trial_is_still_the_default_and_an_unknown_plan_is_refused(self):
+        s, a = self.approve("trial", trial_days=21); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual(r["state"], "trial"); self.assertAlmostEqual(r["trial_ends"], time.time() + 21 * 86400, delta=120); self.assertIsNone(r["paid_until"])
+        s, a = self.approve("weekly"); self.assertEqual(s, 400, a)
+
+    def test_change_plan_on_an_existing_organization_and_the_mail_words(self):
+        o = self.signup()["org_id"]
+        s, d, _ = self.set(o, plan="months6"); self.assertEqual(s, 200, d)
+        r = self.row(o); self.assertEqual((r["state"], r["price_period"], r["trial_ends"]), ("active", "months6", None))
+        s, d, _ = self.set(o, plan="trial", trial_days=7); self.assertEqual(s, 200, d); r = self.row(o); self.assertEqual((r["state"], r["paid_until"]), ("trial", None))
+        self.assertEqual(self.set(o, plan="weekly")[0], 400); self.assertEqual(self.set(o, plan="trial", trial_days=0)[0], 400)
+        self.assertEqual(self.set(o, price_period="days90")[0], 200); self.assertEqual(self.set(o, price_period="daily")[0], 400)
+        self.assertEqual(L.PERIOD_WORDS["days60"], "every 60 days")
+
+    def test_the_customer_mail_names_the_plan_in_plain_words_and_never_the_reader_or_the_master(self):
+        import mailout
+        for plan, words in (("days60", "every 60 days"), ("months6", "every 6 months"), ("once", "one time"), ("year", "per year")):
+            before = {m["id"] for m in mailout.list_outbox()}
+            s, a = self.approve(plan, price_cents=4900, engine="engine")
+            self.assertEqual(s, 200, a)
+            mail = [m for m in mailout.list_outbox() if m["id"] not in before and m["to"].startswith("bo")]
+            self.assertTrue(mail, plan); body = mail[0]["body"]
+            self.assertIn("Access until", body, plan); self.assertIn(words, body, plan); self.assertNotIn("Trial until", body, plan)
+            self.assertIn("Felixa Health team", body)
+            for hidden in ("Hermit engine", "Claude login", "engine_claude", "claude_login", "the master", "Master"):
+                self.assertNotIn(hidden, body, f"{plan}: customer mail names {hidden}")
+
+
+class ModelsPage(Base):
+    def test_the_models_page_says_it_is_for_trained_models_and_lists_the_outside_ai_models(self):
+        menu, idx, js = read("sidemenu.js"), read("index.html"), read("master.js")
+        self.assertIn('<a href="#models" data-v="models">Trained models</a>', idx)      # the Engine tab's switch: Engines | Trained models
+        v = idx[idx.index('id="v-models"'):]
+        for need in ("Trained models", "empty until the first run", 'id="mpricelist"', "AI models you can give to an organization", 'href="#engine"'):
+            self.assertIn(need, v, need)
+        self.assertIn("#mpricelist tbody", js); self.assertIn("No trained model yet. Nothing is wrong", js)
+
+
+class Workplace(Base):
+    """Master collects the workplace of each organization: the app sends it, the owner can write or correct it. Labels and numbers only."""
+    def admin_get(self, org):
+        return self.call("GET", "/api/license/admin/workplace?org_id=" + org, headers=self.owner())
+
+    def admin_set(self, org, wp):
+        return self.call("POST", "/api/license/admin/workplace", {"org_id": org, "workplace": wp}, headers=self.owner())
+
+    def test_the_owner_can_write_read_correct_and_clear_the_workplace_and_it_is_audited(self):
+        o = self.signup()["org_id"]
+        s, d, _ = self.admin_get(o); self.assertEqual(s, 200); self.assertEqual((d["workplace"], d["source"], d["updated"]), ({}, None, None))
+        self.assertEqual([f["key"] for f in d["fields"]], ["environment", "workplace_name", "members", "time_zone", "area", "channel", "role", "goals"])
+        wp = {"environment": "Gaming community", "workplace_name": "Night Owls", "members": 1200, "time_zone": "Europe/Warsaw", "channel": "Discord", "goals": ["Calmer evenings", "Spot raids early"]}
+        s, d, _ = self.admin_set(o, wp); self.assertEqual(s, 200, d)
+        self.assertEqual(d["workplace"]["members"], "1200"); self.assertEqual(d["workplace"]["goals"], ["Calmer evenings", "Spot raids early"]); self.assertEqual(d["source"], "owner")
+        s, d, _ = self.admin_set(o, {"workplace_name": "Night Owls 2"}); self.assertEqual(d["workplace"], {"workplace_name": "Night Owls 2"})
+        s, d, _ = self.admin_set(o, {}); self.assertEqual(d["workplace"], {})
+        with L._db() as c: acts = [r[0] for r in c.execute("SELECT target FROM audit WHERE action='lic.workplace' AND org_id=?", (o,))]
+        self.assertEqual(acts, ["main: channel,environment,goals,members,time_zone,workplace_name", "main: workplace_name", "main: removed"])
+
+    def test_the_app_sends_its_workplace_with_its_device_token_and_it_replaces_the_old_one(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        s, r, _ = self.call("POST", "/api/license/workplace", {"workplace": {"environment": "School", "members": "80", "area": "Year 9"}}, headers={"Authorization": "Bearer " + tok}); self.assertEqual(s, 200, r)
+        s, g, _ = self.admin_get(o); self.assertEqual((g["workplace"], g["source"]), ({"environment": "School", "members": "80", "area": "Year 9"}, "app")); self.assertIsNotNone(g["updated"])
+        s, r, _ = self.call("POST", "/api/license/workplace", {"workplace": {"workplace_name": "Hall"}}, headers={"Authorization": "Bearer " + tok}); self.assertEqual(s, 200)
+        self.assertEqual(self.admin_get(o)[1]["workplace"], {"workplace_name": "Hall"})
+
+    def test_a_missing_or_wrong_token_and_bad_data_are_refused(self):
+        o = self.signup()
+        self.assertEqual(self.call("POST", "/api/license/workplace", {"workplace": {}})[0], 401)
+        self.assertEqual(self.call("POST", "/api/license/workplace", {"workplace": {}}, headers={"Authorization": "Bearer " + "x" * 30})[0], 401)
+        for bad in ({"chat": "text of a chat"}, {"members": ["a"]}, {"goals": "one"}, {"goals": ["x"] * 11}, {"workplace_name": "y" * 201}, "text", {"members": True}):
+            self.assertEqual(self.call("POST", "/api/license/workplace", {"workplace": bad}, headers={"Authorization": "Bearer " + o["token"]})[0], 400, bad)
+            self.assertEqual(self.admin_set(o["org_id"], bad)[0], 400, bad)
+        self.assertEqual(self.admin_get(o["org_id"])[1]["workplace"], {})
+
+    def test_only_the_owner_reads_or_writes_it_and_an_unknown_organization_is_404(self):
+        o = self.signup()["org_id"]
+        self.assertEqual(self.call("GET", "/api/license/admin/workplace?org_id=" + o)[0], 401)
+        self.assertEqual(self.call("GET", "/api/license/admin/workplace?org_id=" + o, headers=self.viewer())[0], 403)
+        self.assertEqual(self.call("POST", "/api/license/admin/workplace", {"org_id": o, "workplace": {}}, headers=self.viewer())[0], 403)
+        self.assertEqual(self.admin_get("nope")[0], 404); self.assertEqual(self.admin_set("nope", {})[0], 404)
+
+    def test_the_folder_has_a_workplace_form_per_workplace_and_can_add_one(self):
+        js = read("organization.js"); self.assertIn("drawWorkplace", js); self.assertIn("api/license/admin/workplace", js); self.assertNotIn("never the text of a chat", js)
+        self.assertIn("+ Add a workplace", js); self.assertIn("workplace_id", js)
+
+    def set_id(self, org, wid, wp, tok=None):
+        if tok: return self.call("POST", "/api/license/workplace", {"workplace_id": wid, "workplace": wp}, headers={"Authorization": "Bearer " + tok})
+        return self.call("POST", "/api/license/admin/workplace", {"org_id": org, "workplace_id": wid, "workplace": wp}, headers=self.owner())
+
+    def test_an_organization_keeps_several_workplaces_each_by_its_id_and_the_newest_is_first(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        self.assertEqual(self.set_id(o, "ws-a", {"workplace_name": "Alpha"}, tok)[0], 200)
+        L._now = lambda: int(time.time()) + 60
+        self.assertEqual(self.set_id(o, "ws-b", {"workplace_name": "Beta", "members": 40}, tok)[0], 200)
+        g = self.admin_get(o)[1]
+        self.assertEqual([x["id"] for x in g["workplaces"]], ["ws-b", "ws-a"]); self.assertEqual(g["workplace"]["workplace_name"], "Beta"); self.assertEqual(g["workplaces"][0]["source"], "app")
+        self.assertEqual(self.set_id(o, "ws-a", {"workplace_name": "Alpha 2"}, tok)[0], 200)
+        names = {x["id"]: x["workplace"]["workplace_name"] for x in self.admin_get(o)[1]["workplaces"]}; self.assertEqual(names, {"ws-a": "Alpha 2", "ws-b": "Beta"})
+        self.assertEqual(self.set_id(o, None, {"workplace_name": "Main"}, tok)[0], 200); self.assertIn("main", [x["id"] for x in self.admin_get(o)[1]["workplaces"]])
+
+    def test_an_empty_workplace_removes_that_one_only_and_the_owner_can_do_it_too(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        self.set_id(o, "a", {"workplace_name": "A"}, tok); self.set_id(o, "b", {"workplace_name": "B"}, tok)
+        self.assertEqual(self.set_id(o, "a", {}, tok)[0], 200); self.assertEqual([x["id"] for x in self.admin_get(o)[1]["workplaces"]], ["b"])
+        self.assertEqual(self.set_id(o, "b", {})[0], 200); self.assertEqual(self.admin_get(o)[1]["workplaces"], [])
+        with L._db() as c: self.assertEqual([r[0] for r in c.execute("SELECT target FROM audit WHERE action='lic.workplace' AND org_id=?", (o,))], ["b: removed"])
+        self.assertEqual(self.admin_get(o)[1]["workplace"], {})
+
+    def test_bad_ids_and_too_many_workplaces_are_refused(self):
+        d = self.signup(); o, tok = d["org_id"], d["token"]
+        for bad in ("has space", "x" * 41, "a/b", 5, ["a"]):
+            self.assertEqual(self.set_id(o, bad, {"workplace_name": "X"}, tok)[0], 400, bad); self.assertEqual(self.set_id(o, bad, {"workplace_name": "X"})[0], 400, bad)
+        for i in range(20): self.assertEqual(self.set_id(o, f"w{i}", {"workplace_name": f"W{i}"}, tok)[0], 200)
+        self.assertEqual(self.set_id(o, "w20", {"workplace_name": "too many"}, tok)[0], 400); self.assertEqual(self.set_id(o, "w3", {"workplace_name": "changed"}, tok)[0], 200)
+        self.assertEqual(len(self.admin_get(o)[1]["workplaces"]), 20)
+
+    def test_the_first_version_with_one_workplace_per_organization_is_carried_over_as_main(self):
+        o = self.signup()["org_id"]
+        with L._db() as c:
+            c.execute("CREATE TABLE lic_workplace(org_id TEXT PRIMARY KEY, data TEXT NOT NULL, source TEXT NOT NULL, updated INTEGER NOT NULL)")
+            c.execute("INSERT INTO lic_workplace VALUES(?,?,?,?)", (o, '{"workplace_name": "Old"}', "app", 1700000000)); c.commit()
+        import config as CFG
+        L._READY.discard(CFG.DB_PATH)
+        g = self.admin_get(o)[1]; self.assertEqual([(x["id"], x["workplace"]["workplace_name"], x["updated"]) for x in g["workplaces"]], [("main", "Old", 1700000000)])
+        with L._db() as c: self.assertIsNone(c.execute("SELECT 1 FROM sqlite_master WHERE name='lic_workplace'").fetchone())
+
+
+class PersonalPrice(Base):
+    """A personal request (Wizard) is approved at CA$6.99 a month after 14 free days, unless the owner says otherwise."""
+    def ask(self, personal=True, **extra):
+        body = {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", **extra}
+        if personal: body.update({"plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}})
+        s, d, _ = self.call("POST", "/api/license/request", body); self.assertEqual(s, 201, d); return d["request_id"]
+
+    def row(self, org):
+        return next(o for o in self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["orgs"] if o["org_id"] == org)
+
+    def decide(self, rid, **kw):
+        return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve", **kw}, headers=self.owner())
+
+    def test_an_empty_setup_gives_the_personal_price_and_the_14_free_days(self):
+        s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"], r["state"]), (699, "month", "CAD", "trial"))
+        self.assertAlmostEqual(r["trial_ends"], time.time() + 14 * 86400, delta=120)
+
+    def test_what_the_owner_sets_wins_over_the_personal_price(self):
+        s, a, _ = self.decide(self.ask(), setup={"price_cents": 999, "currency": "USD", "trial_days": 30}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["currency"], r["price_period"]), (999, "USD", "month"))
+        self.assertAlmostEqual(r["trial_ends"], time.time() + 30 * 86400, delta=120)
+
+    def test_an_organization_request_has_no_price_unless_set(self):
+        s, a, _ = self.decide(self.ask(personal=False), setup={}); self.assertEqual(s, 200, a)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"]), (0, None))
+
+    def test_a_personal_request_held_for_setup_gets_the_price_when_it_is_confirmed(self):
+        s, a, _ = self.decide(self.ask(), hold=True); self.assertEqual(s, 200, a)
+        s, d, _ = self.call("POST", "/api/license/admin/setup/confirm", {"org_id": a["org_id"], "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, d)
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"]), (699, "month", "CAD"))
+
+    def test_a_personal_account_has_every_wizard_function_on_and_master_can_switch_one_off(self):
+        s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a); org = a["org_id"]
+        r = self.row(org); self.assertEqual(r["wizard"], {k: True for k in ("analysis", "upload", "live", "heated", "sentiment")}); self.assertEqual(len(r["wizard_functions"]), 5)
+        plan = L.plan_of(org)["features"]; self.assertTrue(plan["heated"] and plan["sentiment"] and plan["upload"] and plan["live"])
+        s, d, _ = self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"sentiment": False}}, headers=self.owner()); self.assertEqual(s, 200, d)
+        self.assertEqual(d["wizard"]["sentiment"], False); self.assertTrue(d["wizard"]["heated"])
+        plan = L.plan_of(org)["features"]; self.assertFalse(plan["sentiment"]); self.assertTrue(plan["heated"])
+        self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"nonsense": True}}, headers=self.owner())[0], 400)
+        self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"live": False}}, headers=None)[0] in (401, 403, 404), True)
+
+    def test_the_approve_window_fills_in_the_personal_price(self):
+        self.assertIn("$('sd-price').value = '6.99'", read("licences.js")); self.assertIn("'CAD'", read("licences.js"))

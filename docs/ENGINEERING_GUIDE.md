@@ -169,7 +169,7 @@ You need Python 3.10 or newer. For the AI reader you also need Ollama (`ollama p
 ```
 cd engine
 python3 -m venv .venv
-.venv/bin/pip install "fastapi>=0.110" "uvicorn>=0.27" "httpx>=0.27" "python-multipart>=0.0.9" "pydantic>=2" "pypdf>=4" "cryptography>=42"
+.venv/bin/pip install "fastapi>=0.110" "uvicorn>=0.27" "httpx>=0.27" "python-multipart>=0.0.9" "pydantic>=2" "pypdf>=7.4.2" "cryptography>=42"
 PTB_HOME=/tmp/hermit-engine PTB_PORT=8795 ./run.sh
 curl http://127.0.0.1:8795/api/options          # lists which readers are available
 ```

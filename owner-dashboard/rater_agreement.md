@@ -3,7 +3,7 @@ version: 2026-12-02-1
 
 # Confidentiality agreement for raters
 
-You are asked to rate chats in Teach. Some of them were shared with Hermit by people who trusted it with their messages. Before you start, please agree to the following.
+You are asked to rate chats in the Training Lab. Some of them were shared with Hermit by people who trusted it with their messages. Before you start, please agree to the following.
 
 1. You will see masked chats only: speakers appear as P1, P2 and names inside the text are replaced. The masking is not perfect. If you see something that looks like a real name or contact detail, tell the owner and do not use it.
 2. You will not copy, screenshot, download, write down or pass on any chat or any part of one, on paper or on a device.

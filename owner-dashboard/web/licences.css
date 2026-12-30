@@ -11,6 +11,8 @@ label.chk{display:flex;gap:8px;align-items:center;margin:10px 0}label.chk input{
 fieldset.feat{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0}fieldset.feat legend{font-weight:600;padding:0 6px}
 .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:2px 16px}.feats label.chk{margin:4px 0;min-height:32px}.off{color:var(--bad-ink)}.allon{color:var(--ok-ink)}
 @media(max-width:700px){main{padding:14px}#orgs th:nth-child(8),#orgs th:nth-child(9),#orgs td:nth-child(8),#orgs td:nth-child(9){display:none}.feats{grid-template-columns:1fr}.feats label.chk{min-height:44px}}
+.keyform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 280px}.keyform input{flex:1 1 180px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}.krow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.krow b{min-width:80px}details>summary{cursor:pointer;padding:8px 0;font-weight:600}
+#reqlist > div.hl { outline: 2px solid #FFC83A; outline-offset: 2px; border-radius: 8px; }
 label.inl{display:inline-block;margin-right:10px}label.inl select{display:inline-block;width:auto;min-width:220px}
 dialog#setupdlg{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px 20px;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}dialog#setupdlg::backdrop{background:rgba(0,0,0,.55)}
 dialog#setupdlg h2{margin-top:0}
@@ -25,3 +27,30 @@ dialog#setupdlg h2{margin-top:0}
 .dangerzone{border:1px solid var(--bad-line);border-radius:10px;padding:10px 14px;margin:14px 0}.dangerzone h3{margin-top:0;color:var(--bad-ink)}
 details.removed summary{cursor:pointer;font-weight:600;padding:6px 0}
 .unlock .btns button.primary{width:auto;margin-top:0;padding:7px 18px;border:1px solid var(--amber)}
+#subtable td{vertical-align:middle}#subtable td:first-child{overflow-wrap:anywhere}
+@media(max-width:700px){#subtable thead{display:none}#subtable tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}#subtable td{border:0;padding:2px 0}#subtable td:nth-child(1){grid-column:1;font-weight:600}#subtable td:nth-child(2){grid-column:1}#subtable td:nth-child(3){grid-column:1;font-size:13px}#subtable td:nth-child(4){grid-column:1;font-size:13px}#subtable td:nth-child(5){grid-column:2;grid-row:1 / span 2}#subtable td:empty{display:none}}
+
+/* the function list looks like the request form: a ticked square, the name with its line of help, and the status on the right */
+.feats{display:block}.feats label.chk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:12px;align-items:start;margin:0;padding:12px 4px;min-height:46px;border-bottom:1px solid var(--line);cursor:pointer}
+.feats label.chk:last-child{border-bottom:0}.feats label.chk input{grid-column:1;width:22px;height:22px;margin:2px 0 0;accent-color:#ff9a3c}
+.feats .ot{grid-column:2;min-width:0;overflow-wrap:anywhere}.feats .ot b{display:block;font-size:16px;line-height:1.3}.feats .ot small{display:block;font-size:14px;color:var(--muted);line-height:1.35}
+.feats .op{grid-column:3;font-size:14.5px;font-weight:700;color:var(--trial-ink);text-align:right}
+@media(max-width:700px){.feats label.chk{grid-template-columns:22px minmax(0,1fr)}.feats .op{grid-column:2;text-align:left}}
+
+fieldset.engs{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0}fieldset.engs legend{font-weight:600;padding:0 6px;font-size:14px}fieldset.engs label.chk{margin:6px 0}
+select.pick{font:inherit;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+/* Personal use: Felixa VIP */
+.vpill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;vertical-align:middle;color:#2B1400;background:linear-gradient(135deg,#FFE0A3,#F5A11F 55%,#D9720C)}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}.vhead .vinfo{display:contents}
+.vinfo>summary{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;list-style:none;cursor:pointer;font:italic 700 12px Georgia,serif}
+.vinfo>summary::-webkit-details-marker{display:none}.vinfo>div{flex-basis:100%;overflow-wrap:anywhere}
+#vipform{display:flex;gap:6px;margin:0 0 8px;align-items:center}#vipform input{margin:0;height:40px}#vipform button{height:40px;margin:0}#vipform input[type=email]{flex:1;width:0;min-width:0}#vipform input[type=number]{flex:none;width:68px}#vipform button{flex:none;width:auto}
+.vrow{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border-bottom:1px solid rgba(128,128,128,.22)}
+.vwho{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vrow .apill,.vrow button,.vrow .muted{white-space:nowrap;flex:none}
+@media(max-width:400px){.vrow{gap:5px}.vrow .muted{display:none}}
+
+/* personal use: burgundy velvet */
+.pfilt{display:inline-flex;gap:6px;margin:0 0 10px}.pfilt button{height:28px;padding:0 14px;border-radius:999px;border:1px solid #6b1a2c;background:transparent;color:inherit;font:600 12.5px inherit;cursor:pointer}
+.pfilt button.on{background:linear-gradient(180deg,#8f2a42,#5e1424 60%,#45101c);color:#f6e6ea;border-color:#45101c;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(69,16,28,.45)}
+.acard.personal,.rows>.personal,#reqs>.personal,.personal.row{background:linear-gradient(180deg,rgba(143,42,66,.20),rgba(94,20,36,.34));border-left:3px solid #8f2a42;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.vrow.rd{padding-right:28px}

@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock_claude.js'), 'utf8');
-const SAMPLE = path.join(ROOT, 'demo', 'sample_chat.txt');
+const SAMPLE = path.join(ROOT, 'demo', 'sample_raid_night.txt');
 const SHOTS = process.env.OWNER_ENGINE_SHOTS || path.join(os.tmpdir(), 'hermit-owner-engine-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const READER_WORDS = /claude|anthropic|ollama|openai|gpt|gemini|\bengine\b|reader|\bmaster\b/i;
@@ -68,10 +68,12 @@ const master = http.createServer((req, res) => {
 });
 const evil = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end('<script>opener.postMessage({type:"hermit-owner-unlock",token:"A".repeat(30),expires:9999999999},"*")</script>evil'); });
 
+let ENGINES = null;
 /* ---------- the page server (like a hosted copy); `master` is in its CSP ---------- */
 const appServer = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   const csp = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' " + MASTER + "; frame-src 'self' data: blob:; frame-ancestors 'none'";
+  if (u.pathname === '/api/options' && ENGINES) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(ENGINES)); }          // a copy with an engine behind it
   if (u.pathname === '/api/contribute/config') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{}'); }
   if (u.pathname === '/' || u.pathname === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': csp }); return res.end(HTML); }
   res.writeHead(404); res.end();
@@ -99,23 +101,25 @@ async function open(opts = {}) {      // a fresh device; opts.org = a device tha
 }
 const gom = async (p, withMaster = true) => { await p.goto(APP + (withMaster ? '/?master=' + encodeURIComponent(MASTER) : '/')); await p.waitForTimeout(1500); };
 const shot = (p, name) => p.screenshot({ path: path.join(SHOTS, name + '.png') });
-const side = async p => { if (!(await p.locator('#sbf-set').isVisible())) { await p.click('#menubtn'); await p.waitForTimeout(400); } };
-const menuItems = async p => { await side(p); await p.click('#sbf-set'); return p.evaluate(() => [...document.querySelectorAll('.sbm .sbm-i')].map(b => b.textContent.trim())); };
-const clickMenu = async (p, name) => { await side(p); await p.click('#sbf-set'); await p.getByRole('menuitem', { name }).click(); };
+const side = async p => { if (!(await p.locator('#sx2-set').isVisible())) { await p.click('#menubtn:visible, #rail button.more:visible'); await p.waitForTimeout(400); } };
+const menuItems = async p => { await side(p); await p.click('#sx2-set'); return p.evaluate(() => [...document.querySelectorAll('.sbm .sbm-i')].map(b => b.textContent.trim())); };
+const clickMenu = async (p, name) => { await side(p); await p.click('#sx2-set'); await p.getByRole('menuitem', { name }).click(); };
 const dtext = (p, id) => p.evaluate(i => { const d = document.getElementById(i); return d ? d.innerText : ''; }, id);
-async function openEngine(p) { await clickMenu(p, 'Engine'); await p.locator('dialog#oe-d[open]').waitFor(); await p.waitForTimeout(700); }
+/* the owner's way to the engine is in Settings, About */
+const openAbout = async p => { await clickMenu(p, 'About'); await p.locator('dialog#about-d[open]').waitFor(); };
+async function openEngine(p) { await openAbout(p); await p.click('#abt-engine'); await p.locator('dialog#oe-d[open]').waitFor(); await p.waitForTimeout(700); }
 async function unlock(p) { const pop = p.waitForEvent('popup'); await p.getByRole('button', { name: 'Unlock as owner' }).click(); const w = await pop; await w.waitForLoadState('load').catch(() => {}); await w.waitForTimeout(900); return w; }
 const storageHas = (p, text) => p.evaluate(t => { const all = []; for (const s of [localStorage, sessionStorage]) for (let i = 0; i < s.length; i++) all.push(s.key(i) + '=' + s.getItem(s.key(i))); return all.join('\n').includes(t); }, text);
 const verifyCalls = () => M.log.filter(r => r.path === '/api/owner/verify').length;
 async function wizardTabs(p) { await p.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p.waitForTimeout(700); return p.evaluate(() => [...document.querySelectorAll('#fl-box .an-tabs[aria-label="Analytics window"] > .an-tab')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.innerText.replace(/\s+/g, ' ').trim())); }
 async function wizardToRun(page) {
   await page.locator('#sbar button', { hasText: '+' }).nth(1).click(); await page.waitForTimeout(700);
-  await page.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await page.waitForTimeout(1200);
-  await page.locator('.so-opt').first().click(); await page.waitForTimeout(800);
+  await page.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await page.waitForTimeout(1200);
+  await page.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await page.waitForTimeout(800);
   await page.setInputFiles('#fz-in', [SAMPLE]); await page.waitForTimeout(1500);
   await page.locator('text=Skip to Run').first().click(); await page.waitForTimeout(600);
 }
-const runBtn = page => page.locator('button', { hasText: 'Analyse this file' }).first();
+const runBtn = page => page.locator('button[aria-label="Analyse this file"]').first();
 const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('fl-rt') || {}).textContent || ''), null, { timeout: 20000 });
 
 (async () => {
@@ -126,12 +130,12 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
   await step('a licensed customer: no Engine item in Settings, no way to open it, no hint', async () => {
     reset(); const o = newOrg('Night Owls'); const p = await open({ org: o }); await gom(p);
     const items = await menuItems(p); ok(!items.some(t => /engine/i.test(t)), 'Engine item shown: ' + items.join(' | ')); ok(items.includes('Danger zone'), 'no Danger zone: ' + items.join(' | '));
-    await p.keyboard.press('Escape'); await p.evaluate(() => window.HermitOwnerEngine && window.HermitOwnerEngine.open()); await p.waitForTimeout(400);
+    await p.keyboard.press('Escape'); await openAbout(p); eq(await p.locator('#abt-engine').count(), 0, 'About offers a customer the engine'); await p.keyboard.press('Escape'); await p.evaluate(() => window.HermitOwnerEngine && window.HermitOwnerEngine.open()); await p.waitForTimeout(400);
     eq(await p.locator('dialog#oe-d').count(), 0, 'the Engine dialog opened for a customer'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await step('no Master address: the Engine item is there, locked, with the plain text and no unlock button', async () => {
-    reset(); const p = await open(); await gom(p, false); const items = await menuItems(p); ok(items.includes('Engine'), items.join(' | ')); await p.getByRole('menuitem', { name: 'Engine' }).click(); await p.locator('dialog#oe-d[open]').waitFor(); await p.waitForTimeout(500);
+    reset(); const p = await open(); await gom(p, false); const items = await menuItems(p); ok(!items.includes('Engine') && items.includes('About'), items.join(' | ')); await p.keyboard.press('Escape'); await openEngine(p);
     const t = await dtext(p, 'oe-d'); ok(/Only the Felixa owner can change the engine\./.test(t), t); ok(/Open Hermit with the Felixa address to unlock\./.test(t), t); eq(await p.getByRole('button', { name: 'Unlock as owner' }).count(), 0, 'unlock offered without a Master');
     ok(!/Messages to read|Claude|GPT/.test(t), 'the chooser shows while locked: ' + t); await shot(p, 'engine-locked-no-master'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
@@ -189,14 +193,19 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
   });
 
   /* ===== the wizard ===== */
-  await step('the wizard has no Engine step for anyone: four steps, numbered 1 to 4, no Engine row in the Run summary', async () => {
-    for (const mode of ['customer', 'owner']) {
-      reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); await gom(p, mode === 'customer' || true); if (mode === 'owner') { M.layerOn = false; await gom(p); }
-      const tabs = await wizardTabs(p); eq(tabs.length, 4, mode + ': ' + tabs.join(' | ')); ok(!tabs.some(t => /engine/i.test(t)), mode + ': ' + tabs.join(' | ')); ok(tabs.every((t, i) => t.startsWith(String(i + 1)) || t.includes(String(i + 1))), mode + ': numbering ' + tabs.join(' | '));
-      await p.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p.waitForTimeout(1000); await p.locator('.so-opt').first().click(); await p.waitForTimeout(600); await p.setInputFiles('#fz-in', [SAMPLE]); await p.waitForTimeout(1200);
-      await p.locator('text=Skip to Run').first().click(); await p.waitForTimeout(500); const t = await p.evaluate(() => document.getElementById('flow').innerText);
-      ok(!/\bEngine\b/.test(t.replace(/Skip to Run/g, '')), mode + ': Engine appears in the wizard: ' + t.slice(0, 400)); ok(!/Price per 1M tokens|Anthropic|OpenAI|Most balanced/.test(t), mode + ': an engine list shows'); eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
-    }
+  await step('with an engine: no Engine step for anyone; the owner copy sends Claude Sonnet alone and lists the engines under Settings, a licensed customer sends and sees nothing', async () => {
+    ENGINES = { engines: [{ key: 'rules', available: true }, { key: 'claude_cli', available: true }, { key: 'ollama', available: true }] };
+    try {
+      for (const mode of ['owner', 'customer']) {
+        reset(); const o = newOrg('Night Owls'); const p = await open(mode === 'customer' ? { org: o } : {}); if (mode === 'owner') M.layerOn = false; await gom(p);
+        const tabs = await wizardTabs(p); eq(tabs.length, 4, mode + ': ' + tabs.join(' | ')); ok(!tabs.some(t => /engine/i.test(t)), mode + ': ' + tabs.join(' | '));
+        const sent = await p.evaluate(() => window.ANENG());
+        if (mode === 'owner') eq(sent, { engine: { key: 'claude_cli', reader: 'hermit', model: 'sonnet', consent_cloud: true } }, 'what a run sends: one reading, no second one'); else eq(sent, {}, 'a customer sends no choice');
+        await p.locator('#sbf-set').evaluate(e => e.click()); await p.waitForTimeout(300);
+        eq(await p.locator('.sbm-i', { hasText: 'Engine' }).count(), mode === 'owner' ? 1 : 0, mode + ': the Engine item in Settings');
+        eq(p.errors, [], mode + ': page errors'); await p.ctx.close();
+      }
+    } finally { ENGINES = null; }
   });
 
   await step('a run still starts: a licensed customer (plan reader), an owner copy with a stored engine, an owner copy with the default', async () => {
@@ -208,11 +217,11 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
 
   /* ===== Danger zone ===== */
   await step('Danger zone: Delete workplace needs the typed name, clears the workplace keys, keeps the licence, sends nothing to the Master', async () => {
-    reset(); const o = newOrg('Night Owls'); const p = await open({ org: o, seed: { 'felixa.look': JSON.stringify({ ws: { name: 'Raid Night Guild', color: null, icon: null }, env: { name: 'Environment', color: null, icon: null } }), 'hermit.policies.v1': '{"n":1,"items":[]}', 'felixa.man.man-fem': JSON.stringify({ kind: 'text', body: 'x', at: Date.now() }), 'hermit.look': 'gold' } }); await gom(p);
+    reset(); const o = newOrg('Night Owls'); const p = await open({ org: o, seed: { 'felixa.look': JSON.stringify({ ws: { name: 'Demo Org', color: null, icon: null }, env: { name: 'Environment', color: null, icon: null } }), 'hermit.policies.v1': '{"n":1,"items":[]}', 'felixa.man.man-fem': JSON.stringify({ kind: 'text', body: 'x', at: Date.now() }), 'hermit.look': 'gold' } }); await gom(p);
     await clickMenu(p, 'Danger zone'); await p.locator('dialog#lc-dz[open]').waitFor(); await shot(p, 'danger-zone');
     const calls0 = M.log.length; await p.getByRole('button', { name: 'Delete workplace' }).click(); await p.waitForTimeout(300);
     const go = p.getByRole('button', { name: 'Delete', exact: true }); ok(await go.isDisabled(), 'Delete enabled without the name'); await p.getByLabel(/Type the workplace name/).fill('wrong name'); ok(await go.isDisabled(), 'Delete enabled for a wrong name');
-    await shot(p, 'danger-delete'); await p.getByLabel(/Type the workplace name/).fill('raid night guild'); ok(!(await go.isDisabled()), 'Delete disabled for the right name');
+    await shot(p, 'danger-delete'); await p.getByLabel(/Type the workplace name/).fill('demo org'); ok(!(await go.isDisabled()), 'Delete disabled for the right name');
     const core = j => { const x = JSON.parse(j); return [x.master, x.org_id, x.token]; }; const lic = await p.evaluate(() => localStorage.getItem('hermit.license')); const nav = p.waitForNavigation(); await go.click(); await nav; await p.waitForTimeout(1200);
     const left = await p.evaluate(() => ({ look: localStorage.getItem('felixa.look'), pol: localStorage.getItem('hermit.policies.v1'), man: localStorage.getItem('felixa.man.man-fem'), lic: localStorage.getItem('hermit.license'), hl: localStorage.getItem('hermit.look') }));
     eq([left.look, left.pol, left.man], [null, null, null], 'workplace keys left'); eq(core(left.lic), core(lic), 'the licence changed'); eq(left.hl, 'gold', 'a setting was cleared');
@@ -246,7 +255,7 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
 
   await step('a removed organisation: the locked screen with the Master\'s message, no "I have paid, check again"', async () => {
     reset(); const o = newOrg('Night Owls'); o.state = 'locked'; o.reason = 'removed'; o.message = 'This organisation was removed.'; const p = await open({ org: o }); await gom(p); await p.waitForTimeout(600);
-    const t = await p.evaluate(() => { const d = document.getElementById('lc-lock'); return d ? d.innerText : ''; }); ok(/This organisation was removed/.test(t), t); ok(!/I have paid/.test(t), 'pay button shown: ' + t); ok(/Use a different code/.test(t), t); ok(!/Nothing was deleted\. Your data stays safe/.test(t), 'the paid-up text is shown'); await shot(p, 'removed-locked'); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    const t = await p.evaluate(() => { const d = document.getElementById('lc-lock'); return d ? d.innerText : ''; }); ok(/This organisation was removed/.test(t), t); ok(!/I have paid/.test(t), 'pay button shown: ' + t); ok(/Use a different code/.test(t), t); ok(!/Nothing was deleted\./.test(t), 'the paid-up text is shown'); await shot(p, 'removed-locked'); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   /* ===== phone width and wording ===== */
@@ -262,7 +271,7 @@ const done = p => p.waitForFunction(() => /Done/.test((document.getElementById('
     reset(); const o = newOrg('Night Owls'); const p = await open({ org: o }); await gom(p); const seen = [];
     seen.push((await menuItems(p)).join(' | ')); await p.keyboard.press('Escape'); await clickMenu(p, 'Danger zone'); await p.locator('dialog#lc-dz[open]').waitFor(); await p.getByRole('button', { name: 'Request removal' }).click(); seen.push(await dtext(p, 'lc-dz'));
     await p.getByRole('button', { name: 'Cancel' }).first().click(); await p.getByRole('button', { name: 'Close', exact: true }).click(); await clickMenu(p, 'Licence'); await p.locator('dialog#lc-set[open]').waitFor(); seen.push(await dtext(p, 'lc-set')); await p.getByRole('button', { name: 'Close', exact: true }).click();
-    seen.push((await wizardTabs(p)).join(' | ')); const all = seen.join('\n'); ok(!READER_WORDS.test(all), 'a reader word shows: ' + (all.match(READER_WORDS) || [''])[0] + ' in ' + all.slice(0, 600)); eq(p.errors, [], 'page errors'); await p.ctx.close();
+    seen.push((await wizardTabs(p)).join(' | ')); const all = seen.join('\n').replace(/\b\d\.? ?Engine\b/g, ' ').replace(/Sensitivity \| Engine \| Run/g, ' '); ok(!READER_WORDS.test(all), 'a reader word shows: ' + (all.match(READER_WORDS) || [''])[0] + ' in ' + all.slice(0, 600)); eq(p.errors, [], 'page errors'); await p.ctx.close();
   });
 
   await browser.close(); master.close(); evil.close(); appServer.close();

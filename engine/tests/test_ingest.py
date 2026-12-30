@@ -165,6 +165,17 @@ def test_reading_needs_five_messages_a_real_source_and_some_patience(client):
     assert client.post(f"/api/sources/{s['id']}/analyse").status_code == 429
 
 
+def test_the_period_number_and_level_of_the_steps_are_applied_to_a_source(client):
+    from ptb_app import main
+    s = make(client); push(client, s["key"], {"messages": talk(20)})
+    url = f"/api/sources/{s['id']}/analyse"
+    few = client.post(url, json={"volume": {"mode": "last", "n": 3}}); assert few.status_code == 409 and "period" in few.text, few.text
+    r = client.post(url, json={"volume": {"mode": "last", "n": 8}, "sensitivity": "sensitive", "timeframe": {"mode": "last_days", "days": 1}}); assert r.status_code == 200, r.text
+    j = wait_done(client, r.json()["job_id"]); assert j["state"] == "done", j
+    assert j["result"]["summary"]["messages_in_scope"] == 8
+    assert j["result"]["summary"]["sensitivity"]["key"] == "sensitive"
+
+
 def test_reading_is_locked_behind_the_access_code(client, monkeypatch):
     monkeypatch.setenv("PTB_ACCESS_CODE", "a-long-enough-code")
     from ptb_app import main
@@ -196,6 +207,85 @@ def test_an_uploaded_source_can_be_read_and_removed(client):
     j = up(client, "chat.txt", WA.encode()).json()
     r = client.post(f"/api/sources/{j['id']}/analyse"); assert r.status_code == 200 and wait_done(client, r.json()["job_id"])["state"] == "done"
     assert client.delete(f"/api/sources/{j['id']}").status_code == 200 and client.get("/api/sources").json()["sources"] == []
+
+
+def listed(client):
+    return [s["id"] for s in client.get("/api/sources").json()["sources"]]
+
+
+def test_on_the_hosted_server_an_added_file_is_still_there_after_a_restart(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); path = tmp_path / "data" / "added" / (j["id"] + ".json")
+    assert path.stat().st_mode & 0o777 == 0o600
+    on_disk = path.read_text()
+    assert "Ann" not in on_disk and "Lindqvist" not in on_disk and "Person A" in on_disk          # what is shown is what is kept, never the names of the writers
+    ingest.clear()                                                                                # what a restart does to the memory
+    assert listed(client) == [j["id"]] and len(ingest.snapshot(j["id"])) == 6
+    assert client.delete(f"/api/sources/{j['id']}").status_code == 200 and not path.exists()
+    ingest.clear()
+    assert listed(client) == []
+
+
+def test_who_spoke_is_still_marked_after_a_restart(client, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = ingest.add_upload("Voice", "voice", "Voice recording", [{"who": "", "text": t, "t": None} for t in ("one", "two")], needs_speakers=True)
+    ingest.clear(); assert client.get("/api/sources").json()["sources"][0]["status"] == "Add who spoke"
+    assert client.put(f"/api/sources/{j['id']}/speakers", json={"persons": ["A", "B"]}).status_code == 200
+    ingest.clear(); assert client.get("/api/sources").json()["sources"][0]["status"] == "Ready" and [m["who"] for m in ingest.snapshot(j["id"])] == ["Person A", "Person B"]
+
+
+def test_on_a_persons_own_computer_nothing_of_a_file_reaches_the_disk(client, tmp_path, monkeypatch):
+    monkeypatch.delenv("PTB_KEEP_UPLOADS", raising=False)
+    from ptb_app import ingest
+    assert up(client, "chat.txt", WA.encode()).status_code == 200
+    assert not (tmp_path / "data" / "added").exists()
+    ingest.clear(); assert listed(client) == []
+
+
+def test_a_dropped_file_is_sent_again_by_the_device_and_read_as_before(client, monkeypatch):
+    monkeypatch.delenv("PTB_KEEP_UPLOADS", raising=False)
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); sid = j["id"]
+    kept = client.get(f"/api/sources/{sid}/copy").json(); before = ingest.snapshot(sid)
+    assert kept["id"] == sid and "Ann" not in json.dumps(kept) and "Lindqvist" not in json.dumps(kept)
+    ingest.clear()                                                                                # a restart
+    assert listed(client) == [] and client.get(f"/api/sources/{sid}/copy").status_code == 404 and client.post(f"/api/sources/{sid}/analyse").status_code == 404
+    r = client.post("/api/sources/restore", json=kept); assert r.status_code == 200, r.text
+    assert r.json() == j and listed(client) == [sid] and ingest.snapshot(sid) == before
+    r = client.post(f"/api/sources/{sid}/analyse"); assert r.status_code == 200 and wait_done(client, r.json()["job_id"])["state"] == "done"
+    other = {**kept, "messages": [{"who": "Person A", "text": "something else", "t": None}]}
+    assert client.post("/api/sources/restore", json=other).status_code == 200 and ingest.snapshot(sid) == before          # one still here is not replaced
+    assert client.post("/api/sources/restore", json={**kept, "id": "up_000000000000", "extra": 1}).status_code == 422
+
+
+def test_a_file_saved_before_is_still_read_so_the_device_can_take_it(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); path = tmp_path / "data" / "added" / (j["id"] + ".json")
+    monkeypatch.delenv("PTB_KEEP_UPLOADS"); ingest.clear()
+    assert listed(client) == [j["id"]] and client.get(f"/api/sources/{j['id']}/copy").status_code == 200
+    ingest.sweep_held(); assert listed(client) == [j["id"]] and path.exists()                     # not a held one: it goes when the person removes it
+    assert client.delete(f"/api/sources/{j['id']}").status_code == 200 and not path.exists()
+
+
+def test_held_files_are_dropped_when_unused_and_when_there_are_too_many(client, monkeypatch):
+    monkeypatch.delenv("PTB_KEEP_UPLOADS", raising=False)
+    from ptb_app import ingest
+    monkeypatch.setattr(ingest, "HELD_MOST", 2)
+    a, b, c = (up(client, "chat.txt", WA.encode()).json()["id"] for _ in range(3))
+    assert listed(client) == [b, c]                                                               # the longest unused made room
+    monkeypatch.setattr(ingest, "HELD_SECONDS", -1)
+    ingest.sweep_held()
+    assert listed(client) == []
+
+
+def test_a_damaged_kept_file_does_not_take_the_others_with_it(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("PTB_KEEP_UPLOADS", "1")
+    from ptb_app import ingest
+    j = up(client, "chat.txt", WA.encode()).json(); (tmp_path / "data" / "added" / "up_broken.json").write_text("{not json")
+    ingest.clear(); assert listed(client) == [j["id"]]
 
 
 def deci_json(messages, **extra):
@@ -254,3 +344,21 @@ def test_uploaded_sources_are_locked_behind_the_access_code(client, monkeypatch)
     from ptb_app import main
     c = TestClient(main.create_app()); h = {"X-Forwarded-For": "203.0.113.9"}
     assert c.post("/api/sources/upload", files={"file": ("a.txt", WA.encode())}, headers=h).status_code == 401
+
+
+def test_a_source_reading_gets_the_stage_reading_an_uploaded_file_gets(client):
+    """New analysis reads a source: the stage pages, Traction and the forecast are drawn from the escalation track."""
+    s = make(client)
+    push(client, s["key"], {"messages": [msg("p_a", "you never listen", offset=-60), msg("p_b", "whatever, you idiot", offset=-50), msg("p_a", "shut up", offset=-40),
+                                         msg("p_b", "i am done with you", offset=-30), msg("p_c", "please calm down", offset=-20), msg("p_a", "fine, sorry", offset=-10)]})
+    r = client.post(f"/api/sources/{s['id']}/analyse"); assert r.status_code == 200, r.text
+    res = wait_done(client, r.json()["job_id"])["result"]
+    assert res["escalation"] and res["times"] is not None and "talk_flow" in res
+
+
+def test_a_source_reading_takes_only_known_tracks(client):
+    s = make(client)
+    push(client, s["key"], {"messages": [msg("p_a", f"line {i}", offset=-60 + i) for i in range(6)]})
+    assert client.post(f"/api/sources/{s['id']}/analyse", json={"tracks": ["nonsense"]}).status_code == 422
+    r = client.post(f"/api/sources/{s['id']}/analyse", json={"tracks": []}); assert r.status_code == 200, r.text
+    assert "escalation" not in wait_done(client, r.json()["job_id"])["result"]

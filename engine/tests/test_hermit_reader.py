@@ -189,9 +189,11 @@ def test_the_claude_login_is_refused_without_the_tick_and_nothing_is_sent():
     assert f.log and r.info["refused"] is None and r.high_risk_complete
 
 
-def test_no_other_cloud_engine_is_allowed_and_the_default_is_the_claude_login():
-    f = Fake(); r = run(prep(["a"]), f, engine="openai", consent=True)
+def test_a_cloud_engine_needs_the_tick_an_unknown_engine_is_refused_and_the_default_is_the_claude_login():
+    f = Fake(); r = run(prep(["a"]), f, engine="gemini", consent=True)
     assert f.log == [] and r.info["refused"] == "engine_not_allowed" and R.DEFAULT_ENGINE == "claude_cli" and R.consent_problem("ollama", False) is None
+    for key in ("claude_cli", "codex_cli", "anthropic", "openai"):
+        assert R.consent_problem(key, False) == "consent_required" and R.consent_problem(key, True) is None
 
 
 def test_a_layer_can_be_asked_for_alone():
@@ -292,3 +294,13 @@ def test_teacher_examples_are_written_privately_to_one_local_file(tmp_path):
     p = tmp_path / "teach" / out["file"]; lines = p.read_text().splitlines()
     assert out["count"] == len(keep) == len(lines) and stat.S_IMODE(os.stat(p).st_mode) == 0o600 and stat.S_IMODE(os.stat(p.parent).st_mode) == 0o700
     assert "bob@example.com" not in p.read_text() and json.loads(lines[0]).keys() == {"layer", "system", "user", "answer"}
+
+
+def test_live_listening_reads_only_the_newest_lines_and_shows_the_earlier_ones_as_context():
+    lines = [f"line number {k}" for k in range(1, 21)]
+    f = Fake(); r = run(prep(lines), f, live_last=5)
+    for layer in ("cues", "escalation", "toxic", "dem"): assert {i for i, s in r.status[layer].items() if s == "ok"} == {16, 17, 18, 19, 20}, layer
+    esc = [u for k, u in f.log if k == "escalation"]
+    assert len(esc) == 1 and "[10] P2: line number 10" in esc[0] and "[1] P1" not in esc[0] and "[20] P2: line number 20" in esc[0]
+    cue = [u for k, u in f.log if k == "cues"]
+    assert len(cue) == 1 and "line number 1" in cue[0]

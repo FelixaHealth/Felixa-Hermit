@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const MOCK = fs.readFileSync(path.join(__dirname, 'mock_claude.js'), 'utf8');
-const SAMPLE = path.join(ROOT, 'demo', 'sample_chat.txt');
+const SAMPLE = path.join(ROOT, 'demo', 'sample_raid_night.txt');
 const SHOTS = process.env.ENGINE_GATE_SHOTS || path.join(os.tmpdir(), 'hermit-engine-gate-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const MSG = 'Reading chats is not available in this copy of Hermit. Open Hermit from the link in your approval e-mail, or contact us if you need help.';   // names no reader (docs/REQUEST_OPTIONS_API.md rule 1)
@@ -86,7 +86,7 @@ async function pmAnalyse(p) { await p.evaluate(() => show('pmap')); await p.wait
 const claudeCalls = p => p.evaluate(() => (window.__calls || []).length);
 const engOpen = p => p.evaluate(() => { const d = document.getElementById('eng-d'); return !!d && d.open; });
 const engText = p => p.evaluate(() => { const d = document.getElementById('eng-d'); return { title: document.getElementById('eng-t').textContent, plan: (document.getElementById('eng-msg') || {}).textContent || null, visible: [...d.querySelectorAll('form > *')].filter(e => !e.hidden).map(e => e.textContent).join(' | ') }; });
-async function openSettings(p) { await p.click('#sbf-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
+async function openSettings(p) { await p.click('#sx2-set'); await p.getByRole('menuitem', { name: 'Licence' }).click(); await p.locator('dialog#lc-set[open]').waitFor(); }
 const readerRow = p => p.evaluate(() => { const dts = [...document.querySelectorAll('dialog#lc-set dt')], i = dts.findIndex(x => x.textContent === 'Reader'); return i < 0 ? null : dts[i].nextElementSibling.textContent; });
 const settingsText = p => p.evaluate(() => document.querySelector('dialog#lc-set').innerText);
 const addTeachBox = p => p.evaluate(() => { const w = document.createElement('div'); w.id = 'pt-app-w'; w.innerHTML = '<label><input type="checkbox" id="pt-app"> Read with my Claude login</label>'; document.getElementById('pm-teach').parentNode.appendChild(w); });
@@ -119,8 +119,8 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
   await step('engine: the Source step and the run step also stop at the message (no Claude upload zone, no use counted)', async () => {
     const p = await open('engine'); await gom(p);
     await p.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p.waitForTimeout(700);
-    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p.waitForTimeout(1200);
-    await p.locator('.so-opt').first().click(); await p.waitForTimeout(800);
+    await p.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p.waitForTimeout(1200);
+    await p.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await p.waitForTimeout(800);
     eq(await p.locator('#fz-in').count(), 0, 'the Claude upload zone is offered');
     await p.locator('#nf-go').click(); await p.waitForFunction(() => document.getElementById('eng-d').open, null, { timeout: 5000 });
     const t = await engText(p); eq(t.plan, MSG); ok(!READER_WORDS.test(t.visible), 'names a reader: ' + t.visible);
@@ -128,11 +128,11 @@ const teachShown = p => p.evaluate(() => getComputedStyle(document.getElementByI
     // a chat that is already in the page (added before the plan changed) cannot be read by Claude either: the run step shows the message and counts nothing
     const p2 = await open('claude_login'); await gom(p2);
     await p2.locator('#sbar button', { hasText: '+' }).nth(1).click(); await p2.waitForTimeout(700);
-    await p2.locator('button:visible', { hasText: 'Uploaded' }).first().click(); await p2.waitForTimeout(1200);
-    await p2.locator('.so-opt').first().click(); await p2.waitForTimeout(800); await p2.setInputFiles('#fz-in', [SAMPLE]); await p2.waitForTimeout(1500);
+    await p2.locator('button:visible', { hasText: 'Uploaded' }).first().click({ timeout: 2500 }).catch(() => {}); /* the Live or Uploaded buttons are gone: New analysis is for uploaded files only */ await p2.waitForTimeout(1200);
+    await p2.locator('#so-v9 .v9-acts [data-v="u"][data-n="Email"]').click(); await p2.waitForTimeout(800); await p2.setInputFiles('#fz-in', [SAMPLE]); await p2.waitForTimeout(1500);
     await p2.locator('text=Skip to Run').first().click(); await p2.waitForTimeout(600);
     p2.org.engine = 'engine'; await p2.evaluate(() => window.HermitLicense.check()); await p2.waitForTimeout(700); const uses = p2.org.uses;
-    await p2.locator('button', { hasText: 'Analyse this file' }).first().click(); await p2.waitForTimeout(1200);
+    await p2.locator('button[aria-label="Analyse this file"]').first().click(); await p2.waitForTimeout(1200);
     ok((await p2.locator('#fl-rt, .fl-err, main').first().innerText()).includes(MSG) || (await p2.evaluate(() => document.body.innerText)).includes(MSG), 'the run step did not show the message');
     eq(p2.org.uses, uses, 'a use was counted'); eq(await claudeCalls(p2), 0, 'Claude was called by the run step'); await p2.ctx.close();
   });

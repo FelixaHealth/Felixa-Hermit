@@ -3,7 +3,7 @@
 # gives the engine a private route to Ollama on the owner's Mac.
 services:
   engine:
-    build: ../engine
+    build: { context: .., dockerfile: engine/Dockerfile }     # the repository root: the engine image also holds the Hermit app, which it serves at /
     network_mode: host
     restart: unless-stopped
     environment:
@@ -23,14 +23,35 @@ services:
       HERMIT_ENGINE_URL: http://127.0.0.1:8795
       HERMIT_INGEST_KEY: ${HERMIT_INGEST_KEY:?set HERMIT_INGEST_KEY in .env}
       HERMIT_SECRET: ${HERMIT_SECRET:?set HERMIT_SECRET in .env}
-      HERMIT_READER: ${HERMIT_READER:-auto}
+      HERMIT_VAULT_KEY: ${HERMIT_VAULT_KEY:?set HERMIT_VAULT_KEY in .env}   # encrypts the keys stored in the database; keep a copy apart from the database backups
+      OLLAMA_URL: ${OLLAMA_URL}                      # the dashboard checks Ollama at the same address as the engine
+      HERMIT_OLLAMA_WATCHDOG: ${HERMIT_OLLAMA_WATCHDOG:-0}   # 0: Ollama is on another machine, so the dashboard does not try to start it here
+      HERMIT_APP_HOST: ${HERMIT_APP_DOMAIN}          # requests for this name are the Hermit app's gateway (gateway.py), everything else is Felixa Master
+      HERMIT_APP_URL: https://${HERMIT_APP_DOMAIN}   # shown to owners and admins next to the access code
+      HERMIT_PUBLIC_URL: ${HERMIT_PUBLIC_URL:-}      # https address for e-mailed links; e-mail stays off when empty
+      HERMIT_SMTP_HOST: ${HERMIT_SMTP_HOST:-}
+      HERMIT_SMTP_PORT: ${HERMIT_SMTP_PORT:-587}
+      HERMIT_SMTP_USER: ${HERMIT_SMTP_USER:-}
+      HERMIT_SMTP_PASSWORD: ${HERMIT_SMTP_PASSWORD:-}
+      HERMIT_MAIL_FROM: ${HERMIT_MAIL_FROM:-}
+      HERMIT_BRAVE_KEY: ${HERMIT_BRAVE_KEY:-}        # optional paid search for Environment Setup
+      HERMIT_READER: ${HERMIT_READER:-ollama}        # Ollama reads, so the Teach answers can train it. Nothing is read when it is down (Felixa Master says so); the dashboard restarts it when it can.
       HERMIT_OLLAMA_MODEL: ${HERMIT_OLLAMA_MODEL:-qwen2.5:14b}
       HERMIT_CLAUDE_LOGIN: "0"
     volumes: [ "dashboard-data:/data" ]
+  # Optional: run Ollama on this host instead of on the owner's Mac. Start with: docker compose --profile local-ollama up -d
+  # then set OLLAMA_URL=http://127.0.0.1:11434 and HERMIT_OLLAMA_WATCHDOG=0 in .env, and load the model once: docker compose exec ollama ollama pull qwen2.5:14b
+  ollama:
+    image: ollama/ollama
+    profiles: [ "local-ollama" ]
+    network_mode: host
+    restart: unless-stopped
+    volumes: [ "ollama-data:/root/.ollama" ]
+    healthcheck: { test: [ "CMD", "ollama", "list" ], interval: 30s, timeout: 10s, retries: 3 }
   caddy:
     image: caddy:2
     network_mode: host
     restart: unless-stopped
-    environment: { HERMIT_DOMAIN: "${HERMIT_DOMAIN:?set HERMIT_DOMAIN in .env}" }
+    environment: { HERMIT_DOMAIN: "${HERMIT_DOMAIN:?set HERMIT_DOMAIN in .env}", HERMIT_APP_DOMAIN: "${HERMIT_APP_DOMAIN:?set HERMIT_APP_DOMAIN in .env}" }
     volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data" ]
-volumes: { engine-data: {}, dashboard-data: {}, caddy-data: {} }
+volumes: { engine-data: {}, dashboard-data: {}, caddy-data: {}, ollama-data: {} }

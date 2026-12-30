@@ -14,10 +14,10 @@ class Phantom(Gate):
         body, d = self.ask_p(); r = self.reqrow(d["request_id"]); self.assertEqual(r["product"], "phantom")
         self.assertTrue([m for m in self.outbox() if m["to"] == "master@example.com" and m["subject"] == f"Phantom access request: {body['org_name']}"])
         a = self.decide(d["request_id"], setup=SETUP)[1]; self.assertTrue(a["released"])
-        o = self.overview()[a["org_id"]]; self.assertEqual((o["product"], o["engine"], o["state"]), ("phantom", "claude", "trial")); self.assertFalse(o["features"]["pdf"]); self.assertTrue(o["features"]["tracks"])
+        o = self.overview()[a["org_id"]]; self.assertEqual((o["product"], o["engine"], o["state"]), ("phantom", "claude", "trial")); self.assertFalse(o["features"]["pdf"]); self.assertTrue(o["features"]["vibe"])
         self.assertNotIn("live", o["features"])
         m = self.mails(body["email"])[0]
-        self.assertEqual(m["subject"], "Your Felixa Phantom access is approved"); self.assertIn("access to Felixa Phantom for", m["body"]); self.assertIn("all except PDF reports", m["body"]); self.assertIn(a["code"], m["body"])
+        self.assertEqual(m["subject"], "Your Felixa Phantom access is approved"); self.assertIn("access to Felixa Phantom for", m["body"]); self.assertIn("all except Report", m["body"]); self.assertIn(a["code"], m["body"])
 
     def test_phantom_options_and_readers_are_its_own(self):
         _, d = self.ask_p(); a = self.decide(d["request_id"], setup={})[1]; o = self.overview()[a["org_id"]]
@@ -33,6 +33,13 @@ class Phantom(Gate):
         act = self.call("POST", "/api/license/activate", {"code": a["code"], "product": "phantom"})[1]; self.assertEqual(act["product"], "phantom")
         st = self.status(act["token"]); self.assertEqual(st["product"], "phantom")
         s, u, _ = self.call("POST", "/api/license/use", {"n": 1, "ref": "a1"}, headers={"Authorization": "Bearer " + act["token"]}); self.assertEqual(s, 200); self.assertEqual(u["used"]["week"], 1)
+
+    def test_the_app_on_www_reads_its_products_and_asks_for_one_with_its_licence_token(self):
+        _, d = self.ask(); a = self.decide(d["request_id"], setup={})[1]
+        act = self.call("POST", "/api/license/activate", {"code": a["code"]})[1]; auth = {"Authorization": "Bearer " + act["token"]}
+        self.assertEqual(self.call("GET", "/api/license/products")[0], 401)
+        s, j, _ = self.call("GET", "/api/license/products", headers=auth); self.assertEqual(s, 200); self.assertIsInstance(j["phantom"], bool); self.assertIsInstance(j["hermit"], bool); self.assertIn("phantom", j["requested"])
+        s, j, _ = self.call("POST", "/api/license/products/request", {"product": "phantom"}, headers=auth); self.assertEqual(s, 201); self.assertIn(j["state"], ("ready", "requested"))
 
     def test_defaults_are_kept_per_product_and_hermit_is_untouched(self):
         hs = self.call("GET", "/api/license/admin/overview", headers=self.owner())[1]["products"]

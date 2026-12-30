@@ -33,7 +33,7 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_result, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
+from . import empathy_ai, empathy_read, empathy_result, empathy_words, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
@@ -1248,6 +1248,19 @@ def hermit_check_notes(look: Mapping) -> list[str]:
     return [f"The AI checked {' and '.join(x for x, n in ((nf, f), (npat, p), (nh, h)) if n)} (up to Level 3) once against the 3 messages before and after each message they rest on."]
 
 
+def hermit_empathy(st: dict, req: Mapping, caller, ai: "ai_run.Outcome", say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None]) -> None:
+    """The Empathy pass (empathy_ai) of a Hermit run, when the track Empathy was ticked: every message is read again with the empathy codebook, by the model the Tracks read with (on the local engine the
+    strongest installed one). What it found goes into `ai`, so `tracks_result` builds the Empathy row and its reading. Nothing else of the run changes: a window that fails leaves the word-count row."""
+    engine_key, model = st["engine_key"], st["model"]
+    by = (req.get("engine") or {}).get("tracks_model") or callers.tracks_model(engine_key, model)
+    got = asyncio.run(ai_run.run_ai(st["prepared"], Reading([], st["cap"], "screening"), caller, model, engine_key, st["label_short"], second_look=False, say=say, meter=lambda pct, left: tell(97 + pct * 2 // 100, left),
+                                    depth="screening", meter_top=99, empathy=True, tracks_model=by))
+    ai.empathy_found, ai.empathy_info, ai.track_model = got.empathy_found, got.empathy_info, got.track_model
+    if got.empathy_found:                                                            # the short explanation, by the same model, from the amounts alone
+        all_ = empathy_ai.put_together(got.empathy_found)
+        ai.empathy_words = asyncio.run(empathy_words.write(caller, by, empathy_read.build(st["prepared"], all_["tags"], all_["read"])))
+
+
 def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], None], tell: Callable[[int, int | None], None], partial: Callable[[dict], None] | None) -> dict:
     """The run with the Hermit AI reader (hermit_reader) in place of the old AI reading: every message is read by the AI (no word-rule selection, no hand-off screen for the reader), for the cues, escalation and High Risk.
     The cues go to the engine through `Reading` exactly as the old reading's did; a message the AI did not read is not in `read_ok`, so it is never counted as calm. The word rules of `start` still run (the first result and the word-rule screen
@@ -1265,7 +1278,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     esc_opts = tuple(o for o, on in (("banter_guard", config.banter_guard(eng.get("banter_guard"))), ("spam_not_attack", config.spam_not_attack(eng.get("spam_not_attack"))), ("who_presses", config.who_presses(eng.get("who_presses")))) if on)          # all OFF by default: the escalation prompt is then the default one, byte for byte
     v2_parts = config.model_v2_parts(eng.get("model_v2_parts")) if config.model_v2(eng.get("model_v2")) else ()                  # the finalised model (engine option model_v2, OFF by default): empty when OFF
     if v2_parts and "prompt" in v2_parts: esc_opts = (*esc_opts, "model_v2")
-    res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=engine_key, consent=bool(eng.get("consent")), caller=caller, progress=tick, escalation_options=esc_opts, tension_prompt=config.tension_prompt(eng.get("tension_prompt")), **({"layers": (*hermit_reader.LAYERS, "tension")} if tension_on else {})))
+    res = asyncio.run(hermit_reader.read_chat(prepared, model=model, engine=engine_key, consent=bool(eng.get("consent")), caller=caller, progress=tick, escalation_options=esc_opts, tension_prompt=config.tension_prompt(eng.get("tension_prompt")), live_last=int(req.get("live_newest") or 0), **({"layers": tuple(l for l in (*hermit_reader.LAYERS, *(("tension",) if tension_on else ())) if not (req.get("light") and l == "high_risk") and (not (req.get("live_newest") or req.get("light")) or l in ("cues", "escalation", "tension")))} if (tension_on or req.get("light") or req.get("live_newest")) else {})))
     hits, ok = hermit_reader.reading_parts(res, prepared); reading.hits, reading.read_ok = hits, ok
     cues = res.coverage.get("cues", {}); reading.batches = cues.get("windows_ok", 0) + cues.get("windows_failed", 0); reading.failed = cues.get("windows_failed", 0)
     if not any("ok" in st_.values() for st_ in res.status.values()):                                    # nothing was read by any layer: the AI was asked and nothing came back
@@ -1276,6 +1289,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     ai, look = hermit_second_look(st, res, reading, caller, say, tell); checks = check_plan = None
     cand = candidates(st, "final", ai, reading)
     checks, check_plan, look = hermit_checks(st, cand, ai, checks, check_plan, look, caller, say, tell)
+    if "empathy" in (st["req"].get("tracks") or ()): hermit_empathy(st, req, caller, ai, say, tell)
     say("Writing the result", 0, 1)
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=cand, checks=checks, check_plan=check_plan)
     drop = ("Screening: the AI checked",)                                                                              # only the patterns the AI named are checked in this mode, not every flag: the note below says what was done
@@ -1297,7 +1311,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     return out
 
 
-def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
+def _run_hermit(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
         meter: Callable[[int, int | None], None] | None = None) -> dict:
     """The whole analysis. `req` is the validated request as plain values (timeframe, volume, sensitivity, engine {key, model, mode}, context {key, areas as labels}). Blocking; call it from a worker thread.
     The run is always made at the widest level; `req["sensitivity"]` only sets which findings are in the old lists. With an AI engine and a `partial` callback, the first result (stage "rules": the word rules,
@@ -1344,3 +1358,13 @@ def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callab
             say("Writing the big picture", 0, 1); got = asyncio.run(patterns_ai.polish(caller, model, template, st["label_short"])); say("Writing the big picture", 1, 1); return got
     say("Writing the result", 0, 1)
     return assemble(st, "final", ai=ai, reading=reading, polish=polish, changes_from=first, cand=cand, checks=checks, check_plan=plan)
+
+
+def run(all_msgs: Sequence[Mapping], req: Mapping, caller=None, progress: Callable[[str, int, int], None] | None = None, partial: Callable[[dict], None] | None = None,
+        meter: Callable[[int, int | None], None] | None = None) -> dict:
+    """The whole analysis, by engine family (`req["engine"]["family"]`). "hermit", or no family at all, is `_run_hermit`: exactly the run that was here before the Phantom engine. "phantom" and "both" are
+    phantom_family.run, which runs the same Hermit run for "both" and adds the Phantom engine's result under result["phantom"]."""
+    family = (req.get("engine") or {}).get("family") or "hermit"
+    if family == "hermit": return _run_hermit(all_msgs, req, caller, progress, partial, meter)
+    from . import phantom_family
+    return phantom_family.run(family, _run_hermit, all_msgs, req, caller, progress, partial, meter)

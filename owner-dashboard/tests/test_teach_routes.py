@@ -66,7 +66,7 @@ class Routes(unittest.TestCase):
     # ---- access
     def test_pages_and_api_need_sign_in(self):
         self.assertEqual(self.call("GET", "/api/teach/next")[0], 401)
-        s, _, r = self.call("GET", "/teach.html"); self.assertEqual((s, r.getheader("Location")), (302, "/login.html"))
+        s, _, r = self.call("GET", "/teach.html"); self.assertEqual((s, r.getheader("Location")), (302, "login.html"))
         self.assertEqual(self.call("POST", "/api/teach/answer", {"item": "x", "block": "tie", "choice": "a"})[0], 401)
 
     def test_a_customer_who_is_not_a_teacher_sees_nothing(self):

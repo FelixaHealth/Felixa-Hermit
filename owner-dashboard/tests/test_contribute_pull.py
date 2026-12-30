@@ -439,3 +439,53 @@ class WorkerKeyScreen(Pull):
         config.CONTRIB_WORKER = "local"; self.assertEqual(self.call("GET", "/api/teach/worker-key", headers=self.owner())[0], 404)
         config.CONTRIB_WORKER = "pull"; config.WORKER_KEY = ""; self.assertEqual(self.call("GET", "/api/teach/worker-key", headers=self.owner())[0], 404)
 
+
+
+class TrainingExport(Pull):
+    """The Mac training agent fetches the Teach exports with the worker key: same rows as the owner's export, nothing for a wrong key or a browser."""
+
+    def test_the_agent_gets_the_train_and_heldout_rows_with_the_worker_key_only(self):
+        TS.add_item("tx1", "sample", [{"who": "P1", "text": "hi"}, {"who": "P2", "text": "fine"}, {"who": "P1", "text": "you are useless"}, {"who": "P2", "text": "stop"}],
+                    {"T": 1, "I": 2, "E": None, "tox": [2], "hr": []}, {"T": 1, "I": 2, "E": 3, "tox": [2], "hr": []})
+        TS.save_answer("tx1", "tie", "rater@x.y", "a", None, 400, mode="play_blind")
+        held = TS.R.held_out("tx1")
+        mine, other = ("/api/contribute/worker/export/" + ("heldout" if held else "train"), "/api/contribute/worker/export/" + ("train" if held else "heldout"))
+        s, d, r = self.call("GET", mine, headers=WH); self.assertEqual(s, 200)
+        rows = [json.loads(x) for x in (d if isinstance(d, str) else json.dumps(d)).splitlines() if x.strip()] if not isinstance(d, dict) else [d]
+        self.assertTrue(any(x["id"] == "tx1" and x["teacher_answers"][0]["mode"] == "play_blind" for x in rows))
+        s, d, _ = self.call("GET", other, headers=WH); self.assertEqual(s, 200)
+        for bad in ({}, {"X-Hermit-Worker-Key": "wrong" * 8}, {**WH, "Origin": ORIGIN}):
+            s, _, _ = self.call("GET", mine, headers=bad); self.assertIn(s, (401, 403))
+        s, _, _ = self.call("POST", mine, {}, headers=WH); self.assertEqual(s, 404)                        # nothing to post there
+
+
+class TrainerStatus(Pull):
+    """The Mac agent reports its steps with the worker key; only the owner reads them; unknown fields and bad states are refused."""
+
+    def test_the_agent_reports_and_only_the_owner_reads(self):
+        path = "/api/contribute/worker/status"
+        self.assertEqual(self.call("GET", "/api/teach/trainer", headers=self.owner())[1]["status"], None)
+        ok = {"job": "smoke-1", "kind": "smoke", "state": "running", "step": "dataset", "steps": [{"name": "check", "at": 1}], "dataset": {"items": 20, "train": 18, "valid": 2}, "chat_text": "must not be kept"}
+        self.assertEqual(self.call("POST", path, ok, headers=WH)[0], 200)
+        s, d, _ = self.call("GET", "/api/teach/trainer", headers=self.owner())
+        self.assertEqual((s, d["status"]["state"], d["status"]["step"], d["status"]["dataset"]["train"]), (200, "running", "dataset", 18))
+        self.assertNotIn("chat_text", d["status"])
+        self.assertEqual(self.call("POST", path, {**ok, "state": "hacked"}, headers=WH)[0], 400)
+        self.assertEqual(self.call("POST", path, ok, headers={"X-Hermit-Worker-Key": "wrong" * 8})[0], 401)
+        self.assertEqual(self.call("POST", path, ok)[0], 401)
+        self.assertEqual(self.call("GET", "/api/teach/trainer", headers=self.rater())[0], 404)
+        self.assertEqual(self.call("GET", "/api/teach/trainer")[0], 401)
+
+
+class TrainerRoutesWithContributionsOff(Pull):
+    """The Mac agent's routes must work with the worker key even when HERMIT_CONTRIBUTE is off (Master's contributions are a separate switch)."""
+
+    def test_export_and_status_need_the_key_and_not_the_contribute_switch(self):
+        config.CONTRIBUTE = False
+        try:
+            self.assertEqual(self.call("GET", "/api/contribute/worker/export/train", headers=WH)[0], 200)
+            self.assertEqual(self.call("GET", "/api/contribute/worker/export/train")[0], 401)
+            self.assertEqual(self.call("POST", "/api/contribute/worker/status", {"state": "running"}, headers=WH)[0], 200)
+            self.assertEqual(self.call("GET", "/api/contribute/inbox/pending", headers=WH)[0], 404)             # the chat routes stay off with contributions off
+        finally:
+            config.CONTRIBUTE = True; __import__("store").set_setting("trainer_status", "")

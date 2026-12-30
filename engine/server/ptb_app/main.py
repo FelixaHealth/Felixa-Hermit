@@ -5,7 +5,7 @@ from collections import Counter, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal, Optional
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,16 +16,19 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, callers, categories, chat, chat_names, ingest, config, contexts, estimate, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, alongside, atrest, callers, categories, chat, chat_names, ingest, config, contexts, estimate, speed, mood_ai, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
+from . import phantom_pages
 from . import felixa_safety
 from . import fem_as_core                                 # FEM's stages in the Core's shape (step H)
 from . import hermit_reader, safety_ai
 from . import predict_ai
 from . import offence_policy, policy_match                 # community policies: the list in the request, the `policy` block of the result
+from . import parents                                       # Parent IDs: one anonymous ID per writer; sealed records the device keeps
 from . import review_store as RS                         # whether the review and teaching feature is on (teach_keep)
+from . import linkfetch                                   # POST /api/sources/link: the messages of a public page
 from . import ocr_routes                                  # reading pictures (README, "Pictures and OCR"); its router is included below
 
 log = logging.getLogger("ptb")
@@ -58,6 +61,7 @@ CHAT_TICK = ("My questions in this chat, and a summary of my file and results, a
 CHAT_CONSENT_TEXT = {"codex_cli": CHAT_TICK.format(provider="OpenAI", login=" through my ChatGPT login"), "claude_cli": CHAT_TICK.format(provider="Anthropic", login=" through my Claude login"), "anthropic": CHAT_TICK.format(provider="Anthropic", login=""), "openai": CHAT_TICK.format(provider="OpenAI", login="")}
 _hermit_reads: dict[str, dict] = {}                          # the Hermit AI readings that were started (state, progress, answer), in memory, dropped with the job
 _safety_reads: dict[str, dict] = {}                          # the AI readings of Safety that were started (state, progress, answer), in memory, dropped with the job
+_meters: dict[str, tuple] = {}                              # job -> (caller, model) for a run on a paid API key: how many tokens it used, for billing
 _requests: dict[str, dict] = {}                              # the choices that made each job (the same time frame, volume and context), in memory, for "read it as well" (job_tracks); dropped with the job
 _fem_last: dict[str, dict] = {}                              # step H: the last FEM reading of each job (the Core's own answer and FEM's), in memory, so the stages can be switched on and off without reading again; dropped with the job
 _slots = threading.BoundedSemaphore(2)                      # at most two analyses read at the same time
@@ -129,6 +133,7 @@ class EngineIn(Strict):
     model_v2: Optional[bool] = None                         # the finalised model text (docs/FEM_THEORETICAL_MODEL.md): prompt wording, kind of I, threat alone, pursuit, delay rule and the four forms of the quiet track. OFF by default; needs reader "hermit" (PTB_MODEL_V2)
     model_v2_parts: Optional[list[Literal["prompt", "threat", "pursuit", "delay", "quiet"]]] = Field(None, max_length=5)      # which parts of model_v2 are on; left out, all five. Only used with model_v2 ON (PTB_MODEL_V2_PARTS)
     tension_prompt: Optional[Literal["v1", "v2"]] = None    # the tension layer's instructions: v1 (first prompt) or v2 (baseline guard, 14C). Left out: v2 when the layer is ON (PTB_TENSION_PROMPT). Only used with the layer ON
+    family: Optional[Literal["hermit", "phantom", "both"]] = None            # which engine reads: Hermit (the default, escalation tracking), Phantom (community health, the 13 signals, badges, alerts, Vibe Check) or both. Phantom needs HERMIT_PHANTOM=1 (config.phantom_enabled)
     tracks_model: Optional[str] = Field(None, max_length=120, pattern=r"^[A-Za-z0-9._:/\-]+$")      # the model the person chose to read the Tracks (tracks_models.py). Left out, the suggested one reads them. Ignored by the word rules.
 
 
@@ -212,14 +217,48 @@ class PolicyItemIn(Strict):
     enabled: bool = True
 
 
+class LinkIn(Strict):
+    url: str = Field(min_length=8, max_length=2000)
+
+
 class PoliciesIn(Strict):
     """The community's policy list: a version and policies (id, categories, on or off). Checked again by offence_policy.PolicyList.make; HR-SAFETY is added there and cannot be sent."""
     version: str = Field(max_length=64)
     items: list[PolicyItemIn] = Field(default_factory=list, max_length=50)
 
 
+class LiveLineIn(Strict):
+    who: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=1, max_length=500)
+    t: float = Field(ge=0, le=4102444800)
+
+
+class LiveReadIn(Strict):
+    """What the live Radar has heard so far, to be read by one engine (POST /api/live/read): by its word rules, or, when `ai` names an AI engine, by the Hermit AI reader. Behind the gateway only the gateway sets `ai`."""
+    engine: Literal["hermit", "phantom"]
+    messages: list[LiveLineIn] = Field(min_length=1, max_length=120)
+    sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"] = "balanced"
+    context: Literal["private", "workplace", "customer_service", "online_community"] = "online_community"      # the situation picked on the Radar
+    ai: Optional[EngineIn] = None
+    newest: Optional[int] = Field(None, ge=1, le=30)       # with `ai`: only the newest this-many lines are read for marks; the earlier lines are shown to the AI as what was said before
+
+
 class SourceAnalyseIn(Strict):
     policies: Optional[PoliciesIn] = None
+    engine: Optional[EngineIn] = None                      # the chosen reader; none = the word rules, as before
+    light: Optional[bool] = None                           # Wizard: the High Risk layer is left out of the AI reading, so the other layers get the AI slots sooner
+    mood: Optional[bool] = None                            # Wizard: one more light AI pass marks each message positive or negative (mood_ai.py); the result gets `mood`
+    alongside: Optional[Literal["ollama"]] = None          # Ollama reads too, beside an AI reader (alongside.py): it never changes the result
+    timeframe: Optional[TimeframeIn] = None                # the choices of the Analytics steps, as for an uploaded file; left out = everything, Balanced
+    volume: Optional[VolumeIn] = None
+    sensitivity: Optional[Literal["careful", "balanced", "sensitive", "very_sensitive"]] = None
+    tracks: list[str] = Field(default_factory=lambda: ["escalation"], max_length=5)          # as for an uploaded file; left out = escalation, which the stage pages (FEM, TEM, DEM), Traction, the profiles and the forecast are drawn from
+
+    @field_validator("tracks")
+    @classmethod
+    def _tracks(cls, v):
+        if any(t not in tracks.KEYS for t in v) or len(set(v)) != len(v): raise ValueError("tracks")
+        return v
 
 
 def policy_list_of(p: Optional[PoliciesIn]):
@@ -230,6 +269,8 @@ def policy_list_of(p: Optional[PoliciesIn]):
 
 class AnalyseIn(Strict):
     upload_id: str = Field(max_length=64)
+    light: Optional[bool] = None                           # Wizard: the High Risk layer is left out of the AI reading
+    mood: Optional[bool] = None                            # Wizard: the mood pass (mood_ai.py)
     timeframe: TimeframeIn
     volume: VolumeIn
     sensitivity: Literal["careful", "balanced", "sensitive", "very_sensitive"]
@@ -239,6 +280,7 @@ class AnalyseIn(Strict):
     tracks: list[str] = Field(default_factory=list, max_length=5)                          # the tracks ticked on the Focus step (tracks.KEYS); none = nothing is added to the result
     tracks_min: Optional[TracksMinIn] = None                                               # the person's minimums for a direction (messages with the wording, messages read)
     policies: Optional[PoliciesIn] = None                                                  # the community's policy list; none = only HR-SAFETY. The result gets a `policy` block (policy_match.py)
+    alongside: Optional[Literal["ollama"]] = None                                          # Ollama reads too, beside an AI reader (alongside.py): it never changes the result
     teach_keep: Optional[bool] = None                                                      # the tick "Keep what the AI read ...": the masked messages are held in memory beside the job for the check and the teaching files (tracks_teach). Ignored by the word rules.
 
     @field_validator("tracks")
@@ -446,12 +488,18 @@ def _sweep_caches() -> None:
 
 def housekeeping() -> Sweeper:
     """The timer that drops what has expired every SWEEP_SECONDS, so that "your upload and results are forgotten after an hour" is true also when nobody asks the server anything."""
-    return Sweeper([store.sweep, _sweep_pictures, _sweep_review_runs, _sweep_caches], SWEEP_SECONDS)
+    return Sweeper([store.sweep, ingest.sweep_held, _sweep_pictures, _sweep_review_runs, _sweep_caches], SWEEP_SECONDS)
+
+
+def seal_storage() -> None:
+    """Shared files and saved reviews on the server's disk: see atrest.py."""
+    atrest.seal_all("engine", ingest.seal_jobs() + [lambda: atrest.seal_rows(str(RS.db_path()), "reviews", "id", ("excerpts", "context_before"))])
 
 
 @contextlib.asynccontextmanager
 async def _lifespan(app):
     callers.set_stopped(False); undo = hangup_ends_like_term(); sweeper = housekeeping().start()
+    seal_storage()                                                            # does nothing until a storage key is set (atrest.py)
     yield
     sweeper.stop()
     callers.set_stopped(True); callers.kill_live_children()                  # server stop: no `claude` child is left running
@@ -503,6 +551,7 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
+        parents.ORG.set(unquote(request.headers.get("x-hermit-org", ""))[:200])          # the gateway names the organization of the session; a copy without a gateway has none
         resp = await call_next(request)
         if request.url.path.startswith("/api"): resp.headers["Cache-Control"] = "no-store"
         else: resp.headers.setdefault("Cache-Control", "no-cache")           # the page files are checked again each time, so an update shows at once
@@ -510,7 +559,7 @@ def create_app() -> FastAPI:
         master = config.master_url()                                          # PTB_MASTER_URL unset: connect-src stays 'self' and the headers are exactly as before; set: that one origin is added (contributing chats, docs/CONTRIBUTE_API.md)
         connect = "connect-src 'self'" + (" " + master if master else "")
         if serve_hermit_app and not request.url.path.startswith("/api"):                              # the Hermit app is one file with its own inline scripts and styles (hermit-app/index.html); it talks to /api only
-            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " + connect + "; frame-src 'self' data: blob:; frame-ancestors 'none'")
+            resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; " + connect + "; frame-src 'self' data: blob:; frame-ancestors 'none'")
         resp.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; " + connect + "; frame-ancestors 'none'")
         return resp
 
@@ -531,8 +580,11 @@ def create_app() -> FastAPI:
     def resolve_engine(e: EngineIn):
         """(engine dict with the model filled in, None) or (None, an error response). The same checks for an analysis and for the chat."""
         eng = {"key": e.key, "model": e.model, "mode": estimate.normalise_mode(e.mode) if e.key != "rules" else None}
+        if e.family and e.family != "hermit":
+            if not config.phantom_enabled(): return None, err(400, "phantom_off", "The Phantom engine is not switched on here.")
+            eng["family"] = e.family
         if e.reader == "hermit":
-            if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader works with the Claude login or the local Ollama only.")
+            if e.key not in hermit_reader.ENGINES: return None, err(400, "reader_not_allowed", "The Hermit reader needs an AI engine.")
             eng["reader"] = "hermit"
             if e.tension_layer is not None: eng["tension_layer"] = e.tension_layer
             if e.tension_indicators is not None: eng["tension_indicators"] = list(e.tension_indicators)
@@ -549,11 +601,11 @@ def create_app() -> FastAPI:
         elif e.key == "anthropic":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Anthropic, tick the box that says your text is sent to Anthropic.")
             if not secrets_mem.has_key(): return None, err(400, "no_key", "Add your Anthropic API key first.")
-            eng["model"] = eng["model"] or config.ANTHROPIC_DEFAULT_MODEL
+            eng["model"] = eng["model"] or config.ANTHROPIC_DEFAULT_MODEL; eng["consent"] = True             # the tick was checked just above; the Hermit reader asks for it again
         elif e.key == "openai":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use OpenAI, tick the box that says your text is sent to OpenAI.")
             if not secrets_mem.has_key("openai"): return None, err(400, "no_key", "Add your OpenAI API key first.")
-            eng["model"] = eng["model"] or config.OPENAI_DEFAULT_MODEL
+            eng["model"] = eng["model"] or config.OPENAI_DEFAULT_MODEL; eng["consent"] = True
             if eng["model"] not in [m for m, _ in config.OPENAI_MODELS]: return None, err(400, "model_not_found", "That model is not on the list for OpenAI.")
         elif e.key == "claude_cli":
             if e.consent_cloud is not True: return None, err(400, "consent_required", "To use Claude, tick the box that says your text is sent to Anthropic through your Claude login.")
@@ -570,6 +622,20 @@ def create_app() -> FastAPI:
             if not tracks_models.allowed(eng["key"], e.tracks_model, models if eng["key"] == "ollama" else None): return None, err(400, "model_not_found", "That model is not on the list for the Tracks.")
             eng["tracks_model"] = e.tracks_model
         return eng, None
+
+    def read_alongside(jid: str, ask: Optional[str], messages: list[dict], req: dict) -> None:
+        """Starts Ollama beside the chosen AI reader, when it was asked for. The word rules and Ollama itself have nothing to add to."""
+        if ask != "ollama" or req["engine"]["key"] in ("rules", "ollama"): return
+        eng, bad = resolve_engine(EngineIn(key="ollama", reader=req["engine"].get("reader")))
+        if bad is not None: alongside.unavailable(jid); return
+        caller = callers.make_caller("ollama")
+        caller.incognito = incognito.build(pipeline.scope(messages, req["timeframe"], req["volume"])[0])          # the same masking as the main reading
+        other = {**req, "engine": eng, "tracks": [], "tracks_min": None, "policy_list": None}
+
+        def read() -> dict:
+            other["focus_plan"] = _focus_plan(other, caller, messages)
+            return pipeline.run(messages, other, caller)
+        alongside.start(jid, store.job, read, cancel=getattr(caller, "cancel", None))
 
     # ---- Safety (FBSI): what the twenty detectors read, and the 55 alert definitions (reference data)
     @app.get("/api/safety/reads")
@@ -620,6 +686,7 @@ def create_app() -> FastAPI:
             if e["key"] == "ollama": e["tracks_models"] = {m["id"]: callers.tracks_model("ollama", m["id"], models or []) for m in (models or [])}          # the same for each model the person may choose (a bigger model than the strongest qwen2.5 stays)
             if e["key"] != "rules": e["tracks_options"] = tracks_models.options(e["key"], models or [])          # the models the person may pick for the Tracks, the suggested one first, with what was measured (tracks_models.py)
         return {
+            "families": ["hermit", *(["phantom"] if __import__("ptb_app.phantom_family", fromlist=["available"]).available() else [])],          # which engines this computer can run: Master sends Phantom only where it can run
             "engines": engines, "default_engine": default,
             "categories": categories.options(),
             "tracks": tracks.options(),
@@ -804,23 +871,31 @@ def create_app() -> FastAPI:
         req = {"timeframe": body.timeframe.plain(), "volume": body.volume.model_dump(), "sensitivity": body.sensitivity, "engine": eng, "context": {"key": ctx_key, "areas": areas, "banter": contexts.banter_of(ctx_key, body.context.banter)},
                "focus": body.focus.model_dump() if body.focus else None, "ignored_lines": up.get("ignored", 0), "repeated_messages": up.get("repeated", 0), "tracks": list(body.tracks),
                "tracks_min": body.tracks_min.model_dump(exclude_none=True) if body.tracks_min else None, "policy_list": plist}
-        jid = store.new_job(body.upload_id)
+        if body.light: req["light"] = True
+        if body.mood: req["mood"] = True
+        jid = store.new_job(body.upload_id); store.set_reader(jid, eng["key"], eng.get("model"))
         for k in [k for k in _requests if store.job(k) is None]: del _requests[k]
         for k in [k for k in _fem_last if store.job(k) is None]: del _fem_last[k]
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                                  # made now, not when the run gets its turn: Stop reaches it from the first moment (None for the word rules)
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
+        for k in [k for k in _meters if store.job(k) is None]: del _meters[k]
+        if hasattr(caller, "tokens_in"): _meters[jid] = (caller, eng["model"])
         if caller is not None:                                                                    # names are always replaced (the Incognito tick was removed 2026-11-18; a request field `incognito` is accepted and ignored). Built from the messages the run will read: the labels P1, P2 of the prompts come from their order, so the names must get the same labels
             caller.incognito = incognito.build(pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0])
         if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
         if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
             scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
-            store.set_estimate(jid, int(round(estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer"))))))
-        threading.Thread(target=_work, args=(jid, up["messages"], req, caller), daemon=True, name="ptb-job").start()
+            raw = estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer")))
+            light = bool(req.get("light")); fac = speed.factor(eng["key"], light)                     # the promise follows the real speed of this reader on this computer
+            _promise[jid] = (eng["key"], light, raw, fac, time.monotonic())
+            store.set_estimate(jid, int(round(raw * fac)))
+        read_alongside(jid, body.alongside, up["messages"], dict(req))
+        threading.Thread(target=_work, args=(jid, up["messages"], req, caller, parents.of_messages(up["messages"])), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
 
-    def make_upload_source(name: str, raw: bytes):
-        """Reads a chat file or a voice file into a source (ingest.py keeps its messages in memory only). A Felixa Decipher Lab export is told by what it says about itself (its schema), not by its name."""
+    def make_upload_source(name: str, raw: bytes, label: str = ""):
+        """Reads a chat file or a voice file into a source (ingest.py keeps its messages, on the hosted server until removed). A Felixa Decipher Lab export is told by what it says about itself (its schema), not by its name."""
         try: parsed = parsing.parse(raw, name)
         except parsing.TooBig as e: return err(413, "too_large", str(e))
         except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
@@ -845,7 +920,7 @@ def create_app() -> FastAPI:
         except (ValueError, TypeError): pass
         if not deci and name.lower().endswith(".csv") and raw[:60].lstrip().startswith(b"sequence,sender_alias"): deci = 1          # its CSV has a fixed first line
         msgs = [{"who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for m in real]
-        res = ingest.add_upload("Decipher Lab" if deci else "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
+        res = ingest.add_upload("Decipher Lab" if deci else label or "Text file", "dl" if deci else "text", parsed.format, msgs, relative=fm.RELATIVE_NOTE in parsed.warnings, incomplete=incomplete, partial=partial or parsed.total > len(real))
         return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
 
     @app.post("/api/sources/upload")
@@ -854,40 +929,120 @@ def create_app() -> FastAPI:
         try: form = await request.form(max_files=1, max_fields=3, max_part_size=limits.upload_cap() + limits.OVERHEAD)
         except Exception: return err(422, "unreadable", "We could not read that. Choose a file.")
         try:
-            f = form.get("file"); rid = form.get("read_id")
+            f = form.get("file"); rid = form.get("read_id"); given = form.get("label")
             if f is None or not hasattr(f, "read"): return err(422, "unreadable", "Nothing arrived. Choose a file.")
             raw = await f.read(); name = (getattr(f, "filename", "") or "chat").replace("\\", "/").split("/")[-1]
         finally: await form.close()
         sound = filetypes.sniff(raw, False) in ("audio", "video")
         if len(raw) > (limits.media_budget() if sound else limits.upload_cap(filetypes.is_container(raw))): return err(413, "too_large", fm.TOO_BIG_MEMORY if sound else too_big_text("/api/upload", True))
         async with watched(request, rid if isinstance(rid, str) else None):
-            try: return await run_in_threadpool(make_upload_source, name, raw)
+            label = " ".join(given.split())[:60] if isinstance(given, str) else ""          # the name the person gave a recording (the app's Record window)
+            try: return await run_in_threadpool(make_upload_source, name, raw, label)
             except reading.Cancelled: return err(409, "cancelled", fm.READING_STOPPED)
             except MemoryError: return err(413, "too_large", fm.OUT_OF_MEMORY)
+
+    link_slots = threading.Semaphore(4)          # pages being fetched at once: a slow site must not take every worker
+
+    @app.post("/api/sources/link")
+    def link_source(body: LinkIn):
+        """The messages of a public web page into a source (linkfetch.py): only pages that say who wrote each message; names are replaced as for a file, and the text is kept the same way (ingest.py)."""
+        if not link_slots.acquire(blocking=False): return err(429, "slow_down", "Other links are being read. Try again in a moment.")
+        try: host, msgs = linkfetch.read_link(body.url)
+        except linkfetch.LinkError as e: return err(422, "unreadable_link", str(e))
+        except Exception as e:
+            log.error("reading a link failed: %s", type(e).__name__)
+            return err(422, "unreadable_link", "That page could not be read.")
+        finally: link_slots.release()
+        res = ingest.add_upload(host[:60], "text", "link", msgs)
+        return res or err(409, "too_many", "That is as many sources as Radar keeps. Remove one first.")
+
+    from . import phantom_family
+    _live_busy = {"hermit": threading.Semaphore(2), "phantom": threading.Semaphore(1), "ai": threading.Semaphore(2)}
+
+    @app.post("/api/live/read")
+    def live_read(body: LiveReadIn):
+        """The live Radar: every reading of one engine over the lines heard so far. "hermit": FEM, TEM, DEM, patterns, flags, Safety and Conflict. "phantom": its tone, flag, measure and Vibe
+        readings. Word rules, unless `ai` asks for the Hermit AI reader (names are replaced before the text goes to a model). No job, no upload: nothing is added to the store and no text is kept
+        (Phantom reads in a temporary folder that is deleted with it)."""
+        msgs = [{"n": i, "who": m.who, "text": m.text, "t": m.t} for i, m in enumerate(body.messages, 1)]
+        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": body.sensitivity, "engine": {"key": "rules", "model": None, "mode": None},
+               "context": {"key": body.context, "areas": contexts.area_labels(body.context, []) or [], "banter": contexts.banter_of(body.context, None)},
+               "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": ["escalation"], "fem": True}
+        if body.ai and body.newest: req["live_newest"] = body.newest
+        if body.engine == "phantom" and not phantom_family.available(): return err(404, "not_found", "Phantom is not switched on here.")
+        eng = None
+        if body.ai and body.engine == "hermit":
+            if body.ai.reader != "hermit": return err(400, "reader_not_allowed", "The live AI reading uses the Hermit reader.")
+            eng, bad = resolve_engine(body.ai)
+            if bad is not None: return bad
+            req["engine"] = eng
+        lock = _live_busy["ai" if eng else body.engine]
+        if not lock.acquire(blocking=False): return err(429, "slow_down", "Still reading the last lines.")
+        try:
+            if body.engine == "phantom":
+                got = phantom_family.read(req, msgs, None, lambda *a: None, pages=False)
+                return {"phantom": {k: got.get(k) for k in ("status", "message", "flags", "vibe", "measures", "metrics", "guidance", "coverage")}}
+            if eng is None: return {"result": pipeline.run(msgs, req, None)}
+            caller = callers.make_caller(eng["key"])
+            caller.incognito = incognito.build(msgs)
+            return {"result": pipeline.run(msgs, req, caller), "ai": eng["key"]}
+        except pipeline.AnalysisError as e:
+            return err(422, e.code, e.message)
+        finally:
+            lock.release()
 
     _live_last: dict[str, float] = {}
 
     @app.post("/api/sources/{sid}/analyse")
     def analyse_live(sid: str, body: Optional[SourceAnalyseIn] = None):
-        """Reads what a live source holds right now (ingest.py: the messages of its window, in memory) with the WORD RULES: no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
+        """Reads what a source holds right now (ingest.py: the messages of its window, in memory) with the reader named in `engine`, or with the WORD RULES when none is named: then no AI, nothing leaves this computer. The answer is a job to ask about at GET /api/jobs/{id}, like
         any analysis; the Radar page shows its result. At least 5 messages, and not twice within 5 seconds for one source. Nothing is added to what the window already holds: the copy that the job reads goes away with the other uploads."""
         if not ingest.exists(sid): return err(404, "not_found", "There is no such source.")
         plist, bad_pol = policy_list_of(body.policies if body else None)
         if bad_pol is not None: return bad_pol
+        eng = {"key": "rules", "model": None, "mode": None}
+        if body and body.engine:
+            eng, bad = resolve_engine(body.engine)
+            if bad is not None: return bad
         now = time.time()
         if now - _live_last.get(sid, 0) < 5: return err(429, "slow_down", "Wait a few seconds before reading this source again.")
         snap = ingest.snapshot(sid)
         if len(snap) < 5: return err(409, "not_enough_messages", "Radar needs at least 5 messages from this source first.")
+        timeframe = body.timeframe.plain() if body and body.timeframe else TimeframeIn(mode="all").plain()
+        volume = (body.volume if body and body.volume else VolumeIn(mode="all")).model_dump()
+        if len(pipeline.scope([{"t": m["t"]} for m in snap], timeframe, volume)[0]) < 5:
+            return err(409, "not_enough_messages", "Fewer than 5 messages fall in the period and number you chose. Pick a longer period or more messages.")
         _live_last[sid] = now
         msgs = [{"n": i, "who": m["who"], "text": m["text"], "t": m["t"], **({"channel": m["channel"]} if m.get("channel") else {})} for i, m in enumerate(snap, 1)]
         ctx_key = "online_community"
-        req = {"timeframe": TimeframeIn(mode="all").plain(), "volume": VolumeIn(mode="all").model_dump(), "sensitivity": "balanced", "engine": {"key": "rules", "model": None, "mode": None},
-               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": [], "tracks_min": None, "policy_list": plist}
+        req = {"timeframe": timeframe, "volume": volume, "sensitivity": (body.sensitivity if body else None) or "balanced", "engine": eng,
+               "context": {"key": ctx_key, "areas": contexts.area_labels(ctx_key, []) or [], "banter": contexts.banter_of(ctx_key, None)}, "focus": None, "ignored_lines": 0, "repeated_messages": 0, "tracks": body.tracks if body else ["escalation"], "tracks_min": None, "policy_list": plist}
         uid = store.add_upload("Live source", "live", msgs, 0, 0)
         jid = store.new_job(uid)
+        if body and body.light: req["light"] = True
+        if body and body.mood: req["mood"] = True
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
-        threading.Thread(target=_work, args=(jid, msgs, req, None), daemon=True, name="ptb-job").start()
+        caller = callers.make_caller(eng["key"])                                 # None for the word rules
+        if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
+        if hasattr(caller, "tokens_in"): _meters[jid] = (caller, eng["model"])
+        if caller is not None: caller.incognito = incognito.build(pipeline.scope(msgs, timeframe, volume)[0])          # names are replaced before any text goes to a model
+        read_alongside(jid, body.alongside if body else None, msgs, dict(req))
+        threading.Thread(target=_work, args=(jid, msgs, req, caller, parents.of_messages([{**m, "n": i} for i, m in enumerate(snap, 1)])), daemon=True, name="ptb-job").start()
         return {"job_id": jid, "upload_id": uid, "messages": len(msgs), "people": len({m["who"] for m in msgs})}
+
+    @app.get("/api/jobs/{job_id}/phantom/{page:path}")
+    def phantom_page(job_id: str, page: str):
+        """One of Phantom's own result pages of this run (phantom_pages.py), for the frame in the Hermit app."""
+        pages = store.pages(job_id); html = (pages or {}).get(page.strip("/") or "results")
+        if html is None: return err(404, "not_found", "That Phantom page is not there. Run the analysis again.")
+        return HTMLResponse(phantom_pages.prepare(html, job_id, set(pages)), headers=phantom_pages.HEADERS)
+
+    @app.get("/phantom-static/{path:path}")
+    def phantom_static(path: str):
+        """Phantom's own styles, scripts and images (engine/phantom/static, read only)."""
+        got = phantom_pages.static_file(path)
+        if got is None: return err(404, "not_found", "Not found.")
+        return FileResponse(got[0], media_type=got[1], headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str):
@@ -895,9 +1050,12 @@ def create_app() -> FastAPI:
         if j is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
         out = {"state": j["state"], "progress": j["progress"]}
         if j["estimate"] is not None: out["estimate_seconds"] = j["estimate"]
+        if j.get("reader"): out["reader"] = j["reader"]
         if j["state"] == "error": out["error"] = j["error"]
         if j["state"] == "done": out["result"] = j["result"]
         elif j["partial"] is not None: out["result_partial"] = j["partial"]            # the first look (stage "rules") while the AI is still reading; also kept when the run ended with an error
+        if job_id in _meters:
+            c, model = _meters[job_id]; out["usage"] = {"model": model, "calls": getattr(c, "calls", 0), "tokens_in": c.tokens_in, "tokens_out": c.tokens_out}
         return out
 
     @app.post("/api/jobs/{job_id}/tracks")
@@ -1144,8 +1302,15 @@ def create_app() -> FastAPI:
             s["state"] = "stopped"
         return {"ok": True}
 
+    @app.get("/api/jobs/{job_id}/alongside")
+    def second_reading(job_id: str):
+        """What only Ollama marked, when it read beside the chosen reader: state off, reading, done (with items), failed or unavailable."""
+        if store.job(job_id) is None: return err(404, "job_not_found", "That result is gone. Please run the analysis again.")
+        return alongside.get(job_id)
+
     @app.delete("/api/jobs/{job_id}")
     def forget_job(job_id: str):
+        alongside.stop(job_id)
         fn = _cancellers.pop(job_id, None)
         try:
             if fn: fn()                                            # Stop: nothing new goes to a model from now on, and no `claude` is left running (callers.py, `cancel`)
@@ -1262,6 +1427,7 @@ def create_app() -> FastAPI:
         return {"text": text, "consent_needed": None, "used": {"engine": eng["key"], "model": eng["model"]}}
 
     from . import review_routes
+    app.include_router(parents.router)
     app.include_router(ingest.router)                                         # Live Source: a chat program pushes messages (ingest.py); the text stays in memory
     app.include_router(review_routes.router)                                  # Review and teaching: its own module and routes (README, "Review and teaching"); before the static mount
     from . import teach_routes
@@ -1270,6 +1436,9 @@ def create_app() -> FastAPI:
     app.include_router(ocr_routes.make_router(register))                      # Pictures and OCR: its own module and routes (README, "Pictures and OCR"); a chat read from pictures goes through `register`; before the static mount
     from . import drive
     app.include_router(drive.make_router(store))                              # Google Drive for the Workplace (drive.py): local use only
+
+    from . import voice_assets
+    app.include_router(voice_assets.router)                                   # the speech program and models of the app's Record button; before the static mount
 
     if (WEB_DIR / "assets" / "favicon.png").is_file():
         @app.get("/favicon.ico", include_in_schema=False)
@@ -1450,10 +1619,33 @@ def _progress(jid: str):
     return cb
 
 
+def _mood(messages, req, caller, tick=None) -> dict:
+    """Wizard's mood pass: each message positive, negative or neither. A failure leaves the rest of the result as it is and says so."""
+    try:
+        scoped = pipeline.scope(messages, req["timeframe"], req["volume"])[0]
+        got = asyncio.run(mood_ai.read(pipeline.prepare(scoped), caller, req["engine"].get("model") or "", config.ai_parallel(req["engine"]["key"]), tick))
+        return got if got["read"] else {**got, "status": "unavailable"}
+    except Exception as e:
+        if isinstance(e, (asyncio.CancelledError, _JobGone)): raise
+        return {"status": "unavailable", "read": 0, "positive": [], "negative": []}
+
+
+def _mood_tick(jid: str):
+    def cb(done, total):
+        if store.job(jid) is None: raise _JobGone()
+        store.meter(jid, 85 + int(14 * done / max(1, total)), None)
+    return cb
+
+
+_mood_jobs: set = set()                                # jobs with a mood pass after the reading: the reading fills the first 85 percent
+_promise: dict = {}                                     # job id -> (engine key, light, the engine's own promise in seconds, the speed factor used, start time)
+
+
 def _meter(jid: str):
     def cb(percent, left):
         if store.job(jid) is None: raise _JobGone()
-        store.meter(jid, percent, left)
+        p = _promise.get(jid)
+        store.meter(jid, int(percent * 0.85) if jid in _mood_jobs else percent, None if left is None or not p else left * p[3])
     return cb
 
 
@@ -1464,7 +1656,7 @@ def _partial(jid: str):
     return cb
 
 
-def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
+def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict | None = None) -> None:
     with _slots:
         try:
             if store.job(jid) is None: return                       # stopped while it waited for its turn: nothing is read and nothing is sent, and the place is free again at once
@@ -1472,10 +1664,21 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
                 caller = callers.make_caller(req["engine"]["key"])
                 if hasattr(caller, "cancel"): _cancellers.setdefault(jid, caller.cancel)
             req["focus_plan"] = _focus_plan(req, caller, messages)
+            with_mood = bool(req.get("mood")) and caller is not None and req["engine"]["key"] != "rules"
+            if with_mood: _mood_jobs.add(jid)
             result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid), meter=_meter(jid))
+            if with_mood: result["mood"] = _mood(messages, req, caller, _mood_tick(jid))
+            ph = result.get("phantom")
+            if isinstance(ph, dict) and "pages" in ph:                                       # Phantom's own result pages stay beside the job, not in the result the app downloads
+                pages = ph.pop("pages")
+                if pages: store.set_pages(jid, pages); ph["pages_base"] = f"/api/jobs/{jid}/phantom/"; ph["page_keys"] = sorted(pages)
             result["policy"] = policy_match.block(result, req.get("policy_list"))          # which findings break which policy (candidates only, nothing is stored)
+            parents.mark(result, people or {})                                             # each writer's Parent ID, for a finding a person may confirm
+            result["writers"] = parents.writers(messages, pipeline.scope(messages, req["timeframe"], req["volume"])[0], people or {})          # the pages that count by person
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
+            p = _promise.pop(jid, None)
+            if p: speed.record(p[0], p[1], p[2], time.monotonic() - p[4])
         except _JobGone:
             pass
         except pipeline.AnalysisError as e:
@@ -1484,7 +1687,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None) -> None:
             log.error("analysis failed: %s", type(e).__name__)
             store.fail(jid, "internal", "Something went wrong while reading your chat. Nothing was saved.", settle=pipeline.settle_partial)
         finally:
-            _cancellers.pop(jid, None)
+            _cancellers.pop(jid, None); _promise.pop(jid, None); _mood_jobs.discard(jid)
 
 
 app = create_app()

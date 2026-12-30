@@ -1,0 +1,8 @@
+<!--slug: library--><!--title: Library: research | Felixa Phantom--><!--desc: Research papers from Felixa Health on online toxicity, moderation and how conversations change.--><!--nav: library-->
+<section class="phero"><div class="wrap rv"><h1>Research and <span class="grad">resources.</span></h1>
+<p class="lead">The research behind Felixa: online toxicity, moderation and how behaviour changes. Each paper opens as a PDF.</p>
+<label class="lh-s" style="max-width:520px;margin-top:20px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#7BDC4A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><input type="search" id="libq" placeholder="Search the Library..." aria-label="Search the Library" autocomplete="off"></label></div></section>
+<section style="padding-top:30px"><div class="wrap">
+{{LIBRARY}}
+</div></section>
+<script>(function(){var g=document.getElementById('libgrid'),q=document.getElementById('libq');if(!g||!q)return;var items=[].slice.call(g.querySelectorAll('.item'));q.addEventListener('input',function(){var t=q.value.trim().toLowerCase();items.forEach(function(it){it.classList.toggle('hide',!!t&&it.dataset.t.indexOf(t)<0)})})})();</script>

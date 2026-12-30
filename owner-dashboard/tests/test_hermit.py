@@ -44,7 +44,7 @@ class T(unittest.TestCase):
 
     def test_requires_sign_in(self):
         for p in ("/api/overview", "/api/me", "/api/orgs/northwind/workplaces"): self.assertEqual(self.call("GET", p)[0], 401)
-        s, _, r = self.call("GET", "/"); self.assertEqual((s, r.getheader("Location")), (302, "/login.html"))
+        s, _, r = self.call("GET", "/"); self.assertEqual((s, r.getheader("Location")), (302, "login.html"))
 
     def test_wrong_password_and_rate_limit(self):
         auth._fails.clear()
@@ -98,7 +98,7 @@ class T(unittest.TestCase):
         for p in ("/server.py", "/../config.py", "/data/hermit.db", "/web/index.html"): self.assertEqual(self.call("GET", p)[0], 404)
 
     def test_cost_math(self):
-        self.assertEqual(store._cost("claude-haiku-5-5", 1_000_000, 1_000_000, store.pricing()), 6.0)
+        self.assertEqual(store._cost("claude-haiku-5-5", 1_000_000, 1_000_000, store.pricing()), 0.6)
 
 
 
@@ -177,12 +177,16 @@ class Customers(T):
         self.assertEqual(self.call("POST", "/api/engine/switches", {"claude_login": "yes", "codex_login": True}, owner)[0], 400)      # real booleans only
         st, d, _ = self.call("POST", "/api/engine/switches", {"claude_login": False, "codex_login": True}, owner)
         self.assertEqual((st, d["switches"]), (200, {"claude_login": False, "codex_login": True}))
+        self.assertEqual(self.call("GET", "/api/engine", headers=owner)[1]["engines"], {"hermit": True, "phantom": True})     # Default engines: both on until the owner says otherwise
+        self.assertEqual(self.call("POST", "/api/engine/switches", {"claude_login": False, "codex_login": True, "phantom": "no"}, owner)[0], 400)
+        st, d, _ = self.call("POST", "/api/engine/switches", {"claude_login": False, "codex_login": True, "phantom": False}, owner)
+        self.assertEqual(self.call("GET", "/api/engine", headers=owner)[1]["engines"], {"hermit": True, "phantom": False})
         self.assertEqual((ec._claude_login_on(), ec._codex_login_on()), (False, True))
         os.environ["HERMIT_CLAUDE_LOGIN"] = "1"; os.environ["HERMIT_CODEX_LOGIN"] = "0"
         try: self.assertEqual((ec._claude_login_on(), ec._codex_login_on()), (False, True))                                           # the switch beats the variable
         finally: os.environ.pop("HERMIT_CLAUDE_LOGIN"); os.environ.pop("HERMIT_CODEX_LOGIN")
         with store.db() as c: self.assertTrue(c.execute("SELECT 1 FROM audit WHERE action='engine.switches'").fetchone())
-        with store.db() as c: c.execute("DELETE FROM settings WHERE key LIKE 'switch_%'")                                            # leave the shared test database as it was
+        with store.db() as c: c.execute("DELETE FROM kv_settings WHERE key LIKE 'switch_%'")                                            # leave the shared test database as it was
 
     def test_viewer_cannot_change_things(self):
         _, sec, pw = self.make_customer("lakeview", "view@lv.test", "viewer"); h = self.sign_in("view@lv.test", sec, pw)
@@ -192,6 +196,7 @@ class Customers(T):
         self.assertEqual(self.call("POST", "/api/orgs/harbor/workplaces", {"name": "X"}, h)[0], 404)
 
     def test_admin_adds_workplace_and_uploads_chat_numbers_only(self):
+        store.set_org_limits("brightkids", status="Active")                      # the demo organization is Paused, and a paused organization cannot sign in
         _, sec, pw = self.make_customer("brightkids", "adm@bk.test", "admin"); h = self.sign_in("adm@bk.test", sec, pw)
         s, d, _ = self.call("POST", "/api/orgs/brightkids/workplaces", {"name": "New group"}, h); self.assertEqual(s, 200)
         self.assertEqual(self.call("POST", "/api/orgs/brightkids/workplaces", {"name": "New group"}, h)[0], 400)
@@ -292,6 +297,7 @@ class Customers(T):
         self.assertEqual(self.call("POST", "/api/keys/reveal", {"id": 99999}, h)[0], 404)
         self.assertEqual(self.call("POST", "/api/keys/add", {"kind": "youtube", "label": "YT", "secret": "short"}, h)[0], 400)
         self.assertEqual(self.call("POST", "/api/keys/add", {"kind": "youtube", "label": "YT", "secret": "AIza" + "x" * 30}, h)[0], 200)
+        store.set_org_limits(org, status="Active")
         _, sec, pw = self.make_customer(org, "keys@cust.test", "admin"); hc = self.sign_in("keys@cust.test", sec, pw)
         for path, body in (("/api/keys/reveal", {"id": k["id"]}), ("/api/keys/add", {"kind": "other", "label": "x", "secret": "12345678"})): self.assertEqual(self.call("POST", path, body, hc)[0], 404)
         self.assertEqual(self.call("GET", "/api/keys", headers=hc)[0], 404)

@@ -62,3 +62,40 @@ Short note for every chat and every engineer who works on Felixa Hermit. The det
 - The hand-off screen still sets aside exposure threats (owner decision open).
 - FEM marks only the first of each of T, I, E, B in the engine.
 - The 86 pattern-library entries in the app still carry the label "High Risk" in the demo data.
+
+## The Engine step (2026-12-22)
+
+"The engine is not accurate. We must bring back the old way of choosing the engine. The default is Claude login, and parallel Ollama." Claude decides; what only Ollama found is listed separately.
+
+- The analysis window has its Engine step again (three quick picks and the list). The default is Claude Sonnet through the Claude login.
+- Ollama reads beside it (`alongside: "ollama"`, `engine/server/ptb_app/alongside.py`). Its reading changes no level, count or flag; "Also found by Ollama" lists only what Claude did not mark.
+- This replaces "the Engine step is removed for everyone" of `docs/OWNER_ENGINE_AND_DANGER_API.md`. Licensed customers still never see it, and a customer's run is read as before: the gateway drops
+  whatever their page asks for. Only the owner's own copy and a testing organization choose. Settings > Engine stays.
+- 2026-12-23: the OpenAI login is in the Engine list too, for the same people. It is never selected for you. A customer's chat is never read through either sign-in login, also when Ollama is down.
+
+## Licensed customers choose their engine and pay for what they use (2026-12-23)
+
+"The licensed customers can choose their own engine and pay for what they use." This replaces "licensed customers still never see it" above, for organizations that have a paid engine.
+
+- A paid engine is offered when three things hold: the owner ticked it for the organization in Master, the organization is billed (status Active, never a trial), and the server has that provider's API key
+  (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`). Claude Haiku 5.5 and Sonnet 5.5, GPT-5 mini and GPT-5. A customer with none sees no Engine step, as before.
+- The included engine (the owner's reader) stays the default and costs nothing extra. A paid engine is never picked for anyone.
+- The server checks the pick. A pick that is not theirs is refused, never read with something else.
+- The tokens of a finished run go on the organization's usage (`anthropic_api` / `openai_api`) once, also when the page was closed. A run that ends in an error is not billed. The owner's monthly cost cap
+  stops new runs. Payment stays manual.
+- Every engine reads with the same Hermit reader, and an uploaded file and a source of the Analytics window are read by the same rule.
+
+## The web app with its engine, at felixahealth.com/hermit/app (2026-12-23, built, switched off)
+
+- A device that holds a licence is signed in to the full copy with it, with no code (`POST /api/gate/licence`, 12 hours, asked again each time). A locked, revoked or paused licence gets nothing. After Logout the sign-in page offers "Continue on this device" and does nothing by itself.
+- The website passes the app through when `HERMIT_APP_UPSTREAM` is set (with `HERMIT_PROXY_SECRET`), at `HERMIT_APP_PATH` (default `/hermit/app`). Try it at `/hermit/try` first: only a browser that opened the test address sees anything different. Not set: the website is as before.
+- Still to do before switching `/hermit/app` over: the copy that browsers have saved (the loader's service worker) must be replaced, or people keep seeing the old app.
+
+## Phantom's paid reads are billed by use too (2026-12-23)
+
+Phantom (the hosted web version with a licence) reports the model and token numbers of a finished check or chat answer that used the server's Claude or OpenAI key (`POST /api/license/usage`). Failed and cancelled checks are not reported, as in Hermit. Reads through a Claude or OpenAI sign-in, Ollama and word lists are not reported. GPT-4o mini and GPT-4o were added to the price list.
+
+## A connected source is read with the choices of the steps (2026-12-23)
+
+Period, number of messages and level now apply to a connected source, as they do for an uploaded file and in Phantom. The "looks for" ticks are not applied there: Hermit reads for all of them.
+

@@ -1,0 +1,39 @@
+<!--slug: privacy--><!--title: Privacy and confidentiality: what happens to your chat | Felixa Hermit--><!--desc: Follow one chat through Hermit from upload to deletion. What Hermit reads, what it keeps and what Felixa receives.--><!--nav: privacy-->
+<section class="phero pv-hero"><div class="wrap rv">
+<div class="pv-l"><h1>Your chat stays yours.</h1><i class="pv-bar"></i>
+<p class="lead">People share their most sensitive conversations with Hermit. See what happens at each step, from upload to deletion.</p>
+</div>
+<div class="pv-r"><video class="cry" src="/assets/hermit-crystal.mp4" poster="/assets/hermit-crystal-poster.webp" autoplay muted loop playsinline disablepictureinpicture preload="metadata" aria-label="The gold padlock clicks shut above the turning Felixa F" width="640" height="706"></video></div>
+<script>(function(){var v=document.querySelector(".cry");if(v&&window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause()}})();</script>
+</div></section>
+
+<section id="journey" style="padding-top:34px"><div class="wrap">
+  <div class="pcards rv" role="group" aria-label="Upload, read, result"><button type="button" class="pcard" data-k="p1"><svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="#E2B65A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 22V6M9 13l7-7 7 7M5 28h22"/></svg><b>You upload</b><span>A chat file you choose (e.g., WhatsApp, Discord).</span></button><i class="par" aria-hidden="true">&rarr;</i><button type="button" class="pcard" data-k="p2"><img class="pc-ic" src="/assets/hermit-crab.webp" alt="" width="52" height="52" aria-hidden="true"><b>Hermit reads</b><span>Analyzes the conversation for patterns and escalation.</span></button><i class="par" aria-hidden="true">&rarr;</i><button type="button" class="pcard" data-k="p3"><svg viewBox="0 0 32 32" width="44" height="44" fill="none" stroke="#E2B65A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 27V19M14 27V13M21 27V6M28 27V10"/></svg><b>You see the result</b><span>Clear, actionable insights and next steps.</span></button></div>
+  <div data-tabs class="rv">
+    <div class="tabs" role="tablist" aria-label="Journey of a chat">
+      <button class="tab" role="tab" data-k="p1" aria-selected="true">1 &middot; You upload</button><button class="tab" role="tab" data-k="p2" aria-selected="false">2 &middot; Hermit reads</button><button class="tab" role="tab" data-k="p3" aria-selected="false">3 &middot; Result and deletion</button><button class="tab" role="tab" data-k="p4" aria-selected="false">4 &middot; What Hermit sees</button>
+    </div>
+    <div class="panel-box pn-box"><svg class="pn-sh" viewBox="0 0 64 72" width="84" height="94" fill="none" stroke="#E2B65A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 4L7 14v20c0 18 11 29 25 34 14-5 25-16 25-34V14z"/><path d="M21 36l8 8 15-17"/></svg><i class="pn-rule" aria-hidden="true"></i>
+      <div class="panel" id="p1"><h2>Hermit reads <span class="grad">only what you hand it.</span></h2>
+      <p>Hermit works on a chat file you choose, such as a WhatsApp or Discord export. If you never give it a chat, it never sees one.</p></div>
+      <div class="panel" id="p2"><h2>The analysis runs on the message text, <span class="grad">then stops.</span></h2>
+      <p>The engine measures how the conversation moves: who answers whom, where pressure builds, which patterns appear. The rule-based engine runs on Felixa's server.</p></div>
+      <div class="panel" id="p3"><h2>You get the result.</h2>
+      <p>Hermit shows the stage chart, the patterns found and the flags.</p>
+      <ul><li>Files you add stay on your device. Felixa's server holds them temporarily, in memory, while you use them.</li><li>Every flag links back to the wording behind it, so you can check Hermit's reasoning.</li></ul></div>
+      <div class="panel" id="p4"><h2>Usage counts.</h2>
+      <p>Felixa's dashboard receives usage counts to run licences and limits: how many messages were read, which service ran, and when. Chat text is never part of that report. Access requests, approvals and keys are handled in the same dashboard, with an audit log of who approved what.</p>
+      <ul><li>Keys for sources such as YouTube are kept encrypted in Master.</li><li>Every approval and key change is logged.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap narrow">
+  <div class="sec-h rv"><span class="eyebrow">Straight answers</span><h2>The questions people ask first.</h2></div>
+  <details class="faq rv"><summary>Does Hermit store my chat?</summary><div>Your chat stays on your device, under Database, until you remove it. Felixa's server holds it temporarily, in memory, while you use it. Writers are shown as Person A, B, C; names written inside the messages stay in the text.</div></details>
+  <details class="faq rv"><summary>Is the replacement of names perfect?</summary><div>No. A nickname that does not look like a name can slip through, which is why we call it pseudonymisation.</div></details>
+</div></section>
+<script>(function(){var cs=[].slice.call(document.querySelectorAll('.pcard')),ts=[].slice.call(document.querySelectorAll('[data-tabs] .tab'));if(!cs.length||!ts.length)return;
+function sync(){ts.forEach(function(t){var on=t.getAttribute('aria-selected')==='true';cs.forEach(function(c){if(c.dataset.k===t.dataset.k)c.classList.toggle('on',on)})})}
+cs.forEach(function(c){c.addEventListener('click',function(){ts.forEach(function(t){if(t.dataset.k===c.dataset.k)t.click()});sync();var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelector('[data-tabs]').scrollIntoView({behavior:r?'auto':'smooth',block:'center'})})});
+ts.forEach(function(t){t.addEventListener('click',function(){setTimeout(sync,0)})});setTimeout(sync,50)})();</script>

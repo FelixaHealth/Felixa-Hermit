@@ -1,6 +1,6 @@
-# Felixa Phantom on the Hermit Master licensing
+# Felixa Phantom on the Felixa Master licensing
 
-Phantom does not get its own licence server. It is a second **product** of the Hermit Master and runs the same pipeline Hermit runs: ask, owner approves with a setup, code by e-mail, activate on a deployment, status, usage, locked screen. Every organisation and every request belongs to one product, `hermit` or `phantom` (`config.PRODUCTS` in `owner-dashboard/config.py`). Read these first, they are the contract and they apply to Phantom unchanged unless this file says otherwise:
+Phantom does not get its own licence server. It is a second **product** of the Felixa Master and runs the same pipeline Hermit runs: ask, owner approves with a setup, code by e-mail, activate on a deployment, status, usage, locked screen. Every organisation and every request belongs to one product, `hermit` or `phantom` (`config.PRODUCTS` in `owner-dashboard/config.py`). Read these first, they are the contract and they apply to Phantom unchanged unless this file says otherwise:
 
 - `docs/LICENSE_API.md` (routes 1 to 14, states trial / active / locked, caps, the app layer)
 - `docs/SETUP_GATE_API.md` (an approved request waits for the owner's setup; the code is mailed only on confirm)
@@ -9,6 +9,7 @@ Phantom does not get its own licence server. It is a second **product** of the H
 ## The product dimension (merged in the Master)
 - A request carries `"product":"phantom"` (route 6; missing means `hermit`, an unknown value is 400). The organisation made for it, its licence, its code and its status all carry the product.
 - **A code opens only its own product.** Phantom sends `"product":"phantom"` with the code on activation (route 3); a Hermit code answers 404 "This code is not valid", and the other way round.
+- **A Phantom code also switches Phantom on inside the Hermit app.** The request page of the Phantom tab has a "Have a code?" box. A signed-in member types the 12 characters of an approved Phantom request (or the owner's own code) and `POST /api/gate/products/code` switches the Phantom add-on on for that organization at once, with the same switch the owner uses in the Engine folder. Each switch uses up one use of the code, as an activation does (route 3), and the same rules hold: the code expires after 14 days, a Hermit code does not open it, a code of a licence that is suspended, removed or ended opens nothing, and nothing says which part was wrong. See "Products of the app" in `owner-dashboard/README.md`.
 - Status (route 4) and every answer that returns status fields carry `"product"`. `features` holds that product's own keys: for Phantom `analysis`, `upload`, `tracks`, `highrisk`, `pdf`, `teach`. There is no `phantom` key in a Hermit organisation's `features`, and no Phantom switch anywhere.
 - Readers (owner only, never shown to a customer): Phantom has `claude` and `local`. A Phantom client ignores the `engine` field and shows nothing about it.
 - Defaults, the setup dialog, the organisation panel and the price list are per product on the owner page. Caps, trial, price, ledger and payment work per organisation exactly as for Hermit.
@@ -30,6 +31,9 @@ The approval mail is the same text for both products: "Your access to Felixa Pha
 
 ## What Phantom builds (its own repo, which is public)
 A server-side client of routes 1, 3, 4, 5, 6 and 7 (the token is kept per deployment, not per browser), a gate before every page and analysis (no token: set-up page; locked: the plain locked screen with the pay note; product mismatch: refuse), `use` with a ref that starts with `phantom:` before each analysis, and a Settings licence panel. Nothing private from this repository (docs, text, the Master's address) is copied into the public Phantom repository: its PRs name routes and fields only.
+
+## People: e-mail sign-in and the Members list
+The people of a Phantom organisation live in the Master, as they do for Hermit (`docs/LICENSE_API.md`, routes 15 to 23). Phantom's server forwards what a person types and keeps nothing about people: a person signs in on the vault page with e-mail, password and the passcode of their authenticator app, and gets a device token bound to them, which works exactly like the token a code gives (status every few minutes, caps, lock, revoke). Settings holds a Members section with the rules of the Hermit page (an admin manages everybody; a device opened with a code adds Collaborators and Guests, never an Admin). The invitation link points at Phantom's own `/join` page. A deployment that uses the shared password is unchanged. The workspace stays on the device it was made on, so a person who signs in on a new device starts with an empty one. Roles are kept and shown; Phantom's pages do not yet change with the role.
 
 ## Open decisions (owner)
 - Shared or separate caps per product: today caps are per organisation and an organisation has one product, so they are separate by construction.

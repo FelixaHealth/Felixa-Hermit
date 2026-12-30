@@ -93,6 +93,11 @@ class Store:
             if j and j["state"] == "running":
                 j["progress"] = {**j["progress"], "percent": max(int(j["progress"].get("percent") or 0), min(99, max(0, int(percent)))), "eta_seconds": None if eta_seconds is None else max(0, int(eta_seconds))}
 
+    def set_reader(self, jid: str, key: str, model: str | None) -> None:
+        with self._lock:
+            j = self._jobs.get(jid)
+            if j: j["reader"] = {"key": key, "model": model or None}
+
     def set_estimate(self, jid: str, seconds: int) -> None:
         with self._lock:
             j = self._jobs.get(jid)
@@ -120,7 +125,7 @@ class Store:
     def job(self, jid: str) -> dict | None:
         with self._lock:
             self._purge(); j = self._jobs.get(jid)
-            return None if j is None else {"state": j["state"], "progress": dict(j["progress"]), "error": j["error"], "result": j["result"], "partial": j["partial"], "estimate": j["estimate"]}
+            return None if j is None else {"state": j["state"], "progress": dict(j["progress"]), "error": j["error"], "result": j["result"], "partial": j["partial"], "estimate": j["estimate"], "reader": j.get("reader")}
 
     def job_upload(self, jid: str) -> dict | None:
         """The upload a job was made from, or None when the job or the upload is gone (the review feature reads the messages before a quote from it)."""
@@ -141,6 +146,17 @@ class Store:
         with self._lock:
             self._purge(); j = self._jobs.get(jid)
             return None if j is None else j.get("teach")
+
+    # -- Phantom's own result pages (phantom_pages.py): kept beside the job in memory, never part of `job()`, gone with the job
+    def set_pages(self, jid: str, pages: dict) -> None:
+        with self._lock:
+            j = self._jobs.get(jid)
+            if j is not None and pages: j["phantom_pages"] = pages
+
+    def pages(self, jid: str) -> dict | None:
+        with self._lock:
+            self._purge(); j = self._jobs.get(jid)
+            return None if j is None else j.get("phantom_pages")
 
     def forget_teach(self, jid: str) -> bool:
         with self._lock:

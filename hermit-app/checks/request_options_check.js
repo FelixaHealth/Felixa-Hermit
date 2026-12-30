@@ -14,7 +14,7 @@ const ITEMS = [
   { key: 'analysis', label: 'New analysis', description: 'Read a chat and see how it moves. Part of every plan.', included: true, price_cents: null, period: null },
   { key: 'upload', label: 'Upload chats and screenshots', description: 'Bring your own chats into Hermit.', included: true, price_cents: null, period: null },
   { key: 'live', label: 'Live (Radar, live sources)', description: 'Watch a conversation while it happens.', included: false, price_cents: 1500, period: 'month' },
-  { key: 'predictive', label: 'Predictive forecast', description: 'A forecast of the next stretch of a chat.', included: false, price_cents: 900, period: 'year' },
+  { key: 'predictive', label: 'Forecast', description: 'A forecast of the next stretch of a chat.', included: false, price_cents: 900, period: 'year' },
   { key: 'tension', label: '<img src=x onerror="window.__xss=1">Tension layer', description: 'A view of where tension builds.', included: true, price_cents: 0, period: 'once' },
   { key: 'decipher', label: 'Deciphier', description: 'Plain-language reading of what a message means.', included: false, price_cents: 250, period: 'once' },
   { key: 'phantom', label: 'Felixa Phantom', description: 'Reads a group chat and follows how it moves: who gets targeted, where the tone turns and what tends to come next, so a team can step in early.', included: false, price_cents: 4900, period: 'month' },
@@ -91,7 +91,7 @@ const forms = {
   },
   site: {
     root: 'form#rq', fs: 'fieldset#opts', row: 'label.opt', price: '.op', title: '.ot b',
-    async go(p) { await p.goto(SITE + '/hermit/'); await p.waitForTimeout(900); },
+    async go(p) { await p.goto(SITE + '/hermit/'); await p.waitForTimeout(900); await p.locator('#globe').click(); await p.waitForTimeout(500);   /* the request form opens from the floating globe */ },
     async fill(p) { await p.fill('#f-name', 'Eva Example'); await p.fill('#f-mail', 'eva@example.org'); await p.fill('#f-org', 'Night Owls Gaming'); },
     async send(p) { const t = await p.locator('#opt-sum').textContent().catch(() => ''); await p.click('#f-go'); await p.waitForTimeout(700); return t; },
   },
@@ -164,8 +164,8 @@ const texts = (p, f) => p.evaluate(([fs, row, price, title]) => [...document.que
   }
 
   await step('site: the live summary line lists the choice and the page has no confirm step', async () => {
-    M.options = 'ok'; const p = await open(); await forms.site.go(p); await pick(p, forms.site, 'Felixa Phantom'); await pick(p, forms.site, 'Predictive'); await p.waitForTimeout(100);
-    eq(await p.locator('#opt-sum').textContent(), 'You chose: Predictive forecast, Felixa Phantom.'); await shot(p, 'site-options-1280-summary'); await p.ctx.close();
+    M.options = 'ok'; const p = await open(); await forms.site.go(p); await pick(p, forms.site, 'Felixa Phantom'); await pick(p, forms.site, 'Forecast'); await p.waitForTimeout(100);
+    eq(await p.locator('#opt-sum').textContent(), 'You chose: Forecast, Felixa Phantom.'); await shot(p, 'site-options-1280-summary'); await p.ctx.close();
   });
 
   await browser.close(); master.close(); appServer.close();

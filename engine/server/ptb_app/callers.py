@@ -206,7 +206,12 @@ def tracks_model(engine_key: str, chosen: str | None, installed: list[dict] | No
     return config.tracks_model(engine_key, chosen)
 
 
+PHANTOM_NUM_PREDICT = 2600                      # the reply room Phantom's own app gives (engine/phantom/model.py)
+
+
 class OllamaCaller:
+    follow_schema = False                        # True only while the Phantom engine is reading (phantom_family.read)
+
     def __init__(self, num_ctx: int = 8192, num_predict: int = 700, seed: int = 7, connect: float = 3.0, read: float = 120.0):
         self.num_ctx, self.num_predict, self.seed, self.connect, self.read = num_ctx, num_predict, seed, connect, read
         self.last_error: str | None = None; self.calls = 0; self._cancelled = threading.Event()
@@ -218,8 +223,9 @@ class OllamaCaller:
     async def __call__(self, system: str, user: str, model: str, schema: dict | None) -> tuple[str, dict]:
         _refuse_if_stopped(self)
         self.calls += 1; system, user = _outgoing(self, system), _outgoing(self, user)           # emails, phones, links and addresses never leave this computer
-        payload = {"model": model, "stream": False, "format": "json", "keep_alive": "30m",
-                   "options": {"temperature": 0, "seed": self.seed, "num_ctx": self.num_ctx, "num_predict": self.num_predict},
+        strict = self.follow_schema and bool(schema)          # a Phantom reading asks as Phantom itself does: the answer must follow its template, with room for the whole of it
+        payload = {"model": model, "stream": False, "format": schema if strict else "json", "keep_alive": "30m",
+                   "options": {"temperature": 0, "seed": self.seed, "num_ctx": self.num_ctx, "num_predict": max(self.num_predict, PHANTOM_NUM_PREDICT) if strict else self.num_predict},
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         try:
             url = ollama_base() + "/api/chat"
@@ -440,6 +446,7 @@ class AnthropicCaller:
     def __init__(self, max_tokens: int = config.ANTHROPIC_MAX_TOKENS, timeout: float = 60.0):
         self.max_tokens = max(64, min(int(max_tokens), 2048)); self.timeout = timeout
         self.last_error: str | None = None; self.calls = 0; self._cancelled = threading.Event()
+        self.tokens_in = 0; self.tokens_out = 0                  # what the service says this run used, for billing
 
     def cancel(self) -> None:
         """Stop: from now on this caller sends nothing."""
@@ -474,6 +481,7 @@ class AnthropicCaller:
         except (KeyError, TypeError, ValueError): self.last_error = "anthropic_answer"; raise LlmError("anthropic_answer") from None
         u = body.get("usage") if isinstance(body.get("usage"), dict) else {}
         n = lambda v: v if isinstance(v, int) and not isinstance(v, bool) else 0
+        self.tokens_in += n(u.get("input_tokens")); self.tokens_out += n(u.get("output_tokens"))
         done = "length" if body.get("stop_reason") == "max_tokens" else str(body.get("stop_reason") or "")
         out, copied = _final_text(text, system, True, user)
         return out, {"done_reason": "copy" if copied else done, "prompt_tokens": n(u.get("input_tokens")), "eval_tokens": n(u.get("output_tokens"))}
@@ -497,6 +505,7 @@ class OpenAICaller:
     def __init__(self, max_tokens: int = config.OPENAI_MAX_TOKENS, timeout: float = 60.0):
         self.max_tokens = max(64, min(int(max_tokens), 2048)); self.timeout = timeout
         self.last_error: str | None = None; self.calls = 0; self._cancelled = threading.Event()
+        self.tokens_in = 0; self.tokens_out = 0                  # what the service says this run used, for billing
 
     def cancel(self) -> None:
         self._cancelled.set()
@@ -527,6 +536,7 @@ class OpenAICaller:
         except (KeyError, IndexError, TypeError, ValueError): self.last_error = "openai_answer"; raise LlmError("openai_answer") from None
         u = body.get("usage") if isinstance(body.get("usage"), dict) else {}
         n = lambda v: v if isinstance(v, int) and not isinstance(v, bool) else 0
+        self.tokens_in += n(u.get("prompt_tokens")); self.tokens_out += n(u.get("completion_tokens"))
         done = "length" if choice.get("finish_reason") == "length" else str(choice.get("finish_reason") or "")
         out, copied = _final_text(text, system, True, user)
         return out, {"done_reason": "copy" if copied else done, "prompt_tokens": n(u.get("prompt_tokens")), "eval_tokens": n(u.get("completion_tokens"))}
@@ -959,8 +969,8 @@ async def ask_json(caller, model: str, system: str, user: str, schema: dict | No
 def make_caller(key: str, chat: bool = False):
     """The caller for an engine key (None for the word rules). Chat answers use shorter limits. Tests replace this function with a fake."""
     if key == "ollama": return OllamaCaller(num_predict=500, read=90.0) if chat else OllamaCaller()
-    if key == "anthropic": return AnthropicCaller(timeout=60.0)
-    if key == "openai": return OpenAICaller(timeout=60.0)
+    if key == "anthropic": return AnthropicCaller(timeout=60.0) if chat else AnthropicCaller(max_tokens=2048, timeout=60.0)
+    if key == "openai": return OpenAICaller(timeout=60.0) if chat else OpenAICaller(max_tokens=2048, timeout=60.0)
     if key == "codex_cli": return CodexCliCaller(timeout=120.0 if chat else config.CODEX_CLI_TIMEOUT)
     if key == "claude_cli": return ClaudeCliCaller(timeout=90.0 if chat else config.CLAUDE_CLI_TIMEOUT)
     return None

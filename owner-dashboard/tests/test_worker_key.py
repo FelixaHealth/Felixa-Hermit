@@ -37,3 +37,21 @@ class AutoKey(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SessionLength(unittest.TestCase):
+    def _hours(self, extra):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("HERMIT_")}
+        env.update({"HERMIT_DATA": tempfile.mkdtemp(), **extra})
+        r = subprocess.run([sys.executable, "-c", "import config; print(config.SESSION_HOURS)"], cwd=HERE, env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-300:]); return int(r.stdout.strip())
+
+    def test_default_is_half_a_day(self):
+        self.assertEqual(self._hours({}), 12)
+
+    def test_the_setting_makes_it_ninety_days(self):
+        self.assertEqual(self._hours({"HERMIT_SESSION_HOURS": "2160"}), 2160)
+
+    def test_the_dockerfile_sets_ninety_days(self):
+        root = os.path.dirname(HERE)
+        self.assertIn("HERMIT_SESSION_HOURS=2160", open(os.path.join(root, "Dockerfile")).read())

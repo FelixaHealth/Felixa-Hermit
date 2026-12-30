@@ -67,7 +67,7 @@ def test_every_finding_is_an_unconfirmed_candidate_with_codes_and_numbers_only(c
     allf = {f["id"]: f for p in res["policy"]["policies"] for f in p["findings"]}; assert allf
     texts = json.dumps(res["policy"])
     for f in allf.values():
-        assert set(f) == {"id", "n", "person", "mark", "marks", "category", "strength", "source", "hr", "confirmed"} and f["confirmed"] is False and f["category"] in OP.CATEGORIES and f["mark"] in f["marks"]
+        assert set(f) - {"pid", "day", "ref"} == {"id", "n", "person", "mark", "marks", "category", "strength", "source", "hr", "confirmed"} and f["confirmed"] is False and f["category"] in OP.CATEGORIES and f["mark"] in f["marks"]
         assert isinstance(f["n"], int) and 1 <= f["n"] <= 100000
     assert "I know, sorry" not in texts and "bank account" not in texts                         # no message text in the block
 
