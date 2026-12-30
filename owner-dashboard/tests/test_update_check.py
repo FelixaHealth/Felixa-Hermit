@@ -103,6 +103,19 @@ class Restore(Base):
         s, d2, _ = self.call("POST", "/api/license/activate", {"code": "1111"}); self.assertEqual(s, 200); self.assertEqual(self.status(d2["token"])["state"] in ("trial", "active"), True)
         s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org); self.assertFalse(row["removed"])
 
+    def test_a_removed_organization_comes_back_at_start_from_the_variable_and_nothing_else_changes(self):
+        import server, config
+        d = self.signup(); org = d["org_id"]; other = self.signup()["org_id"]; name = self.overview_name(org)
+        self.call("POST", "/api/license/admin/remove-org", {"org_id": org, "confirm_name": name}, headers=self.owner()); self.call("POST", "/api/license/admin/remove-org", {"org_id": other, "confirm_name": self.overview_name(other)}, headers=self.owner())
+        os.environ["HERMIT_RESTORE_ORG"] = name; self.addCleanup(os.environ.pop, "HERMIT_RESTORE_ORG", None)
+        self.assertTrue(server.bootstrap_restore()); self.assertNotEqual(self.status(d["token"]).get("reason"), "removed")
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); rows = {o["org_id"]: o for o in ov["orgs"]}
+        self.assertFalse(rows[org]["removed"]); self.assertTrue(rows[other]["removed"])      # only the named one
+        self.assertFalse(server.bootstrap_restore())      # a second start has nothing to do
+
+    def overview_name(self, org):
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); return next(o["org_name"] for o in ov["orgs"] if o["org_id"] == org)
+
     def test_the_restore_buttons_exist(self):
         self.assertIn("restore-org", read("licences.js")); self.assertIn("'Restore'", read("licences.js")); self.assertIn("restore-org", read("organization.js"))
 

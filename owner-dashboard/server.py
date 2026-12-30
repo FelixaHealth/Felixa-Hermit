@@ -900,6 +900,18 @@ def bootstrap_reset():
     log.warning("Reset link for %s (works once, 2 hours): %s/reset.html?token=%s . Now delete HERMIT_RESET_USER from the variables.", email, (os.environ.get("HERMIT_PUBLIC_URL") or "").rstrip("/"), tok)
     return True
 
+def bootstrap_restore():
+    """HERMIT_RESTORE_ORG="Master": a removed organization of that name (or id) is brought back at the start; several names are separated by commas. Nothing happens for an organization that is not removed, so the variable may stay or be deleted."""
+    names = [x.strip() for x in os.environ.get("HERMIT_RESTORE_ORG", "").split(",") if x.strip()]
+    if not names or not config.LICENSE: return False
+    did = False
+    for name in names:
+        oid = store.find_org(name)
+        if not oid: log.error("HERMIT_RESTORE_ORG: no organization named %s", name); continue
+        with licensing._db(immediate=True) as c: state = licensing.restore_core(c, oid, "startup")
+        if state is not None: log.warning("Organization %s was brought back from HERMIT_RESTORE_ORG (now %s).", name, state); did = True
+    return did
+
 def bootstrap_owner():
     """First start on a host with no terminal (Railway): HERMIT_OWNER_EMAIL and HERMIT_OWNER_PASSWORD create the owner once. The authenticator link is written to the log once; delete the password variable afterwards."""
     email = os.environ.get("HERMIT_OWNER_EMAIL", "").strip().lower(); pw = os.environ.get("HERMIT_OWNER_PASSWORD", "")
@@ -927,7 +939,7 @@ def main():
         import demo; demo.seed(); demo.seed_teach()
     store.conn().close()
     seal_storage()                                              # encrypts what was saved before the storage key was set; does nothing without one
-    bootstrap_owner(); bootstrap_reset(); bootstrap_app_code()
+    bootstrap_owner(); bootstrap_reset(); bootstrap_app_code(); bootstrap_restore()
     licensing.start_trial_reminders()                                                                                  # one mail before and one after a trial ends (needs the mail settings)
     import engine_connector; engine_connector.start_login_watch(); engine_connector.start_watchdog()              # keeps Ollama running so the reader that learns from the Teach answers always works
     # --- pull worker (HERMIT_CONTRIB_WORKER): checks the worker settings, then resume() as before. One line here; the rest is in contribute.py

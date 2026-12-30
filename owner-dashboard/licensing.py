@@ -2165,16 +2165,25 @@ def _admin_restore_org(h, c, me: str, b: dict) -> None:
     o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
     if not o:
         return h._err(404, "Not found")
-    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
-    if not lic or not lic["removed"]:
+    state = restore_core(c, org_id, me)
+    if state is None:
         return h._err(409, "This organisation is not removed")
+    return h._json(200, {"org_id": org_id, "state": state})
+
+
+def restore_core(c, org_id: str, who: str):
+    """Takes the removal mark off and returns the new state, or None when the organisation was not removed."""
+    o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
+    lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if not o or not lic or not lic["removed"]:
+        return None
     c.execute("UPDATE licenses SET removed=NULL WHERE org_id=?", (org_id,))
     state, _reason = compute(c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone())
     c.execute("UPDATE licenses SET last_state=? WHERE org_id=?", (state, org_id))
     _sync_org_status(c, org_id, state)
-    store_audit(c, me, "lic.restore", org_id, None)
+    store_audit(c, who, "lic.restore", org_id, None)
     _event(c, "restore", org_id, f"{o['name']} was brought back by the owner.", None)
-    return h._json(200, {"org_id": org_id, "state": state})
+    return state
 
 
 def archived_ids() -> set:
