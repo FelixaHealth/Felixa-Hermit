@@ -5,7 +5,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
 import hashlib, hmac
-import atrest, auth, config, gateway, passkey, recordings, store, teach_routes, teach_store, terms
+import asclepios_routes, atrest, auth, config, gateway, passkey, recordings, store, teach_routes, teach_store, terms
 import contribute, keys, licensing, owner_unlock, vip
 
 WEB = os.path.join(config.ROOT, "web")
@@ -24,7 +24,7 @@ def _build() -> str:
 
 
 BUILD = _build()
-PUBLIC = {"terms-globe.webp", "terms-name.png", "terms-name-vip.png", "orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "felixa-logo.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js", "terms-accept.html", "terms-accept.js"}
+PUBLIC = {"terms-globe.webp", "terms-name.png", "terms-name-vip.png", "orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "felixa-logo.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "asclepios.css", "asclepios.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js", "terms-accept.html", "terms-accept.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
 CSP = "default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"          # media-src: the Felixa Infinity logo is a video inside felixa-infinity.js (a data: address)
 log = logging.getLogger("hermit")
@@ -201,6 +201,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys/admin":                                  # the keys kept in Master: requests and what is stored (owner only; no secret)
                 if not is_owner: return self._err(403, "Only the owner can do this")
                 return self._json(200, keys.admin_view())
+            if p.startswith("/api/asclepios/"):
+                return None if asclepios_routes.get(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/teach/"):
                 return None if teach_routes.get(self, p, who) else self._err(404, "Not found")
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces(?:/(\d+)/results)?", p)
@@ -209,7 +211,7 @@ class H(BaseHTTPRequestHandler):
                 return self._json(200, {"keys": store.list_passkeys(email)})
             if p == "/api/me":
                 names = store.org_names(set(orgs))
-                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO, "license": bool(config.LICENSE and is_owner), "code_at_sign_in": not (store.get_owner(email) or {"totp_off": 0})["totp_off"],
+                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "asclepios": asclepios_routes.can_rate(who), "demo": config.DEMO, "license": bool(config.LICENSE and is_owner), "code_at_sign_in": not (store.get_owner(email) or {"totp_off": 0})["totp_off"],
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
@@ -286,6 +288,10 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "login.html")])
             if not teach_routes.can_teach(who): return self._send(404, b"Not found", "text/plain")
+        elif f == "asclepios.html":                                       # the practice area: the owner and the raters the owner chose
+            who = self._who()
+            if not who: return self._send(302, headers=[("Location", "login.html")])
+            if not asclepios_routes.can_rate(who): return self._send(404, b"Not found", "text/plain")
         elif f == "keys.html":                                            # the owner's keys page; 404 for everyone else
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "login.html")])
@@ -351,6 +357,10 @@ class H(BaseHTTPRequestHandler):
                     else: keys.set_key(who[0], str(b.get("org_id") or ""), str(b.get("source") or ""), b.get("secret"), bool(b.get("remove")))
                 except ValueError as e: return self._err(400, str(e))
                 return self._json(200, {"ok": True})
+            if p.startswith("/api/asclepios/"):
+                who = self._who()
+                if not who: return self._err(401, "Not signed in")
+                return None if asclepios_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/teach/"):
                 who = self._who()
                 if not who: return self._err(401, "Not signed in")

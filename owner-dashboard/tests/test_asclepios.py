@@ -1,0 +1,158 @@
+"""Asclepios practice: later messages stay hidden, locked answers stay as given, the marks are worked out, and nothing reaches training."""
+import http.client, json, os, sys, tempfile, threading, time, unittest
+os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import asclepios_store as A, teach_store as TS
+
+CHAT = "09:00 P1: log is empty\n09:01 P2: fine, if you say so\n09:02 P1: you are useless\n09:03 P2 >3: that hurt\n15:00 P1: ten o'clock then"
+NO = dict.fromkeys(A.STEP1, "n")
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.old = A.PATH, TS.PATH
+        d = tempfile.mkdtemp(); A.PATH, TS.PATH = os.path.join(d, "asclepios.db"), os.path.join(d, "teach.db")
+
+    def tearDown(self):
+        A.PATH, TS.PATH = self.old
+
+    def code_all(self, who, cid, tense=()):
+        for n in range(1, len(A.chat(cid)["messages"]) + 1):
+            A.save_step1(who, cid, n, {**NO, "tension": "y" if n in tense else "n"}, "", False)
+
+
+class Rating(Base):
+    def test_later_messages_are_never_sent(self):
+        cid = A.add_chat("x", CHAT)
+        self.assertEqual([m["n"] for m in A.extract("a@x.org", cid, 3)["messages"]], [1, 2, 3])
+        A.set_limit("context", 1)
+        self.assertEqual([m["n"] for m in A.extract("a@x.org", cid, 3)["messages"]], [2, 3])
+
+    def test_order_is_shuffled_and_stable_and_step2_waits_for_the_lock(self):
+        cid = A.add_chat("x", CHAT)
+        self.assertEqual(A.next_item("a@x.org")["n"], A.next_item("a@x.org")["n"])
+        with self.assertRaises(ValueError):
+            A.lock("a@x.org")
+        self.code_all("a@x.org", cid)
+        with self.assertRaises(LookupError):
+            A.step2("a@x.org", cid)
+        A.lock("a@x.org")
+        self.assertEqual(A.step2("a@x.org", cid)["id"], cid)
+        with self.assertRaises(ValueError):
+            A.save_step1("a@x.org", cid, 1, NO, "", False)
+        self.assertIsNone(A.previous_item("a@x.org"))
+
+    def test_back_goes_to_the_answer_before(self):
+        cid = A.add_chat("x", CHAT)
+        first = A.next_item("a@x.org"); A.save_step1("a@x.org", cid, first["n"], NO, "", False)
+        second = A.next_item("a@x.org"); A.save_step1("a@x.org", cid, second["n"], NO, "", False)
+        self.assertEqual(A.previous_item("a@x.org")["n"], second["n"])
+        self.assertEqual(A.previous_item("a@x.org", cid, second["n"])["n"], first["n"])
+
+    def test_cannot_classify_needs_a_reason(self):
+        cid = A.add_chat("x", CHAT)
+        with self.assertRaises(ValueError):
+            A.save_step1("a@x.org", cid, 1, {**NO, "tension": "c"}, "", False)
+        with self.assertRaises(ValueError):
+            A.save_step1("a@x.org", cid, 1, {"tension": "y"}, "", False)
+
+    def test_a_tense_message_needs_its_response(self):
+        cid = A.add_chat("x", CHAT); self.code_all("a@x.org", cid, {2}); A.lock("a@x.org")
+        with self.assertRaises(ValueError):
+            A.save_step2("a@x.org", cid, {}, True)
+        A.save_step2("a@x.org", cid, {"I": [3], "msg": {"2": {"resp": "hostile", "later": "n", "restored": "n"}}}, True)
+        with self.assertRaises(ValueError):
+            A.save_step2("a@x.org", cid, {}, False)
+
+
+class Derived(Base):
+    def test_exchanges_and_t_marks(self):
+        msgs = A.parse(CHAT)
+        self.assertEqual(A.exchanges(msgs, 4), [1, 1, 1, 1, 2])
+        self.assertEqual(A.tension_marks(msgs, {2, 4, 5}, 4), {"T": [2, 5], "T'": [4]})
+        msgs[4]["reply"] = 4
+        self.assertEqual(A.exchanges(msgs, 4), [1, 1, 1, 1, 1])
+
+    def test_days_and_bad_lines(self):
+        self.assertEqual([m["at"] for m in A.parse("23:59 P1: a\n00:01 P2: b")], [1439, 1441])
+        for bad in ("Ann: hello\nP1: x", "P1 >2: a\nP2: b", "P1: only one"):
+            with self.assertRaises(ValueError):
+                A.parse(bad)
+
+    def test_agreement_and_consensus_keep_the_originals(self):
+        cid = A.add_chat("x", CHAT)
+        for who, tense, onset in (("a@x.org", {2}, 3), ("b@x.org", {2, 4}, 4)):
+            self.code_all(who, cid, tense); A.lock(who)
+            answers = {str(n): {"resp": "none"} for n in tense}
+            A.save_step2(who, cid, {"I": [onset], "msg": answers}, True)
+        r = A.results("a@x.org", "b@x.org")
+        self.assertEqual(r["marks"]["I"], {"n": 1, "same": 0, "one": 0, "offsets": [1]})
+        self.assertEqual(r["marks"]["T"]["same"], 1)
+        self.assertEqual(r["codes"]["tension"]["pct"], 80)
+        A.agree("a@x.org", "b@x.org", cid, 4, "tension", "unresolved")
+        r2 = A.results("a@x.org", "b@x.org")
+        self.assertEqual((r2["unresolved"], r2["codes"]["tension"]), (1, r["codes"]["tension"]))
+
+    def test_kappa(self):
+        self.assertEqual(A.kappa([("y", "y"), ("n", "n")])["kappa"], 1.0)
+        self.assertIsNone(A.kappa([("n", "n")])["kappa"])
+
+    def test_nothing_reaches_training(self):
+        A.add_practice(); cid = A.chats()[0]["id"]; self.code_all("a@x.org", cid)
+        self.assertEqual(TS.export_rows(False) + TS.export_rows(True), [])
+        with TS.db() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM items").fetchone()[0], 0)
+
+
+class Routes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import auth, store, server
+        from http.server import ThreadingHTTPServer
+        cls.auth, cls.store = auth, store
+        d = tempfile.mkdtemp(); cls.old = A.PATH, TS.PATH
+        A.PATH, TS.PATH = os.path.join(d, "asclepios.db"), os.path.join(d, "teach.db")
+        cls.people = {}
+        for email, owner in (("asc-owner@example.com", True), ("asc-rater@example.com", False)):
+            secret = auth.new_totp_secret(); store.put_owner(email, auth.hash_password("correct horse battery"), secret, is_owner=owner); cls.people[email] = secret
+        TS.add_teacher("asc-rater@example.com", "asc-owner@example.com")
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.H)
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown(); A.PATH, TS.PATH = cls.old
+
+    def call(self, method, path, body=None, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.httpd.server_address[1])
+        c.request(method, path, json.dumps(body) if body is not None else None, {"Content-Type": "application/json", **(headers or {})})
+        r = c.getresponse(); data = r.read(); c.close()
+        try: data = json.loads(data)
+        except ValueError: pass
+        return r.status, data, r
+
+    def sign_in(self, email):
+        self.auth._fails.clear(); self.store.set_totp_last(email, 0)
+        _, d, _ = self.call("POST", "/api/login", {"email": email, "password": "correct horse battery"})
+        _, _, r = self.call("POST", "/api/login/code", {"ticket": d["ticket"], "code": self.auth._code(self.people[email], int(time.time()) // 30)})
+        return {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
+
+    def test_who_sees_what(self):
+        self.assertEqual(self.call("GET", "/api/asclepios/state")[0], 401)
+        owner, rater = self.sign_in("asc-owner@example.com"), self.sign_in("asc-rater@example.com")
+        self.assertEqual(self.call("GET", "/api/asclepios/state", headers=rater)[0], 404)           # not chosen yet
+        self.assertEqual(self.call("GET", "/asclepios.html", headers=rater)[0], 404)
+        self.assertEqual(self.call("POST", "/api/asclepios/raters", {"email": "asc-rater@example.com", "on": True}, owner)[0], 200)
+        self.assertEqual(self.call("GET", "/asclepios.html", headers=rater)[0], 200)
+        self.assertEqual(self.call("POST", "/api/asclepios/chats", {"title": "t", "text": CHAT}, owner)[0], 400)      # not ticked as invented
+        self.assertEqual(self.call("POST", "/api/asclepios/chats", {"title": "t", "text": CHAT, "invented": True}, owner)[0], 200)
+        self.assertEqual(self.call("GET", "/api/asclepios/admin", headers=rater)[0], 404)
+        self.assertEqual(self.call("GET", "/api/asclepios/results?a=RTR-001&b=RTR-002", headers=rater)[0], 404)
+        self.assertEqual(self.call("POST", "/api/asclepios/limits", {"key": "calm", "value": 5}, rater)[0], 403)
+        s, d, _ = self.call("GET", "/api/asclepios/next", headers=rater)
+        self.assertEqual(s, 200); self.assertEqual(d["item"]["messages"][-1]["n"], d["item"]["n"])
+        self.assertEqual(self.call("GET", "/api/asclepios/chat?id=%d" % d["item"]["chat"], headers=rater)[0], 404)
+
+
+if __name__ == "__main__":
+    unittest.main()
