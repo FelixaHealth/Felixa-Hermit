@@ -22,5 +22,12 @@ class T(unittest.TestCase):
         with mock.patch.object(ec, "tester_reader", lambda k, model=None: ("claude_login", {"key": "claude_cli"})), mock.patch.object(ec, "_post_json", post):
             self.assertFalse(ec.speed_test()["ok"])
 
+    def test_the_runs_come_from_the_engine_and_a_silent_engine_gives_an_empty_list(self):
+        with mock.patch.object(ec, "_get", lambda path, timeout=5: {"runs": [{"took": 20}], "count": 1}):
+            r = ec.speed_runs(); self.assertTrue(r["ok"]); self.assertEqual(r["runs"][0]["took"], 20)
+        def down(*a, **k): raise OSError("down")
+        with mock.patch.object(ec, "_get", down):
+            r = ec.speed_runs(); self.assertFalse(r["ok"]); self.assertEqual(r["runs"], [])
+
 
 if __name__ == "__main__": unittest.main()

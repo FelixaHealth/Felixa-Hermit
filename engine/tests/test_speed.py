@@ -1,3 +1,4 @@
+import json
 from ptb_app import speed
 
 
@@ -32,3 +33,12 @@ def test_the_note_is_kept_across_restarts_and_holds_only_numbers(tmp_path, monke
     assert set(p.name for p in tmp_path.iterdir()) == {"speed.json"} and "claude_cli:light" in (tmp_path / "speed.json").read_text()
     speed.clear(); speed._loaded = False
     assert speed.factor("claude_cli", True) == 3.0
+
+
+def test_the_report_lists_the_last_runs_with_their_middle_speed(tmp_path, monkeypatch):
+    monkeypatch.setenv("PTB_DATA_DIR", str(tmp_path)); speed._loaded = False; speed.clear()
+    speed.record("claude_cli", True, 40, 60, 100, 45); speed.record("claude_cli", True, 40, 20, 50, 45)
+    r = speed.report()
+    assert r["count"] == 2 and r["runs"][0]["took"] == 20 and r["runs"][0]["told"] == 45 and r["runs"][1]["messages"] == 100 and r["seconds_per_message"] in (0.4, 0.6) and r["typical_seconds"] in (20, 60)
+    speed._loaded = False; speed._runs.clear(); assert speed.report()["count"] == 2                      # kept in the file
+    assert "text" not in json.dumps(r) and "file" not in json.dumps(r)

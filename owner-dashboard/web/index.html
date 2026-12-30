@@ -82,7 +82,7 @@
   <label class="tog tile" title="Claude login: the Claude command on the engine computer, signed in with your Claude account."><input type="checkbox" id="swClaude"><span class="eic big" data-ic="claude_login"></span><div class="tt"><b>Claude login</b><span class="tstat"></span></div></label>
   <label class="tog tile" title="OpenAI login: the Codex command on the engine computer, signed in with your ChatGPT account."><input type="checkbox" id="swCodex"><span class="eic big" data-ic="openai_login"></span><div class="tt"><b>OpenAI login</b><span class="tstat"></span></div></label></div>
   <button type="button" id="swSpeed" class="speedbtn" aria-label="Speed" title="Speed: seconds one question takes through the Claude login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button></div>
- <p class="note swmsg" id="swMsg" role="status"></p></section>
+ <p class="note swmsg" id="swMsg" role="status"></p><div id="swRuns" class="scroll" hidden></div></section>
  <section class="card" id="prodcard"><div class="ch"><h2>Who has Hermit and Phantom</h2></div><div id="prodsw"></div>
   <p class="note">One switch per organization and product. During the 14-day trial everything is open, whatever the switch says; after it the switch decides. Hermit is on unless you switch it off. Phantom is off until you switch it on (or a purchase does). The customer has no choice.</p></section>
  <section class="card"><div class="ch"><h2>All engines</h2></div><div class="scroll"><table class="tbl" id="enginelist"><thead><tr><th>Engine</th><th>Kind</th><th>Provider</th><th class="n">In / out per 1M tokens</th><th>Master switch</th><th>Organizations</th></tr></thead><tbody></tbody></table></div>
@@ -102,4 +102,4 @@
   <p class="note">Outside models from the price list. Give one to an organization in its folder (Organizations button, Engine); each one needs its own key. Costs are per million words of input / output.</p>
   <div class="scroll"><table class="tbl" id="mpricelist"><thead><tr><th>Model</th><th>Provider</th><th class="n">Cost in / out</th><th>Used by</th></tr></thead><tbody></tbody></table></div></section>
 </div>
-</main><script src="app.js?v=2"></script><script src="orgmenu.js"></script><script src="master.js"></script><script src="master-pwa.js"></script><script src="master-globe.js" defer></script></body></html>
+</main><script src="app.js?v=3"></script><script src="orgmenu.js"></script><script src="master.js"></script><script src="master-pwa.js"></script><script src="master-globe.js" defer></script></body></html>

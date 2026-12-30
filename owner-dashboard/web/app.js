@@ -330,7 +330,7 @@ async function engine() {
     const e = await api('api/engine'), el = $('eng'); el.hidden = false;
     el.className = 'eng ' + (e.engine === 'hermit_engine' ? 'ok' : e.connected ? 'warn' : 'down');
     el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected (Ollama)' : e.engine === 'claude_login' ? 'Testing: Claude login' : e.engine === 'codex_login' ? 'Testing: OpenAI login' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
-    $('readers').hidden = false; $('swHermit').checked = !(e.engines && e.engines.hermit === false); $('swPhantom').checked = !(e.engines && e.engines.phantom === false); $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login);
+    drawRuns(); $('readers').hidden = false; $('swHermit').checked = !(e.engines && e.engines.hermit === false); $('swPhantom').checked = !(e.engines && e.engines.phantom === false); $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login);
   } catch (e) {}
 }
 async function saveSwitches() {
@@ -338,6 +338,18 @@ async function saveSwitches() {
   try { const r = await fetch('api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hermit: $('swHermit').checked, phantom: $('swPhantom').checked, claude_login: $('swClaude').checked, codex_login: $('swCodex').checked}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
   catch (e) { m.textContent = 'Could not save.'; }
 }
+async function drawRuns() {
+  const box = $('swRuns');
+  try { const r = await fetch('api/engine/runs', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}), j = await r.json();
+    if (!r.ok || !j.ok || !j.runs.length) { box.hidden = true; return; }
+    const t = s => s < 90 ? s + ' s' : Math.round(s / 60) + ' min', names = {claude_cli: 'Claude login', codex_cli: 'OpenAI login', ollama: 'Hermit engine', anthropic: 'Claude', openai: 'OpenAI'};
+    box.textContent = ''; const head = document.createElement('p'); head.className = 'note';
+    head.textContent = 'Middle speed: ' + (j.seconds_per_message != null ? j.seconds_per_message + ' s per message' : 'not enough readings') + ' · typical reading ' + t(j.typical_seconds) + ' · last ' + j.runs.length + ' readings'; box.append(head);
+    const tb = document.createElement('table'); tb.className = 'tbl'; const hr = tb.createTHead().insertRow();
+    for (const h of ['When', 'Engine', 'Messages', 'Told', 'Took']) { const c = document.createElement('th'); c.textContent = h; if (h !== 'When' && h !== 'Engine') c.className = 'n'; hr.append(c); }
+    const bd = tb.createTBody();
+    for (const x of j.runs) { const row = bd.insertRow(); [new Date(x.at * 1000).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), (names[x.engine] || x.engine) + (x.light ? '' : ' · full'), x.messages, t(x.told), t(x.took)].forEach((v, i) => { const c = row.insertCell(); c.textContent = v; if (i > 1) c.className = 'n'; }); }
+    box.append(tb); box.hidden = false; } catch (e) { box.hidden = true; } }
 $('swSpeed').addEventListener('click', async () => {
   const b = $('swSpeed'), m = $('swMsg'); b.disabled = true; m.textContent = 'Timing…';
   try { const r = await fetch('api/engine/speed', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}), j = await r.json();

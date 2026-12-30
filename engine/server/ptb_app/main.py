@@ -702,6 +702,11 @@ def create_app() -> FastAPI:
             "transcribe": transcribe.status(),
         }
 
+    @app.get("/api/speed")
+    def speed_report():
+        """The last timed runs and the middle speed, for Master. Seconds and counts only."""
+        return speed.report()
+
     @app.post("/api/estimate")
     def estimate_run(body: EstimateIn):
         """About how long the analysis would take for this chat, in plain words, for Screening and In-depth (the word rules have no choice), and what to do when the chat has more messages than the AI reads in one run
@@ -1678,7 +1683,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
             p = _promise.pop(jid, None)
-            if p: speed.record(p[0], p[1], p[2], time.monotonic() - p[4])
+            if p: speed.record(p[0], p[1], p[2], time.monotonic() - p[4], len(messages), p[2] * p[3])
         except _JobGone:
             pass
         except pipeline.AnalysisError as e:
