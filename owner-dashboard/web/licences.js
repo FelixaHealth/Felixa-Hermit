@@ -77,8 +77,10 @@ function featChanges(was, now, p) { const on = [], off = []; for (const [k, l] o
 function featOrgText(f, p) { const o = offList(f, p); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) { i.checked = b.dataset.v === '1'; featStatus(i); } });
 const orgLink = (id) => 'organization.html?org=' + encodeURIComponent(id) + '#access';
+function openRemoved() { if (location.hash === '#removed' && !$('removedcard').hidden) { $('removedcard').open = true; $('removedcard').scrollIntoView(); } }      // licences.html#removed opens the list of removed organizations
 function renderRemoved() {
   const gone = ORGS.filter(o => o.removed), box = $('remlist'); box.textContent = ''; $('removedcard').hidden = !gone.length; $('remcount').textContent = gone.length || '';
+  openRemoved();
   for (const o of gone) {
     const row = el('div'), t = el('div', 't'), b = el('a', 'button', 'Open'), back = el('button', 'primary', 'Restore'); b.href = orgLink(o.org_id); back.type = 'button'; back.title = 'Bring it back';
     back.addEventListener('click', async () => { back.disabled = true; try { await api('api/license/admin/restore-org', { org_id: o.org_id }); say(o.org_name + ' is back.'); setTimeout(() => location.reload(), 700); } catch (e) { say(e.message, true); back.disabled = false; } });
