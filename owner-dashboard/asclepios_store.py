@@ -315,12 +315,28 @@ def exchanges(msgs: list, silence_hours: int) -> list:
     return out
 
 
-def tension_marks(msgs: list, tension: set, silence_hours: int) -> dict:
-    """T: the first tense message of each exchange. T': every later tense message of that exchange."""
+def tension_marks(msgs: list, tension: set, silence_hours: int, reply: int) -> dict:
+    """T: the first tense message of an exchange that another person answers with tension, within `reply` messages of the same conversation (a direct reply always counts).
+    T': every later tense message of that exchange. A tense message that gets no tense answer, with no T before it, carries neither mark."""
     ex, seen, t, later = exchanges(msgs, silence_hours), set(), [], []
+
+    def answered(n: int) -> bool:
+        me, passed = msgs[n - 1], 0
+        for k in range(n + 1, len(msgs) + 1):
+            m = msgs[k - 1]
+            if ex[k - 1] != ex[n - 1] or m.get("conv", 1) != me.get("conv", 1):
+                continue
+            passed += 1
+            if k in tension and m["who"] != me["who"] and (passed <= reply or m.get("reply") == n):
+                return True
+        return False
+
     for n in sorted(tension):
-        (later if ex[n - 1] in seen else t).append(n)
-        seen.add(ex[n - 1])
+        if ex[n - 1] in seen:
+            later.append(n)
+        elif answered(n):
+            t.append(n)
+            seen.add(ex[n - 1])
     return {"T": t, "T'": later}
 
 
@@ -338,7 +354,7 @@ def kappa(pairs: list):
 
 def results(a: str, b: str) -> dict:
     a, b = a.lower(), b.lower()
-    silence = limits()["silence"]
+    silence, reply = limits()["silence"], limits()["reply"]
     codes = {k: [] for k in STEP1}
     marks = {k: [] for k in ("T", "I", "E", "B")}
     fields = {k: [] for k in PER_MSG}
@@ -361,8 +377,8 @@ def results(a: str, b: str) -> dict:
         ma, mb = done.get((a, x["id"])), done.get((b, x["id"]))
         if ma is None or mb is None:
             continue
-        ta = tension_marks(x["messages"], {n for n, v in ca.items() if v["tension"] == "y"}, silence)["T"]
-        tb = tension_marks(x["messages"], {n for n, v in cb.items() if v["tension"] == "y"}, silence)["T"]
+        ta = tension_marks(x["messages"], {n for n, v in ca.items() if v["tension"] == "y"}, silence, reply)["T"]
+        tb = tension_marks(x["messages"], {n for n, v in cb.items() if v["tension"] == "y"}, silence, reply)["T"]
         for k in marks:
             la, lb = (ta, tb) if k == "T" else (ma[k], mb[k])
             for i in range(max(len(la), len(lb))):

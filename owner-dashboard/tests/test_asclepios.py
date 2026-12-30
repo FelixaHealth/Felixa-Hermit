@@ -69,9 +69,18 @@ class Derived(Base):
     def test_exchanges_and_t_marks(self):
         msgs = A.parse(CHAT)
         self.assertEqual(A.exchanges(msgs, 4), [1, 1, 1, 1, 2])
-        self.assertEqual(A.tension_marks(msgs, {2, 4, 5}, 4), {"T": [2, 5], "T'": [4]})
+        self.assertEqual(A.tension_marks(msgs, {1, 2, 4, 5}, 4, 3), {"T": [1], "T'": [2, 4]})
+        self.assertEqual(A.tension_marks(msgs, {2, 4, 5}, 4, 3), {"T": [], "T'": []})           # no other person answers with tension
         msgs[4]["reply"] = 4
         self.assertEqual(A.exchanges(msgs, 4), [1, 1, 1, 1, 1])
+
+    def test_t_needs_an_answer_in_reach(self):
+        msgs = A.parse("P1: a\nP2: b\nP2: c\nP2: d\nP2: e\nP3 #2: f")
+        self.assertEqual(A.tension_marks(msgs, {1, 5}, 4, 3)["T"], [])                          # four messages later
+        self.assertEqual(A.tension_marks(msgs, {1, 4}, 4, 3)["T"], [1])
+        self.assertEqual(A.tension_marks(msgs, {1, 6}, 4, 3)["T"], [])                          # another conversation
+        msgs[4]["reply"] = 1
+        self.assertEqual(A.tension_marks(msgs, {1, 5}, 4, 3)["T"], [1])                         # a direct reply always counts
 
     def test_days_and_bad_lines(self):
         self.assertEqual([m["at"] for m in A.parse("23:59 P1: a\n00:01 P2: b")], [1439, 1441])
@@ -81,7 +90,7 @@ class Derived(Base):
 
     def test_agreement_and_consensus_keep_the_originals(self):
         cid = A.add_chat("x", CHAT)
-        for who, tense, onset in (("a@x.org", {2}, 3), ("b@x.org", {2, 4}, 4)):
+        for who, tense, onset in (("a@x.org", {1, 2}, 3), ("b@x.org", {1, 2, 4}, 4)):
             self.code_all(who, cid, tense); A.lock(who)
             answers = {str(n): {"resp": "none"} for n in tense}
             A.save_step2(who, cid, {"I": [onset], "msg": answers}, True)
