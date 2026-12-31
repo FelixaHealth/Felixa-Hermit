@@ -319,6 +319,18 @@ class AccessTab(Base):
         self.assertNotIn("mx-cardacts", mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
         for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(acts, r.archived ? "Restore" : "Archive"', 'ask(acts, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
 
+    def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        for card in ('["info", "Info"]', '["plan", "Plan"]', '["reader", "Reader"]', '["limits", "Limits"]', '["functions", "Functions"]', '["usage", "Usage"]', '["activity", "Activity"]', '["keys", "Keys"]'): self.assertIn(card, mjs, card)
+        for need in ("function planCard", "function readerCard", "function limitsCard", "function functionsCard", "function pager", 'ask(row, "Save"', "api/license/admin/set"): self.assertIn(need, mjs, need)
+        self.assertIn("scroll-snap-type:x mandatory", css)
+        for need in ("cardTop(\"Functions\")", "cardTop(\"Reader\")", '"functions")', '"reader")', "GO(\"info\")"): self.assertIn(need, mjs, need)      # Features and Engine open their cards, each with a way back
+        d = self.signup(); o = self.owner(); org = d["org_id"]
+        for body in ({"limits": {"week": 5, "month": 20, "year": None}}, {"features": {"chat": False}}, {"price_cents": 1500, "currency": "usd", "pay_note": "Bank transfer"}, {"engine": "claude_login", "engine_models": ["openai_login"]}, {"plan": "days30"}):
+            s, r, _ = self.call("POST", "/api/license/admin/set", {"org_id": org, **body}, headers=o); self.assertEqual(s, 200, (body, r))
+        row = next(x for x in self.call("GET", "/api/license/admin/overview", headers=o)[1]["orgs"] if x["org_id"] == org)
+        self.assertEqual((row["limits"]["week"], row["limits"]["month"], row["features"]["chat"], row["price_cents"], row["currency"], row["engine"], row["price_period"]), (5, 20, False, 1500, "USD", "claude_login", "month"))
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
