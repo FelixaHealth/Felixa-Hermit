@@ -121,14 +121,14 @@ function chatRow(c) {
   const e = S.edit && S.edit.id === c.id ? S.edit : null;
   const del = S.confirm === "del" + c.id ? `<span class="meta">Delete with its answers?</span>${btn("del", icon("check"), { d: c.id, title: "Delete" })}${btn("cancel", icon("close"), { title: "Cancel" })}` : btn("ask", icon("trash"), { d: "del" + c.id, title: "Delete" });
   return `<div class="row line"><button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${esc(c.title)}</b><span class="sub">${esc(meta)}</span></button>${del}</div>${e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
-  <div class="row">${field("eenv", e.env, { label: "Environment", ph: "Environment", list: "envs" })}<select id="eproject" aria-label="Space">${[{ id: 0, name: "No space" }, ...S.admin.projects].map((p) => `<option value="${p.id}"${p.id === e.project ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${btn("save", icon("check"), { title: "Save", ready: true })}</div>` : ""}`;
+  <div class="row">${field("eenv", e.env, { label: "Environment", ph: "Environment", list: "envs" })}<select id="eproject" aria-label="Project">${[{ id: 0, name: "No project" }, ...S.admin.projects].map((p) => `<option value="${p.id}"${p.id === e.project ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${btn("save", icon("check"), { title: "Save", ready: true })}</div>` : ""}`;
 }
 function projectsHTML() {
   if (S.project !== null) return projectHTML();
   const count = (id) => S.admin.chats.filter((c) => c.project === id);
-  const rows = [...S.admin.projects, ...(count(0).length ? [{ id: 0, name: "No space" }] : [])];
+  const rows = [...S.admin.projects, ...(count(0).length ? [{ id: 0, name: "No project" }] : [])];
   return `<div class="stack">${rows.map((p) => `<div class="row line"><span class="grow">${esc(p.name)}</span><span class="meta">${p.topic ? cap(p.topic) + " · " : ""}${sumOf(count(p.id))}</span>${p.id && !count(p.id).length && !p.raters.length ? btn("delproject", icon("trash"), { d: p.id, title: "Delete" }) : ""}${btn("project", icon("next"), { d: p.id, title: "Open" })}</div>`).join("")}
-  <div class="row">${field("name", S.name, { label: "Space name", ph: "New space" })}${topicSelect("topic", S.topic)}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>
+  <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${topicSelect("topic", S.topic)}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}</div>`;
 }
 function peopleHTML(space) {
@@ -139,7 +139,7 @@ function peopleHTML(space) {
   ${space.raters.map((e) => `<div class="row line"><span class="grow meta">${esc(e)}</span>${btn("uninvite", icon("close"), { d: e, title: "Remove access" })}</div>`).join("")}`;
 }
 function projectHTML() {
-  const f = S.form, space = S.admin.projects.find((p) => p.id === S.project), name = space ? space.name : "No space", list = shownChats(), used = Object.values(S.f).some((v) => v !== "");
+  const f = S.form, space = S.admin.projects.find((p) => p.id === S.project), name = space ? space.name : "No project", list = shownChats(), used = Object.values(S.f).some((v) => v !== "");
   const filters = `<div class="row">${kindBtns("fkind", S.f.kind, true)}${field("f_env", S.f.env, { label: "Environment", ph: "Environment", list: "envs" })}</div>
   ${RANGES.map(([k, l, type]) => `<div class="row"><span class="lbl">${l}</span>${field("f_" + k + "0", S.f[k + "0"], { type, label: l + " from" })}<span class="meta">–</span>${field("f_" + k + "1", S.f[k + "1"], { type, label: l + " to" })}</div>`).join("")}`;
   const add = `<div class="row">${field("title", f.title, { label: "Title", ph: "Title" })}<label class="b" title="Upload a file">${icon("file")}<input type="file" id="file" accept=".txt,.csv,text/plain" hidden></label>${btn("help", "i", { title: "How to write a chat", on: f.help })}</div>
@@ -148,7 +148,7 @@ function projectHTML() {
   ${f.help ? '<p class="def">One message a line: 14:05 P1: words. Add &gt;3 for a direct reply to message 3, #2 for a second conversation, d2 for day two. People appear as codes. Voice is added as written-out text.</p>' : ""}
   <textarea id="text" placeholder="09:02 P1: …" aria-label="Messages">${esc(f.text)}</textarea>
   <div class="row bar">${btn("invented", "Invented chat", { on: f.invented })}${btn("add", icon("plus"), { title: "Add chat", ready: f.invented && !!f.text.trim(), off: !(f.invented && f.text.trim()) })}</div>`;
-  return `<div class="stack">${envList()}<div class="row">${btn("projects", icon("back"), { title: "Spaces" })}<b class="grow cut">${esc(name)}</b>${space ? "" : `<span class="meta" id="sum">${sumOf(list)}</span>`}${btn("filters", icon("filter"), { title: "Filter", on: S.showF || used })}${used ? btn("clear", icon("close"), { title: "Clear filter" }) : ""}${space ? btn("inviting", icon("mail"), { title: "Invite raters", on: S.inviting }) : ""}${btn("adding", icon("plus"), { title: "Add chat", on: S.adding })}</div>
+  return `<div class="stack">${envList()}<div class="row">${btn("projects", icon("back"), { title: "Projects" })}<b class="grow cut">${esc(name)}</b>${space ? "" : `<span class="meta" id="sum">${sumOf(list)}</span>`}${btn("filters", icon("filter"), { title: "Filter", on: S.showF || used })}${used ? btn("clear", icon("close"), { title: "Clear filter" }) : ""}${space ? btn("inviting", icon("mail"), { title: "Invite raters", on: S.inviting }) : ""}${btn("adding", icon("plus"), { title: "Add chat", on: S.adding })}</div>
   ${space ? peopleHTML(space) : ""}
   ${S.showF ? filters : ""}${S.adding ? add : ""}<div class="stack" id="list">${list.map(chatRow).join("")}</div></div>`;
 }
@@ -190,7 +190,7 @@ function calendarHTML() {
   ${list.map((x) => `<div class="row line"><span class="who" title="${esc(x.email)}">${esc(x.rater_id)}</span><span class="grow">${new Date(x.start * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${hm(x.start)}–${hm(x.end)}</span><span class="meta">${dur(x.secs)} · ${x.messages} msg</span></div>`).join("")}</div>`;
 }
 
-const TABS = [["rate", "Rate"], ["projects", "Spaces"], ["limits", "Limits"], ["results", "Results"], ["calendar", icon("calendar"), "Calendar"]];
+const TABS = [["rate", "Rate"], ["projects", "Projects"], ["limits", "Limits"], ["results", "Results"], ["calendar", icon("calendar"), "Calendar"]];
 let shown = "";
 function render() {
   const body = !S.st ? "" : S.tab === "rate" ? rateHTML() : !S.admin ? "" : { projects: projectsHTML, calendar: calendarHTML, limits: limitsHTML, results: resultsHTML }[S.tab]();

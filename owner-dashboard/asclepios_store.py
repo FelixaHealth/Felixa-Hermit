@@ -188,7 +188,7 @@ def _topic(topic) -> str:
 def add_project(name: str, topic: str = "escalation") -> int:
     name, topic = " ".join(str(name or "").split())[:60], _topic(topic)
     if not name:
-        raise ValueError("Give the space a name")
+        raise ValueError("Give the project a name")
     with db() as c:
         return c.execute("INSERT INTO projects(name, created, topic) VALUES(?,?,?)", (name, int(time.time()), topic)).lastrowid
 

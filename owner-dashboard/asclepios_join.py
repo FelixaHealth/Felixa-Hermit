@@ -50,7 +50,7 @@ def invite(pid: int, email: str, by: str) -> dict:
     body = (f"Hello,\n\nYou are invited to rate chats in {space['name']} ({space['topic']}). Your rater ID is {rid}.\n\n{step}\n{link}\n\n{later}\n\n"
             f"Keep every chat confidential. Do not copy, share or discuss them.\n\nQuestions: write to {config.MASTER_EMAIL}.\n")
     html = mail_html.to_customer(subject, f"{step} {later} Keep every chat confidential. Questions: write to {config.MASTER_EMAIL}.",
-                                 [("Space", space["name"]), ("Topic", space["topic"].capitalize()), ("Your rater ID", rid)], "Join", link)
+                                 [("Project", space["name"]), ("Topic", space["topic"].capitalize()), ("Your rater ID", rid)], "Join", link)
     status = mailout.send(email, subject, body, "invite", html=html, sender=config.SEND_FROM)
     return {"mail": status, **({} if status == "sent" else {"link": link})}
 
