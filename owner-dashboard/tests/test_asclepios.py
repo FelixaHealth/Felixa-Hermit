@@ -175,6 +175,26 @@ class Projects(Base):
         self.assertEqual([(s["messages"], s["secs"], s["start"], s["end"]) for s in A.sittings()], [(1, 30, 8970, 9000), (2, 700, 960, 1200)])
 
 
+class Spaces(Base):
+    def test_a_rater_sees_only_their_spaces_and_only_topics_with_questions(self):
+        a, b, e = A.add_project("Asclepios"), A.add_project("Gaming"), A.add_project("Care", "empathy")
+        ids = [A.add_chat("x", CHAT, p) for p in (a, b, e)]
+        A.add_member(a, "r@x.org"); A.add_member(e, "r@x.org")
+        self.assertEqual([x["id"] for x in A.rating_chats("r@x.org")], [ids[0]])
+        self.assertEqual(A.waiting_topics("r@x.org"), ["empathy"])
+        for other in ids[1:]:
+            with self.assertRaises(LookupError):
+                A.extract("r@x.org", other, 1)
+            with self.assertRaises(LookupError):
+                A.save_step1("r@x.org", other, 1, NO, "", False)
+            with self.assertRaises(LookupError):
+                A.locked_chat("r@x.org", other)
+        self.code_all("r@x.org", ids[0]); A.lock("r@x.org")
+        self.assertEqual((A.progress("r@x.org")["total"], A.progress("r@x.org")["done"]), (5, 5))
+        with self.assertRaises(ValueError):
+            A.add_project("z", "weather")
+
+
 class Routes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -227,6 +247,48 @@ class Routes(unittest.TestCase):
         s, d, _ = self.call("GET", "/api/asclepios/next", headers=rater)
         self.assertEqual(s, 200); self.assertEqual(d["item"]["messages"][-1]["n"], d["item"]["n"])
         self.assertEqual(self.call("GET", "/api/asclepios/chat?id=%d" % d["item"]["chat"], headers=rater)[0], 404)
+
+    def test_invitation_link_and_emailed_code(self):
+        import asclepios_join as J, mailout, store
+        owner = self.sign_in("asc-owner@example.com")
+        self.assertEqual(self.call("POST", "/api/asclepios/projects", {"name": "Space", "topic": "escalation"}, owner)[0], 200)
+        pid = A.projects()[-1]["id"]
+        mails, real = [], mailout.send
+        mailout.send = lambda to, subject, body, *a, **k: mails.append((to, body)) or "outbox"
+        try:
+            s, d, _ = self.call("POST", "/api/asclepios/invite", {"id": pid, "email": "new@example.com"}, owner)
+            self.assertEqual(s, 200); token = d["link"].split("?t=")[1]
+            self.assertEqual(self.call("GET", "/join.html")[0], 200)
+            self.assertEqual(self.call("POST", "/api/asclepios/join/look", {"token": token})[1], {"email": "new@example.com"})
+            s, _, r = self.call("POST", "/api/asclepios/join/use", {"token": token})
+            me = {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
+            self.assertEqual((s, self.call("GET", "/asclepios.html", headers=me)[0]), (200, 200))
+            self.assertEqual(self.call("GET", "/", headers=me)[2].getheader("Location"), "asclepios.html")
+            self.assertEqual(self.call("GET", "/api/asclepios/admin", headers=me)[0], 404)
+            self.assertEqual(self.call("GET", "/teach.html", headers=me)[0], 404)
+            self.assertEqual(self.call("POST", "/api/asclepios/join/use", {"token": token})[0], 404)      # once only
+            self.auth._fails.clear()
+            self.call("POST", "/api/asclepios/join/code", {"email": "new@example.com"})
+            code = mails[-1][1].split("code is ")[1][:6]
+            wrong = "000000" if code != "000000" else "000001"
+            self.assertEqual(self.call("POST", "/api/asclepios/join/verify", {"email": "new@example.com", "code": wrong})[0], 401)
+            self.assertEqual(self.call("POST", "/api/asclepios/join/verify", {"email": "new@example.com", "code": code})[0], 200)
+            self.assertEqual(self.call("POST", "/api/asclepios/join/verify", {"email": "new@example.com", "code": code})[0], 401)
+            # an existing account keeps its own way in: no link, no code
+            n = len(mails)
+            d = self.call("POST", "/api/asclepios/invite", {"id": pid, "email": "asc-rater@example.com"}, owner)[1]
+            self.assertNotIn("?t=", d["link"])
+            self.call("POST", "/api/asclepios/join/code", {"email": "asc-rater@example.com"})
+            self.call("POST", "/api/asclepios/join/code", {"email": "asc-owner@example.com"})
+            self.assertEqual(len(mails), n + 1)
+            self.assertEqual(self.call("POST", "/api/asclepios/invite", {"id": pid, "email": "asc-owner@example.com"}, owner)[0], 400)
+            self.assertEqual(self.call("POST", "/api/asclepios/invite", {"id": pid, "email": "x@example.com"}, me)[0], 403)
+            self.call("POST", "/api/asclepios/uninvite", {"id": pid, "email": "asc-rater@example.com"}, owner)
+            self.call("POST", "/api/asclepios/uninvite", {"id": pid, "email": "new@example.com"}, owner)
+            self.assertEqual(self.call("GET", "/api/asclepios/state", headers=me)[0], 401)
+        finally:
+            mailout.send = real
+            self.auth._fails.clear()
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ td:first-child,th:first-child{text-align:left}
 .tabs{gap:4px}
 .tabs .b{padding:0 8px;flex:1 0 auto}
 .lbl{width:5.4em;flex:none;font-size:13px;font-weight:700}
-input[type=date],input[type=time],input[type=number],select{width:100%;min-width:0;height:40px;font:500 14px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 8px}
+input[type=date],input[type=time],input[type=number],input[type=email],select{width:100%;min-width:0;height:40px;font:500 14px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 8px}
 label.b{display:inline-flex;align-items:center;justify-content:center}
 .open{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .sub{display:block;color:var(--muted);font-size:12px}
