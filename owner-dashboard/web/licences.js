@@ -170,8 +170,9 @@ function openSetup(mode, ref) {
   const org = mode === 'org' ? ref : null, product = (mode === 'request' ? ref.product : org.product) || 'hermit', dlg = $('setupdlg'), DEFF = pk(product).default_features || {};
   fillEngines('sd-engine', product);
   SETUP = { mode, ref, product };
-  $('sd-h').textContent = 'Set up access · ' + pname(product);
-  $('sd-who').textContent = mode === 'request' ? ref.name + ' · ' + ref.org_name + ' · the code goes to ' + ref.email : org.org_name + ' · the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)');
+  $('sd-h').textContent = mode === 'request' ? ref.org_name : org.org_name;
+  $('sd-who').textContent = pname(product) + ' · ' + (mode === 'request' ? ref.name + ' · the code goes to ' + ref.email : 'the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)'));
+  sdTab('plan');
   $('sd-engine').value = org ? org.engine : pk(product).default_engine; drawEngines(product, org ? org.engine : pk(product).default_engine, org ? org.engine_models : []);
   $('sd-trial').value = DTRIAL; $('sd-plan').value = 'trial';
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
@@ -187,8 +188,8 @@ function openSetup(mode, ref) {
   const note = [];
   if (fn.length) note.push('Asked for: ' + fn.map(k => optLabel(k, product)).join(', ') + '. Ticked below; change anything you like.');
   for (const k of prodRow) note.push('Also asked for ' + optLabel(k, product) + ': it has its own request page and licence.');
-  $('sd-asked').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
-  const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
+  $('sd-asked-i').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
+  const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); $('sd-hint-i').hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
   if (!$('sd-price').value) $('sd-cur').value = priceOf(product).currency || 'USD';
   if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; $('sd-cur').value = 'CAD'; }       // a personal request: 14 days free, then CA$6.99 a month
   $('sd-later').hidden = mode !== 'request'; planChanged();
@@ -210,10 +211,12 @@ function setupSummary(s, product) {
     + '\nPlan: ' + PLANWORD[s.plan] + (s.plan === 'trial' ? ', ' + s.trial_days + ' days from now' : ', access for ' + PLANDAYS[s.plan] + ' days from now') + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + ' ' + (PERWORD[s.price_period] || '') : '');
 }
 $('sd-cancel').addEventListener('click', () => $('setupdlg').close());
+function sdTab(p) { document.querySelectorAll('#setupdlg .sd-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p))); document.querySelectorAll('#setupdlg .sd-p').forEach(s => { s.hidden = s.dataset.p !== p; }); }
+document.querySelector('#setupdlg .sd-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sdTab(b.dataset.p); });
 $('setupform').addEventListener('submit', ev => {
   ev.preventDefault(); if (!SETUP) return;
   const later = ev.submitter && ev.submitter.value === 'later', { mode, ref, product } = SETUP, s = readSetup();
-  if (s.plan === 'trial' && (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650)) { say('Trial days must be a whole number from 1 to 3650.', true); return; }
+  if (s.plan === 'trial' && (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650)) { sdTab('plan'); say('Trial days must be a whole number from 1 to 3650.', true); return; }
   if (mode === 'request') {
     const who = ref.name + ' <' + ref.email + '>';
     if (later) {

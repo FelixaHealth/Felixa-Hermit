@@ -297,6 +297,16 @@ class AccessTab(Base):
         self.assertIn("q.get('approve')", ljs); self.assertIn("openSetup('request', ask)", ljs)
         self.assertIn("@media (pointer:coarse){.mx-i{width:36px;height:36px}", css)
 
+    def test_a_request_is_decided_in_the_open_row_and_the_setup_dialog_has_tabs(self):
+        mjs, html, ljs = read("maccess.js"), read("licences.html"), read("licences.js")
+        for need in ("mx-big yes", "api/license/admin/setup/confirm", "api/license/admin/requests/decide", "All settings"): self.assertIn(need, mjs, need)
+        for tab in ('data-p="plan"', 'data-p="reader"', 'data-p="limits"', 'data-p="functions"', 'id="sd-cancel"'): self.assertIn(tab, html, tab)
+        self.assertIn("sdTab('plan')", ljs)
+        d = self.signup(); o = self.owner()
+        s, r, _ = self.call("POST", "/api/license/request", {"name": "Bo Test", "email": f"bo{time.time_ns()}@example.com", "org_name": f"Open Row {time.time_ns()}"}); self.assertEqual(s, 201, r)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve", "setup": {"plan": "trial"}}, headers=o)
+        self.assertEqual(s, 200, a); self.assertTrue(a["code"])      # the plan alone is enough: the rest takes the defaults
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

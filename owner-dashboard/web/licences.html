@@ -78,31 +78,43 @@
 </main>
 <dialog id="setupdlg" aria-labelledby="sd-h">
  <form id="setupform" novalidate>
-  <h2 id="sd-h">Set up access</h2>
-  <p class="muted" id="sd-who"></p>
-  <div class="grid">
-   <label>Plan<select id="sd-plan"><option value="trial">Trial</option><option value="days30">Billing every 30 days</option><option value="days60">Billing every 60 days</option><option value="days90">Billing every 90 days</option><option value="months6">Billing every 6 months</option><option value="year">Billing every year</option><option value="once">One time use</option></select></label>
+  <div class="sd-top">
+   <button type="button" id="sd-cancel" class="sd-back" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <div class="sd-id"><h2 id="sd-h">Set up access</h2><p class="muted" id="sd-who"></p></div>
+  </div>
+  <div class="sd-tabs" role="tablist" aria-label="Set up"><button type="button" role="tab" data-p="plan" aria-selected="true">Plan</button><button type="button" role="tab" data-p="reader" aria-selected="false">Reader</button><button type="button" role="tab" data-p="limits" aria-selected="false">Limits</button><button type="button" role="tab" data-p="functions" aria-selected="false">Functions</button></div>
+  <section class="sd-p" data-p="plan">
+   <div class="grid">
+    <label>Plan<select id="sd-plan"><option value="trial">Trial</option><option value="days30">Billing every 30 days</option><option value="days60">Billing every 60 days</option><option value="days90">Billing every 90 days</option><option value="months6">Billing every 6 months</option><option value="year">Billing every year</option><option value="once">One time use</option></select></label>
+    <label id="sd-trial-l">Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
+    <label>Price<input type="number" min="0" step="0.01" id="sd-price"></label>
+    <label>Per<select id="sd-period"><option value="">not set</option><option value="month">every 30 days</option><option value="days60">every 60 days</option><option value="days90">every 90 days</option><option value="months6">every 6 months</option><option value="year">year</option><option value="once">once</option></select></label>
+    <label>Currency<input id="sd-cur" maxlength="3" size="4"></label>
+   </div>
+   <details class="sd-i" id="sd-hint-i" hidden><summary title="Price list" aria-label="Price list">i</summary><p class="muted" id="sd-hint"></p></details>
+   <label>How to pay<textarea id="sd-note" rows="2" maxlength="500" placeholder="Shown to the customer on the locked screen"></textarea></label>
+  </section>
+  <section class="sd-p" data-p="reader" hidden>
    <label id="sd-engine-l">Reader<select id="sd-engine"></select></label>
    <fieldset class="engs" id="sd-engines" hidden><legend>Readers (tick one or more)</legend></fieldset>
-   <label id="sd-trial-l">Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
-   <label>Analyses per 7 days<input type="number" min="0" id="sd-lw" placeholder="no cap"></label>
-   <label>Analyses per 30 days<input type="number" min="0" id="sd-lm" placeholder="no cap"></label>
-   <label>Analyses per 365 days<input type="number" min="0" id="sd-ly" placeholder="no cap"></label>
-   <label>Price<input type="number" min="0" step="0.01" id="sd-price"></label>
-   <label>Per<select id="sd-period"><option value="">not set</option><option value="month">every 30 days</option><option value="days60">every 60 days</option><option value="days90">every 90 days</option><option value="months6">every 6 months</option><option value="year">year</option><option value="once">once</option></select></label>
-   <label>Currency<input id="sd-cur" maxlength="3" size="4"></label>
-  </div>
-  <p class="muted" id="sd-hint" hidden></p>
-  <fieldset class="feat"><legend>Functions this organisation may use</legend>
-   <p class="muted" id="sd-asked" hidden></p>
-   <div class="feats" id="sd-feats"></div>
-   <div class="btns"><button type="button" class="fall" data-for="sd-feats" data-v="1">All on</button> <button type="button" class="fall" data-for="sd-feats" data-v="0">All off</button></div>
-  </fieldset>
-  <label>How to pay (shown to the customer on the locked screen)<textarea id="sd-note" rows="2" maxlength="500"></textarea></label>
-  <div class="btns">
+  </section>
+  <section class="sd-p" data-p="limits" hidden>
+   <div class="grid">
+    <label>Analyses per 7 days<input type="number" min="0" id="sd-lw" placeholder="no cap"></label>
+    <label>Analyses per 30 days<input type="number" min="0" id="sd-lm" placeholder="no cap"></label>
+    <label>Analyses per 365 days<input type="number" min="0" id="sd-ly" placeholder="no cap"></label>
+   </div>
+  </section>
+  <section class="sd-p" data-p="functions" hidden>
+   <fieldset class="feat"><legend>Functions this organisation may use</legend>
+    <details class="sd-i" id="sd-asked-i" hidden><summary title="Asked for" aria-label="Asked for">i</summary><p class="muted" id="sd-asked"></p></details>
+    <div class="feats" id="sd-feats"></div>
+    <div class="btns"><button type="button" class="fall" data-for="sd-feats" data-v="1">All on</button> <button type="button" class="fall" data-for="sd-feats" data-v="0">All off</button></div>
+   </fieldset>
+  </section>
+  <div class="btns sd-foot">
    <button class="primary" type="submit" value="send" id="sd-send">Approve and send the code</button>
    <button type="submit" value="later" id="sd-later">Approve, set up later</button>
-   <button type="button" id="sd-cancel">Cancel</button>
   </div>
  </form>
 </dialog>
