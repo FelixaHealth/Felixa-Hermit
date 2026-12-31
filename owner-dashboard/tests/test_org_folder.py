@@ -331,6 +331,12 @@ class AccessTab(Base):
         row = next(x for x in self.call("GET", "/api/license/admin/overview", headers=o)[1]["orgs"] if x["org_id"] == org)
         self.assertEqual((row["limits"]["week"], row["limits"]["month"], row["features"]["chat"], row["price_cents"], row["currency"], row["engine"], row["price_period"]), (5, 20, False, 1500, "USD", "claude_login", "month"))
 
+    def test_an_open_account_has_every_card_and_the_urgent_things_blink_faster(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        for card in ('["payments", "Payments"]', '["products", "Products"]', '["devices", "Devices"]', '["codes", "Codes"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
+        for need in ("api/license/admin/needs", "api/license/admin/need-done", "api/license/admin/mail", "api/license/admin/note", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/ledger", "api/license/admin/wizard", "api/purchases", "api/addons", "/members/role", "/invites/revoke", "function needsPanel", 'fact("E-mail", o.contact_email || "–", "email")'): self.assertIn(need, mjs, need)
+        self.assertIn("@keyframes mxgentle", css); self.assertIn("@keyframes mxurgent", css); self.assertIn("animation:mxurgent .9s", css); self.assertIn("animation:mxgentle 2.6s", css)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
