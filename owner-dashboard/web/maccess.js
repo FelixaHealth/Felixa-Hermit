@@ -26,7 +26,7 @@
   const AUDIT = { "lic.set": "Settings changed", "lic.remove": "Removed", "lic.restore": "Brought back", "lic.archive": "Archived", "lic.unarchive": "Taken out of the archive", "lic.request_approve": "Request approved", "lic.request_deny": "Request denied", "lic.activate": "Device added", "lic.activate_owner": "Device added with the owner code", "lic.vip": "Felixa VIP time added", "lic.edit": "Details edited", "lic.wizard": "Wizard functions changed", "lic.workplace": "Workplace changed", "lic.code": "Code made", "lic.ledger": "Money entry recorded", "source.remove": "Key removed", "source.set": "Key saved", "key.approve": "Key request approved", "key.deny": "Key request denied", "purchase.deciphier": "Decipher purchase recorded", "addon.on": "Product switched on", "addon.off": "Product switched off", "lic.setup_confirm": "Set-up confirmed" };
   const plain = (it) => { if (it.kind !== "audit") return it.text; const m = it.text.match(/^[^:]*:\s*(\S+)\s*(.*)$/); if (!m) return it.text; return (AUDIT[m[1]] || m[1].replace(/[._]/g, " ")) + (m[2] ? " (" + m[2] + ")" : ""); };
 
-  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0;
+  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0, NOTE = "";
 
   function needsOf(r, ctx) {                                  // what asks for the owner, as small lights: [{ic, text, hot, orange}]
     const n = [], o = r.o;
@@ -76,13 +76,14 @@
     const box = $("mx"); if (!box) return; box.textContent = "";
     const count = { all: 0, needs: 0, orgs: 0, people: 0, arch: 0 };
     for (const r of ROWS) { if (r.archived) { count.arch++; continue; } count.all++; if (r.needs.length) count.needs++; (r.personal ? count.people++ : count.orgs++); }
+    if (NOTE) { const n = el("p", "mx-note", NOTE); NOTE = ""; box.append(n); }
     const bar = el("div", "mx-bar");
     for (const [k, label] of [["all", "All"], ["needs", "Needs you"], ["orgs", "Organizations"], ["people", "Personal"], ["arch", "Archived"]]) {
       if (k === "arch" && !count.arch && FILTER !== "arch") continue;
       const b = el("button", "mx-chip" + (FILTER === k ? " on" : ""), label + (count[k] ? " " + count[k] : "")); b.type = "button"; b.setAttribute("aria-pressed", String(FILTER === k)); if (k === "needs" && count.needs) b.classList.add("hot");
       b.addEventListener("click", () => { FILTER = k; OPEN = null; draw(); }); bar.append(b);
     }
-    const gear = el("a", "mx-i mx-gear"); gear.href = "licences.html"; gear.title = "Plans, prices and settings for new accounts"; gear.setAttribute("aria-label", "Settings"); gear.append(icon(IC.gear)); bar.append(gear);
+    const gear = el("a", "mx-i mx-gear"); gear.href = "licences.html"; gear.title = "Plans and prices"; gear.setAttribute("aria-label", "Plans and prices"); gear.append(icon(IC.gear)); bar.append(gear);
     box.append(bar);
     const list = ROWS.filter((r) => FILTER === "arch" ? r.archived : !r.archived && (FILTER === "all" || (FILTER === "needs" && r.needs.length) || (FILTER === "orgs" && !r.personal) || (FILTER === "people" && r.personal)));
     if (!list.length) { box.append(el("p", "note mx-none", FILTER === "needs" ? "Nothing needs you." : "Nobody here yet.")); return; }
@@ -117,13 +118,13 @@
   function drawActs(acts, r) {
     acts.textContent = "";
     const back = () => drawActs(acts, r), again = async () => { await load(); };
-    if (r.pending) {
+    if (r.pending && OPEN !== r.id) {                                       // open: the same two actions are the big buttons below
       const q0 = r.pending[0]; acts.append(ibtn(IC.check, "Approve", "go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }));
       acts.append(ibtn(IC.x, "Deny", "bad", () => ask(acts, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)));
     }
     if (r.standalone) return;
     const o = r.o;
-    if (!r.pending && o.state === "setup") acts.append(ibtn(IC.check, "Set up", "go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }));
+    if (!r.pending && OPEN !== r.id && o.state === "setup") acts.append(ibtn(IC.check, "Set up", "go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }));
     if (!r.ownerOrg) acts.append(ibtn(o.suspended && !r.archived ? IC.play : IC.pause, o.suspended ? "Resume" : "Pause", o.suspended ? "on" : "", async () => { try { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); } catch (e) { alert(e.message); } }));
     acts.append(ibtn(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "on" : "", async () => { try { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); } catch (e) { alert(e.message); } }));
     acts.append(ibtn(IC.edit, "Edit", "", () => { if (window.editDialog) window.editDialog({ id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }); }));
@@ -206,8 +207,38 @@
   }
 
   const fact = (k, v) => { const d = el("div", "mx-f"); d.append(el("span", "k", k)); const x = el("span", "v"); if (v instanceof Node) x.append(v); else x.textContent = v; d.append(x); return d; };
+  const PLANS = [["trial", "Trial"], ["days30", "Billing every 30 days"], ["days60", "Billing every 60 days"], ["days90", "Billing every 90 days"], ["months6", "Billing every 6 months"], ["year", "Billing every year"], ["once", "One time use"]];
+  const RENEW_FOR = { month: "days30", days60: "days60", days90: "days90", months6: "months6", year: "year" };
+  /* The decision of a request, made in the open row: a plan, a big gold Approve and a big Deny. The gear opens every setting (reader, limits, functions, price) for that person. */
+  function decision(r) {
+    const q = r.pending ? r.pending[0] : null, setup = !q && !r.standalone && r.o.state === "setup";
+    if (!q && !setup) return null;
+    const box = el("div", "mx-dec"), msg = el("p", "mx-msg"); msg.hidden = true;
+    const renew = q && q.renew_org, plans = renew ? PLANS.filter((p) => p[0] !== "once") : PLANS;
+    const sel = el("select", "mx-plan"); sel.setAttribute("aria-label", "Plan"); for (const [v, t] of plans) { const op = el("option", "", t); op.value = v; sel.append(op); }
+    if (renew) sel.value = RENEW_FOR[(r.o || {}).price_period] || "days30";
+    const row = el("div", "mx-decrow"), ok = el("button", "mx-big yes", "Approve"), no = el("button", "mx-big", "Deny"); ok.type = no.type = "button";
+    const gear = ibtn(IC.gear, "All settings", "mx-gear", () => { location.href = q ? "licences.html?req=" + encodeURIComponent(q.id) + "&approve=1" : "licences.html?setup=" + encodeURIComponent(r.id); });
+    const fail = (e) => { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; ok.disabled = no.disabled = false; ok.textContent = "Approve"; };
+    ok.addEventListener("click", async () => {
+      ok.disabled = no.disabled = true; ok.textContent = "…";
+      try {
+        const to = q ? q.email : r.o.contact_email;
+        if (renew) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "approve", plan: sel.value });
+        else if (q) { const d = await post("api/license/admin/requests/decide", { request_id: q.id, decision: "approve", setup: { plan: sel.value } }); OPEN = d.org_id || null; NOTE = "Approved. The code was e-mailed to " + to + ". Code: " + d.code; }
+        else { const d = await post("api/license/admin/setup/confirm", { org_id: r.id, setup: { plan: sel.value } }); NOTE = d.code_sent ? "Set up. The code was e-mailed to " + to + "." : "Set up. Give this code to the customer: " + d.code; }
+        if (renew) NOTE = "Access given. " + to + " was e-mailed.";
+        await load();
+      } catch (e) { fail(e); }
+    });
+    const back = () => { row.textContent = ""; row.append(sel, ok, no, gear); };
+    no.addEventListener("click", () => ask(row, "Deny", async () => { if (q) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); else { const rq = (await get("api/license/admin/requests")).requests.find((x) => x.org_id === r.id && x.status === "reviewing"); if (rq) await post("api/license/admin/requests/decide", { request_id: rq.id, decision: "deny" }); } NOTE = "Denied."; OPEN = null; await load(); }, back));
+    back(); box.append(row, msg);
+    return box;
+  }
   function detail(r) {
     const d = el("div", "mx-d");
+    { const dec = decision(r); if (dec) d.append(dec); }
     if (r.standalone) {
       const x = r.req, g = el("div", "mx-facts");
       g.append(fact("Name", x.name), fact("E-mail", x.email || "–"), fact("Asked", day(x.ts)), fact("App", r.apps.join(" · ")));
