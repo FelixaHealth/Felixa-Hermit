@@ -12,7 +12,8 @@ import config
 
 PATH = os.environ.get("HERMIT_ASCLEPIOS_DB") or os.path.join(config.DATA, "asclepios.db")
 
-QUESTIONS = ("tension", "incident", "escalation", "breakdown", "deesc", "kind", "helpful")   # the same seven for every message, later ones hidden
+QUESTIONS = ("tension", "incident", "escalation", "breakdown", "deesc", "kind", "helpful",
+             "incivility", "withdrawal", "scapegoat")   # the same ten for every message, later ones hidden
 ATTACK = ("incident", "escalation", "breakdown")
 ANSWERS = ("y", "n", "c")                                   # yes, no, cannot classify
 FOLLOW = ("repair", "resp", "later", "restored")        # what followed, worked out from the answers
@@ -198,7 +199,7 @@ def previous_item(email: str, cid: int = 0, n: int = 0):
 
 def save_step1(email: str, cid: int, n: int, codes, note: str, unsure: bool) -> None:
     if not isinstance(codes, dict) or set(codes) != set(QUESTIONS) or any(v not in ANSWERS for v in codes.values()):
-        raise ValueError("Answer all seven")
+        raise ValueError("Answer all ten")
     note = str(note or "").strip()[:MAX_NOTE]
     if (unsure or "c" in codes.values()) and not note:
         raise ValueError("Give the reason")

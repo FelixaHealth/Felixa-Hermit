@@ -1,7 +1,7 @@
 /* Asclepios practice: one message at a time, later messages hidden. After the lock each chat shows its marks. The owner also adds chats, picks raters, sets limits and reads agreement. */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* One question at a time: every message gets the same seven. The definitions behind "i" are the escalation model's. */
+/* One question at a time: every message gets the same ten. The definitions behind "i" are the escalation model's. */
 const CODES = [
   ["tension", "Tension", "Does the mood get colder or more tense here?", "Shorter, less friendly, annoyed, sarcastic, vague, hurt, ignoring someone or saying no, while nobody is attacked."],
   ["incident", "Incident", "Is a person blamed, put down, threatened, or pushed after saying no?", "A person becomes the target: blamed, belittled, threatened or pressed against a clear no."],
@@ -10,6 +10,9 @@ const CODES = [
   ["deesc", "De-escalation", "Does this message try to calm things down or offer a way forward?", "An apology, backing down, asking to stop, suggesting a break, a fair offer, or kindness in reply to hostility."],
   ["kind", "Kind", "Is it kind or supportive towards someone?", "Acknowledges a concern or feelings, reassures, thanks or apologises."],
   ["helpful", "Helpful", "Does it try to solve the problem?", "A calm question, a solution, a pause or a next step."],
+  ["incivility", "Incivility", "Is it rude to someone, without an open insult or threat?", "Rude or disrespectful towards a person, at a low level and without an open insult or threat."],
+  ["withdrawal", "Withdrawal", "Does someone want less contact with the others?", "A visible drop in a person’s contact with others, in this message or the earlier ones. Silence alone does not count."],
+  ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "Blames one person or small group for a shared problem, without support in the conversation."],
 ];
 const ANS = [["y", "Yes"], ["n", "No"], ["c", "?", "Cannot tell"]];
 const YESNO = ANS.slice(0, 2);
