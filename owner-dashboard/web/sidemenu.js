@@ -46,20 +46,21 @@
     person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c.6-4 3.4-6.5 7.500-6.500s6.900 2.500 7.500 6.500",
     ghost: "M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11h.01M14.5 11h.01",
   };
-  const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" ? "lab" : p === "" ? "master" : "", file: p, hash: location.hash.slice(1) }; };
+  const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" || p === "asclepios.html" ? "lab" : p === "" ? "master" : "", file: p, hash: location.hash.slice(1) }; };
 
   let me = null, menu, groupsOpen = {};
   try { groupsOpen = JSON.parse(store.get(GKEY) || "{}") || {}; } catch (e) { groupsOpen = {}; }
 
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
+    const asc = me && me.asclepios ? [["asclepios", "Asclepios practice", "asclepios.html", ICON.rate]] : [];      // the study's practice area: the owner and the raters chosen for it
     const groups = [];
     if (owner) groups.push({ k: "orgs", special: "orgs" }, { k: "people", special: "people" });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["licences", "Manage Access", "licences.html", ICON.people], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
-    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]].concat(asc) });
+    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]].concat(asc) });
     if (owner) groups.push({ k: "about", label: "About", icon: ICON.apps, items: [["appdocs", "App documentation", "appdocs.html", ICON.apps]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
 
@@ -102,7 +103,7 @@
     menu.querySelectorAll("[aria-current]").forEach((n) => n.removeAttribute("aria-current"));
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
     const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
-    const want = h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
+    const want = h.file === "asclepios.html" ? "lab:asclepios" : h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
       : h.page === "master" ? "master:" + (["engine", "models"].includes(h.hash) || "master") : here().file === "organization.html" ? "org:" + (new URLSearchParams(location.search).get("org") || "") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
     if (!a && want === "master:master") { const gb = menu.querySelector('li[data-g="master"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Master home: the header is the item
