@@ -204,7 +204,7 @@ class ManageAccess(Base):
 
     def test_the_menu_and_the_page_say_manage_access_and_the_folder_has_its_controls(self):
         self.assertIn('["access", "Manage Access", "./#access"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
-        self.assertIn("<h1>Plans and prices</h1>", read("licences.html"))
+        self.assertIn('<h1 class="sr">Plans and prices</h1>', read("licences.html"))
         hub, hjs = read("licences.html"), read("licences.js")
         for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"', 'id="a-price"'):
             self.assertIn(need, hub, need)
@@ -279,7 +279,7 @@ class AccessTab(Base):
             self.assertIn(need, mjs, need)
         for tab in ("Usage", "Activity", "Keys"): self.assertIn(tab, mjs, tab)
         for need in ("api/keys/admin/set", "api/keys/add", "api/keys/grant", "Add the key", "Replace the key", "FelixaRowX"): self.assertIn(need, mjs, need)      # a key is added from a list, replaced or taken away in the row
-        self.assertNotIn("Change keys", mjs); self.assertIn('href="./#access"', read("keys.html")); self.assertIn("vinfo", read("keys.html"))       # the long text sits behind an "i"
+        self.assertNotIn("Change keys", mjs); self.assertIn('a.href = "./#access"', read("sidemenu.js")); self.assertIn("vinfo", read("keys.html"))       # the long text sits behind an "i"
 
     def test_a_key_is_added_to_an_account_from_the_list_and_taken_away_again(self):
         org = self.signup()["org_id"]; o = self.owner()
@@ -306,6 +306,13 @@ class AccessTab(Base):
         s, r, _ = self.call("POST", "/api/license/request", {"name": "Bo Test", "email": f"bo{time.time_ns()}@example.com", "org_name": f"Open Row {time.time_ns()}"}); self.assertEqual(s, 201, r)
         s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve", "setup": {"plan": "trial"}}, headers=o)
         self.assertEqual(s, 200, a); self.assertTrue(a["code"])      # the plan alone is enough: the rest takes the defaults
+
+    def test_plans_and_prices_has_four_tabs_and_every_page_header_has_the_back_arrow(self):
+        html, js = read("licences.html"), read("sidemenu.js")
+        for p in ("new", "prices", "vip", "history"): self.assertIn(f'data-p="{p}"', html, p)
+        for need in ('id="selfsignup"', 'id="defengform"', 'id="deffeatform"', 'id="priceform"', 'id="vipform"', 'id="removedcard"', 'id="evrows"', 'id="oldlist"'): self.assertIn(need, html, need)      # every function stays
+        for page in ("licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"): self.assertIn(page, js[js.index("hback") - 600:], page)
+        self.assertIn('["plans", "Plans and prices", "licences.html"', js)
 
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)

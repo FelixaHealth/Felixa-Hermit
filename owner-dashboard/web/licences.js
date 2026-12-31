@@ -77,7 +77,9 @@ function featChanges(was, now, p) { const on = [], off = []; for (const [k, l] o
 function featOrgText(f, p) { const o = offList(f, p); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) { i.checked = b.dataset.v === '1'; featStatus(i); } });
 const orgLink = (id) => 'organization.html?org=' + encodeURIComponent(id) + '#access';
-function openRemoved() { if (location.hash === '#removed' && !$('removedcard').hidden) { $('removedcard').open = true; $('removedcard').scrollIntoView(); } }      // licences.html#removed opens the list of removed organizations
+function ppTab(p) { document.querySelectorAll('#pptabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p))); document.querySelectorAll('.pp-p').forEach(s => { s.hidden = s.dataset.p !== p; }); }
+$('pptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ppTab(b.dataset.p); });
+function openRemoved() { if (location.hash === '#removed' && !$('removedcard').hidden) { ppTab('history'); $('removedcard').scrollIntoView(); } }      // licences.html#removed opens the list of removed organizations
 function renderRemoved() {
   const gone = ORGS.filter(o => o.removed), box = $('remlist'); box.textContent = ''; $('removedcard').hidden = !gone.length; $('remcount').textContent = gone.length || '';
   openRemoved();
@@ -290,7 +292,7 @@ function renderWaiting(reqs) {
   }
 }
 function renderEvents(d) {
-  const box = $('evrows'); box.textContent = ''; $('evcount').textContent = d.unread || '';
+  const box = $('evrows'); box.textContent = ''; $('evcount').textContent = d.unread || ''; $('pphist').textContent = d.unread || '';
   if (!d.events.length) box.append(el('p', 'muted', 'Nothing yet.'));
   for (const e of d.events.slice(0, 50)) {
     const row = el('div'), t = el('div', 't' + (e.read ? '' : ' unread'), day(e.ts) + ' · ' + e.kind + ' · ' + e.text);
