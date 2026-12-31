@@ -21,6 +21,8 @@ UNRESOLVED = "unresolved"
 # Starting values, adjustable until rater practice is done: (value, lowest, highest)
 LIMITS = {"reply": (3, 1, 20), "outsider": (2, 1, 20), "calm": (3, 1, 20), "silence": (4, 1, 72), "followed": (12, 1, 50), "context": (12, 0, 50)}
 MAX_MSGS, MAX_TEXT, MAX_NOTE = 300, 600, 400
+KINDS = ("text", "voice")                                   # written messages, or voice written out as text
+MAX_SECS, BREAK = 600, 900                                  # the most one message counts for, and the pause that ends a sitting
 LINE = re.compile(r"^(?:d(?P<day>\d{1,3})\s+)?(?:(?P<h>[01]?\d|2[0-3]):(?P<m>[0-5]\d)\s+)?(?P<who>[A-Z]{1,6}\d{0,2})(?P<tags>(?:\s+[>#]\d{1,3})*)\s*:\s*(?P<text>\S.*)$")
 
 
@@ -37,7 +39,13 @@ def conn():
     CREATE TABLE IF NOT EXISTS agreed(a TEXT NOT NULL, b TEXT NOT NULL, chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, n INTEGER NOT NULL, code TEXT NOT NULL,
         value TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL, PRIMARY KEY(a, b, chat, n, code));
     CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
     """)
+    have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
+    for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''")):
+        if name not in have:
+            c.execute(f"ALTER TABLE chats ADD COLUMN {name} {kind}")
     return c
 
 
@@ -116,11 +124,88 @@ def parse(text: str) -> list:
     return out
 
 
-def add_chat(title: str, text: str) -> int:
-    msgs = parse(text)
+def _labels(project, day, kind, env) -> tuple:
+    day, env = str(day or "").strip(), " ".join(str(env or "").split())[:40]
+    if day:
+        try:
+            time.strptime(day, "%Y-%m-%d")
+        except ValueError:
+            raise ValueError("Give the date as year-month-day") from None
+    kind = kind or "text"
+    if kind not in KINDS:
+        raise ValueError("Text or voice")
+    project = int(project or 0)
+    if project and project not in {p["id"] for p in projects()}:
+        raise LookupError("no such project")
+    return project, day, kind, env
+
+
+def add_chat(title: str, text: str, project=0, day="", kind="text", env="") -> int:
+    msgs, labels = parse(text), _labels(project, day, kind, env)
     with db() as c:
         title = " ".join(str(title).split())[:60] or f"Chat {c.execute('SELECT COUNT(*) FROM chats').fetchone()[0] + 1}"
-        return c.execute("INSERT INTO chats(title, messages, created) VALUES(?,?,?)", (title, json.dumps(msgs), int(time.time()))).lastrowid
+        return c.execute("INSERT INTO chats(title, messages, created, project, day, kind, env) VALUES(?,?,?,?,?,?,?)", (title, json.dumps(msgs), int(time.time()), *labels)).lastrowid
+
+
+def label_chat(cid: int, project=0, day="", kind="text", env="") -> None:
+    labels = _labels(project, day, kind, env)
+    with db() as c:
+        if not c.execute("UPDATE chats SET project=?, day=?, kind=?, env=? WHERE id=?", (*labels, cid)).rowcount:
+            raise LookupError("no such chat")
+
+
+def labelled() -> list:
+    """Every chat with its labels and what the messages themselves say: how many, how many speakers, when it starts and how many minutes it lasts."""
+    with db() as c:
+        rows = c.execute("SELECT * FROM chats ORDER BY id").fetchall()
+    out = []
+    for r in rows:
+        msgs = json.loads(r["messages"])
+        at = [m["at"] for m in msgs if m["at"] is not None]
+        out.append({"id": r["id"], "title": r["title"], "project": r["project"], "day": r["day"], "kind": r["kind"], "env": r["env"], "n": len(msgs),
+                    "speakers": len({m["who"] for m in msgs}), "start": f"{at[0] % 1440 // 60:02d}:{at[0] % 60:02d}" if at else "",
+                    "minutes": max(at) - min(at) if at else None})
+    return out
+
+
+# ---- projects
+def projects() -> list:
+    with db() as c:
+        return [{"id": r["id"], "name": r["name"]} for r in c.execute("SELECT id, name FROM projects ORDER BY id")]
+
+
+def add_project(name: str) -> int:
+    name = " ".join(str(name or "").split())[:60]
+    if not name:
+        raise ValueError("Give the project a name")
+    with db() as c:
+        return c.execute("INSERT INTO projects(name, created) VALUES(?,?)", (name, int(time.time()))).lastrowid
+
+
+def delete_project(pid: int) -> None:
+    with db() as c:
+        if c.execute("SELECT 1 FROM chats WHERE project=?", (pid,)).fetchone():
+            raise ValueError("Delete or move its chats first")
+        c.execute("DELETE FROM projects WHERE id=?", (pid,))
+
+
+# ---- when raters rate
+def sittings() -> list:
+    """Each rater's sittings, newest first. A pause longer than the break starts a new one; the time is what was spent on the messages."""
+    with db() as c:
+        rows = c.execute("SELECT * FROM work ORDER BY email, at, rowid").fetchall()
+    out, last = [], None
+    for r in rows:
+        start = r["at"] - r["secs"]
+        if not last or last["email"] != r["email"] or start - last["end"] > BREAK:
+            last = {"email": r["email"], "start": start, "end": r["at"], "secs": 0, "seen": set()}
+            out.append(last)
+        last["end"] = r["at"]
+        last["secs"] += r["secs"]
+        last["seen"].add((r["chat"], r["n"]))
+    for x in out:
+        x["messages"] = len(x.pop("seen"))
+    return sorted(out, key=lambda x: -x["start"])
 
 
 def delete_chat(cid: int) -> None:
@@ -197,7 +282,7 @@ def previous_item(email: str, cid: int = 0, n: int = 0):
     return extract(email, *keys[i - 1]) if i > 0 else None
 
 
-def save_step1(email: str, cid: int, n: int, codes, note: str, unsure: bool) -> None:
+def save_step1(email: str, cid: int, n: int, codes, note: str, unsure: bool, secs: int = 0) -> None:
     if not isinstance(codes, dict) or set(codes) != set(QUESTIONS) or any(v not in ANSWERS for v in codes.values()):
         raise ValueError("Answer all ten")
     note = str(note or "").strip()[:MAX_NOTE]
@@ -212,6 +297,7 @@ def save_step1(email: str, cid: int, n: int, codes, note: str, unsure: bool) -> 
             raise ValueError("This answer is locked")
         seq = old["seq"] if old else c.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM step1 WHERE email=?", (email.lower(),)).fetchone()[0]
         c.execute("INSERT OR REPLACE INTO step1 VALUES(?,?,?,?,?,?,0,?,?)", (email.lower(), cid, n, json.dumps(codes), note, int(bool(unsure)), seq, int(time.time())))
+        c.execute("INSERT INTO work VALUES(?,?,?,?,?)", (email.lower(), cid, n, int(time.time()), max(0, min(int(secs), MAX_SECS))))
 
 
 def lock(email: str) -> None:
