@@ -56,7 +56,8 @@ def conn():
     if "play" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
         c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(projects)")}
-    for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
+    for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''"),
+                       ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
         if name not in have:
             c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
@@ -98,6 +99,31 @@ def rated() -> list:
 
 
 # ---- chats
+NAMED = re.compile(r"^(?P<head>(?:d\d{1,3}\s+)?(?:(?:[01]?\d|2[0-3]):[0-5]\d\s+)?)(?P<who>[^\W\d_][\w'.-]{0,30}(?: [^\W\d_][\w'.-]{0,30}){0,2})(?P<tail>(?:\s+[>#]\d{1,3})*\s*:.*)$")
+CODE = re.compile(r"[A-Z]{1,6}\d{0,2}")
+
+
+def prepared(text: str) -> str:
+    """Names used as speakers become codes (P1, P2 ...), and the same names inside the messages are replaced too. Codes stay as they are."""
+    lines = [x.strip() for x in str(text).splitlines()]
+    found = [NAMED.match(x) for x in lines]
+    names = list(dict.fromkeys(m["who"] for m in found if m and not CODE.fullmatch(m["who"])))
+    if not names:
+        return str(text)
+    taken = {m["who"] for m in found if m}
+    free = (f"P{i}" for i in range(1, 1000) if f"P{i}" not in taken)
+    codes = {n: next(free) for n in names}
+    words = {part.lower(): codes[n] for n in names for part in [n, *n.split()] if len(part) > 2}
+    swap = re.compile(r"\b(" + "|".join(map(re.escape, sorted(words, key=len, reverse=True))) + r")\b", re.I) if words else None
+    out = []
+    for line, m in zip(lines, found):
+        if m:
+            tail = swap.sub(lambda h: words[h[0].lower()], m["tail"]) if swap else m["tail"]
+            line = m["head"] + codes.get(m["who"], m["who"]) + tail
+        out.append(line)
+    return "\n".join(out)
+
+
 def parse(text: str) -> list:
     """One message a line: `[d2] [14:05] P1 [>3] [#2]: words`. d is the day, >3 marks a direct reply to message 3, #2 the conversation (1 when not given)."""
     out, day, last = [], 1, None
@@ -145,7 +171,7 @@ def _labels(project, day, kind, env) -> tuple:
 
 
 def add_chat(title: str, text: str, project=0, day="", kind="text", env="") -> int:
-    msgs, labels = parse(text), _labels(project, day, kind, env)
+    msgs, labels = parse(prepared(text)), _labels(project, day, kind, env)
     with db() as c:
         title = " ".join(str(title).split())[:60] or f"Chat {c.execute('SELECT COUNT(*) FROM chats').fetchone()[0] + 1}"
         return c.execute("INSERT INTO chats(title, messages, created, project, day, kind, env) VALUES(?,?,?,?,?,?,?)", (title, json.dumps(msgs), int(time.time()), *labels)).lastrowid
@@ -185,9 +211,28 @@ def projects() -> list:
     for r in rows:
         qset = r["qset"] if r["qset"] >= 0 else 0 if r["topic"] == "escalation" else -1
         questions = json.loads(r["frozen"]) if r["frozen"] else Q.BUILTIN if qset == 0 else library.get(qset, [])
-        out.append({"id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], []), "train": bool(r["train"]), "play": bool(r["play"]),
+        out.append({"kind": r["kind"], "source": r["source"], "licence": r["licence"], "id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], []), "train": bool(r["train"]), "play": bool(r["play"]),
                     "started": r["id"] in begun or bool(r["frozen"]), "qset": qset, "questions": questions})
     return out
+
+
+def add_dataset(dataset: str, licence: str, chats_: list) -> int:
+    """A connected public dataset: a fine-tuning project holding its prepared chats."""
+    name, now = dataset.split("/")[-1][:60], int(time.time())
+    with db() as c:
+        pid = c.execute("INSERT INTO projects(name, created, topic, kind, source, licence) VALUES(?,?,?,?,?,?)", (name, now, "escalation", "finetune", dataset, licence)).lastrowid
+        for i, msgs in enumerate(chats_, 1):
+            c.execute("INSERT INTO chats(title, messages, created, project, day, kind, env) VALUES(?,?,?,?,?,?,?)", (f"{name[:50]} {i}", json.dumps(msgs), now, pid, "", "text", "Public dataset"))
+    return pid
+
+
+def delete_dataset(pid: int) -> None:
+    """Disconnects a dataset with its chats, ratings and invitations."""
+    if space(pid)["kind"] != "finetune":
+        raise ValueError("That is a research project")
+    with db() as c:
+        c.execute("DELETE FROM chats WHERE project=?", (pid,))
+        c.execute("DELETE FROM projects WHERE id=?", (pid,))
 
 
 # ---- the question library
@@ -381,9 +426,10 @@ def spaces_of(email: str) -> set:
 def rating_chats(email: str) -> list:
     """The chats this person rates: those of their spaces (every chat for a person with no space of their own), and only where there are questions."""
     mine, questions = spaces_of(email), questions_by_chat()
+    apart = {p["id"] for p in projects() if p["kind"] == "finetune"}              # dataset chats reach only the people invited to them
     with db() as c:
         where = {r["id"]: r["project"] for r in c.execute("SELECT id, project FROM chats")}
-    return [x for x in chats() if (not mine or where[x["id"]] in mine) and questions[x["id"]]]
+    return [x for x in chats() if (where[x["id"]] in mine if mine else where[x["id"]] not in apart) and questions[x["id"]]]
 
 
 def waiting_topics(email: str) -> list:

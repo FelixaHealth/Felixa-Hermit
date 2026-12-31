@@ -2,6 +2,9 @@
 import http.client, json, os, sys, tempfile, threading, time, unittest
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from unittest import mock
+import subprocess
+import asclepios_datasets as D
 import asclepios_store as A, teach_store as TS
 
 CHAT = "09:00 P1: log is empty\n09:01 P2: fine, if you say so\n09:02 P1: you are useless\n09:03 P2 >3: that hurt\n15:00 P1: ten o'clock then"
@@ -236,6 +239,56 @@ class Library(Base):
         self.assertTrue(Q.marked(A.set_of(sid)["questions"]))
         A.delete_question(sid, "tension")
         self.assertFalse(Q.marked(A.set_of(sid)["questions"]))
+
+
+class Datasets(Base):
+    def fake(self, licence="cc-by-4.0"):
+        rows = [{"row": {"dialogue_id": i // 3, "context": f"You again, Anna {i}", "response": "Please stop."}} for i in range(6)]
+        def fetch(url):
+            if "/splits" in url:
+                return {"splits": [{"config": "default", "split": "train"}]}
+            if "/rows" in url:
+                return {"rows": rows}
+            if "search=" in url:
+                return [{"id": "org/closed", "tags": ["license:cc-by-nc-4.0"], "downloads": 9}, {"id": "org/chats", "tags": [f"license:{licence}"], "downloads": 5}]
+            return {"tags": [f"license:{licence}"]}
+        return mock.patch.object(D, "fetch", fetch)
+
+    def test_only_an_open_licence_connects_and_the_chats_are_prepared_and_kept_apart(self):
+        with self.fake("cc-by-nc-4.0"), self.assertRaises(ValueError):
+            D.connect("org/chats")
+        with self.fake():
+            self.assertEqual([(x["id"], x["open"]) for x in D.search("chat")], [("org/chats", True), ("org/closed", False)])
+            pid = D.connect("org/chats")
+            with self.assertRaises(ValueError):
+                D.connect("org/chats")
+        p = A.space(pid); self.assertEqual((p["kind"], p["licence"], p["train"]), ("finetune", "cc-by-4.0", False))
+        self.assertEqual({m["who"] for c in A.chats() for m in c["messages"]}, {"P1", "P2"})
+        self.assertEqual(A.rating_chats("owner@x.org"), [])                          # not mixed into research rating
+        A.add_member(pid, "r@x.org"); self.assertEqual(len(A.rating_chats("r@x.org")), 2)
+        A.delete_dataset(pid); self.assertEqual(A.chats(), [])
+
+    def test_shapes_and_addresses(self):
+        self.assertEqual(len(D.chats_of([{"messages": [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yo"}]}])), 1)
+        self.assertEqual(len(D.chats_of([{"matchId": 1, "playerSlot": 2, "utterance": "gg"}, {"matchId": 1, "playerSlot": 3, "utterance": "noob"}])), 1)
+        self.assertEqual(D.chats_of([{"text": "a single comment"}]), [])
+        with self.assertRaises(ValueError):
+            D.read("../../etc")
+
+    def test_names_in_an_upload_become_codes(self):
+        cid = A.add_chat("x", "14:00 Anna: hi Marek\n14:01 Marek >1: go away, Anna\n14:02 P1: stop")
+        msgs = A.chat(cid)["messages"]
+        self.assertEqual([m["who"] for m in msgs], ["P2", "P3", "P1"])
+        self.assertEqual((msgs[0]["text"], msgs[1]["text"]), ("hi P3", "go away, P2"))
+
+
+class Screen(unittest.TestCase):
+    def test_a_button_keeps_the_value_zero(self):
+        """The built-in question set is number 0: its open and copy buttons must carry that number."""
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "asclepios.js"), encoding="utf-8").read()
+        line = next(x for x in src.splitlines() if x.startswith("const btn = "))
+        out = subprocess.run(["node", "-e", "const esc = (x) => x;" + line + ';console.log(btn("openset", "x", { d: 0 }))'], capture_output=True, text=True, check=True).stdout
+        self.assertIn('data-d="0"', out)
 
 
 class Spaces(Base):
