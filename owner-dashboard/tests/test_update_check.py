@@ -220,7 +220,7 @@ class EngineLists(unittest.TestCase):
         self.assertLess(idx.index('id="readers"'), idx.index('id="c-model"')); self.assertLess(idx.index('id="c-model"'), idx.index('id="prodcard"'))
         self.assertIn("const crab = pic(", js); self.assertIn("const frog = pic(", js); self.assertNotIn("src: 'hermit-emblem.png'", js); self.assertNotIn("src: 'phantom-frog.png'", js)      # a crab for Hermit, a frog for Phantom, drawn to fit the ring
         self.assertIn("closePanel();      // the details of one account stay with the tab", js)
-        self.assertIn("owner && o.personal ? (location.href = 'organization.html?org='", read("app.js"))      # a user row opens the user's folder, never the workplace panel
+        self.assertIn("owner && window.maccess ? window.maccess.open(o.name) : owner ? (location.href = 'organization.html?org='", read("app.js"))      # the owner's row opens that account in Manage Access (its folder as a fallback), never the workplace panel
         self.assertIn("class: 'prodrow'", js); self.assertIn("class: 'pchip'", js); self.assertIn('<details class="info"><summary aria-label="About these switches"', idx)      # one slim row per account, the long text behind an i
         self.assertNotIn('<p class="note">One switch per organization and product.', idx)
         self.assertIn("sets.personal.has(o.org_id) ? h('span', {}) : btn(o, 'phantom', 'Phantom')", js)      # no Phantom switch for a person

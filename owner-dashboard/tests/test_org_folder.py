@@ -362,6 +362,14 @@ class AccessTab(Base):
         self.assertNotIn("Active workplaces", js); self.assertIn("Active organizations", js); self.assertIn("window.maccess.ensure()", js); self.assertIn("window.maccess.go('orgs')", js)
         for need in ("access-orgs", "go(filter)", "WANTF"): self.assertIn(need, mjs, need)
 
+    def test_a_new_visit_starts_on_manage_access(self):
+        js = read("master.js"); self.assertIn("sessionStorage.getItem('mx.start')", js); self.assertIn("history.replaceState(null, '', '#access')", js)
+
+    def test_the_owner_sees_organizations_only_in_one_slim_row_and_a_row_opens_its_account(self):
+        app, idx, js = read("app.js"), read("index.html"), read("master.js")
+        self.assertIn("window.maccess.open(o.name)", app); self.assertIn("x !== 'workplaces'", js)
+        self.assertNotIn('id="colsbar"', idx); self.assertIn('id="allcols" data-t="orgs"', idx)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

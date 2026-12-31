@@ -302,3 +302,7 @@ a.kpi.act{text-decoration:none;color:inherit;cursor:pointer;transition:border-co
 body.master:has(#ptabs)>header{min-height:0;height:0;padding:0;border:0;overflow:visible}      /* no empty bar: the menu button floats at the left of the tabs row */
 body.master:has(#ptabs) .ptabs{margin:8px 0 8px 56px;max-width:calc(100% - 56px)}
 #readers .tile .ibtn.claude{font-size:12.5px;padding:0 8px;white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;text-overflow:clip}
+/* the owner's Master: no chat-lock banner row, no page title above the card */
+body.master .lock{display:none}
+#v-master #h1{display:none!important}
+.card>.ch{margin-bottom:6px}#orgtitle{margin:0}
