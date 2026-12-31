@@ -485,3 +485,43 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+
+/* One line, never cut: a short text that does not fit its place on one line gets a smaller type until it does. */
+(() => {
+  "use strict";
+  const SKIP = "script,style,svg,select,option,input,textarea,pre,code,table *:not(td):not(th),.hsm-menu *";
+  let busy = false, timer = 0;
+  const scrolls = (e) => { const o = getComputedStyle(e).overflowX; return o === "auto" || o === "scroll"; };
+  const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top / 4))).size; };
+  const textW = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
+  const flat = (e) => [...e.children].every((c) => !c.children.length && /^(B|I|EM|STRONG|SPAN|SMALL|A|U)$/.test(c.tagName) && getComputedStyle(c).display === "inline");
+  function over(e) {
+    let k = 1; const tw = textW(e), cs = getComputedStyle(e), box = e.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (box > 0 && tw > box - 0.5 && cs.display !== "inline") k = Math.min(k, (box - 1) / tw);
+    for (let p = e.parentElement, n = 0; p && p !== document.body && n < 3; p = p.parentElement, n++) { if (scrolls(p)) break; if (p.scrollWidth > p.clientWidth + 1) k = Math.min(k, p.clientWidth / p.scrollWidth); }
+    return k;
+  }
+  function fit(e) {
+    if (e.dataset.fs) { e.style.fontSize = ""; e.style.whiteSpace = ""; e.style.minWidth = ""; delete e.dataset.fs; }
+    const cs0 = getComputedStyle(e); const clip = cs0.overflowX !== "visible" && e.scrollWidth > e.clientWidth + 1;
+    const spill = cs0.display !== "inline" && e.clientWidth > 0 && textW(e) > e.clientWidth - (parseFloat(cs0.paddingLeft) || 0) - (parseFloat(cs0.paddingRight) || 0) + 1;
+    if (lines(e) < 2 && !clip && !spill) return;
+    e.style.whiteSpace = "nowrap"; e.style.minWidth = "0"; e.dataset.fs = "1";
+    let size = parseFloat(getComputedStyle(e).fontSize) || 14;
+    for (let i = 0; i < 4; i++) { const k = over(e); if (k >= 1) break; size = Math.max(9, size * k * 0.98); e.style.fontSize = size + "px"; if (size <= 9) break; }
+  }
+  function run() {
+    busy = true;
+    try {
+      const all = document.body.querySelectorAll("*");
+      for (const e of all) {
+        if (!flat(e) || !e.textContent.trim() || e.textContent.length > 90 || e.matches(SKIP) || e.closest(".hsm-menu")) continue;
+        if (!e.getClientRects().length) continue;
+        fit(e);
+      }
+    } finally { busy = false; }
+  }
+  const later = () => { if (busy) return; clearTimeout(timer); timer = setTimeout(run, 90); };
+  const start = () => { new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] }); addEventListener("resize", later); if (document.fonts && document.fonts.ready) document.fonts.ready.then(later); later(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

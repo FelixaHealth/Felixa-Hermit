@@ -190,3 +190,4 @@ header .hback:hover,header .hback:focus-visible{background:#ffffff26}
 @media (max-width:640px){header:has(.hback){flex-wrap:nowrap;gap:8px;padding:8px 12px 8px 60px;min-height:58px}header:has(.hback) .brand{font-size:0;gap:0;flex:none}header:has(.hback) .brand::before{width:34px;height:34px}header:has(.hback) .who{margin-left:0;min-width:0;font-size:17px;font-weight:700;opacity:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 
 .hsm-upd{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--gold,#ffc21a);background:#17130b;color:#ffe9b8;font:600 15px/1 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 14px rgba(255,194,26,.35);cursor:pointer}
+*{text-overflow:clip!important}

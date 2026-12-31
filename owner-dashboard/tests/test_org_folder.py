@@ -379,6 +379,15 @@ class AccessTab(Base):
         for need in ("async function functionsList", "mx-pfold", "FOLDOPEN", "api/license/admin/options?product=", "Part of every plan", "mainFold"): self.assertIn(need, mjs, need)
         self.assertNotIn("function functionsCard", mjs)
 
+    def test_text_stays_on_one_line_and_the_card_list_is_one_row(self):
+        side, mjs, idx, css = read("sidemenu.js"), read("maccess.js"), read("index.html"), read("maccess.css")
+        for need in ("One line, never cut", "whiteSpace = \"nowrap\"", "fontSize = size"): self.assertIn(need, side, need)
+        self.assertIn("text-overflow:clip!important", read("sidemenu.css"))
+        for need in ("mx-pcs", "mx-pa", "Previous card", "Next card", 'o.textContent = (n ? "● " : "")'): self.assertIn(need, mjs, need)
+        self.assertNotIn('"mx-pc"', mjs); self.assertIn(".mx-pa{", css)
+        self.assertIn('id="evsel"', idx); self.assertNotIn("class=\"chip evf\"", idx)
+        self.assertIn("innerWidth <= 640 ? COLS.over", read("master.js"))
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
