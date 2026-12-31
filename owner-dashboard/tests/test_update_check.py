@@ -224,6 +224,7 @@ class EngineLists(unittest.TestCase):
         self.assertIn("class: 'prodrow'", js); self.assertIn("class: 'pchip'", js); self.assertIn('<details class="info"><summary aria-label="About these switches"', idx)      # one slim row per account, the long text behind an i
         self.assertNotIn('<p class="note">One switch per organization and product.', idx)
         self.assertIn("sets.personal.has(o.org_id) ? h('span', {}) : btn(o, 'phantom', 'Phantom')", js)      # no Phantom switch for a person
+        self.assertIn('#v-master[data-tab="over"] #orgs tr[data-kind="personal"]{display:none}', read("master.css")); self.assertIn("const orgsOnly = shown.filter(o => !o.personal)", read("app.js"))      # Overview lists organizations only
         self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js); self.assertIn("b.organizations.filter(o => !gone.has(o.id))", js)
 
 
@@ -262,6 +263,15 @@ class FaceIdMessages(unittest.TestCase):
         menu = read("sidemenu.js")
         for t in ('e.name === "InvalidStateError"', "This device is already added. Next time press Sign in with Face ID.", 'e.name === "NotAllowedError"', 'e.name === "SecurityError"', "api/passkey/list"): self.assertIn(t, menu)
         self.assertNotIn('catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }', menu)
+
+
+class KeysPage(unittest.TestCase):
+    def test_the_remembered_keys_live_in_keys_and_access_not_on_overview(self):
+        idx, keys, page, app = read("index.html"), read("keys.js"), read("keys.html"), read("app.js")
+        self.assertNotIn('id="keys"', idx); self.assertNotIn('id="keylist"', idx); self.assertNotIn("async function keys()", app); self.assertNotIn("keys();", app)
+        self.assertIn('id="mkeys"', page); self.assertIn('id="kadd"', page); self.assertIn("Remembered keys", page)
+        for t in ("api/keys/add", "api/keys/grant", "api/keys/reveal", "api/keys/revoke", "drawMasterKeys"): self.assertIn(t, keys)
+        for t in ("o.removed || o.archived || o.personal", "DATA.orgs.filter(x => !HIDE.has(x.org_id))", "DATA.requests.filter(q => !HIDE.has(q.org_id))", "iconBtn(PENCIL", "rowx(row, label + ' key of '"): self.assertIn(t, keys)      # removed accounts leave the lists; a key row has a pencil and an x
 
 
 class EngineRow(unittest.TestCase):

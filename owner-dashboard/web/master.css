@@ -291,3 +291,4 @@ body.master header{z-index:50}      /* the Organizations list opens above the ta
 .pchip{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .pchip svg{width:16px;height:16px}.pchip:hover{border-color:var(--gold);color:var(--ink)}
 .pchip.on{background:linear-gradient(180deg,#ffbd3d,#f7a21b);border-color:#f7a21b;color:#1a1204;box-shadow:0 2px 0 #b9730a}
+#v-master[data-tab="over"] #orgs tr[data-kind="personal"]{display:none}      /* Overview lists organizations; a person is listed under Personal */

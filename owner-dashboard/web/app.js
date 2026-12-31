@@ -75,7 +75,8 @@ async function load() {
     $('thSetup').hidden = !me.is_owner; $('thTok').hidden = $('thCost').hidden = $('thRdr').hidden = $('thApp').hidden = !me.is_owner;
     const owner = me.is_owner, all = d.organizations, kept = all.filter(o => !o.removed), shown = kept.filter(o => SHOW_ARCH || !o.archived), nArch = kept.filter(o => o.archived).length;
     d.organizations = shown;
-    const t = {...d.totals, organizations: shown.length, workplaces: shown.reduce((a, o) => a + o.workplaces, 0), people: shown.reduce((a, o) => a + o.people, 0)};
+    const orgsOnly = shown.filter(o => !o.personal);      // the numbers on Overview and Organizations count organizations; the users are in Personal
+    const t = {...d.totals, organizations: orgsOnly.length, workplaces: orgsOnly.reduce((a, o) => a + o.workplaces, 0), people: orgsOnly.reduce((a, o) => a + o.people, 0)};
     clear($('totals')).append(...[['Organizations', fmt(t.organizations)], ['Workplaces', fmt(t.workplaces)], ['People', fmt(t.people)],
       ['Flags this week', fmt(t.flags_week)], ...(t.tokens === undefined ? [] : [['Tokens, 30 days', short(t.tokens)], ['Cost, 30 days', usd(t.cost), t.prices_confirmed ? '' : 'Estimated']])]
       .map(([l, v, tag]) => h('div', {class: 'tot'}, h('b', {}, v), h('span', {}, l), tag ? h('em', {class: 'tag'}, tag) : null)));
@@ -356,36 +357,4 @@ $('swSpeed').addEventListener('click', async () => {
     m.textContent = !r.ok ? 'Could not run.' : j.ok ? 'Claude login: ' + j.seconds.map(s => s + ' s').join(' · ') + (j.seconds[0] > 20 || j.seconds[j.seconds.length - 1] > 20 ? ' · slow' : ' · fast') : (j.message || 'No answer.'); }
   catch (e) { m.textContent = 'Could not run.'; } b.disabled = false; });
 ['swHermit', 'swPhantom', 'swClaude', 'swCodex'].forEach(k => $(k).addEventListener('change', saveSwitches));
-/* ---- keys (owner only): remembered keys, allowed per organization or workplace ---- */
-const KIND = {radar_source: 'Radar source', discord_bot: 'Discord bot', youtube: 'YouTube', reddit: 'Reddit', other: 'Other'};
-async function kpost(path, body) {
-  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'same-origin'});
-  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Could not do that'); return d;
-}
-async function keys() {
-  if (!ME || !ME.is_owner) return; $('keys').hidden = false;
-  try {
-    const [kd, ov] = await Promise.all([api('api/keys'), api('api/overview')]);
-    const orgs = await Promise.all(ov.organizations.map(async o => ({id: o.id, name: o.name, wps: (await api(`api/orgs/${o.id}/workplaces`)).workplaces})));
-    const msg = $('kmsg'), box = clear($('keylist'));
-    if (!kd.keys.length) box.append(h('p', {class: 'empty'}, 'No keys yet. Radar tells Hermit about each new key, or remember one below.'));
-    kd.keys.forEach(k => {
-      const has = (o, w) => k.grants.some(g => g.org_id === o && g.workplace_id === w);
-      const tick = (o, w, text) => { const cb = h('input', {type: 'checkbox', 'aria-label': text}); cb.checked = has(o, w);
-        cb.addEventListener('change', async () => { try { await kpost('api/keys/grant', {id: k.id, org_id: o, workplace_id: w, allowed: cb.checked}); msg.textContent = 'Saved.'; keys(); } catch (e) { msg.textContent = e.message; cb.checked = !cb.checked; } });
-        return h('label', {class: 'tick'}, cb, ' ' + text); };
-      const secret = h('code', {class: 'sec', hidden: true});
-      box.append(h('div', {class: 'wp', style: 'cursor:default'},
-        h('b', {}, k.label), h('small', {}, `${KIND[k.kind] || k.kind} · fingerprint ${k.fingerprint} · ${k.revoked ? 'Revoked' : k.grants.length ? 'Allowed for ' + k.grants.length : 'Not allowed anywhere yet'} · last used ${k.last_used ? new Date(k.last_used * 1000).toLocaleString() : 'never'}`),
-        h('div', {class: 'row'}, h('button', {class: 'ibtn', onclick: async () => { try { const d = await kpost('api/keys/reveal', {id: k.id}); secret.textContent = d.secret; secret.hidden = false; } catch (e) { msg.textContent = e.message; } }}, 'Show key'),
-          h('button', {class: 'ibtn', onclick: async () => { try { await kpost('api/keys/revoke', {id: k.id, revoked: !k.revoked}); keys(); } catch (e) { msg.textContent = e.message; } }}, k.revoked ? 'Restore' : 'Revoke')),
-        secret,
-        ...orgs.map(o => h('div', {class: 'kg'}, h('b', {}, o.name), tick(o.id, 0, 'Whole organization'), ...o.wps.map(w => tick(o.id, w.id, w.name))))));
-    });
-  } catch (e) { if (e.message !== 'signed out') fail($('keylist'), 'Could not load the keys.'); }
-}
-$('kadd').addEventListener('click', async () => {
-  try { await kpost('api/keys/add', {kind: $('kkind').value, label: $('klabel').value, secret: $('ksecret').value}); $('ksecret').value = ''; $('klabel').value = ''; $('kmsg').textContent = 'Remembered. Now allow it below.'; keys(); }
-  catch (e) { $('kmsg').textContent = e.message; }
-});
-load().then(() => { engine(); keys(); if (window.masterInit) masterInit(); }); setInterval(engine, 30000);
+load().then(() => { engine(); if (window.masterInit) masterInit(); }); setInterval(engine, 30000);
