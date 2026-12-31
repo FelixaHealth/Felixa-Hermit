@@ -1,5 +1,5 @@
-"""Routes of the Asclepios practice page, under /api/asclepios/. The owner adds invented chats, chooses the raters, sets the limits and reads the results;
-a chosen rater rates and sees only their own answers. Sign-in and the same-origin check happen in server.py."""
+"""Routes of the Asclepios practice page, under /api/asclepios/. The owner adds invented chats, invites the raters, sets the limits and reads the results;
+an invited rater rates and sees only their own answers. Sign-in and the same-origin check happen in server.py."""
 from __future__ import annotations
 import re
 from urllib.parse import parse_qs, urlsplit
@@ -11,7 +11,7 @@ EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 
 
 def can_rate(who) -> bool:
-    return bool(who) and (who[1] or (who[0].lower() in A.raters() and T.is_teacher(who[0])) or bool(A.spaces_of(who[0])))
+    return bool(who) and (who[1] or bool(A.spaces_of(who[0])))
 
 
 def _state(who) -> dict:
@@ -19,10 +19,9 @@ def _state(who) -> dict:
 
 
 def _admin() -> dict:
-    chosen, seen = A.raters(), set(A.rated())
-    lab = set(T.teachers())
+    people = sorted({e for p in A.projects() for e in p["raters"]} | set(A.rated()))
     return {"chats": A.labelled(), "projects": A.projects(),
-            "people": [{"email": e, "rater_id": T.rater_id(e), "on": e in chosen, "rated": e in seen, "owner": bool((store.get_owner(e) or {"is_owner": 0})["is_owner"])} for e in sorted(lab | chosen | seen)],
+            "people": [{"email": e, "rater_id": T.rater_id(e), "rated": e in set(A.rated())} for e in people],
             "limits": A.limits(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
 
 
@@ -54,7 +53,7 @@ def get(h, p: str, who) -> bool:
         if p == "/api/asclepios/calendar":
             h._json(200, {"sittings": [{**x, "rater_id": T.rater_id(x["email"])} for x in A.sittings()]}); return True
         if p == "/api/asclepios/results":
-            h._json(200, A.results(_email(q.get("a", "")), _email(q.get("b", "")))); return True
+            h._json(200, A.results(_email(q.get("a", "")), _email(q.get("b", "")), int(q["space"]) if q.get("space") else None)); return True
     except LookupError:
         h._err(404, "Not found"); return True
     except ValueError:
@@ -65,7 +64,7 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/raters", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -101,12 +100,6 @@ def post(h, p: str, who) -> bool:
             store.audit(who[0], "asclepios.chat.delete", None, str(b.get("id")))
         elif p == "/api/asclepios/chats/practice":
             A.add_practice()
-        elif p == "/api/asclepios/raters":
-            email = str(b.get("email") or "").strip().lower()
-            if b.get("on") is True and not T.is_teacher(email):
-                raise ValueError("Invite this person to the Training Lab first")
-            A.set_rater(email, b.get("on") is True)
-            store.audit(who[0], "asclepios.rater", None, f"{email} {b.get('on') is True}")
         elif p == "/api/asclepios/limits":
             A.set_limit(str(b.get("key")), b.get("value"))
         elif p == "/api/asclepios/agreed":

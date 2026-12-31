@@ -176,6 +176,13 @@ class Projects(Base):
 
 
 class Spaces(Base):
+    def test_results_keep_projects_apart(self):
+        a, b = A.add_project("One"), A.add_project("Two")
+        first, second = A.add_chat("x", CHAT, a), A.add_chat("y", CHAT, b)
+        for who, tense in (("a@x.org", {1}), ("b@x.org", set())):
+            self.code_all(who, first, tense); self.code_all(who, second); A.lock(who)
+        self.assertEqual([A.results("a@x.org", "b@x.org", s)["codes"]["tension"]["pct"] for s in (a, b, None)], [80, 100, 90])
+
     def test_a_rater_sees_only_their_spaces_and_only_topics_with_questions(self):
         a, b, e = A.add_project("Asclepios"), A.add_project("Gaming"), A.add_project("Care", "empathy")
         ids = [A.add_chat("x", CHAT, p) for p in (a, b, e)]
@@ -231,12 +238,13 @@ class Routes(unittest.TestCase):
     def test_who_sees_what(self):
         self.assertEqual(self.call("GET", "/api/asclepios/state")[0], 401)
         owner, rater = self.sign_in("asc-owner@example.com"), self.sign_in("asc-rater@example.com")
-        self.assertEqual(self.call("GET", "/api/asclepios/state", headers=rater)[0], 404)           # not chosen yet
-        self.assertEqual(self.call("GET", "/asclepios.html", headers=rater)[0], 404)
-        self.assertEqual(self.call("POST", "/api/asclepios/raters", {"email": "asc-rater@example.com", "on": True}, owner)[0], 200)
-        self.assertEqual(self.call("GET", "/asclepios.html", headers=rater)[0], 200)
+        self.assertEqual(self.call("GET", "/api/asclepios/state", headers=rater)[0], 404)           # in no project yet: a Training Lab rater sees nothing here
+        self.assertEqual(self.call("GET", "/research.html", headers=rater)[0], 404)
+        mine = A.add_project("Mine"); A.add_member(mine, "asc-rater@example.com")
+        self.assertEqual(self.call("GET", "/asclepios.html", headers=rater)[2].getheader("Location"), "research.html")
+        self.assertEqual(self.call("GET", "/research.html", headers=rater)[0], 200)
         self.assertEqual(self.call("POST", "/api/asclepios/chats", {"title": "t", "text": CHAT}, owner)[0], 400)      # not ticked as invented
-        self.assertEqual(self.call("POST", "/api/asclepios/chats", {"title": "t", "text": CHAT, "invented": True}, owner)[0], 200)
+        self.assertEqual(self.call("POST", "/api/asclepios/chats", {"title": "t", "text": CHAT, "invented": True, "project": mine}, owner)[0], 200)
         self.assertEqual(self.call("GET", "/api/asclepios/admin", headers=rater)[0], 404)
         self.assertEqual(self.call("GET", "/api/asclepios/calendar", headers=rater)[0], 404)
         self.assertEqual(self.call("GET", "/api/asclepios/calendar", headers=owner)[0], 200)
@@ -260,15 +268,17 @@ class Routes(unittest.TestCase):
             self.assertEqual(s, 200); token = d["link"].split("?t=")[1]
             self.assertEqual(mails[-1][2], "connect@felixahealth.com")
             self.assertEqual(self.call("GET", "/join.html")[0], 200)
+            s, d, _ = self.call("GET", "/research.webmanifest")
+            self.assertEqual((s, d["start_url"], d["display"]), (200, "research.html", "standalone"))
             self.assertEqual(self.call("POST", "/api/asclepios/join/look", {"token": token})[1], {"email": "new@example.com"})
             s, _, r = self.call("POST", "/api/asclepios/join/use", {"token": token})
             me = {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
-            self.assertEqual((s, self.call("GET", "/asclepios.html", headers=me)[0]), (200, 200))
+            self.assertEqual((s, self.call("GET", "/research.html", headers=me)[0]), (200, 200))
             self.assertEqual((mails[-1][0], mails[-1][2]), ("asc-owner@example.com", "connect@felixahealth.com"))
             self.assertIn("new@example.com", mails[-1][1])
             told = len(mails); self.call("GET", "/api/asclepios/state", headers=me)
             self.assertEqual(len(mails), told)                                                        # told once
-            self.assertEqual(self.call("GET", "/", headers=me)[2].getheader("Location"), "asclepios.html")
+            self.assertEqual(self.call("GET", "/", headers=me)[2].getheader("Location"), "research.html")
             self.assertEqual(self.call("GET", "/api/asclepios/admin", headers=me)[0], 404)
             self.assertEqual(self.call("GET", "/teach.html", headers=me)[0], 404)
             self.assertEqual(self.call("POST", "/api/asclepios/join/use", {"token": token})[0], 404)      # once only

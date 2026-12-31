@@ -1,17 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#06080c"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<title>Join · Felixa</title><link rel="icon" type="image/png" href="icons/teach-favicon-64.png"><link rel="apple-touch-icon" href="icons/teach-apple-180.png"><link rel="stylesheet" href="login.css?v=8"></head>
+<title>Join · Felixa</title><link rel="icon" type="image/png" href="icons/teach-favicon-64.png"><link rel="apple-touch-icon" href="icons/teach-apple-180.png"><link rel="manifest" href="research.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Research Lab"><link rel="stylesheet" href="login.css?v=8"></head>
 <body class="mlogin join"><main class="frame">
 <div class="ttl"><h1 id="title">Sign in</h1></div>
 <p id="who" class="who"></p>
 <button type="button" class="go" id="join" hidden>Join</button>
 <button type="button" class="go" id="setup" hidden>Set up Face ID or fingerprint</button>
-<a class="lnk" id="skip" href="asclepios.html" hidden>Skip</a>
+<a class="lnk" id="skip" href="research.html" hidden>Skip</a>
 <div id="signin" hidden>
  <button type="button" class="face" id="face" hidden>Face ID or fingerprint</button>
  <form id="f1" novalidate><input id="email" type="email" placeholder="Your e-mail" aria-label="Your e-mail" autocomplete="username webauthn" autocapitalize="none" required><button class="go" type="submit">Send me a code</button></form>
  <form id="f2" novalidate hidden><input id="code" placeholder="6-digit code" aria-label="6-digit code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><button class="go" type="submit">Sign in</button></form>
- <p><a class="lnk" href="login.html">Sign in with a password</a></p>
+ <p><a class="lnk" id="pwlink" href="login.html">Sign in with a password</a></p>
 </div>
 <p id="err" class="error" role="alert" hidden></p>
-</main><script src="join.js?v=1"></script></body></html>
+</main><script src="join.js?v=2"></script></body></html>

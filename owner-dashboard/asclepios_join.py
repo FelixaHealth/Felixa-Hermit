@@ -26,7 +26,7 @@ def invite(pid: int, email: str, by: str) -> dict:
     space = A.space(pid)
     u = store.get_owner(email)
     if u and u["is_owner"]:
-        raise ValueError("An owner rates every space already")
+        raise ValueError("An owner rates every project already")
     if not u:
         store.put_owner(email, auth.hash_password(auth.new_token()), None, is_owner=False)
         with A.db() as c:
@@ -41,16 +41,16 @@ def invite(pid: int, email: str, by: str) -> dict:
             c.execute("DELETE FROM links WHERE email=? OR expires<?", (email, int(time.time())))
             c.execute("INSERT INTO links VALUES(?,?,?)", (auth.token_hash(token), email, int(time.time()) + LINK_HOURS * 3600))
         link, step = f"{config.PUBLIC_URL}/join.html?t={token}", f"Open the link, tap Join, then set up Face ID or your fingerprint. The link works once, for {LINK_HOURS} hours."
-        later = f"Next time open {config.PUBLIC_URL}/asclepios.html. Use Face ID or your fingerprint, or ask for a code by e-mail."
+        later = f"Next time open {config.PUBLIC_URL}/research.html. Use Face ID or your fingerprint, or ask for a code by e-mail."
     else:
-        link, step = f"{config.PUBLIC_URL}/asclepios.html", "Open the link and sign in as you usually do."
+        link, step = f"{config.PUBLIC_URL}/research.html", "Open the link and sign in as you usually do."
         later = ""
     rid = T.rater_id(email)
     subject = f"Your invitation to rate: {space['name']}"
     body = (f"Hello,\n\nYou are invited to rate chats in {space['name']} ({space['topic']}). Your rater ID is {rid}.\n\n{step}\n{link}\n\n{later}\n\n"
             f"Keep every chat confidential. Do not copy, share or discuss them.\n\nQuestions: write to {config.MASTER_EMAIL}.\n")
     html = mail_html.to_customer(subject, f"{step} {later} Keep every chat confidential. Questions: write to {config.MASTER_EMAIL}.",
-                                 [("Space", space["name"]), ("Topic", space["topic"].capitalize()), ("Your rater ID", rid)], "Join", link)
+                                 [("Project", space["name"]), ("Topic", space["topic"].capitalize()), ("Your rater ID", rid)], "Join", link)
     status = mailout.send(email, subject, body, "invite", html=html, sender=config.SEND_FROM)
     return {"mail": status, **({} if status == "sent" else {"link": link})}
 
