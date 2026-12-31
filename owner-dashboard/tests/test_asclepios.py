@@ -113,8 +113,10 @@ class Derived(Base):
         out = A.followed_of(msgs, codes, lim)
         self.assertEqual(out[2], {"resp": "supportive", "later": "n", "restored": "y"})
         self.assertEqual(out[3], {"repair": "accepted"})
+        for key in ("incident", "incivility"):                                                  # an attack or rudeness rejects the repair and reads as a hostile reply
+            self.assertEqual(A.followed_of(msgs, {**codes, 4: {**NO, key: "y"}}, lim)[3], {"repair": "rejected"})
+            self.assertEqual(A.followed_of(msgs, {**codes, 2: {**NO, key: "y"}}, lim)[1]["resp"], "hostile")
         codes[4]["incident"] = "y"
-        self.assertEqual(A.followed_of(msgs, codes, lim)[3], {"repair": "rejected"})
         self.assertEqual(A.followed_of(msgs[:3], {n: codes[n] for n in (1, 2, 3)}, lim)[3], {"repair": "unanswered"})
 
     def test_agreement_and_consensus_keep_the_originals(self):

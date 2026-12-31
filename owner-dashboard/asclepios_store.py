@@ -308,7 +308,8 @@ def followed_of(msgs: list, codes: dict, lim: dict) -> dict:
     """What followed each tense or calming message, worked out from everyone's answers: {n: {repair, resp, later, restored}}."""
     ex, out = exchanges(msgs, lim["silence"]), {}
     attack = lambda n: any(codes[n][k] == "y" for k in ATTACK)
-    tense = lambda n: attack(n) or codes[n]["tension"] == "y"
+    hostile = lambda n: attack(n) or codes[n]["incivility"] == "y"                   # an attack or rudeness
+    tense = lambda n: hostile(n) or codes[n]["tension"] == "y"
     who = lambda n: msgs[n - 1]["who"]
 
     def after(n: int) -> list:                                  # the later messages of the same exchange and conversation
@@ -328,18 +329,18 @@ def followed_of(msgs: list, codes: dict, lim: dict) -> dict:
             if who(n) in inside:
                 to = who(msgs[n - 1]["reply"]) if msgs[n - 1].get("reply") else next((who(k) for k in reversed(earlier) if who(k) != who(n)), None)
                 k = answer(n, to)
-                row["repair"] = "unanswered" if k is None else "rejected" if attack(k) else "accepted"
+                row["repair"] = "unanswered" if k is None else "rejected" if hostile(k) else "accepted"
             else:                                               # from outside the conflict: the next messages decide
                 near = after(n)[:lim["outsider"]]
-                row["repair"] = "unanswered" if not near else "rejected" if any(map(attack, near)) else "accepted"
+                row["repair"] = "unanswered" if not near else "rejected" if any(map(hostile, near)) else "accepted"
         if tense(n):
             k = answer(n)
-            row["resp"] = "none" if k is None else "hostile" if attack(k) else "supportive" if codes[k]["kind"] == "y" else "constructive" if codes[k]["helpful"] == "y" else "neutral"
+            row["resp"] = "none" if k is None else "hostile" if hostile(k) else "supportive" if codes[k]["kind"] == "y" else "constructive" if codes[k]["helpful"] == "y" else "neutral"
             if k is not None:
                 near = after(k)[:lim["followed"]]
                 row["later"] = "y" if any(codes[j]["deesc"] == "y" and who(j) != who(k) for j in near) else "n"
                 calm = {who(j) for j in near if not tense(j)}
-                row["restored"] = "y" if {who(n), who(k)} <= calm and not any(attack(j) and who(j) in (who(n), who(k)) for j in near) else "n"
+                row["restored"] = "y" if {who(n), who(k)} <= calm and not any(hostile(j) and who(j) in (who(n), who(k)) for j in near) else "n"
         if row:
             out[n] = row
     return out

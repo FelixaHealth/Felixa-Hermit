@@ -1,16 +1,16 @@
 /* Asclepios practice: one message at a time, later messages hidden. After the lock each chat shows its marks. The owner also adds chats, picks raters, sets limits and reads agreement. */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* One question at a time: every message gets the same ten. The definitions behind "i" are the escalation model's. */
+/* One question at a time: every message gets the same ten, worded as in the study codebook. The definitions of tension and de-escalation are the approved wording. */
 const CODES = [
-  ["tension", "Tension", "Does the mood get colder or more tense here?", "Shorter, less friendly, annoyed, sarcastic, vague, hurt, ignoring someone or saying no, while nobody is attacked."],
-  ["incident", "Incident", "Is a person blamed, put down, threatened, or pushed after saying no?", "A person becomes the target: blamed, belittled, threatened or pressed against a clear no."],
-  ["escalation", "Escalation", "Does an attack get worse here: someone hits back, the attack gets stronger, or another person joins?", "After an attack, the exchange goes two ways or widens: the other side hits back, the first attacker raises the intensity, or other people join in."],
-  ["breakdown", "Breakdown", "Does the chat stop working here?", "Open abuse or hate, one side leaving after a fight, or a final “do it or else”."],
-  ["deesc", "De-escalation", "Does this message try to calm things down or offer a way forward?", "An apology, backing down, asking to stop, suggesting a break, a fair offer, or kindness in reply to hostility."],
-  ["kind", "Kind", "Is it kind or supportive towards someone?", "Acknowledges a concern or feelings, reassures, thanks or apologises."],
-  ["helpful", "Helpful", "Does it try to solve the problem?", "A calm question, a solution, a pause or a next step."],
-  ["incivility", "Incivility", "Is it rude to someone, without an open insult or threat?", "Rude or disrespectful towards a person, at a low level and without an open insult or threat."],
+  ["tension", "Tension", "Does someone sound upset, hurt, worried, annoyed or dismissive?", "The message contains observable signs of interpersonal strain, such as expressed worry about the interaction, hurt, irritation, indirect personal criticism, resentful agreement, dismissiveness or explicit concern about existing tension. The message itself must support the classification, read in the context of earlier messages. Ordinary clarification, operational instructions, task-related concern, brevity, grammatical errors and unfamiliar expressions do not count on their own. An open insult or interpersonal threat alone does not count, because it is assessed under the separate escalation criteria."],
+  ["incident", "Incident", "Is a person blamed, put down, threatened, or pushed after saying no?", "Blame aimed at a person, a personal insult, humiliation or ridicule, repeated pressure after a refusal, punishment for disagreeing or refusing, or a threat."],
+  ["escalation", "Escalation", "Does an attack get worse, because someone hits back, it gets stronger, or another person joins?", "Counted only after an incident."],
+  ["breakdown", "Breakdown", "Does the chat stop working, with open abuse, someone leaving, or a final demand?", "The exchange can no longer work as a conversation."],
+  ["deesc", "De-escalation", "Does the message try to calm things down or offer a way forward?", "The message contains an observable response to existing interpersonal tension, such as acknowledging another person’s concern, validating feelings, apologising, expressing appreciation or reassurance, using non-hostile humour, proposing a pause or constructive next step, or explicitly respecting a request to stop. It qualifies only when tension is evident in the current or earlier messages. Routine politeness does not count. A message that also contains a personal attack does not qualify. Classification does not require evidence that tension later decreased."],
+  ["kind", "Supportive", "Does it acknowledge feelings, reassure, thank or apologise?", "Acknowledges a concern or feelings, reassures, thanks or apologises."],
+  ["helpful", "Constructive", "Does it offer a calm question, a solution, a pause or a next step?", "Deals with the problem."],
+  ["incivility", "Incivility", "Is it rude, without an open insult or threat?", "Rude or disrespectful towards a person, at a low level: sarcasm at someone’s expense, a belittling remark, brushing a contribution aside or mocking politeness."],
   ["withdrawal", "Withdrawal", "Does someone want less contact with the others?", "A visible drop in a person’s contact with others, in this message or the earlier ones. Silence alone does not count."],
   ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "Blames one person or small group for a shared problem, without support in the conversation."],
 ];
