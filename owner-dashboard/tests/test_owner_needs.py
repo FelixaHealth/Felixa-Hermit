@@ -1,0 +1,87 @@
+"""What asks for the owner is listed, marked done by hand and mailed again until it is done; the owner keeps a note and writes mails to one account."""
+import os, sys, time, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_license import Base
+import licensing as L
+
+
+class OwnerNeeds(Base):
+    def owner(self):                                  # one sign-in for a whole test
+        if getattr(self, "_oh", None) is None: self._oh = super().owner()
+        return self._oh
+
+    def tearDown(self):
+        self._oh = None; super().tearDown()
+
+    def get(self, path):
+        return self.call("GET", path, headers=self.owner())
+
+    def post(self, path, body):
+        return self.call("POST", path, body, headers=self.owner())
+
+    def request(self):
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Bo Test", "email": f"bo{time.time_ns()}@example.com", "org_name": f"Needs {time.time_ns()}"}); self.assertEqual(s, 201, d)
+        return d["request_id"]
+
+    def mails(self, subject_part):
+        return [m for m in self.outbox() if subject_part in m["subject"]]
+
+    def test_a_request_is_listed_until_it_is_marked_done_and_the_owner_is_mailed_again_until_then(self):
+        rid = self.request()
+        needs = self.get("/api/license/admin/needs")[1]["needs"]; mine = [n for n in needs if n["kind"] == "request" and n["token"] == rid]; self.assertEqual(len(mine), 1)
+        before = len(self.mails("Needs you"))
+        self.assertGreaterEqual(L.send_owner_reminders(), 1); self.assertEqual(len(self.mails("Needs you")), before + 1)
+        self.assertEqual(L.send_owner_reminders(), 0)                                               # not again at once
+        later = int(time.time()) + 13 * 3600
+        self.assertGreaterEqual(L.send_owner_reminders(later), 1); self.assertEqual(len(self.mails("Needs you")), before + 2)      # again after the interval
+        n = mine[0]
+        self.assertEqual(self.post("/api/license/admin/need-done", {"org_id": n["org_id"], "kind": n["kind"], "token": n["token"]})[0], 200)
+        self.assertFalse([x for x in self.get("/api/license/admin/needs")[1]["needs"] if x["token"] == rid])
+        self.assertEqual(len([x for x in self.get("/api/license/admin/needs")[1]["needs"] if x["token"] == rid]), 0)      # done: it is not listed and not mailed again
+
+    def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
+        org = self.signup()["org_id"]
+        self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})
+        items = [n for n in self.get("/api/license/admin/needs")[1]["needs"] if n["org_id"] == org]
+        self.assertEqual([n["kind"] for n in items if n["kind"] == "unpaid"], ["unpaid"])
+        u = next(n for n in items if n["kind"] == "unpaid")
+        self.post("/api/license/admin/need-done", {"org_id": org, "kind": "unpaid", "token": u["token"]})
+        self.assertFalse([n for n in self.get("/api/license/admin/needs")[1]["needs"] if n["org_id"] == org and n["kind"] == "unpaid"])
+        self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 1000, "label": "More"})
+        self.assertTrue([n for n in self.get("/api/license/admin/needs")[1]["needs"] if n["org_id"] == org and n["kind"] == "unpaid"])      # a new balance asks again
+        self.admin_set(org, trial_ends=int(time.time()) + 86400)
+        self.assertTrue([n for n in self.get("/api/license/admin/needs")[1]["needs"] if n["org_id"] == org and n["kind"] == "ending"])
+
+    def test_a_key_request_is_an_item_too(self):
+        import keys
+        org = self.signup()["org_id"]; keys.request(org, "ana@example.com", "youtube")
+        items = [n for n in self.get("/api/license/admin/needs")[1]["needs"] if n["org_id"] == org and n["kind"] == "keyreq"]
+        self.assertEqual(len(items), 1); self.assertIn("YouTube", items[0]["text"])
+
+    def test_the_owner_routes_are_closed_to_everybody_else(self):
+        for m, p, b in (("GET", "/api/license/admin/needs", None), ("POST", "/api/license/admin/need-done", {"kind": "x", "token": "y"}), ("GET", "/api/license/admin/note?org_id=x", None), ("POST", "/api/license/admin/mail", {})):
+            self.assertEqual(self.call(m, p, b)[0], 401, p); self.assertEqual(self.call(m, p, b, headers=self.viewer())[0], 403, p)
+
+    def test_a_note_is_kept_per_account_and_cleared_with_an_empty_text(self):
+        org = self.signup()["org_id"]
+        self.assertEqual(self.get(f"/api/license/admin/note?org_id={org}")[1]["note"], "")
+        self.assertEqual(self.post("/api/license/admin/note", {"org_id": org, "note": "Call on Monday"})[0], 200)
+        self.assertEqual(self.get(f"/api/license/admin/note?org_id={org}")[1]["note"], "Call on Monday")
+        self.assertEqual(self.post("/api/license/admin/note", {"org_id": org, "note": "x" * 2001})[0], 400)
+        self.post("/api/license/admin/note", {"org_id": org, "note": "  "}); self.assertEqual(self.get(f"/api/license/admin/note?org_id={org}")[1]["note"], "")
+        self.assertEqual(self.get("/api/license/admin/note?org_id=nobody")[0], 404)
+
+    def test_the_owner_writes_to_an_address_of_the_account_only(self):
+        d = self.signup(email="contact@example.com"); org = d["org_id"]
+        s, t, _ = self.get(f"/api/license/admin/mail?org_id={org}"); self.assertEqual(s, 200); self.assertIn("contact@example.com", [x["email"] for x in t["to"]])
+        before = len(self.mails("Hello from us"))
+        s, r, _ = self.post("/api/license/admin/mail", {"org_id": org, "to": "contact@example.com", "subject": "Hello from us", "body": "A short note.\nSecond line."}); self.assertEqual(s, 200, r)
+        sent = self.mails("Hello from us"); self.assertEqual(len(sent), before + 1)
+        self.assertIn("A short note.", sent[0]["body"]); self.assertIn("The Felixa Health team", sent[0]["body"])
+        for bad in ({"to": "stranger@example.com"}, {"subject": ""}, {"body": " "}):
+            body = {"org_id": org, "to": "contact@example.com", "subject": "Hi", "body": "Text", **bad}; self.assertEqual(self.post("/api/license/admin/mail", body)[0], 400, bad)
+        sent_list = self.get(f"/api/license/admin/mail?org_id={org}")[1]["sent"]; self.assertEqual((sent_list[0]["to"], sent_list[0]["subject"]), ("contact@example.com", "Hello from us"))
+
+
+if __name__ == "__main__":
+    unittest.main()

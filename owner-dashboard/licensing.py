@@ -1715,6 +1715,20 @@ def admin_get(h, p: str) -> None:
             rows = c.execute("SELECT id, ts, kind, org_id, text, read FROM lic_events ORDER BY id DESC LIMIT 200").fetchall()
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
             return h._json(200, {"events": [dict(r) for r in rows], "unread": unread})
+        if p == "/api/license/admin/needs":                  # what asks for the owner, until it is marked done
+            return h._json(200, {"needs": _need_items(c, _now())})
+        if p == "/api/license/admin/note":                   # the owner's private note about one account
+            org = q.get("org_id", "")
+            if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org,)).fetchone():
+                return h._err(404, "Not found")
+            r = c.execute("SELECT value FROM lic_settings WHERE key=?", (f"note:{org}",)).fetchone()
+            return h._json(200, {"note": r["value"] if r else ""})
+        if p == "/api/license/admin/mail":                   # who may be written to for one account, and what was sent
+            org = q.get("org_id", "")
+            if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org,)).fetchone():
+                return h._err(404, "Not found")
+            sent = [{"ts": r["ts"], "to": r["target"].split("\n", 1)[0], "subject": (r["target"].split("\n", 1) + [""])[1]} for r in c.execute("SELECT ts, target FROM audit WHERE org_id=? AND action='lic.mail' ORDER BY id DESC LIMIT 20", (org,)).fetchall()]
+            return h._json(200, {"to": _mail_targets(c, org), "sent": sent})
         if p == "/api/license/admin/usage":                  # reports counted for one account, by day, week or month
             org = q.get("org_id", "")
             if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org,)).fetchone():
@@ -1810,6 +1824,28 @@ def admin_post(h, p: str) -> None:
                     return h._err(404, "That address is not on the list")
                 store_audit(c, me, "lic.newsletter_remove", None, email)
                 return h._json(200, {"ok": True})
+            if p == "/api/license/admin/need-done":
+                org, kind, token = b.get("org_id"), str(b.get("kind") or ""), str(b.get("token") or "")
+                n = {"org_id": org if isinstance(org, str) and org else None, "kind": kind, "token": token}
+                if not kind or not token or len(kind) > 20 or len(token) > 64:
+                    raise ValueError("Say which item is done")
+                c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES(?,?)", (_need_key("needdone", n), str(_now())))
+                store_audit(c, me, "lic.need_done", n["org_id"], kind)
+                return h._json(200, {"ok": True})
+            if p == "/api/license/admin/note":
+                org, note = str(b.get("org_id") or ""), b.get("note")
+                if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org,)).fetchone():
+                    return h._err(404, "Not found")
+                if not isinstance(note, str) or len(note) > 2000:
+                    raise ValueError("A note is text of at most 2000 characters")
+                if note.strip():
+                    c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES(?,?)", (f"note:{org}", note.strip()))
+                else:
+                    c.execute("DELETE FROM lic_settings WHERE key=?", (f"note:{org}",))
+                store_audit(c, me, "lic.note", org, None)
+                return h._json(200, {"ok": True})
+            if p == "/api/license/admin/mail":
+                return _admin_mail(h, c, me, b)
             if p == "/api/license/admin/events/read":
                 org = b.get("org_id")
                 if isinstance(org, str) and org: c.execute("UPDATE lic_events SET read=1 WHERE org_id=?", (org,))      # one account's news is read
@@ -1974,6 +2010,43 @@ def _admin_set(h, c, me: str, b: dict) -> None:
     _event(c, "set", org_id, f"{row['org_name']}: {', '.join(names)} changed by the owner.", None)
     _tell_access(c, org_id, before, now)
     return h._json(200, row)
+
+
+def _mail_targets(c, org_id: str) -> list:
+    """The addresses an e-mail may go to for one account: its contact, its members and the people who asked for it."""
+    out, seen = [], set()
+    def add(email, label):
+        e = (email or "").strip().lower()
+        if e and e not in seen and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", e):
+            seen.add(e); out.append({"email": e, "label": label})
+    lic = c.execute("SELECT contact_email, contact_name FROM licenses WHERE org_id=?", (org_id,)).fetchone()
+    if lic:
+        add(lic["contact_email"], lic["contact_name"] or "Contact")
+    for r in c.execute("SELECT email, role FROM memberships WHERE org_id=? ORDER BY email", (org_id,)).fetchall():
+        add(r["email"], r["role"])
+    for r in c.execute("SELECT email, name FROM lic_requests WHERE org_id=? OR renew_org=? ORDER BY ts DESC", (org_id, org_id)).fetchall():
+        add(r["email"], r["name"] or "Requested")
+    return out
+
+
+def _admin_mail(h, c, me: str, b: dict) -> None:
+    """A mail the owner writes to one account: only to an address that belongs to it, in the house look, signed by the Felixa Health team."""
+    org_id = str(b.get("org_id") or "")
+    o = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()
+    if not o:
+        return h._err(404, "Not found")
+    to = str(b.get("to") or "").strip().lower()
+    subject, body = _text(b, "subject", 1, 120), b.get("body")
+    if to not in {t["email"] for t in _mail_targets(c, org_id)}:
+        raise ValueError("Choose an address of this account")
+    if not subject:
+        raise ValueError("Write a subject of 1 to 120 characters")
+    if not isinstance(body, str) or not 1 <= len(body.strip()) <= 5000:
+        raise ValueError("Write a message of 1 to 5000 characters")
+    body = body.strip() + "\n\nBest regards,\nThe Felixa Health team\n"
+    _mail(to, subject, body, "license_custom", mail_html.from_text(subject, body.rsplit("\n\nBest regards", 1)[0], "hermit"))
+    store_audit(c, me, "lic.mail", org_id, to + "\n" + subject)
+    return h._json(200, {"ok": True, "to": to})
 
 
 def _admin_ledger(h, c, me: str, b: dict) -> None:
@@ -2678,11 +2751,80 @@ def send_trial_reminders(now: int | None = None) -> int:
     return sent
 
 
+# ---------- what asks for the owner: listed, marked done by hand, and mailed again until it is done
+OWNER_REMIND_HOURS = 12                                  # an open item is mailed to the owner this often until it is marked done
+
+
+def _need_items(c, now: int) -> list:
+    """Everything that asks for the owner now: [{org_id, org_name, kind, token, text}]. A token names this one case (a request, an end date, a balance), so a new case is a new item."""
+    out, arch, owners = [], {r["key"][9:] for r in c.execute("SELECT key FROM lic_settings WHERE key LIKE 'archived:%'").fetchall()}, owner_org_ids(c)
+    names = {r["id"]: r["name"] for r in c.execute("SELECT id, name FROM orgs").fetchall()}
+    for r in c.execute("SELECT id, org_id, renew_org, org_name FROM lic_requests WHERE status='pending' ORDER BY ts").fetchall():
+        org = r["renew_org"] or r["org_id"]
+        if org in arch:
+            continue
+        out.append({"org_id": org, "org_name": names.get(org) or r["org_name"], "kind": "request", "token": r["id"], "text": "A request waits for your answer"})
+    soon = now + 3 * DAY                                  # only the licences that can ask for something are read in full
+    cand = {r["org_id"] for r in c.execute("SELECT org_id FROM licenses WHERE removed IS NULL AND (setup='pending' OR removal_requested IS NOT NULL OR (trial_ends IS NOT NULL AND trial_ends<=?) OR (paid_until IS NOT NULL AND paid_until<=?))", (soon, soon)).fetchall()}
+    cand |= {r["org_id"] for r in c.execute("SELECT DISTINCT org_id FROM lic_ledger").fetchall()}
+    for org_id in sorted(cand & set(names)):
+        if org_id in arch:
+            continue
+        row = _org_row(c, org_id, now)
+        if not row or row.get("removed"):
+            continue
+        nm = row["org_name"]
+        if row["state"] == "setup":
+            out.append({"org_id": org_id, "org_name": nm, "kind": "setup", "token": "setup", "text": "Waiting for set-up"})
+        end = row["paid_until"] if row["state"] == "active" else row["trial_ends"]
+        left = math.ceil((end - now) / DAY) if end else None
+        if org_id not in owners and ((row["state"] in ("trial", "active") and left is not None and left <= 3) or (row["state"] == "locked" and row["reason"] in ("trial_ended", "payment_overdue"))):
+            out.append({"org_id": org_id, "org_name": nm, "kind": "ending", "token": str(end or 0), "text": "Ends in %d day%s" % (left, "" if left == 1 else "s") if left is not None and left > 0 else "Time has ended"})
+        if row["balance_cents"] > 0:
+            out.append({"org_id": org_id, "org_name": nm, "kind": "unpaid", "token": str(row["balance_cents"]), "text": "Unpaid: " + _money(row["balance_cents"], row["currency"])})
+        if row["removal_requested"]:
+            out.append({"org_id": org_id, "org_name": nm, "kind": "removal", "token": str(row["removal_requested"]), "text": "Asks to be removed"})
+    try:                                                   # the key requests live in the same database: read them on this connection (another one would wait for this write lock)
+        import keys
+        for k in c.execute("SELECT r.id, r.org_id, r.source, o.name AS org_name FROM key_requests r JOIN orgs o ON o.id=r.org_id WHERE r.status='pending'").fetchall():
+            if k["org_id"] not in arch:
+                out.append({"org_id": k["org_id"], "org_name": k["org_name"], "kind": "keyreq", "token": k["id"], "text": "Asks for " + keys.LABEL.get(k["source"], k["source"])})
+    except Exception:
+        log.exception("key requests for the needs list")
+    done = {r["key"] for r in c.execute("SELECT key FROM lic_settings WHERE key LIKE 'needdone:%'").fetchall()}
+    return [n for n in out if _need_key("needdone", n) not in done]
+
+
+def _need_key(prefix: str, n: dict) -> str:
+    return f"{prefix}:{n['org_id'] or '-'}:{n['kind']}:{n['token']}"
+
+
+def send_owner_reminders(now: int | None = None) -> int:
+    """One mail to the owner that lists every open item that is due, and again every OWNER_REMIND_HOURS until each is marked done. Returns how many items it listed."""
+    now = int(now if now is not None else time.time())
+    with _db(immediate=True) as c:
+        due = []
+        for n in _need_items(c, now):
+            last = c.execute("SELECT value FROM lic_settings WHERE key=?", (_need_key("needmail", n),)).fetchone()
+            if not last or now - int(last["value"]) >= OWNER_REMIND_HOURS * 3600:
+                due.append(n)
+        if not due:
+            return 0
+        fields = [(n["org_name"] or "A new customer", n["text"]) for n in due][:40]
+        word = "item waits" if len(due) == 1 else "items wait"
+        _notify(f"Needs you: {len(due)} {word}", mail_html.text("Needs you", f"{len(due)} {word} for you. This mail comes again until each one is marked done.", fields, "Open Manage Access", f"{config.PUBLIC_URL}/#access"), "license_needs",
+                mail_html.render("hermit", "Needs you", f"{len(due)} {word} for you. This mail comes again until each one is marked done.", fields, "Open Manage Access", f"{config.PUBLIC_URL}/#access"))
+        for n in due:
+            c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES(?,?)", (_need_key("needmail", n), str(now)))
+        return len(due)
+
+
+
 def start_trial_reminders(every: int = 3600) -> threading.Thread:
     """Once an hour: note what ran out (and mail the master), send the customer reminders that are due, and send again the master's mails that did not go through."""
     def loop():
         while True:
-            for name, job in (("licence watch", watch_states), ("trial reminders", send_trial_reminders), ("owner mail retry", lambda: mailer.retry_failed(config.MASTER_EMAIL))):
+            for name, job in (("licence watch", watch_states), ("trial reminders", send_trial_reminders), ("owner reminders", send_owner_reminders), ("owner mail retry", lambda: mailer.retry_failed(config.MASTER_EMAIL))):
                 try:
                     n = job()
                     if n:

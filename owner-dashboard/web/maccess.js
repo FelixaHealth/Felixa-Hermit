@@ -11,7 +11,7 @@
     star: "M12 3l2.800 5.700 6.200.9-4.500 4.400 1 6.200L12 17.200 6.500 20.200l1-6.200L3 9.600l6.200-.9z", key: "M14.500 9.500a4.500 4.500 0 1 1-1.300-3.200L21 14.100V17h-2.900v-1.700h-1.700V13.600h-1.700L11 11.900",
     phone: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2", out: "M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9",
     pause: "M8 5v14M16 5v14", play: "M8 5v14l11-7z", check: "M5 12l5 5L20 7", x: "M6 6l12 12M18 6L6 18", edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", box: "M3 5h18v4H3zM5 9v10h14V9M10 13h4",
-    back: "M15 5l-7 7 7 7", open: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", gear: "M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.500-2-3.400-2.300 1a7.600 7.600 0 0 0-2.600-1.500L14 2.600h-4l-.5 2.500A7.600 7.600 0 0 0 6.900 6.600l-2.300-1-2 3.400 2 1.500a7.700 7.700 0 0 0 0 3l-2 1.500 2 3.400 2.300-1a7.600 7.600 0 0 0 2.600 1.500l.5 2.500h4l.5-2.500a7.600 7.600 0 0 0 2.600-1.500l2.300 1 2-3.400z",
+    back: "M15 5l-7 7 7 7", copy: "M9 9h10v11H9zM5 15V4h10", open: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", gear: "M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.500-2-3.400-2.300 1a7.600 7.600 0 0 0-2.600-1.500L14 2.600h-4l-.5 2.500A7.600 7.600 0 0 0 6.900 6.600l-2.300-1-2 3.400 2 1.500a7.700 7.700 0 0 0 0 3l-2 1.500 2 3.400 2.300-1a7.600 7.600 0 0 0 2.600 1.500l.5 2.500h4l.5-2.500a7.600 7.600 0 0 0 2.600-1.500l2.300 1 2-3.400z",
   };
   const icon = (d) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.9"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true"); const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); s.append(p); return s; };
   const ibtn = (d, title, cls, fn) => { const b = el("button", "mx-i " + (cls || "")); b.type = "button"; b.title = title; b.setAttribute("aria-label", title); b.append(icon(d)); b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); fn(e); }); return b; };
@@ -26,36 +26,32 @@
   const AUDIT = { "lic.set": "Settings changed", "lic.remove": "Removed", "lic.restore": "Brought back", "lic.archive": "Archived", "lic.unarchive": "Taken out of the archive", "lic.request_approve": "Request approved", "lic.request_deny": "Request denied", "lic.activate": "Device added", "lic.activate_owner": "Device added with the owner code", "lic.vip": "Felixa VIP time added", "lic.edit": "Details edited", "lic.wizard": "Wizard functions changed", "lic.workplace": "Workplace changed", "lic.code": "Code made", "lic.ledger": "Money entry recorded", "source.remove": "Key removed", "source.set": "Key saved", "key.approve": "Key request approved", "key.deny": "Key request denied", "purchase.deciphier": "Decipher purchase recorded", "addon.on": "Product switched on", "addon.off": "Product switched off", "lic.setup_confirm": "Set-up confirmed" };
   const plain = (it) => { if (it.kind !== "audit") return it.text; const m = it.text.match(/^[^:]*:\s*(\S+)\s*(.*)$/); if (!m) return it.text; return (AUDIT[m[1]] || m[1].replace(/[._]/g, " ")) + (m[2] ? " (" + m[2] + ")" : ""); };
 
-  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0, NOTE = "", PAGE = 0, PRODUCTS = {}, GO = null;
+  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0, NOTE = "", PAGE = 0, PRODUCTS = {}, GO = null, REQS = [];
 
-  function needsOf(r, ctx) {                                  // what asks for the owner, as small lights: [{ic, text, hot, orange}]
-    const n = [], o = r.o;
-    if (r.pending) n.push({ ic: "inbox", text: "Request to approve", hot: true });
-    if (r.standalone) return n;
-    const ev = ctx.unread[o.org_id] || {};
-    if (o.state === "setup") n.push({ ic: "setup", text: "Waiting for set-up", hot: true });
-    const end = o.state === "active" ? o.paid_until : o.trial_ends, left = end ? Math.ceil((end - Date.now() / 1000) / 86400) : null;
-    if ((o.state === "trial" || o.state === "active") && left != null && left <= 3) n.push({ ic: "clock", text: left <= 0 ? "Ends today" : "Ends in " + left + " day" + (left === 1 ? "" : "s"), hot: true, orange: true });
-    if (o.state === "locked" && (o.reason === "trial_ended" || o.reason === "payment_overdue")) n.push({ ic: "clock", text: o.reason === "trial_ended" ? "The trial ended" : "The paid time ended", hot: true, orange: true });
-    if (o.balance_cents > 0) n.push({ ic: "coin", text: "Unpaid: " + money(o.balance_cents, o.currency), hot: true, orange: true });
-    if (o.removal_requested) n.push({ ic: "out", text: "Asks to be removed", hot: true, orange: true });
+  /* what asks for the owner: the Master lists it (and mails it again until it is marked done); new customers, devices and wishes come from the news */
+  const NEEDKIND = { request: { ic: "inbox", card: "info" }, setup: { ic: "setup", card: "info" }, ending: { ic: "clock", card: "plan", orange: true }, unpaid: { ic: "coin", card: "payments", orange: true }, removal: { ic: "out", card: "info", orange: true }, keyreq: { ic: "key", card: "keys" } };
+  function needsOf(r, ctx) {                                  // small lights: [{ic, text, hot, urg, orange, kind, token, card}]; urg = approval, extension, money, smooth running
+    const n = [];
+    if (r.standalone) { if (r.pending) n.push({ ic: "inbox", text: "Request to approve", hot: true, urg: true }); return n; }
+    for (const s of ctx.srv[r.id] || []) { const k = NEEDKIND[s.kind] || { ic: "inbox", card: "info" }; n.push({ ic: k.ic, text: s.text, hot: true, urg: true, orange: !!k.orange, kind: s.kind, token: s.token, card: k.card }); }
+    const ev = ctx.unread[r.id] || {};
     if (ev.signup) n.push({ ic: "user", text: "New customer", hot: true });
     if (ev.activate) n.push({ ic: "phone", text: "New device or member", hot: true });
     if (ev.wish) n.push({ ic: "star", text: "Asks for a new feature", hot: true });
-    if (ctx.keyreq[o.org_id]) n.push({ ic: "key", text: "Key request", hot: true });
     return n;
   }
 
   async function load() {
     if (BUSY) return; BUSY = true;
     try {
-      const [ov, rq, ev, ks, mo] = await Promise.all([get("api/license/admin/overview"), get("api/license/admin/requests"), get("api/license/admin/events"), get("api/keys/admin"), get("api/overview")]);
+      const [ov, rq, ev, ks, mo, nd] = await Promise.all([get("api/license/admin/overview"), get("api/license/admin/requests"), get("api/license/admin/events"), get("api/keys/admin"), get("api/overview"), get("api/license/admin/needs")]);
+      REQS = rq.requests || []; const srv = {}; for (const x of nd.needs || []) if (x.org_id) (srv[x.org_id] = srv[x.org_id] || []).push(x);
       KEYS = ks; PRODUCTS = ov.products || {};
       const info = Object.fromEntries((mo.organizations || []).map((x) => [x.id, x]));
       const unread = {}; for (const e of ev.events || []) if (!e.read && e.org_id) (unread[e.org_id] = unread[e.org_id] || {})[e.kind] = true;
       const keyreq = {}; for (const k of ks.requests || []) if (k.status === "pending") keyreq[k.org_id] = true;
       const pend = (rq.requests || []).filter((x) => x.status === "pending"), byOrg = {}; for (const x of pend) if (x.org_id) (byOrg[x.org_id] = byOrg[x.org_id] || []).push(x);
-      const ctx = { unread, keyreq };
+      const ctx = { unread, srv };
       ROWS = (ov.orgs || []).filter((o) => !o.removed).map((o) => {
         const i = info[o.org_id] || {}, r = { id: o.org_id, name: o.org_name, o, personal: !!i.personal, apps: i.apps || [PRODUCT[o.product] || "Hermit"], archived: !!o.archived, pending: byOrg[o.org_id] || null, ownerOrg: !!o.owner_org };
         r.needs = needsOf(r, ctx); return r;
@@ -100,7 +96,7 @@
     head.addEventListener("click", () => toggle(r));
     row.append(head);
     const needs = el("span", "mx-needs");
-    for (const n of r.needs) { const s = el("span", "mx-n" + (n.hot ? " hot" : "") + (n.orange ? " warn" : "")); s.title = n.text; s.append(icon(IC[n.ic]), el("i", "mx-light")); needs.append(s); }
+    for (const n of r.needs) { const s = el("span", "mx-n" + (n.hot ? " hot" : "") + (n.urg ? " urg" : "") + (n.orange ? " warn" : "")); s.title = n.text; s.append(icon(IC[n.ic]), el("i", "mx-light")); needs.append(s); }
     row.append(needs);
     const acts = el("span", "mx-acts"); drawActs(acts, r); row.append(acts);
     wrap.append(row);
@@ -244,7 +240,8 @@
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts" };
   const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
-  const CARDS = [["info", "Info"], ["plan", "Plan"], ["reader", "Reader"], ["limits", "Limits"], ["functions", "Functions"], ["usage", "Usage"], ["activity", "Activity"], ["keys", "Keys"]];
+  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["functions", "Functions"], ["products", "Products"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["codes", "Codes"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
+  const FILLED = new Set(["usage", "activity", "keys"]);
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
   const inp = (type, val, extra) => { const i = el("input"); i.type = type; i.value = val == null ? "" : val; if (type === "number") i.inputMode = "decimal"; Object.assign(i, extra || {}); return i; };
@@ -252,7 +249,9 @@
   function saveRow(r, msg, collect, what) {
     const row = el("div", "mx-saverow");
     const back = () => { row.textContent = ""; const b = el("button", "mx-sv", "Save"); b.type = "button"; b.addEventListener("click", () => { msg.hidden = true; const body = collect(msg); if (!body) return; ask(row, "Save", async () => { try { await post("api/license/admin/set", { org_id: r.id, ...body }); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; throw e; } NOTE = what + " saved."; await load(); }, back); }); row.append(b); };
-    back(); return row;
+    back();
+    setTimeout(() => { const f = row.closest(".mx-form"); if (!f) return; const mark = () => { row.dataset.dirty = "1"; }; f.addEventListener("input", mark); f.addEventListener("change", mark); }, 0);
+    return row;
   }
   const bad = (msg, t) => { msg.textContent = t; msg.className = "mx-msg bad"; msg.hidden = false; return null; };
   function planCard(r) {
@@ -318,13 +317,108 @@
     }, "Functions"));
     return box;
   }
+  /* the Needs you rows of the Info card: what is open, the card where it is dealt with, and Done (mailed again until it is done) */
+  function needsPanel(r) {
+    const items = r.needs.filter((n) => n.kind); if (!items.length) return null;
+    const box = el("div", "mx-needsbox");
+    for (const n of items) {
+      const row = el("div", "mx-nd"), ic = el("span", "mx-n hot urg" + (n.orange ? " warn" : "")); ic.append(icon(IC[n.ic]), el("i", "mx-light"));
+      const acts = el("span", "mx-ndact"); row.append(ic, el("span", "mx-ndt", n.text), acts);
+      const draw = () => {
+        acts.textContent = "";
+        if (n.card && n.card !== "info") { const b = el("button", "mx-b urg", "Open"); b.type = "button"; b.addEventListener("click", () => { if (GO) GO(n.card); }); acts.append(b); }
+        acts.append(ibtn(IC.check, "Mark done: no more reminders", "", () => ask(acts, "Done", async () => { await post("api/license/admin/need-done", { org_id: r.id, kind: n.kind, token: n.token }); NOTE = "Marked done."; await load(); }, draw)));
+      };
+      draw(); box.append(row);
+    }
+    return box;
+  }
+  const enc = encodeURIComponent;
+  const kindWord = { payment: "Payment", charge: "Charge", fee: "Fee" };
+  const TEMPLATES = [["Welcome", "Welcome", (o) => "Welcome to Felixa. Your access for " + o + " is ready. Reply to this e-mail if you need anything."], ["Payment", "A payment is open", (o) => "A payment for " + o + " is still open. Reply to this e-mail if you have a question about it."], ["Ending", "Your access ends soon", (o) => "Your access for " + o + " ends soon. Reply to this e-mail and we will extend it."], ["Thanks", "Thank you", (o) => "Thank you for using Felixa with " + o + ". Tell us what you would like to see next."]];
+  /* the cards that are loaded when they open: devices, codes, payments, products, people, requests, e-mail, notes. Each change asks once before it is applied. */
+  async function extra(r, pane, tab) {
+    pane.textContent = "";
+    const o = r.o, again = () => extra(r, pane, tab), msg = el("p", "mx-msg"); msg.hidden = true;
+    const say = (t, bad) => { msg.textContent = t; msg.className = "mx-msg" + (bad ? " bad" : ""); msg.hidden = !t; };
+    const guard = (fn) => async () => { try { await fn(); } catch (e) { say(e.message || "Could not do that", true); throw e; } };
+    const askBtn = (cls, label, what, fn, whole, ok) => {                   // a neutral button that asks once, in its own place, before it acts
+      const wrap = el("div", "mx-saverow"), draw = () => { wrap.textContent = ""; const b = el("button", "mx-b " + cls, label); b.type = "button"; b.addEventListener("click", () => ask(wrap, what, guard(async () => { await fn(); if (whole) { if (ok) NOTE = ok; await load(); } else { await again(); const m2 = pane.querySelector(".mx-msg"); if (m2 && ok) { m2.textContent = ok; m2.hidden = false; } } }), draw)); wrap.append(b); };
+      draw(); return wrap;
+    };
+    const rowK = (title, sub) => { const x = el("div", "mx-k"), nm = el("div", "mx-kn"); nm.append(el("b", "", title)); if (sub) nm.append(el("span", "mx-sub", sub)); x.append(nm); return x; };
+    const iconAsk = (row, ic, title, cls, what, fn) => { const a = el("span", "mx-acts"), draw = () => { a.textContent = ""; a.append(ibtn(ic, title, cls, () => ask(a, what, guard(async () => { await fn(); await again(); }), draw))); }; draw(); row.append(a); };
+    try {
+      if (tab === "devices") {
+        const d = await get("api/license/admin/installs?org_id=" + enc(r.id));
+        if (!d.installs.length) pane.append(el("p", "note", "No device has opened the app yet."));
+        for (const i of d.installs) { const row = rowK("Device " + i.token_prefix, "added " + day(i.created) + (i.last_seen ? " · seen " + day(i.last_seen) : "")); if (i.revoked) row.append(el("span", "mx-pill off", "revoked")); else iconAsk(row, IC.x, "Revoke this device", "bad", "Revoke", () => post("api/license/admin/revoke-install", { org_id: r.id, token_prefix: i.token_prefix })); pane.append(row); }
+      } else if (tab === "codes") {
+        pane.append(el("p", "mx-sub", "A code lets a person open the app for this account: up to 5 times in 14 days."));
+        const out = el("div", "mx-codeout"); out.hidden = true;
+        pane.append(askBtn("need", "Make an activation code", "Make", async () => { const d = await post("api/license/admin/code", { org_id: r.id }); out.textContent = ""; out.append(el("code", "", d.code), ibtn(IC.copy, "Copy the code", "", () => { try { navigator.clipboard.writeText(d.code); } catch (e) { /* none */ } })); out.hidden = false; }, false, ""), out);
+      } else if (tab === "payments") {
+        const lg = await get("api/license/admin/ledger?org_id=" + enc(r.id)), cur = lg.currency || o.currency || "USD", owed = lg.balance_cents > 0;
+        const top = rowK("Balance", owed ? "An open amount" : ""); top.append(el("span", "mx-pill " + (owed ? "" : "ok"), owed ? "owed " + money(lg.balance_cents, cur) : "paid up")); pane.append(top);
+        const kind = el("select"); for (const [v, t] of [["payment", "Payment received"], ["charge", "Charge"], ["fee", "Fee"]]) { const op = el("option", "", t); op.value = v; kind.append(op); }
+        const amt = inp("number", "", { min: "0.01", step: "0.01", placeholder: "Amount" }), lbl = inp("text", "", { maxLength: 120, placeholder: "What it is for" }), ext = inp("number", "", { min: "1", step: "1", placeholder: "Days" });
+        const g = el("div", "mx-fg3"); g.append(field("Kind", kind), field("Amount (" + cur + ")", amt), field("Label", lbl), field("Extend the paid time by (days)", ext)); pane.append(g);
+        pane.append(askBtn(owed ? "urg" : "need", "Record", "Record", async () => {
+          const cents = Math.round(parseFloat(amt.value) * 100); if (!(cents >= 1) || !lbl.value.trim()) throw new Error("Give an amount and a label.");
+          const body = { org_id: r.id, kind: kind.value, amount_cents: cents, label: lbl.value.trim() }; if (kind.value === "payment" && ext.value) body.extend_paid_days = parseInt(ext.value, 10);
+          await post("api/license/admin/ledger", body);
+        }, true, "Recorded."));
+        for (const e of lg.entries.slice(0, 8)) { const row = rowK(e.label, day(e.ts) + " · " + (kindWord[e.kind] || e.kind)); row.append(el("span", "mx-sub", money(e.amount_cents, cur))); pane.append(row); }
+      } else if (tab === "products") {
+        const wiz = r.personal && o.profile && o.profile.plan === "personal" && o.wizard_functions;
+        if (wiz) {
+          const bx = {}, ticks = el("div", "mx-ticks"), have = o.wizard || {};
+          for (const f of o.wizard_functions) { const l = el("label", "mx-tk"), c = el("input"); c.type = "checkbox"; c.checked = have[f.key] !== false; bx[f.key] = c; l.append(c, el("span", "", f.label)); ticks.append(l); }
+          pane.append(ticks, askBtn("need", "Save", "Save", async () => { const body = {}; for (const k of Object.keys(bx)) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked; if (!Object.keys(body).length) throw new Error("Nothing changed."); await post("api/license/admin/wizard", { org_id: r.id, switches: body }); }, true, "Products saved."));
+        } else {
+          const own = rowK((PRODUCTS[o.product || "hermit"] || {}).name || "Hermit", "Its own product"); own.append(el("span", "mx-pill ok", "on")); pane.append(own);
+          if ((o.product || "hermit") === "hermit" && !r.personal) { const on = (o.engine_models || []).includes("phantom"), row = rowK("Felixa Phantom", "A second product on this account"); row.append(el("span", "mx-pill " + (on ? "ok" : "off"), on ? "on" : "off")); pane.append(row, askBtn("", on ? "Switch Phantom off" : "Switch Phantom on", on ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !on }), true, "Saved.")); }
+        }
+        const n = o.decipher_qty || 0, dr = rowK("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet"); pane.append(dr, askBtn("", n ? "Record another purchase" : "Record a purchase", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 }), true, "Recorded."));
+      } else if (tab === "people") {
+        if (r.personal) { pane.append(el("p", "note", "A person has no members.")); }
+        else {
+          const d = await get("api/orgs/" + enc(r.id) + "/members");
+          if (!d.members.length && !d.pending.length) pane.append(el("p", "note", "Nobody has joined yet."));
+          for (const x of d.members) { const row = rowK(x.email, ""); const a = el("span", "mx-acts"), draw = () => { a.textContent = ""; const to = x.role === "admin" ? "viewer" : "admin"; const rb = el("button", "mx-b", x.role); rb.type = "button"; rb.title = "Make " + to; rb.addEventListener("click", () => ask(a, "Make " + to, guard(async () => { await post("api/orgs/" + enc(r.id) + "/members/role", { email: x.email, role: to }); await again(); }), draw)); a.append(rb, ibtn(IC.x, "Remove this person", "bad", () => ask(a, "Remove", guard(async () => { await post("api/orgs/" + enc(r.id) + "/members/remove", { email: x.email }); await again(); }), draw))); }; draw(); row.append(a); pane.append(row); }
+          for (const x of d.pending) { const row = rowK(x.email, "Invited as " + x.role); row.append(el("span", "mx-pill off", "invited")); iconAsk(row, IC.x, "Withdraw the invitation", "bad", "Withdraw", () => post("api/orgs/" + enc(r.id) + "/invites/revoke", { email: x.email })); pane.append(row); }
+          const mail = inp("email", "", { placeholder: "E-mail", autocomplete: "off" }), role = el("select"); for (const v of ["viewer", "admin"]) { const op = el("option", "", v); op.value = v; role.append(op); }
+          const g = el("div", "mx-fg"); g.append(field("Invite", mail), field("As", role)); pane.append(g, askBtn("need", "Send the invitation", "Invite", async () => { if (!mail.value.trim()) throw new Error("Type an e-mail address."); await post("api/orgs/" + enc(r.id) + "/invites", { email: mail.value.trim(), role: role.value }); }, false, "Invitation sent."));
+        }
+      } else if (tab === "requests") {
+        const mine = REQS.filter((x) => x.org_id === r.id || x.renew_org === r.id);
+        if (!mine.length) pane.append(el("p", "note", "No request from this account."));
+        for (const x of mine) { const row = rowK(x.name + (x.renew_org ? " · more time" : ""), day(x.ts) + " · " + x.email + (x.note ? " · " + x.note : "")); row.append(el("span", "mx-pill " + (x.status === "pending" ? "" : x.status === "approved" ? "ok" : "off"), x.status === "reviewing" ? "waiting" : x.status)); pane.append(row); }
+      } else if (tab === "notes") {
+        const d = await get("api/license/admin/note?org_id=" + enc(r.id)), t = el("textarea"); t.rows = 6; t.maxLength = 2000; t.value = d.note || ""; t.placeholder = "Only you see this note";
+        pane.append(field("Note", t), askBtn("need", "Save", "Save", () => post("api/license/admin/note", { org_id: r.id, note: t.value }), false, "Note saved."));
+      } else if (tab === "email") {
+        const d = await get("api/license/admin/mail?org_id=" + enc(r.id));
+        if (!d.to.length) { pane.append(el("p", "note", "This account has no e-mail address yet.")); }
+        else {
+          const to = el("select"); for (const x of d.to) { const op = el("option", "", x.email + (x.label ? " · " + x.label : "")); op.value = x.email; to.append(op); }
+          const subj = inp("text", "", { maxLength: 120, placeholder: "Subject" }), body = el("textarea"); body.rows = 7; body.maxLength = 5000; body.placeholder = "Your message";
+          const tp = el("div", "mx-tpl"); for (const [t, s, f] of TEMPLATES) { const b = el("button", "mx-sm", t); b.type = "button"; b.addEventListener("click", () => { subj.value = s; body.value = f(r.name); }); tp.append(b); }
+          pane.append(field("To", to), tp, field("Subject", subj), field("Message", body), askBtn("need", "Send", "Send", async () => { await post("api/license/admin/mail", { org_id: r.id, to: to.value, subject: subj.value, body: body.value }); }, false, "Sent to the address."));
+          pane.append(el("p", "mx-sub", "Signed The Felixa Health team. Nothing is sent before you confirm."));
+        }
+        for (const s of d.sent.slice(0, 6)) { const row = rowK(s.subject || "(no subject)", day(s.ts) + " · " + s.to); pane.append(row); }
+      }
+    } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
+    pane.append(msg);
+  }
   function pager(r, facts) {
     const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [], chips = [];
     const panes = { info: facts, plan: planCard(r), reader: readerCard(r), limits: limitsCard(r), functions: functionsCard(r) };
     CARDS.forEach(([k, label], i) => {
       const card = el("section", "mx-card"); card.setAttribute("aria-label", label);
-      if (panes[k]) card.append(panes[k]); else { const p = el("div", "mx-pane"); card.append(p); fill(r, p, k); }
-      const c = el("button", "mx-pc", label); c.type = "button"; c.addEventListener("click", () => track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }));
+      if (panes[k]) card.append(panes[k]); else { const p = el("div", "mx-pane"); card.append(p); if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); }
+      const c = el("button", "mx-pc", label); c.type = "button"; { const need = r.needs.filter((n) => n.card === k); if (need.length) c.classList.add(need.some((n) => n.urg) ? "urg" : "need"); } c.addEventListener("click", () => track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }));
       cards.push(card); chips.push(c); nav.append(c); track.append(card);
     });
     GO = (key) => { const i = CARDS.findIndex((c) => c[0] === key); if (i >= 0) track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); };
@@ -350,11 +444,12 @@
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
     const shown = wiz || feats, fv = el("span", "mx-pills"); shown.slice(0, 6).forEach((f) => fv.append(el("span", "mx-pill", f))); if (shown.length > 6) { const m = el("span", "mx-pill", "+" + (shown.length - 6)); m.title = shown.slice(6).join(", "); fv.append(m); }
-    g.append(fact("E-mail", o.contact_email || "–"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet"), fact("Engine", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "functions"),
+    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Engine", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "functions"),
       fact("Reports", String(o.reports_total) + (o.limits.month != null ? " · " + o.used.month + "/" + o.limits.month + " this month" : " · " + o.used.month + " this month"), "usage"),
-      fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "plan"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : "")));
-    if (o.price_cents) g.append(fact("Price", money(o.price_cents, o.currency) + (o.price_period ? " per " + o.price_period : "")));
-    d.append(pager(r, g)); return d;
+      fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "plan"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : ""), "devices"), fact("Apps", r.apps.join(" · "), "products"));
+    if (o.price_cents) g.append(fact("Price", money(o.price_cents, o.currency) + (o.price_period ? " per " + o.price_period : ""), "payments"));
+    const info = el("div", "mx-info"); const np = needsPanel(r); if (np) info.append(np); info.append(g);
+    d.append(pager(r, info)); return d;
   }
 
   async function fill(r, pane, tab) {
