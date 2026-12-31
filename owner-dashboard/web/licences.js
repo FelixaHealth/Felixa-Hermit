@@ -107,7 +107,7 @@ function renderOrgs() {
     const cap = k => (o.limits[k] == null ? '\u221e' : o.limits[k]);
     a.append(el('div', 'sub', 'Used ' + ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join(' \u00b7 ') + ' \u00b7 ' + o.installs + ' device' + (o.installs === 1 ? '' : 's')));
     if (o.removal_requested) a.append(el('span', 'apill', 'Removal requested ' + day(o.removal_requested)));
-    a.append(el('span', 'go', 'Manage access \u2192')); box.append(a); rowx(a, o.org_name, removeRow(o.org_id, o.org_name));
+    a.append(el('span', 'go', 'Manage access \u2192')); box.append(a); if (!o.owner_org) rowx(a, o.org_name, removeRow(o.org_id, o.org_name));
   }
 }
 const PLANDAYS2 = { month: 30, days60: 60, days90: 90, months6: 182, year: 365, once: 30 };
@@ -326,7 +326,7 @@ function renderVip(v) {
     if (p.addon) row.append(el('span', 'apill', 'Add-on'));
     row.append(el('span', 'apill ' + (p.on ? 'active' : 'locked'), p.on ? 'to ' + new Date(p.until * 1000).toLocaleDateString('en-CA', { day: 'numeric', month: 'short' }) : 'Ended'), el('span', 'muted', p.used + '/' + v.month_limit), more);
     box.append(row);
-    if (!p.addon) rowx(row, p.name, removeRow(p.org_id, p.name));      // an add-on belongs to an organization that stays
+    if (!p.addon && !(ORGS.find(x => x.org_id === p.org_id) || {}).owner_org) rowx(row, p.name, removeRow(p.org_id, p.name));      // an add-on belongs to an organization that stays
   }
 }
 $('vipform').addEventListener('submit', e => {

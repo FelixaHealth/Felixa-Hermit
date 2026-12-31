@@ -54,7 +54,7 @@ class RowRemoval(unittest.TestCase):
         menu, hub, css = read("sidemenu.js"), read("licences.js"), read("sidemenu.css")
         self.assertIn("window.FelixaRowX = rowX", menu); self.assertIn('"pointermove"', menu); self.assertIn("dx < -56", menu)
         self.assertIn('api/license/admin/remove-org', menu); self.assertIn("rowX(r, o.name", menu)
-        self.assertIn("rowx(a, o.org_name", hub); self.assertIn("if (!p.addon) rowx(row, p.name", hub)      # a VIP add-on belongs to an organization that stays
+        self.assertIn("rowx(a, o.org_name", hub); self.assertIn("if (!p.addon && !(ORGS.find(x => x.org_id === p.org_id) || {}).owner_org) rowx(row, p.name", hub)      # a VIP add-on belongs to an organization that stays
         for c in (".rdx", ".rd-strip", ".rd-yes"): self.assertIn(c, css)
         self.assertNotIn("#4aa3ff", css)      # no blue dot
 
@@ -121,7 +121,8 @@ class Restore(Base):
         os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
         s, d, _ = self.call("POST", "/api/license/activate", {"code": "1111"}); self.assertEqual(s, 200, d); org, tok = d["org_id"], d["token"]
         self.assertEqual(self.status(tok)["state"], "trial" if self.status(tok)["state"] == "trial" else "active")
-        s, r, _ = self.call("POST", "/api/license/admin/remove-org", {"org_id": org, "confirm_name": d["org_name"]}, headers=self.owner()); self.assertEqual(s, 200, r)
+        s, r, _ = self.call("POST", "/api/license/admin/remove-org", {"org_id": org, "confirm_name": d["org_name"]}, headers=self.owner()); self.assertEqual(s, 409, r)      # the owner's own organisation is never removed now
+        with __import__("licensing")._db(immediate=True) as c: c.execute("UPDATE licenses SET removed=? WHERE org_id=?", (int(time.time()), org))      # one removed before that rule
         st = self.status(tok); self.assertEqual((st["state"], st["reason"]), ("locked", "removed"))
         s, r, _ = self.call("POST", "/api/license/admin/restore-org", {"org_id": org}, headers=self.viewer()); self.assertIn(s, (403, 404))      # only the owner
         s, r, _ = self.call("POST", "/api/license/admin/restore-org", {"org_id": org}, headers=self.owner()); self.assertEqual(s, 200, r)
@@ -224,6 +225,34 @@ class PhoneSteadiness(unittest.TestCase):
         self.assertIn("html,body{max-width:100%;overflow-x:clip}", side)
         self.assertIn("body.master header{z-index:50}", mast)      # the Organizations list opens above the tabs (z-index 30)
         self.assertIn(".orgs-pop{position:fixed;left:8px;right:8px;width:auto", mast); self.assertIn("pop.style.top = Math.round(btn.getBoundingClientRect().bottom + 8)", top)
+
+
+class OwnOrgs(Base):
+    def post(self, path, body): return self.call("POST", "/api/license/admin/" + path, body, headers=self.owner())
+
+    def test_master_master_phantom_and_master_wizard_cannot_be_removed_and_others_can(self):
+        os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+        ids = {}
+        for door, prod in (("", "hermit"), ("", "phantom"), ("wizard", "hermit")):
+            s, d, _ = self.call("POST", "/api/license/activate", {"code": "1111", "product": prod, **({"door": door} if door else {})}); self.assertEqual(s, 200, d); ids[d["org_name"]] = d["org_id"]
+        self.assertEqual(sorted(ids), ["Master", "Master Phantom", "Master Wizard"])
+        for name, org in ids.items():
+            s, r, _ = self.post("remove-org", {"org_id": org, "confirm_name": name}); self.assertEqual(s, 409, (name, r)); self.assertIn("own organisation", r["error"])
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); rows = {o["org_id"]: o for o in ov["orgs"]}
+        for org in ids.values(): self.assertTrue(rows[org]["owner_org"]); self.assertFalse(rows[org]["removed"])
+        other = self.signup(); s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); self.assertFalse(next(o for o in ov["orgs"] if o["org_id"] == other["org_id"])["owner_org"])
+        name = next(o["org_name"] for o in ov["orgs"] if o["org_id"] == other["org_id"]); s, r, _ = self.post("remove-org", {"org_id": other["org_id"], "confirm_name": name}); self.assertEqual(s, 200, r)
+
+    def test_the_screens_leave_out_the_remove_controls_of_the_owner_organisations(self):
+        self.assertIn("...(o.owner_org ? [] : [b('del'", read("app.js")); self.assertIn("rm: !o.owner_org", read("sidemenu.js"))
+        self.assertIn("if (!o.owner_org) rowx(a,", read("licences.js")); self.assertIn("if (o.owner_org) { z.append", read("organization.js"))
+
+
+class FaceIdMessages(unittest.TestCase):
+    def test_face_id_says_why_it_did_not_work_and_stops_asking_on_a_device_that_has_a_key(self):
+        menu = read("sidemenu.js")
+        for t in ('e.name === "InvalidStateError"', "This device is already added. Next time press Sign in with Face ID.", 'e.name === "NotAllowedError"', 'e.name === "SecurityError"', "api/passkey/list"): self.assertIn(t, menu)
+        self.assertNotIn('catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }', menu)
 
 
 class EngineRow(unittest.TestCase):
