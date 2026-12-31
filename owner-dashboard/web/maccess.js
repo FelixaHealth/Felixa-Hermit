@@ -121,6 +121,7 @@
     if (r.pending && OPEN !== r.id) {                                       // open: the same two actions are the buttons in the card
       const q0 = r.pending[0]; acts.append(ibtn(IC.check, "Approve", "go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }));
       acts.append(ibtn(IC.x, "Deny", "bad", () => ask(acts, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)));
+      if (r.standalone && !r.pending[0].renew_org) acts.append(ibtn(IC.trash, "Remove", "bad", () => ask(acts, "Remove", async () => { for (const q of r.pending) await post("api/license/admin/requests/remove", { request_id: q.id }); await again(); }, back)));
     }
     if (r.standalone) return;
     const o = r.o;
@@ -238,9 +239,10 @@
       } catch (e) { fail(e); throw e; }
     };
     ok.addEventListener("click", () => ask(row, "Approve", approve, back));
-    const back = () => { row.textContent = ""; row.append(sel, ok, no, gear); };
+    let back = () => { row.textContent = ""; row.append(sel, ok, no, gear); };
     no.addEventListener("click", () => ask(row, "Deny", async () => { if (q) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); else { const rq = (await get("api/license/admin/requests")).requests.find((x) => x.org_id === r.id && x.status === "reviewing"); if (rq) await post("api/license/admin/requests/decide", { request_id: rq.id, decision: "deny" }); } NOTE = "Denied."; OPEN = null; await load(); }, back));
     back(); box.append(row, msg);
+    if (r.standalone && q && !renew) { const rm = ibtn(IC.trash, "Remove the request", "bad", () => ask(row, "Remove", async () => { try { await post("api/license/admin/requests/remove", { request_id: q.id }); OPEN = null; await load(); } catch (e) { fail(e); throw e; } }, back)); const b0 = back; back = () => { b0(); row.append(rm); }; back(); }
     return box;
   }
   /* ---- the cards of one account: swipe left and right (or tap a name) ---- */

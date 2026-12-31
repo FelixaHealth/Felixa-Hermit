@@ -51,6 +51,20 @@ class OwnerNeeds(Base):
         js, css = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "maccess.js")).read(), open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "maccess.css")).read()
         self.assertIn('(r.o && r.o.mine ? " mine" : "")', js); self.assertIn("Open every option of this account", js); self.assertIn(".mx-r.mine{", css)
 
+    def test_a_request_can_be_removed_for_good_unless_it_is_approved_or_has_an_account_waiting(self):
+        rid = self.request()
+        self.assertEqual(self.post("/api/license/admin/requests/remove", {"request_id": rid})[0], 200)
+        self.assertFalse([r for r in self.get("/api/license/admin/requests")[1]["requests"] if r["id"] == rid])
+        self.assertEqual(self.post("/api/license/admin/requests/remove", {"request_id": rid})[0], 404)
+        held = self.request(); s, d, _ = self.post("/api/license/admin/requests/decide", {"request_id": held, "decision": "approve"}); self.assertEqual(s, 200, d)
+        s, d, _ = self.post("/api/license/admin/requests/remove", {"request_id": held}); self.assertEqual(s, 409, d)
+        self.assertEqual(self.post("/api/license/admin/requests/decide", {"request_id": held, "decision": "deny"})[0], 200)
+        self.assertEqual(self.post("/api/license/admin/requests/remove", {"request_id": held})[0], 200)      # denied: it can go
+        done = self.request(); self.assertEqual(self.post("/api/license/admin/requests/decide", {"request_id": done, "decision": "approve", "setup": {"plan": "trial"}})[0], 200)
+        self.assertEqual(self.post("/api/license/admin/requests/remove", {"request_id": done})[0], 409)
+        js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "maccess.js")).read()
+        self.assertIn('api/license/admin/requests/remove', js); self.assertIn('"Remove the request"', js)
+
     def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
         org = self.signup()["org_id"]
         self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})

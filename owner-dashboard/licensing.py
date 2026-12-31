@@ -1816,6 +1816,8 @@ def admin_post(h, p: str) -> None:
                 return h._json(200, {"code": code, "expires": exp})
             if p == "/api/license/admin/requests/decide":
                 return _admin_decide(h, c, me, b)
+            if p == "/api/license/admin/requests/remove":
+                return _admin_remove_request(h, c, me, b)
             if p == "/api/license/admin/setup/confirm":
                 return _admin_setup_confirm(h, c, me, b)
             if p == "/api/license/admin/remove-org":
@@ -2201,6 +2203,21 @@ def _release(c, me: str, org_id: str, to: str, who: str, now: int) -> tuple[str,
                                          f"Open {pname(lic)}", button, app)
         _mail(to, f"Your {pname(lic)} access is approved", body, "license_code", html, config.PHANTOM_MAIL_FROM if app == "phantom" else None)
     return code, exp
+
+
+def _admin_remove_request(h, c, me: str, b: dict) -> None:
+    """Takes a request off the list for good: a request nobody has answered yet, or one that was denied. The person is not told. One with an account waiting for set-up is denied first."""
+    rid = str(b.get("request_id") or "")
+    r = c.execute("SELECT * FROM lic_requests WHERE id=?", (rid,)).fetchone()
+    if not r:
+        return h._err(404, "Not found")
+    if r["status"] == "approved":
+        return h._err(409, "An approved request belongs to its account.")
+    if r["status"] == "pending" and r["org_id"]:
+        return h._err(409, "This request has an account waiting for set-up. Deny it first.")
+    c.execute("DELETE FROM lic_requests WHERE id=?", (rid,))
+    store_audit(c, me, "lic.request_remove", None, rid)
+    return h._json(200, {"ok": True})
 
 
 def _admin_decide(h, c, me: str, b: dict) -> None:
