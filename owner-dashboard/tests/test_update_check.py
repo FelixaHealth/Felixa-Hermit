@@ -105,6 +105,12 @@ class PersonalTab(Base):
         self.assertEqual(row["decipher_qty"], 1); self.assertEqual(self.overview()[org]["apps"], ["Wizard", "Decipher"])
         self.assertIn("function drawDecipher", read("organization.js")); self.assertIn("api/purchases", read("organization.js"))
 
+    def test_phantom_is_never_switched_on_for_a_personal_account(self):
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a)
+        s, r, _ = self.call("POST", "/api/addons", {"org_id": a["org_id"], "addon": "phantom", "enabled": True}, headers=self.owner()); self.assertEqual(s, 409, r); self.assertIn("not offered for personal", r["error"])
+        org = self.signup()["org_id"]; s, r, _ = self.call("POST", "/api/addons", {"org_id": org, "addon": "phantom", "enabled": True}, headers=self.owner()); self.assertEqual(s, 200, r)      # an organization may have it
+
     def test_the_folder_of_a_user_leaves_out_keys_engines_and_workplaces(self):
         org = read("organization.js")
         self.assertIn('$("t-keys").hidden = true; $("t-engines").hidden = true', org); self.assertIn('["workplace", "keys", "engines"].includes(f)', org); self.assertIn('PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email]', org)
@@ -215,6 +221,9 @@ class EngineLists(unittest.TestCase):
         self.assertIn("const crab = pic(", js); self.assertIn("const frog = pic(", js); self.assertNotIn("src: 'hermit-emblem.png'", js); self.assertNotIn("src: 'phantom-frog.png'", js)      # a crab for Hermit, a frog for Phantom, drawn to fit the ring
         self.assertIn("closePanel();      // the details of one account stay with the tab", js)
         self.assertIn("owner && o.personal ? (location.href = 'organization.html?org='", read("app.js"))      # a user row opens the user's folder, never the workplace panel
+        self.assertIn("class: 'prodrow'", js); self.assertIn("class: 'pchip'", js); self.assertIn('<details class="info"><summary aria-label="About these switches"', idx)      # one slim row per account, the long text behind an i
+        self.assertNotIn('<p class="note">One switch per organization and product.', idx)
+        self.assertIn("sets.personal.has(o.org_id) ? h('span', {}) : btn(o, 'phantom', 'Phantom')", js)      # no Phantom switch for a person
         self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js); self.assertIn("b.organizations.filter(o => !gone.has(o.id))", js)
 
 

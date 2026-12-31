@@ -529,6 +529,7 @@ class H(BaseHTTPRequestHandler):
                 pid = store.record_purchase(str(b.get("org_id") or ""), "deciphier", b.get("qty", 1), b.get("amount_cents"), b.get("note", ""))
                 store.audit(who[0], "purchase.deciphier", str(b.get("org_id")), str(pid)); return self._json(200, {"id": pid})
             if p == "/api/addons":
+                if str(b.get("addon") or "") == "phantom" and config.LICENSE and str(b.get("org_id") or "") in licensing.personal_ids(): return self._err(409, "Phantom is not offered for personal accounts.")
                 store.set_addon(str(b.get("org_id") or ""), str(b.get("addon") or ""), b.get("enabled"))
                 store.audit(who[0], "addon.on" if b.get("enabled") else "addon.off", str(b.get("org_id")), str(b.get("addon"))); return self._json(200, {"ok": True})
             vals = {k: b[k] for k in store.PRICE_DEFAULTS if k in b}

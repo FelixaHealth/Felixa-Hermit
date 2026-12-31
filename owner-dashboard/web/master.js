@@ -210,17 +210,18 @@
 
   /* ---- the Engine page: every reader and every engine of the price list, with who uses it ---- */
   /* ---- who has Hermit and Phantom: one On/Off per organization and product (the owner's switch; a purchase sets the same one) ---- */
-  const goneIds = async () => { try { return new Set((await api('api/overview')).organizations.filter(o => o.removed || o.archived).map(o => o.id)); } catch (e) { return new Set(); } };      // a removed or archived organization leaves every Engine list
+  const acctSets = async () => { try { const os = (await api('api/overview')).organizations; return {gone: new Set(os.filter(o => o.removed || o.archived).map(o => o.id)), personal: new Set(os.filter(o => o.personal).map(o => o.id))}; } catch (e) { return {gone: new Set(), personal: new Set()}; } };
+  const goneIds = async () => (await acctSets()).gone;      // a removed or archived organization leaves every Engine list
   async function productSwitches() {
     const box = $('prodsw'); if (!box) return;
     try {
-      const gone = await goneIds(), list = ((await api('api/addons')).addons || []).filter(o => !gone.has(o.org_id));
+      const sets = await acctSets(), gone = sets.gone, list = ((await api('api/addons')).addons || []).filter(o => !gone.has(o.org_id));
       const cnt = $('prodcount'); if (cnt) cnt.textContent = list.length || '';
       const btn = (o, product, label) => { const on = o[product + '_switch'];
-        return h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), title: label + ' for ' + o.organization, onclick: async () => {
+        return h('button', {class: 'pchip' + (on ? ' on' : ''), 'aria-pressed': String(on), title: `${label}: ${on ? 'On' : 'Off'} for ${o.organization}`, onclick: async () => {
           if (!confirm(`${on ? 'Turn off' : 'Turn on'} ${label} for ${o.organization}?`)) return;
-          try { await post('api/addons', {org_id: o.org_id, addon: product, enabled: !on}); productSwitches(); } catch (e) { fail(box, e.message); } }}, `${label}: ${on ? 'On' : 'Off'}`); };
-      clear(box).append(list.length ? h('div', {class: 'prodrows'}, ...list.map(o => h('div', {class: 'envrow'}, h('span', {}, o.organization), h('span', {class: 'muted'}, o.trial ? 'Trial: everything is open' : ''), btn(o, 'hermit', 'Hermit'), btn(o, 'phantom', 'Phantom')))) : h('p', {class: 'empty'}, 'No organizations yet.'));
+          try { await post('api/addons', {org_id: o.org_id, addon: product, enabled: !on}); productSwitches(); } catch (e) { fail(box, e.message); } }}, (product === 'hermit' ? crab : frog)(), h('span', {}, on ? 'On' : 'Off')); };
+      clear(box).append(list.length ? h('div', {class: 'prodrows'}, ...list.map(o => h('div', {class: 'prodrow'}, h('span', {class: 'pn', title: o.organization}, o.organization), o.trial ? h('span', {class: 'tpill', title: 'Trial: everything is open'}, 'Trial') : h('span', {}), btn(o, 'hermit', 'Hermit'), sets.personal.has(o.org_id) ? h('span', {}) : btn(o, 'phantom', 'Phantom')))) : h('p', {class: 'empty'}, 'No organizations yet.'));
     } catch (e) { if (e.message !== 'signed out') clear(box).append(h('p', {class: 'note'}, 'Could not load the switches. Reload the page.')); }
   }
   async function engines() {
