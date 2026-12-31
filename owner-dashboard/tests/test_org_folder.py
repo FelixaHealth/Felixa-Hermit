@@ -314,9 +314,10 @@ class AccessTab(Base):
         for page in ("licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"): self.assertIn(page, js[js.index("hback") - 600:], page)
         self.assertIn('["plans", "Plans and prices", "licences.html"', js)
 
-    def test_every_action_of_an_account_is_in_its_open_card(self):
-        mjs = read("maccess.js")
-        for need in ("mx-cardacts", "drawActs(bar, r, true)", "if (OPEN === r.id && !inCard) return;", "Open the folder", "organization.html?org=", "api/license/admin/archive-org", "api/license/admin/remove-org", "api/license/admin/set"): self.assertIn(need, mjs, need)
+    def test_the_icons_of_an_account_sit_at_its_name_and_every_change_asks_first(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        self.assertNotIn("mx-cardacts", mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
+        for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(acts, r.archived ? "Restore" : "Archive"', 'ask(acts, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
 
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)

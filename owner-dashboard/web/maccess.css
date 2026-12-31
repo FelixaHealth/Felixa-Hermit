@@ -49,6 +49,10 @@
 .mx-r.open .mx-row{padding:12px 14px}.mx-r.open .mx-t b{font-size:19px}.mx-r.open .mx-t small{font-size:13.5px}.mx-r.open .mx-st{width:12px;height:12px}
 .mx-d{padding:6px 16px 16px}.mx-d .mx-f{font-size:16px;padding:2px 0}.mx-d .mx-f .k{width:96px;font-size:12.5px}
 .mx-big{height:44px;font-size:15px;border-radius:12px;min-width:90px}.mx-plan{height:44px;font-size:15px;border-radius:12px}.mx-decrow .mx-conf{height:44px;font-size:15px;border-radius:12px}
-.mx-cardacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0 4px}.mx-cardacts .mx-i{width:42px;height:42px;border:1px solid rgba(255,194,26,.3);border-radius:12px;background:rgba(255,255,255,.03)}.mx-cardacts .mx-i svg{width:19px;height:19px}.mx-cardacts .mx-conf{height:42px}
-@media (pointer:coarse){.mx-cardacts .mx-i{width:42px;height:42px}}
 .mx-gear{width:44px;height:44px;border-radius:12px}.mx-gear svg{width:20px;height:20px}
+
+/* the icons of an account sit at the level of its name, in a tiny frame; an open card hides the lights, its content says the same */
+.mx-acts{border:1px solid rgba(255,194,26,.3);border-radius:10px;padding:1px;background:rgba(255,255,255,.03);gap:0}.mx-acts:empty{display:none}
+.mx-r.open .mx-needs{display:none}
+.mx-acts .mx-i{width:30px;height:30px;border-radius:8px}.mx-acts .mx-i svg{width:16px;height:16px}
+@media (pointer:coarse){.mx-acts .mx-i{width:32px;height:32px}.mx-acts .mx-conf{height:32px;padding:0 12px;font-size:13px}}
