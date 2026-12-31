@@ -341,6 +341,8 @@ function openFromLink() {
   if (so) { const rq = (REQS || []).find(r => r.org_id === so.org_id && r.status === 'reviewing'); openSetup('org', { ...so, request_email: rq ? rq.email : '', request: rq || null }); history.replaceState(null, '', location.pathname); return; }
   if (org && ORGS.some(x => x.org_id === org)) { location.replace(orgLink(org)); return; }               // the organization's own folder is the place now
   else if (org) say('This organisation is no longer on the list.', true);
+  const ask = req && q.get('approve') && (REQS || []).find(r => String(r.id) === req && r.status === 'pending' && !r.renew_org);       // the Approve icon of Manage Access: this person's plan dialog opens at once
+  if (ask) { openSetup('request', ask); history.replaceState(null, '', location.pathname); return; }
   if (req) { const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }
   if (org || req) history.replaceState(null, '', location.pathname);
 }

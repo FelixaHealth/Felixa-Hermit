@@ -118,11 +118,12 @@
     acts.textContent = "";
     const back = () => drawActs(acts, r), again = async () => { await load(); };
     if (r.pending) {
-      acts.append(ibtn(IC.check, "Approve", "go", () => { location.href = "licences.html"; }));
+      const q0 = r.pending[0]; acts.append(ibtn(IC.check, "Approve", "go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }));
       acts.append(ibtn(IC.x, "Deny", "bad", () => ask(acts, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)));
     }
     if (r.standalone) return;
     const o = r.o;
+    if (!r.pending && o.state === "setup") acts.append(ibtn(IC.check, "Set up", "go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }));
     if (!r.ownerOrg) acts.append(ibtn(o.suspended && !r.archived ? IC.play : IC.pause, o.suspended ? "Resume" : "Pause", o.suspended ? "on" : "", async () => { try { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); } catch (e) { alert(e.message); } }));
     acts.append(ibtn(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "on" : "", async () => { try { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); } catch (e) { alert(e.message); } }));
     acts.append(ibtn(IC.edit, "Edit", "", () => { if (window.editDialog) window.editDialog({ id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }); }));
