@@ -70,6 +70,7 @@
     if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
     if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#psub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
     { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Users' : 'Organizations'; { const ft = q('#orgs-foot td'); if (ft) ft.textContent = t === 'personal' ? 'All users' : 'All organizations'; } const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All users' : 'All organizations'; }
+    if (typeof closePanel === 'function' && !$('panel').hidden) closePanel();      // the details of one account stay with the tab they were opened in
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') { readerIcons(); engines(); }
@@ -118,8 +119,9 @@
     openai_login: () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
       const p = document.createElementNS(n, 'path'); p.setAttribute('d', 'M12 2.8l7.6 4.4v9.6L12 21.2l-7.6-4.4V7.2zM12 2.8v18.4M4.4 7.2l15.2 9.6M19.6 7.2L4.4 16.8'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linejoin', 'round'); v.append(p); return v; }};
   const aiIcon = (key, name) => ICONS[key] || (() => h('b', {}, name.charAt(0)));        // an AI added later gets its first letter until it has its own icon
-  const frog = () => h('img', {src: 'phantom-frog.png', alt: '', width: 34, height: 34});
-  const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 34, height: 34});
+  const pic = body => () => { const v = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pic">' + body + '</svg>', 'image/svg+xml').documentElement; return document.importNode(v, true); };
+  const frog = pic('<path d="M3.6 15.2c0-3.2 3.6-5.6 8.4-5.6s8.4 2.4 8.4 5.6c0 3-3.6 5-8.4 5s-8.4-2-8.4-5z"/><circle cx="7.6" cy="8.6" r="2.6"/><circle cx="16.4" cy="8.6" r="2.6"/><circle cx="7.6" cy="8.5" r=".9" fill="currentColor"/><circle cx="16.4" cy="8.5" r=".9" fill="currentColor"/><path d="M7.6 16c2.8 2.2 6.8 2.2 8.8 0"/><path d="M11 13.2h.01M13 13.2h.01"/>');        // Phantom: a frog
+  const crab = pic('<path d="M6.5 14.5c0-2.8 2.4-4.6 5.5-4.6s5.5 1.8 5.5 4.6c0 2.4-2.4 3.6-5.5 3.6s-5.5-1.2-5.5-3.6z"/><path d="M10 9.9V7.4M14 9.9V7.4"/><circle cx="10" cy="6.7" r=".9" fill="currentColor"/><circle cx="14" cy="6.7" r=".9" fill="currentColor"/><path d="M6.6 13.2C4.6 12.6 3.6 11 3.6 8.8"/><path d="M3.6 8.8c-1.4-.6-1.8-2.2-1.2-3.5 1 .2 1.8 1 2 2M3.6 8.8c.4-1.6 1.7-2.4 3-2.2-.1 1.4-1.2 2.3-3 2.2z"/><path d="M17.4 13.2c2-.6 3-2.2 3-4.4"/><path d="M20.4 8.8c1.4-.6 1.8-2.2 1.2-3.5-1 .2-1.8 1-2 2M20.4 8.8c-.4-1.6-1.7-2.4-3-2.2.1 1.4 1.2 2.3 3 2.2z"/><path d="M8 17.6l-1.8 2.2M10.2 18.1l-.8 2.4M13.8 18.1l.8 2.4M16 17.6l1.8 2.2"/>');        // Hermit: a crab
   const readerIcons = () => qa('#readers [data-ic]').forEach(n => { if (n.firstChild) return; const k = n.dataset.ic; n.append((k === 'hermit' ? crab : k === 'phantom' ? frog : aiIcon(k, k))()); });      // the same icons as the connection tiles on Overview
   function signin(key, name, r) {                         // the sign-in steps open in one strip under the tiles, no pop-up
     const box = clear($('aisign')); box.hidden = false;

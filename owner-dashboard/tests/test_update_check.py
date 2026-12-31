@@ -195,6 +195,8 @@ class EngineLists(unittest.TestCase):
         self.assertNotIn('<details class="card fold" id="prodcard" open', idx)
         self.assertIn('<details class="card fold" id="pricecard">', idx)      # the price table is folded; the calculator sits in Default engines
         self.assertLess(idx.index('id="readers"'), idx.index('id="c-model"')); self.assertLess(idx.index('id="c-model"'), idx.index('id="prodcard"'))
+        self.assertIn("const crab = pic(", js); self.assertIn("const frog = pic(", js); self.assertNotIn("src: 'hermit-emblem.png'", js); self.assertNotIn("src: 'phantom-frog.png'", js)      # a crab for Hermit, a frog for Phantom, drawn to fit the ring
+        self.assertIn("closePanel();      // the details of one account stay with the tab", js)
         self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js); self.assertIn("b.organizations.filter(o => !gone.has(o.id))", js)
 
 

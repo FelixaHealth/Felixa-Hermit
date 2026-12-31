@@ -280,3 +280,4 @@ details.fold>summary::marker{color:rgba(255,194,26,.3);font-size:.75em}
 details.fold>summary::-webkit-details-marker{color:rgba(255,194,26,.3)}
 .tryit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.tryh{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700;letter-spacing:.02em}
 .tryit .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.tryit input[type=number]{width:84px;text-align:right}.tryit .calc{margin:8px 0 0}
+.tile .eic.big svg.pic{width:24px;height:24px}@media(max-width:700px){.tile .eic.big svg.pic{width:22px;height:22px}}
