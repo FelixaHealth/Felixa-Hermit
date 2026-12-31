@@ -35,7 +35,8 @@
       const a = await api('api/activity?days=' + days + '&app=' + key);
       if (key === 'phantom' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Phantom is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
       const wk = a.days === 7 ? 'this period' : 'this week';
-      const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
+      if (window.maccess) await window.maccess.ensure(); const os = (window.maccess && window.maccess.orgs().by[key]) || { total: 0, active: 0 };      // organizations of this app, not workplaces
+      const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active organizations', `${os.active} of ${os.total}`, os.total - os.active ? `${os.total - os.active} quiet` : 'all active', os.total - os.active ? 'w' : '', null],
         ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
       box.append(...items.map(([l, x, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, x), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
       feedBox.append(...(a.feed.length ? a.feed.slice(0, 20).map(row) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
@@ -100,19 +101,24 @@
   const route = () => view(location.hash.slice(1));
 
   /* ---- master ---- */
-  let paintActions = null; document.addEventListener('access-count', e => { if (paintActions) paintActions(e.detail); });
+  let paintActions = null, paintOrgsNow = null; document.addEventListener('access-orgs', e => { if (paintOrgsNow) paintOrgsNow(e.detail); });
+  let _unused = null; document.addEventListener('access-count', e => { if (paintActions) paintActions(e.detail); });
   function kpis() {
     const a = ACT, wk = a.days === 7 ? 'this period' : 'this week';
-    const items = [['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
-      ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
+    const items = [['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
     const todo = h('a', {class: 'card kpi act', href: '#access', title: 'Open Manage Access'}, h('div', {class: 'l'}, 'Actions'), h('div', {class: 'v'}, '–'), h('div', {class: 'd'}, ''));
     const paint = n => { todo.querySelector('.v').textContent = String(n); const d = todo.querySelector('.d'); d.textContent = n ? 'need you' : 'all clear'; d.className = 'd ' + (n ? 'w' : ''); todo.classList.toggle('hot', n > 0); };
     if (window.maccess) { paint(window.maccess.needs()); window.maccess.refresh(); }
     paintActions = paint;
-    clear($('kpis')).append(todo, ...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
+    const orgc = h('a', {class: 'card kpi act', href: '#access', title: 'Open the organizations'}, h('div', {class: 'l'}, 'Active organizations'), h('div', {class: 'v'}, '–'), h('div', {class: 'd'}, ''));
+    orgc.addEventListener('click', ev => { if (window.maccess) { ev.preventDefault(); window.maccess.go('orgs'); } });
+    const paintOrgs = s => { orgc.querySelector('.v').textContent = s.total ? s.active + ' of ' + s.total : '0'; const d = orgc.querySelector('.d'); const q = s.total - s.active; d.textContent = q ? q + ' quiet' : 'all active'; d.className = 'd ' + (q ? 'w' : ''); };
+    if (window.maccess) paintOrgs(window.maccess.orgs()); paintOrgsNow = paintOrgs;
+    clear($('kpis')).append(todo, orgc, ...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
   }
   const row = e => {
     const body = [h('span', {class: 't'}, ago(e.ts)), icon(e.icon || e.kind), h('span', {class: 'e', title: (e.organization ? e.organization + ' · ' : '') + e.text}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text)];
+    if (e.organization && !e.url && window.maccess) return h('li', {class: 'ask'}, h('a', {href: '#access', title: 'Open ' + e.organization, onclick: ev => { ev.preventDefault(); window.maccess.open(e.organization); }}, ...body));      // a row about an account opens that account
     return e.url ? h('li', {class: 'ask'}, h('a', {href: e.url}, ...body)) : h('li', {}, ...body);
   };
   function feed() {
