@@ -55,7 +55,7 @@ function drawWizardProducts() {
   for (const f of fns) {
     const lab = el("label", "chk ofeat"), cb = input("checkbox"); cb.checked = have[f.key] !== false; boxes[f.key] = cb;
     const t = el("span", "ot"); t.append(el("b", "", f.label), el("small", "muted", f.description));
-    lab.append(cb, t, el("span", "op", f.key === "analysis" ? "Part of every plan" : f.key === "decipher" ? "Option" : "Included")); grid.append(lab);
+    lab.append(cb, t, el("span", "op", f.key === "analysis" ? "Part of every plan" : "Included")); grid.append(lab);
   }
   box.append(grid);
   const row = el("div", "orow");
@@ -65,6 +65,12 @@ function drawWizardProducts() {
     act(() => api("api/license/admin/wizard", { org_id: o.org_id, switches: body }), "Products saved.");
   }));
   box.append(row);
+}
+function drawDecipher() {                                  // Decipher is a product of its own: bought once, whatever other apps the user has
+  const o = ORG, box = $("f-products"), n = o.decipher_qty || 0, sec = el("section", "astep");
+  sec.append(el("h3", "", "Decipher"), el("p", "muted", "A separate product, bought once and kept, whatever other apps this user has. " + (n ? "Bought " + n + (n === 1 ? " time." : " times.") : "Not bought yet.")));
+  sec.append(el("div", "orow", button(n ? "Record another purchase" : "Record a purchase", "", () => act(() => api("api/purchases", { org_id: o.org_id, qty: 1 }), "Recorded."))));
+  box.append(sec);
 }
 function drawProducts() {
   if (ORG && ORG.profile && ORG.profile.plan === "personal" && ORG.wizard_functions) return drawWizardProducts();
@@ -426,6 +432,7 @@ async function load() {
   document.title = ORG.org_name + " · Felixa Master";
   PERSON = ORG.plan === "VIP" || !!(ORG.profile && ORG.profile.plan === "personal");
   drawHead(); for (const k of FOLDERS) DRAW[k]();
+  if (PERSON) drawDecipher();
   if (PERSON) {                                             // a user has no workplace; the words follow every redraw
     $("t-workplace").hidden = true; $("t-keys").hidden = true; $("t-engines").hidden = true; const main = document.querySelector("main"); userWords(main);
     let busy = false; new MutationObserver(() => { if (busy) return; busy = true; userWords(main); busy = false; }).observe(main, { childList: true, subtree: true, characterData: true });

@@ -349,13 +349,11 @@ def _request_options(v, cat: dict) -> list | None:
     return [k for k in v if k != "analysis"]
 
 
-WIZARD_FEATURES = ("live", "upload", "analysis", "heated", "sentiment", "decipher")      # what a personal account (Wizard) can open: listening, reading an uploaded or pasted chat, its two extra cards, and Decipher when the owner switches it on
+WIZARD_FEATURES = ("live", "upload", "analysis", "heated", "sentiment")      # what a personal account (Wizard) can open: listening, reading an uploaded or pasted chat, and its two extra cards
 WIZARD_FUNCTIONS = (("analysis", "New analysis", "Read a chat and see how it moves. Part of every plan."), ("upload", "Upload and paste chats", "Bring a chat file, a zip, a pasted text or a pasted picture into Wizard."),
                     ("live", "Live listening and Record", "Listen to a conversation while it happens and read it every 3 seconds."), ("heated", "Heated language", "The moments where the wording gets heated: who, when and how heated."),
-                    ("sentiment", "Sentiment", "A breakdown of messages by positive, neutral and negative tone, for the chat and for each person."),
-                    ("decipher", "Decipher", "The Mac helper that brings Messages chats into Wizard. An option: off until you switch it on."))
+                    ("sentiment", "Sentiment", "A breakdown of messages by positive, neutral and negative tone, for the chat and for each person."))
 WIZARD_KEYS = tuple(k for k, _, _ in WIZARD_FUNCTIONS)
-WIZARD_OPTIONS = ("decipher",)      # off until the owner switches it on; every other function is on until switched off
 
 
 def wizard_switches(c, org_id: str) -> dict:
@@ -363,7 +361,7 @@ def wizard_switches(c, org_id: str) -> dict:
     r = c.execute("SELECT value FROM lic_settings WHERE key=?", (f"wizard:{org_id}",)).fetchone()
     try: d = json.loads(r["value"]) if r else {}
     except ValueError: d = {}
-    return {k: bool(d.get(k, k not in WIZARD_OPTIONS)) for k in WIZARD_KEYS}
+    return {k: bool(d.get(k, True)) for k in WIZARD_KEYS}
 PROFILE_SIZES = ("0–5", "6–20", "21–100", "101+")
 
 
@@ -1633,7 +1631,8 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
             "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "wizard": wizard_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"],
-            "archived": bool(c.execute("SELECT 1 FROM lic_settings WHERE key=?", (f"archived:{org_id}",)).fetchone())}
+            "archived": bool(c.execute("SELECT 1 FROM lic_settings WHERE key=?", (f"archived:{org_id}",)).fetchone()),
+            "decipher_qty": c.execute("SELECT COALESCE(SUM(qty),0) FROM purchases WHERE org_id=? AND kind='deciphier'", (org_id,)).fetchone()[0]}      # Decipher is a product of its own: bought once, whatever other apps the account has
 
 
 def admin_get(h, p: str) -> None:
@@ -2220,7 +2219,6 @@ def apps_of() -> dict:
             else:
                 apps.append(names.get(r["product"] or "hermit", "Hermit"))
                 if r["id"] in phantom_on and "Phantom" not in apps: apps.append("Phantom")
-            if r["id"] in personal and r["plan"] != "VIP" and wizard_switches(c, r["id"]).get("decipher"): deciph.add(r["id"])      # a personal account the owner gave Decipher
             if r["id"] in deciph: apps.append("Decipher")
             out[r["id"]] = apps
         return out

@@ -93,16 +93,17 @@ class PersonalTab(Base):
         import store; store.record_purchase(w["org_id"], "deciphier", 1, 1999, ""); self.assertEqual(self.overview()[w["org_id"]]["apps"], ["Wizard", "Decipher"])
         self.assertIn("'apps'", read("master.js")); self.assertIn("<th>Apps</th>", read("index.html"))
 
-    def test_decipher_is_an_option_of_a_personal_account_off_until_the_owner_switches_it_on(self):
+    def test_decipher_is_a_product_of_its_own_bought_once_whatever_other_apps_the_account_has(self):
         L = __import__("licensing")
         s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
         s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a); org = a["org_id"]
-        self.assertFalse(L.plan_of(org)["features"].get("decipher")); self.assertEqual(self.overview()[org]["apps"], ["Wizard"])
-        s, r, _ = self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"decipher": True}}, headers=self.owner()); self.assertEqual(s, 200, r)
-        self.assertTrue(L.plan_of(org)["features"].get("decipher")); self.assertEqual(self.overview()[org]["apps"], ["Wizard", "Decipher"])
         s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
-        self.assertIn("decipher", [f["key"] for f in row["wizard_functions"]]); self.assertIs(row["wizard"]["decipher"], True)
-        self.assertEqual(L.plan_of(org)["features"].get("heated"), True)      # the other functions stay on
+        self.assertEqual(row["decipher_qty"], 0); self.assertNotIn("decipher", [f["key"] for f in row["wizard_functions"]])      # not a function of Wizard
+        self.assertEqual(self.overview()[org]["apps"], ["Wizard"])
+        s, r, _ = self.call("POST", "/api/purchases", {"org_id": org, "qty": 1}, headers=self.owner()); self.assertEqual(s, 200, r)
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
+        self.assertEqual(row["decipher_qty"], 1); self.assertEqual(self.overview()[org]["apps"], ["Wizard", "Decipher"])
+        self.assertIn("function drawDecipher", read("organization.js")); self.assertIn("api/purchases", read("organization.js"))
 
     def test_the_folder_of_a_user_leaves_out_keys_engines_and_workplaces(self):
         org = read("organization.js")
