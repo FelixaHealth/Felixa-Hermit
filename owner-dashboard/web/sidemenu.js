@@ -259,6 +259,19 @@
   }
   const buildNow = async () => { try { const r = await fetch("healthz", { cache: "no-store", credentials: "same-origin" }); return r.ok ? ((await r.json()).build || "") : null; } catch (e) { return null; } };
   const loadedBuild = buildNow();      // the mark of the pages this screen was opened with
+  /* a screen kept open on a phone (or an installed app) shows the pages it was opened with: when it comes back to the front or every few minutes it asks the server for the mark, and loads the new pages when the mark changed. A field being typed in is never lost: the screen then says an update is ready. */
+  let seenNew = false;
+  async function autoUpdate() {
+    if (seenNew || document.hidden) return;
+    const then = await loadedBuild, now = await buildNow();
+    if (!then || now === null || now === then) return;
+    seenNew = true;
+    const a = document.activeElement;
+    if (a && /^(input|textarea|select)$/i.test(a.tagName)) {
+      const b = el("button", { class: "hsm-upd", type: "button" }, "Update ready: tap to load"); b.addEventListener("click", () => location.reload()); document.body.append(b);
+    } else location.reload();
+  }
+  document.addEventListener("visibilitychange", autoUpdate); window.addEventListener("pageshow", autoUpdate); window.addEventListener("focus", autoUpdate); setInterval(autoUpdate, 5 * 60 * 1000);
   async function checkUpdate(b) {      // the row itself tells the answer, then returns to its name
     if (b.disabled) return;
     const tx = b.querySelector(".tx"), name = tx.textContent; b.disabled = true; tx.textContent = "Checking\u2026";
