@@ -73,12 +73,13 @@
     const count = { all: 0, needs: 0, orgs: 0, people: 0, arch: 0 };
     for (const r of ROWS) { if (r.archived) { count.arch++; continue; } count.all++; if (r.needs.length) count.needs++; (r.personal ? count.people++ : count.orgs++); }
     if (NOTE) { const n = el("p", "mx-note", NOTE); NOTE = ""; box.append(n); }
-    const bar = el("div", "mx-bar");
+    const bar = el("div", "mx-bar"), sel = el("select", "mx-filter"); sel.setAttribute("aria-label", "Show");
     for (const [k, label] of [["all", "All"], ["needs", "Needs you"], ["orgs", "Organizations"], ["people", "Personal"], ["arch", "Archived"]]) {
       if (k === "arch" && !count.arch && FILTER !== "arch") continue;
-      const b = el("button", "mx-chip" + (FILTER === k ? " on" : ""), label + (count[k] ? " " + count[k] : "")); b.type = "button"; b.setAttribute("aria-pressed", String(FILTER === k)); if (k === "needs" && count.needs) b.classList.add("hot");
-      b.addEventListener("click", () => { FILTER = k; OPEN = null; draw(); }); bar.append(b);
+      const op = el("option", "", label + (count[k] ? " · " + count[k] : "")); op.value = k; sel.append(op);
     }
+    sel.value = FILTER; if (count.needs && FILTER !== "needs") sel.classList.add("need");          // something waits: the frame blinks gently until Needs you is shown
+    sel.addEventListener("change", () => { FILTER = sel.value; OPEN = null; draw(); }); const sw = el("span", "mx-sel"); sw.append(sel); bar.append(sw);
     const gear = el("a", "mx-i mx-gear"); gear.href = "licences.html"; gear.title = "Plans and prices"; gear.setAttribute("aria-label", "Plans and prices"); gear.append(icon(IC.gear)); bar.append(gear);
     box.append(bar);
     const list = ROWS.filter((r) => FILTER === "arch" ? r.archived : !r.archived && (FILTER === "all" || (FILTER === "needs" && r.needs.length) || (FILTER === "orgs" && !r.personal) || (FILTER === "people" && r.personal)));

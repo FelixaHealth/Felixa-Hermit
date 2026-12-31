@@ -349,6 +349,9 @@ class AccessTab(Base):
         row = next(x for x in self.call("GET", "/api/license/admin/overview", headers=o)[1]["orgs"] if x["org_id"] == org)
         self.assertGreater(row["vip_until"], time.time() + 30 * 86400)          # the card reads when VIP ends from the account row
 
+    def test_the_account_list_is_filtered_by_a_dropdown_with_all_as_the_default(self):
+        mjs = read("maccess.js"); self.assertIn('el("select", "mx-filter")', mjs); self.assertNotIn('"mx-chip"', mjs); self.assertIn('let ROWS = [], FILTER = "all"', mjs)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
