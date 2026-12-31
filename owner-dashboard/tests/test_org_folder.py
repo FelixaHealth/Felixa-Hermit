@@ -64,7 +64,7 @@ class OrgFolder(Base):
         self.assertNotIn("'/api/engine/switches'", read("app.js"))
 
     def test_the_organizations_button_is_loaded_on_the_home_and_the_folder_page(self):
-        self.assertIn('src="orgmenu.js"', read("index.html")); self.assertIn('src="orgmenu.js"', read("organization.html"))
+        self.assertNotIn('src="orgmenu.js"', read("index.html")); self.assertNotIn('src="orgmenu.js"', read("organization.html"))      # the menu lists the organizations: the top bar does not repeat them
         js = read("orgmenu.js")
         self.assertIn('id: "orgs-btn"', js); self.assertIn("organization.html?org=", js); self.assertIn("api/license/admin/overview", js)
 
