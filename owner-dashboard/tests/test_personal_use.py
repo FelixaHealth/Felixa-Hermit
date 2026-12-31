@@ -33,7 +33,7 @@ class Personal(unittest.TestCase):
     def test_every_wizard_function_is_on_until_master_switches_it_off(self):
         import sqlite3
         c = sqlite3.connect(":memory:"); c.row_factory = sqlite3.Row; c.execute("CREATE TABLE lic_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        self.assertEqual(L.wizard_switches(c, "o1"), {**{k: True for k in ("analysis", "upload", "live", "heated", "sentiment")}, "decipher": False})      # Decipher is an option: off until switched on
+        self.assertEqual(L.wizard_switches(c, "o1"), {k: True for k in ("analysis", "upload", "live", "heated", "sentiment")})
         c.execute("INSERT INTO lic_settings VALUES('wizard:o1', '{\"sentiment\": false}')")
         self.assertEqual(L.wizard_switches(c, "o1")["sentiment"], False); self.assertTrue(L.wizard_switches(c, "o1")["heated"]); self.assertTrue(L.wizard_switches(c, "o2")["sentiment"])
 
