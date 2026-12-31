@@ -93,6 +93,21 @@ class PersonalTab(Base):
         import store; store.record_purchase(w["org_id"], "deciphier", 1, 1999, ""); self.assertEqual(self.overview()[w["org_id"]]["apps"], ["Wizard", "Decipher"])
         self.assertIn("'apps'", read("master.js")); self.assertIn("<th>Apps</th>", read("index.html"))
 
+    def test_decipher_is_an_option_of_a_personal_account_off_until_the_owner_switches_it_on(self):
+        L = __import__("licensing")
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a); org = a["org_id"]
+        self.assertFalse(L.plan_of(org)["features"].get("decipher")); self.assertEqual(self.overview()[org]["apps"], ["Wizard"])
+        s, r, _ = self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"decipher": True}}, headers=self.owner()); self.assertEqual(s, 200, r)
+        self.assertTrue(L.plan_of(org)["features"].get("decipher")); self.assertEqual(self.overview()[org]["apps"], ["Wizard", "Decipher"])
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
+        self.assertIn("decipher", [f["key"] for f in row["wizard_functions"]]); self.assertIs(row["wizard"]["decipher"], True)
+        self.assertEqual(L.plan_of(org)["features"].get("heated"), True)      # the other functions stay on
+
+    def test_the_folder_of_a_user_leaves_out_keys_engines_and_workplaces(self):
+        org = read("organization.js")
+        self.assertIn('$("t-keys").hidden = true; $("t-engines").hidden = true', org); self.assertIn('["workplace", "keys", "engines"].includes(f)', org); self.assertIn('PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email]', org)
+
     def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
         idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
         self.assertIn('data-v="orgs">Organizations</a><a href="#personal" data-v="personal">Personal</a><a href="#engine"', idx)
@@ -199,6 +214,15 @@ class EngineLists(unittest.TestCase):
         self.assertIn("closePanel();      // the details of one account stay with the tab", js)
         self.assertIn("owner && o.personal ? (location.href = 'organization.html?org='", read("app.js"))      # a user row opens the user's folder, never the workplace panel
         self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js); self.assertIn("b.organizations.filter(o => !gone.has(o.id))", js)
+
+
+class PhoneSteadiness(unittest.TestCase):
+    def test_fields_never_trigger_the_browser_zoom_and_the_page_never_slides_sideways(self):
+        side, mast, top = read("sidemenu.css"), read("master.css"), read("orgmenu.js")
+        self.assertIn("@media (pointer:coarse){input:not([type=checkbox])", side); self.assertIn("font-size:16px!important", side)
+        self.assertIn("html,body{max-width:100%;overflow-x:clip}", side)
+        self.assertIn("body.master header{z-index:50}", mast)      # the Organizations list opens above the tabs (z-index 30)
+        self.assertIn(".orgs-pop{position:fixed;left:8px;right:8px;width:auto", mast); self.assertIn("pop.style.top = Math.round(btn.getBoundingClientRect().bottom + 8)", top)
 
 
 class EngineRow(unittest.TestCase):
