@@ -51,10 +51,10 @@
     g.append($('audit')); $('audit').open = true; panel('act');
   }
   let allcols = false; try { allcols = localStorage.getItem('hermit.master.allcols') === '1'; } catch (e) { /* no storage */ }
-  const COLS = {over: ['name', 'status', 'last active'], orgs: ['name', 'plan', 'status', 'setup', 'people', 'monthly fee', 'last active']};
+  const COLS = {over: ['name', 'status', 'last active'], personal: ['name', 'apps', 'status', 'last active'], orgs: ['name', 'plan', 'status', 'setup', 'people', 'monthly fee', 'last active']};
   function columns() {                                                      // the table of organizations: a few columns by default, all of them with one button
     const tbl = $('orgtable'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
-    const tab = $('v-master').dataset.tab === 'orgs' ? 'orgs' : 'over', every = tab === 'orgs' && allcols, show = new Set(COLS[tab]);
+    const tab = ({orgs: 'orgs', personal: 'personal'})[$('v-master').dataset.tab] || 'over', every = tab === 'orgs' && allcols, show = new Set(COLS[tab]);
     const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => every || show.has(x));
     tbl.querySelectorAll('tr').forEach(tr => { if (tr.cells.length === heads.length) [...tr.cells].forEach((c, i) => { c.hidden = !vis[i]; }); });
     const b = $('allcols'); if (b) { b.setAttribute('aria-pressed', String(allcols)); b.textContent = allcols ? 'Fewer columns' : 'All columns'; }
@@ -208,10 +208,12 @@
 
   /* ---- the Engine page: every reader and every engine of the price list, with who uses it ---- */
   /* ---- who has Hermit and Phantom: one On/Off per organization and product (the owner's switch; a purchase sets the same one) ---- */
+  const goneIds = async () => { try { return new Set((await api('api/overview')).organizations.filter(o => o.removed || o.archived).map(o => o.id)); } catch (e) { return new Set(); } };      // a removed or archived organization leaves every Engine list
   async function productSwitches() {
     const box = $('prodsw'); if (!box) return;
     try {
-      const list = (await api('api/addons')).addons || [];
+      const gone = await goneIds(), list = ((await api('api/addons')).addons || []).filter(o => !gone.has(o.org_id));
+      const cnt = $('prodcount'); if (cnt) cnt.textContent = list.length || '';
       const btn = (o, product, label) => { const on = o[product + '_switch'];
         return h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), title: label + ' for ' + o.organization, onclick: async () => {
           if (!confirm(`${on ? 'Turn off' : 'Turn on'} ${label} for ${o.organization}?`)) return;
@@ -235,6 +237,7 @@
         ['Phantom engine', 'Engine', 'Your Mac (Ollama), own algorithm: community health, vibe check and more', 'no AI cost', eng.phantom === false ? 'Off' : fam.includes('phantom') ? 'On' : 'On, not running on the engine (HERMIT_PHANTOM)', links(using(o => (o.engine_models || []).includes('phantom')))],
         ...PR.price_list.models.map(m => [m.label, 'API engine', m.provider || '–', `${usd(m.cost_in)} / ${usd(m.cost_out)}`, 'needs a key per organization', links(using(o => (o.engine_models || []).includes(m.model)))]),
       ];
+      { const cc = $('enginecount'); if (cc) cc.textContent = rows.length; }
       clear(tb).append(...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {class: 'n'}, r[3]), h('td', {}, r[4]), h('td', {}, r[5]))));
       note.textContent = `${rows.length} engines. Each organization chooses its engines in its own folder (Organizations button, Engine). The switches of the Claude and OpenAI logins are above.`;
     } catch (e) { if (e.message !== 'signed out') note.textContent = 'Could not load the engines.'; }
@@ -251,11 +254,11 @@
       const pl = PR.price_list, pb = q('#plist tbody'); clear(pb);
       pl.models.forEach(m => pb.append(h('tr', {}, h('td', {}, m.label), h('td', {}, m.provider || '–'), h('td', {class: 'n'}, usd(m.cost_in)), h('td', {class: 'n'}, usd(m.cost_out)),
         h('td', {class: 'n'}, `${usd(m.report_in)} / ${usd(m.report_out)}`), h('td', {class: 'n'}, `${usd(m.live_in)} / ${usd(m.live_out)}`))));
-      $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
+      { const pc = $('pricecount'); if (pc) pc.textContent = pl.models.length; } $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
       const sel = $('c-model'), keep = sel.value; clear(sel).append(...pl.models.map(m => h('option', {value: m.model}, m.label))); if (keep) sel.value = keep; calc();
-      const org = $('d-org'), ok = org.value; clear(org).append(...b.organizations.map(o => h('option', {value: o.id}, o.name))); if (ok) org.value = ok;
-      const ev = clear($('envs'));
-      ev.append(...b.organizations.map(o => { const on = o.environment.enabled;
+      const gone = await goneIds(), org = $('d-org'), ok = org.value; clear(org).append(...b.organizations.filter(o => !gone.has(o.id)).map(o => h('option', {value: o.id}, o.name))); if (ok) org.value = ok;
+      const ev = clear($('envs')), live = b.organizations.filter(o => !gone.has(o.id));
+      ev.append(...live.map(o => { const on = o.environment.enabled;
         return h('div', {class: 'envrow'}, h('span', {}, o.name), h('span', {class: 'muted'}, `${fmt(o.environment.searches)} searches · ${money(o.environment.cents)}`),
           h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), onclick: async () => {
             if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment Setup for ${o.name}?`)) return;

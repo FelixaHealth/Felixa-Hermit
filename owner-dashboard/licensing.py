@@ -787,23 +787,32 @@ def _is_owner_code(code: str) -> bool:
     return bool(o) and hmac.compare_digest(code.encode(), o.encode())          # bytes: a typed character outside ASCII must give "not valid", not an error
 
 
-def _owner_org_name(product: str) -> str:
+WIZARD_DOOR = "wizard"        # the door the code was typed at (the Wizard address): the owner's code then opens the owner's own personal account, Master Wizard
+
+
+def _owner_org_name(product: str, door: str = "") -> str:
+    if door == WIZARD_DOOR:
+        return f"{OWNER_ORG} Wizard"
     return OWNER_ORG if product == "hermit" else f"{OWNER_ORG} {config.PRODUCTS[product]['name'].split()[-1]}"
 
 
-def _find_owner_org(product: str = "hermit"):
-    """The oldest organisation named Master (Master Phantom for Felixa Phantom), or None when there is none yet. Makes nothing."""
-    name = _owner_org_name(product).lower()
+def _find_owner_org(product: str = "hermit", door: str = ""):
+    """The oldest organisation named Master (Master Phantom for Felixa Phantom, Master Wizard at the Wizard door), or None when there is none yet. Makes nothing."""
+    name = _owner_org_name(product, door).lower()
     with _db() as c:
         r = c.execute("SELECT id FROM orgs WHERE lower(name)=? OR id=? ORDER BY created, id LIMIT 1", (name, name)).fetchone()
     return r["id"] if r else None
 
 
-def _owner_org(product: str = "hermit") -> str:
+def _owner_org(product: str = "hermit", door: str = "") -> str:
     """The oldest organisation named Master, made when there is none. The owner's code adds devices to it.
     For another product (Felixa Phantom asks with product "phantom") it is the owner's own organisation of that product, named "Master Phantom": the same code, a place of its own,
     so the owner can open each app and a Hermit organisation is never mixed with a Phantom one."""
-    return _find_owner_org(product) or store.create_org(_owner_org_name(product), "US", "Team", "Active")
+    org = _find_owner_org(product, door) or store.create_org(_owner_org_name(product, door), "US", "Team", "Active")
+    if door == WIZARD_DOOR:                                                      # a person, not an organisation: the same one page and switches as every personal account. The owner agrees to the emergency notice in the app like everybody.
+        with _db(immediate=True) as c:
+            c.execute("INSERT OR IGNORE INTO lic_settings(key, value) VALUES(?, ?)", (f"profile:{org}", json.dumps({"plan": "personal"})))
+    return org
 
 
 def _keep_open(c, org_id: str, product: str = "hermit") -> None:
@@ -1095,7 +1104,8 @@ def activate(h) -> None:
     b = _body(h)
     code = _norm_code(b.get("code"))
     prod = b.get("product") if b.get("product") in config.PRODUCTS else "hermit"
-    owner_org = _owner_org(prod) if _is_owner_code(code) else None              # before the transaction: store.create_org opens its own connection
+    door = WIZARD_DOOR if b.get("door") == WIZARD_DOOR else ""
+    owner_org = _owner_org(prod, door) if _is_owner_code(code) else None        # before the transaction: store.create_org opens its own connection
     with _db(immediate=True) as c:
         if owner_org:
             ensure_license(owner_org, c, product=prod)
@@ -2190,6 +2200,27 @@ def archived_ids() -> set:
     """The ids of the organisations the owner archived (tidied out of the lists; locked like a pause until they come back)."""
     with _db() as c:
         return {r["key"][9:] for r in c.execute("SELECT key FROM lic_settings WHERE key LIKE 'archived:%'").fetchall()}
+
+
+def apps_of() -> dict:
+    """{org_id: [app names]}: which of Felixa's apps an account uses. Wizard for a personal account, Felixa VIP for VIP, else Hermit or Phantom by its product; Phantom also where the add-on is on; Decipher once it was bought or downloaded."""
+    names = {"hermit": "Hermit", "phantom": "Phantom"}
+    with _db() as c:
+        personal = personal_ids()
+        deciph = {r[0] for r in c.execute("SELECT DISTINCT org_id FROM purchases WHERE kind='deciphier' AND qty>0").fetchall()}
+        deciph |= {r[0] for r in c.execute("SELECT DISTINCT w.org_id FROM events e JOIN workplaces w ON w.id=e.workplace_id WHERE e.kind='deciphier_download'").fetchall()}
+        phantom_on = {r[0] for r in c.execute("SELECT org_id FROM addons WHERE addon='phantom' AND enabled=1").fetchall()}
+        out = {}
+        for r in c.execute("SELECT o.id, o.plan, l.product FROM orgs o LEFT JOIN licenses l ON l.org_id=o.id").fetchall():
+            apps = []
+            if r["id"] in personal:
+                apps.append("Felixa VIP" if r["plan"] == "VIP" else "Wizard")
+            else:
+                apps.append(names.get(r["product"] or "hermit", "Hermit"))
+                if r["id"] in phantom_on and "Phantom" not in apps: apps.append("Phantom")
+            if r["id"] in deciph: apps.append("Decipher")
+            out[r["id"]] = apps
+        return out
 
 
 def contact_emails() -> dict:

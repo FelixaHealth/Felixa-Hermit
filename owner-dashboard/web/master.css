@@ -261,7 +261,7 @@ body.master button.eng-d{margin-top:8px}
 @media(max-width:700px){.speedbtn{width:40px}.speedbtn svg{width:19px;height:19px}}
 
 /* a user is a person: no region, set-up steps, workplaces or people to count */
-#v-master[data-tab="personal"] #orgtable :is(th,td):is(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+.apps{white-space:nowrap}.apill{display:inline-block;margin-right:4px;padding:1px 9px;border-radius:999px;border:1px solid rgba(255,194,26,.5);color:#ffc21a;font-size:12px;font-weight:600}
 
 /* edit, archive and remove sit at the end of the name, icons only; the confirmation replaces them in the same cell */
 .nrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.nrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -274,3 +274,9 @@ tr:hover .racts,tr:focus-within .racts,.racts:has(.rconf){opacity:1}
 .rconf.yes{background:linear-gradient(180deg,#ffbd3d,#f7a21b);border-color:#f7a21b;color:#1a1204;box-shadow:0 2px 0 #b9730a;margin-right:4px}
 #orgs tr.archived{opacity:.55}
 #showarch{margin-left:8px}
+#v-master[data-tab="personal"] #orgtitle{display:none}
+@media(max-width:560px){#orgtable th,#orgtable td{padding-left:5px;padding-right:5px}#orgtable .apill{padding:1px 7px;font-size:11px;margin-right:2px}#orgtable .nrow{gap:2px}}
+details.fold>summary::marker{color:rgba(255,194,26,.3);font-size:.75em}
+details.fold>summary::-webkit-details-marker{color:rgba(255,194,26,.3)}
+.tryit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.tryh{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.tryit .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.tryit input[type=number]{width:84px;text-align:right}.tryit .calc{margin:8px 0 0}

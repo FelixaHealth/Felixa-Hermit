@@ -264,7 +264,7 @@
     e.preventDefault();
     var code = $('tcode').value.replace(/\s+/g, ''); if (!code) { say('Write the code.'); return; }
     run($('got'), function () {
-      return lic('activate', { code: code }).then(function (a) {
+      return lic('activate', /^\/wizard\//.test(location.pathname) ? { code: code, door: 'wizard' } : { code: code }).then(function (a) {
         var s = a[0].status, j = a[1];
         if (!a[0].ok || !j.token) { say(s === 404 ? 'That code is not valid, or it is used up. Activation codes have 12 letters and numbers.' : s === 429 ? 'Too many tries. Wait an hour, then try again.' : 'That did not work (error ' + s + ').'); return; }
         token = j.token; try { localStorage.setItem('hermit.license', JSON.stringify({ org_id: j.org_id, token: token, checked: 0 })); } catch (e2) { /* private mode: the password below still signs in */ }
