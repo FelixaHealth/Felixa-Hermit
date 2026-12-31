@@ -225,6 +225,8 @@ class H(BaseHTTPRequestHandler):
                     gone, kept = (licensing.removed_ids(), licensing.archived_ids()) if config.LICENSE else (set(), set())
                     for o in ov.get("organizations", []): o["personal"] = o["id"] in people; o["removed"] = o["id"] in gone; o["archived"] = o["id"] in kept
                     mails = licensing.contact_emails() if config.LICENSE else {}
+                    apps = licensing.apps_of() if config.LICENSE else {}
+                    for o in ov.get("organizations", []): o["apps"] = apps.get(o["id"], [])
                     for o in ov.get("organizations", []): o["contact_email"] = mails.get(o["id"], "")
                 return self._json(200, ov)
             mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)

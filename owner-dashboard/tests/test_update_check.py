@@ -82,6 +82,17 @@ class PersonalTab(Base):
         self.assertIn("userWords(main)", org); self.assertIn('$("t-workplace").hidden = true', org)
         self.assertIn('o.plan !== "VIP"', top); self.assertIn("'All users'", js)
 
+    def test_every_account_says_which_apps_it_uses(self):
+        L = __import__("licensing")
+        org = self.signup()["org_id"]
+        s, a, _ = self.call("POST", "/api/license/admin/vip", {"email": f"v{time.time_ns()}@example.com", "name": "Vera Vip", "days": 31}, headers=self.owner()); self.assertEqual(s, 200, a)
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); rid = d["request_id"]
+        s, w, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, w)
+        ov = self.overview()
+        self.assertEqual(ov[org]["apps"], ["Hermit"]); self.assertEqual(ov[a["org_id"]]["apps"], ["Felixa VIP"]); self.assertEqual(ov[w["org_id"]]["apps"], ["Wizard"])
+        import store; store.record_purchase(w["org_id"], "deciphier", 1, 1999, ""); self.assertEqual(self.overview()[w["org_id"]]["apps"], ["Wizard", "Decipher"])
+        self.assertIn("'apps'", read("master.js")); self.assertIn("<th>Apps</th>", read("index.html"))
+
     def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
         idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
         self.assertIn('data-v="orgs">Organizations</a><a href="#personal" data-v="personal">Personal</a><a href="#engine"', idx)
@@ -115,6 +126,18 @@ class Restore(Base):
 
     def overview_name(self, org):
         s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); return next(o["org_name"] for o in ov["orgs"] if o["org_id"] == org)
+
+    def test_the_owner_code_at_the_wizard_door_opens_master_wizard_a_personal_account_of_its_own(self):
+        os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+        s, h, _ = self.call("POST", "/api/license/activate", {"code": "1111"}); self.assertEqual(s, 200, h)
+        s, w, _ = self.call("POST", "/api/license/activate", {"code": "1111", "door": "wizard"}); self.assertEqual(s, 200, w)
+        self.assertEqual(w["org_name"], "Master Wizard"); self.assertNotEqual(w["org_id"], h["org_id"]); self.assertEqual(h["org_name"], "Master")
+        L = __import__("licensing"); pl = L.plan_of(w["org_id"]); self.assertEqual(pl.get("brand"), "wizard"); self.assertIn(pl["state"], ("trial", "active"))      # what the full web app is held to
+        self.assertTrue(set(k for k, v in pl["features"].items() if v) <= set(L.WIZARD_FEATURES) | {"record"})
+        self.assertIn(w["org_id"], __import__("licensing").personal_ids()); self.assertNotIn(h["org_id"], __import__("licensing").personal_ids())
+        s, w2, _ = self.call("POST", "/api/license/activate", {"code": "1111", "door": "wizard"}); self.assertEqual(w2["org_id"], w["org_id"])      # the same place every time
+        self.assertNotEqual(L.plan_of(h["org_id"]).get("brand"), "wizard")
+        self.assertIn("door: 'wizard'", read("gate-login.js"))
 
     def test_the_restore_buttons_exist(self):
         self.assertIn("restore-org", read("licences.js")); self.assertIn("'Restore'", read("licences.js")); self.assertIn("restore-org", read("organization.js"))
@@ -163,6 +186,16 @@ class ArchiveEdit(Base):
         js, css = read("app.js"), read("master.css")
         for t in ("api/license/admin/archive-org", "api/license/admin/edit-org", "api/license/admin/remove-org", "function rowActions", "function archChip", "All users" if False else "function editDialog"): self.assertIn(t, js)
         self.assertIn(".rbtn", css); self.assertNotIn("#6fb3ff", css)      # no blue pill
+
+
+class EngineLists(unittest.TestCase):
+    def test_the_engine_lists_are_folded_and_leave_out_removed_and_archived_organizations(self):
+        idx, js = read("index.html"), read("master.js")
+        self.assertIn('<details class="card fold" id="prodcard">', idx); self.assertIn('<details class="card fold" id="allengines">', idx)
+        self.assertNotIn('<details class="card fold" id="prodcard" open', idx)
+        self.assertIn('<details class="card fold" id="pricecard">', idx)      # the price table is folded; the calculator sits in Default engines
+        self.assertLess(idx.index('id="readers"'), idx.index('id="c-model"')); self.assertLess(idx.index('id="c-model"'), idx.index('id="prodcard"'))
+        self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js); self.assertIn("b.organizations.filter(o => !gone.has(o.id))", js)
 
 
 class EngineRow(unittest.TestCase):
