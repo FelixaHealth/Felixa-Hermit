@@ -43,7 +43,7 @@ def get(h, p: str, who) -> bool:
         if p == "/api/asclepios/previous":
             h._json(200, {"item": A.previous_item(who[0], int(q.get("chat", 0)), int(q.get("n", 0)))}); return True
         if p == "/api/asclepios/chat":
-            h._json(200, {"chat": A.step2(who[0], int(q.get("id", 0)))}); return True
+            h._json(200, {"chat": A.locked_chat(who[0], int(q.get("id", 0)))}); return True
         if not who[1]:
             h._err(404, "Not found"); return True
         if p == "/api/asclepios/admin":
@@ -69,8 +69,6 @@ def post(h, p: str, who) -> bool:
             A.save_step1(who[0], int(b.get("chat")), int(b.get("n")), b.get("codes"), b.get("note"), bool(b.get("unsure")))
         elif p == "/api/asclepios/lock":
             A.lock(who[0])
-        elif p == "/api/asclepios/step2":
-            A.save_step2(who[0], int(b.get("chat")), b.get("marks"), b.get("done") is True)
         elif p == "/api/asclepios/chats":
             if b.get("invented") is not True:
                 raise ValueError("Tick the box: invented chats only")

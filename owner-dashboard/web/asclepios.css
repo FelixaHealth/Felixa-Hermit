@@ -29,7 +29,6 @@ body.hasmenu h1{padding-left:44px}
 .ask{padding-bottom:4px}
 .ans{display:flex;flex-wrap:wrap;gap:6px}
 .ans .b{flex:1 1 30%;min-height:44px;padding:0 4px}
-.line[data-act]{cursor:pointer}
 .def{font-size:14px;color:var(--muted);padding:4px 8px;border-left:3px solid var(--accent)}
 input[type=text],textarea{width:100%;font:500 16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 textarea{min-height:160px}

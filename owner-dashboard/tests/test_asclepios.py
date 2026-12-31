@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import asclepios_store as A, teach_store as TS
 
 CHAT = "09:00 P1: log is empty\n09:01 P2: fine, if you say so\n09:02 P1: you are useless\n09:03 P2 >3: that hurt\n15:00 P1: ten o'clock then"
-NO = dict.fromkeys(A.STEP1, "n")
+NO = dict.fromkeys(A.QUESTIONS, "n")
 
 
 class Base(unittest.TestCase):
@@ -28,13 +28,13 @@ class Rating(Base):
         A.set_limit("context", 1)
         self.assertEqual([m["n"] for m in A.extract("a@x.org", cid, 3)["messages"]], [2, 3])
 
-    def test_messages_come_in_chat_order_and_step2_waits_for_the_lock(self):
+    def test_messages_come_in_chat_order_and_marks_wait_for_the_lock(self):
         cid = A.add_chat("x", CHAT)
         other = A.add_chat("y", CHAT)
         size, seen = len(A.chat(cid)["messages"]), []
         while item := A.next_item("b@x.org"):
             seen.append((item["chat"], item["n"]))
-            A.save_step1("b@x.org", item["chat"], item["n"], dict.fromkeys(A.STEP1, "n"), "", False)
+            A.save_step1("b@x.org", item["chat"], item["n"], dict.fromkeys(A.QUESTIONS, "n"), "", False)
         first = seen[0][0]
         self.assertEqual(seen, [(c, n) for c in (first, cid + other - first) for n in range(1, size + 1)])
         A.delete_chat(other)
@@ -43,10 +43,10 @@ class Rating(Base):
             A.lock("a@x.org")
         self.code_all("a@x.org", cid)
         with self.assertRaises(LookupError):
-            A.step2("a@x.org", cid)
+            A.locked_chat("a@x.org", cid)
         A.lock("a@x.org")
-        self.assertEqual(A.step2("a@x.org", cid)["id"], cid)
-        self.assertEqual(set(A.step2("a@x.org", cid)["auto"]), {"T", "T'", "I", "E", "B", "D"})
+        self.assertEqual(A.locked_chat("a@x.org", cid)["id"], cid)
+        self.assertEqual(set(A.locked_chat("a@x.org", cid)["auto"]), {"T", "T'", "I", "E", "B", "D"})
         with self.assertRaises(ValueError):
             A.save_step1("a@x.org", cid, 1, NO, "", False)
         self.assertIsNone(A.previous_item("a@x.org"))
@@ -64,15 +64,6 @@ class Rating(Base):
             A.save_step1("a@x.org", cid, 1, {**NO, "tension": "c"}, "", False)
         with self.assertRaises(ValueError):
             A.save_step1("a@x.org", cid, 1, {"tension": "y"}, "", False)
-
-    def test_a_tense_message_needs_its_response(self):
-        cid = A.add_chat("x", CHAT); self.code_all("a@x.org", cid, {2}); A.lock("a@x.org")
-        with self.assertRaises(ValueError):
-            A.save_step2("a@x.org", cid, {}, True)
-        A.save_step2("a@x.org", cid, {"msg": {"2": {"resp": "hostile", "later": "n", "restored": "n"}}}, True)
-        with self.assertRaises(ValueError):
-            A.save_step2("a@x.org", cid, {}, False)
-
 
 class Derived(Base):
     def test_exchanges_and_t_marks(self):
@@ -114,17 +105,29 @@ class Derived(Base):
         A.save_step1("a@x.org", cid, 1, NO, "", False)
         self.assertEqual(A.progress("a@x.org")["done"], 1)
 
+    def test_what_followed_comes_from_the_answers(self):
+        lim = {k: v[0] for k, v in A.LIMITS.items()}
+        msgs = A.parse("P1: you are useless\nP2: that hurt\nP1: sorry, we do it together?\nP2: ok, page one\nP3: take your time\nP1: thanks")
+        codes = {n: dict(NO) for n in range(1, 7)}
+        codes[1]["incident"] = codes[2]["tension"] = codes[3]["deesc"] = codes[3]["kind"] = "y"
+        out = A.followed_of(msgs, codes, lim)
+        self.assertEqual(out[2], {"resp": "supportive", "later": "n", "restored": "y"})
+        self.assertEqual(out[3], {"repair": "accepted"})
+        codes[4]["incident"] = "y"
+        self.assertEqual(A.followed_of(msgs, codes, lim)[3], {"repair": "rejected"})
+        self.assertEqual(A.followed_of(msgs[:3], {n: codes[n] for n in (1, 2, 3)}, lim)[3], {"repair": "unanswered"})
+
     def test_agreement_and_consensus_keep_the_originals(self):
         cid = A.add_chat("x", CHAT)
         for who, tense, onset in (("a@x.org", {1, 2}, 3), ("b@x.org", {1, 2, 4}, 4)):
             for n in range(1, 6):
                 A.save_step1(who, cid, n, {**NO, "tension": "y" if n in tense else "n", "incident": "y" if n == onset else "n"}, "", False)
             A.lock(who)
-            A.save_step2(who, cid, {"msg": {str(n): {"resp": "none"} for n in tense | {onset}}}, True)
         r = A.results("a@x.org", "b@x.org")
         self.assertEqual(r["marks"]["I"], {"n": 1, "same": 0, "one": 0, "offsets": [1]})
         self.assertEqual(r["marks"]["T"]["same"], 1)
         self.assertEqual(r["codes"]["tension"]["pct"], 80)
+        self.assertGreater(r["codes"]["resp"]["n"], 0)
         A.agree("a@x.org", "b@x.org", cid, 4, "tension", "unresolved")
         r2 = A.results("a@x.org", "b@x.org")
         self.assertEqual((r2["unresolved"], r2["codes"]["tension"]), (1, r["codes"]["tension"]))

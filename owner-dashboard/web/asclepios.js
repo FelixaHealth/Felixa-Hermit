@@ -1,32 +1,26 @@
-/* Asclepios practice. Step 1: one message at a time, later messages hidden. Step 2: the whole conversation. The owner also adds chats, picks raters, sets limits and reads agreement. */
+/* Asclepios practice: one message at a time, later messages hidden. After the lock each chat shows its marks. The owner also adds chats, picks raters, sets limits and reads agreement. */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* One question at a time: every message gets the same five. The definitions behind "i" are the escalation model's. */
+/* One question at a time: every message gets the same seven. The definitions behind "i" are the escalation model's. */
 const CODES = [
   ["tension", "Tension", "Does the mood get colder or more tense here?", "Shorter, less friendly, annoyed, sarcastic, vague, hurt, ignoring someone or saying no, while nobody is attacked."],
   ["incident", "Incident", "Is a person blamed, put down, threatened, or pushed after saying no?", "A person becomes the target: blamed, belittled, threatened or pressed against a clear no."],
   ["escalation", "Escalation", "Does an attack get worse here: someone hits back, the attack gets stronger, or another person joins?", "After an attack, the exchange goes two ways or widens: the other side hits back, the first attacker raises the intensity, or other people join in."],
   ["breakdown", "Breakdown", "Does the chat stop working here?", "Open abuse or hate, one side leaving after a fight, or a final “do it or else”."],
   ["deesc", "De-escalation", "Does this message try to calm things down or offer a way forward?", "An apology, backing down, asking to stop, suggesting a break, a fair offer, or kindness in reply to hostility."],
+  ["kind", "Kind", "Is it kind or supportive towards someone?", "Acknowledges a concern or feelings, reassures, thanks or apologises."],
+  ["helpful", "Helpful", "Does it try to solve the problem?", "A calm question, a solution, a pause or a next step."],
 ];
 const ANS = [["y", "Yes"], ["n", "No"], ["c", "?", "Cannot tell"]];
 const YESNO = ANS.slice(0, 2);
-/* Step 2: key -> [question, definition, choices]: how people answered a calming or tense message. */
-const QUESTIONS = (L) => ({
-  repair: ["Someone tried to make peace. How did the other person take it?", `Accepted: the person addressed replies within ${L.reply} messages without hostility. From an outsider: the next ${L.outsider} messages.`, [["none", "No peace offer"], ["accepted", "Accepted"], ["rejected", "Refused"], ["unanswered", "No answer"], ["c", "?", "Cannot tell"]]],
-  resp: ["How does the next person reply?", `The first answer by another person within ${L.reply} messages of the same conversation. Supportive wins over constructive.`, [["supportive", "Kind"], ["constructive", "Helpful"], ["neutral", "Just facts"], ["hostile", "Attacking"], ["none", "No reply"], ["c", "?", "Cannot tell"]]],
-  later: ["After that reply, does someone else calm things down?", `Within ${L.followed} messages after the answer, someone other than the person answering calms things.`, ANS],
-  restored: ["After that reply, do they work together again?", `Within ${L.followed} messages after the answer, the people involved each send a task or friendly message to the other, with no hostile act between.`, ANS],
-});
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", calm: "Calm messages per stage", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign(Object.fromEntries(CODES.map((c) => [c[0], c[1]])), { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
-const VAL = { y: "Yes", n: "No", c: "?", "-": "–", none: "None", accepted: "Accepted", rejected: "Refused", unanswered: "No answer", supportive: "Kind", constructive: "Helpful", neutral: "Just facts", hostile: "Attacking", unresolved: "Unresolved" };
-
+const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
 const PATHS = { back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d ? ` data-d="${esc(o.d)}"` : ""}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
-const S = { st: null, tab: "rate", item: null, ans: null, chat: null, open: null, q: 0, at: null, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: { title: "", text: "", invented: false, help: false }, err: "" };
+const S = { st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: { title: "", text: "", invented: false, help: false }, err: "" };
 const $ = (s) => document.querySelector(s);
 
 async function api(path, body) {
@@ -58,7 +52,7 @@ async function loadTab() {
   }
 }
 
-/* ---------- step 1 ---------- */
+/* ---------- rating ---------- */
 const clock = (at) => (at === null || at === undefined ? "" : `${at >= 1440 ? "d" + (Math.floor(at / 1440) + 1) + " " : ""}${String(Math.floor((at % 1440) / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`);
 function msgText(m, manyConv) {
   const meta = [clock(m.at), m.reply ? "to " + m.reply : "", manyConv ? "#" + m.conv : ""].filter(Boolean).join(" · ");
@@ -76,49 +70,26 @@ function askHTML(q, def, opts, value, o) {
 const ready1q = () => { const v = S.ans.codes[CODES[S.q][0]]; return !!v && (!(S.ans.unsure || v === "c") || !!S.ans.note.trim()) && (S.q < CODES.length - 1 || !!ready1()); };
 function step1HTML() {
   const it = S.item, mc = many(it.messages), [k, , q, def] = CODES[S.q];
-  return `<div class="row bar"><b>Step 1</b><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${CODES.length}</span></div>
+  return `<div class="row bar"><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${CODES.length}</span></div>
   <div class="stack">${it.messages.map((m) => `<div class="row line${m.n === it.n ? " now" : ""}">${msgText(m, mc)}</div>`).join("")}</div>
   ${askHTML(q, def, ANS, S.ans.codes[k], { unsure: S.ans.unsure, note: S.ans.note, first: !S.q && !S.st.unlocked, ready: ready1q() })}`;
 }
 function lockHTML() {
-  return `<div class="row bar"><b>Step 1</b><span class="meta">${S.st.done} / ${S.st.total}</span></div>
-  <div class="row line">${btn("back", icon("back"), { title: "Back" })}<span class="grow">${S.confirm === "lock" ? "Answers stay as they are." : ""}</span>${S.confirm === "lock" ? btn("lock", icon("check"), { title: "Lock", ready: true }) + btn("cancel", icon("close"), { title: "Cancel" }) : btn("ask", icon("lock") + " Lock Step 1", { d: "lock", ready: true })}</div>`;
+  return `<div class="row bar"><span class="meta">${S.st.done} / ${S.st.total}</span></div>
+  <div class="row line">${btn("back", icon("back"), { title: "Back" })}<span class="grow">${S.confirm === "lock" ? "Answers stay as they are." : ""}</span>${S.confirm === "lock" ? btn("lock", icon("check"), { title: "Lock", ready: true }) + btn("cancel", icon("close"), { title: "Cancel" }) : btn("ask", icon("lock") + " Lock answers", { d: "lock", ready: true })}</div>`;
 }
 
-/* ---------- step 2 ---------- */
-const row2 = (n) => S.chat.marks.msg[n] || {};
-const tense = (n) => ["tension", "incident", "escalation"].some((k) => S.chat.codes[n][k] === "y");
-/* The questions one message needs, in order: none for a message that is neither tense nor calming. */
-function needs(n) {
-  const c = S.chat.codes[n], m = row2(n), q = [];
-  if (c.deesc === "y") q.push("repair");
-  if (tense(n)) {
-    q.push("resp");
-    if (m.resp && !["none", "c"].includes(m.resp)) q.push("later", "restored");
-  }
-  return q;
-}
-function openNeeds(n) {
-  const m = row2(n), q = needs(n);
-  return q.some((k) => !m[k]) || ((m.unsure || q.some((k) => m[k] === "c")) && !(m.note || "").trim());
-}
-const asked = () => S.chat.messages.map((m) => m.n).filter((n) => needs(n).length);
-const NEEDS_NOTE = (m, v) => (m.unsure || v === "c") && !(m.note || "").trim();
-function panel(n) {
-  const q = needs(n), at = Math.min(S.q, q.length - 1), key = q[at], [text, def, opts] = QUESTIONS(S.st.limits)[key], m = row2(n), v = m[key];
-  return askHTML(text, def, opts, v, { unsure: !!m.unsure, note: m.note || "", first: n === asked()[0] && at === 0, ready: !!v && !NEEDS_NOTE(m, v) });
-}
+/* ---------- locked chats ---------- */
 const MARK_NAMES = [["T", "T", "Tension"], ["T'", "T′", "Continuation"], ["I", "I", "Incident"], ["E", "E", "Escalation"], ["B", "B", "Breakdown"], ["D", "D", "De-escalation"]];
-const tagsOf = (n) => MARK_NAMES.filter(([k]) => S.chat.auto[k].includes(n)).map(([, t, name]) => [t, name]);
+const tagsOf = (n) => MARK_NAMES.filter(([k]) => S.chat.auto[k].includes(n)).map(([, t, name]) => `<span class="tag" title="${name}">${t}</span>`).join("");
 function chatHTML() {
-  const c = S.chat, mc = many(c.messages), left = c.messages.filter((m) => openNeeds(m.n)).length;
-  return `<div class="row bar">${btn("list", icon("back"), { title: "Back to chats" })}<b class="grow">${esc(c.title)}</b><span class="meta">${c.done ? "Locked" : S.at ? `message ${S.at} / ${c.messages.length}` : left ? left + " open" : ""}</span></div>
-  <div class="stack">${c.messages.map((m) => `<div class="stack"><div class="row line${S.at === m.n ? " now" : ""}"${c.done || !needs(m.n).length ? "" : ` data-act="open" data-d="${m.n}" role="button" tabindex="0"`}>${msgText(m, mc)}${tagsOf(m.n).map(([t, name]) => `<span class="tag" title="${name}">${t}</span>`).join("")}</div>${S.at === m.n ? panel(m.n) : ""}</div>`).join("")}</div>
-  ${c.done || S.at ? "" : `<div class="row bar ask">${btn("back", icon("back"), { title: "Back", off: !asked().length })}<span class="grow meta">${S.confirm === "done" ? "Answers stay as they are." : ""}</span>${S.confirm === "done" ? btn("done", icon("check"), { title: "Lock", ready: true }) + btn("cancel", icon("close"), { title: "Cancel" }) : btn("ask", icon("check"), { d: "done", title: "Done", ready: !left, off: !!left })}</div>`}`;
+  const c = S.chat, mc = many(c.messages);
+  return `<div class="row bar">${btn("list", icon("back"), { title: "Back to chats" })}<b class="grow">${esc(c.title)}</b></div>
+  <div class="stack">${c.messages.map((m) => `<div class="row line">${msgText(m, mc)}${tagsOf(m.n)}</div>`).join("")}</div>`;
 }
 function listHTML() {
   if (!S.st.total) return `<p class="meta">No chats yet.</p>`;
-  return `<div class="row bar"><b>Step 2</b></div><div class="stack">${S.st.step2.map((c) => `<div class="row line"><span class="grow">${esc(c.title)}</span>${c.done ? '<span class="tag">Done</span>' : ""}${btn("chat", icon("next"), { d: c.id, title: "Open" })}</div>`).join("")}</div>`;
+  return `<div class="stack">${S.st.chats.map((c) => `<div class="row line"><span class="grow">${esc(c.title)}</span>${btn("chat", icon("next"), { d: c.id, title: "Open" })}</div>`).join("")}</div>`;
 }
 const rateHTML = () => (S.chat ? chatHTML() : S.item ? step1HTML() : S.st.unlocked ? lockHTML() : listHTML());
 
@@ -159,75 +130,33 @@ function render() {
   $("#app").innerHTML = `<h1>Asclepios practice</h1><main class="stack">${S.st && S.st.owner ? `<nav class="row wrap">${TABS.map(([k, l]) => btn("tab", l, { d: k, on: S.tab === k })).join("")}</nav>` : ""}${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}${body}</main>`;
   window.scrollTo(0, y);
   /* A new question is brought into view; opening the "i" or typing leaves the page where it is. */
-  const here = S.tab !== "rate" ? "" : S.chat ? `${S.chat.id}:${S.at}:${S.q}` : S.item ? `${S.item.chat}:${S.item.n}:${S.q}` : "";
+  const here = S.tab !== "rate" ? "" : S.item ? `${S.item.chat}:${S.item.n}:${S.q}` : "";
   if (here !== shown) { shown = here; const a = $(".ask"); if (a) a.scrollIntoView({ block: "nearest" }); }
 }
 
 /* ---------- actions ---------- */
-let queue = Promise.resolve();
-function saveMarks(done) {
-  const body = { chat: S.chat.id, marks: JSON.parse(JSON.stringify(S.chat.marks)), done: !!done };
-  queue = queue.catch(() => {}).then(() => api("step2", body));      // saves reach the server in the order they were made
-  return queue;
-}
-function setRow(n, change) {
-  const m = { ...row2(n), ...change };
-  Object.keys(m).forEach((k) => { if (m[k] === null || m[k] === false || m[k] === "") delete m[k]; });
-  S.chat.marks.msg[n] = m;
-}
-/* Puts a step 2 answer in place and drops any later answer that no longer applies. */
-function put(n, key, v) {
-  setRow(n, { [key]: v });
-  if (key === "resp" && ["none", "c"].includes(v)) setRow(n, { later: null, restored: null });
-}
 async function step1Forward() {
   S.info = false;
   if (S.q < CODES.length - 1) { S.q += 1; return; }
   await api("step1", { chat: S.item.chat, n: S.item.n, ...S.ans }); await loadRate();
-}
-function step2Forward() {
-  S.info = false;
-  if (S.q < needs(S.at).length - 1) { S.q += 1; return; }
-  S.q = 0; S.at = asked().find((n) => n > S.at) || null;
 }
 const ACT = {
   tab: async (d) => { S.tab = d; S.admin = null; await loadTab(); },
   info: () => { S.info = !S.info; },
   ask: (d) => { S.confirm = d; },
   cancel: () => { S.confirm = null; },
-  answer: async (v) => {
-    if (S.chat) {
-      const n = S.at, key = needs(n)[Math.min(S.q, needs(n).length - 1)];
-      put(n, key, v);
-      if (!NEEDS_NOTE(row2(n), v)) step2Forward();
-      render(); await saveMarks();
-    } else {
-      S.ans.codes[CODES[S.q][0]] = v;
-      if (ready1q()) await step1Forward();
-    }
-  },
-  next: async () => { if (S.chat) { const n = S.at, key = needs(n)[S.q]; put(n, key, row2(n)[key]); step2Forward(); render(); await saveMarks(); } else await step1Forward(); },
-  unsure: async () => {
-    if (!S.chat) { S.ans.unsure = !S.ans.unsure; return; }
-    setRow(S.at, { unsure: !row2(S.at).unsure }); render(); await saveMarks();
-  },
+  answer: async (v) => { S.ans.codes[CODES[S.q][0]] = v; if (ready1q()) await step1Forward(); },
+  next: async () => { await step1Forward(); },
+  unsure: () => { S.ans.unsure = !S.ans.unsure; },
   back: async () => {
     S.info = false; S.confirm = null;
-    if (S.chat) {
-      if (S.at && S.q > 0) S.q -= 1;
-      else { S.at = asked().filter((n) => !S.at || n < S.at).pop() || null; S.q = S.at ? needs(S.at).length - 1 : 0; }
-    } else if (S.item && S.q > 0) S.q -= 1;
-    else { const q = S.item ? `?chat=${S.item.chat}&n=${S.item.n}` : ""; const p = (await api("previous" + q)).item; if (p) draft(p, CODES.length - 1); }
+    if (S.item && S.q > 0) { S.q -= 1; return; }
+    const q = S.item ? `?chat=${S.item.chat}&n=${S.item.n}` : "", p = (await api("previous" + q)).item;
+    if (p) draft(p, CODES.length - 1);
   },
   lock: async () => { await api("lock", {}); await loadRate(); },
-  chat: async (d) => {
-    S.chat = (await api("chat?id=" + d)).chat; S.q = 0; S.info = false;
-    const open = S.chat.messages.find((m) => openNeeds(m.n));
-    S.at = S.chat.done || !open ? null : open.n;
-  },
-  list: async () => { await queue.catch(() => {}); await loadRate(); },
-  open: (d) => { S.at = +d; S.q = 0; S.info = false; S.confirm = null; },
-  done: async () => { await saveMarks(true); S.chat.done = true; S.at = null; S.confirm = null; },
+  chat: async (d) => { S.chat = (await api("chat?id=" + d)).chat; },
+  list: async () => { await loadRate(); },
   help: () => { S.form.help = !S.form.help; },
   invented: () => { S.form.invented = !S.form.invented; },
   add: async () => { await api("chats", { title: S.form.title, text: S.form.text, invented: S.form.invented }); S.form = { title: "", text: "", invented: false, help: false }; await loadTab(); },
@@ -249,8 +178,7 @@ async function run(el) {
 /* Typing keeps its place: only the button that waits for the text is switched on, the page is not redrawn. */
 function onInput(e) {
   const t = e.target, go = (act, ok) => { const b = document.querySelector(`[data-act="${act}"]`); if (b) { b.disabled = !ok; b.classList.toggle("ready", !!ok); } };
-  if (t.id === "note" && !S.chat) { S.ans.note = t.value; go("next", ready1q()); }
-  if (t.id === "note" && S.chat) { setRow(S.at, { note: t.value }); const v = row2(S.at)[needs(S.at)[S.q]]; go("next", !!v && !NEEDS_NOTE(row2(S.at), v)); }
+  if (t.id === "note") { S.ans.note = t.value; go("next", ready1q()); }
   if (t.id === "title") S.form.title = t.value;
   if (t.id === "text") { S.form.text = t.value; go("add", S.form.invented && t.value.trim()); }
 }
@@ -261,7 +189,6 @@ function start() {
   app.addEventListener("click", (e) => { const el = e.target.closest("[data-act]"); if (el && !el.disabled) run(el); });
   app.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"]')) { e.preventDefault(); run(e.target); } });
   app.addEventListener("input", onInput);
-  app.addEventListener("change", async (e) => { if (e.target.id === "note" && S.chat) { try { await saveMarks(); } catch (x) { S.err = x.message; render(); } } });
-  loadRate().catch((e) => { S.err = e.message; S.st = S.st || { owner: false, total: 0, done: 0, unlocked: 0, step2: [], limits: {} }; }).then(render);
+  loadRate().catch((e) => { S.err = e.message; S.st = S.st || { owner: false, total: 0, done: 0, unlocked: 0, chats: [], limits: {} }; }).then(render);
 }
 if (typeof document !== "undefined") start();
