@@ -260,6 +260,8 @@ class Routes(unittest.TestCase):
             self.assertEqual(s, 200); token = d["link"].split("?t=")[1]
             self.assertEqual(mails[-1][2], "connect@felixahealth.com")
             self.assertEqual(self.call("GET", "/join.html")[0], 200)
+            s, d, _ = self.call("GET", "/asclepios.webmanifest")
+            self.assertEqual((s, d["start_url"], d["display"]), (200, "asclepios.html", "standalone"))
             self.assertEqual(self.call("POST", "/api/asclepios/join/look", {"token": token})[1], {"email": "new@example.com"})
             s, _, r = self.call("POST", "/api/asclepios/join/use", {"token": token})
             me = {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
