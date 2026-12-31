@@ -240,7 +240,7 @@
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts" };
   const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
-  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["functions", "Functions"], ["products", "Products"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["codes", "Codes"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
+  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["functions", "Functions"], ["products", "Products"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]);
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
@@ -343,20 +343,19 @@
     const say = (t, bad) => { msg.textContent = t; msg.className = "mx-msg" + (bad ? " bad" : ""); msg.hidden = !t; };
     const guard = (fn) => async () => { try { await fn(); } catch (e) { say(e.message || "Could not do that", true); throw e; } };
     const askBtn = (cls, label, what, fn, whole, ok) => {                   // a neutral button that asks once, in its own place, before it acts
-      const wrap = el("div", "mx-saverow"), draw = () => { wrap.textContent = ""; const b = el("button", "mx-b " + cls, label); b.type = "button"; b.addEventListener("click", () => ask(wrap, what, guard(async () => { await fn(); if (whole) { if (ok) NOTE = ok; await load(); } else { await again(); const m2 = pane.querySelector(".mx-msg"); if (m2 && ok) { m2.textContent = ok; m2.hidden = false; } } }), draw)); wrap.append(b); };
+      const wrap = el("div", "mx-saverow"), draw = () => { wrap.textContent = ""; const b = el("button", "mx-b " + cls, label); b.type = "button"; b.addEventListener("click", () => ask(wrap, what, guard(async () => { await fn(); if (whole) { if (ok) NOTE = ok; await load(); } else if (whole !== null) { await again(); const m2 = pane.querySelector(".mx-msg"); if (m2 && ok) { m2.textContent = ok; m2.hidden = false; } } }), draw)); wrap.append(b); };
       draw(); return wrap;
     };
     const rowK = (title, sub) => { const x = el("div", "mx-k"), nm = el("div", "mx-kn"); nm.append(el("b", "", title)); if (sub) nm.append(el("span", "mx-sub", sub)); x.append(nm); return x; };
     const iconAsk = (row, ic, title, cls, what, fn) => { const a = el("span", "mx-acts"), draw = () => { a.textContent = ""; a.append(ibtn(ic, title, cls, () => ask(a, what, guard(async () => { await fn(); await again(); }), draw))); }; draw(); row.append(a); };
     try {
       if (tab === "devices") {
+        pane.append(el("p", "mx-sub", "A code lets a person open the app for this account: up to 5 times in 14 days."));
+        const out = el("div", "mx-codeout"); out.hidden = true;
+        pane.append(askBtn("need", "Make an activation code", "Make", async () => { const d = await post("api/license/admin/code", { org_id: r.id }); out.textContent = ""; out.append(el("code", "", d.code), ibtn(IC.copy, "Copy the code", "", () => { try { navigator.clipboard.writeText(d.code); } catch (e) { /* none */ } })); out.hidden = false; }, null, ""), out);
         const d = await get("api/license/admin/installs?org_id=" + enc(r.id));
         if (!d.installs.length) pane.append(el("p", "note", "No device has opened the app yet."));
         for (const i of d.installs) { const row = rowK("Device " + i.token_prefix, "added " + day(i.created) + (i.last_seen ? " · seen " + day(i.last_seen) : "")); if (i.revoked) row.append(el("span", "mx-pill off", "revoked")); else iconAsk(row, IC.x, "Revoke this device", "bad", "Revoke", () => post("api/license/admin/revoke-install", { org_id: r.id, token_prefix: i.token_prefix })); pane.append(row); }
-      } else if (tab === "codes") {
-        pane.append(el("p", "mx-sub", "A code lets a person open the app for this account: up to 5 times in 14 days."));
-        const out = el("div", "mx-codeout"); out.hidden = true;
-        pane.append(askBtn("need", "Make an activation code", "Make", async () => { const d = await post("api/license/admin/code", { org_id: r.id }); out.textContent = ""; out.append(el("code", "", d.code), ibtn(IC.copy, "Copy the code", "", () => { try { navigator.clipboard.writeText(d.code); } catch (e) { /* none */ } })); out.hidden = false; }, false, ""), out);
       } else if (tab === "payments") {
         const lg = await get("api/license/admin/ledger?org_id=" + enc(r.id)), cur = lg.currency || o.currency || "USD", owed = lg.balance_cents > 0;
         const top = rowK("Balance", owed ? "An open amount" : ""); top.append(el("span", "mx-pill " + (owed ? "" : "ok"), owed ? "owed " + money(lg.balance_cents, cur) : "paid up")); pane.append(top);
