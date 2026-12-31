@@ -29,6 +29,12 @@ body.hasmenu h1{padding-left:44px}
 .ask{padding-bottom:4px}
 .ans{display:flex;flex-wrap:wrap;gap:6px}
 .ans .b{flex:1 1 30%;min-height:44px;padding:0 4px}
+.play progress{flex:1;min-width:0;height:14px;appearance:none;border:1px solid var(--line);border-radius:8px;background:var(--bg2);overflow:hidden}
+.play progress::-webkit-progress-bar{background:var(--bg2)}
+.play progress::-webkit-progress-value{background:linear-gradient(var(--accent-hi),var(--accent))}
+.play progress::-moz-progress-bar{background:linear-gradient(var(--accent-hi),var(--accent))}
+.streak{display:flex;align-items:center;gap:3px;color:var(--accent)}.streak b{color:var(--ink)}
+textarea#qd{min-height:90px}.stack.line .row{flex-wrap:wrap}
 .def{font-size:14px;color:var(--muted);padding:4px 8px;border-left:3px solid var(--accent)}
 input[type=text],textarea{width:100%;font:500 16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 textarea{min-height:160px}

@@ -2,24 +2,13 @@
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* One question at a time: every message gets the same ten, worded as in the study codebook. The definitions of tension and de-escalation are the approved wording. */
-const CODES = [
-  ["tension", "Tension", "Does someone sound upset, hurt, worried, annoyed or dismissive?", "The message contains observable signs of interpersonal strain, such as expressed worry about the interaction, hurt, irritation, indirect personal criticism, resentful agreement, dismissiveness or explicit concern about existing tension. The message itself must support the classification, read in the context of earlier messages. Ordinary clarification, operational instructions, task-related concern, brevity, grammatical errors and unfamiliar expressions do not count on their own. An open insult or interpersonal threat alone does not count, because it is assessed under the separate escalation criteria."],
-  ["incident", "Incident", "Is a person blamed, put down, threatened, or pushed after saying no?", "Blame aimed at a person, a personal insult, humiliation or ridicule, repeated pressure after a refusal, punishment for disagreeing or refusing, or a threat."],
-  ["escalation", "Escalation", "Does an attack get worse, because someone hits back, it gets stronger, or another person joins?", "Counted only after an incident."],
-  ["breakdown", "Breakdown", "Does the chat stop working, with open abuse, someone leaving, or a final demand?", "The exchange can no longer work as a conversation."],
-  ["deesc", "De-escalation", "Does the message try to calm things down or offer a way forward?", "The message contains an observable response to existing interpersonal tension, such as acknowledging another person’s concern, validating feelings, apologising, expressing appreciation or reassurance, using non-hostile humour, proposing a pause or constructive next step, or explicitly respecting a request to stop. It qualifies only when tension is evident in the current or earlier messages. Routine politeness does not count. A message that also contains a personal attack does not qualify. Classification does not require evidence that tension later decreased."],
-  ["kind", "Supportive", "Does it acknowledge feelings, reassure, thank or apologise?", "Acknowledges a concern or feelings, reassures, thanks or apologises."],
-  ["helpful", "Constructive", "Does it offer a calm question, a solution, a pause or a next step?", "Deals with the problem."],
-  ["incivility", "Incivility", "Is it rude, without an open insult or threat?", "Rude or disrespectful towards a person, at a low level: sarcasm at someone’s expense, a belittling remark, brushing a contribution aside or mocking politeness."],
-  ["withdrawal", "Withdrawal", "Does someone want less contact with the others?", "A visible drop in a person’s contact with others, in this message or the earlier ones. Silence alone does not count."],
-  ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "Blames one person or small group for a shared problem, without support in the conversation."],
-];
+
 const ANS = [["y", "Yes"], ["n", "No"], ["c", "?", "Cannot tell"]];
 const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", calm: "Calm messages per stage", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
-const NAMES = Object.assign(Object.fromEntries(CODES.map((c) => [c[0], c[1]])), { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
+const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d ? ` data-d="${esc(o.d)}"` : ""}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -28,7 +17,7 @@ const NOFORM = () => ({ title: "", text: "", day: "", kind: "text", env: "", inv
 const TOPICS = ["escalation", "empathy", "signals", "patterns", "other"];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const topicSelect = (id, v) => `<select id="${id}" aria-label="Topic">${TOPICS.map((t) => `<option value="${t}"${t === v ? " selected" : ""}>${cap(t)}</option>`).join("")}</select>`;
-const S = { rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
+const S = { set: null, qe: null, open: null, setName: "", setTopic: "escalation", training: null, rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
 const $ = (s) => document.querySelector(s);
 
 async function api(path, body) {
@@ -68,7 +57,18 @@ function msgText(m, manyConv) {
   return `<span class="num">${m.n}</span><span class="who">${esc(m.who)}</span><span class="grow">${esc(m.text)}</span><span class="meta">${esc(meta)}</span>`;
 }
 const many = (msgs) => new Set(msgs.map((m) => m.conv)).size > 1;
-const ready1 = () => CODES.every(([k]) => S.ans.codes[k]) && (!(S.ans.unsure || Object.values(S.ans.codes).includes("c")) || S.ans.note.trim());
+const asked = () => S.item.questions;
+const ready1 = () => asked().every(([k]) => S.ans.codes[k]) && (!(S.ans.unsure || Object.values(S.ans.codes).includes("c")) || S.ans.note.trim());
+/* Play: the rater's own steady progress. No speed reward, no other rater, nothing about which answer is right. */
+const GOAL = 20;
+function playHTML(play) {
+  if (!play) return "";
+  const day = (d) => d.toDateString(), days = new Set(play.done.map((t) => day(new Date(t * 1000)))), today = play.done.filter((t) => day(new Date(t * 1000)) === day(new Date())).length;
+  const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
+  let streak = 0; while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
+  return `<div class="row line play"><span class="streak" title="Days in a row">${icon("flame")}<b>${streak}</b></span><progress max="${GOAL}" value="${Math.min(today, GOAL)}" aria-label="Today's goal"></progress>
+  <span class="meta">${today < GOAL ? `${today} / ${GOAL}` : "Goal done. Good place to stop."}</span></div>`;
+}
 /* The question in front of the rater: its definition behind the "i", the choices, the reason, then back and next. */
 function askHTML(q, def, opts, value, o) {
   return `<div class="stack ask"><div class="row"><span class="qt">${q}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? `<p class="def">${esc(def)}</p>` : ""}
@@ -76,10 +76,10 @@ function askHTML(q, def, opts, value, o) {
   <div class="row">${btn("unsure", "Not sure", { on: o.unsure })}<input type="text" id="note" maxlength="400" placeholder="Which words? Why?" value="${esc(o.note)}"></div>
   <div class="row bar">${btn("back", icon("back"), { title: "Back", off: o.first })}${btn("next", icon("next"), { title: "Next", ready: o.ready, off: !o.ready })}</div></div>`;
 }
-const ready1q = () => { const v = S.ans.codes[CODES[S.q][0]]; return !!v && (!(S.ans.unsure || v === "c") || !!S.ans.note.trim()) && (S.q < CODES.length - 1 || !!ready1()); };
+const ready1q = () => { const v = S.ans.codes[asked()[S.q][0]]; return !!v && (!(S.ans.unsure || v === "c") || !!S.ans.note.trim()) && (S.q < asked().length - 1 || !!ready1()); };
 function step1HTML() {
-  const it = S.item, mc = many(it.messages), [k, , q, def] = CODES[S.q];
-  return `<div class="row bar"><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${CODES.length}</span></div>
+  const it = S.item, mc = many(it.messages), [k, , q, def] = asked()[S.q];
+  return `${playHTML(it.play)}<div class="row bar"><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${asked().length}</span></div>
   <div class="stack">${it.messages.map((m) => `<div class="row line${m.n === it.n ? " now" : ""}">${msgText(m, mc)}</div>`).join("")}</div>
   ${askHTML(q, def, ANS, S.ans.codes[k], { unsure: S.ans.unsure, note: S.ans.note, first: !S.q && !S.st.unlocked, ready: ready1q() })}`;
 }
@@ -131,10 +131,32 @@ function projectsHTML() {
   <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${topicSelect("topic", S.topic)}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}</div>`;
 }
+const setSelect = (p) => `<select id="qsel" aria-label="Question set"${p.started ? ' disabled title="Fixed once rating starts"' : ""}>${p.qset < 0 ? `<option value="-1" selected>${cap(p.topic)} · no questions</option>` : ""}${S.admin.sets.filter((x) => x.questions.length || x.id === p.qset).map((x) => `<option value="${x.id}"${x.id === p.qset ? " selected" : ""}>${cap(x.topic)} · ${esc(x.name)}</option>`).join("")}</select>`;
+/* The library: sets of questions, one row each; a set opens to one row a question. */
+function setsHTML() {
+  const set = S.admin.sets.find((x) => x.id === S.set);
+  if (set) return setHTML(set);
+  const used = new Set(S.admin.projects.map((p) => p.qset));
+  const rows = S.admin.sets.map((x) => `<div class="row line"><span class="grow">${esc(x.name)}</span><span class="meta">${cap(x.topic)} · ${x.questions.length}</span>${S.confirm === "set" + x.id
+    ? `${btn("delset", icon("check"), { d: x.id, title: "Delete" })}${btn("cancel", icon("close"), { title: "Keep" })}`
+    : `${btn("copyset", icon("copy"), { d: x.id, title: "Copy" })}${x.protected || used.has(x.id) ? "" : btn("ask", icon("trash"), { d: "set" + x.id, title: "Delete" })}${btn("openset", icon("next"), { d: x.id, title: "Open" })}`}</div>`).join("");
+  return `<div class="stack">${rows}<div class="row">${field("setname", S.setName, { label: "Set name", ph: "New set" })}${topicSelect("settopic", S.setTopic)}${btn("addset", icon("plus"), { title: "Create", off: !S.setName.trim(), ready: !!S.setName.trim() })}</div></div>`;
+}
+function setHTML(set) {
+  const e = S.qe, form = () => `<div class="stack line"><input type="text" id="qq" maxlength="200" value="${esc(e.q)}" placeholder="Question" aria-label="Question">
+    <textarea id="qd" maxlength="600" placeholder="Explanation" aria-label="Explanation">${esc(e.def)}</textarea>
+    <div class="row">${e.key ? `${btn("moveq", icon("up"), { d: "-1", title: "Move up" })}${btn("moveq", icon("down"), { d: "1", title: "Move down" })}${S.confirm === "q" ? `${btn("delq", icon("check"), { title: "Delete" })}${btn("cancel", icon("close"), { title: "Keep" })}` : btn("ask", icon("trash"), { d: "q", title: "Delete" })}` : ""}<span class="grow"></span>${btn("closeq", "Cancel")}${btn("saveq", icon("check"), { title: "Save", off: !e.q.trim(), ready: !!e.q.trim() })}</div></div>`;
+  const rows = set.questions.map(([k, , q, def], i) => (e && e.key === k ? form() : `<div class="row line"><span class="num">${i + 1}</span><span class="grow">${esc(q)}</span>${def ? btn("qinfo", "i", { d: k, title: "What counts", on: S.open === k }) : ""}${set.protected ? "" : btn("editq", icon("edit"), { d: k, title: "Edit" })}</div>${S.open === k ? `<p class="def">${esc(def)}</p>` : ""}`)).join("");
+  return `<div class="stack"><div class="row bar">${btn("closeset", icon("back"), { title: "Back" })}<b class="grow">${esc(set.name)}</b><span class="meta">${cap(set.topic)}</span>${set.protected ? btn("copyset", icon("copy"), { d: set.id, title: "Copy to change" }) : e && !e.key ? "" : btn("newq", icon("plus"), { title: "Add a question", off: set.questions.length >= 30 })}</div>
+  ${rows}${e && !e.key ? form() : ""}</div>`;
+}
 function peopleHTML(space) {
   const sent = S.sent && (S.sent.link ? `<div class="row"><span class="meta">E-mail not sent. Pass on this link:</span><input type="text" readonly value="${esc(S.sent.link)}" aria-label="Invitation link"></div>` : `<p class="meta">Invitation sent</p>`);
-  return `<div class="row"><span class="lbl">Topic</span>${topicSelect("stopic", space.topic)}<span class="meta" id="sum">${sumOf(shownChats())}</span></div>
-  ${space.topic === "escalation" ? "" : `<div class="row line"><span class="grow">${cap(space.topic)} questions</span><span class="meta">Placeholder</span></div>`}
+  const inLab = space.sent ? `${space.sent} in Training Lab` : "";
+  const train = S.training === space.id ? `<span class="grow">${space.train ? `Remove ${space.sent} from Training Lab?` : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}`
+    : `<span class="lbl">Training</span>${btn("train", space.train ? "On" : "Off", { on: space.train, title: space.train ? "Switch off" : "Switch on" })}<span class="lbl">Play</span>${btn("play", space.play ? "On" : "Off", { on: space.play, off: space.started, title: space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on" })}<span class="meta grow">${inLab}</span>`;
+  return `<div class="row line">${train}</div>
+  <div class="row"><span class="lbl">Questions</span>${setSelect(space)}<span class="meta" id="sum">${sumOf(shownChats())}</span></div>
   ${S.inviting ? `<div class="row">${field("email", S.email, { type: "email", label: "E-mail to invite", ph: "E-mail" })}${btn("invite", icon("send"), { title: "Send invitation", ready: S.email.includes("@"), off: !S.email.includes("@") })}</div>${sent || ""}` : ""}
   ${space.raters.map((e) => `<div class="row line"><span class="grow meta">${esc(e)}</span>${btn("uninvite", icon("close"), { d: e, title: "Remove access" })}</div>`).join("")}`;
 }
@@ -163,10 +185,10 @@ function resultsHTML() {
   if (!r) return spaceSelect() + pick;
   const codes = Object.entries(r.codes).filter(([, v]) => v.n);
   return `<div class="stack">${spaceSelect()}${pick}
-  <table><tr><th>Code</th><th>n</th><th>Agree</th><th>κ</th></tr>${codes.map(([k, v]) => `<tr><td>${NAMES[k]}</td><td>${v.n}</td><td>${v.pct}%</td><td>${v.kappa ?? "–"}</td></tr>`).join("")}</table>
+  <table><tr><th>Code</th><th>n</th><th>Agree</th><th>κ</th></tr>${codes.map(([k, v]) => `<tr><td>${esc(NAMES[k] || r.labels[k])}</td><td>${v.n}</td><td>${v.pct}%</td><td>${v.kappa ?? "–"}</td></tr>`).join("")}</table>
   <table><tr><th>Mark</th><th>Same message</th><th>Only one</th><th title="${b} minus ${a}, in messages">Apart</th></tr>${Object.entries(r.marks).map(([k, v]) => `<tr><td>${k}</td><td>${v.same} / ${v.n}</td><td>${v.one}</td><td>${v.offsets.map((o) => (o > 0 ? "+" : "") + o).join(", ") || "–"}</td></tr>`).join("")}</table>
   <div class="row bar"><b class="grow">After discussion</b><span class="meta">${r.open} open · ${r.unresolved} unresolved</span></div>
-  ${r.diffs.map((d, i) => `<div class="row wrap line"><span class="full"><b>${NAMES[d.code] || d.code}</b> <span class="meta">${esc(d.title)}${d.n ? " · " + d.n : ""}</span> ${esc(d.text)}</span>${[["a", a], ["b", b]].map(([side, id]) => btn("agree", `${id.replace("RTR-", "R")}: ${VAL[d[side]] ?? (d[side] === null ? "–" : d[side])}`, { d: i + ":" + side, on: d.agreed === String(d[side]) })).join("")}${btn("agree", "Unresolved", { d: i + ":u", on: d.agreed === "unresolved" })}</div>`).join("")}</div>`;
+  ${r.diffs.map((d, i) => `<div class="row wrap line"><span class="full"><b>${esc(NAMES[d.code] || r.labels[d.code] || d.code)}</b> <span class="meta">${esc(d.title)}${d.n ? " · " + d.n : ""}</span> ${esc(d.text)}</span>${[["a", a], ["b", b]].map(([side, id]) => btn("agree", `${id.replace("RTR-", "R")}: ${VAL[d[side]] ?? (d[side] === null ? "–" : d[side])}`, { d: i + ":" + side, on: d.agreed === String(d[side]) })).join("")}${btn("agree", "Unresolved", { d: i + ":u", on: d.agreed === "unresolved" })}</div>`).join("")}</div>`;
 }
 
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -190,10 +212,10 @@ function calendarHTML() {
   ${list.map((x) => `<div class="row line"><span class="who" title="${esc(x.email)}">${esc(x.rater_id)}</span><span class="grow">${new Date(x.start * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${hm(x.start)}–${hm(x.end)}</span><span class="meta">${dur(x.secs)} · ${x.messages} msg</span></div>`).join("")}</div>`;
 }
 
-const TABS = [["rate", "Rate"], ["projects", "Projects"], ["limits", "Limits"], ["results", "Results"], ["calendar", icon("calendar"), "Calendar"]];
+const TABS = [["rate", "Rate"], ["projects", "Projects"], ["sets", icon("list"), "Questions"], ["limits", "Limits"], ["results", "Results"], ["calendar", icon("calendar"), "Calendar"]];
 let shown = "";
 function render() {
-  const body = !S.st ? "" : S.tab === "rate" ? rateHTML() : !S.admin ? "" : { projects: projectsHTML, calendar: calendarHTML, limits: limitsHTML, results: resultsHTML }[S.tab]();
+  const body = !S.st ? "" : S.tab === "rate" ? rateHTML() : !S.admin ? "" : { projects: projectsHTML, sets: setsHTML, calendar: calendarHTML, limits: limitsHTML, results: resultsHTML }[S.tab]();
   const y = window.scrollY;
   $("#app").innerHTML = `<h1>Research Lab</h1><main class="stack">${S.st && S.st.owner ? `<nav class="row tabs">${TABS.map(([k, l, t]) => btn("tab", l, { d: k, on: S.tab === k, title: t })).join("")}</nav>` : ""}${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}${body}</main>`;
   window.scrollTo(0, y);
@@ -205,22 +227,22 @@ function render() {
 /* ---------- actions ---------- */
 async function step1Forward() {
   S.info = false;
-  if (S.q < CODES.length - 1) { S.q += 1; return; }
+  if (S.q < asked().length - 1) { S.q += 1; return; }
   await api("step1", { chat: S.item.chat, n: S.item.n, ...S.ans, secs: Math.round((Date.now() - S.since) / 1000) }); await loadRate();
 }
 const ACT = {
-  tab: async (d) => { S.tab = d; S.admin = null; S.project = S.day = S.edit = null; await loadTab(); },
+  tab: async (d) => { S.tab = d; S.admin = null; S.project = S.day = S.edit = S.set = S.qe = S.open = null; await loadTab(); },
   info: () => { S.info = !S.info; },
   ask: (d) => { S.confirm = d; },
   cancel: () => { S.confirm = null; },
-  answer: async (v) => { S.ans.codes[CODES[S.q][0]] = v; if (ready1q()) await step1Forward(); },
+  answer: async (v) => { S.ans.codes[asked()[S.q][0]] = v; if (ready1q()) await step1Forward(); },
   next: async () => { await step1Forward(); },
   unsure: () => { S.ans.unsure = !S.ans.unsure; },
   back: async () => {
     S.info = false; S.confirm = null;
     if (S.item && S.q > 0) { S.q -= 1; return; }
     const q = S.item ? `?chat=${S.item.chat}&n=${S.item.n}` : "", p = (await api("previous" + q)).item;
-    if (p) draft(p, CODES.length - 1);
+    if (p) draft(p, p.questions.length - 1);
   },
   lock: async () => { await api("lock", {}); await loadRate(); },
   chat: async (d) => { S.chat = (await api("chat?id=" + d)).chat; },
@@ -228,6 +250,25 @@ const ACT = {
   help: () => { S.form.help = !S.form.help; },
   invented: () => { S.form.invented = !S.form.invented; },
   add: async () => { await api("chats", { ...S.form, project: S.project }); S.form = NOFORM(); S.adding = false; await loadTab(); },
+  play: async () => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/play", { id: p.id, on: !p.play }); await loadTab(); },
+  train: async () => {
+    const p = S.admin.projects.find((x) => x.id === S.project);
+    if (p.train && !p.sent) { await api("projects/train", { id: p.id, on: false }); await loadTab(); } else S.training = p.id;
+  },
+  trainyes: async () => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/train", { id: p.id, on: !p.train, consent: !p.train }); S.training = null; await loadTab(); },
+  trainno: async () => { S.training = null; },
+  openset: (d) => { S.set = +d; S.qe = S.open = null; },
+  closeset: () => { S.set = S.qe = S.open = S.confirm = null; },
+  addset: async () => { await api("sets", { name: S.setName, topic: S.setTopic }); S.setName = ""; await loadTab(); },
+  copyset: async (d) => { await api("sets", { copy: +d }); S.set = S.qe = S.open = null; await loadTab(); },
+  delset: async (d) => { await api("sets/delete", { id: +d }); await loadTab(); },
+  qinfo: (d) => { S.open = S.open === d ? null : d; },
+  newq: () => { S.qe = { key: "", q: "", def: "" }; S.confirm = null; },
+  editq: (d) => { const x = S.admin.sets.find((y) => y.id === S.set).questions.find((y) => y[0] === d); S.qe = { key: d, q: x[2], def: x[3] }; S.confirm = S.open = null; },
+  closeq: () => { S.qe = S.confirm = null; },
+  saveq: async () => { await api("sets/question", { id: S.set, ...S.qe }); S.qe = null; await loadTab(); },
+  moveq: async (d) => { await api("sets/move", { id: S.set, key: S.qe.key, step: +d }); await loadTab(); },
+  delq: async () => { await api("sets/question/delete", { id: S.set, key: S.qe.key }); S.qe = null; await loadTab(); },
   addproject: async () => { await api("projects", { name: S.name, topic: S.topic }); S.name = ""; S.topic = "escalation"; await loadTab(); },
   inviting: () => { S.inviting = !S.inviting; S.sent = null; },
   invite: async () => { S.sent = await api("invite", { id: S.project, email: S.email }); S.email = ""; await loadTab(); },
@@ -267,6 +308,10 @@ function onInput(e) {
   if (t.id === "name") { S.name = t.value; go("addproject", t.value.trim()); }
   if (t.id === "email") { S.email = t.value; go("invite", t.value.includes("@")); }
   if (t.id === "topic") S.topic = t.value;
+  if (t.id === "setname") { S.setName = t.value; go("addset", t.value.trim()); }
+  if (t.id === "settopic") S.setTopic = t.value;
+  if (t.id === "qq") { S.qe.q = t.value; go("saveq", t.value.trim()); }
+  if (t.id === "qd") S.qe.def = t.value;
   if (t.id === "eday") S.edit.day = t.value;
   if (t.id === "eenv") S.edit.env = t.value;
   if (t.id === "eproject") S.edit.project = +t.value;
@@ -282,7 +327,7 @@ function start() {
   app.addEventListener("input", onInput);
   app.addEventListener("change", (e) => {
     if (e.target.id === "rspace") { S.rspace = e.target.value; loadTab().then(render).catch((x) => { S.err = x.message; render(); }); return; }
-    if (e.target.id === "stopic") { api("projects/topic", { id: S.project, topic: e.target.value }).then(loadTab).then(render).catch((x) => { S.err = x.message; render(); }); return; }
+    if (e.target.id === "qsel") { api("projects/set", { id: S.project, set: +e.target.value }).then(loadTab).then(render).catch((x) => { S.err = x.message; render(); }); return; }
     const file = e.target.id === "file" && e.target.files[0];
     if (file) file.text().then((text) => { S.form.text = text; S.form.title ||= file.name.replace(/\.[^.]*$/, ""); render(); });
   });
