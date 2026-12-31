@@ -39,6 +39,7 @@ def get(h, p: str, who) -> bool:
     q = {k: v[0] for k, v in parse_qs(urlsplit(h.path).query).items()}
     try:
         if p == "/api/asclepios/state":
+            J.accepted(who[0])                                       # a person who signs in as usual accepts by opening the page
             h._json(200, _state(who)); return True
         if p == "/api/asclepios/next":
             h._json(200, {"item": A.next_item(who[0])}); return True
@@ -91,7 +92,7 @@ def post(h, p: str, who) -> bool:
             if p.endswith("uninvite"):
                 J.uninvite(int(b.get("id")), email); store.audit(who[0], "asclepios.uninvite", None, email)
             else:
-                out = J.invite(int(b.get("id")), email); store.audit(who[0], "asclepios.invite", None, email)
+                out = J.invite(int(b.get("id")), email, who[0]); store.audit(who[0], "asclepios.invite", None, email)
                 h._json(200, out); return True
         elif p == "/api/asclepios/projects/delete":
             A.delete_project(int(b.get("id")))

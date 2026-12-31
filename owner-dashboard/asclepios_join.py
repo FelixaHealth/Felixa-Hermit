@@ -21,7 +21,7 @@ def simple(email: str) -> bool:
     return bool(marked and u and not u["is_owner"] and not u["totp_secret"] and not store.all_memberships(email) and not T.is_teacher(email))
 
 
-def invite(pid: int, email: str) -> dict:
+def invite(pid: int, email: str, by: str) -> dict:
     """Gives the person the space and writes to them. Returns {"mail": sent | outbox | failed, "link": the address to pass on by hand when the mail did not go}."""
     space = A.space(pid)
     u = store.get_owner(email)
@@ -32,6 +32,8 @@ def invite(pid: int, email: str) -> dict:
         with A.db() as c:
             c.execute("INSERT OR IGNORE INTO simple VALUES(?)", (email,))
     A.add_member(pid, email)
+    with A.db() as c:
+        c.execute("INSERT OR REPLACE INTO pending VALUES(?,?,?)", (email, pid, by))
     T.rater_id(email)
     if simple(email):
         token = auth.new_token()
@@ -49,12 +51,26 @@ def invite(pid: int, email: str) -> dict:
             f"Keep every chat confidential. Do not copy, share or discuss them.\n\nQuestions: write to {config.MASTER_EMAIL}.\n")
     html = mail_html.to_customer(subject, f"{step} {later} Keep every chat confidential. Questions: write to {config.MASTER_EMAIL}.",
                                  [("Space", space["name"]), ("Topic", space["topic"].capitalize()), ("Your rater ID", rid)], "Join", link)
-    status = mailout.send(email, subject, body, "invite", html=html)
+    status = mailout.send(email, subject, body, "invite", html=html, sender=config.SEND_FROM)
     return {"mail": status, **({} if status == "sent" else {"link": link})}
+
+
+def accepted(email: str) -> None:
+    """The first time an invited person gets in, the one who invited them is told. Once for each space."""
+    email = email.lower()
+    with A.db() as c:
+        rows = c.execute("SELECT project, by FROM pending WHERE email=?", (email,)).fetchall()
+        rows = [r for r in rows if c.execute("DELETE FROM pending WHERE email=? AND project=?", (email, r["project"])).rowcount]
+    for r in rows:
+        name = A.space(r["project"])["name"]
+        text = f"{email} (rater {T.rater_id(email)}) accepted your invitation to {name} and can rate now."
+        mailout.send(r["by"], f"Invitation accepted: {name}", text + "\n", "accepted", sender=config.SEND_FROM)
 
 
 def uninvite(pid: int, email: str) -> None:
     A.remove_member(pid, email)
+    with A.db() as c:
+        c.execute("DELETE FROM pending WHERE email=? AND project=?", (email, pid))
     if not A.spaces_of(email):
         with A.db() as c:
             c.execute("DELETE FROM links WHERE email=?", (email,))
@@ -95,7 +111,7 @@ def send_code(email: str) -> None:
         code = f"{secrets.randbelow(10**6):06d}"
         c.execute("INSERT OR REPLACE INTO codes VALUES(?,?,?,0,?)", (email, _mac(code, email), now + CODE_MINUTES * 60, now))
     text = f"Your sign-in code is {code}. It works once, for {CODE_MINUTES} minutes. If you did not ask for it, do nothing."
-    mailout.send(email, "Your sign-in code", text + "\n", "code")
+    mailout.send(email, "Your sign-in code", text + "\n", "code", sender=config.SEND_FROM)
 
 
 def check_code(email: str, code: str) -> bool:
@@ -121,7 +137,7 @@ def post(h, p: str) -> bool:
         if p.endswith("/look"):
             h._json(200, {"email": look(str(b.get("token") or ""))})
         elif p.endswith("/use"):
-            who = use(str(b.get("token") or "")); store.audit(who, "asclepios.join"); h._finish(who)
+            who = use(str(b.get("token") or "")); store.audit(who, "asclepios.join"); accepted(who); h._finish(who)
         elif p.endswith("/code"):
             auth.fail(key); send_code(email); h._json(200, {"ok": True})      # every request counts: at most five in fifteen minutes from one address
         elif p.endswith("/verify"):

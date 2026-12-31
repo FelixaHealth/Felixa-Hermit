@@ -254,15 +254,20 @@ class Routes(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/asclepios/projects", {"name": "Space", "topic": "escalation"}, owner)[0], 200)
         pid = A.projects()[-1]["id"]
         mails, real = [], mailout.send
-        mailout.send = lambda to, subject, body, *a, **k: mails.append((to, body)) or "outbox"
+        mailout.send = lambda to, subject, body, *a, **k: mails.append((to, body, k.get("sender"))) or "outbox"
         try:
             s, d, _ = self.call("POST", "/api/asclepios/invite", {"id": pid, "email": "new@example.com"}, owner)
             self.assertEqual(s, 200); token = d["link"].split("?t=")[1]
+            self.assertEqual(mails[-1][2], "connect@felixahealth.com")
             self.assertEqual(self.call("GET", "/join.html")[0], 200)
             self.assertEqual(self.call("POST", "/api/asclepios/join/look", {"token": token})[1], {"email": "new@example.com"})
             s, _, r = self.call("POST", "/api/asclepios/join/use", {"token": token})
             me = {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
             self.assertEqual((s, self.call("GET", "/asclepios.html", headers=me)[0]), (200, 200))
+            self.assertEqual((mails[-1][0], mails[-1][2]), ("asc-owner@example.com", "connect@felixahealth.com"))
+            self.assertIn("new@example.com", mails[-1][1])
+            told = len(mails); self.call("GET", "/api/asclepios/state", headers=me)
+            self.assertEqual(len(mails), told)                                                        # told once
             self.assertEqual(self.call("GET", "/", headers=me)[2].getheader("Location"), "asclepios.html")
             self.assertEqual(self.call("GET", "/api/asclepios/admin", headers=me)[0], 404)
             self.assertEqual(self.call("GET", "/teach.html", headers=me)[0], 404)
