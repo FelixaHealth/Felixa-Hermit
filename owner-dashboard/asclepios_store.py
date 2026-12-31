@@ -33,7 +33,6 @@ def conn():
     c.execute("PRAGMA foreign_keys=ON")
     c.executescript("""
     CREATE TABLE IF NOT EXISTS chats(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, messages TEXT NOT NULL, created INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS raters(email TEXT PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS step1(email TEXT NOT NULL, chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, n INTEGER NOT NULL,
         codes TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', unsure INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 0, seq INTEGER NOT NULL, ts INTEGER NOT NULL,
         PRIMARY KEY(email, chat, n));
@@ -82,19 +81,6 @@ def set_limit(key: str, value) -> None:
 
 
 # ---- raters
-def set_rater(email: str, on: bool) -> None:
-    with db() as c:
-        if on:
-            c.execute("INSERT OR IGNORE INTO raters VALUES(?)", (email.lower(),))
-        else:
-            c.execute("DELETE FROM raters WHERE email=?", (email.lower(),))
-
-
-def raters() -> set:
-    with db() as c:
-        return {r["email"] for r in c.execute("SELECT email FROM raters")}
-
-
 def rated() -> list:
     """Everyone who has given at least one answer."""
     with db() as c:
@@ -514,7 +500,7 @@ def kappa(pairs: list):
     return {"n": n, "pct": round(100 * po), "kappa": None if pe >= 1 else round((po - pe) / (1 - pe), 2)}
 
 
-def results(a: str, b: str) -> dict:
+def results(a: str, b: str, space: int | None = None) -> dict:
     a, b = a.lower(), b.lower()
     lim = limits()
     codes = {k: [] for k in QUESTIONS}
@@ -524,7 +510,9 @@ def results(a: str, b: str) -> dict:
     with db() as c:
         agreed = {(r["chat"], r["n"], r["code"]): r["value"] for r in c.execute("SELECT chat, n, code, value FROM agreed WHERE a=? AND b=?", (a, b))}
 
-    for x in chats():
+    with db() as c:
+        where = {r["id"]: r["project"] for r in c.execute("SELECT id, project FROM chats")}
+    for x in (x for x in chats() if space is None or where[x["id"]] == space):
         ca, cb = _codes(a, x["id"]), _codes(b, x["id"])
         for n in sorted(set(ca) & set(cb)):
             for k in QUESTIONS:

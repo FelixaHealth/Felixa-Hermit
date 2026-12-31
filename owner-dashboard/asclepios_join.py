@@ -41,9 +41,9 @@ def invite(pid: int, email: str, by: str) -> dict:
             c.execute("DELETE FROM links WHERE email=? OR expires<?", (email, int(time.time())))
             c.execute("INSERT INTO links VALUES(?,?,?)", (auth.token_hash(token), email, int(time.time()) + LINK_HOURS * 3600))
         link, step = f"{config.PUBLIC_URL}/join.html?t={token}", f"Open the link, tap Join, then set up Face ID or your fingerprint. The link works once, for {LINK_HOURS} hours."
-        later = f"Next time open {config.PUBLIC_URL}/asclepios.html. Use Face ID or your fingerprint, or ask for a code by e-mail."
+        later = f"Next time open {config.PUBLIC_URL}/research.html. Use Face ID or your fingerprint, or ask for a code by e-mail."
     else:
-        link, step = f"{config.PUBLIC_URL}/asclepios.html", "Open the link and sign in as you usually do."
+        link, step = f"{config.PUBLIC_URL}/research.html", "Open the link and sign in as you usually do."
         later = ""
     rid = T.rater_id(email)
     subject = f"Your invitation to rate: {space['name']}"

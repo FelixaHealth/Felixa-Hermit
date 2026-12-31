@@ -1,4 +1,4 @@
-/* Asclepios practice: one message at a time, later messages hidden. After the lock each chat shows its marks. The owner also adds chats, picks raters, sets limits and reads agreement. */
+/* Asclepios practice: one message at a time, later messages hidden. After the lock each chat shows its marks. The owner also adds chats, invites raters, sets limits and reads agreement. */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* One question at a time: every message gets the same ten, worded as in the study codebook. The definitions of tension and de-escalation are the approved wording. */
@@ -28,7 +28,7 @@ const NOFORM = () => ({ title: "", text: "", day: "", kind: "text", env: "", inv
 const TOPICS = ["escalation", "empathy", "signals", "patterns", "other"];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const topicSelect = (id, v) => `<select id="${id}" aria-label="Topic">${TOPICS.map((t) => `<option value="${t}"${t === v ? " selected" : ""}>${cap(t)}</option>`).join("")}</select>`;
-const S = { inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
+const S = { rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
 const $ = (s) => document.querySelector(s);
 
 async function api(path, body) {
@@ -57,7 +57,7 @@ async function loadTab() {
     const rated = S.admin.people.filter((p) => p.rated).map((p) => p.rater_id);
     if (!rated.includes(S.pick[0])) S.pick[0] = rated[0] || null;
     if (!rated.includes(S.pick[1]) || S.pick[1] === S.pick[0]) S.pick[1] = rated.find((x) => x !== S.pick[0]) || null;
-    S.res = S.pick[0] && S.pick[1] ? await api(`results?a=${S.pick[0]}&b=${S.pick[1]}`) : null;
+    S.res = S.pick[0] && S.pick[1] ? await api(`results?a=${S.pick[0]}&b=${S.pick[1]}&space=${S.rspace}`) : null;
   }
 }
 
@@ -152,19 +152,17 @@ function projectHTML() {
   ${space ? peopleHTML(space) : ""}
   ${S.showF ? filters : ""}${S.adding ? add : ""}<div class="stack" id="list">${list.map(chatRow).join("")}</div></div>`;
 }
-function ratersHTML() {
-  return `<div class="stack">${S.admin.people.map((p) => `<div class="row line"><span class="who">${p.rater_id}</span><span class="grow meta">${esc(p.email)}</span>${p.owner ? '<span class="tag">Owner</span>' : btn("rater", icon("check"), { d: p.email, on: p.on, title: p.on ? "Rates" : "Does not rate" })}</div>`).join("") || '<p class="meta"><a href="teach.html#data">Invite raters</a></p>'}</div>`;
-}
 function limitsHTML() {
   return `<div class="stack">${Object.entries(LIMIT_NAMES).map(([k, name]) => `<div class="row line"><span class="grow">${name}</span>${btn("limit", icon("minus"), { d: k + ":-1", title: "Less", off: S.admin.limits[k] <= S.admin.ranges[k][0] })}<b class="num">${S.admin.limits[k]}</b>${btn("limit", icon("plus"), { d: k + ":1", title: "More", off: S.admin.limits[k] >= S.admin.ranges[k][1] })}</div>`).join("")}</div>`;
 }
+const spaceSelect = () => `<div class="row"><span class="lbl">Project</span><select id="rspace" aria-label="Project">${[{ id: "", name: "All projects" }, ...S.admin.projects].map((p) => `<option value="${p.id}"${String(p.id) === S.rspace ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>`;
 function resultsHTML() {
   const rated = S.admin.people.filter((p) => p.rated);
-  if (rated.length < 2) return `<p class="meta">Results need two raters.</p>`;
+  if (rated.length < 2) return `<div class="stack">${spaceSelect()}<p class="meta">Results need two raters.</p></div>`;
   const [a, b] = S.pick, pick = [0, 1].map((i) => `<div class="row wrap">${rated.map((p) => btn("pick", p.rater_id, { d: i + ":" + p.rater_id, on: S.pick[i] === p.rater_id })).join("")}</div>`).join(""), r = S.res;
-  if (!r) return pick;
+  if (!r) return spaceSelect() + pick;
   const codes = Object.entries(r.codes).filter(([, v]) => v.n);
-  return `<div class="stack">${pick}
+  return `<div class="stack">${spaceSelect()}${pick}
   <table><tr><th>Code</th><th>n</th><th>Agree</th><th>κ</th></tr>${codes.map(([k, v]) => `<tr><td>${NAMES[k]}</td><td>${v.n}</td><td>${v.pct}%</td><td>${v.kappa ?? "–"}</td></tr>`).join("")}</table>
   <table><tr><th>Mark</th><th>Same message</th><th>Only one</th><th title="${b} minus ${a}, in messages">Apart</th></tr>${Object.entries(r.marks).map(([k, v]) => `<tr><td>${k}</td><td>${v.same} / ${v.n}</td><td>${v.one}</td><td>${v.offsets.map((o) => (o > 0 ? "+" : "") + o).join(", ") || "–"}</td></tr>`).join("")}</table>
   <div class="row bar"><b class="grow">After discussion</b><span class="meta">${r.open} open · ${r.unresolved} unresolved</span></div>
@@ -192,12 +190,12 @@ function calendarHTML() {
   ${list.map((x) => `<div class="row line"><span class="who" title="${esc(x.email)}">${esc(x.rater_id)}</span><span class="grow">${new Date(x.start * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${hm(x.start)}–${hm(x.end)}</span><span class="meta">${dur(x.secs)} · ${x.messages} msg</span></div>`).join("")}</div>`;
 }
 
-const TABS = [["rate", "Rate"], ["projects", "Spaces"], ["raters", "Raters"], ["limits", "Limits"], ["results", "Results"], ["calendar", icon("calendar"), "Calendar"]];
+const TABS = [["rate", "Rate"], ["projects", "Spaces"], ["limits", "Limits"], ["results", "Results"], ["calendar", icon("calendar"), "Calendar"]];
 let shown = "";
 function render() {
-  const body = !S.st ? "" : S.tab === "rate" ? rateHTML() : !S.admin ? "" : { projects: projectsHTML, calendar: calendarHTML, raters: ratersHTML, limits: limitsHTML, results: resultsHTML }[S.tab]();
+  const body = !S.st ? "" : S.tab === "rate" ? rateHTML() : !S.admin ? "" : { projects: projectsHTML, calendar: calendarHTML, limits: limitsHTML, results: resultsHTML }[S.tab]();
   const y = window.scrollY;
-  $("#app").innerHTML = `<h1>Asclepios practice</h1><main class="stack">${S.st && S.st.owner ? `<nav class="row tabs">${TABS.map(([k, l, t]) => btn("tab", l, { d: k, on: S.tab === k, title: t })).join("")}</nav>` : ""}${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}${body}</main>`;
+  $("#app").innerHTML = `<h1>Research Lab</h1><main class="stack">${S.st && S.st.owner ? `<nav class="row tabs">${TABS.map(([k, l, t]) => btn("tab", l, { d: k, on: S.tab === k, title: t })).join("")}</nav>` : ""}${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}${body}</main>`;
   window.scrollTo(0, y);
   /* A new question is brought into view; opening the "i" or typing leaves the page where it is. */
   const here = S.tab !== "rate" ? "" : S.item ? `${S.item.chat}:${S.item.n}:${S.q}` : "";
@@ -249,7 +247,6 @@ const ACT = {
   day: (d) => { S.day = S.day === d ? null : d; },
   practice: async () => { await api("chats/practice", {}); await loadTab(); },
   del: async (d) => { await api("chats/delete", { id: +d }); await loadTab(); },
-  rater: async (d) => { await api("raters", { email: d, on: !S.admin.people.find((p) => p.email === d).on }); await loadTab(); },
   limit: async (d) => { const [k, step] = d.split(":"); await api("limits", { key: k, value: S.admin.limits[k] + +step }); await loadTab(); S.st = await api("state"); },
   pick: async (d) => { const [i, id] = d.split(":"); const other = 1 - +i; if (S.pick[other] === id) S.pick[other] = S.pick[+i]; S.pick[+i] = id; await loadTab(); },
   agree: async (d) => {
@@ -284,6 +281,7 @@ function start() {
   app.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"]')) { e.preventDefault(); run(e.target); } });
   app.addEventListener("input", onInput);
   app.addEventListener("change", (e) => {
+    if (e.target.id === "rspace") { S.rspace = e.target.value; loadTab().then(render).catch((x) => { S.err = x.message; render(); }); return; }
     if (e.target.id === "stopic") { api("projects/topic", { id: S.project, topic: e.target.value }).then(loadTab).then(render).catch((x) => { S.err = x.message; render(); }); return; }
     const file = e.target.id === "file" && e.target.files[0];
     if (file) file.text().then((text) => { S.form.text = text; S.form.title ||= file.name.replace(/\.[^.]*$/, ""); render(); });

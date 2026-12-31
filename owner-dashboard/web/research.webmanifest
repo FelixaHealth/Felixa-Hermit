@@ -1,8 +1,8 @@
 {
-  "name": "Asclepios practice",
-  "short_name": "Asclepios",
-  "description": "Asclepios practice: rate chats one message at a time.",
-  "start_url": "asclepios.html",
+  "name": "Felixa Research Lab",
+  "short_name": "Research Lab",
+  "description": "Felixa Research Lab: rate chats one message at a time.",
+  "start_url": "research.html",
   "scope": "./",
   "display": "standalone",
   "lang": "en",

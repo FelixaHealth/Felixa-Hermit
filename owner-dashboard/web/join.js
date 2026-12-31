@@ -10,7 +10,7 @@ async function post(url, body) {
   return d;
 }
 async function run(btn, fn) { btn.disabled = true; $("err").hidden = true; try { await fn(); } catch (e) { fail(e.message); } finally { btn.disabled = false; } }
-const go = () => { location.href = "asclepios.html"; };
+const go = () => { location.href = "research.html"; };
 
 async function setUp() {
   const o = await post("api/passkey/register/options", {});
@@ -36,6 +36,7 @@ $("join").addEventListener("click", () => run($("join"), async () => {
   $("join").hidden = true; $("setup").hidden = $("skip").hidden = false; $("title").textContent = "One step";
 }));
 $("setup").addEventListener("click", () => run($("setup"), setUp));
+$("pwlink").addEventListener("click", () => { try { sessionStorage.setItem("hermit.next", "research.html"); } catch (e) { /* lands on the start page */ } });
 $("face").addEventListener("click", () => run($("face"), faceSignIn));
 $("f1").addEventListener("submit", (e) => { e.preventDefault(); run(e.submitter, async () => {
   await post("api/asclepios/join/code", { email: $("email").value.trim() });
