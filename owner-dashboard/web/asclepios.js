@@ -19,7 +19,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", calm: "Calm messages per stage", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign(Object.fromEntries(CODES.map((c) => [c[0], c[1]])), { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d ? ` data-d="${esc(o.d)}"` : ""}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -69,6 +69,16 @@ function msgText(m, manyConv) {
 }
 const many = (msgs) => new Set(msgs.map((m) => m.conv)).size > 1;
 const ready1 = () => CODES.every(([k]) => S.ans.codes[k]) && (!(S.ans.unsure || Object.values(S.ans.codes).includes("c")) || S.ans.note.trim());
+/* Play: the rater's own steady progress. No speed reward, no other rater, nothing about which answer is right. */
+const GOAL = 20;
+function playHTML(play) {
+  if (!play) return "";
+  const day = (d) => d.toDateString(), days = new Set(play.done.map((t) => day(new Date(t * 1000)))), today = play.done.filter((t) => day(new Date(t * 1000)) === day(new Date())).length;
+  const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
+  let streak = 0; while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
+  return `<div class="row line play"><span class="streak" title="Days in a row">${icon("flame")}<b>${streak}</b></span><progress max="${GOAL}" value="${Math.min(today, GOAL)}" aria-label="Today's goal"></progress>
+  <span class="meta">${today < GOAL ? `${today} / ${GOAL}` : "Goal done. Good place to stop."}</span></div>`;
+}
 /* The question in front of the rater: its definition behind the "i", the choices, the reason, then back and next. */
 function askHTML(q, def, opts, value, o) {
   return `<div class="stack ask"><div class="row"><span class="qt">${q}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? `<p class="def">${esc(def)}</p>` : ""}
@@ -79,7 +89,7 @@ function askHTML(q, def, opts, value, o) {
 const ready1q = () => { const v = S.ans.codes[CODES[S.q][0]]; return !!v && (!(S.ans.unsure || v === "c") || !!S.ans.note.trim()) && (S.q < CODES.length - 1 || !!ready1()); };
 function step1HTML() {
   const it = S.item, mc = many(it.messages), [k, , q, def] = CODES[S.q];
-  return `<div class="row bar"><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${CODES.length}</span></div>
+  return `${playHTML(it.play)}<div class="row bar"><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${CODES.length}</span></div>
   <div class="stack">${it.messages.map((m) => `<div class="row line${m.n === it.n ? " now" : ""}">${msgText(m, mc)}</div>`).join("")}</div>
   ${askHTML(q, def, ANS, S.ans.codes[k], { unsure: S.ans.unsure, note: S.ans.note, first: !S.q && !S.st.unlocked, ready: ready1q() })}`;
 }
@@ -135,7 +145,7 @@ function peopleHTML(space) {
   const sent = S.sent && (S.sent.link ? `<div class="row"><span class="meta">E-mail not sent. Pass on this link:</span><input type="text" readonly value="${esc(S.sent.link)}" aria-label="Invitation link"></div>` : `<p class="meta">Invitation sent</p>`);
   const inLab = space.sent ? `${space.sent} in Training Lab` : "";
   const train = S.training === space.id ? `<span class="grow">${space.train ? `Remove ${space.sent} from Training Lab?` : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}`
-    : `<span class="lbl">Training</span>${btn("train", space.train ? "On" : "Off", { on: space.train, title: space.train ? "Switch off" : "Switch on" })}<span class="meta grow">${inLab}</span>`;
+    : `<span class="lbl">Training</span>${btn("train", space.train ? "On" : "Off", { on: space.train, title: space.train ? "Switch off" : "Switch on" })}<span class="lbl">Play</span>${btn("play", space.play ? "On" : "Off", { on: space.play, off: space.started, title: space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on" })}<span class="meta grow">${inLab}</span>`;
   return `<div class="row line">${train}</div>
   <div class="row"><span class="lbl">Topic</span>${topicSelect("stopic", space.topic)}<span class="meta" id="sum">${sumOf(shownChats())}</span></div>
   ${space.topic === "escalation" ? "" : `<div class="row line"><span class="grow">${cap(space.topic)} questions</span><span class="meta">Placeholder</span></div>`}
@@ -232,6 +242,7 @@ const ACT = {
   help: () => { S.form.help = !S.form.help; },
   invented: () => { S.form.invented = !S.form.invented; },
   add: async () => { await api("chats", { ...S.form, project: S.project }); S.form = NOFORM(); S.adding = false; await loadTab(); },
+  play: async () => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/play", { id: p.id, on: !p.play }); await loadTab(); },
   train: async () => {
     const p = S.admin.projects.find((x) => x.id === S.project);
     if (p.train && !p.sent) { await api("projects/train", { id: p.id, on: false }); await loadTab(); } else S.training = p.id;

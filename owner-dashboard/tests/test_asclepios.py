@@ -194,6 +194,20 @@ class Training(Base):
         self.assertEqual(len(rows[0]["research"]["answers"]), len(rows[0]["messages"]))
         A.set_train(p, False); R.sync(); self.assertEqual(sent(), [])             # switching off takes it back out
 
+class Play(Base):
+    def test_play_is_chosen_before_rating_and_changes_no_answer(self):
+        p = A.add_project("P"); cid = A.add_chat("x", CHAT, p)
+        self.assertIsNone(A.extract("a@x.org", cid, 1)["play"])                   # off by default
+        A.set_play(p, True)
+        self.assertEqual(A.extract("a@x.org", cid, 1)["play"], {"done": []})
+        self.code_all("a@x.org", cid); self.code_all("a@x.org", cid)              # answering again counts a message once
+        self.assertEqual(len(A.extract("a@x.org", cid, 1)["play"]["done"]), len(A.chat(cid)["messages"]))
+        self.assertEqual(A.play_of("b@x.org", cid), {"done": []})                 # nothing of another rater
+        with self.assertRaises(ValueError):
+            A.set_play(p, False)
+
+
+class Spaces(Base):
     def test_results_keep_projects_apart(self):
         a, b = A.add_project("One"), A.add_project("Two")
         first, second = A.add_chat("x", CHAT, a), A.add_chat("y", CHAT, b)

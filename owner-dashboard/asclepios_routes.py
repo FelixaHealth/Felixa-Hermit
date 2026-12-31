@@ -67,7 +67,7 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -87,6 +87,8 @@ def post(h, p: str, who) -> bool:
             A.add_project(b.get("name"), b.get("topic"))
         elif p == "/api/asclepios/projects/topic":
             A.set_topic(int(b.get("id")), b.get("topic"))
+        elif p == "/api/asclepios/projects/play":
+            A.set_play(int(b.get("id")), b.get("on") is True)
         elif p == "/api/asclepios/projects/train":
             A.set_train(int(b.get("id")), b.get("on") is True, b.get("consent"))
             store.audit(who[0], "asclepios.train." + ("on" if b.get("on") is True else "off"), None, str(b.get("id")))

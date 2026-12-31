@@ -51,6 +51,8 @@ def conn():
         c.execute("ALTER TABLE projects ADD COLUMN topic TEXT NOT NULL DEFAULT 'escalation'")
     if "train" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
         c.execute("ALTER TABLE projects ADD COLUMN train INTEGER NOT NULL DEFAULT 0")
+    if "play" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
+        c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
     for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''")):
         if name not in have:
@@ -170,7 +172,8 @@ def projects() -> list:
         people = {}
         for r in c.execute("SELECT project, email FROM members ORDER BY email"):
             people.setdefault(r["project"], []).append(r["email"])
-        return [{"id": r["id"], "name": r["name"], "topic": r["topic"], "train": bool(r["train"]), "raters": people.get(r["id"], [])} for r in c.execute("SELECT * FROM projects ORDER BY id")]
+        begun = {r[0] for r in c.execute("SELECT DISTINCT chats.project FROM step1 JOIN chats ON chats.id = step1.chat")}
+        return [{"play": bool(r["play"]), "started": r["id"] in begun, "id": r["id"], "name": r["name"], "topic": r["topic"], "train": bool(r["train"]), "raters": people.get(r["id"], [])} for r in c.execute("SELECT * FROM projects ORDER BY id")]
 
 
 def space(pid: int) -> dict:
@@ -209,6 +212,23 @@ def set_train(pid: int, on: bool, consent: bool = False) -> None:
     with db() as c:
         if not c.execute("UPDATE projects SET train=? WHERE id=?", (int(bool(on)), pid)).rowcount:
             raise LookupError("no such project")
+
+
+def set_play(pid: int, on: bool) -> None:
+    """Play shows a rater their own steady progress. It is chosen before rating starts, so everyone in a project rates under the same conditions."""
+    if space(pid)["started"]:
+        raise ValueError("Play is fixed once rating starts")
+    with db() as c:
+        c.execute("UPDATE projects SET play=? WHERE id=?", (int(bool(on)), pid))
+
+
+def play_of(email: str, cid: int):
+    """None for a project without Play. Otherwise when this rater first coded each message in their Play projects: nothing about what they or anyone answered."""
+    with db() as c:
+        if not c.execute("SELECT 1 FROM chats JOIN projects ON projects.id = chats.project WHERE chats.id=? AND projects.play=1", (cid,)).fetchone():
+            return None
+        return {"done": [r[0] for r in c.execute("SELECT MIN(work.at) FROM work JOIN chats ON chats.id = work.chat JOIN projects ON projects.id = chats.project "
+                                                 "WHERE work.email=? AND projects.play=1 GROUP BY work.chat, work.n", (email.lower(),))]}
 
 
 def settled(a: str, b: str, cid: int) -> dict:
@@ -331,7 +351,7 @@ def extract(email: str, cid: int, n: int) -> dict:
     with db() as c:
         r = _mine(c, email).get((cid, n))
     answer = {"codes": json.loads(r["codes"]), "note": r["note"], "unsure": bool(r["unsure"]), "locked": bool(r["locked"])} if r else None
-    return {"chat": cid, "n": n, "messages": [dict(msgs[i - 1], n=i) for i in range(first, n + 1)], "answer": answer}
+    return {"chat": cid, "n": n, "play": play_of(email, cid), "messages": [dict(msgs[i - 1], n=i) for i in range(first, n + 1)], "answer": answer}
 
 
 def next_item(email: str):

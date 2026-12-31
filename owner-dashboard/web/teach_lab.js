@@ -92,18 +92,35 @@ const TeachLab = (() => {
       ${path}
       <p class="learn-says">${UI.icon("spark")} A chat where raters agree is a solid lesson. These go into the next training file first.</p></section>`;
   }
+  /* The owner's overall results: one card a subject, swiped left and right. A tap opens the page behind it. */
+  function overall(o) {
+    const n = labNumbers(o.stats, o.dash, {}, []), me = numbers(), ms = labMilestone(me.agree || 0), r = o.research || {};
+    const projects = r.projects || [], sent = projects.reduce((t, p) => t + (p.sent || 0), 0);
+    const card = (href, h, num, lines) => `<a class="ocard" href="${href}"><h3>${h}</h3><div class="bn">${num}</div>${lines.map((l) => `<p>${l}</p>`).join("")}</a>`;
+    return `<section class="deck" aria-label="Overall results">
+      ${card("#data", "Chats", n.queue, [`${n.real} real · ${n.sample} sample`, `${n.heldOut} held for testing`])}
+      ${card("#data", "Raters", n.raters, [`${n.answers} answers`, `${n.gold} known-answer chats`])}
+      ${card("#dashboard", "Raters agree", n.agreePct === null ? "–" : n.agreePct + "%", [`${me.agree || 0} chats agreed`, ms.next === null ? "Every stop passed" : `Next stop ${ms.next}`])}
+      ${card("#dashboard", "Ollama matches you", me.pct === null ? "–" : me.pct + "%", [`${me.mine || 0} chats you rated`, `${n.models} model ${n.models === 1 ? "result" : "results"}`])}
+      ${card("research.html", "Research", projects.length, [`${(r.chats || []).length} chats · ${(r.people || []).length} ${(r.people || []).length === 1 ? "rater" : "raters"}`, `${sent} in training`])}
+    </section>`;
+  }
   function html() {
     const owner = !!(S.me && S.me.owner), H = S.home;
     const head = UI.head("Home", owner ? "Play a round, then see how Ollama is learning." : "Start here. Play a round and help Ollama learn.");
     if (!H) return `${head}<main class="labmain" id="labmain" tabindex="-1"><p class="loading">Loading…</p></main>`;
     const st = playStats(H.finished || [], Math.floor(Date.now() / 1000)), p = H.progress || S.progress || {};
     const left = p.left !== undefined ? p.left : Math.max(0, (p.total || 0) - (p.done || 0));
-    return `${head}<main class="labmain home" id="labmain" tabindex="-1">${hero(st, left)}${quiet()}${learning()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
+    return `${head}<main class="labmain home" id="labmain" tabindex="-1">${owner && H.overall ? overall(H.overall) : ""}${hero(st, left)}${quiet()}${owner ? "" : learning()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
   }
   function wire() { UI.animateRings(); }
   async function open() {
     S.view = "lab"; render();
     try { S.home = await api("api/teach/play"); if (S.home.progress) S.progress = S.home.progress; } catch (e) { S.msg = e.message; S.home = S.home || { finished: [], teaching: null, progress: S.progress }; }
+    if (S.me && S.me.owner) {
+      const [stats, dash, research] = await Promise.all(["api/teach/stats", "api/teach/dashboard", "api/asclepios/admin"].map((u) => api(u).catch(() => null)));
+      S.home.overall = { stats, dash, research };
+    }
     render();
   }
   return { html, wire, open, isDark, toggleTheme };
