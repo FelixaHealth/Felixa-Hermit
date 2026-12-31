@@ -350,7 +350,17 @@ class AccessTab(Base):
         self.assertGreater(row["vip_until"], time.time() + 30 * 86400)          # the card reads when VIP ends from the account row
 
     def test_the_account_list_is_filtered_by_a_dropdown_with_all_as_the_default(self):
-        mjs = read("maccess.js"); self.assertIn('el("select", "mx-filter")', mjs); self.assertNotIn('"mx-chip"', mjs); self.assertIn('let ROWS = [], FILTER = "all"', mjs)
+        mjs = read("maccess.js"); self.assertIn('el("select", "mx-filter")', mjs); self.assertNotIn('b.setAttribute("aria-pressed", String(FILTER === k))', mjs); self.assertIn('let ROWS = [], FILTER = "all"', mjs)
+
+    def test_a_row_of_the_activity_feed_opens_its_account_in_manage_access(self):
+        js, mjs = read("master.js"), read("maccess.js")
+        for need in ("window.maccess.open(", "e.organization && !e.url"): self.assertIn(need, js, need)
+        for need in ("open(name)", "WANT"): self.assertIn(need, mjs, need)
+
+    def test_the_overview_counts_organizations_and_not_workplaces_and_opens_them(self):
+        js, mjs = read("master.js"), read("maccess.js")
+        self.assertNotIn("Active workplaces", js); self.assertIn("Active organizations", js); self.assertIn("window.maccess.ensure()", js); self.assertIn("window.maccess.go('orgs')", js)
+        for need in ("access-orgs", "go(filter)", "WANTF"): self.assertIn(need, mjs, need)
 
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
