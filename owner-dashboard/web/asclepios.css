@@ -21,15 +21,14 @@ body.hasmenu h1{padding-left:44px}
 @media (prefers-reduced-motion:reduce){.b.ready{animation:none}}
 .line{border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--card)}
 .line.now{border:2px solid var(--accent)}
-.line.open{border-color:var(--accent)}
 .who{font-weight:800;min-width:2.6em}
 .num{color:var(--muted);font-size:13px;min-width:1.8em;text-align:right}
 .meta{color:var(--muted);font-size:12px;white-space:nowrap}
 .tag{font:800 11px var(--body);border-radius:6px;padding:2px 5px;background:var(--accent-soft);white-space:nowrap}
-.q{justify-content:space-between}
-.q>span{font-weight:700;flex:1}
-.choices{display:flex;gap:4px}
-.choices .b{flex:1 1 auto;min-width:34px;padding:0 4px;font-size:12px}
+.qt{flex:1;font-size:18px;font-weight:800;line-height:1.25}
+.ask{padding-bottom:4px}
+.ans{display:flex;flex-wrap:wrap;gap:6px}
+.ans .b{flex:1 1 30%;min-height:44px;padding:0 4px}
 .def{font-size:14px;color:var(--muted);padding:4px 8px;border-left:3px solid var(--accent)}
 input[type=text],textarea{width:100%;font:500 16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 textarea{min-height:160px}
