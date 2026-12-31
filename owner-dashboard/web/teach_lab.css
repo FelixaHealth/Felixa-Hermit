@@ -29,6 +29,8 @@
 .qc-ic .ico{width:24px;height:24px}
 .qcard{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic txt" "btn btn";gap:4px 16px;align-items:start}
 .qcard .qc-ic{grid-area:ic}.qcard>div{grid-area:txt}.qcard .btn{grid-area:btn;margin-top:10px}
+.paths{display:flex;gap:10px}
+.path-go{flex:1;text-align:center;padding:14px 8px;border-radius:var(--r);border:1px solid #c77d0a;border-bottom-width:4px;background:linear-gradient(#ffb43d,#f7a21b);color:#241700;font:800 18px var(--display);text-decoration:none}
 .deck{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}
 .ocard{flex:0 0 min(72%,240px);scroll-snap-align:start;background:linear-gradient(var(--card),var(--bg2));border:1px solid var(--line);border-bottom-width:4px;border-radius:var(--r);padding:12px 14px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow-s)}
