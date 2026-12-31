@@ -26,7 +26,7 @@
   const AUDIT = { "lic.set": "Settings changed", "lic.remove": "Removed", "lic.restore": "Brought back", "lic.archive": "Archived", "lic.unarchive": "Taken out of the archive", "lic.request_approve": "Request approved", "lic.request_deny": "Request denied", "lic.activate": "Device added", "lic.activate_owner": "Device added with the owner code", "lic.vip": "Felixa VIP time added", "lic.edit": "Details edited", "lic.wizard": "Wizard functions changed", "lic.workplace": "Workplace changed", "lic.code": "Code made", "lic.ledger": "Money entry recorded", "source.remove": "Key removed", "source.set": "Key saved", "key.approve": "Key request approved", "key.deny": "Key request denied", "purchase.deciphier": "Decipher purchase recorded", "addon.on": "Product switched on", "addon.off": "Product switched off", "lic.setup_confirm": "Set-up confirmed" };
   const plain = (it) => { if (it.kind !== "audit") return it.text; const m = it.text.match(/^[^:]*:\s*(\S+)\s*(.*)$/); if (!m) return it.text; return (AUDIT[m[1]] || m[1].replace(/[._]/g, " ")) + (m[2] ? " (" + m[2] + ")" : ""); };
 
-  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false;
+  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0;
 
   function needsOf(r, ctx) {                                  // what asks for the owner, as small lights: [{ic, text, hot, orange}]
     const n = [], o = r.o;
@@ -66,7 +66,7 @@
         r.needs = [{ ic: "user", text: "New customer: " + x.name + (x.email ? " (" + x.email + ")" : ""), hot: true }, { ic: "inbox", text: "Request to approve", hot: true }]; ROWS.push(r);
       }
       ROWS.sort((a, b) => (b.needs.length > 0) - (a.needs.length > 0) || a.name.localeCompare(b.name));
-      LOADED = true; draw();
+      LOADED = true; draw(); NEED = ROWS.filter((r) => !r.archived && r.needs.length).length; document.dispatchEvent(new CustomEvent("access-count", { detail: NEED }));
     } catch (e) { if (e.message !== "signed out") { const m = $("mx"); if (m) { m.textContent = ""; m.append(el("p", "note", "Could not load. Reload the page.")); } } }
     finally { BUSY = false; }
   }
@@ -247,7 +247,7 @@
     } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
   }
 
-  window.maccess = { show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
+  window.maccess = { needs: () => NEED, refresh: load, show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
   document.addEventListener("orgs-rendered", () => { if (document.getElementById("v-master") && document.getElementById("v-master").dataset.tab === "access") load(); });
   window.addEventListener("felixa-org-removed", () => { if (LOADED) load(); });
 })();

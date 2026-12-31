@@ -100,12 +100,16 @@
   const route = () => view(location.hash.slice(1));
 
   /* ---- master ---- */
+  let paintActions = null; document.addEventListener('access-count', e => { if (paintActions) paintActions(e.detail); });
   function kpis() {
     const a = ACT, wk = a.days === 7 ? 'this period' : 'this week';
-    const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads', fmt(a.downloads), `+${a.downloads_week} ${wk}`, '', a.series.downloads],
-      ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
+    const items = [['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
       ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
-    clear($('kpis')).append(...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
+    const todo = h('a', {class: 'card kpi act', href: '#access', title: 'Open Manage Access'}, h('div', {class: 'l'}, 'Actions'), h('div', {class: 'v'}, '–'), h('div', {class: 'd'}, ''));
+    const paint = n => { todo.querySelector('.v').textContent = String(n); const d = todo.querySelector('.d'); d.textContent = n ? 'need you' : 'all clear'; d.className = 'd ' + (n ? 'w' : ''); todo.classList.toggle('hot', n > 0); };
+    if (window.maccess) { paint(window.maccess.needs()); window.maccess.refresh(); }
+    paintActions = paint;
+    clear($('kpis')).append(todo, ...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
   }
   const row = e => {
     const body = [h('span', {class: 't'}, ago(e.ts)), icon(e.icon || e.kind), h('span', {class: 'e', title: (e.organization ? e.organization + ' · ' : '') + e.text}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text)];

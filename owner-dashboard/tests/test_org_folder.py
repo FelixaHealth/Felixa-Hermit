@@ -291,6 +291,11 @@ class AccessTab(Base):
         self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "secret": "AIzaFakeKeyForTests1234567890"}, headers=o)[0], 200)
         self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "remove": True}, headers=o)[0], 200)
 
+    def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
+        js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
+        self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
+        self.assertIn("access-count", read("maccess.js"))
+
     def test_the_overview_rows_carry_the_report_total_and_the_first_day(self):
         d = self.signup(); org = d["org_id"]
         r = self.row(org); self.assertEqual(r["reports_total"], 0); self.assertIsNotNone(r["first_seen"])
