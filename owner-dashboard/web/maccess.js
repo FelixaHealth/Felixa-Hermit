@@ -433,17 +433,28 @@
     pane.append(msg);
   }
   function pager(r, facts) {
-    const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [], chips = [];
+    const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [];
     const panes = { info: facts, plan: planCard(r), reader: readerCard(r), limits: limitsCard(r) };
+    const prev = el("button", "mx-pa"), next = el("button", "mx-pa"), box = el("span", "mx-sel"), sel = el("select", "mx-filter mx-pcs");
+    prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous card"); next.setAttribute("aria-label", "Next card"); prev.title = "Previous"; next.title = "Next"; prev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; next.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+    const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };
     CARDS.forEach(([k, label], i) => {
       const card = el("section", "mx-card"); card.setAttribute("aria-label", label);
       if (panes[k]) card.append(panes[k]); else { const p = el("div", "mx-pane"); card.append(p); if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); }
-      const c = el("button", "mx-pc", label); c.type = "button"; { const need = r.needs.filter((n) => n.card === k); if (need.length) c.classList.add(need.some((n) => n.urg) ? "urg" : "need"); } c.addEventListener("click", () => track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }));
-      cards.push(card); chips.push(c); nav.append(c); track.append(card);
+      const o = el("option", "", label); o.value = String(i); sel.append(o);
+      cards.push(card); track.append(card);
     });
-    GO = (key) => { const i = CARDS.findIndex((c) => c[0] === key); if (i >= 0) track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); };
+    box.append(sel); nav.append(prev, box, next);
+    const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(CARDS.length - 1, i)) * track.clientWidth, behavior: "smooth" });
+    prev.addEventListener("click", () => go(PAGE - 1)); next.addEventListener("click", () => go(PAGE + 1)); sel.addEventListener("change", () => go(+sel.value));
+    GO = (key) => { const i = CARDS.findIndex((c) => c[0] === key); if (i >= 0) go(i); };
     const fit = () => { const c = cards[PAGE]; if (c) track.style.height = c.offsetHeight + "px"; };
-    const mark = () => { chips.forEach((c, i) => { c.classList.toggle("on", i === PAGE); c.setAttribute("aria-selected", String(i === PAGE)); }); const c = chips[PAGE]; if (c) nav.scrollTo({ left: Math.max(0, c.offsetLeft - (nav.clientWidth - c.offsetWidth) / 2), behavior: "smooth" }); };
+    const mark = () => {
+      CARDS.forEach(([k, label], i) => { const o = sel.options[i]; const n = needOf(k); o.textContent = (n ? "● " : "") + label + "  ·  " + (i + 1) + "/" + CARDS.length; });
+      sel.value = String(PAGE); prev.disabled = PAGE <= 0; next.disabled = PAGE >= CARDS.length - 1;
+      const here = needOf(CARDS[PAGE][0]); const other = CARDS.some(([k], i) => i !== PAGE && needOf(k) === "urg") ? "urg" : CARDS.some(([k], i) => i !== PAGE && needOf(k)) ? "need" : "";
+      box.classList.remove("need", "urg"); const st = here || other; if (st) box.classList.add(st);
+    };
     let t = 0;
     track.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== PAGE) { PAGE = i; mark(); fit(); } }, 70); });
     if (window.ResizeObserver) { const ro = new ResizeObserver(fit); cards.forEach((c) => ro.observe(c)); }
@@ -463,7 +474,7 @@
     const o = r.o, g = el("div", "mx-facts");
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
-    const shown = wiz || feats, fv = el("span", "mx-pills"); shown.slice(0, 6).forEach((f) => fv.append(el("span", "mx-pill", f))); if (shown.length > 6) { const m = el("span", "mx-pill", "+" + (shown.length - 6)); m.title = shown.slice(6).join(", "); fv.append(m); }
+    const shown = wiz || feats, fv = el("span", "mx-pills"); shown.slice(0, 2).forEach((f) => fv.append(el("span", "mx-pill", f))); if (shown.length > 2) { const m = el("span", "mx-pill", "+" + (shown.length - 2)); m.title = shown.slice(2).join(", "); fv.append(m); }
     g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Engine", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
       fact("Reports", String(o.reports_total) + (o.limits.month != null ? " · " + o.used.month + "/" + o.limits.month + " this month" : " · " + o.used.month + " this month"), "usage"),
       fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "plan"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : ""), "devices"), fact("Apps", r.apps.join(" · "), "products"));

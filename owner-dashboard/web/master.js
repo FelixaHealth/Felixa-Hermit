@@ -55,7 +55,7 @@
   const COLS = {over: ['name', 'status', 'last active'], personal: ['name', 'apps', 'status', 'last active'], orgs: ['name', 'plan', 'status', 'setup', 'people', 'monthly fee', 'last active']};
   function columns() {                                                      // the table of organizations: a few columns by default, all of them with one button
     const tbl = $('orgtable'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
-    const tab = ({orgs: 'orgs', personal: 'personal'})[$('v-master').dataset.tab] || 'over', every = tab === 'orgs' && allcols, show = new Set(COLS[tab]);
+    const tab = ({orgs: 'orgs', personal: 'personal'})[$('v-master').dataset.tab] || 'over', every = tab === 'orgs' && allcols, show = new Set(tab === 'orgs' && innerWidth <= 640 ? COLS.over : COLS[tab]);
     const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => x !== 'workplaces' && (every || show.has(x)));
     const kind = tab === 'personal' ? 'personal' : 'org', body = [...tbl.tBodies[0].rows].filter(tr => tr.cells.length === heads.length && (tab === 'over' || !tr.dataset.kind || tr.dataset.kind === kind));
     heads.forEach((x, i) => { if (i && body.length && body.every(tr => /^(|–|-)$/.test(tr.cells[i].textContent.trim()))) vis[i] = false; });      // a column with nothing in it takes no room
@@ -295,11 +295,11 @@
     if (!ME || !ME.is_owner) return;
     $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
     initTabs(); $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
-    addEventListener('hashchange', route);
+    addEventListener('hashchange', route); addEventListener('resize', () => { clearTimeout(window.__mxc); window.__mxc = setTimeout(columns, 120); });
     $('allcols').addEventListener('click', () => { allcols = !allcols; try { localStorage.setItem('hermit.master.allcols', allcols ? '1' : '0'); } catch (e) { /* none */ } columns(); });
     if (window.MutationObserver) { let t = 0; const again = () => { clearTimeout(t); t = setTimeout(columns, 60); }; ['orgtable'].forEach(id => new MutationObserver(again).observe($(id), {childList: true, subtree: true})); }
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
-    qa('.evf').forEach(b => b.addEventListener('click', () => { filt = b.dataset.e; qa('.evf').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (ACT) feed(); }));
+    $('evsel').addEventListener('change', () => { filt = $('evsel').value; if (ACT) feed(); });
     ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));
     $('p-save').addEventListener('click', async () => {
       const msg = $('p-msg'), cents = id => Math.round(parseFloat($(id).value) * 100), whole = id => parseInt($(id).value, 10);
