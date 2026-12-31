@@ -39,6 +39,18 @@ class OwnerNeeds(Base):
         self.assertFalse([x for x in self.get("/api/license/admin/needs")[1]["needs"] if x["token"] == rid])
         self.assertEqual(len([x for x in self.get("/api/license/admin/needs")[1]["needs"] if x["token"] == rid]), 0)      # done: it is not listed and not mailed again
 
+    def test_the_owners_own_accounts_are_marked_and_a_request_can_be_opened_as_a_full_account(self):
+        tag = str(time.time_ns()); names = (f"Master Hermit {tag}", f"Mater Wizard {tag}", f"Masterclass Clinic {tag}")
+        for name in names:
+            s, d, _ = self.call("POST", "/api/license/signup", {"org_name": name, "contact_name": "Ada", "contact_email": f"a{time.time_ns()}@example.com", "region": "EU"}); self.assertIn(s, (200, 201), d)
+        orgs = {o["org_name"]: o for o in self.get("/api/license/admin/overview")[1]["orgs"]}
+        self.assertTrue(orgs[names[0]]["mine"]); self.assertTrue(orgs[names[1]]["mine"]); self.assertFalse(orgs[names[2]]["mine"])
+        rid = self.request()
+        s, d, _ = self.post("/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve"}); self.assertEqual(s, 200, d); self.assertFalse(d["released"])
+        row = [o for o in self.get("/api/license/admin/overview")[1]["orgs"] if o["org_id"] == d["org_id"]][0]; self.assertEqual(row["state"], "setup")      # it is an account now, with every card, waiting for set-up
+        js, css = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "maccess.js")).read(), open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "maccess.css")).read()
+        self.assertIn('(r.o && r.o.mine ? " mine" : "")', js); self.assertIn("Open every option of this account", js); self.assertIn(".mx-r.mine{", css)
+
     def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
         org = self.signup()["org_id"]
         self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})

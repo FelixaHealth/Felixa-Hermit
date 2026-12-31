@@ -117,3 +117,6 @@
 .mx-fr.ro{grid-template-columns:minmax(0,1fr) auto}
 .mx-fh{display:flex;align-items:center;gap:6px;min-width:0}.mx-fh b{min-width:0}.mx-fh .mx-i.mx-fi{width:22px;height:22px;min-width:22px;padding:0;border-radius:7px}.mx-fh .mx-fi svg{width:13px;height:13px}.mx-ft small[hidden]{display:none}.mx-ft small{white-space:normal}.mx-fr{align-items:center}
 .mx-fg3.mx-fgd{grid-template-columns:64px 1fr 1.3fr}
+/* the owner's own accounts: a light burgundy */
+.mx-r.mine{background:linear-gradient(180deg,#f7ebee,#f1dfe4);border-color:#b98a96}.mx-r.mine .mx-row{background:transparent}.mx-r.mine.open{border-color:#8f3a4f;box-shadow:0 0 0 1px rgba(143,58,79,.25)}.mx-r.mine .mx-nm,.mx-r.mine .mx-row b{color:#5c1f2f}
+.mx-r.mine .mx-card{background:linear-gradient(180deg,#faf1f3,#f5e8ec)}

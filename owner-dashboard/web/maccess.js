@@ -93,7 +93,7 @@
   }
 
   function rowOf(r) {
-    const wrap = el("div", "mx-r" + (r.archived ? " arch" : "") + (OPEN === r.id ? " open" : "")), row = el("div", "mx-row");
+    const wrap = el("div", "mx-r" + (r.archived ? " arch" : "") + (OPEN === r.id ? " open" : "") + (r.o && r.o.mine ? " mine" : "")), row = el("div", "mx-row");
     const head = el("button", "mx-name"); head.type = "button"; head.setAttribute("aria-expanded", String(OPEN === r.id));
     const dot = el("i", "mx-st st-" + stateWord(r).toLowerCase().replace("-", "")); dot.title = stateWord(r);
     const t = el("span", "mx-t"); t.append(el("b", "", r.name), el("small", "", r.apps.join(" · "))); head.append(dot, t);
@@ -223,7 +223,10 @@
     const sel = el("select", "mx-plan"); sel.setAttribute("aria-label", "Plan"); for (const [v, t] of plans) { const op = el("option", "", t); op.value = v; sel.append(op); }
     if (renew) sel.value = RENEW_FOR[(r.o || {}).price_period] || "days30";
     const row = el("div", "mx-decrow"), ok = el("button", "mx-big yes", "Approve"), no = el("button", "mx-big", "Deny"); ok.type = no.type = "button";
-    const gear = ibtn(IC.gear, "All settings of the plan", "mx-gear", () => { location.href = q ? "licences.html?req=" + encodeURIComponent(q.id) + "&approve=1" : "licences.html?setup=" + encodeURIComponent(r.id); });
+    const gear = ibtn(IC.gear, q && !renew ? "Open every option of this account" : "All settings of the plan", "mx-gear", () => {
+      if (q && !renew) ask(row, "Open", async () => { try { const d = await post("api/license/admin/requests/decide", { request_id: q.id, decision: "approve" }); OPEN = d.org_id || null; NOTE = ""; await load(); } catch (e) { fail(e); throw e; } }, back);
+      else location.href = q ? "licences.html?req=" + encodeURIComponent(q.id) + "&approve=1" : "licences.html?setup=" + encodeURIComponent(r.id);
+    });
     const fail = (e) => { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; };
     const approve = async () => {
       try {
