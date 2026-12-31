@@ -46,7 +46,7 @@ class OrgFolder(Base):
             self.assertNotIn(gone, idx, gone)
         self.assertNotIn('"price", "Price"', menu); self.assertNotIn("price: 'v-price'", js)
         self.assertIn('id="orgtable"', idx); self.assertIn('id="orgs-foot"', idx); self.assertIn('id="pricesbox"', idx)       # the prices and the engine price list stay, in a box at the end of the Master page
-        for kept in ('id="p-save"', 'id="plist"', 'id="d-add"', 'id="envs"', 'id="purch"'):
+        for kept in ('id="p-save"', 'id="plist"', 'id="envs"'):
             self.assertIn(kept, idx, kept)
         self.assertIn("function decorateOrgs", js); self.assertIn("'Monthly fee'", js)
         self.assertIn("data-id", read("app.js")); self.assertIn("orgs-rendered", read("app.js"))
@@ -390,8 +390,8 @@ class AccessTab(Base):
 
     def test_an_added_product_that_is_on_unfolds_its_function_list(self):
         mjs = read("maccess.js")
-        for need in ("async function catalogList", 'catalogList("phantom")', "phantomOn ? el(\"div\", \"mx-pfold\") : null"): self.assertIn(need, mjs, need)
-        self.assertIn(".mx-fr.ro{", read("maccess.css"))
+        for need in ('functionsList(r, "phantom")', "phantomOn ? el(\"div\", \"mx-pfold\") : null", "api/license/admin/phantom"): self.assertIn(need, mjs, need)
+        self.assertNotIn("async function catalogList", mjs)
 
     def test_decipher_has_its_own_card_and_the_products_row_opens_it(self):
         mjs = read("maccess.js")

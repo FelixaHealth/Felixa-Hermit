@@ -362,6 +362,12 @@ def wizard_switches(c, org_id: str) -> dict:
     try: d = json.loads(r["value"]) if r else {}
     except ValueError: d = {}
     return {k: bool(d.get(k, True)) for k in WIZARD_KEYS}
+def phantom_switches(c, org_id: str) -> dict:
+    """The functions of Felixa Phantom for an account that has it as an add-on: every one is on until the owner switches it off."""
+    r = c.execute("SELECT value FROM lic_settings WHERE key=?", (f"phantomfn:{org_id}",)).fetchone()
+    try: d = json.loads(r["value"]) if r else {}
+    except ValueError: d = {}
+    return {k: bool(d.get(k, True)) for k in fkeys("phantom")}
 PROFILE_SIZES = ("0–5", "6–20", "21–100", "101+")
 
 
@@ -586,6 +592,8 @@ def status_of(c, org_id: str, now: int | None = None) -> dict:
     out = {"org_id": org_id, "org_name": org["name"] if org else org_id, "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
            "limits": limits, "used": used, "remaining": {k: (None if limits[k] is None else max(0, limits[k] - used[k])) for k, _ in WINDOWS},
            "features": features_of(lic), "engine": lic["engine"], "testing": bool(org and org["test_readers"]), "product": product_of(lic), "removal_requested": lic["removal_requested"], "message": _message(state, reason, lic, now), "pay_note": lic["pay_note"], "server_time": now, "check_again_s": config.STATUS_TTL}
+    if _phantom_on(c, org_id):                                  # the functions of Phantom that stay on for an account that has it
+        out["phantom_features"] = phantom_switches(c, org_id)
     v = app_version()
     if v:
         out["app_version"] = v
@@ -1652,7 +1660,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "plan": o["plan"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "testing": bool(o["test_readers"]), "mine": _is_mine(c, org_id, o["name"], lic["contact_email"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "vip_until": lic["vip_until"], "wizard": wizard_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
+            "testing": bool(o["test_readers"]), "mine": _is_mine(c, org_id, o["name"], lic["contact_email"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "vip_until": lic["vip_until"], "wizard": wizard_switches(c, org_id), "phantom_features": phantom_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"],
             "owner_org": org_id in owner_org_ids(c),
             "reports_total": c.execute("SELECT COALESCE(SUM(n),0) FROM lic_use WHERE org_id=?", (org_id,)).fetchone()[0],
@@ -1790,6 +1798,15 @@ def admin_post(h, p: str) -> None:
                 c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (f"wizard:{org_id}", json.dumps(now)))
                 store_audit(c, me, "lic.wizard", org_id, ",".join(f"{k}={'on' if v else 'off'}" for k, v in sorted(new.items())))
                 return h._json(200, {"wizard": now})
+            if p == "/api/license/admin/phantom":                 # an account that has Phantom: which of its functions stay on
+                org_id = str(b.get("org_id") or "")
+                if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone(): return h._err(404, "Not found")
+                new = b.get("switches")
+                if not isinstance(new, dict) or not new or any(k not in fkeys("phantom") or not isinstance(v, bool) for k, v in new.items()): return h._err(400, "switches must be an object of Phantom function keys with true or false")
+                now = {**phantom_switches(c, org_id), **new}
+                c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (f"phantomfn:{org_id}", json.dumps(now)))
+                store_audit(c, me, "lic.phantom", org_id, ",".join(f"{k}={'on' if v else 'off'}" for k, v in sorted(new.items())))
+                return h._json(200, {"phantom_features": now})
             if p == "/api/license/admin/workplace":
                 org_id = str(b.get("org_id") or "")
                 if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org_id,)).fetchone():

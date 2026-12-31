@@ -336,6 +336,14 @@
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", put); else put();
   })();
+  /* the pages opened from the dashboard carry the same top menu: Overview, Access, Organizations, Engine, Billing and Keys */
+  function ownerTabs(owner) {
+    const file = (location.pathname.split("/").pop() || "index.html");
+    if (!owner || !["licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"].includes(file) || document.querySelector(".hsm-tabs, #ptabs")) return;
+    const nav = document.createElement("nav"); nav.className = "hsm-tabs"; nav.setAttribute("aria-label", "Master");
+    for (const [t, h] of [["Overview", "./#master"], ["Access", "./#access"], ["Organizations", "./#orgs"], ["Engine", "./#engine"], ["Billing", "./#money"], ["Keys", "keys.html"]]) { const a = document.createElement("a"); a.href = h; a.textContent = t; if (h === file) a.setAttribute("aria-current", "page"); nav.append(a); }
+    const hd = document.querySelector("body > header"); if (hd) hd.after(nav); else document.body.prepend(nav);
+  }
   async function signOut() {
     try { await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "login.html";
@@ -480,7 +488,7 @@
     const skip = document.querySelector("a.skip"); if (skip) skip.after(back, burger, menu); else document.body.prepend(back, burger, menu);      // the menu comes first in the tab order, after the skip link
     const f = root.classList.contains("hsm-folded"); const fb = menu.querySelector(".hsm-fold"); fb.setAttribute("aria-expanded", String(!f)); if (f) { fb.setAttribute("aria-label", "Unfold the menu"); fb.title = "Unfold the menu"; }
     wire(); mark(); suggestFace();
-    fillOrgs();
+    fillOrgs(); ownerTabs(owner);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

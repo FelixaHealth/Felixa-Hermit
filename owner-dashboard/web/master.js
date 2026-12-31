@@ -74,7 +74,7 @@
   function view(v) {
     if (ALIAS[v]) { const [t, p] = ALIAS[v].split(':'); if (p) panel(p); try { history.replaceState(null, '', '#' + t); } catch (e) { /* none */ } v = t; }
     const bar = $('ptabs'), sub = $('psub');
-    if (APPS[v]) { if (bar) bar.hidden = true; if (sub) sub.hidden = true; appView(v); return; }
+    if (APPS[v]) { if (bar) bar.hidden = !(ME && ME.is_owner); if (sub) sub.hidden = true; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', 'false')); appView(v); return; }
     $('v-app').hidden = true;
     let key = v; if (TABS[v]) { $('v-master').dataset.tab = TABS[v]; v = 'master'; }
     if (!VIEWS[v]) { v = 'master'; key = 'master'; $('v-master').dataset.tab = 'over'; }
@@ -281,17 +281,14 @@
         h('td', {class: 'n'}, `${usd(m.report_in)} / ${usd(m.report_out)}`), h('td', {class: 'n'}, `${usd(m.live_in)} / ${usd(m.live_out)}`))));
       { const pc = $('pricecount'); if (pc) pc.textContent = pl.models.length; } $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
       const sel = $('c-model'), keep = sel.value; clear(sel).append(...pl.models.map(m => h('option', {value: m.model}, m.label))); if (keep) sel.value = keep; calc();
-      const gone = await goneIds(), org = $('d-org'), ok = org.value; clear(org).append(...b.organizations.filter(o => !gone.has(o.id)).map(o => h('option', {value: o.id}, o.name))); if (ok) org.value = ok;
+      const gone = await goneIds();
       const ev = clear($('envs')), live = b.organizations.filter(o => !gone.has(o.id));
       ev.append(...live.map(o => { const on = o.environment.enabled;
         return h('div', {class: 'envrow'}, h('span', {}, o.name), h('span', {class: 'muted'}, `${fmt(o.environment.searches)} searches · ${money(o.environment.cents)}`),
           h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), onclick: async () => {
             if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment Setup for ${o.name}?`)) return;
             try { await post('api/addons', {org_id: o.id, addon: 'environment', enabled: !on}); price(); } catch (e) { fail($('envs'), e.message); } }}, on ? 'On' : 'Off')); }));
-      const pc = clear($('purch'));
-      pc.append(PR.purchases.length ? h('table', {class: 'tbl'}, h('thead', {}, h('tr', {}, ['When', 'Organization', 'How many', 'Amount'].map(x => h('th', {}, x)))),
-        h('tbody', {}, ...PR.purchases.map(p => h('tr', {}, h('td', {}, when(p.ts)), h('td', {}, p.organization), h('td', {class: 'n'}, p.qty), h('td', {class: 'n'}, money(p.amount_cents)))))) : h('p', {class: 'empty'}, 'No Deciphier purchases recorded yet.'));
-    } catch (e) { if (e.message !== 'signed out') fail($('purch'), 'Could not load the prices.'); }
+    } catch (e) { if (e.message !== 'signed out') fail($('envs'), 'Could not load the prices.'); }
   }
   function calc() {
     if (!PR) return; const pl = PR.price_list, m = pl.models.find(x => x.model === $('c-model').value); if (!m) return;
@@ -316,9 +313,6 @@
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
       try { await post('api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
-    });
-    $('d-add').addEventListener('click', async () => {
-      const msg = $('d-msg'); try { await post('api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }
     });
     try { if (!location.hash && !sessionStorage.getItem('mx.start')) { sessionStorage.setItem('mx.start', '1'); history.replaceState(null, '', '#access'); } } catch (e) { /* no storage: the Overview opens */ }      // a new visit starts on Manage Access; the Overview is one tap away
     loadMaster(); route(); setInterval(() => { if (!$('v-master').hidden) loadMaster(); }, 60000);
