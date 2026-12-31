@@ -63,3 +63,8 @@ body.mlogin .frame{z-index:1}
 video.logo.sil{width:300px;max-width:78vw;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
 @media(max-height:760px){video.logo.sil{width:200px}}
 .tl{margin:14px 0 0;font-size:13px}.tl a{color:#ffd75e;text-underline-offset:3px}
+
+/* the rater's way in */
+.join .go{width:100%}
+.join .lnk{display:inline-block;margin-top:12px}
+.join .go[hidden],.join .lnk[hidden]{display:none}

@@ -22,6 +22,7 @@ UNRESOLVED = "unresolved"
 LIMITS = {"reply": (3, 1, 20), "outsider": (2, 1, 20), "calm": (3, 1, 20), "silence": (4, 1, 72), "followed": (12, 1, 50), "context": (12, 0, 50)}
 MAX_MSGS, MAX_TEXT, MAX_NOTE = 300, 600, 400
 KINDS = ("text", "voice")                                   # written messages, or voice written out as text
+TOPICS = ("escalation", "empathy", "signals", "patterns", "other")   # only escalation has questions; the others hold a place
 MAX_SECS, BREAK = 600, 900                                  # the most one message counts for, and the pause that ends a sitting
 LINE = re.compile(r"^(?:d(?P<day>\d{1,3})\s+)?(?:(?P<h>[01]?\d|2[0-3]):(?P<m>[0-5]\d)\s+)?(?P<who>[A-Z]{1,6}\d{0,2})(?P<tags>(?:\s+[>#]\d{1,3})*)\s*:\s*(?P<text>\S.*)$")
 
@@ -41,7 +42,14 @@ def conn():
     CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS members(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, email TEXT NOT NULL, PRIMARY KEY(project, email));
+    CREATE TABLE IF NOT EXISTS simple(email TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS pending(email TEXT NOT NULL, project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, by TEXT NOT NULL, PRIMARY KEY(email, project));
+    CREATE TABLE IF NOT EXISTS links(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY, hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL);
     """)
+    if "topic" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
+        c.execute("ALTER TABLE projects ADD COLUMN topic TEXT NOT NULL DEFAULT 'escalation'")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
     for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''")):
         if name not in have:
@@ -168,25 +176,80 @@ def labelled() -> list:
     return out
 
 
-# ---- projects
+# ---- spaces: a place with a topic, its chats and the raters invited to it
 def projects() -> list:
     with db() as c:
-        return [{"id": r["id"], "name": r["name"]} for r in c.execute("SELECT id, name FROM projects ORDER BY id")]
+        people = {}
+        for r in c.execute("SELECT project, email FROM members ORDER BY email"):
+            people.setdefault(r["project"], []).append(r["email"])
+        return [{"id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], [])} for r in c.execute("SELECT * FROM projects ORDER BY id")]
 
 
-def add_project(name: str) -> int:
-    name = " ".join(str(name or "").split())[:60]
+def space(pid: int) -> dict:
+    hit = next((p for p in projects() if p["id"] == pid), None)
+    if not hit:
+        raise LookupError("no such space")
+    return hit
+
+
+def _topic(topic) -> str:
+    topic = topic or "escalation"
+    if topic not in TOPICS:
+        raise ValueError("Choose a topic")
+    return topic
+
+
+def add_project(name: str, topic: str = "escalation") -> int:
+    name, topic = " ".join(str(name or "").split())[:60], _topic(topic)
     if not name:
-        raise ValueError("Give the project a name")
+        raise ValueError("Give the space a name")
     with db() as c:
-        return c.execute("INSERT INTO projects(name, created) VALUES(?,?)", (name, int(time.time()))).lastrowid
+        return c.execute("INSERT INTO projects(name, created, topic) VALUES(?,?,?)", (name, int(time.time()), topic)).lastrowid
+
+
+def set_topic(pid: int, topic: str) -> None:
+    topic = _topic(topic)
+    with db() as c:
+        if not c.execute("UPDATE projects SET topic=? WHERE id=?", (topic, pid)).rowcount:
+            raise LookupError("no such space")
 
 
 def delete_project(pid: int) -> None:
     with db() as c:
         if c.execute("SELECT 1 FROM chats WHERE project=?", (pid,)).fetchone():
             raise ValueError("Delete or move its chats first")
+        if c.execute("SELECT 1 FROM members WHERE project=?", (pid,)).fetchone():
+            raise ValueError("Remove its raters first")
         c.execute("DELETE FROM projects WHERE id=?", (pid,))
+
+
+def add_member(pid: int, email: str) -> None:
+    with db() as c:
+        c.execute("INSERT OR IGNORE INTO members VALUES(?,?)", (pid, email.lower()))
+
+
+def remove_member(pid: int, email: str) -> None:
+    with db() as c:
+        c.execute("DELETE FROM members WHERE project=? AND email=?", (pid, email.lower()))
+
+
+def spaces_of(email: str) -> set:
+    with db() as c:
+        return {r["project"] for r in c.execute("SELECT project FROM members WHERE email=?", (email.lower(),))}
+
+
+def rating_chats(email: str) -> list:
+    """The chats this person rates: those of their spaces (every chat for a person with no space of their own), and only where the topic has questions."""
+    mine, topics = spaces_of(email), {p["id"]: p["topic"] for p in projects()}
+    with db() as c:
+        where = {r["id"]: r["project"] for r in c.execute("SELECT id, project FROM chats")}
+    return [x for x in chats() if (not mine or where[x["id"]] in mine) and topics.get(where[x["id"]], "escalation") == "escalation"]
+
+
+def waiting_topics(email: str) -> list:
+    """The topics without questions among this person's spaces."""
+    mine = spaces_of(email)
+    return sorted({p["topic"] for p in projects() if p["id"] in mine and p["topic"] != "escalation"})
 
 
 # ---- when raters rate
@@ -242,9 +305,11 @@ def _whole(codes: str) -> bool:
 
 def progress(email: str) -> dict:
     """The counts and the chats whose messages are all locked."""
-    allc = chats()
+    allc = rating_chats(email)
     with db() as c:
         mine = _mine(c, email)
+    keys = {(x["id"], n) for x in allc for n in range(1, len(x["messages"]) + 1)}
+    mine = {k: v for k, v in mine.items() if k in keys}
     total = sum(len(x["messages"]) for x in allc)
     opened = [{"id": x["id"], "title": x["title"]} for x in allc
               if all((x["id"], n) in mine and mine[(x["id"], n)]["locked"] for n in range(1, len(x["messages"]) + 1))]
@@ -253,7 +318,9 @@ def progress(email: str) -> dict:
 
 def extract(email: str, cid: int, n: int) -> dict:
     """The message to code and the messages before it. Nothing after it leaves the server here."""
-    x = chat(cid)
+    x = next((x for x in rating_chats(email) if x["id"] == cid), None)
+    if not x:
+        raise LookupError("no such chat")
     msgs = x["messages"]
     if not 1 <= n <= len(msgs):
         raise LookupError("no such message")
@@ -266,7 +333,7 @@ def extract(email: str, cid: int, n: int) -> dict:
 
 def next_item(email: str):
     """The next message not yet coded: one chat at a time, its messages in order."""
-    todo = [(x["id"], n) for x in chats() for n in range(1, len(x["messages"]) + 1)]
+    todo = [(x["id"], n) for x in rating_chats(email) for n in range(1, len(x["messages"]) + 1)]
     with db() as c:
         mine = _mine(c, email)
     todo = [k for k in todo if k not in mine]
@@ -277,7 +344,8 @@ def previous_item(email: str, cid: int = 0, n: int = 0):
     """The unlocked message coded just before (cid, n); with no message given, the last one coded."""
     with db() as c:
         rows = c.execute("SELECT chat, n, codes FROM step1 WHERE email=? AND locked=0 ORDER BY seq", (email.lower(),)).fetchall()
-    keys = [(r["chat"], r["n"]) for r in rows if _whole(r["codes"])]
+    seen = {x["id"] for x in rating_chats(email)}
+    keys = [(r["chat"], r["n"]) for r in rows if r["chat"] in seen and _whole(r["codes"])]
     i = keys.index((cid, n)) if (cid, n) in keys else len(keys)
     return extract(email, *keys[i - 1]) if i > 0 else None
 
@@ -315,6 +383,8 @@ def _codes(email: str, cid: int) -> dict:
 
 
 def locked_chat(email: str, cid: int) -> dict:
+    if cid not in {x["id"] for x in rating_chats(email)}:
+        raise LookupError("no such chat")
     x = chat(cid)
     codes = _codes(email, cid)
     if len(codes) < len(x["messages"]):
