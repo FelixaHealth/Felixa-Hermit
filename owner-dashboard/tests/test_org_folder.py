@@ -370,6 +370,10 @@ class AccessTab(Base):
         self.assertIn("window.maccess.open(o.name)", app); self.assertIn("x !== 'workplaces'", js)
         self.assertNotIn('id="colsbar"', idx); self.assertIn('id="allcols" data-t="orgs"', idx)
 
+    def test_the_master_has_a_white_background(self):
+        css = read("master.css"); self.assertIn("body.master{--bg:#fff;--p1:#fff;", css); self.assertIn("background:#fff;color:var(--ink)}", css)
+        self.assertNotIn("#ffc21a", read("maccess.css"))      # no light-on-dark colours left in the account list
+
     def test_the_functions_are_folded_under_their_product_and_listed_like_the_account_page(self):
         mjs = read("maccess.js")
         for need in ("async function functionsList", "mx-pfold", "FOLDOPEN", "api/license/admin/options?product=", "Part of every plan", "mainFold"): self.assertIn(need, mjs, need)
