@@ -82,12 +82,12 @@ async function load() {
       .map(([l, v, tag]) => h('div', {class: 'tot'}, h('b', {}, v), h('span', {}, l), tag ? h('em', {class: 'tag'}, tag) : null)));
     $('empty').hidden = d.organizations.length > 0;
     clear($('orgs')).append(...d.organizations.map(o => {
-      const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': (owner && o.personal ? 'Open ' : 'Show workplaces of ') + o.name, 'data-id': o.id, 'data-kind': o.personal ? 'personal' : 'org'},
+      const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': (owner ? 'Open ' : 'Show workplaces of ') + o.name, 'data-id': o.id, 'data-kind': o.personal ? 'personal' : 'org'},
         h('td', {}, owner ? h('div', {class: 'nrow'}, h('span', {class: 'nm'}, o.name), rowActions(o)) : o.name), h('td', {class: 'apps'}, ...(o.apps || []).map(a => h('span', {class: 'apill'}, a))), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
         ...(me.is_owner ? [h('td', {title: o.setup && o.setup.next ? 'Next: ' + o.setup.next : 'All steps done'}, o.setup ? h('span', {class: 'pill' + (o.setup.done === o.setup.total ? '' : ' warn')}, o.setup.done + '/' + o.setup.total) : '–')] : []),
         h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost)), h('td', {}, READER[o.reader] || o.reader || '–'), h('td', {}, o.app_version ? 'v' + o.app_version : '–')] : []), h('td', {}, o.last_active));
       if (o.archived) tr.classList.add('archived');
-      const go = () => owner && o.personal ? (location.href = 'organization.html?org=' + encodeURIComponent(o.id)) : showOrg(tr, o.id);      // a user has no workplaces or people to show: the row opens the user's own folder
+      const go = () => owner && window.maccess ? window.maccess.open(o.name) : owner ? (location.href = 'organization.html?org=' + encodeURIComponent(o.id)) : showOrg(tr, o.id);      // the owner's row opens that account's card in Manage Access
       tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       return tr;
     }));
