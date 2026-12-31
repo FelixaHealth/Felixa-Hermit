@@ -4,13 +4,13 @@ from __future__ import annotations
 import re
 from urllib.parse import parse_qs, urlsplit
 import store, teach_store as T
-import asclepios_join as J, asclepios_store as A, asclepios_train as R
+import asclepios_datasets as D, asclepios_join as J, asclepios_store as A, asclepios_train as R
 
 MAX_BODY = 512 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 
 
-SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "projects/train"))  # what can change what training holds
+SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "datasets/delete", "projects/train"))  # what can change what training holds
 
 
 def can_rate(who) -> bool:
@@ -52,6 +52,8 @@ def get(h, p: str, who) -> bool:
             h._json(200, {"chat": A.locked_chat(who[0], int(q.get("id", 0)))}); return True
         if not who[1]:
             h._err(404, "Not found"); return True
+        if p == "/api/asclepios/datasets/search":
+            h._json(200, {"found": D.search(q.get("q", ""))}); return True
         if p == "/api/asclepios/admin":
             h._json(200, _admin()); return True
         if p == "/api/asclepios/calendar":
@@ -60,15 +62,15 @@ def get(h, p: str, who) -> bool:
             h._json(200, A.results(_email(q.get("a", "")), _email(q.get("b", "")), int(q["space"]) if q.get("space") else None)); return True
     except LookupError:
         h._err(404, "Not found"); return True
-    except ValueError:
-        h._err(400, "Bad request"); return True
+    except ValueError as e:
+        h._err(400, str(e) if p == "/api/asclepios/datasets/search" else "Bad request"); return True
     return False
 
 
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -88,6 +90,12 @@ def post(h, p: str, who) -> bool:
             A.add_project(b.get("name"), b.get("topic"))
         elif p == "/api/asclepios/projects/topic":
             A.set_topic(int(b.get("id")), b.get("topic"))
+        elif p == "/api/asclepios/datasets":
+            D.connect(str(b.get("id")))
+            store.audit(who[0], "asclepios.dataset.connect", None, str(b.get("id"))[:200])
+        elif p == "/api/asclepios/datasets/delete":
+            A.delete_dataset(int(b.get("id")))
+            store.audit(who[0], "asclepios.dataset.delete", None, str(b.get("id")))
         elif p == "/api/asclepios/projects/set":
             A.choose_set(int(b.get("id")), int(b.get("set")))
         elif p == "/api/asclepios/sets":

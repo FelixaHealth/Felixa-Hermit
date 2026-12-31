@@ -8,7 +8,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", calm: "Calm messages per stage", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d ? ` data-d="${esc(o.d)}"` : ""}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -17,7 +17,7 @@ const NOFORM = () => ({ title: "", text: "", day: "", kind: "text", env: "", inv
 const TOPICS = ["escalation", "empathy", "signals", "patterns", "other"];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const topicSelect = (id, v) => `<select id="${id}" aria-label="Topic">${TOPICS.map((t) => `<option value="${t}"${t === v ? " selected" : ""}>${cap(t)}</option>`).join("")}</select>`;
-const S = { set: null, qe: null, open: null, setName: "", setTopic: "escalation", training: null, rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
+const S = { fine: typeof location !== "undefined" && location.hash === "#finetune", words: "", found: null, busy: "", set: null, qe: null, open: null, setName: "", setTopic: "escalation", training: null, rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
 const $ = (s) => document.querySelector(s);
 
 async function api(path, body) {
@@ -39,6 +39,7 @@ async function loadRate() {
   draft(S.st.done < S.st.total ? (await api("next")).item : null);
 }
 async function loadTab() {
+  if (S.fine) { S.admin = await api("admin"); S.confirm = null; return; }
   if (S.tab === "rate") return loadRate();
   S.admin = await api("admin"); S.confirm = null;
   if (S.tab === "calendar") S.cal = (await api("calendar")).sittings;
@@ -126,7 +127,7 @@ function chatRow(c) {
 function projectsHTML() {
   if (S.project !== null) return projectHTML();
   const count = (id) => S.admin.chats.filter((c) => c.project === id);
-  const rows = [...S.admin.projects, ...(count(0).length ? [{ id: 0, name: "No project" }] : [])];
+  const rows = [...S.admin.projects.filter((p) => p.kind !== "finetune"), ...(count(0).length ? [{ id: 0, name: "No project" }] : [])];
   return `<div class="stack">${rows.map((p) => `<div class="row line"><span class="grow">${esc(p.name)}</span><span class="meta">${p.topic ? cap(p.topic) + " · " : ""}${sumOf(count(p.id))}</span>${p.id && !count(p.id).length && !p.raters.length ? btn("delproject", icon("trash"), { d: p.id, title: "Delete" }) : ""}${btn("project", icon("next"), { d: p.id, title: "Open" })}</div>`).join("")}
   <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${topicSelect("topic", S.topic)}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}</div>`;
@@ -150,10 +151,22 @@ function setHTML(set) {
   return `<div class="stack"><div class="row bar">${btn("closeset", icon("back"), { title: "Back" })}<b class="grow">${esc(set.name)}</b><span class="meta">${cap(set.topic)}</span>${set.protected ? btn("copyset", icon("copy"), { d: set.id, title: "Copy to change" }) : e && !e.key ? "" : btn("newq", icon("plus"), { title: "Add a question", off: set.questions.length >= 30 })}</div>
   ${rows}${e && !e.key ? form() : ""}</div>`;
 }
+/* Fine-tune: search the library, connect what the licence allows, and open a connected set like any project. */
+function fineHTML() {
+  if (S.project !== null) return projectHTML();
+  const sets = S.admin.projects.filter((p) => p.kind === "finetune");
+  const mine = sets.map((p) => `<div class="row line"><span class="grow">${esc(p.name)}</span><span class="meta">${esc(p.licence)} · ${sumOf(S.admin.chats.filter((c) => c.project === p.id))}</span>${S.confirm === "ds" + p.id
+    ? `${btn("deldata", icon("check"), { d: p.id, title: "Disconnect" })}${btn("cancel", icon("close"), { title: "Keep" })}`
+    : `${btn("ask", icon("trash"), { d: "ds" + p.id, title: "Disconnect" })}${btn("project", icon("next"), { d: p.id, title: "Open" })}`}</div>`).join("");
+  const have = new Set(sets.map((p) => p.source));
+  const found = (S.found || []).map((x) => `<div class="row line"><span class="grow word">${esc(x.id)}</span><span class="meta">${esc(x.licence || "no licence")}</span>${have.has(x.id) ? `<span class="tag">${icon("check")}</span>` : x.open ? btn("connect", icon("plus"), { d: x.id, title: "Connect", off: !!S.busy }) : `<span class="tag" title="The licence does not allow training a product model">${icon("lock")}</span>`}</div>`).join("");
+  return `<div class="stack">${mine}<div class="row">${field("words", S.words, { label: "Search datasets", ph: "Search datasets" })}${btn("find", icon("search"), { title: "Search", off: !S.words.trim() || !!S.busy, ready: !!S.words.trim() })}</div>
+  ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}</div>`;
+}
 function peopleHTML(space) {
   const sent = S.sent && (S.sent.link ? `<div class="row"><span class="meta">E-mail not sent. Pass on this link:</span><input type="text" readonly value="${esc(S.sent.link)}" aria-label="Invitation link"></div>` : `<p class="meta">Invitation sent</p>`);
   const inLab = space.sent ? `${space.sent} in Training Lab` : "";
-  const train = S.training === space.id ? `<span class="grow">${space.train ? `Remove ${space.sent} from Training Lab?` : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}`
+  const train = S.training === space.id ? `<span class="grow">${space.train ? `Remove ${space.sent} from Training Lab?` : space.kind === "finetune" ? "Licence checked?" : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}`
     : `<span class="lbl">Training</span>${btn("train", space.train ? "On" : "Off", { on: space.train, title: space.train ? "Switch off" : "Switch on" })}<span class="lbl">Play</span>${btn("play", space.play ? "On" : "Off", { on: space.play, off: space.started, title: space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on" })}<span class="meta grow">${inLab}</span>`;
   return `<div class="row line">${train}</div>
   <div class="row"><span class="lbl">Questions</span>${setSelect(space)}<span class="meta" id="sum">${sumOf(shownChats())}</span></div>
@@ -215,9 +228,9 @@ function calendarHTML() {
 const TABS = [["rate", "Rate"], ["projects", "Projects"], ["sets", icon("list"), "Questions"], ["limits", "Limits"], ["results", "Results"], ["calendar", icon("calendar"), "Calendar"]];
 let shown = "";
 function render() {
-  const body = !S.st ? "" : S.tab === "rate" ? rateHTML() : !S.admin ? "" : { projects: projectsHTML, sets: setsHTML, calendar: calendarHTML, limits: limitsHTML, results: resultsHTML }[S.tab]();
+  const body = !S.st ? "" : S.fine ? (S.admin ? fineHTML() : "") : S.tab === "rate" ? rateHTML() : !S.admin ? "" : { projects: projectsHTML, sets: setsHTML, calendar: calendarHTML, limits: limitsHTML, results: resultsHTML }[S.tab]();
   const y = window.scrollY;
-  $("#app").innerHTML = `<h1>Research Lab</h1><main class="stack">${S.st && S.st.owner ? `<nav class="row tabs">${TABS.map(([k, l, t]) => btn("tab", l, { d: k, on: S.tab === k, title: t })).join("")}</nav>` : ""}${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}${body}</main>`;
+  $("#app").innerHTML = `<h1>${S.fine ? "Fine-tune" : "Research Lab"}</h1><main class="stack">${S.st && S.st.owner && !S.fine ? `<nav class="row tabs">${TABS.map(([k, l, t]) => btn("tab", l, { d: k, on: S.tab === k, title: t })).join("")}</nav>` : ""}${S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : ""}${body}</main>`;
   window.scrollTo(0, y);
   /* A new question is brought into view; opening the "i" or typing leaves the page where it is. */
   const here = S.tab !== "rate" ? "" : S.item ? `${S.item.chat}:${S.item.n}:${S.q}` : "";
@@ -269,6 +282,9 @@ const ACT = {
   saveq: async () => { await api("sets/question", { id: S.set, ...S.qe }); S.qe = null; await loadTab(); },
   moveq: async (d) => { await api("sets/move", { id: S.set, key: S.qe.key, step: +d }); await loadTab(); },
   delq: async () => { await api("sets/question/delete", { id: S.set, key: S.qe.key }); S.qe = null; await loadTab(); },
+  find: async () => { S.busy = "Searching…"; render(); try { S.found = (await api("datasets/search?q=" + encodeURIComponent(S.words))).found; } finally { S.busy = ""; } },
+  connect: async (d) => { S.busy = "Connecting and preparing…"; render(); try { await api("datasets", { id: d }); await loadTab(); } finally { S.busy = ""; } },
+  deldata: async (d) => { await api("datasets/delete", { id: +d }); await loadTab(); },
   addproject: async () => { await api("projects", { name: S.name, topic: S.topic }); S.name = ""; S.topic = "escalation"; await loadTab(); },
   inviting: () => { S.inviting = !S.inviting; S.sent = null; },
   invite: async () => { S.sent = await api("invite", { id: S.project, email: S.email }); S.email = ""; await loadTab(); },
@@ -308,6 +324,7 @@ function onInput(e) {
   if (t.id === "name") { S.name = t.value; go("addproject", t.value.trim()); }
   if (t.id === "email") { S.email = t.value; go("invite", t.value.includes("@")); }
   if (t.id === "topic") S.topic = t.value;
+  if (t.id === "words") { S.words = t.value; go("find", t.value.trim()); }
   if (t.id === "setname") { S.setName = t.value; go("addset", t.value.trim()); }
   if (t.id === "settopic") S.setTopic = t.value;
   if (t.id === "qq") { S.qe.q = t.value; go("saveq", t.value.trim()); }
@@ -325,12 +342,14 @@ function start() {
   app.addEventListener("click", (e) => { const el = e.target.closest("[data-act]"); if (el && !el.disabled) run(el); });
   app.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"]')) { e.preventDefault(); run(e.target); } });
   app.addEventListener("input", onInput);
+  addEventListener("hashchange", () => location.reload());
+  app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "words") document.querySelector('[data-act="find"]').click(); });
   app.addEventListener("change", (e) => {
     if (e.target.id === "rspace") { S.rspace = e.target.value; loadTab().then(render).catch((x) => { S.err = x.message; render(); }); return; }
     if (e.target.id === "qsel") { api("projects/set", { id: S.project, set: +e.target.value }).then(loadTab).then(render).catch((x) => { S.err = x.message; render(); }); return; }
     const file = e.target.id === "file" && e.target.files[0];
     if (file) file.text().then((text) => { S.form.text = text; S.form.title ||= file.name.replace(/\.[^.]*$/, ""); render(); });
   });
-  loadRate().catch((e) => { S.err = e.message; S.st = S.st || { owner: false, total: 0, done: 0, unlocked: 0, chats: [], limits: {} }; }).then(render);
+  (S.fine ? loadRate().then(loadTab) : loadRate()).catch((e) => { S.err = e.message; S.st = S.st || { owner: false, total: 0, done: 0, unlocked: 0, chats: [], limits: {} }; }).then(render);
 }
 if (typeof document !== "undefined") start();

@@ -95,7 +95,7 @@ const TeachLab = (() => {
   /* The owner's overall results: one card a subject, swiped left and right. A tap opens the page behind it. */
   function overall(o) {
     const n = labNumbers(o.stats, o.dash, {}, []), me = numbers(), ms = labMilestone(me.agree || 0), r = o.research || {};
-    const projects = r.projects || [], sent = projects.reduce((t, p) => t + (p.sent || 0), 0);
+    const projects = (r.projects || []).filter((p) => p.kind !== "finetune"), sent = projects.reduce((t, p) => t + (p.sent || 0), 0);
     const card = (href, h, num, lines) => `<a class="ocard" href="${href}"><h3>${h}</h3><div class="bn">${num}</div>${lines.map((l) => `<p>${l}</p>`).join("")}</a>`;
     return `<section class="deck" aria-label="Overall results">
       ${card("#data", "Chats", n.queue, [`${n.real} real · ${n.sample} sample`, `${n.heldOut} held for testing`])}
@@ -111,7 +111,7 @@ const TeachLab = (() => {
     if (!H) return `${head}<main class="labmain" id="labmain" tabindex="-1"><p class="loading">Loading…</p></main>`;
     const st = playStats(H.finished || [], Math.floor(Date.now() / 1000)), p = H.progress || S.progress || {};
     const left = p.left !== undefined ? p.left : Math.max(0, (p.total || 0) - (p.done || 0));
-    return `${head}<main class="labmain home" id="labmain" tabindex="-1">${owner && H.overall ? overall(H.overall) : ""}${hero(st, left)}${quiet()}${owner ? "" : learning()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
+    return `${head}<main class="labmain home" id="labmain" tabindex="-1">${owner ? `<nav class="paths" aria-label="Pipelines"><a class="path-go" href="research.html">Research</a><a class="path-go" href="research.html#finetune">Fine-tune</a></nav>` : ""}${owner && H.overall ? overall(H.overall) : ""}${hero(st, left)}${quiet()}${owner ? "" : learning()}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
   }
   function wire() { UI.animateRings(); }
   async function open() {
