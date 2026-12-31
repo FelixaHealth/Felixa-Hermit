@@ -8,6 +8,7 @@ A message is {who, text, at (minutes or None), conv, reply (message number or No
 Each rater's original codes are never changed after they are locked; the values agreed after discussion are kept in a table of their own."""
 from __future__ import annotations
 import contextlib, hashlib, json, os, re, sqlite3, time
+import asclepios_questions as Q
 import config
 
 PATH = os.environ.get("HERMIT_ASCLEPIOS_DB") or os.path.join(config.DATA, "asclepios.db")
@@ -40,6 +41,7 @@ def conn():
         value TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL, PRIMARY KEY(a, b, chat, n, code));
     CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS sets(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, topic TEXT NOT NULL, questions TEXT NOT NULL, created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS members(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, email TEXT NOT NULL, PRIMARY KEY(project, email));
     CREATE TABLE IF NOT EXISTS simple(email TEXT PRIMARY KEY);
@@ -53,6 +55,10 @@ def conn():
         c.execute("ALTER TABLE projects ADD COLUMN train INTEGER NOT NULL DEFAULT 0")
     if "play" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
         c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
+    have = {r["name"] for r in c.execute("PRAGMA table_info(projects)")}
+    for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
+        if name not in have:
+            c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
     for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''")):
         if name not in have:
@@ -173,7 +179,116 @@ def projects() -> list:
         for r in c.execute("SELECT project, email FROM members ORDER BY email"):
             people.setdefault(r["project"], []).append(r["email"])
         begun = {r[0] for r in c.execute("SELECT DISTINCT chats.project FROM step1 JOIN chats ON chats.id = step1.chat")}
-        return [{"play": bool(r["play"]), "started": r["id"] in begun, "id": r["id"], "name": r["name"], "topic": r["topic"], "train": bool(r["train"]), "raters": people.get(r["id"], [])} for r in c.execute("SELECT * FROM projects ORDER BY id")]
+        library = {r["id"]: json.loads(r["questions"]) for r in c.execute("SELECT id, questions FROM sets")}
+        rows = c.execute("SELECT * FROM projects ORDER BY id").fetchall()
+    out = []
+    for r in rows:
+        qset = r["qset"] if r["qset"] >= 0 else 0 if r["topic"] == "escalation" else -1
+        questions = json.loads(r["frozen"]) if r["frozen"] else Q.BUILTIN if qset == 0 else library.get(qset, [])
+        out.append({"id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], []), "train": bool(r["train"]), "play": bool(r["play"]),
+                    "started": r["id"] in begun or bool(r["frozen"]), "qset": qset, "questions": questions})
+    return out
+
+
+# ---- the question library
+def sets() -> list:
+    """The built-in set first, then the owner's own."""
+    with db() as c:
+        own = [{"id": r["id"], "name": r["name"], "topic": r["topic"], "protected": False, "questions": json.loads(r["questions"])} for r in c.execute("SELECT * FROM sets ORDER BY topic, id")]
+    return [{"id": 0, "name": "Ten questions", "topic": "escalation", "protected": True, "questions": Q.BUILTIN}, *own]
+
+
+def set_of(sid: int) -> dict:
+    hit = next((x for x in sets() if x["id"] == sid), None)
+    if not hit:
+        raise LookupError("no such question set")
+    return hit
+
+
+def add_set(name: str, topic: str, copy: int | None = None) -> int:
+    name, topic = " ".join(str(name or "").split())[:60], _topic(topic)
+    questions = []
+    if copy is not None:
+        source = set_of(copy)
+        name, topic, questions = name or f"{source['name'][:55]} copy", source["topic"], source["questions"]
+    if not name:
+        raise ValueError("Give the set a name")
+    with db() as c:
+        return c.execute("INSERT INTO sets(name, topic, questions, created) VALUES(?,?,?,?)", (name, topic, json.dumps(questions), int(time.time()))).lastrowid
+
+
+def _write(sid: int, questions: list) -> None:
+    with db() as c:
+        c.execute("UPDATE sets SET questions=? WHERE id=?", (json.dumps(questions), sid))
+
+
+def _own(sid: int) -> list:
+    x = set_of(sid)
+    if x["protected"]:
+        raise ValueError("Copy this set to change it")
+    return x["questions"]
+
+
+def delete_set(sid: int) -> None:
+    _own(sid)
+    if any(p["qset"] == sid for p in projects()):
+        raise ValueError("A project uses this set")
+    with db() as c:
+        c.execute("DELETE FROM sets WHERE id=?", (sid,))
+
+
+def save_question(sid: int, key: str, q: str, definition: str) -> None:
+    """Adds a question (no key) or rewrites one. New wording gets a new key; the same wording keeps the old one."""
+    questions, new = _own(sid), Q.question(q, definition)
+    if not key:
+        if len(questions) >= Q.MAX_QUESTIONS:
+            raise ValueError(f"A set can hold {Q.MAX_QUESTIONS} questions")
+        _write(sid, [*questions, new]); return
+    i = _at(questions, key)
+    if (questions[i][2], questions[i][3]) != (new[2], new[3]):
+        questions[i] = new
+        _write(sid, questions)
+
+
+def _at(questions: list, key: str) -> int:
+    i = next((i for i, x in enumerate(questions) if x[0] == key), None)
+    if i is None:
+        raise LookupError("no such question")
+    return i
+
+
+def move_question(sid: int, key: str, step: int) -> None:
+    questions = _own(sid)
+    i = _at(questions, key)
+    j = i + (1 if step > 0 else -1)
+    if 0 <= j < len(questions):
+        questions[i], questions[j] = questions[j], questions[i]
+        _write(sid, questions)
+
+
+def delete_question(sid: int, key: str) -> None:
+    questions = _own(sid)
+    del questions[_at(questions, key)]
+    _write(sid, questions)
+
+
+def choose_set(pid: int, sid: int) -> None:
+    x, p = set_of(sid), space(pid)
+    if p["started"]:
+        raise ValueError("The questions are fixed once rating starts")
+    with db() as c:
+        c.execute("UPDATE projects SET qset=?, topic=? WHERE id=?", (sid, x["topic"], pid))
+
+
+def questions_by_chat() -> dict:
+    """{chat: its questions}: those of its project, the built-in ten for a chat in no project."""
+    mine = {p["id"]: p["questions"] for p in projects()}
+    with db() as c:
+        return {r["id"]: mine.get(r["project"], Q.BUILTIN) for r in c.execute("SELECT id, project FROM chats")}
+
+
+def keys_of(cid: int) -> set:
+    return {x[0] for x in questions_by_chat().get(cid, Q.BUILTIN)}
 
 
 def space(pid: int) -> dict:
@@ -200,8 +315,10 @@ def add_project(name: str, topic: str = "escalation") -> int:
 
 def set_topic(pid: int, topic: str) -> None:
     topic = _topic(topic)
+    if space(pid)["started"]:
+        raise ValueError("The questions are fixed once rating starts")
     with db() as c:
-        if not c.execute("UPDATE projects SET topic=? WHERE id=?", (topic, pid)).rowcount:
+        if not c.execute("UPDATE projects SET topic=?, qset=-1 WHERE id=?", (topic, pid)).rowcount:
             raise LookupError("no such space")
 
 
@@ -262,17 +379,17 @@ def spaces_of(email: str) -> set:
 
 
 def rating_chats(email: str) -> list:
-    """The chats this person rates: those of their spaces (every chat for a person with no space of their own), and only where the topic has questions."""
-    mine, topics = spaces_of(email), {p["id"]: p["topic"] for p in projects()}
+    """The chats this person rates: those of their spaces (every chat for a person with no space of their own), and only where there are questions."""
+    mine, questions = spaces_of(email), questions_by_chat()
     with db() as c:
         where = {r["id"]: r["project"] for r in c.execute("SELECT id, project FROM chats")}
-    return [x for x in chats() if (not mine or where[x["id"]] in mine) and topics.get(where[x["id"]], "escalation") == "escalation"]
+    return [x for x in chats() if (not mine or where[x["id"]] in mine) and questions[x["id"]]]
 
 
 def waiting_topics(email: str) -> list:
-    """The topics without questions among this person's spaces."""
+    """The topics of this person's spaces that have no questions yet."""
     mine = spaces_of(email)
-    return sorted({p["topic"] for p in projects() if p["id"] in mine and p["topic"] != "escalation"})
+    return sorted({p["topic"] for p in projects() if p["id"] in mine and not p["questions"]})
 
 
 # ---- when raters rate
@@ -319,11 +436,12 @@ def _order(email: str, cid: int, n: int) -> tuple:
 
 
 def _mine(c, email: str) -> dict:
-    return {(r["chat"], r["n"]): r for r in c.execute("SELECT * FROM step1 WHERE email=?", (email.lower(),)) if _whole(r["codes"])}
+    keys = {cid: {x[0] for x in q} for cid, q in questions_by_chat().items()}
+    return {(r["chat"], r["n"]): r for r in c.execute("SELECT * FROM step1 WHERE email=?", (email.lower(),)) if _whole(r["codes"], keys.get(r["chat"]))}
 
 
-def _whole(codes: str) -> bool:
-    return set(QUESTIONS) <= set(json.loads(codes))
+def _whole(codes: str, keys) -> bool:
+    return bool(keys) and keys <= set(json.loads(codes))
 
 
 def progress(email: str) -> dict:
@@ -351,7 +469,7 @@ def extract(email: str, cid: int, n: int) -> dict:
     with db() as c:
         r = _mine(c, email).get((cid, n))
     answer = {"codes": json.loads(r["codes"]), "note": r["note"], "unsure": bool(r["unsure"]), "locked": bool(r["locked"])} if r else None
-    return {"chat": cid, "n": n, "play": play_of(email, cid), "messages": [dict(msgs[i - 1], n=i) for i in range(first, n + 1)], "answer": answer}
+    return {"chat": cid, "n": n, "play": play_of(email, cid), "questions": questions_by_chat()[cid], "messages": [dict(msgs[i - 1], n=i) for i in range(first, n + 1)], "answer": answer}
 
 
 def next_item(email: str):
@@ -367,28 +485,40 @@ def previous_item(email: str, cid: int = 0, n: int = 0):
     """The unlocked message coded just before (cid, n); with no message given, the last one coded."""
     with db() as c:
         rows = c.execute("SELECT chat, n, codes FROM step1 WHERE email=? AND locked=0 ORDER BY seq", (email.lower(),)).fetchall()
-    seen = {x["id"] for x in rating_chats(email)}
-    keys = [(r["chat"], r["n"]) for r in rows if r["chat"] in seen and _whole(r["codes"])]
+    seen = {x["id"]: keys_of(x["id"]) for x in rating_chats(email)}
+    keys = [(r["chat"], r["n"]) for r in rows if r["chat"] in seen and _whole(r["codes"], seen[r["chat"]])]
     i = keys.index((cid, n)) if (cid, n) in keys else len(keys)
     return extract(email, *keys[i - 1]) if i > 0 else None
 
 
 def save_step1(email: str, cid: int, n: int, codes, note: str, unsure: bool, secs: int = 0) -> None:
-    if not isinstance(codes, dict) or set(codes) != set(QUESTIONS) or any(v not in ANSWERS for v in codes.values()):
-        raise ValueError("Answer all ten")
+    extract(email, cid, n)                                      # a chat that is not theirs does not exist for them
+    keys = keys_of(cid)
+    if not isinstance(codes, dict) or set(codes) != keys or any(v not in ANSWERS for v in codes.values()):
+        raise ValueError("Answer every question")
     note = str(note or "").strip()[:MAX_NOTE]
     if (unsure or "c" in codes.values()) and not note:
         raise ValueError("Give the reason")
-    extract(email, cid, n)
     with db() as c:
         old = c.execute("SELECT locked, seq, codes FROM step1 WHERE email=? AND chat=? AND n=?", (email.lower(), cid, n)).fetchone()
-        if old and not _whole(old["codes"]):                    # answers to other questions: the message is rated afresh
+        if old and not _whole(old["codes"], keys):                    # answers to other questions: the message is rated afresh
             old = None
         if old and old["locked"]:
             raise ValueError("This answer is locked")
         seq = old["seq"] if old else c.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM step1 WHERE email=?", (email.lower(),)).fetchone()[0]
         c.execute("INSERT OR REPLACE INTO step1 VALUES(?,?,?,?,?,?,0,?,?)", (email.lower(), cid, n, json.dumps(codes), note, int(bool(unsure)), seq, int(time.time())))
         c.execute("INSERT INTO work VALUES(?,?,?,?,?)", (email.lower(), cid, n, int(time.time()), max(0, min(int(secs), MAX_SECS))))
+    freeze(cid)
+
+
+def freeze(cid: int) -> None:
+    """The first answer in a project fixes its questions, so every rater in it answers the same wording."""
+    with db() as c:
+        r = c.execute("SELECT project FROM chats WHERE id=?", (cid,)).fetchone()
+    p = next((p for p in projects() if r and p["id"] == r["project"]), None)
+    if p:
+        with db() as c:
+            c.execute("UPDATE projects SET frozen=? WHERE id=? AND frozen=''", (json.dumps(p["questions"]), p["id"]))
 
 
 def lock(email: str) -> None:
@@ -401,8 +531,9 @@ def lock(email: str) -> None:
 
 # ---- the locked chat
 def _codes(email: str, cid: int) -> dict:
+    keys = keys_of(cid)
     with db() as c:
-        return {r["n"]: json.loads(r["codes"]) for r in c.execute("SELECT n, codes FROM step1 WHERE email=? AND chat=? AND locked=1", (email.lower(), cid)) if _whole(r["codes"])}
+        return {r["n"]: json.loads(r["codes"]) for r in c.execute("SELECT n, codes FROM step1 WHERE email=? AND chat=? AND locked=1", (email.lower(), cid)) if _whole(r["codes"], keys)}
 
 
 def locked_chat(email: str, cid: int) -> dict:
@@ -413,8 +544,8 @@ def locked_chat(email: str, cid: int) -> dict:
     if len(codes) < len(x["messages"]):
         raise LookupError("not locked")
     lim = limits()
-    return {"id": cid, "title": x["title"], "messages": [dict(m, n=i) for i, m in enumerate(x["messages"], 1)],
-            "auto": marks_of(x["messages"], codes, lim["silence"], lim["reply"])}
+    auto = marks_of(x["messages"], codes, lim["silence"], lim["reply"]) if Q.marked(questions_by_chat()[cid]) else {k: [] for k in ("T", "T'", "I", "E", "B", "D")}
+    return {"id": cid, "title": x["title"], "messages": [dict(m, n=i) for i, m in enumerate(x["messages"], 1)], "auto": auto}
 
 
 # ---- what the lab works out
@@ -540,7 +671,8 @@ def kappa(pairs: list):
 def results(a: str, b: str, space: int | None = None) -> dict:
     a, b = a.lower(), b.lower()
     lim = limits()
-    codes = {k: [] for k in QUESTIONS}
+    codes, labels = {k: [] for k in QUESTIONS}, {x[0]: x[1] for x in Q.BUILTIN}
+    asked = questions_by_chat()
     marks = {k: [] for k in ("T", "I", "E", "B")}
     fields = {k: [] for k in FOLLOW}
     diffs = []
@@ -552,12 +684,13 @@ def results(a: str, b: str, space: int | None = None) -> dict:
     for x in (x for x in chats() if space is None or where[x["id"]] == space):
         ca, cb = _codes(a, x["id"]), _codes(b, x["id"])
         for n in sorted(set(ca) & set(cb)):
-            for k in QUESTIONS:
-                codes[k].append((ca[n][k], cb[n][k]))
+            for k, label, *_ in asked[x["id"]]:
+                labels[k] = label
+                codes.setdefault(k, []).append((ca[n][k], cb[n][k]))
                 if ca[n][k] != cb[n][k]:
                     diffs.append({"chat": x["id"], "title": x["title"], "n": n, "code": k, "a": ca[n][k], "b": cb[n][k], "agreed": agreed.get((x["id"], n, k)),
                                   "text": x["messages"][n - 1]["text"]})
-        if min(len(ca), len(cb)) < len(x["messages"]):
+        if min(len(ca), len(cb)) < len(x["messages"]) or not Q.marked(asked[x["id"]]):
             continue
         # marks and what followed come from the answers, which are settled message by message
         la, lb = (marks_of(x["messages"], v, lim["silence"], lim["reply"]) for v in (ca, cb))
@@ -575,7 +708,7 @@ def results(a: str, b: str, space: int | None = None) -> dict:
         both = [(p, q) for p, q in pairs if p is not None and q is not None]
         out_marks[k] = {"n": len(pairs), "same": sum(p == q for p, q in both), "one": len(pairs) - len(both),
                         "offsets": [q - p for p, q in both if p != q]}           # messages: positive means the second rater marked later
-    return {"codes": {k: kappa(v) for k, v in {**codes, **fields}.items()}, "marks": out_marks, "diffs": diffs,
+    return {"labels": labels, "codes": {k: kappa(v) for k, v in {**codes, **fields}.items()}, "marks": out_marks, "diffs": diffs,
             "unresolved": sum(1 for d in diffs if d["agreed"] == UNRESOLVED), "open": sum(1 for d in diffs if not d["agreed"])}
 
 

@@ -3,7 +3,7 @@ Only finished chats go: two raters locked every message and every difference bet
 sync() writes the whole picture each time, so switching a project off, deleting or moving a chat, or reopening a difference takes the rows back out."""
 from __future__ import annotations
 import itertools
-import asclepios_store as A, teach_store as T
+import asclepios_questions as Q, asclepios_store as A, teach_store as T
 
 MARKS = ("T", "I", "E", "B")
 DECIDING = ("tension", "incident", "escalation", "breakdown")      # an unsettled answer to one of these leaves the exchange's marks unknown
@@ -17,7 +17,7 @@ def agreed_codes(cid: int, size: int):
         out, open_ = {}, False
         for n in range(1, size + 1):
             out[n] = {}
-            for k in A.QUESTIONS:
+            for k in A.keys_of(cid):
                 p, q = locked[a][n][k], locked[b][n][k]
                 v = p if p == q else settled.get((n, k))
                 open_ = open_ or v is None
@@ -30,7 +30,7 @@ def agreed_codes(cid: int, size: int):
 def rows_of(project: int, chat: dict) -> list:
     """The training rows of one chat: the marks are worked out per exchange, so T, I, E and B keep their order inside each row."""
     hit = agreed_codes(chat["id"], len(chat["messages"]))
-    if not hit:
+    if not hit or not Q.marked(A.questions_by_chat()[chat["id"]]):      # the marks need the ten built-in questions
         return []
     pair, codes = hit
     msgs, lim = chat["messages"], A.limits()
@@ -54,6 +54,6 @@ def rows_of(project: int, chat: dict) -> list:
 
 
 def sync() -> None:
-    projects = {p["id"] for p in A.projects() if p["train"] and p["topic"] == "escalation"}
+    projects = {p["id"] for p in A.projects() if p["train"]}
     where = {c["id"]: c["project"] for c in A.labelled()}
     T.set_research([(where[c["id"]], row) for c in A.chats() if where[c["id"]] in projects for row in rows_of(where[c["id"]], c)])

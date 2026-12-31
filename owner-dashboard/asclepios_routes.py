@@ -10,7 +10,7 @@ MAX_BODY = 512 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 
 
-SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/train"))  # what can change what training holds
+SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "projects/train"))  # what can change what training holds
 
 
 def can_rate(who) -> bool:
@@ -23,7 +23,8 @@ def _state(who) -> dict:
 
 def _admin() -> dict:
     people = sorted({e for p in A.projects() for e in p["raters"]} | set(A.rated()))
-    return {"chats": A.labelled(), "projects": [{**p, "sent": T.research_counts().get(p["id"], 0)} for p in A.projects()],
+    return {"chats": A.labelled(), "projects": [{**p, "questions": len(p["questions"]), "sent": T.research_counts().get(p["id"], 0)} for p in A.projects()],
+            "sets": A.sets(),
             "people": [{"email": e, "rater_id": T.rater_id(e), "rated": e in set(A.rated())} for e in people],
             "limits": A.limits(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
 
@@ -67,7 +68,7 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -87,6 +88,18 @@ def post(h, p: str, who) -> bool:
             A.add_project(b.get("name"), b.get("topic"))
         elif p == "/api/asclepios/projects/topic":
             A.set_topic(int(b.get("id")), b.get("topic"))
+        elif p == "/api/asclepios/projects/set":
+            A.choose_set(int(b.get("id")), int(b.get("set")))
+        elif p == "/api/asclepios/sets":
+            A.add_set(b.get("name"), b.get("topic"), None if b.get("copy") is None else int(b.get("copy")))
+        elif p == "/api/asclepios/sets/delete":
+            A.delete_set(int(b.get("id")))
+        elif p == "/api/asclepios/sets/question":
+            A.save_question(int(b.get("id")), str(b.get("key") or ""), b.get("q"), b.get("def"))
+        elif p == "/api/asclepios/sets/move":
+            A.move_question(int(b.get("id")), str(b.get("key")), int(b.get("step")))
+        elif p == "/api/asclepios/sets/question/delete":
+            A.delete_question(int(b.get("id")), str(b.get("key")))
         elif p == "/api/asclepios/projects/play":
             A.set_play(int(b.get("id")), b.get("on") is True)
         elif p == "/api/asclepios/projects/train":

@@ -207,6 +207,37 @@ class Play(Base):
             A.set_play(p, False)
 
 
+class Library(Base):
+    def test_a_project_answers_its_own_set_and_keeps_it_once_rating_starts(self):
+        sid = A.add_set("Care", "empathy"); A.save_question(sid, "", "Does it show care?", "Kind words.")
+        p = A.add_project("P"); A.choose_set(p, sid); cid = A.add_chat("x", CHAT, p)
+        item = A.extract("a@x.org", cid, 1); key = item["questions"][0][0]
+        A.save_step1("a@x.org", cid, 1, {key: "y"}, "", False)
+        A.save_question(sid, key, "Another wording?", "")                           # the library moves on
+        self.assertEqual(A.extract("a@x.org", cid, 2)["questions"][0][2], "Does it show care?")   # the project does not
+        with self.assertRaises(ValueError):
+            A.choose_set(p, 0)
+        for who in ("a@x.org", "b@x.org"):
+            for n in range(1, len(A.chat(cid)["messages"]) + 1):
+                A.save_step1(who, cid, n, {key: "y"}, "", False)
+            A.lock(who)
+        r = A.results("a@x.org", "b@x.org", p)
+        self.assertEqual((r["labels"][key], r["codes"][key]["pct"]), ("Does it show care?", 100))
+        self.assertEqual(r["marks"]["T"]["n"], 0)                                   # no turning points without the ten
+        self.assertEqual(A.locked_chat("a@x.org", cid)["auto"]["I"], [])
+
+    def test_the_builtin_set_is_protected_and_a_copy_keeps_the_marks(self):
+        import asclepios_questions as Q
+        with self.assertRaises(ValueError):
+            A.save_question(0, "tension", "New?", "")
+        sid = A.add_set("", "other", copy=0); copy = A.set_of(sid)
+        self.assertTrue(Q.marked(copy["questions"]))
+        A.move_question(sid, "tension", 1); A.save_question(sid, "", "Extra?", "")
+        self.assertTrue(Q.marked(A.set_of(sid)["questions"]))
+        A.delete_question(sid, "tension")
+        self.assertFalse(Q.marked(A.set_of(sid)["questions"]))
+
+
 class Spaces(Base):
     def test_results_keep_projects_apart(self):
         a, b = A.add_project("One"), A.add_project("Two")
