@@ -398,6 +398,13 @@ class AccessTab(Base):
         for need in ('["decipher", "Decipher"]', 'tab === "decipher"', 'post("api/purchases", body)', 'GO("decipher")', 'get("api/price?days=30")'): self.assertIn(need, mjs, need)
         self.assertNotIn('"Record", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 })', mjs)
 
+    def test_the_side_menu_has_no_jump_box_and_lists_decipher_under_phantom_with_its_own_page(self):
+        side, mjs, css = read("sidemenu.js"), read("master.js"), read("master.css")
+        self.assertNotIn('class: "hsm-jump"', side); self.assertNotIn("Jump to\\u2026", side)
+        self.assertLess(side.index('k: "phantom"'), side.index('k: "decipher"')); self.assertLess(side.index('k: "decipher"'), side.index('k: "access"'))
+        for need in ("'app-decipher': ['Decipher', 'decipher']", "if (key === 'decipher')", "api('api/price?days=' + days)"): self.assertIn(need, mjs, need)
+        self.assertIn("#v-app .mbar{padding-left:56px", css); self.assertIn(".feed{list-style:none;margin:0;padding:0;max-height:420px", css)      # the title clears the menu button; a short list leaves no empty space
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

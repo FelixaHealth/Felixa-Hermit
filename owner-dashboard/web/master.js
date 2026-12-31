@@ -24,13 +24,22 @@
   }
 
   /* ---- tabs ---- */
-  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Phantom', 'phantom'], 'app-community': ['Phantom', 'phantom']};
+  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Phantom', 'phantom'], 'app-community': ['Phantom', 'phantom'], 'app-decipher': ['Decipher', 'decipher']};
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
     for (const k in VIEWS) $(VIEWS[k]).hidden = true;
     $('v-app').hidden = false; $('v-app').dataset.app = key; $('app-name').textContent = name; { const lg = $('app-logo'); lg.src = key === 'phantom' ? 'phantom-logo.png' : 'hermit-logo.png'; lg.width = 112; lg.height = 112; lg.hidden = false; }
     $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
+    if (key === 'decipher') {                                              // Decipher is bought on its own: what was bought, by whom, and for how much
+      try {
+        const lg = $('app-logo'); lg.hidden = true; $('app-note').textContent = '';
+        const p = await api('api/price?days=' + days), list = p.purchases || [], qty = list.reduce((s, x) => s + (x.qty || 0), 0), cents = list.reduce((s, x) => s + (x.amount_cents || 0), 0), orgs = new Set(list.map(x => x.org_id)).size;
+        box.append(...[['Bought', fmt(qty), list.length + (list.length === 1 ? ' purchase' : ' purchases')], ['Organizations', fmt(orgs), 'hold Decipher'], ['Paid', usd(cents / 100), 'recorded']].map(([l, x, d]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, x), h('div', {class: 'd'}, d))));
+        feedBox.append(...(list.length ? list.slice(0, 30).map(x => row({ts: x.ts, kind: 'ask', organization: x.organization, text: 'bought ' + x.qty + (x.amount_cents ? ' · ' + usd(x.amount_cents / 100) : '') + (x.note ? ' · ' + x.note : '')})) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
+      } catch (e) { if (e.message !== 'signed out') fail(box, 'Could not load this app. Reload the page.'); }
+      return;
+    }
     try {
       const a = await api('api/activity?days=' + days + '&app=' + key);
       if (key === 'phantom' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Phantom is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
