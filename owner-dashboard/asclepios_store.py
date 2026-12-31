@@ -1,7 +1,7 @@
 """Asclepios practice: raters practise the study's rating on invented chats.
 
-The data lives in its own SQLite file (asclepios.db). The training lab, its marks, its exports and the held-out file never read this file,
-and this module never reads theirs (the one shared thing is the rater ID, so a person keeps one ID). No AI reading is stored here.
+The data lives in its own SQLite file (asclepios.db). The training lab never reads this file, and this module never reads the lab's (the one shared thing
+is the rater ID, so a person keeps one ID). Answers reach training only through asclepios_train.py, for projects switched on. No AI reading is stored here.
 Invented chats only: mission messages are coded offline on the study laptop.
 
 A message is {who, text, at (minutes or None), conv, reply (message number or None)}; numbers start at 1.
@@ -49,6 +49,8 @@ def conn():
     """)
     if "topic" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
         c.execute("ALTER TABLE projects ADD COLUMN topic TEXT NOT NULL DEFAULT 'escalation'")
+    if "train" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
+        c.execute("ALTER TABLE projects ADD COLUMN train INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
     for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''")):
         if name not in have:
@@ -168,7 +170,7 @@ def projects() -> list:
         people = {}
         for r in c.execute("SELECT project, email FROM members ORDER BY email"):
             people.setdefault(r["project"], []).append(r["email"])
-        return [{"id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], [])} for r in c.execute("SELECT * FROM projects ORDER BY id")]
+        return [{"id": r["id"], "name": r["name"], "topic": r["topic"], "train": bool(r["train"]), "raters": people.get(r["id"], [])} for r in c.execute("SELECT * FROM projects ORDER BY id")]
 
 
 def space(pid: int) -> dict:
@@ -198,6 +200,21 @@ def set_topic(pid: int, topic: str) -> None:
     with db() as c:
         if not c.execute("UPDATE projects SET topic=? WHERE id=?", (topic, pid)).rowcount:
             raise LookupError("no such space")
+
+
+def set_train(pid: int, on: bool, consent: bool = False) -> None:
+    """Training is off for a new project. Switching it on takes the owner's word that everyone concerned consented."""
+    if on and consent is not True:
+        raise ValueError("Confirm consent first")
+    with db() as c:
+        if not c.execute("UPDATE projects SET train=? WHERE id=?", (int(bool(on)), pid)).rowcount:
+            raise LookupError("no such project")
+
+
+def settled(a: str, b: str, cid: int) -> dict:
+    """{(message, question): the value two raters agreed on} for one chat, whichever of the two was named first."""
+    with db() as c:
+        return {(r["n"], r["code"]): r["value"] for r in c.execute("SELECT n, code, value FROM agreed WHERE chat=? AND ((a=? AND b=?) OR (a=? AND b=?)) ORDER BY ts", (cid, a, b, b, a))}
 
 
 def delete_project(pid: int) -> None:

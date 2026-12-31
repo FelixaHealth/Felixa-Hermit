@@ -4,10 +4,13 @@ from __future__ import annotations
 import re
 from urllib.parse import parse_qs, urlsplit
 import store, teach_store as T
-import asclepios_join as J, asclepios_store as A
+import asclepios_join as J, asclepios_store as A, asclepios_train as R
 
 MAX_BODY = 512 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
+
+
+SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/train"))  # what can change what training holds
 
 
 def can_rate(who) -> bool:
@@ -20,7 +23,7 @@ def _state(who) -> dict:
 
 def _admin() -> dict:
     people = sorted({e for p in A.projects() for e in p["raters"]} | set(A.rated()))
-    return {"chats": A.labelled(), "projects": A.projects(),
+    return {"chats": A.labelled(), "projects": [{**p, "sent": T.research_counts().get(p["id"], 0)} for p in A.projects()],
             "people": [{"email": e, "rater_id": T.rater_id(e), "rated": e in set(A.rated())} for e in people],
             "limits": A.limits(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
 
@@ -64,7 +67,7 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -84,6 +87,9 @@ def post(h, p: str, who) -> bool:
             A.add_project(b.get("name"), b.get("topic"))
         elif p == "/api/asclepios/projects/topic":
             A.set_topic(int(b.get("id")), b.get("topic"))
+        elif p == "/api/asclepios/projects/train":
+            A.set_train(int(b.get("id")), b.get("on") is True, b.get("consent"))
+            store.audit(who[0], "asclepios.train." + ("on" if b.get("on") is True else "off"), None, str(b.get("id")))
         elif p in ("/api/asclepios/invite", "/api/asclepios/uninvite"):
             email = str(b.get("email") or "").strip().lower()
             if not EMAIL.fullmatch(email):
@@ -106,6 +112,8 @@ def post(h, p: str, who) -> bool:
             A.agree(_email(str(b.get("a"))), _email(str(b.get("b"))), int(b.get("chat")), int(b.get("n")), str(b.get("code")), str(b.get("value") or ""), b.get("note") or "")
         else:
             h._err(404, "Not found"); return True
+        if p in SYNCS:
+            R.sync()
     except LookupError:
         h._err(404, "Not found"); return True
     except ValueError as e:

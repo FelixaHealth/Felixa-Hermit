@@ -175,7 +175,25 @@ class Projects(Base):
         self.assertEqual([(s["messages"], s["secs"], s["start"], s["end"]) for s in A.sittings()], [(1, 30, 8970, 9000), (2, 700, 960, 1200)])
 
 
-class Spaces(Base):
+class Training(Base):
+    def test_only_switched_on_finished_chats_reach_training(self):
+        import asclepios_train as R, teach_store as T
+        sent = lambda: [r for h in (False, True) for r in T.export_rows(h) if r["id"].startswith("res-")]
+        p = A.add_project("P"); cid = A.add_chat("x", CHAT, p)
+        for who, tense in (("a@x.org", {1}), ("b@x.org", set())):
+            self.code_all(who, cid, tense); A.lock(who)
+        R.sync(); self.assertEqual(sent(), [])                                    # off by default
+        with self.assertRaises(ValueError):
+            A.set_train(p, True)                                                  # no consent, no switch
+        A.set_train(p, True, True); R.sync(); self.assertEqual(sent(), [])         # a difference is still open
+        for d in A.results("a@x.org", "b@x.org")["diffs"]:
+            A.agree("a@x.org", "b@x.org", d["chat"], d["n"], d["code"], "n")
+        R.sync(); rows = sent()
+        self.assertTrue(rows)
+        self.assertEqual({r["held_out"] for r in rows}, {rows[0]["held_out"]})    # one chat is never split between training and the check
+        self.assertEqual(len(rows[0]["research"]["answers"]), len(rows[0]["messages"]))
+        A.set_train(p, False); R.sync(); self.assertEqual(sent(), [])             # switching off takes it back out
+
     def test_results_keep_projects_apart(self):
         a, b = A.add_project("One"), A.add_project("Two")
         first, second = A.add_chat("x", CHAT, a), A.add_chat("y", CHAT, b)

@@ -46,6 +46,10 @@ def invite(pid: int, email: str, by: str) -> dict:
         link, step = f"{config.PUBLIC_URL}/research.html", "Open the link and sign in as you usually do."
         later = ""
     rid = T.rater_id(email)
+    if space["train"]:
+        later += " Finished ratings in this project help train Felixa models."
+    if space["train"]:
+        later += " Finished ratings in this project help train Felixa models."
     subject = f"Your invitation to rate: {space['name']}"
     body = (f"Hello,\n\nYou are invited to rate chats in {space['name']} ({space['topic']}). Your rater ID is {rid}.\n\n{step}\n{link}\n\n{later}\n\n"
             f"Keep every chat confidential. Do not copy, share or discuss them.\n\nQuestions: write to {config.MASTER_EMAIL}.\n")

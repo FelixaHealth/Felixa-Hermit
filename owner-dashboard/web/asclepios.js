@@ -28,7 +28,7 @@ const NOFORM = () => ({ title: "", text: "", day: "", kind: "text", env: "", inv
 const TOPICS = ["escalation", "empathy", "signals", "patterns", "other"];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const topicSelect = (id, v) => `<select id="${id}" aria-label="Topic">${TOPICS.map((t) => `<option value="${t}"${t === v ? " selected" : ""}>${cap(t)}</option>`).join("")}</select>`;
-const S = { rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
+const S = { training: null, rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
 const $ = (s) => document.querySelector(s);
 
 async function api(path, body) {
@@ -133,7 +133,11 @@ function projectsHTML() {
 }
 function peopleHTML(space) {
   const sent = S.sent && (S.sent.link ? `<div class="row"><span class="meta">E-mail not sent. Pass on this link:</span><input type="text" readonly value="${esc(S.sent.link)}" aria-label="Invitation link"></div>` : `<p class="meta">Invitation sent</p>`);
-  return `<div class="row"><span class="lbl">Topic</span>${topicSelect("stopic", space.topic)}<span class="meta" id="sum">${sumOf(shownChats())}</span></div>
+  const inLab = space.sent ? `${space.sent} in Training Lab` : "";
+  const train = S.training === space.id ? `<span class="grow">${space.train ? `Remove ${space.sent} from Training Lab?` : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}`
+    : `<span class="lbl">Training</span>${btn("train", space.train ? "On" : "Off", { on: space.train, title: space.train ? "Switch off" : "Switch on" })}<span class="meta grow">${inLab}</span>`;
+  return `<div class="row line">${train}</div>
+  <div class="row"><span class="lbl">Topic</span>${topicSelect("stopic", space.topic)}<span class="meta" id="sum">${sumOf(shownChats())}</span></div>
   ${space.topic === "escalation" ? "" : `<div class="row line"><span class="grow">${cap(space.topic)} questions</span><span class="meta">Placeholder</span></div>`}
   ${S.inviting ? `<div class="row">${field("email", S.email, { type: "email", label: "E-mail to invite", ph: "E-mail" })}${btn("invite", icon("send"), { title: "Send invitation", ready: S.email.includes("@"), off: !S.email.includes("@") })}</div>${sent || ""}` : ""}
   ${space.raters.map((e) => `<div class="row line"><span class="grow meta">${esc(e)}</span>${btn("uninvite", icon("close"), { d: e, title: "Remove access" })}</div>`).join("")}`;
@@ -228,6 +232,12 @@ const ACT = {
   help: () => { S.form.help = !S.form.help; },
   invented: () => { S.form.invented = !S.form.invented; },
   add: async () => { await api("chats", { ...S.form, project: S.project }); S.form = NOFORM(); S.adding = false; await loadTab(); },
+  train: async () => {
+    const p = S.admin.projects.find((x) => x.id === S.project);
+    if (p.train && !p.sent) { await api("projects/train", { id: p.id, on: false }); await loadTab(); } else S.training = p.id;
+  },
+  trainyes: async () => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/train", { id: p.id, on: !p.train, consent: !p.train }); S.training = null; await loadTab(); },
+  trainno: async () => { S.training = null; },
   addproject: async () => { await api("projects", { name: S.name, topic: S.topic }); S.name = ""; S.topic = "escalation"; await loadTab(); },
   inviting: () => { S.inviting = !S.inviting; S.sent = null; },
   invite: async () => { S.sent = await api("invite", { id: S.project, email: S.email }); S.email = ""; await loadTab(); },
