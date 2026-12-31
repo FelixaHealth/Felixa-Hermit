@@ -23,7 +23,7 @@ def _state(who) -> dict:
 
 def _admin() -> dict:
     people = sorted({e for p in A.projects() for e in p["raters"]} | set(A.rated()))
-    return {"chats": A.labelled(), "projects": [{**p, "questions": len(p["questions"]), "sent": T.research_counts().get(p["id"], 0)} for p in A.projects()],
+    return {"chats": A.labelled(), "projects": [{**p, "asked": p["questions"], "questions": len(p["questions"]), "sent": T.research_counts().get(p["id"], 0)} for p in A.projects()],
             "sets": A.sets(),
             "people": [{"email": e, "rater_id": T.rater_id(e), "rated": e in set(A.rated())} for e in people],
             "limits": A.limits(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
@@ -99,7 +99,8 @@ def post(h, p: str, who) -> bool:
         elif p == "/api/asclepios/projects/set":
             A.choose_set(int(b.get("id")), int(b.get("set")))
         elif p == "/api/asclepios/sets":
-            A.add_set(b.get("name"), b.get("topic"), None if b.get("copy") is None else int(b.get("copy")))
+            sid = A.add_set(b.get("name"), b.get("topic"), None if b.get("copy") is None else int(b.get("copy")))
+            h._json(200, {"id": sid}); return True
         elif p == "/api/asclepios/sets/delete":
             A.delete_set(int(b.get("id")))
         elif p == "/api/asclepios/sets/question":

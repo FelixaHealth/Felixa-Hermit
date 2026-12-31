@@ -36,6 +36,7 @@ body.hasmenu h1{padding-left:44px}
 .streak{display:flex;align-items:center;gap:3px;color:var(--accent)}.streak b{color:var(--ink)}
 textarea#qd{min-height:90px}.stack.line .row{flex-wrap:wrap}
 .word{overflow-wrap:anywhere;min-width:0}
+.parts .b{flex:1;padding:0 4px}
 .def{font-size:14px;color:var(--muted);padding:4px 8px;border-left:3px solid var(--accent)}
 input[type=text],textarea{width:100%;font:500 16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 textarea{min-height:160px}
@@ -45,7 +46,7 @@ td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
 td:first-child,th:first-child{text-align:left}
 .bar{justify-content:space-between;padding-top:6px}
 .tabs{gap:4px}
-.tabs .b{padding:0 8px;flex:1 0 auto}
+.tabs .b{padding:0 6px;flex:1 0 auto;font-size:13px}
 .lbl{width:5.4em;flex:none;font-size:13px;font-weight:700}
 input[type=date],input[type=time],input[type=number],input[type=email],select{width:100%;min-width:0;height:40px;font:500 14px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 8px}
 label.b{display:inline-flex;align-items:center;justify-content:center}

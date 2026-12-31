@@ -3,6 +3,7 @@ import http.client, json, os, sys, tempfile, threading, time, unittest
 os.environ.setdefault("HERMIT_DATA", tempfile.mkdtemp()); os.environ.setdefault("HERMIT_PORT", "0")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from unittest import mock
+import subprocess
 import asclepios_datasets as D
 import asclepios_store as A, teach_store as TS
 
@@ -279,6 +280,15 @@ class Datasets(Base):
         msgs = A.chat(cid)["messages"]
         self.assertEqual([m["who"] for m in msgs], ["P2", "P3", "P1"])
         self.assertEqual((msgs[0]["text"], msgs[1]["text"]), ("hi P3", "go away, P2"))
+
+
+class Screen(unittest.TestCase):
+    def test_a_button_keeps_the_value_zero(self):
+        """The built-in question set is number 0: its open and copy buttons must carry that number."""
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "asclepios.js"), encoding="utf-8").read()
+        line = next(x for x in src.splitlines() if x.startswith("const btn = "))
+        out = subprocess.run(["node", "-e", "const esc = (x) => x;" + line + ';console.log(btn("openset", "x", { d: 0 }))'], capture_output=True, text=True, check=True).stdout
+        self.assertIn('data-d="0"', out)
 
 
 class Spaces(Base):
