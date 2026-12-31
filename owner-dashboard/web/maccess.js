@@ -248,7 +248,7 @@
   /* one Save button; a press asks once, in the same place, before anything is changed */
   function saveRow(r, msg, collect, what) {
     const row = el("div", "mx-saverow");
-    const back = () => { row.textContent = ""; const b = el("button", "mx-sv", "Save"); b.type = "button"; b.addEventListener("click", () => { msg.hidden = true; const body = collect(msg); if (!body) return; ask(row, "Save", async () => { try { await post("api/license/admin/set", { org_id: r.id, ...body }); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; throw e; } NOTE = what + " saved."; await load(); }, back); }); row.append(b); };
+    const back = () => { row.textContent = ""; const b = el("button", "mx-sv", "Save"); b.type = "button"; b.addEventListener("click", () => { msg.hidden = true; const body = collect(msg); if (!body) return; ask(row, "Save", async () => { try { if (body.wizard) await post("api/license/admin/wizard", { org_id: r.id, switches: body.wizard }); else await post("api/license/admin/set", { org_id: r.id, ...body }); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; throw e; } NOTE = what + " saved."; await load(); }, back); }); row.append(b); };
     back();
     setTimeout(() => { const f = row.closest(".mx-form"); if (!f) return; const mark = () => { row.dataset.dirty = "1"; }; f.addEventListener("input", mark); f.addEventListener("change", mark); }, 0);
     return row;
@@ -306,14 +306,14 @@
     return box;
   }
   function functionsCard(r) {
-    const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true; const keys = (PRODUCTS[o.product || "hermit"] || {}).feature_keys || Object.keys(o.features || {}), have = o.features || {}, bx = {};
+    const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true; const wiz = !!(o.profile && o.profile.plan === "personal" && o.wizard_functions), keys = wiz ? o.wizard_functions.map((f) => f.key) : (PRODUCTS[o.product || "hermit"] || {}).feature_keys || Object.keys(o.features || {}), have = (wiz ? o.wizard : o.features) || {}, names = wiz ? Object.fromEntries(o.wizard_functions.map((f) => [f.key, f.label])) : FLABEL, bx = {};
     const ticks = el("div", "mx-ticks");
-    for (const k of keys) { const l = el("label", "mx-tk"), c = el("input"); c.type = "checkbox"; c.checked = have[k] !== false; bx[k] = c; l.append(c, el("span", "", FLABEL[k] || k)); ticks.append(l); }
+    for (const k of keys) { const l = el("label", "mx-tk"), c = el("input"); c.type = "checkbox"; c.checked = have[k] !== false; bx[k] = c; l.append(c, el("span", "", names[k] || k)); ticks.append(l); }
     const all = el("div", "mx-allrow"); for (const [t, v] of [["All on", true], ["All off", false]]) { const b = el("button", "mx-sm", t); b.type = "button"; b.addEventListener("click", () => { for (const k of keys) bx[k].checked = v; }); all.append(b); }
     box.append(cardTop("Functions"), all, ticks, msg);
     box.append(saveRow(r, msg, (m2) => {
       const body = {}; for (const k of keys) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked;
-      return Object.keys(body).length ? { features: body } : bad(m2, "Nothing changed.");
+      return Object.keys(body).length ? (wiz ? { wizard: body } : { features: body }) : bad(m2, "Nothing changed.");
     }, "Functions"));
     return box;
   }
@@ -369,16 +369,18 @@
         }, true, "Recorded."));
         for (const e of lg.entries.slice(0, 8)) { const row = rowK(e.label, day(e.ts) + " · " + (kindWord[e.kind] || e.kind)); row.append(el("span", "mx-sub", money(e.amount_cents, cur))); pane.append(row); }
       } else if (tab === "products") {
-        const wiz = r.personal && o.profile && o.profile.plan === "personal" && o.wizard_functions;
-        if (wiz) {
-          const bx = {}, ticks = el("div", "mx-ticks"), have = o.wizard || {};
-          for (const f of o.wizard_functions) { const l = el("label", "mx-tk"), c = el("input"); c.type = "checkbox"; c.checked = have[f.key] !== false; bx[f.key] = c; l.append(c, el("span", "", f.label)); ticks.append(l); }
-          pane.append(ticks, askBtn("need", "Save", "Save", async () => { const body = {}; for (const k of Object.keys(bx)) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked; if (!Object.keys(body).length) throw new Error("Nothing changed."); await post("api/license/admin/wizard", { org_id: r.id, switches: body }); }, true, "Products saved."));
-        } else {
-          const own = rowK((PRODUCTS[o.product || "hermit"] || {}).name || "Hermit", "Its own product"); own.append(el("span", "mx-pill ok", "on")); pane.append(own);
-          if ((o.product || "hermit") === "hermit" && !r.personal) { const on = (o.engine_models || []).includes("phantom"), row = rowK("Felixa Phantom", "A second product on this account"); row.append(el("span", "mx-pill " + (on ? "ok" : "off"), on ? "on" : "off")); pane.append(row, askBtn("", on ? "Switch Phantom off" : "Switch Phantom on", on ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !on }), true, "Saved.")); }
-        }
-        const n = o.decipher_qty || 0, dr = rowK("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet"); pane.append(dr, askBtn("", n ? "Record another purchase" : "Record a purchase", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 }), true, "Recorded."));
+        /* what people can add on their own, one row each: the state, and one button that asks first */
+        const wiz = !!(o.profile && o.profile.plan === "personal"), vipOn = (o.vip_until || 0) * 1000 >= Date.now(), phantomOn = (o.engine_models || []).includes("phantom"), n = o.decipher_qty || 0;
+        const prod = (name, sub, on, label, what, fn, ok) => {
+          const row = rowK(name, sub); row.classList.add("mx-prow"); row.append(el("span", "mx-pill " + (on ? "ok" : "off"), on ? "on" : "off"));
+          if (fn) { const a = el("span", "mx-pact"), draw = () => { a.textContent = ""; const bt = el("button", "mx-b", label); bt.type = "button"; bt.addEventListener("click", () => ask(a, what, guard(async () => { await fn(); NOTE = ok || ""; await load(); }), draw)); a.append(bt); }; draw(); row.append(a); }
+          pane.append(row);
+        };
+        if (!wiz) prod((PRODUCTS[o.product || "hermit"] || {}).name || "Felixa Hermit", "The main product of this account", true);
+        if (!wiz && (o.product || "hermit") === "hermit" && !r.personal) prod("Felixa Phantom", "Added on its own", phantomOn, phantomOn ? "Switch off" : "Switch on", phantomOn ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !phantomOn }), "Saved.");
+        prod("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet", n > 0, n ? "Add one" : "Record", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 }), "Recorded.");
+        prod("Felixa VIP", vipOn ? "Until " + day(o.vip_until) : "For one person", vipOn, "Give 31 days", "Give", () => { if (!o.contact_email) throw new Error("This account has no e-mail address."); return post("api/license/admin/vip", { email: o.contact_email, days: 31 }); }, "VIP added.");
+        prod("Wizard", wiz ? "This is a Wizard account: its functions are on the Functions card" : "People start Wizard from its own page", wiz);
       } else if (tab === "people") {
         if (r.personal) { pane.append(el("p", "note", "A person has no members.")); }
         else {
