@@ -349,7 +349,7 @@ function drawAccess() {
   if (!mine.length) s4.append(el("p", "muted", "No requests."));
   for (const r of mine) {
     const row = el("div", "krow"); row.append(el("b", "", r.name), el("span", "muted", r.email + " \u00b7 " + day(r.ts)), el("span", "st " + (r.status === "approved" ? "active" : "trial"), r.status === "reviewing" ? "waiting for setup" : r.status));
-    if (r.status === "pending") { const a = el("a", "button primary", "Approve"); a.href = "licences.html?req=" + encodeURIComponent(r.id); row.append(a); }
+    if (r.status === "pending") { const a = el("a", "button primary", "Approve"); a.href = "licences.html?req=" + encodeURIComponent(r.id) + "&approve=1"; row.append(a); }
     s4.append(row);
   }
   box.append(s4);

@@ -83,7 +83,7 @@
       const b = el("button", "mx-chip" + (FILTER === k ? " on" : ""), label + (count[k] ? " " + count[k] : "")); b.type = "button"; b.setAttribute("aria-pressed", String(FILTER === k)); if (k === "needs" && count.needs) b.classList.add("hot");
       b.addEventListener("click", () => { FILTER = k; OPEN = null; draw(); }); bar.append(b);
     }
-    const gear = el("a", "mx-i mx-gear"); gear.href = "licences.html"; gear.title = "Plans, prices and settings for new accounts"; gear.setAttribute("aria-label", "Settings"); gear.append(icon(IC.gear)); bar.append(gear);
+    const gear = el("a", "mx-i mx-gear"); gear.href = "licences.html"; gear.title = "Plans and prices"; gear.setAttribute("aria-label", "Plans and prices"); gear.append(icon(IC.gear)); bar.append(gear);
     box.append(bar);
     const list = ROWS.filter((r) => FILTER === "arch" ? r.archived : !r.archived && (FILTER === "all" || (FILTER === "needs" && r.needs.length) || (FILTER === "orgs" && !r.personal) || (FILTER === "people" && r.personal)));
     if (!list.length) { box.append(el("p", "note mx-none", FILTER === "needs" ? "Nothing needs you." : "Nobody here yet.")); return; }

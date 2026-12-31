@@ -346,18 +346,16 @@ function openFromLink() {
   else if (org) say('This organisation is no longer on the list.', true);
   const ask = req && q.get('approve') && (REQS || []).find(r => String(r.id) === req && r.status === 'pending' && !r.renew_org);       // the Approve icon of Manage Access: this person's plan dialog opens at once
   if (ask) { openSetup('request', ask); history.replaceState(null, '', location.pathname); return; }
-  if (req) { const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }
+  if (req) { $('a-need').hidden = false; const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }
   if (org || req) history.replaceState(null, '', location.pathname);
 }
 loadAll().then(openFromLink).catch(e => say(e.message, true));
 
 const HUB_STEPS = [
-  { title: 'Welcome', text: 'Manage Access works one organization at a time. This guide walks through the page; press Next, or the dots, to move.', target: null },
-  { title: '1. Requests that need you', text: 'People who ask for the app appear here. Press Approve, choose a plan (a trial, billing every 30, 60 or 90 days, 6 months or a year, or one time use) and the code is e-mailed when you confirm.', target: '#a-need' },
-  { title: '2. Open an organization', text: 'Each organization has a card with its state, how long it has left and what it used. Press a card to open its Manage Access: plan, pause, activation code, devices and requests.', target: '#a-orgs' },
-  { title: '3. Settings for new organizations', text: 'What every NEW organization starts with: the reader and the functions. Organizations that already exist keep their own.', target: '#a-settings' },
-  { title: '4. Price list', text: 'The prices shown on the request form. An option with no price reads Included. You set every price.', target: '#a-price' },
-  { title: '5. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
+  { title: 'Plans and prices', text: 'What every new account starts with and what customers see on the request form. Requests, organizations and their plans are in Manage Access.', target: null },
+  { title: '1. Settings for new organizations', text: 'The reader and the functions every NEW organization starts with. Organizations that already exist keep their own.', target: '#a-settings' },
+  { title: '2. Price list', text: 'The prices shown on the request form. An option with no price reads Included. You set every price.', target: '#a-price' },
+  { title: '3. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
 ];
 $('helpslot').append(AccessHelp.button(HUB_STEPS));
 

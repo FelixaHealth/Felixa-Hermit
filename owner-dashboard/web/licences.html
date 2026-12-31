@@ -1,17 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manage Access · Felixa Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css?v=2"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="sidemenu.css?v=24"><script src="sidemenu.js?v=25" defer></script></head>
+<title>Plans and prices · Felixa Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css?v=2"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="sidemenu.css?v=24"><script src="sidemenu.js?v=25" defer></script></head>
 <body>
-<header><div class="brand">Felixa Master</div><span class="who" id="who">Manage Access</span><a class="link" href="subscriptions.html">Subscriptions</a><a class="link" href="appdocs.html">App documentation</a><a class="link" href="./">Back to the dashboard</a></header>
+<header><div class="brand">Felixa Master</div><span class="who" id="who">Plans and prices</span><a class="link" href="subscriptions.html">Subscriptions</a><a class="link" href="appdocs.html">App documentation</a><a class="link" href="./#access">Manage Access</a></header>
 <main>
-<div class="ahead"><h1>Manage Access</h1><span id="helpslot"></span></div>
-<p class="muted">Access is managed one organization at a time. Choose an organization to change its plan, pause it, make a code or look at its devices. Billing is recorded by hand; a locked licence stops new analysis and nothing is deleted.</p>
+<div class="ahead"><h1>Plans and prices</h1><span id="helpslot"></span></div>
 <p id="msg" class="notice" role="status" hidden></p>
 
-<section class="asec" id="a-need" aria-labelledby="h-req">
+<section class="asec" id="a-need" aria-labelledby="h-req" hidden>
  <h2 id="h-req">Needs you <span class="count" id="reqcount"></span></h2>
  <p class="muted">People who asked to install the app. Approve one, choose the plan, and the code is e-mailed only when you confirm.</p>
  <div id="reqlist" class="rows"></div>
- <details class="afold aold" id="a-old" hidden><summary>Earlier requests <span class="count" id="oldcount"></span></summary><div id="oldlist" class="rows"></div></details>
 
  <div id="waitcard" hidden><h3 id="h-wait">Waiting for setup <span class="count" id="waitcount"></span></h3>
  <p class="muted">Approved, but nothing is released yet: no trial and no code until you set them up.</p>
@@ -19,7 +17,7 @@
 </div>
 </section>
 
-<section class="asec" id="a-orgs" aria-labelledby="h-org">
+<section class="asec" id="a-orgs" aria-labelledby="h-org" hidden>
  <h2 id="h-org">Organizations</h2>
  <div class="pfilt" id="pfilt" role="group" aria-label="Show"><button type="button" data-f="all" class="on">All</button><button type="button" data-f="personal">Personal</button></div>
  <p class="muted">One card each. Open it to manage its access.</p>
@@ -34,6 +32,8 @@
  <form id="vipform" novalidate><input id="vip-email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="off" required><input id="vip-days" type="number" min="1" max="3650" value="31" aria-label="Days" title="Days"><button class="primary" type="submit">Add</button></form>
  <div id="viplist" class="rows"></div>
 </section>
+
+<details class="afold aold" id="a-old" hidden><summary>Earlier requests <span class="count" id="oldcount"></span></summary><div id="oldlist" class="rows"></div></details>
 
 <details class="card removed" id="removedcard" hidden>
  <summary>Removed organisations <span class="count" id="remcount"></span></summary>
