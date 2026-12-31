@@ -297,3 +297,8 @@ body.master header{z-index:50}      /* the Organizations list opens above the ta
 @media(max-width:560px){#orgtable th{letter-spacing:0;font-size:10.5px}#orgtable th,#orgtable td{padding-left:4px;padding-right:4px}}
 a.kpi.act{text-decoration:none;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}a.kpi.act:hover,a.kpi.act:focus-visible{border-color:var(--gold);box-shadow:0 8px 22px -12px rgba(255,194,26,.5)}a.kpi.act.hot{border-color:rgba(255,138,31,.6)}a.kpi.act.hot .v{background:linear-gradient(180deg,#ffb060,#ff8a1f);-webkit-background-clip:text;background-clip:text}
 @media(max-width:640px){.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* the owner's Master: no chat-lock banner row, no page title above the card */
+body.master .lock{display:none}
+#v-master #h1{display:none!important}
+.card>.ch{margin-bottom:6px}#orgtitle{margin:0}

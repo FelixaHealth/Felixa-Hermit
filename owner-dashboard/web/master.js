@@ -56,11 +56,11 @@
   function columns() {                                                      // the table of organizations: a few columns by default, all of them with one button
     const tbl = $('orgtable'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
     const tab = ({orgs: 'orgs', personal: 'personal'})[$('v-master').dataset.tab] || 'over', every = tab === 'orgs' && allcols, show = new Set(COLS[tab]);
-    const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => every || show.has(x));
+    const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => x !== 'workplaces' && (every || show.has(x)));
     const kind = tab === 'personal' ? 'personal' : 'org', body = [...tbl.tBodies[0].rows].filter(tr => tr.cells.length === heads.length && (tab === 'over' || !tr.dataset.kind || tr.dataset.kind === kind));
     heads.forEach((x, i) => { if (i && body.length && body.every(tr => /^(|–|-)$/.test(tr.cells[i].textContent.trim()))) vis[i] = false; });      // a column with nothing in it takes no room
     tbl.querySelectorAll('tr').forEach(tr => { if (tr.cells.length === heads.length) [...tr.cells].forEach((c, i) => { c.hidden = !vis[i]; }); });
-    const b = $('allcols'); if (b) { b.setAttribute('aria-pressed', String(allcols)); b.textContent = allcols ? 'Fewer columns' : 'All columns'; }
+    const b = $('allcols'); if (b) { b.setAttribute('aria-pressed', String(allcols)); b.title = b.dataset.label = allcols ? 'Fewer columns' : 'All columns'; b.setAttribute('aria-label', b.title); }
   }
   function view(v) {
     if (ALIAS[v]) { const [t, p] = ALIAS[v].split(':'); if (p) panel(p); try { history.replaceState(null, '', '#' + t); } catch (e) { /* none */ } v = t; }
@@ -311,6 +311,7 @@
     $('d-add').addEventListener('click', async () => {
       const msg = $('d-msg'); try { await post('api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }
     });
+    try { if (!location.hash && !sessionStorage.getItem('mx.start')) { sessionStorage.setItem('mx.start', '1'); history.replaceState(null, '', '#access'); } } catch (e) { /* no storage: the Overview opens */ }      // a new visit starts on Manage Access; the Overview is one tap away
     loadMaster(); route(); setInterval(() => { if (!$('v-master').hidden) loadMaster(); }, 60000);
   };
 })();
