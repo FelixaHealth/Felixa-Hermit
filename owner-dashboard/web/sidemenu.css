@@ -183,3 +183,8 @@ html,body{max-width:100%;overflow-x:clip}      /* the page never slides sideways
 /* a key row: name, state, pencil and x on one line; the field opens under it only while a key is being changed */
 .krow.rd{padding-right:34px}.kicon{width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted,#777);cursor:pointer;display:grid;place-items:center;min-height:0!important}
 .kicon svg{width:15px;height:15px}.kicon:hover,.kicon:focus-visible{color:#ffc21a;background:rgba(255,194,26,.14)}.krow .keyform[hidden]{display:none}
+
+/* the header of the pages opened from the dashboard: one slim row with the back arrow, the logo and the title */
+header .hback{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid #ffffff40;background:linear-gradient(180deg,#ffffff1f,#ffffff0a);color:var(--head-ink,#fff);display:grid;place-items:center;text-decoration:none;box-shadow:0 2px 0 #00000055}
+header .hback:hover,header .hback:focus-visible{background:#ffffff26}
+@media (max-width:640px){header:has(.hback){flex-wrap:nowrap;gap:8px;padding:8px 12px 8px 60px;min-height:58px}header:has(.hback) .brand{font-size:0;gap:0;flex:none}header:has(.hback) .brand::before{width:34px;height:34px}header:has(.hback) .who{margin-left:0;min-width:0;font-size:17px;font-weight:700;opacity:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

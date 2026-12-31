@@ -58,7 +58,7 @@
     if (owner) groups.push({ k: "orgs", special: "orgs" }, { k: "people", special: "people" });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
-    if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["access", "Manage Access", "./#access", ICON.people], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
+    if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["access", "Manage Access", "./#access", ICON.people], ["plans", "Plans and prices", "licences.html", ICON.bars], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]].concat(asc) });
     else if (teacher || asc.length) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: teacher ? "teach.html" : "asclepios.html", home: teacher ? "teach.html#overview" : "asclepios.html", items: (teacher ? [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] : []).concat(asc) });
     if (owner) groups.push({ k: "about", label: "About", icon: ICON.apps, items: [["appdocs", "App documentation", "appdocs.html", ICON.apps]] });
@@ -311,6 +311,19 @@
     row.addEventListener("click", (e) => { if (Date.now() < suppress && !e.target.closest(".rd-strip")) { e.preventDefault(); e.stopPropagation(); } }, true);      // the tap that ends a swipe is not a click on the link
   }
   window.FelixaRowX = rowX;
+  /* the pages opened from the dashboard carry one arrow in the header: it goes back to the page you came from */
+  (() => {
+    const file = (location.pathname.split("/").pop() || "index.html");
+    if (!["licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html", "unlock.html"].includes(file)) return;
+    const put = () => {
+      const hd = document.querySelector("body > header"); if (!hd || hd.querySelector(".hback")) return;
+      const a = document.createElement("a"); a.className = "hback"; a.href = "./#access"; a.title = "Back"; a.setAttribute("aria-label", "Back");
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+      a.addEventListener("click", (e) => { let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (er) { /* none */ } if (history.length > 1 && same) { e.preventDefault(); history.back(); } });
+      hd.prepend(a);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", put); else put();
+  })();
   async function signOut() {
     try { await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "login.html";
