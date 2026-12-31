@@ -58,7 +58,7 @@
     if (owner) groups.push({ k: "orgs", special: "orgs" }, { k: "people", special: "people" });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
-    if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["licences", "Manage Access", "licences.html", ICON.people], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
+    if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["access", "Manage Access", "./#access", ICON.people], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
     if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]].concat(asc) });
     else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]].concat(asc) });
     if (owner) groups.push({ k: "about", label: "About", icon: ICON.apps, items: [["appdocs", "App documentation", "appdocs.html", ICON.apps]] });
@@ -103,7 +103,7 @@
     menu.querySelectorAll("[aria-current]").forEach((n) => n.removeAttribute("aria-current"));
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
     const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
-    const want = h.file === "asclepios.html" ? "lab:asclepios" : h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
+    const want = h.file === "asclepios.html" ? "lab:asclepios" : h.page === "master" && h.hash === "access" ? "access:access" : h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
       : h.page === "master" ? "master:" + (["engine", "models"].includes(h.hash) || "master") : here().file === "organization.html" ? "org:" + (new URLSearchParams(location.search).get("org") || "") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
     if (!a && want === "master:master") { const gb = menu.querySelector('li[data-g="master"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Master home: the header is the item
@@ -355,7 +355,7 @@
     menu.querySelectorAll('li[data-g="orgs"],li[data-g="people"]').forEach((g) => { const c = g.querySelector(".hsm-count"); if (c) c.textContent = String(g.querySelectorAll("li.hsm-org").length); });
   });
 
-  const TAB_LABELS = [["master", "Overview"], ["orgs", "Organizations"], ["personal", "Personal"], ["engine", "Engine"], ["models", "Trained models"], ["money", "Billing"]];      // the tabs of the Master page, for the Jump window on the other pages
+  const TAB_LABELS = [["master", "Overview"], ["access", "Manage Access"], ["orgs", "Organizations"], ["personal", "Personal"], ["engine", "Engine"], ["models", "Trained models"], ["money", "Billing"]];      // the tabs of the Master page, for the Jump window on the other pages
 
   const owner = () => !!(me && (me.is_owner || me.owner));
   function items() {                                         // everything the Jump palette can open: the rows of the menu

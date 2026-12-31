@@ -197,7 +197,7 @@ details#audit[open]>summary{margin-bottom:8px}
 .psub{display:flex;gap:6px;margin:-4px 0 12px}
 .psub a{padding:7px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:2px solid transparent}
 .psub a[aria-current=page]{color:var(--gold);border-bottom-color:var(--gold)}
-#v-master[data-tab="over"] [data-t]:not([data-t~="over"]),#v-master[data-tab="orgs"] [data-t]:not([data-t~="orgs"]),#v-master[data-tab="personal"] [data-t]:not([data-t~="personal"]),#v-master[data-tab="money"] [data-t]:not([data-t~="money"]){display:none!important}
+#v-master[data-tab="over"] [data-t]:not([data-t~="over"]),#v-master[data-tab="access"] [data-t]:not([data-t~="access"]),#v-master[data-tab="orgs"] [data-t]:not([data-t~="orgs"]),#v-master[data-tab="personal"] [data-t]:not([data-t~="personal"]),#v-master[data-tab="money"] [data-t]:not([data-t~="money"]){display:none!important}
 .itabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
 .itabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:10px 16px;font:600 14px/1 inherit;cursor:pointer}
 .itabs button[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
@@ -292,3 +292,6 @@ body.master header{z-index:50}      /* the Organizations list opens above the ta
 .pchip svg{width:16px;height:16px}.pchip:hover{border-color:var(--gold);color:var(--ink)}
 .pchip.on{background:linear-gradient(180deg,#ffbd3d,#f7a21b);border-color:#f7a21b;color:#1a1204;box-shadow:0 2px 0 #b9730a}
 #v-master[data-tab="over"] #orgs tr[data-kind="personal"]{display:none}      /* Overview lists organizations; a person is listed under Personal */
+@media(max-width:560px){.ptabs a{font-size:11.5px;padding:0 4px}}@media(max-width:420px){.ptabs{gap:2px}.ptabs a{font-size:11px;padding:0 3px}}
+#orgtable th:first-child,#orgtable td:first-child{position:sticky;left:0;z-index:2;background:var(--p1,#14110b)}
+@media(max-width:560px){#orgtable th{letter-spacing:0;font-size:10.5px}#orgtable th,#orgtable td{padding-left:4px;padding-right:4px}}
