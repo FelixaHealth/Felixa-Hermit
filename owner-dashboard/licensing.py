@@ -1645,6 +1645,8 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
             "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "wizard": wizard_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"],
             "owner_org": org_id in owner_org_ids(c),
+            "reports_total": c.execute("SELECT COALESCE(SUM(n),0) FROM lic_use WHERE org_id=?", (org_id,)).fetchone()[0],
+            "first_seen": c.execute("SELECT MIN(created) FROM lic_installs WHERE org_id=?", (org_id,)).fetchone()[0],
             "archived": bool(c.execute("SELECT 1 FROM lic_settings WHERE key=?", (f"archived:{org_id}",)).fetchone()),
             "decipher_qty": c.execute("SELECT COALESCE(SUM(qty),0) FROM purchases WHERE org_id=? AND kind='deciphier'", (org_id,)).fetchone()[0]}      # Decipher is a product of its own: bought once, whatever other apps the account has
 
@@ -1713,6 +1715,25 @@ def admin_get(h, p: str) -> None:
             rows = c.execute("SELECT id, ts, kind, org_id, text, read FROM lic_events ORDER BY id DESC LIMIT 200").fetchall()
             unread = c.execute("SELECT COUNT(*) FROM lic_events WHERE read=0").fetchone()[0]
             return h._json(200, {"events": [dict(r) for r in rows], "unread": unread})
+        if p == "/api/license/admin/usage":                  # reports counted for one account, by day, week or month
+            org = q.get("org_id", "")
+            if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org,)).fetchone():
+                return h._err(404, "Not found")
+            unit = q.get("unit", "day"); size, count = {"day": (DAY, 14), "week": (7 * DAY, 12), "month": (30 * DAY, 12)}.get(unit, (DAY, 14)); unit = unit if unit in ("day", "week", "month") else "day"
+            now = _now(); end = (now // DAY + 1) * DAY; start = end - size * count
+            pts = [{"start": start + i * size, "n": 0} for i in range(count)]
+            for r in c.execute("SELECT ts, n FROM lic_use WHERE org_id=? AND ts>=? AND ts<?", (org, start, end)).fetchall():
+                pts[min(count - 1, (r["ts"] - start) // size)]["n"] += r["n"]
+            total = c.execute("SELECT COALESCE(SUM(n),0) FROM lic_use WHERE org_id=?", (org,)).fetchone()[0]
+            return h._json(200, {"unit": unit, "points": pts, "total": total})
+        if p == "/api/license/admin/activity":               # everything that happened to one account: the events and the owner's changes, newest first
+            org = q.get("org_id", "")
+            if not c.execute("SELECT 1 FROM orgs WHERE id=?", (org,)).fetchone():
+                return h._err(404, "Not found")
+            items = [{"ts": r["ts"], "kind": r["kind"], "text": r["text"]} for r in c.execute("SELECT ts, kind, text FROM lic_events WHERE org_id=? ORDER BY id DESC LIMIT 150", (org,)).fetchall()]
+            items += [{"ts": r["ts"], "kind": "audit", "text": r["actor"] + ": " + r["action"] + ((" " + r["target"]) if r["target"] else "")} for r in c.execute("SELECT ts, actor, action, target FROM audit WHERE org_id=? ORDER BY id DESC LIMIT 150", (org,)).fetchall()]
+            items.sort(key=lambda x: -x["ts"])
+            return h._json(200, {"items": items[:200]})
         if p == "/api/license/admin/installs":
             if not c.execute("SELECT 1 FROM orgs WHERE id=?", (q.get("org_id", ""),)).fetchone():
                 return h._err(404, "Not found")
@@ -1790,7 +1811,10 @@ def admin_post(h, p: str) -> None:
                 store_audit(c, me, "lic.newsletter_remove", None, email)
                 return h._json(200, {"ok": True})
             if p == "/api/license/admin/events/read":
-                c.execute("UPDATE lic_events SET read=1"); return h._json(200, {"ok": True})
+                org = b.get("org_id")
+                if isinstance(org, str) and org: c.execute("UPDATE lic_events SET read=1 WHERE org_id=?", (org,))      # one account's news is read
+                else: c.execute("UPDATE lic_events SET read=1")
+                return h._json(200, {"ok": True})
             if p == "/api/license/admin/settings":
                 if "self_signup" not in b and "default_features" not in b and "default_engine" not in b:
                     return h._err(400, "Nothing to change")

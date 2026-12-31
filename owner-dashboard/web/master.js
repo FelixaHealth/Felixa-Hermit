@@ -2,7 +2,7 @@
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
   const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // Overview, Organizations, Personal and Billing share the Master page (a tab shows its blocks); Engine and Trained models are their own pages
-  const TABS = {master: 'over', orgs: 'orgs', personal: 'personal', money: 'money'};
+  const TABS = {master: 'over', access: 'access', orgs: 'orgs', personal: 'personal', money: 'money'};
   const ALIAS = {billing: 'money', price: 'money', 's-prices': 'money', 's-orgs': 'orgs', 's-audit': 'master:aud', 's-activity': 'master:act', 's-versions': 'master:ver', 's-numbers': 'master', 's-ai': 'master'};      // older addresses still work
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
@@ -56,6 +56,8 @@
     const tbl = $('orgtable'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
     const tab = ({orgs: 'orgs', personal: 'personal'})[$('v-master').dataset.tab] || 'over', every = tab === 'orgs' && allcols, show = new Set(COLS[tab]);
     const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => every || show.has(x));
+    const kind = tab === 'personal' ? 'personal' : 'org', body = [...tbl.tBodies[0].rows].filter(tr => tr.cells.length === heads.length && (tab === 'over' || !tr.dataset.kind || tr.dataset.kind === kind));
+    heads.forEach((x, i) => { if (i && body.length && body.every(tr => /^(|–|-)$/.test(tr.cells[i].textContent.trim()))) vis[i] = false; });      // a column with nothing in it takes no room
     tbl.querySelectorAll('tr').forEach(tr => { if (tr.cells.length === heads.length) [...tr.cells].forEach((c, i) => { c.hidden = !vis[i]; }); });
     const b = $('allcols'); if (b) { b.setAttribute('aria-pressed', String(allcols)); b.textContent = allcols ? 'Fewer columns' : 'All columns'; }
   }
@@ -71,6 +73,7 @@
     if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#psub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
     { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Users' : 'Organizations'; { const ft = q('#orgs-foot td'); if (ft) ft.textContent = t === 'personal' ? 'All users' : 'All organizations'; } const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All users' : 'All organizations'; }
     if (typeof closePanel === 'function' && !$('panel').hidden) closePanel();      // the details of one account stay with the tab they were opened in
+    if (key === 'access' && window.maccess) window.maccess.show();
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') { readerIcons(); engines(); }
@@ -97,12 +100,16 @@
   const route = () => view(location.hash.slice(1));
 
   /* ---- master ---- */
+  let paintActions = null; document.addEventListener('access-count', e => { if (paintActions) paintActions(e.detail); });
   function kpis() {
     const a = ACT, wk = a.days === 7 ? 'this period' : 'this week';
-    const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads', fmt(a.downloads), `+${a.downloads_week} ${wk}`, '', a.series.downloads],
-      ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
+    const items = [['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
       ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
-    clear($('kpis')).append(...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
+    const todo = h('a', {class: 'card kpi act', href: '#access', title: 'Open Manage Access'}, h('div', {class: 'l'}, 'Actions'), h('div', {class: 'v'}, '–'), h('div', {class: 'd'}, ''));
+    const paint = n => { todo.querySelector('.v').textContent = String(n); const d = todo.querySelector('.d'); d.textContent = n ? 'need you' : 'all clear'; d.className = 'd ' + (n ? 'w' : ''); todo.classList.toggle('hot', n > 0); };
+    if (window.maccess) { paint(window.maccess.needs()); window.maccess.refresh(); }
+    paintActions = paint;
+    clear($('kpis')).append(todo, ...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
   }
   const row = e => {
     const body = [h('span', {class: 't'}, ago(e.ts)), icon(e.icon || e.kind), h('span', {class: 'e', title: (e.organization ? e.organization + ' · ' : '') + e.text}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text)];
