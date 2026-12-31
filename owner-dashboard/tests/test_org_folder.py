@@ -316,7 +316,7 @@ class AccessTab(Base):
 
     def test_the_icons_of_an_account_sit_at_its_name_and_every_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
-        self.assertNotIn("mx-cardacts", mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
+        self.assertNotIn("mx-cardacts", mjs); self.assertNotIn('["codes", "Codes"]', mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
         for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(acts, r.archived ? "Restore" : "Archive"', 'ask(acts, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
 
     def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
@@ -333,7 +333,7 @@ class AccessTab(Base):
 
     def test_an_open_account_has_every_card_and_the_urgent_things_blink_faster(self):
         mjs, css = read("maccess.js"), read("maccess.css")
-        for card in ('["payments", "Payments"]', '["products", "Products"]', '["devices", "Devices"]', '["codes", "Codes"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
+        for card in ('["payments", "Payments"]', '["products", "Products"]', '["devices", "Devices"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for need in ("api/license/admin/needs", "api/license/admin/need-done", "api/license/admin/mail", "api/license/admin/note", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/ledger", "api/license/admin/wizard", "api/purchases", "api/addons", "/members/role", "/invites/revoke", "function needsPanel", 'fact("E-mail", o.contact_email || "–", "email")'): self.assertIn(need, mjs, need)
         self.assertIn("@keyframes mxgentle", css); self.assertIn("@keyframes mxurgent", css); self.assertIn("animation:mxurgent .9s", css); self.assertIn("animation:mxgentle 2.6s", css)
 
