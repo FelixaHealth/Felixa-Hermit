@@ -3,30 +3,30 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 /* One question at a time. The definitions of tension and de-escalation are the approved wording; the other three are the codebook's. */
 const CODES = [
-  ["tension", "Tension", "Is there strain between people here?", "The message contains observable signs of interpersonal strain, such as expressed worry about the interaction, hurt, irritation, indirect personal criticism, resentful agreement, dismissiveness or explicit concern about existing tension. The message itself must support the classification, read in the context of earlier messages. Ordinary clarification, operational instructions, task-related concern, brevity, grammatical errors and unfamiliar expressions do not count on their own. An open insult or interpersonal threat alone does not count, because it is assessed under the separate escalation criteria."],
-  ["deesc", "De-escalation", "Does it try to calm that strain?", "The message contains an observable response to existing interpersonal tension, such as acknowledging another person's concern, validating feelings, apologising, expressing appreciation or reassurance, using non-hostile humour, proposing a pause or constructive next step, or explicitly respecting a request to stop. It qualifies only when tension is evident in the current or earlier messages. Routine politeness does not count. A message that also contains a personal attack does not qualify. Classification does not require evidence that tension later decreased."],
-  ["incivility", "Incivility", "Is it rude or belittling to someone?", "The message is rude or disrespectful towards a person, at a low level and without an open insult or threat."],
-  ["withdrawal", "Withdrawal", "Is someone pulling back from the others?", "The message shows an observable reduction in a person's contact with others. The change must be visible in the message itself or in the earlier messages shown."],
-  ["scapegoat", "Scapegoating", "Does it blame someone for a shared problem?", "The message blames one person or one small group for a shared problem, or for a problem with several causes, without support in the conversation."],
+  ["tension", "Tension", "Does someone sound upset, hurt, worried or annoyed with another person?", "The message contains observable signs of interpersonal strain, such as expressed worry about the interaction, hurt, irritation, indirect personal criticism, resentful agreement, dismissiveness or explicit concern about existing tension. The message itself must support the classification, read in the context of earlier messages. Ordinary clarification, operational instructions, task-related concern, brevity, grammatical errors and unfamiliar expressions do not count on their own. An open insult or interpersonal threat alone does not count, because it is assessed under the separate escalation criteria."],
+  ["deesc", "De-escalation", "Does it try to make things calmer or friendlier?", "The message contains an observable response to existing interpersonal tension, such as acknowledging another person's concern, validating feelings, apologising, expressing appreciation or reassurance, using non-hostile humour, proposing a pause or constructive next step, or explicitly respecting a request to stop. It qualifies only when tension is evident in the current or earlier messages. Routine politeness does not count. A message that also contains a personal attack does not qualify. Classification does not require evidence that tension later decreased."],
+  ["incivility", "Incivility", "Is it rude to someone, without an open insult or threat?", "The message is rude or disrespectful towards a person, at a low level and without an open insult or threat."],
+  ["withdrawal", "Withdrawal", "Does someone want less contact with the others?", "The message shows an observable reduction in a person's contact with others. The change must be visible in the message itself or in the earlier messages shown."],
+  ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "The message blames one person or one small group for a shared problem, or for a problem with several causes, without support in the conversation."],
 ];
-const ANS = [["y", "Yes"], ["n", "No"], ["c", "?", "Cannot classify"]];
+const ANS = [["y", "Yes"], ["n", "No"], ["c", "?", "Cannot tell"]];
 const YESNO = ANS.slice(0, 2);
 const MARK_KEYS = ["I", "E", "B", "end"];
 /* Step 2: key -> [question, definition, choices]. I, E, B and end are marks; the rest are answers about the message. */
 const QUESTIONS = (L) => ({
-  hostile: ["Is it hostile to someone?", "A dismissive remark to a person, a taunt, a call to exclude, or a clear attack. Quotes, shared jokes and disagreement about work do not count.", ANS],
-  I: ["Is it the first clear attack?", "Escalation begins: a personal insult, humiliation, threat, or pressure or punishment after a refusal.", YESNO],
-  E: ["Does the conflict grow here?", "Clear attacks by two people, who attack each other or the same person.", YESNO],
-  B: ["Does the group break down here?", "Threats both ways, three or more people turning on one person with a call to exclude them, or an attack after a request to stop.", YESNO],
-  end: ["Does the conflict end here?", "The conflict falls below a clear attack, or the exchange ends.", YESNO],
-  repair: ["How was the calming attempt answered?", `Accepted: the person addressed replies within ${L.reply} messages without hostility. From an outsider: the next ${L.outsider} messages.`, [["none", "No attempt"], ["accepted", "Accepted"], ["rejected", "Rejected"], ["unanswered", "Unanswered"], ["c", "?", "Cannot classify"]]],
-  resp: ["How does the next person answer?", `The first answer by another person within ${L.reply} messages of the same conversation. Supportive wins over constructive.`, [["supportive", "Supportive"], ["constructive", "Constructive"], ["neutral", "Neutral"], ["hostile", "Hostile"], ["none", "None"], ["c", "?", "Cannot classify"]]],
-  later: ["Does someone else calm things afterwards?", `Within ${L.followed} messages after the answer, someone other than the person answering calms things.`, ANS],
-  restored: ["Do they cooperate again?", `Within ${L.followed} messages after the answer, the people involved each send a task or friendly message to the other, with no hostile act between.`, ANS],
+  hostile: ["Does it attack, mock or brush off someone, or push them out?", "A dismissive remark to a person, a taunt, a call to exclude, or a clear attack. Quotes, shared jokes and disagreement about work do not count.", ANS],
+  I: ["Is this the first serious attack, like an insult or a threat?", "Escalation begins: a personal insult, humiliation, threat, or pressure or punishment after a refusal.", YESNO],
+  E: ["Is a second person attacking now, so the fight grows?", "Clear attacks by two people, who attack each other or the same person.", YESNO],
+  B: ["Does the group break apart here?", "Threats both ways, three or more people turning on one person with a call to exclude them, or an attack after a request to stop.", YESNO],
+  end: ["Is the fight over here?", "The conflict falls below a clear attack, or the exchange ends.", YESNO],
+  repair: ["Someone tried to make peace. How did the other person take it?", `Accepted: the person addressed replies within ${L.reply} messages without hostility. From an outsider: the next ${L.outsider} messages.`, [["none", "No peace offer"], ["accepted", "Accepted"], ["rejected", "Refused"], ["unanswered", "No answer"], ["c", "?", "Cannot tell"]]],
+  resp: ["How does the next person reply?", `The first answer by another person within ${L.reply} messages of the same conversation. Supportive wins over constructive.`, [["supportive", "Kind"], ["constructive", "Helpful"], ["neutral", "Just facts"], ["hostile", "Attacking"], ["none", "No reply"], ["c", "?", "Cannot tell"]]],
+  later: ["After that reply, does someone else calm things down?", `Within ${L.followed} messages after the answer, someone other than the person answering calms things.`, ANS],
+  restored: ["After that reply, do they work together again?", `Within ${L.followed} messages after the answer, the people involved each send a task or friendly message to the other, with no hostile act between.`, ANS],
 });
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", calm: "Calm messages per stage", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign(Object.fromEntries(CODES.map((c) => [c[0], c[1]])), { hostile: "Hostile act", repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
-const VAL = { y: "Yes", n: "No", c: "?", "-": "–", none: "None", accepted: "Accepted", rejected: "Rejected", unanswered: "Unanswered", supportive: "Supportive", constructive: "Constructive", neutral: "Neutral", hostile: "Hostile", unresolved: "Unresolved" };
+const VAL = { y: "Yes", n: "No", c: "?", "-": "–", none: "None", accepted: "Accepted", rejected: "Refused", unanswered: "No answer", supportive: "Kind", constructive: "Helpful", neutral: "Just facts", hostile: "Attacking", unresolved: "Unresolved" };
 
 const PATHS = { back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
@@ -76,7 +76,7 @@ const ready1 = () => CODES.every(([k]) => S.ans.codes[k]) && (!(S.ans.unsure || 
 function askHTML(q, def, opts, value, o) {
   return `<div class="stack ask"><div class="row"><span class="qt">${q}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? `<p class="def">${esc(def)}</p>` : ""}
   <div class="ans">${opts.map(([v, l, t]) => btn("answer", l, { d: v, on: value === v, title: t })).join("")}</div>
-  <div class="row">${btn("unsure", "Unsure", { on: o.unsure })}<input type="text" id="note" maxlength="400" placeholder="Words / reason" value="${esc(o.note)}"></div>
+  <div class="row">${btn("unsure", "Not sure", { on: o.unsure })}<input type="text" id="note" maxlength="400" placeholder="Which words? Why?" value="${esc(o.note)}"></div>
   <div class="row bar">${btn("back", icon("back"), { title: "Back", off: o.first })}${btn("next", icon("next"), { title: "Next", ready: o.ready, off: !o.ready })}</div></div>`;
 }
 const ready1q = () => { const v = S.ans.codes[CODES[S.q][0]]; return !!v && (!(S.ans.unsure || v === "c") || !!S.ans.note.trim()) && (S.q < CODES.length - 1 || !!ready1()); };
