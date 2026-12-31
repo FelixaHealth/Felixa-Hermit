@@ -298,6 +298,10 @@ body.master header{z-index:50}      /* the Organizations list opens above the ta
 a.kpi.act{text-decoration:none;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}a.kpi.act:hover,a.kpi.act:focus-visible{border-color:var(--gold);box-shadow:0 8px 22px -12px rgba(255,194,26,.5)}a.kpi.act.hot{border-color:rgba(255,138,31,.6)}a.kpi.act.hot .v{background:linear-gradient(180deg,#ffb060,#ff8a1f);-webkit-background-clip:text;background-clip:text}
 @media(max-width:640px){.kpis .kpi:last-child:nth-child(odd){grid-column:1/-1}}
 
+#eng{display:none!important}      /* the engine state is on the Overview tiles: the top bar does not repeat it */
+body.master:has(#ptabs)>header{min-height:0;height:0;padding:0;border:0;overflow:visible}      /* no empty bar: the menu button floats at the left of the tabs row */
+body.master:has(#ptabs) .ptabs{margin:8px 0 8px 56px;max-width:calc(100% - 56px)}
+#readers .tile .ibtn.claude{font-size:12.5px;padding:0 8px;white-space:nowrap;min-width:0;max-width:100%;overflow:hidden;text-overflow:clip}
 /* the owner's Master: no chat-lock banner row, no page title above the card */
 body.master .lock{display:none}
 #v-master #h1{display:none!important}
