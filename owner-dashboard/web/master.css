@@ -52,7 +52,7 @@ body.master :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .kpi .d{font-size:11.5px;color:var(--ok);padding-bottom:3px}.kpi .d.w{color:var(--warn)}
 .kpi svg{grid-column:1/-1;width:100%;height:22px;margin-top:2px}
 .g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
-.feed{list-style:none;margin:0;padding:0;height:300px;overflow:auto}
+.feed{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
 .feed li{display:grid;grid-template-columns:78px 22px 1fr;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid rgba(255,194,26,.08)}
 .feed .t{color:var(--ink3);font-size:11.5px}.feed .e{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .feed li.ask{display:block}.feed li.ask a{display:grid;grid-template-columns:78px 22px 1fr;gap:8px;align-items:center;min-height:34px;color:inherit;text-decoration:none}.feed li.ask a:hover,.feed li.ask a:focus-visible{background:rgba(255,194,26,.09)}.feed li.ask .ic{background:var(--gold);color:#1a1200}
@@ -318,3 +318,7 @@ body.master header .hback{color:var(--ink);border-color:var(--line2);background:
 /* one line, never cut */
 body.master th,body.master td,body.master .chip,body.master .seg2 button,body.master .ptabs a,body.master .hbtn,body.master button{white-space:nowrap}
 .itabs button{flex:1 1 auto;min-width:0;padding:10px 4px;text-align:center}
+/* the app pages: the title sits beside the menu button, never under it */
+#v-app .mbar{padding-left:56px;min-height:52px}
+/* the Hermit and Phantom pages keep their dark cards: the text inside them stays light */
+#v-app[data-app="hermit"] .card,#v-app[data-app="phantom"] .card{--ink:#f4efe6;--muted:#b8ad9a;--ink3:#a89c88}
