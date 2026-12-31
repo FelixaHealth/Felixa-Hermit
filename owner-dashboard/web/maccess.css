@@ -36,3 +36,4 @@
 @media (pointer:coarse){.mx-kf input,.mx-add select,.mx-new input,.mx-new select{font-size:16px}}
 .mx-none{padding:14px 0}
 @media (max-width:560px){.mx-row{gap:4px;padding:5px 6px 5px 9px}.mx-i,.mx-n{width:24px;height:24px}.mx-f .k{width:70px}.mx-l .when{width:82px}}
+@media (pointer:coarse){.mx-i{width:36px;height:36px}.mx-i svg{width:18px;height:18px}.mx-n{width:28px;height:28px}.mx-conf{height:34px;padding:0 14px;font-size:13px}.mx-acts{gap:0}.mx-needs{gap:3px}.mx-t b{overflow:hidden;text-overflow:ellipsis}}

@@ -291,6 +291,12 @@ class AccessTab(Base):
         self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "secret": "AIzaFakeKeyForTests1234567890"}, headers=o)[0], 200)
         self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "remove": True}, headers=o)[0], 200)
 
+    def test_approve_opens_the_plan_of_that_person_and_the_icons_are_big_on_a_phone(self):
+        mjs, ljs, css = read("maccess.js"), read("licences.js"), read("maccess.css")
+        self.assertIn("licences.html?req=", mjs); self.assertIn("&approve=1", mjs); self.assertIn("licences.html?setup=", mjs)
+        self.assertIn("q.get('approve')", ljs); self.assertIn("openSetup('request', ask)", ljs)
+        self.assertIn("@media (pointer:coarse){.mx-i{width:36px;height:36px}", css)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
