@@ -257,7 +257,7 @@
   /* one Save button; a press asks once, in the same place, before anything is changed */
   function saveRow(r, msg, collect, what) {
     const row = el("div", "mx-saverow");
-    const back = () => { row.textContent = ""; const b = el("button", "mx-sv", "Save"); b.type = "button"; b.addEventListener("click", () => { msg.hidden = true; const body = collect(msg); if (!body) return; ask(row, "Save", async () => { try { if (body.wizard) await post("api/license/admin/wizard", { org_id: r.id, switches: body.wizard }); else await post("api/license/admin/set", { org_id: r.id, ...body }); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; throw e; } NOTE = what + " saved."; await load(); }, back); }); row.append(b); };
+    const back = () => { row.textContent = ""; const b = el("button", "mx-sv", "Save"); b.type = "button"; b.addEventListener("click", () => { msg.hidden = true; const body = collect(msg); if (!body) return; ask(row, "Save", async () => { try { if (body.wizard) await post("api/license/admin/wizard", { org_id: r.id, switches: body.wizard }); else if (body.phantom) await post("api/license/admin/phantom", { org_id: r.id, switches: body.phantom }); else await post("api/license/admin/set", { org_id: r.id, ...body }); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; throw e; } NOTE = what + " saved."; await load(); }, back); }); row.append(b); };
     back();
     setTimeout(() => { const f = row.closest(".mx-form"); if (!f) return; const mark = () => { row.dataset.dirty = "1"; }; f.addEventListener("input", mark); f.addEventListener("change", mark); }, 0);
     return row;
@@ -320,21 +320,13 @@
     const top = el("span", "mx-fh"); top.append(el("b", "", name)); t.append(top); if (!text) return;
     const small = el("small", "", text); small.hidden = true; top.append(ibtn("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8h.01M11 12h1v5h1", "What it does", "mx-fi", () => { small.hidden = !small.hidden; })); t.append(small);
   }
-  async function catalogList(product) {                                       // the functions of an added product, as listed in its price list
-    const list = el("div", "mx-frs"); let cat = { items: [] }; try { cat = await get("api/license/admin/options?product=" + encodeURIComponent(product)); } catch (e) { /* none */ }
-    for (const it of cat.items || []) {
-      const l = el("div", "mx-fr ro"), t = el("span", "mx-ft"); fname(t, it.label || FLABEL[it.key] || it.key, it.description);
-      l.append(t, el("span", "mx-fp", it.key === "analysis" ? "Part of every plan" : it.price_cents ? money(it.price_cents, cat.currency || "USD") + " " + (PERW[it.period] || "") : "Included")); list.append(l);
-    }
-    return list;
-  }
-  async function functionsList(r) {
+  async function functionsList(r, scope) {
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
-    const wiz = !!(o.profile && o.profile.plan === "personal" && o.wizard_functions), product = o.product || "hermit";
+    const wiz = !scope && !!(o.profile && o.profile.plan === "personal" && o.wizard_functions), product = scope || o.product || "hermit";
     let items = [], cur = o.currency || "USD";
     if (wiz) items = o.wizard_functions.map((f) => ({ key: f.key, label: f.label, description: f.description }));
-    else { let cat = { items: [] }; try { cat = await get("api/license/admin/options?product=" + encodeURIComponent(product)); } catch (e) { /* the plain names are used */ } cur = cat.currency || cur; const by = Object.fromEntries((cat.items || []).map((i) => [i.key, i])); items = ((PRODUCTS[product] || {}).feature_keys || Object.keys(o.features || {})).map((k) => by[k] || { key: k, label: FLABEL[k] || k }); }
-    const have = (wiz ? o.wizard : o.features) || {}, bx = {}, list = el("div", "mx-frs");
+    else { let cat = { items: [] }; try { cat = await get("api/license/admin/options?product=" + encodeURIComponent(product)); } catch (e) { /* the plain names are used */ } cur = cat.currency || cur; const by = Object.fromEntries((cat.items || []).map((i) => [i.key, i])); items = scope ? (cat.items || []) : ((PRODUCTS[product] || {}).feature_keys || Object.keys(o.features || {})).map((k) => by[k] || { key: k, label: FLABEL[k] || k }); }
+    const have = (scope ? o.phantom_features : wiz ? o.wizard : o.features) || {}, bx = {}, list = el("div", "mx-frs");
     for (const it of items) {
       const l = el("label", "mx-fr"), c = el("input"); c.type = "checkbox"; c.checked = have[it.key] !== false; bx[it.key] = c;
       const t = el("span", "mx-ft"); fname(t, it.label || FLABEL[it.key] || it.key, it.description);
@@ -345,7 +337,7 @@
     box.append(all, list, msg);
     box.append(saveRow(r, msg, (m2) => {
       const body = {}; for (const k of Object.keys(bx)) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked;
-      return Object.keys(body).length ? (wiz ? { wizard: body } : { features: body }) : bad(m2, "Nothing changed.");
+      return Object.keys(body).length ? (scope ? { phantom: body } : wiz ? { wizard: body } : { features: body }) : bad(m2, "Nothing changed.");
     }, "Functions"));
     return box;
   }
@@ -413,7 +405,7 @@
         const mainFold = el("div", "mx-pfold"); mainFold.append(await functionsList(r));
         if (wiz) prod("Wizard", "This is a Wizard account", true, "", "", null, "", mainFold);
         else prod((PRODUCTS[o.product || "hermit"] || {}).name || "Felixa Hermit", "The main product of this account", true, "", "", null, "", mainFold);
-        if (!wiz && (o.product || "hermit") === "hermit" && !r.personal) { const pf = phantomOn ? el("div", "mx-pfold") : null; if (pf) pf.append(await catalogList("phantom")); prod("Felixa Phantom", "Added on its own", phantomOn, phantomOn ? "Switch off" : "Switch on", phantomOn ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !phantomOn }), "Saved.", pf); }
+        if (!wiz && (o.product || "hermit") === "hermit" && !r.personal) { const pf = phantomOn ? el("div", "mx-pfold") : null; if (pf) pf.append(await functionsList(r, "phantom")); prod("Felixa Phantom", "Added on its own", phantomOn, phantomOn ? "Switch off" : "Switch on", phantomOn ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !phantomOn }), "Saved.", pf); }
         prod("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet", n > 0, "", "", null, "");
         { const open = el("button", "mx-b", "Open"); open.type = "button"; open.addEventListener("click", () => { if (GO) GO("decipher"); }); pane.lastElementChild.append(open); }
         prod("Felixa VIP", vipOn ? "Until " + day(o.vip_until) : "For one person", vipOn, "Give 31 days", "Give", () => { if (!o.contact_email) throw new Error("This account has no e-mail address."); return post("api/license/admin/vip", { email: o.contact_email, days: 31 }); }, "VIP added.");

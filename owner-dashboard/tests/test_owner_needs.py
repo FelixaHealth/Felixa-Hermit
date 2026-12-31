@@ -65,6 +65,23 @@ class OwnerNeeds(Base):
         js = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web", "maccess.js")).read()
         self.assertIn('api/license/admin/requests/remove', js); self.assertIn('"Remove the request"', js)
 
+    def test_the_functions_of_phantom_can_be_switched_per_account_and_the_app_is_told(self):
+        org = self.signup()["org_id"]
+        s, d, _ = self.post("/api/license/admin/phantom", {"org_id": org, "switches": {"vibe": False}}); self.assertEqual(s, 200, d); self.assertFalse(d["phantom_features"]["vibe"]); self.assertTrue(d["phantom_features"]["sentiment"])
+        row = [o for o in self.get("/api/license/admin/overview")[1]["orgs"] if o["org_id"] == org][0]; self.assertFalse(row["phantom_features"]["vibe"]); self.assertTrue(row["phantom_features"]["pdf"])
+        self.assertEqual(self.post("/api/license/admin/phantom", {"org_id": org, "switches": {"nope": True}})[0], 400)
+        self.assertEqual(self.post("/api/license/admin/phantom", {"org_id": org, "switches": {"vibe": "yes"}})[0], 400)
+        self.assertEqual(self.post("/api/license/admin/phantom", {"org_id": "missing", "switches": {"vibe": True}})[0], 404)
+        self.assertEqual(self.post("/api/addons", {"org_id": org, "addon": "phantom", "enabled": True})[0], 200)
+        with L._db() as c: st = L.status_of(c, org)
+        self.assertFalse(st["phantom_features"]["vibe"])
+
+    def test_the_dashboard_has_no_pricing_text_or_purchase_form_and_the_top_menu_has_keys(self):
+        web = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "web"); rd = lambda f: open(os.path.join(web, f)).read()
+        idx = rd("index.html")
+        for gone in ("How pricing works", "Record a Deciphier purchase", "Deciphier purchases", 'id="d-add"'): self.assertNotIn(gone, idx, gone)
+        self.assertIn('<a href="keys.html" data-v="keys">Keys</a></nav>', idx); self.assertIn("function ownerTabs", rd("sidemenu.js")); self.assertIn("if (bar) bar.hidden = !(ME && ME.is_owner)", rd("master.js"))
+
     def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
         org = self.signup()["org_id"]
         self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})
