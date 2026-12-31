@@ -240,7 +240,7 @@
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts" };
   const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
-  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["functions", "Functions"], ["products", "Products"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
+  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]);
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
@@ -310,7 +310,7 @@
     const ticks = el("div", "mx-ticks");
     for (const k of keys) { const l = el("label", "mx-tk"), c = el("input"); c.type = "checkbox"; c.checked = have[k] !== false; bx[k] = c; l.append(c, el("span", "", names[k] || k)); ticks.append(l); }
     const all = el("div", "mx-allrow"); for (const [t, v] of [["All on", true], ["All off", false]]) { const b = el("button", "mx-sm", t); b.type = "button"; b.addEventListener("click", () => { for (const k of keys) bx[k].checked = v; }); all.append(b); }
-    box.append(cardTop("Functions"), all, ticks, msg);
+    box.append(el("div", "mx-ctop", ""), all, ticks, msg); box.firstChild.append(el("b", "", "Functions"));
     box.append(saveRow(r, msg, (m2) => {
       const body = {}; for (const k of keys) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked;
       return Object.keys(body).length ? (wiz ? { wizard: body } : { features: body }) : bad(m2, "Nothing changed.");
@@ -376,11 +376,12 @@
           if (fn) { const a = el("span", "mx-pact"), draw = () => { a.textContent = ""; const bt = el("button", "mx-b", label); bt.type = "button"; bt.addEventListener("click", () => ask(a, what, guard(async () => { await fn(); NOTE = ok || ""; await load(); }), draw)); a.append(bt); }; draw(); row.append(a); }
           pane.append(row);
         };
-        if (!wiz) prod((PRODUCTS[o.product || "hermit"] || {}).name || "Felixa Hermit", "The main product of this account", true);
+        if (wiz) { prod("Wizard", "This is a Wizard account", true); pane.append(functionsCard(r)); }
+        else { prod((PRODUCTS[o.product || "hermit"] || {}).name || "Felixa Hermit", "The main product of this account", true); pane.append(functionsCard(r)); }
         if (!wiz && (o.product || "hermit") === "hermit" && !r.personal) prod("Felixa Phantom", "Added on its own", phantomOn, phantomOn ? "Switch off" : "Switch on", phantomOn ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !phantomOn }), "Saved.");
         prod("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet", n > 0, n ? "Add one" : "Record", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 }), "Recorded.");
         prod("Felixa VIP", vipOn ? "Until " + day(o.vip_until) : "For one person", vipOn, "Give 31 days", "Give", () => { if (!o.contact_email) throw new Error("This account has no e-mail address."); return post("api/license/admin/vip", { email: o.contact_email, days: 31 }); }, "VIP added.");
-        prod("Wizard", wiz ? "This is a Wizard account: its functions are on the Functions card" : "People start Wizard from its own page", wiz);
+        if (!wiz) prod("Wizard", "People start Wizard from its own page", false);
       } else if (tab === "people") {
         if (r.personal) { pane.append(el("p", "note", "A person has no members.")); }
         else {
@@ -415,7 +416,7 @@
   }
   function pager(r, facts) {
     const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [], chips = [];
-    const panes = { info: facts, plan: planCard(r), reader: readerCard(r), limits: limitsCard(r), functions: functionsCard(r) };
+    const panes = { info: facts, plan: planCard(r), reader: readerCard(r), limits: limitsCard(r) };
     CARDS.forEach(([k, label], i) => {
       const card = el("section", "mx-card"); card.setAttribute("aria-label", label);
       if (panes[k]) card.append(panes[k]); else { const p = el("div", "mx-pane"); card.append(p); if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); }
@@ -445,7 +446,7 @@
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
     const shown = wiz || feats, fv = el("span", "mx-pills"); shown.slice(0, 6).forEach((f) => fv.append(el("span", "mx-pill", f))); if (shown.length > 6) { const m = el("span", "mx-pill", "+" + (shown.length - 6)); m.title = shown.slice(6).join(", "); fv.append(m); }
-    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Engine", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "functions"),
+    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Engine", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
       fact("Reports", String(o.reports_total) + (o.limits.month != null ? " · " + o.used.month + "/" + o.limits.month + " this month" : " · " + o.used.month + " this month"), "usage"),
       fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "plan"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : ""), "devices"), fact("Apps", r.apps.join(" · "), "products"));
     if (o.price_cents) g.append(fact("Price", money(o.price_cents, o.currency) + (o.price_period ? " per " + o.price_period : ""), "payments"));

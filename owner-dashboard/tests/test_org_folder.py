@@ -321,10 +321,10 @@ class AccessTab(Base):
 
     def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
-        for card in ('["info", "Info"]', '["plan", "Plan"]', '["reader", "Reader"]', '["limits", "Limits"]', '["functions", "Functions"]', '["usage", "Usage"]', '["activity", "Activity"]', '["keys", "Keys"]'): self.assertIn(card, mjs, card)
-        for need in ("function planCard", "function readerCard", "function limitsCard", "function functionsCard", "function pager", 'ask(row, "Save"', "api/license/admin/set"): self.assertIn(need, mjs, need)
+        for card in ('["info", "Info"]', '["plan", "Plan"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["usage", "Usage"]', '["activity", "Activity"]', '["keys", "Keys"]'): self.assertIn(card, mjs, card)
+        for need in ("function planCard", "function readerCard", "function limitsCard", "function pager", 'ask(row, "Save"', "api/license/admin/set"): self.assertIn(need, mjs, need)
         self.assertIn("scroll-snap-type:x mandatory", css)
-        for need in ("cardTop(\"Functions\")", "cardTop(\"Reader\")", '"functions")', '"reader")', "GO(\"info\")"): self.assertIn(need, mjs, need)      # Features and Engine open their cards, each with a way back
+        for need in ("cardTop(\"Reader\")", '"products")', '"reader")', "GO(\"info\")"): self.assertIn(need, mjs, need)      # Features and Engine open their cards, each with a way back
         d = self.signup(); o = self.owner(); org = d["org_id"]
         for body in ({"limits": {"week": 5, "month": 20, "year": None}}, {"features": {"chat": False}}, {"price_cents": 1500, "currency": "usd", "pay_note": "Bank transfer"}, {"engine": "claude_login", "engine_models": ["openai_login"]}, {"plan": "days30"}):
             s, r, _ = self.call("POST", "/api/license/admin/set", {"org_id": org, **body}, headers=o); self.assertEqual(s, 200, (body, r))
