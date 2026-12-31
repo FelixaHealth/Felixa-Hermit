@@ -804,6 +804,19 @@ def _find_owner_org(product: str = "hermit", door: str = ""):
     return r["id"] if r else None
 
 
+def owner_org_ids(c=None) -> set:
+    """The owner's own organisations: Master, Master Phantom and Master Wizard (the oldest of each name). The owner's code opens them, so they are never removed."""
+    def find(cc):
+        out = set()
+        for prod, door in (("hermit", ""), ("phantom", ""), ("hermit", WIZARD_DOOR)):
+            name = _owner_org_name(prod, door).lower()
+            r = cc.execute("SELECT id FROM orgs WHERE lower(name)=? OR id=? ORDER BY created, id LIMIT 1", (name, name)).fetchone()
+            if r: out.add(r["id"])
+        return out
+    if c is not None: return find(c)
+    with _db() as cc: return find(cc)
+
+
 def _owner_org(product: str = "hermit", door: str = "") -> str:
     """The oldest organisation named Master, made when there is none. The owner's code adds devices to it.
     For another product (Felixa Phantom asks with product "phantom") it is the owner's own organisation of that product, named "Master Phantom": the same code, a place of its own,
@@ -1631,6 +1644,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
             "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "wizard": wizard_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"],
+            "owner_org": org_id in owner_org_ids(c),
             "archived": bool(c.execute("SELECT 1 FROM lic_settings WHERE key=?", (f"archived:{org_id}",)).fetchone()),
             "decipher_qty": c.execute("SELECT COALESCE(SUM(qty),0) FROM purchases WHERE org_id=? AND kind='deciphier'", (org_id,)).fetchone()[0]}      # Decipher is a product of its own: bought once, whatever other apps the account has
 
@@ -2153,6 +2167,8 @@ def _admin_remove_org(h, c, me: str, b: dict) -> None:
     o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
     if not o:
         return h._err(404, "Not found")
+    if org_id in owner_org_ids(c):
+        return h._err(409, "This is your own organisation. Your code opens it, so it cannot be removed.")
     confirm = b.get("confirm_name")
     if not isinstance(confirm, str) or confirm.strip() != o["name"]:
         return h._err(400, "Type the name of the organisation exactly to remove it")

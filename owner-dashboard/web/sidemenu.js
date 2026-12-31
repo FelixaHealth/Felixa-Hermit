@@ -224,7 +224,12 @@
         const o = await api("api/passkey/register/options", {});
         let cred;
         try { cred = await navigator.credentials.create({ publicKey: { challenge: B64.dec(o.challenge), rp: o.rp, user: { id: B64.dec(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout, attestation: "none", authenticatorSelection: o.authenticatorSelection, excludeCredentials: o.excludeCredentials.map((c) => ({ type: "public-key", id: B64.dec(c.id) })) } }); }
-        catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }
+        catch (e) {                                          // the browser's own reason, said plainly
+          if (e && e.name === "InvalidStateError") { try { localStorage.setItem("hermit.face", "1"); } catch (e2) {} throw new Error("This device is already added. Next time press Sign in with Face ID."); }
+          if (e && e.name === "NotAllowedError") throw new Error("Face ID was cancelled, or this device did not allow it. Check that Face ID and a passcode are on in the phone settings, then try again.");
+          if (e && e.name === "SecurityError") throw new Error("This address cannot use Face ID. Open Master at www.felixahealth.com/master.");
+          throw new Error("Face ID could not start on this device" + (e && e.name ? " (" + e.name + ")" : "") + ".");
+        }
         const r = cred.response, ua = navigator.userAgent, label = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
         const j = await api("api/passkey/register", { ticket: o.ticket, id: cred.id, clientDataJSON: B64.enc(r.clientDataJSON), attestationObject: B64.enc(r.attestationObject), label });
         try { localStorage.setItem("hermit.face", "1"); } catch (e) {}
@@ -238,8 +243,13 @@
       if (!window.PublicKeyCredential || localStorage.getItem("hermit.face") === "1") return;
       const until = Number(localStorage.getItem("hermit.face.later") || 0); if (Date.now() < until) return;
     } catch (e) { return; }
-    fetch("api/passkey/available", { credentials: "same-origin" }).then((r) => r.json()).then((j) => {
+    fetch("api/passkey/available", { credentials: "same-origin" }).then((r) => r.json()).then(async (j) => {
       if (!j.enabled) return;
+      try {                                                   // this device already has a key: say nothing and never ask again
+        const ua = navigator.userAgent, mine = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
+        const have = await (await fetch("api/passkey/list", { credentials: "same-origin" })).json();
+        if ((have.keys || []).some((k) => k.label === mine) && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) { localStorage.setItem("hermit.face", "1"); return; }
+      } catch (e) { /* ask as before */ }
       const box = el("div", { class: "hsm-suggest", role: "status" }, el("b", {}, "Sign in with your face or fingerprint"), el("span", {}, "No password next time."),
         el("div", { class: "row" }, el("button", { type: "button", class: "later" }, "Not now"), el("button", { type: "button", class: "go" }, "Set up")));
       box.querySelector(".go").onclick = () => { box.remove(); faceDialog(); };
@@ -309,7 +319,7 @@
   /* ---- the organizations of the menu, the sections of the Master page, and the Jump palette ---- */
   const get = async (u) => { const r = await fetch(u, { credentials: "same-origin" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
   async function orgList() {
-    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state, rm: true, personal: o.plan === "VIP" || !!(o.profile && o.profile.plan === "personal") })); }
+    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state, rm: !o.owner_org, personal: o.plan === "VIP" || !!(o.profile && o.profile.plan === "personal") })); }
     catch (e) { /* the licence layer is off: the plain overview has the organizations */ }
     const d = await get("api/overview");
     return (d.organizations || []).map((o) => ({ id: o.id, name: o.name, state: String(o.status || "").toLowerCase() }));

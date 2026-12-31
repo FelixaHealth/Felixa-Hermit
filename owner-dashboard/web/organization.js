@@ -355,6 +355,7 @@ function drawAccess() {
   box.append(s4);
   // remove
   const z = el("section", "astep"); z.id = "a-remove"; z.append(el("h3", "", "Remove this organization"));
+  if (o.owner_org) { z.append(el("p", "muted", "This is your own organization. Your code opens it, so it cannot be removed.")); box.append(z); return; }
   z.append(el("p", "muted", o.removal_requested ? "The organization asked for removal on " + day(o.removal_requested) + (o.removal_note ? ": \u201c" + o.removal_note + "\u201d" : ".") + " Only you can remove it." : "Only you can remove an organization. It locks for good: every device shows \u201cThis organization was removed.\u201d and the activation codes are deleted. The ledger, the audit log and the usage counts are kept."));
   z.append(el("div", "orow", button("Remove organization", "danger", () => {
     const typed = prompt("Remove " + o.org_name + "?\n\nIt locks for good. Type the name of the " + (PERSON ? "user" : "organization") + " to confirm.");
