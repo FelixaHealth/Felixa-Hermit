@@ -374,6 +374,11 @@ class AccessTab(Base):
         css = read("master.css"); self.assertIn("body.master{--bg:#fff;--p1:#fff;", css); self.assertIn("background:#fff;color:var(--ink)}", css)
         self.assertNotIn("#ffc21a", read("maccess.css"))      # no light-on-dark colours left in the account list
 
+    def test_the_functions_are_folded_under_their_product_and_listed_like_the_account_page(self):
+        mjs = read("maccess.js")
+        for need in ("async function functionsList", "mx-pfold", "FOLDOPEN", "api/license/admin/options?product=", "Part of every plan", "mainFold"): self.assertIn(need, mjs, need)
+        self.assertNotIn("function functionsCard", mjs)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

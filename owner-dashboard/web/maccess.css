@@ -103,3 +103,9 @@
 .mx-filter.need{animation:mxgentle 2.6s ease-in-out infinite}.mx-filter option{background:#ffffff;color:#f5efe4}
 .mx-bar .mx-gear{flex:none;width:44px;height:44px;border:1px solid rgba(255,194,26,.3);border-radius:12px}
 @media(prefers-reduced-motion:reduce){.mx-filter.need{animation:none}}
+
+/* the functions of a product: folded under it, listed with what each does and its price */
+.mx-pfold{padding:4px 0 8px 0;border-bottom:1px solid rgba(255,194,26,.08)}.mx-pfold[hidden]{display:none}
+.mx-chev{flex:none;width:34px;height:34px;border:1px solid rgba(255,194,26,.3);border-radius:10px}.mx-chev svg{width:16px;height:16px;transition:transform .15s}.mx-chev.on svg{transform:rotate(180deg)}
+.mx-frs{display:flex;flex-direction:column;gap:6px;margin:4px 0 6px}.mx-fr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:10px 12px;border:1px solid rgba(255,194,26,.18);border-radius:12px;cursor:pointer}
+.mx-fr input{width:22px;height:22px;margin:2px 0 0;accent-color:#f7a21b}.mx-ft b{display:block;font-size:15px}.mx-ft small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}.mx-fp{font-size:13px;color:var(--gold);text-align:right;max-width:8em}
