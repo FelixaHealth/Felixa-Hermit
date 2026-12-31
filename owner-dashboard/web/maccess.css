@@ -74,3 +74,25 @@
 .mx-ctop{display:flex;align-items:center;gap:10px;margin:0 0 8px}.mx-ctop b{font-size:17px}.mx-ctop .mx-back{width:38px;height:38px;border:1px solid rgba(255,194,26,.3);border-radius:10px}.mx-ctop .mx-back svg{width:18px;height:18px}
 .mx-f.jump{cursor:pointer;position:relative;padding-right:22px;border-radius:8px}.mx-f.jump:hover,.mx-f.jump:focus-visible{background:rgba(255,194,26,.08);outline:none}
 .mx-f.jump .go{position:absolute;right:6px;top:50%;width:8px;height:8px;border-right:2px solid var(--gold);border-top:2px solid var(--gold);transform:translateY(-50%) rotate(45deg);opacity:.8}
+
+/* buttons are not coloured: dark glass with a thin frame. A button that needs you is highlighted and blinks gently; approval, time and money blink faster and brighter. */
+@keyframes mxgentle{0%,100%{border-color:rgba(255,194,26,.45);box-shadow:0 0 0 0 rgba(255,194,26,0),inset 0 1px 0 rgba(255,255,255,.08)}50%{border-color:rgba(255,194,26,.95);box-shadow:0 0 12px 1px rgba(255,194,26,.28),inset 0 1px 0 rgba(255,255,255,.12)}}
+@keyframes mxurgent{0%,100%{border-color:rgba(255,150,40,.55);box-shadow:0 0 0 0 rgba(255,138,31,0),inset 0 1px 0 rgba(255,255,255,.08)}50%{border-color:#ffb347;box-shadow:0 0 18px 3px rgba(255,138,31,.55),inset 0 1px 0 rgba(255,255,255,.18);background:rgba(255,138,31,.14)}}
+.mx-b,.mx-sv,.mx-big,.mx-save,.mx-plus,.mx-sm{height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,194,26,.4);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--ink);font:600 15px/1 inherit;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 rgba(0,0,0,.45)}
+.mx-b:hover,.mx-sv:hover,.mx-big:hover,.mx-save:hover,.mx-sm:hover{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,194,26,.14),rgba(255,194,26,.04))}
+.mx-big.yes,.mx-save,.mx-plus{border-color:rgba(255,194,26,.7);color:var(--ink)}.mx-plus{width:44px;padding:0}.mx-save{height:40px}
+.mx-b.need,.mx-saverow[data-dirty] .mx-sv,.mx-big.yes,.mx-pc.need{animation:mxgentle 2.6s ease-in-out infinite}
+.mx-b.urg,.mx-pc.urg,.mx-big.yes.urg,.mx-n.urg{animation:mxurgent .9s ease-in-out infinite}
+.mx-n.urg{border-radius:8px}
+.mx-pc{border-color:rgba(255,194,26,.25)}.mx-pc.on{background:rgba(255,194,26,.14);border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,194,26,.35)}
+.mx-pc.urg:not(.on){color:#ffb347}.mx-pc.need:not(.on){color:var(--ink)}
+.mx-conf.yes{background:rgba(255,194,26,.14);border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,194,26,.25)}
+.mx-n.hot:not(.urg) .mx-light{animation-duration:2.6s}.mx-n.urg .mx-light{animation:mxblink .6s ease-in-out infinite;width:9px;height:9px;top:-3px;right:-3px}
+/* the Needs you rows, the extra cards */
+.mx-needsbox{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.mx-nd{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid rgba(255,150,40,.35);border-radius:12px;background:rgba(255,138,31,.05)}
+.mx-nd .mx-n{flex:none;width:30px;height:30px}.mx-ndt{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}.mx-ndact{display:flex;gap:6px;align-items:center;flex:none}.mx-ndact .mx-b{height:36px;padding:0 14px;font-size:14px}
+.mx-codeout{display:flex;align-items:center;gap:8px;margin-top:8px}.mx-codeout code{flex:1;font-size:20px;letter-spacing:.12em;color:var(--gold);user-select:all}
+.mx-tpl{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.mx-k .mx-sub{white-space:nowrap}.mx-k .mx-b{height:34px;padding:0 12px;font-size:13px}
+.mx-saverow .mx-b{flex:1}
+@media(prefers-reduced-motion:reduce){.mx-b,.mx-sv,.mx-big,.mx-pc,.mx-n.urg,.mx-n .mx-light{animation:none!important}}
+.mx-sm{height:36px;padding:0 14px;font-size:13.5px}.mx-tpl .mx-sm{height:34px;padding:0 12px}
