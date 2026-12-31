@@ -96,3 +96,5 @@
 .mx-saverow .mx-b{flex:1}
 @media(prefers-reduced-motion:reduce){.mx-b,.mx-sv,.mx-big,.mx-pc,.mx-n.urg,.mx-n .mx-light{animation:none!important}}
 .mx-sm{height:36px;padding:0 14px;font-size:13.5px}.mx-tpl .mx-sm{height:34px;padding:0 12px}
+.mx-prow{flex-wrap:wrap}.mx-pact{display:flex;gap:6px;align-items:center;flex:none}
+.mx-prow .mx-kn{flex:1 1 130px;min-width:0}.mx-prow .mx-sub{white-space:normal}
