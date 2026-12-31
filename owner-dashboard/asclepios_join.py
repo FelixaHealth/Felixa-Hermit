@@ -26,7 +26,7 @@ def invite(pid: int, email: str, by: str) -> dict:
     space = A.space(pid)
     u = store.get_owner(email)
     if u and u["is_owner"]:
-        raise ValueError("An owner rates every space already")
+        raise ValueError("An owner rates every project already")
     if not u:
         store.put_owner(email, auth.hash_password(auth.new_token()), None, is_owner=False)
         with A.db() as c:
