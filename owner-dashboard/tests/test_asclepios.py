@@ -367,7 +367,7 @@ class Routes(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/asclepios/projects", {"name": "p"}, rater)[0], 403)
         self.assertEqual(self.call("POST", "/api/asclepios/projects", {"name": "p"}, owner)[0], 200)
         self.assertEqual(self.call("GET", "/api/asclepios/results?a=RTR-001&b=RTR-002", headers=rater)[0], 404)
-        self.assertEqual(self.call("POST", "/api/asclepios/limits", {"key": "calm", "value": 5}, rater)[0], 403)
+        self.assertEqual(self.call("POST", "/api/asclepios/limits", {"key": "reply", "value": 5}, rater)[0], 403)
         s, d, _ = self.call("GET", "/api/asclepios/next", headers=rater)
         self.assertEqual(s, 200); self.assertEqual(d["item"]["messages"][-1]["n"], d["item"]["n"])
         self.assertEqual(self.call("GET", "/api/asclepios/chat?id=%d" % d["item"]["chat"], headers=rater)[0], 404)
