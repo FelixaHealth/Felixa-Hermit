@@ -337,6 +337,10 @@ class AccessTab(Base):
         for need in ("api/license/admin/needs", "api/license/admin/need-done", "api/license/admin/mail", "api/license/admin/note", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/ledger", "api/license/admin/wizard", "api/purchases", "api/addons", "/members/role", "/invites/revoke", "function needsPanel", 'fact("E-mail", o.contact_email || "–", "email")'): self.assertIn(need, mjs, need)
         self.assertIn("@keyframes mxgentle", css); self.assertIn("@keyframes mxurgent", css); self.assertIn("animation:mxurgent .9s", css); self.assertIn("animation:mxgentle 2.6s", css)
 
+    def test_a_screen_kept_open_loads_new_pages_by_itself(self):
+        js = read("sidemenu.js")
+        for need in ("async function autoUpdate", "visibilitychange", "pageshow", "setInterval(autoUpdate", "Update ready: tap to load"): self.assertIn(need, js, need)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
