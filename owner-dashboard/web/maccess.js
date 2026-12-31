@@ -11,7 +11,7 @@
     star: "M12 3l2.800 5.700 6.200.9-4.500 4.400 1 6.200L12 17.200 6.500 20.200l1-6.200L3 9.600l6.200-.9z", key: "M14.500 9.500a4.500 4.500 0 1 1-1.300-3.200L21 14.100V17h-2.900v-1.700h-1.700V13.600h-1.700L11 11.900",
     phone: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2", out: "M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9",
     pause: "M8 5v14M16 5v14", play: "M8 5v14l11-7z", check: "M5 12l5 5L20 7", x: "M6 6l12 12M18 6L6 18", edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", box: "M3 5h18v4H3zM5 9v10h14V9M10 13h4",
-    trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", gear: "M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.500-2-3.400-2.300 1a7.600 7.600 0 0 0-2.600-1.500L14 2.600h-4l-.5 2.500A7.600 7.600 0 0 0 6.900 6.600l-2.300-1-2 3.400 2 1.500a7.700 7.700 0 0 0 0 3l-2 1.500 2 3.400 2.300-1a7.600 7.600 0 0 0 2.600 1.500l.5 2.500h4l.5-2.500a7.600 7.600 0 0 0 2.600-1.500l2.300 1 2-3.400z",
+    open: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", gear: "M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.500-2-3.400-2.300 1a7.600 7.600 0 0 0-2.600-1.500L14 2.600h-4l-.5 2.500A7.600 7.600 0 0 0 6.900 6.600l-2.300-1-2 3.400 2 1.500a7.700 7.700 0 0 0 0 3l-2 1.500 2 3.400 2.300-1a7.600 7.600 0 0 0 2.600 1.500l.5 2.500h4l.5-2.500a7.600 7.600 0 0 0 2.600-1.500l2.300 1 2-3.400z",
   };
   const icon = (d) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.9"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true"); const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); s.append(p); return s; };
   const ibtn = (d, title, cls, fn) => { const b = el("button", "mx-i " + (cls || "")); b.type = "button"; b.title = title; b.setAttribute("aria-label", title); b.append(icon(d)); b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); fn(e); }); return b; };
@@ -115,12 +115,16 @@
     no.addEventListener("click", (e) => { e.stopPropagation(); back(); });
     acts.append(yes, no); yes.focus();
   }
-  function drawActs(acts, r) {
+  function drawActs(acts, r, inCard) {                                      // the icons of one account: in its row while it is closed, in its card while it is open
     acts.textContent = "";
-    const back = () => drawActs(acts, r), again = async () => { await load(); };
+    if (OPEN === r.id && !inCard) return;
+    const back = () => drawActs(acts, r, inCard), again = async () => { await load(); };
     if (r.pending && OPEN !== r.id) {                                       // open: the same two actions are the big buttons below
       const q0 = r.pending[0]; acts.append(ibtn(IC.check, "Approve", "go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }));
       acts.append(ibtn(IC.x, "Deny", "bad", () => ask(acts, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)));
+    }
+    if (inCard) {
+      if (!r.standalone) acts.append(ibtn(IC.open, "Open the folder", "", () => { location.href = "organization.html?org=" + encodeURIComponent(r.id); }));
     }
     if (r.standalone) return;
     const o = r.o;
@@ -218,7 +222,7 @@
     const sel = el("select", "mx-plan"); sel.setAttribute("aria-label", "Plan"); for (const [v, t] of plans) { const op = el("option", "", t); op.value = v; sel.append(op); }
     if (renew) sel.value = RENEW_FOR[(r.o || {}).price_period] || "days30";
     const row = el("div", "mx-decrow"), ok = el("button", "mx-big yes", "Approve"), no = el("button", "mx-big", "Deny"); ok.type = no.type = "button";
-    const gear = ibtn(IC.gear, "All settings", "mx-gear", () => { location.href = q ? "licences.html?req=" + encodeURIComponent(q.id) + "&approve=1" : "licences.html?setup=" + encodeURIComponent(r.id); });
+    const gear = ibtn(IC.gear, "All settings of the plan", "mx-gear", () => { location.href = q ? "licences.html?req=" + encodeURIComponent(q.id) + "&approve=1" : "licences.html?setup=" + encodeURIComponent(r.id); });
     const fail = (e) => { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; ok.disabled = no.disabled = false; ok.textContent = "Approve"; };
     ok.addEventListener("click", async () => {
       ok.disabled = no.disabled = true; ok.textContent = "…";
@@ -239,6 +243,7 @@
   function detail(r) {
     const d = el("div", "mx-d");
     { const dec = decision(r); if (dec) d.append(dec); }
+    { const bar = el("div", "mx-cardacts"); drawActs(bar, r, true); if (bar.children.length) d.append(bar); }
     if (r.standalone) {
       const x = r.req, g = el("div", "mx-facts");
       g.append(fact("Name", x.name), fact("E-mail", x.email || "–"), fact("Asked", day(x.ts)), fact("App", r.apps.join(" · ")));
