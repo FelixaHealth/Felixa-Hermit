@@ -19,7 +19,7 @@ def _state(who) -> dict:
 def _admin() -> dict:
     chosen, seen = A.raters(), set(A.rated())
     lab = set(T.teachers())
-    return {"chats": [{"id": x["id"], "title": x["title"], "n": len(x["messages"])} for x in A.chats()],
+    return {"chats": A.labelled(), "projects": A.projects(),
             "people": [{"email": e, "rater_id": T.rater_id(e), "on": e in chosen, "rated": e in seen, "owner": bool((store.get_owner(e) or {"is_owner": 0})["is_owner"])} for e in sorted(lab | chosen | seen)],
             "limits": A.limits(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
 
@@ -48,6 +48,8 @@ def get(h, p: str, who) -> bool:
             h._err(404, "Not found"); return True
         if p == "/api/asclepios/admin":
             h._json(200, _admin()); return True
+        if p == "/api/asclepios/calendar":
+            h._json(200, {"sittings": [{**x, "rater_id": T.rater_id(x["email"])} for x in A.sittings()]}); return True
         if p == "/api/asclepios/results":
             h._json(200, A.results(_email(q.get("a", "")), _email(q.get("b", "")))); return True
     except LookupError:
@@ -60,20 +62,26 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/raters", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/raters", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
         b = h._body(limit=MAX_BODY)
         if p == "/api/asclepios/step1":
-            A.save_step1(who[0], int(b.get("chat")), int(b.get("n")), b.get("codes"), b.get("note"), bool(b.get("unsure")))
+            A.save_step1(who[0], int(b.get("chat")), int(b.get("n")), b.get("codes"), b.get("note"), bool(b.get("unsure")), int(b.get("secs") or 0))
         elif p == "/api/asclepios/lock":
             A.lock(who[0])
         elif p == "/api/asclepios/chats":
             if b.get("invented") is not True:
                 raise ValueError("Tick the box: invented chats only")
-            A.add_chat(b.get("title") or "", b.get("text") or "")
+            A.add_chat(b.get("title") or "", b.get("text") or "", b.get("project"), b.get("day"), b.get("kind"), b.get("env"))
             store.audit(who[0], "asclepios.chat.add", None, "")
+        elif p == "/api/asclepios/chats/labels":
+            A.label_chat(int(b.get("id")), b.get("project"), b.get("day"), b.get("kind"), b.get("env"))
+        elif p == "/api/asclepios/projects":
+            A.add_project(b.get("name"))
+        elif p == "/api/asclepios/projects/delete":
+            A.delete_project(int(b.get("id")))
         elif p == "/api/asclepios/chats/delete":
             A.delete_chat(int(b.get("id")))
             store.audit(who[0], "asclepios.chat.delete", None, str(b.get("id")))

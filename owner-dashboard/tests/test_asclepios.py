@@ -145,6 +145,36 @@ class Derived(Base):
             self.assertEqual(c.execute("SELECT COUNT(*) FROM items").fetchone()[0], 0)
 
 
+class Projects(Base):
+    def test_labels_come_from_the_upload_and_the_messages(self):
+        pid = A.add_project("Base camp")
+        cid = A.add_chat("x", CHAT, pid, "2026-03-01", "voice", "  lunar   analogue ")
+        x = A.labelled()[0]
+        self.assertEqual({k: x[k] for k in ("project", "day", "kind", "env", "n", "speakers", "start", "minutes")},
+                         {"project": pid, "day": "2026-03-01", "kind": "voice", "env": "lunar analogue", "n": 5, "speakers": 2, "start": "09:00", "minutes": 360})
+        with self.assertRaises(ValueError):
+            A.delete_project(pid)
+        A.label_chat(cid, 0, "", "text", "office")
+        A.delete_project(pid)
+        self.assertEqual((A.projects(), A.labelled()[0]["env"]), ([], "office"))
+        for bad in ((0, "1 March", "text", ""), (0, "", "video", "")):
+            with self.assertRaises(ValueError):
+                A.label_chat(cid, *bad)
+        with self.assertRaises(LookupError):
+            A.add_chat("y", CHAT, 99)
+
+    def test_sittings_split_at_a_long_pause(self):
+        cid = A.add_chat("x", CHAT)
+        real = time.time
+        try:
+            for at, n, secs in ((1000, 1, 40), (1100, 2, 60), (1200, 2, 5000), (9000, 3, 30)):
+                time.time = lambda: at
+                A.save_step1("a@x.org", cid, n, NO, "", False, secs)
+        finally:
+            time.time = real
+        self.assertEqual([(s["messages"], s["secs"], s["start"], s["end"]) for s in A.sittings()], [(1, 30, 8970, 9000), (2, 700, 960, 1200)])
+
+
 class Routes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -188,6 +218,10 @@ class Routes(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/asclepios/chats", {"title": "t", "text": CHAT}, owner)[0], 400)      # not ticked as invented
         self.assertEqual(self.call("POST", "/api/asclepios/chats", {"title": "t", "text": CHAT, "invented": True}, owner)[0], 200)
         self.assertEqual(self.call("GET", "/api/asclepios/admin", headers=rater)[0], 404)
+        self.assertEqual(self.call("GET", "/api/asclepios/calendar", headers=rater)[0], 404)
+        self.assertEqual(self.call("GET", "/api/asclepios/calendar", headers=owner)[0], 200)
+        self.assertEqual(self.call("POST", "/api/asclepios/projects", {"name": "p"}, rater)[0], 403)
+        self.assertEqual(self.call("POST", "/api/asclepios/projects", {"name": "p"}, owner)[0], 200)
         self.assertEqual(self.call("GET", "/api/asclepios/results?a=RTR-001&b=RTR-002", headers=rater)[0], 404)
         self.assertEqual(self.call("POST", "/api/asclepios/limits", {"key": "calm", "value": 5}, rater)[0], 403)
         s, d, _ = self.call("GET", "/api/asclepios/next", headers=rater)
