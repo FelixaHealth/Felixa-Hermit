@@ -203,7 +203,7 @@ class ManageAccess(Base):
         return s, a
 
     def test_the_menu_and_the_page_say_manage_access_and_the_folder_has_its_controls(self):
-        self.assertIn('["licences", "Manage Access", "licences.html"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
+        self.assertIn('["access", "Manage Access", "./#access"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
         self.assertIn("<h1>Manage Access</h1>", read("licences.html"))
         hub, hjs = read("licences.html"), read("licences.js")
         for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"', 'id="a-price"'):
@@ -258,6 +258,76 @@ class ManageAccess(Base):
             self.assertIn("Felixa Health team", body)
             for hidden in ("Hermit engine", "Claude login", "engine_claude", "claude_login", "the master", "Master"):
                 self.assertNotIn(hidden, body, f"{plan}: customer mail names {hidden}")
+
+
+class AccessTab(Base):
+    """Manage Access is the tab after Overview: one row per account, with usage, activity and keys behind its name."""
+    def admin(self, path):
+        return self.call("GET", path, headers=self.owner())
+
+    def row(self, org):
+        return next(o for o in self.admin("/api/license/admin/overview")[1]["orgs"] if o["org_id"] == org)
+
+    def test_the_tab_sits_after_overview_and_the_files_are_served(self):
+        idx, js, css = read("index.html"), read("master.js"), read("master.css")
+        self.assertLess(idx.index('data-v="master"'), idx.index('data-v="access"')); self.assertLess(idx.index('data-v="access"'), idx.index('data-v="orgs"'))
+        for need in ('id="accesspane"', 'id="mx"', "maccess.js", "maccess.css"): self.assertIn(need, idx, need)
+        self.assertIn("access: 'access'", js); self.assertIn("window.maccess.show()", js); self.assertIn('data-tab="access"', css)
+        for f in ("maccess.js", "maccess.css"): self.assertEqual(self.call("GET", "/" + f)[0], 200, f)
+        mjs = read("maccess.js")
+        for need in ("api/license/admin/usage", "api/license/admin/activity", "api/license/admin/events/read", "api/license/admin/remove-org", "api/license/admin/archive-org", "mx-light"):
+            self.assertIn(need, mjs, need)
+        for tab in ("Usage", "Activity", "Keys"): self.assertIn(tab, mjs, tab)
+        for need in ("api/keys/admin/set", "api/keys/add", "api/keys/grant", "Add the key", "Replace the key", "FelixaRowX"): self.assertIn(need, mjs, need)      # a key is added from a list, replaced or taken away in the row
+        self.assertNotIn("Change keys", mjs); self.assertIn('href="./#access"', read("keys.html")); self.assertIn("vinfo", read("keys.html"))       # the long text sits behind an "i"
+
+    def test_a_key_is_added_to_an_account_from_the_list_and_taken_away_again(self):
+        org = self.signup()["org_id"]; o = self.owner()
+        s, k, _ = self.call("POST", "/api/keys/add", {"kind": "radar_source", "label": "Radar main", "secret": "radar-secret-12345"}, headers=o); self.assertEqual(s, 200, k)
+        def grants(): return [g for key in self.call("GET", "/api/keys", headers=o)[1]["keys"] if key["id"] == k["id"] for g in key["grants"]]
+        self.assertEqual(self.call("POST", "/api/keys/grant", {"id": k["id"], "org_id": org, "workplace_id": 0, "allowed": True}, headers=o)[0], 200)
+        self.assertEqual([(g["org_id"], g["workplace_id"]) for g in grants()], [(org, 0)])
+        self.assertEqual(self.call("POST", "/api/keys/grant", {"id": k["id"], "org_id": org, "workplace_id": 0, "allowed": False}, headers=o)[0], 200); self.assertEqual(grants(), [])
+        self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "secret": "AIzaFakeKeyForTests1234567890"}, headers=o)[0], 200)
+        self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "remove": True}, headers=o)[0], 200)
+
+    def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
+        js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
+        self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
+        self.assertIn("access-count", read("maccess.js"))
+
+    def test_the_overview_rows_carry_the_report_total_and_the_first_day(self):
+        d = self.signup(); org = d["org_id"]
+        r = self.row(org); self.assertEqual(r["reports_total"], 0); self.assertIsNotNone(r["first_seen"])
+        self.admin_set(org, limits={"week": None, "month": None, "year": None})
+        self.assertEqual(self.use(d["token"], 3)[0], 200); self.assertEqual(self.use(d["token"], 2)[0], 200)
+        self.assertEqual(self.row(org)["reports_total"], 5)
+
+    def test_usage_is_counted_by_day_week_and_month(self):
+        d = self.signup(); org = d["org_id"]; self.admin_set(org, limits={"week": None, "month": None, "year": None})
+        self.use(d["token"], 4)
+        for unit, count in (("day", 14), ("week", 12), ("month", 12)):
+            s, u, _ = self.admin(f"/api/license/admin/usage?org_id={org}&unit={unit}"); self.assertEqual(s, 200, u)
+            self.assertEqual((u["unit"], len(u["points"]), u["total"], sum(p["n"] for p in u["points"]), u["points"][-1]["n"]), (unit, count, 4, 4, 4), unit)
+        self.assertEqual(self.admin(f"/api/license/admin/usage?org_id={org}&unit=year")[1]["unit"], "day")
+        self.assertEqual(self.admin("/api/license/admin/usage?org_id=nobody")[0], 404)
+        self.assertEqual(self.call("GET", f"/api/license/admin/usage?org_id={org}")[0], 401)
+        self.assertIn(self.call("GET", f"/api/license/admin/usage?org_id={org}", headers=self.viewer())[0], (401, 403, 404))
+
+    def test_the_activity_lists_this_account_only_newest_first(self):
+        a = self.signup(); b = self.signup()
+        s, d, _ = self.admin(f"/api/license/admin/activity?org_id={a['org_id']}"); self.assertEqual(s, 200, d)
+        items = d["items"]; self.assertTrue(items); self.assertEqual([i["ts"] for i in items], sorted((i["ts"] for i in items), reverse=True))
+        self.assertTrue(any(i["kind"] == "signup" for i in items))
+        self.assertFalse(any(b["org_id"] in i["text"] for i in items))
+        self.assertEqual(self.admin("/api/license/admin/activity?org_id=nobody")[0], 404)
+
+    def test_reading_one_account_leaves_the_news_of_the_others_unread(self):
+        a = self.signup(); b = self.signup()
+        self.assertEqual(self.call("POST", "/api/license/admin/events/read", {"org_id": a["org_id"]}, headers=self.owner())[0], 200)
+        ev = self.events(); mine = [e for e in ev if e["org_id"] == a["org_id"]]; other = [e for e in ev if e["org_id"] == b["org_id"]]
+        self.assertTrue(mine and other); self.assertTrue(all(e["read"] for e in mine)); self.assertFalse(any(e["read"] for e in other))
+        self.assertEqual(self.call("POST", "/api/license/admin/events/read", {}, headers=self.owner())[0], 200); self.assertTrue(all(e["read"] for e in self.events()))
 
 
 class ModelsPage(Base):
