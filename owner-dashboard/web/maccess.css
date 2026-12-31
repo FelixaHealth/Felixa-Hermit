@@ -98,3 +98,8 @@
 .mx-sm{height:36px;padding:0 14px;font-size:13.5px}.mx-tpl .mx-sm{height:34px;padding:0 12px}
 .mx-prow{flex-wrap:wrap}.mx-pact{display:flex;gap:6px;align-items:center;flex:none}
 .mx-prow .mx-kn{flex:1 1 130px;min-width:0}.mx-prow .mx-sub{white-space:normal}
+
+.mx-bar{overflow:visible}.mx-sel{position:relative;flex:1;min-width:0;display:block}.mx-sel::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);transform:translateY(-70%) rotate(45deg);pointer-events:none}.mx-filter{width:100%;min-width:0;height:44px;padding:0 38px 0 14px;border-radius:12px;border:1px solid rgba(255,194,26,.4);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--ink);font:600 16px/1 inherit;appearance:none;-webkit-appearance:none;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 rgba(0,0,0,.45)}
+.mx-filter.need{animation:mxgentle 2.6s ease-in-out infinite}.mx-filter option{background:#17130b;color:#f5efe4}
+.mx-bar .mx-gear{flex:none;width:44px;height:44px;border:1px solid rgba(255,194,26,.3);border-radius:12px}
+@media(prefers-reduced-motion:reduce){.mx-filter.need{animation:none}}
