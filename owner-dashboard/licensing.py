@@ -1628,6 +1628,16 @@ def _stored_profile(c, org_id: str) -> dict:
     return d if isinstance(d, dict) else {}
 
 
+def _is_mine(c, org_id: str, name: str, email: str) -> bool:
+    """An account of the owner: its contact or a member has an owner's e-mail, or its name is Master (or starts with the word Master)."""
+    owners = {r[0].lower() for r in c.execute("SELECT email FROM users WHERE is_owner=1").fetchall()}
+    if (email or "").lower() in owners:
+        return True
+    if owners and any((r[0] or "").lower() in owners for r in c.execute("SELECT email FROM memberships WHERE org_id=?", (org_id,)).fetchall()):
+        return True
+    return bool(re.match(r"(?i)^(master|mater)\b", name or ""))
+
+
 def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     now = _now() if now is None else now
     o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
@@ -1642,7 +1652,7 @@ def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     return {"org_id": org_id, "org_name": o["name"], "plan": o["plan"], "region": o["region"], "state": state, "reason": reason, "trial_ends": lic["trial_ends"], "paid_until": lic["paid_until"],
             "suspended": bool(lic["suspended"]), "limits": _limits_of(lic), "used": _used(c, org_id, now), "price_cents": lic["price_cents"], "price_period": lic["price_period"],
             "currency": lic["currency"], "next_charge": lic["next_charge"], "balance_cents": bal, "installs": inst[0], "last_seen": inst[1], "pay_note": lic["pay_note"],
-            "testing": bool(o["test_readers"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "vip_until": lic["vip_until"], "wizard": wizard_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
+            "testing": bool(o["test_readers"]), "mine": _is_mine(c, org_id, o["name"], lic["contact_email"]), "contact_email": lic["contact_email"], "contact_name": lic["contact_name"], "profile": _stored_profile(c, org_id), "features": features_of(lic), "vip_until": lic["vip_until"], "wizard": wizard_switches(c, org_id), "wizard_functions": [{"key": k, "label": l, "description": d} for k, l, d in WIZARD_FUNCTIONS], "engine": lic["engine"], "engine_models": models_of(lic) + ([PHANTOM] if _phantom_on(c, org_id) else []), "setup": lic["setup"], "product": product_of(lic), "app": product_of(lic),
             "removal_requested": lic["removal_requested"], "removal_note": lic["removal_note"], "removed": lic["removed"],
             "owner_org": org_id in owner_org_ids(c),
             "reports_total": c.execute("SELECT COALESCE(SUM(n),0) FROM lic_use WHERE org_id=?", (org_id,)).fetchone()[0],
