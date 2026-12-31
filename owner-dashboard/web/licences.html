@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plans and prices · Felixa Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css?v=2"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="sidemenu.css?v=24"><script src="sidemenu.js?v=25" defer></script></head>
 <body>
-<header><div class="brand">Felixa Master</div><span class="who" id="who">Plans and prices</span><a class="link" href="subscriptions.html">Subscriptions</a><a class="link" href="appdocs.html">App documentation</a><a class="link" href="./#access">Manage Access</a></header>
+<header><div class="brand">Felixa Master</div><span class="who" id="who">Plans and prices</span></header>
 <main>
-<div class="ahead"><h1>Plans and prices</h1><span id="helpslot"></span></div>
+<h1 class="sr">Plans and prices</h1>
 <p id="msg" class="notice" role="status" hidden></p>
 
 <section class="asec" id="a-need" aria-labelledby="h-req" hidden>
@@ -24,57 +24,61 @@
  <div id="orgcards" class="acards"></div>
 </section>
 
-<section class="asec" id="a-vip" aria-labelledby="h-vip">
- <h2 id="h-vip">Personal use <span class="vpill">Felixa VIP</span></h2>
- <div class="vhead"><b id="vip-state"></b><details class="vinfo"><summary aria-label="About Felixa VIP">i</summary><div>
-  <p>One person, one page: the Radar with the microphone. Paid by card on Stripe. Add somebody by hand for a gift or a payment you got another way.</p>
-  <p id="vip-setup"></p></div></details></div>
- <form id="vipform" novalidate><input id="vip-email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="off" required><input id="vip-days" type="number" min="1" max="3650" value="31" aria-label="Days" title="Days"><button class="primary" type="submit">Add</button></form>
- <div id="viplist" class="rows"></div>
+<div class="pp-top"><nav class="pp-tabs" id="pptabs" role="tablist" aria-label="Plans and prices"><button type="button" role="tab" data-p="new" aria-selected="true">Defaults</button><button type="button" role="tab" data-p="prices" aria-selected="false">Prices</button><button type="button" role="tab" data-p="vip" aria-selected="false">VIP</button><button type="button" role="tab" data-p="history" aria-selected="false">History <span class="count" id="pphist"></span></button></nav><span id="helpslot"></span></div>
+
+<section class="pp-p" data-p="new" id="a-settings" aria-label="What a new account starts with">
+ <div class="pp-card">
+  <div class="pp-line"><label class="pp-switch"><input type="checkbox" id="selfsignup"><span>Customers set up an organisation from the app</span></label><details class="pp-i"><summary title="About sign-up" aria-label="About sign-up">i</summary><p class="muted">You get a notice each time somebody sets one up.</p></details></div>
+ </div>
+ <div class="pp-card">
+  <div class="pp-line"><h2 id="h-set">Starts with</h2><details class="pp-i"><summary title="About the reader" aria-label="About the reader">i</summary><p class="muted">Which reader the app uses to read chats. Claude login is the default while Hermit is in testing. Organisations that already exist keep their own reader.</p></details></div>
+  <label class="pp-f">Product<select id="prod-def" aria-label="Product"></select></label>
+  <form id="defengform" novalidate>
+   <label class="pp-f">Reader<select id="deng"></select></label>
+   <button class="primary pp-save" type="submit">Save the reader</button>
+  </form>
+ </div>
+ <div class="pp-card">
+  <div class="pp-line"><h2>Functions</h2><details class="pp-i"><summary title="About the functions" aria-label="About the functions">i</summary><p class="muted">Organisations that already exist keep their own options.</p></details></div>
+  <form id="deffeatform" novalidate>
+   <fieldset class="feat"><legend class="sr">Options a new organisation starts with</legend>
+    <div class="feats" id="deffeats"></div>
+    <div class="btns"><button type="button" class="fall" data-for="deffeats" data-v="1">All on</button> <button type="button" class="fall" data-for="deffeats" data-v="0">All off</button> <button class="primary pp-save" type="submit">Save the default</button></div>
+   </fieldset>
+  </form>
+ </div>
 </section>
 
-<details class="afold aold" id="a-old" hidden><summary>Earlier requests <span class="count" id="oldcount"></span></summary><div id="oldlist" class="rows"></div></details>
+<section class="pp-p" data-p="prices" id="a-price" aria-label="Price list on the request form" hidden>
+ <div class="pp-card">
+  <div class="pp-line"><h2>Price list</h2><details class="pp-i"><summary title="About the price list" aria-label="About the price list">i</summary><p class="muted">Shown to everyone on the request form. An option with no price reads "Included". New analysis is part of every plan. You set every price: nothing is filled in for you.</p></details></div>
+  <form id="priceform" novalidate>
+   <div class="pp-row"><label class="pp-f">Product<select id="pl-prod" aria-label="Product"></select></label><label class="pp-f pp-cur">Currency<input id="pl-cur" maxlength="3" size="4" aria-label="Currency"></label></div>
+   <div class="tablewrap"><table id="pricetable"><thead><tr><th>Option</th><th>Offered on the form</th><th>Price</th><th>Per</th></tr></thead><tbody id="pricerows"></tbody></table></div>
+   <div class="btns"><button class="primary pp-save" type="submit">Save the price list</button></div>
+  </form>
+ </div>
+</section>
 
-<details class="card removed" id="removedcard" hidden>
- <summary>Removed organisations <span class="count" id="remcount"></span></summary>
- <p class="muted">Removed by you. They are locked for good and every device says so. The ledger, the audit log and the usage counts are kept.</p>
- <div id="remlist" class="rows"></div>
-</details>
+<section class="pp-p" data-p="vip" id="a-vip" aria-label="Felixa VIP" hidden>
+ <div class="pp-card">
+  <div class="pp-line"><h2 id="h-vip">Felixa VIP</h2><b id="vip-state"></b><details class="pp-i"><summary title="About Felixa VIP" aria-label="About Felixa VIP">i</summary><div class="muted"><p>One person, one page: the Radar with the microphone. Paid by card on Stripe. Add somebody by hand for a gift or a payment you got another way.</p><p id="vip-setup"></p></div></details></div>
+  <form id="vipform" novalidate><input id="vip-email" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="off" required><input id="vip-days" type="number" min="1" max="3650" value="31" aria-label="Days" title="Days"><button class="primary" type="submit">Add</button></form>
+  <div id="viplist" class="rows"></div>
+ </div>
+</section>
 
-<details class="afold" id="a-settings"><summary>Settings for new organizations</summary>
- <h2 id="h-set" class="sr">Setup</h2>
- <label class="chk"><input type="checkbox" id="selfsignup"> Customers may set up an organisation from the app (you get a notice each time)</label>
- <label class="inl">Defaults for <select id="prod-def" aria-label="Product"></select></label>
- <form id="defengform" novalidate>
-  <label class="inl">Reader a new organisation starts with <select id="deng"></select></label> <button class="primary" type="submit">Save the reader</button>
-  <p class="muted">Which reader the app uses to read chats. Claude login is the default while Hermit is in testing. Organisations that already exist keep their own reader.</p>
- </form>
- <form id="deffeatform" novalidate>
-  <fieldset class="feat"><legend>Options a new organisation starts with</legend>
-   <p class="muted">Organisations that already exist keep their own options.</p>
-   <div class="feats" id="deffeats"></div>
-   <div class="btns"><button type="button" class="fall" data-for="deffeats" data-v="1">All on</button> <button type="button" class="fall" data-for="deffeats" data-v="0">All off</button> <button class="primary" type="submit">Save the default</button></div>
-  </fieldset>
- </form>
-
-</details>
-
-<details class="afold" id="a-price"><summary>Price list on the request form</summary>
- <p class="muted">Shown to everyone on the request form. An option with no price reads "Included". New analysis is part of every plan. You set every price: nothing is filled in for you.</p>
- <form id="priceform" novalidate>
-  <label class="inl">Product <select id="pl-prod" aria-label="Product"></select></label> <label class="inl">Currency <input id="pl-cur" maxlength="3" size="4" aria-label="Currency"></label>
-  <div class="tablewrap"><table id="pricetable"><thead><tr><th>Option</th><th>Offered on the form</th><th>Price</th><th>Per</th></tr></thead><tbody id="pricerows"></tbody></table></div>
-  <div class="btns"><button class="primary" type="submit">Save the price list</button></div>
- </form>
-
-</details>
-
-<details class="afold" id="a-events"><summary>Events <span class="count" id="evcount"></span></summary>
- <h2 id="h-ev" class="sr">Events</h2>
- <div class="btns"><button type="button" id="readall">Mark all as read</button></div>
- <div id="evrows" class="rows"></div>
-
-</details>
+<section class="pp-p" data-p="history" aria-label="History" hidden>
+ <div class="pp-card" id="a-old" hidden><h2>Earlier requests <span class="count" id="oldcount"></span></h2><div id="oldlist" class="rows"></div></div>
+ <div class="pp-card" id="removedcard" hidden>
+  <div class="pp-line"><h2>Removed organisations <span class="count" id="remcount"></span></h2><details class="pp-i"><summary title="About removed organisations" aria-label="About removed organisations">i</summary><p class="muted">Removed by you. They are locked for good and every device says so. The ledger, the audit log and the usage counts are kept.</p></details></div>
+  <div id="remlist" class="rows"></div>
+ </div>
+ <div class="pp-card" id="a-events">
+  <div class="pp-line"><h2 id="h-ev">Events <span class="count" id="evcount"></span></h2><button type="button" id="readall" class="pp-small">Mark all as read</button></div>
+  <div id="evrows" class="rows"></div>
+ </div>
+</section>
 </main>
 <dialog id="setupdlg" aria-labelledby="sd-h">
  <form id="setupform" novalidate>

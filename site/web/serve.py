@@ -80,11 +80,13 @@ def vip_rewrite(data, path, door=VIP_PREFIX):
     if path in ("/login.html", "/join.html"):                      # its script sends the visitor on: it has to be the copy that knows this address
         for nm in (b"/gate-login.js", b"/gate-join.js"): rest = rest.replace(b'src="' + nm, b'src="' + door.encode() + nm)
     return head + sep + rest
-HA_MOVES = (('"/manifest.webmanifest', '"%s/manifest.webmanifest'), ('"/icons/', '"%s/icons/'), ("register('/sw.js')", "register('%s/sw.js')"), ("location.replace('/')", "location.replace('%s/')"))
+HA_MOVES = (('"/manifest.webmanifest', '"%s/manifest.webmanifest'), ('"/icons/', '"%s/icons/'), ("register('/sw.js')", "register('%s/sw.js')"), ("location.replace('/')", "location.replace('%s/')"),
+            ("? '/wizard/' : '/';", "? '/wizard/' : '%s/';"),                 # after a sign-in the page sends the visitor to the app of its own address, not to the website
+            ("location.href = '/login.html#account'", "location.href = '%s/login.html#account'"))
 
 def hermit_rewrite(data, path, prefix):
     """The sign-in page and its script name a few root addresses that belong under the app's path (the manifest, the icons, the service worker, the app itself). Nothing else is changed."""
-    if path not in ("/login.html", "/join.html", "/gate-login.js"): return data
+    if path not in ("/login.html", "/join.html", "/gate-login.js", "/gate-join.js"): return data
     t = data.decode("utf-8", "replace")
     for old, new in HA_MOVES: t = t.replace(old, new % prefix)
     return t.encode("utf-8")

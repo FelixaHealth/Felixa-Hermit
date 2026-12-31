@@ -44,6 +44,15 @@ class HermitProxy(unittest.TestCase):
         js = self.ask("GET", "/gate-login.js?v=6")[1].decode()
         self.assertEqual(js, "location.replace('/hermit/try/'); register('/hermit/try/sw.js'); fetch('/api/x')")
         st, _, r = self.ask("GET", "/__open"); self.assertEqual((st, r.getheader("Location")), (302, "/hermit/try/"))
+    def test_after_a_sign_in_the_page_leads_to_the_app_and_not_to_the_website(self):
+        import os
+        web = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "owner-dashboard", "web")
+        for name, prefix in (("gate-login.js", "/hermit/app"), ("gate-login.js", "/vip"), ("gate-join.js", "/hermit/app")):
+            src = open(os.path.join(web, name), encoding="utf8").read()
+            out = s.hermit_rewrite(src.encode(), "/" + name, prefix).decode()
+            self.assertNotIn(": '/';", out, name); self.assertNotIn("location.href = '/login.html", out, name)
+            if name == "gate-login.js": self.assertIn("? '/wizard/' : '" + prefix + "/';", out)
+            else: self.assertIn("'" + prefix + "/login.html#account'", out)
     def test_the_bare_path_gets_its_slash_and_the_site_keeps_its_own_pages(self):
         st, _, r = self.ask("GET", "/hermit/try"); self.assertEqual((st, r.getheader("Location")), (301, "/hermit/try/"))
         self.ask("GET", "/healthz"); self.ask("GET", "/hermit/"); self.assertEqual(SEEN, [])
