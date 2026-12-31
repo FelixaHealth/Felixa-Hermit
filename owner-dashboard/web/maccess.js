@@ -11,7 +11,7 @@
     star: "M12 3l2.800 5.700 6.200.9-4.500 4.400 1 6.200L12 17.200 6.500 20.200l1-6.200L3 9.600l6.200-.9z", key: "M14.500 9.500a4.500 4.500 0 1 1-1.300-3.200L21 14.100V17h-2.900v-1.700h-1.700V13.600h-1.700L11 11.900",
     phone: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2", out: "M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9",
     pause: "M8 5v14M16 5v14", play: "M8 5v14l11-7z", check: "M5 12l5 5L20 7", x: "M6 6l12 12M18 6L6 18", edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", box: "M3 5h18v4H3zM5 9v10h14V9M10 13h4",
-    back: "M15 5l-7 7 7 7", copy: "M9 9h10v11H9zM5 15V4h10", open: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", gear: "M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.500-2-3.400-2.300 1a7.600 7.600 0 0 0-2.600-1.500L14 2.600h-4l-.5 2.500A7.600 7.600 0 0 0 6.900 6.600l-2.300-1-2 3.400 2 1.500a7.700 7.700 0 0 0 0 3l-2 1.500 2 3.400 2.300-1a7.600 7.600 0 0 0 2.600 1.500l.5 2.500h4l.5-2.500a7.600 7.600 0 0 0 2.600-1.500l2.300 1 2-3.400z",
+    back: "M15 5l-7 7 7 7", chev: "M6 9l6 6 6-6", copy: "M9 9h10v11H9zM5 15V4h10", open: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", gear: "M12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM19.400 13.500a7.700 7.700 0 0 0 0-3l2-1.500-2-3.400-2.300 1a7.600 7.600 0 0 0-2.600-1.500L14 2.600h-4l-.5 2.500A7.600 7.600 0 0 0 6.900 6.600l-2.300-1-2 3.400 2 1.500a7.700 7.700 0 0 0 0 3l-2 1.500 2 3.400 2.300-1a7.600 7.600 0 0 0 2.600 1.500l.5 2.500h4l.5-2.500a7.600 7.600 0 0 0 2.600-1.500l2.300 1 2-3.400z",
   };
   const icon = (d) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.9"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true"); const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); s.append(p); return s; };
   const ibtn = (d, title, cls, fn) => { const b = el("button", "mx-i " + (cls || "")); b.type = "button"; b.title = title; b.setAttribute("aria-label", title); b.append(icon(d)); b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); fn(e); }); return b; };
@@ -26,7 +26,7 @@
   const AUDIT = { "lic.set": "Settings changed", "lic.remove": "Removed", "lic.restore": "Brought back", "lic.archive": "Archived", "lic.unarchive": "Taken out of the archive", "lic.request_approve": "Request approved", "lic.request_deny": "Request denied", "lic.activate": "Device added", "lic.activate_owner": "Device added with the owner code", "lic.vip": "Felixa VIP time added", "lic.edit": "Details edited", "lic.wizard": "Wizard functions changed", "lic.workplace": "Workplace changed", "lic.code": "Code made", "lic.ledger": "Money entry recorded", "source.remove": "Key removed", "source.set": "Key saved", "key.approve": "Key request approved", "key.deny": "Key request denied", "purchase.deciphier": "Decipher purchase recorded", "addon.on": "Product switched on", "addon.off": "Product switched off", "lic.setup_confirm": "Set-up confirmed" };
   const plain = (it) => { if (it.kind !== "audit") return it.text; const m = it.text.match(/^[^:]*:\s*(\S+)\s*(.*)$/); if (!m) return it.text; return (AUDIT[m[1]] || m[1].replace(/[._]/g, " ")) + (m[2] ? " (" + m[2] + ")" : ""); };
 
-  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0, NOTE = "", PAGE = 0, PRODUCTS = {}, GO = null, REQS = [], WANT = "", WANTF = "", ORGSTAT = { total: 0, active: 0, by: {} };
+  let ROWS = [], FILTER = "all", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0, NOTE = "", PAGE = 0, PRODUCTS = {}, GO = null, REQS = [], FOLDOPEN = {}, WANT = "", WANTF = "", ORGSTAT = { total: 0, active: 0, by: {} };
 
   /* what asks for the owner: the Master lists it (and mails it again until it is marked done); new customers, devices and wishes come from the news */
   const NEEDKIND = { request: { ic: "inbox", card: "info" }, setup: { ic: "setup", card: "info" }, ending: { ic: "clock", card: "plan", orange: true }, unpaid: { ic: "coin", card: "payments", orange: true }, removal: { ic: "out", card: "info", orange: true }, keyreq: { ic: "key", card: "keys" } };
@@ -309,14 +309,25 @@
     }, "Limits"));
     return box;
   }
-  function functionsCard(r) {
-    const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true; const wiz = !!(o.profile && o.profile.plan === "personal" && o.wizard_functions), keys = wiz ? o.wizard_functions.map((f) => f.key) : (PRODUCTS[o.product || "hermit"] || {}).feature_keys || Object.keys(o.features || {}), have = (wiz ? o.wizard : o.features) || {}, names = wiz ? Object.fromEntries(o.wizard_functions.map((f) => [f.key, f.label])) : FLABEL, bx = {};
-    const ticks = el("div", "mx-ticks");
-    for (const k of keys) { const l = el("label", "mx-tk"), c = el("input"); c.type = "checkbox"; c.checked = have[k] !== false; bx[k] = c; l.append(c, el("span", "", names[k] || k)); ticks.append(l); }
-    const all = el("div", "mx-allrow"); for (const [t, v] of [["All on", true], ["All off", false]]) { const b = el("button", "mx-sm", t); b.type = "button"; b.addEventListener("click", () => { for (const k of keys) bx[k].checked = v; }); all.append(b); }
-    box.append(el("div", "mx-ctop", ""), all, ticks, msg); box.firstChild.append(el("b", "", "Functions"));
+  const PERW = { month: "per month", year: "per year", once: "one time", days60: "every 60 days", days90: "every 90 days", months6: "every 6 months" };
+  /* the functions of one product, listed like the account's own page: name, what it does, and whether it is included or priced */
+  async function functionsList(r) {
+    const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
+    const wiz = !!(o.profile && o.profile.plan === "personal" && o.wizard_functions), product = o.product || "hermit";
+    let items = [], cur = o.currency || "USD";
+    if (wiz) items = o.wizard_functions.map((f) => ({ key: f.key, label: f.label, description: f.description }));
+    else { let cat = { items: [] }; try { cat = await get("api/license/admin/options?product=" + encodeURIComponent(product)); } catch (e) { /* the plain names are used */ } cur = cat.currency || cur; const by = Object.fromEntries((cat.items || []).map((i) => [i.key, i])); items = ((PRODUCTS[product] || {}).feature_keys || Object.keys(o.features || {})).map((k) => by[k] || { key: k, label: FLABEL[k] || k }); }
+    const have = (wiz ? o.wizard : o.features) || {}, bx = {}, list = el("div", "mx-frs");
+    for (const it of items) {
+      const l = el("label", "mx-fr"), c = el("input"); c.type = "checkbox"; c.checked = have[it.key] !== false; bx[it.key] = c;
+      const t = el("span", "mx-ft"); t.append(el("b", "", it.label || FLABEL[it.key] || it.key)); if (it.description) t.append(el("small", "", it.description));
+      const tag = it.key === "analysis" ? "Part of every plan" : it.price_cents ? money(it.price_cents, cur) + " " + (PERW[it.period] || "") : "Included";
+      l.append(c, t, el("span", "mx-fp", tag)); list.append(l);
+    }
+    const all = el("div", "mx-allrow"); for (const [t, v] of [["All on", true], ["All off", false]]) { const b = el("button", "mx-sm", t); b.type = "button"; b.addEventListener("click", () => { for (const k of Object.keys(bx)) bx[k].checked = v; }); all.append(b); }
+    box.append(all, list, msg);
     box.append(saveRow(r, msg, (m2) => {
-      const body = {}; for (const k of keys) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked;
+      const body = {}; for (const k of Object.keys(bx)) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked;
       return Object.keys(body).length ? (wiz ? { wizard: body } : { features: body }) : bad(m2, "Nothing changed.");
     }, "Functions"));
     return box;
@@ -375,13 +386,16 @@
       } else if (tab === "products") {
         /* what people can add on their own, one row each: the state, and one button that asks first */
         const wiz = !!(o.profile && o.profile.plan === "personal"), vipOn = (o.vip_until || 0) * 1000 >= Date.now(), phantomOn = (o.engine_models || []).includes("phantom"), n = o.decipher_qty || 0;
-        const prod = (name, sub, on, label, what, fn, ok) => {
-          const row = rowK(name, sub); row.classList.add("mx-prow"); row.append(el("span", "mx-pill " + (on ? "ok" : "off"), on ? "on" : "off"));
+        const prod = (name, sub, on, label, what, fn, ok, fold) => {
+          const row = rowK(name, sub); row.classList.add("mx-prow");
+          if (fold) { const key = r.id + ":" + name; fold.hidden = !FOLDOPEN[key]; const cv = ibtn(IC.chev, "Functions of " + name, FOLDOPEN[key] ? "on mx-chev" : "mx-chev", () => { fold.hidden = !fold.hidden; FOLDOPEN[key] = !fold.hidden; cv.classList.toggle("on", !fold.hidden); }); row.append(cv); }
+          row.append(el("span", "mx-pill " + (on ? "ok" : "off"), on ? "on" : "off"));
           if (fn) { const a = el("span", "mx-pact"), draw = () => { a.textContent = ""; const bt = el("button", "mx-b", label); bt.type = "button"; bt.addEventListener("click", () => ask(a, what, guard(async () => { await fn(); NOTE = ok || ""; await load(); }), draw)); a.append(bt); }; draw(); row.append(a); }
-          pane.append(row);
+          pane.append(row); if (fold) pane.append(fold);
         };
-        if (wiz) { prod("Wizard", "This is a Wizard account", true); pane.append(functionsCard(r)); }
-        else { prod((PRODUCTS[o.product || "hermit"] || {}).name || "Felixa Hermit", "The main product of this account", true); pane.append(functionsCard(r)); }
+        const mainFold = el("div", "mx-pfold"); mainFold.append(await functionsList(r));
+        if (wiz) prod("Wizard", "This is a Wizard account", true, "", "", null, "", mainFold);
+        else prod((PRODUCTS[o.product || "hermit"] || {}).name || "Felixa Hermit", "The main product of this account", true, "", "", null, "", mainFold);
         if (!wiz && (o.product || "hermit") === "hermit" && !r.personal) prod("Felixa Phantom", "Added on its own", phantomOn, phantomOn ? "Switch off" : "Switch on", phantomOn ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !phantomOn }), "Saved.");
         prod("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet", n > 0, n ? "Add one" : "Record", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 }), "Recorded.");
         prod("Felixa VIP", vipOn ? "Until " + day(o.vip_until) : "For one person", vipOn, "Give 31 days", "Give", () => { if (!o.contact_email) throw new Error("This account has no e-mail address."); return post("api/license/admin/vip", { email: o.contact_email, days: 31 }); }, "VIP added.");
