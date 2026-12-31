@@ -115,22 +115,19 @@
     no.addEventListener("click", (e) => { e.stopPropagation(); back(); });
     acts.append(yes, no); yes.focus();
   }
-  function drawActs(acts, r, inCard) {                                      // the icons of one account: in its row while it is closed, in its card while it is open
+  function drawActs(acts, r) {                                              // the icons of one account, at the level of its name, in a tiny frame; each change asks once before it is applied
     acts.textContent = "";
-    if (OPEN === r.id && !inCard) return;
-    const back = () => drawActs(acts, r, inCard), again = async () => { await load(); };
-    if (r.pending && OPEN !== r.id) {                                       // open: the same two actions are the big buttons below
+    const back = () => drawActs(acts, r), again = async () => { await load(); }, oops = (e) => { alert(e.message); back(); };
+    if (r.pending && OPEN !== r.id) {                                       // open: the same two actions are the buttons in the card
       const q0 = r.pending[0]; acts.append(ibtn(IC.check, "Approve", "go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }));
       acts.append(ibtn(IC.x, "Deny", "bad", () => ask(acts, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)));
-    }
-    if (inCard) {
-      if (!r.standalone) acts.append(ibtn(IC.open, "Open the folder", "", () => { location.href = "organization.html?org=" + encodeURIComponent(r.id); }));
     }
     if (r.standalone) return;
     const o = r.o;
     if (!r.pending && OPEN !== r.id && o.state === "setup") acts.append(ibtn(IC.check, "Set up", "go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }));
-    if (!r.ownerOrg) acts.append(ibtn(o.suspended && !r.archived ? IC.play : IC.pause, o.suspended ? "Resume" : "Pause", o.suspended ? "on" : "", async () => { try { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); } catch (e) { alert(e.message); } }));
-    acts.append(ibtn(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "on" : "", async () => { try { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); } catch (e) { alert(e.message); } }));
+    acts.append(ibtn(IC.open, "Open the folder", "", () => { location.href = "organization.html?org=" + encodeURIComponent(o.org_id); }));
+    if (!r.ownerOrg) acts.append(ibtn(o.suspended && !r.archived ? IC.play : IC.pause, o.suspended ? "Resume" : "Pause", o.suspended ? "on" : "", () => ask(acts, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back)));
+    acts.append(ibtn(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "on" : "", () => ask(acts, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back)));
     acts.append(ibtn(IC.edit, "Edit", "", () => { if (window.editDialog) window.editDialog({ id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }); }));
     if (!r.ownerOrg) acts.append(ibtn(IC.trash, "Remove", "bad", () => ask(acts, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); OPEN = null; await again(); }, back)));
   }
@@ -223,18 +220,17 @@
     if (renew) sel.value = RENEW_FOR[(r.o || {}).price_period] || "days30";
     const row = el("div", "mx-decrow"), ok = el("button", "mx-big yes", "Approve"), no = el("button", "mx-big", "Deny"); ok.type = no.type = "button";
     const gear = ibtn(IC.gear, "All settings of the plan", "mx-gear", () => { location.href = q ? "licences.html?req=" + encodeURIComponent(q.id) + "&approve=1" : "licences.html?setup=" + encodeURIComponent(r.id); });
-    const fail = (e) => { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; ok.disabled = no.disabled = false; ok.textContent = "Approve"; };
-    ok.addEventListener("click", async () => {
-      ok.disabled = no.disabled = true; ok.textContent = "…";
+    const fail = (e) => { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; };
+    const approve = async () => {
       try {
         const to = q ? q.email : r.o.contact_email;
-        if (renew) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "approve", plan: sel.value });
+        if (renew) { await post("api/license/admin/requests/decide", { request_id: q.id, decision: "approve", plan: sel.value }); NOTE = "Access given. " + to + " was e-mailed."; }
         else if (q) { const d = await post("api/license/admin/requests/decide", { request_id: q.id, decision: "approve", setup: { plan: sel.value } }); OPEN = d.org_id || null; NOTE = "Approved. The code was e-mailed to " + to + ". Code: " + d.code; }
         else { const d = await post("api/license/admin/setup/confirm", { org_id: r.id, setup: { plan: sel.value } }); NOTE = d.code_sent ? "Set up. The code was e-mailed to " + to + "." : "Set up. Give this code to the customer: " + d.code; }
-        if (renew) NOTE = "Access given. " + to + " was e-mailed.";
         await load();
-      } catch (e) { fail(e); }
-    });
+      } catch (e) { fail(e); throw e; }
+    };
+    ok.addEventListener("click", () => ask(row, "Approve", approve, back));
     const back = () => { row.textContent = ""; row.append(sel, ok, no, gear); };
     no.addEventListener("click", () => ask(row, "Deny", async () => { if (q) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); else { const rq = (await get("api/license/admin/requests")).requests.find((x) => x.org_id === r.id && x.status === "reviewing"); if (rq) await post("api/license/admin/requests/decide", { request_id: rq.id, decision: "deny" }); } NOTE = "Denied."; OPEN = null; await load(); }, back));
     back(); box.append(row, msg);
@@ -243,7 +239,6 @@
   function detail(r) {
     const d = el("div", "mx-d");
     { const dec = decision(r); if (dec) d.append(dec); }
-    { const bar = el("div", "mx-cardacts"); drawActs(bar, r, true); if (bar.children.length) d.append(bar); }
     if (r.standalone) {
       const x = r.req, g = el("div", "mx-facts");
       g.append(fact("Name", x.name), fact("E-mail", x.email || "–"), fact("Asked", day(x.ts)), fact("App", r.apps.join(" · ")));
