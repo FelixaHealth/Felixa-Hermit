@@ -388,6 +388,16 @@ class AccessTab(Base):
         self.assertIn('id="evsel"', idx); self.assertNotIn("class=\"chip evf\"", idx)
         self.assertIn("innerWidth <= 640 ? COLS.over", read("master.js"))
 
+    def test_an_added_product_that_is_on_unfolds_its_function_list(self):
+        mjs = read("maccess.js")
+        for need in ("async function catalogList", 'catalogList("phantom")', "phantomOn ? el(\"div\", \"mx-pfold\") : null"): self.assertIn(need, mjs, need)
+        self.assertIn(".mx-fr.ro{", read("maccess.css"))
+
+    def test_decipher_has_its_own_card_and_the_products_row_opens_it(self):
+        mjs = read("maccess.js")
+        for need in ('["decipher", "Decipher"]', 'tab === "decipher"', 'post("api/purchases", body)', 'GO("decipher")', 'get("api/price?days=30")'): self.assertIn(need, mjs, need)
+        self.assertNotIn('"Record", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 })', mjs)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
