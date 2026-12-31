@@ -28,8 +28,16 @@ class Rating(Base):
         A.set_limit("context", 1)
         self.assertEqual([m["n"] for m in A.extract("a@x.org", cid, 3)["messages"]], [2, 3])
 
-    def test_order_is_shuffled_and_stable_and_step2_waits_for_the_lock(self):
+    def test_messages_come_in_chat_order_and_step2_waits_for_the_lock(self):
         cid = A.add_chat("x", CHAT)
+        other = A.add_chat("y", CHAT)
+        size, seen = len(A.chat(cid)["messages"]), []
+        while item := A.next_item("b@x.org"):
+            seen.append((item["chat"], item["n"]))
+            A.save_step1("b@x.org", item["chat"], item["n"], dict.fromkeys(A.STEP1, "n"), "", False)
+        first = seen[0][0]
+        self.assertEqual(seen, [(c, n) for c in (first, cid + other - first) for n in range(1, size + 1)])
+        A.delete_chat(other)
         self.assertEqual(A.next_item("a@x.org")["n"], A.next_item("a@x.org")["n"])
         with self.assertRaises(ValueError):
             A.lock("a@x.org")

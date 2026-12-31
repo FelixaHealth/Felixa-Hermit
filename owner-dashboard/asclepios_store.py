@@ -144,8 +144,9 @@ def chat(cid: int) -> dict:
 
 
 # ---- step 1: one message at a time, later messages hidden
-def _order(email: str, cid: int, n: int) -> str:
-    return hashlib.sha256(f"{email.lower()}|{cid}|{n}".encode()).hexdigest()
+def _order(email: str, cid: int, n: int) -> tuple:
+    """Chats come in an order shuffled once for each rater; the messages of a chat come one after another, so later ones are never met first."""
+    return hashlib.sha256(f"{email.lower()}|{cid}".encode()).hexdigest(), n
 
 
 def _mine(c, email: str) -> dict:
@@ -179,7 +180,7 @@ def extract(email: str, cid: int, n: int) -> dict:
 
 
 def next_item(email: str):
-    """The next message not yet coded, in an order shuffled once for each rater."""
+    """The next message not yet coded: one chat at a time, its messages in order."""
     todo = [(x["id"], n) for x in chats() for n in range(1, len(x["messages"]) + 1)]
     with db() as c:
         mine = _mine(c, email)
