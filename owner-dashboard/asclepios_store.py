@@ -238,7 +238,8 @@ def step2(email: str, cid: int) -> dict:
         r = c.execute("SELECT marks, done FROM step2 WHERE email=? AND chat=?", (email.lower(), cid)).fetchone()
     codes = _codes(email, cid)
     return {"id": cid, "title": x["title"], "messages": [dict(m, n=i) for i, m in enumerate(x["messages"], 1)],
-            "codes": {str(n): v for n, v in codes.items()}, "marks": json.loads(r["marks"]) if r else {k: [] for k in MARKS} | {"msg": {}}, "done": bool(r and r["done"])}
+            "codes": {str(n): v for n, v in codes.items()},
+            "t": tension_marks(x["messages"], {n for n, v in codes.items() if v["tension"] == "y"}, limits()["silence"], limits()["reply"]), "marks": json.loads(r["marks"]) if r else {k: [] for k in MARKS} | {"msg": {}}, "done": bool(r and r["done"])}
 
 
 def _clean_marks(marks, size: int) -> dict:

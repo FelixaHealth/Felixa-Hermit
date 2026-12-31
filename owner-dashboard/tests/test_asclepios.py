@@ -38,6 +38,7 @@ class Rating(Base):
             A.step2("a@x.org", cid)
         A.lock("a@x.org")
         self.assertEqual(A.step2("a@x.org", cid)["id"], cid)
+        self.assertEqual(set(A.step2("a@x.org", cid)["t"]), {"T", "T'"})
         with self.assertRaises(ValueError):
             A.save_step1("a@x.org", cid, 1, NO, "", False)
         self.assertIsNone(A.previous_item("a@x.org"))
