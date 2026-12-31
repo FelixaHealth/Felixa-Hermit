@@ -12,10 +12,10 @@ import config
 
 PATH = os.environ.get("HERMIT_ASCLEPIOS_DB") or os.path.join(config.DATA, "asclepios.db")
 
-STEP1 = ("tension", "deesc", "incivility", "withdrawal", "scapegoat")
+STEP1 = ("tension", "incident", "escalation", "breakdown", "deesc")   # the same five questions for every message
+ATTACK = ("incident", "escalation")
 ANSWERS = ("y", "n", "c")                                   # yes, no, cannot classify
-MARKS = ("I", "E", "B", "end")
-PER_MSG = {"hostile": ("y", "n", "c"), "repair": ("none", "accepted", "rejected", "unanswered", "c"),
+PER_MSG = {"repair": ("none", "accepted", "rejected", "unanswered", "c"),
            "resp": ("supportive", "constructive", "neutral", "hostile", "none", "c"), "later": ("y", "n", "c"), "restored": ("y", "n", "c")}
 UNRESOLVED = "unresolved"
 # Starting values, adjustable until rater practice is done: (value, lowest, highest)
@@ -150,7 +150,11 @@ def _order(email: str, cid: int, n: int) -> tuple:
 
 
 def _mine(c, email: str) -> dict:
-    return {(r["chat"], r["n"]): r for r in c.execute("SELECT * FROM step1 WHERE email=?", (email.lower(),))}
+    return {(r["chat"], r["n"]): r for r in c.execute("SELECT * FROM step1 WHERE email=?", (email.lower(),)) if _whole(r["codes"])}
+
+
+def _whole(codes: str) -> bool:
+    return set(STEP1) <= set(json.loads(codes))
 
 
 def progress(email: str) -> dict:
@@ -191,8 +195,8 @@ def next_item(email: str):
 def previous_item(email: str, cid: int = 0, n: int = 0):
     """The unlocked message coded just before (cid, n); with no message given, the last one coded."""
     with db() as c:
-        rows = c.execute("SELECT chat, n FROM step1 WHERE email=? AND locked=0 ORDER BY seq", (email.lower(),)).fetchall()
-    keys = [(r["chat"], r["n"]) for r in rows]
+        rows = c.execute("SELECT chat, n, codes FROM step1 WHERE email=? AND locked=0 ORDER BY seq", (email.lower(),)).fetchall()
+    keys = [(r["chat"], r["n"]) for r in rows if _whole(r["codes"])]
     i = keys.index((cid, n)) if (cid, n) in keys else len(keys)
     return extract(email, *keys[i - 1]) if i > 0 else None
 
@@ -205,7 +209,10 @@ def save_step1(email: str, cid: int, n: int, codes, note: str, unsure: bool) -> 
         raise ValueError("Give the reason")
     extract(email, cid, n)
     with db() as c:
-        old = c.execute("SELECT locked, seq FROM step1 WHERE email=? AND chat=? AND n=?", (email.lower(), cid, n)).fetchone()
+        old = c.execute("SELECT locked, seq, codes FROM step1 WHERE email=? AND chat=? AND n=?", (email.lower(), cid, n)).fetchone()
+        if old and not _whole(old["codes"]):                    # answers to other questions: the message is rated afresh, and so is its chat's step 2
+            c.execute("DELETE FROM step2 WHERE email=? AND chat=?", (email.lower(), cid))
+            old = None
         if old and old["locked"]:
             raise ValueError("This answer is locked")
         seq = old["seq"] if old else c.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM step1 WHERE email=?", (email.lower(),)).fetchone()[0]
@@ -223,7 +230,7 @@ def lock(email: str) -> None:
 # ---- step 2: the whole conversation
 def _codes(email: str, cid: int) -> dict:
     with db() as c:
-        return {r["n"]: json.loads(r["codes"]) for r in c.execute("SELECT n, codes FROM step1 WHERE email=? AND chat=? AND locked=1", (email.lower(), cid))}
+        return {r["n"]: json.loads(r["codes"]) for r in c.execute("SELECT n, codes FROM step1 WHERE email=? AND chat=? AND locked=1", (email.lower(), cid)) if _whole(r["codes"])}
 
 
 def _opened(email: str, cid: int) -> dict:
@@ -238,20 +245,16 @@ def step2(email: str, cid: int) -> dict:
     with db() as c:
         r = c.execute("SELECT marks, done FROM step2 WHERE email=? AND chat=?", (email.lower(), cid)).fetchone()
     codes = _codes(email, cid)
+    lim = limits()
     return {"id": cid, "title": x["title"], "messages": [dict(m, n=i) for i, m in enumerate(x["messages"], 1)],
             "codes": {str(n): v for n, v in codes.items()},
-            "t": tension_marks(x["messages"], {n for n, v in codes.items() if v["tension"] == "y"}, limits()["silence"], limits()["reply"]), "marks": json.loads(r["marks"]) if r else {k: [] for k in MARKS} | {"msg": {}}, "done": bool(r and r["done"])}
+            "auto": marks_of(x["messages"], codes, lim["silence"], lim["reply"]), "marks": {"msg": json.loads(r["marks"]).get("msg", {}) if r else {}}, "done": bool(r and r["done"])}
 
 
 def _clean_marks(marks, size: int) -> dict:
     if not isinstance(marks, dict):
         raise ValueError("Bad request")
     out = {}
-    for k in MARKS:
-        v = marks.get(k) or []
-        if not isinstance(v, list) or not all(isinstance(n, int) and 1 <= n <= size for n in v):
-            raise ValueError("Bad request")
-        out[k] = sorted(set(v))
     out["msg"] = {}
     for key, v in (marks.get("msg") or {}).items():
         if not (str(key).isdigit() and 1 <= int(key) <= size and isinstance(v, dict)):
@@ -277,7 +280,7 @@ def missing(codes: dict, marks: dict) -> list:
     out = []
     for n, c in sorted(codes.items()):
         m = marks["msg"].get(str(n), {})
-        tense = c["tension"] == "y" or m.get("hostile") == "y"
+        tense = "y" in [c["tension"], *(c[k] for k in ATTACK)]
         short = (c["deesc"] == "y" and "repair" not in m) or (tense and "resp" not in m) \
             or (tense and m.get("resp") not in (None, "none", "c") and ("later" not in m or "restored" not in m))
         unclear = (m.get("unsure") or "c" in [m.get(f) for f in PER_MSG]) and not m.get("note", "").strip()
@@ -317,7 +320,29 @@ def exchanges(msgs: list, silence_hours: int) -> list:
     return out
 
 
-def tension_marks(msgs: list, tension: set, silence_hours: int, reply: int) -> dict:
+def marks_of(msgs: list, codes: dict, silence_hours: int, reply: int) -> dict:
+    """The marks, worked out from the five answers. In each exchange: T (and T') from tension with no attack before the incident; I the first incident;
+    E the first escalation after I; B the first breakdown. D is every calming message."""
+    yes = lambda k: sorted(n for n, v in codes.items() if v[k] == "y")
+    ex = exchanges(msgs, silence_hours)
+    attacks = {n for k in ATTACK for n in yes(k)}
+    out = {"I": [], "E": [], "B": [], "D": yes("deesc")}
+    onset = {}
+    for n in yes("incident"):
+        onset.setdefault(ex[n - 1], n)
+    out["I"] = sorted(onset.values())
+    for mark, key in (("E", "escalation"), ("B", "breakdown")):
+        first = {}
+        for n in yes(key):
+            if mark == "B" or (ex[n - 1] in onset and n > onset[ex[n - 1]]):
+                first.setdefault(ex[n - 1], n)
+        out[mark] = sorted(first.values())
+    early = {n for n in yes("tension") if n not in attacks}
+    t = tension_marks(msgs, set(yes("tension")), silence_hours, reply, early, onset)
+    return {**t, **out}
+
+
+def tension_marks(msgs: list, tension: set, silence_hours: int, reply: int, may_mark: set | None = None, onset: dict | None = None) -> dict:
     """T: the first tense message of an exchange that another person answers with tension, within `reply` messages of the same conversation (a direct reply always counts).
     T': every later tense message of that exchange. A tense message that gets no tense answer, with no T before it, carries neither mark."""
     ex, seen, t, later = exchanges(msgs, silence_hours), set(), [], []
@@ -333,10 +358,10 @@ def tension_marks(msgs: list, tension: set, silence_hours: int, reply: int) -> d
                 return True
         return False
 
-    for n in sorted(tension):
+    for n in sorted(tension if may_mark is None else may_mark):
         if ex[n - 1] in seen:
             later.append(n)
-        elif answered(n):
+        elif answered(n) and n < (onset or {}).get(ex[n - 1], n + 1):
             t.append(n)
             seen.add(ex[n - 1])
     return {"T": t, "T'": later}
@@ -376,27 +401,18 @@ def results(a: str, b: str) -> dict:
                 codes[k].append((ca[n][k], cb[n][k]))
                 if ca[n][k] != cb[n][k]:
                     differ(x, n, k, ca[n][k], cb[n][k])
+        if min(len(ca), len(cb)) == len(x["messages"]):
+            la, lb = marks_of(x["messages"], ca, silence, reply), marks_of(x["messages"], cb, silence, reply)
+            for k in marks:                                     # the marks follow from the answers, which are settled message by message
+                for i in range(max(len(la[k]), len(lb[k]))):
+                    marks[k].append((la[k][i] if i < len(la[k]) else None, lb[k][i] if i < len(lb[k]) else None))
         ma, mb = done.get((a, x["id"])), done.get((b, x["id"]))
         if ma is None or mb is None:
             continue
-        ta = tension_marks(x["messages"], {n for n, v in ca.items() if v["tension"] == "y"}, silence, reply)["T"]
-        tb = tension_marks(x["messages"], {n for n, v in cb.items() if v["tension"] == "y"}, silence, reply)["T"]
-        for k in marks:
-            la, lb = (ta, tb) if k == "T" else (ma[k], mb[k])
-            for i in range(max(len(la), len(lb))):
-                pa, pb = la[i] if i < len(la) else None, lb[i] if i < len(lb) else None
-                marks[k].append((pa, pb))
-                if k != "T" and pa != pb:                       # T follows from the tension codes, which are settled message by message
-                    differ(x, 0, f"{k}{i + 1}", pa, pb)
         for i in range(1, len(x["messages"]) + 1):
             va, vb = ma["msg"].get(str(i), {}), mb["msg"].get(str(i), {})
             for f in PER_MSG:
                 p, q = va.get(f), vb.get(f)
-                if f == "hostile":
-                    p, q = p or "n", q or "n"
-                    if p == q == "n":
-                        fields[f].append((p, q))
-                        continue
                 if p is None and q is None:
                     continue
                 fields[f].append((p or "-", q or "-"))

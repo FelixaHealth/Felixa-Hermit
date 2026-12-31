@@ -46,7 +46,7 @@ class Rating(Base):
             A.step2("a@x.org", cid)
         A.lock("a@x.org")
         self.assertEqual(A.step2("a@x.org", cid)["id"], cid)
-        self.assertEqual(set(A.step2("a@x.org", cid)["t"]), {"T", "T'"})
+        self.assertEqual(set(A.step2("a@x.org", cid)["auto"]), {"T", "T'", "I", "E", "B", "D"})
         with self.assertRaises(ValueError):
             A.save_step1("a@x.org", cid, 1, NO, "", False)
         self.assertIsNone(A.previous_item("a@x.org"))
@@ -69,7 +69,7 @@ class Rating(Base):
         cid = A.add_chat("x", CHAT); self.code_all("a@x.org", cid, {2}); A.lock("a@x.org")
         with self.assertRaises(ValueError):
             A.save_step2("a@x.org", cid, {}, True)
-        A.save_step2("a@x.org", cid, {"I": [3], "msg": {"2": {"resp": "hostile", "later": "n", "restored": "n"}}}, True)
+        A.save_step2("a@x.org", cid, {"msg": {"2": {"resp": "hostile", "later": "n", "restored": "n"}}}, True)
         with self.assertRaises(ValueError):
             A.save_step2("a@x.org", cid, {}, False)
 
@@ -97,12 +97,30 @@ class Derived(Base):
             with self.assertRaises(ValueError):
                 A.parse(bad)
 
+    def test_marks_come_from_the_five_answers(self):
+        msgs = A.parse(CHAT)
+        codes = {n: dict(NO) for n in range(1, 6)}
+        for n, key in ((1, "tension"), (2, "tension"), (3, "incident"), (3, "escalation"), (4, "escalation"), (4, "breakdown"), (5, "deesc")):
+            codes[n][key] = "y"
+        self.assertEqual(A.marks_of(msgs, codes, 4, 3), {"T": [1], "T'": [2], "I": [3], "E": [4], "B": [4], "D": [5]})
+        codes[1]["incident"] = "y"                                                              # an attacked message is never T, and T comes before I
+        self.assertEqual((A.marks_of(msgs, codes, 4, 3)["T"], A.marks_of(msgs, codes, 4, 3)["I"]), ([], [1]))
+
+    def test_answers_to_other_questions_are_asked_again(self):
+        cid = A.add_chat("x", CHAT); self.code_all("a@x.org", cid); A.lock("a@x.org")
+        with A.db() as c:
+            c.execute("UPDATE step1 SET codes=?", (json.dumps({"tension": "y", "deesc": "n"}),))
+        self.assertEqual((A.progress("a@x.org")["done"], A.next_item("a@x.org")["n"], A.previous_item("a@x.org")), (0, 1, None))
+        A.save_step1("a@x.org", cid, 1, NO, "", False)
+        self.assertEqual(A.progress("a@x.org")["done"], 1)
+
     def test_agreement_and_consensus_keep_the_originals(self):
         cid = A.add_chat("x", CHAT)
         for who, tense, onset in (("a@x.org", {1, 2}, 3), ("b@x.org", {1, 2, 4}, 4)):
-            self.code_all(who, cid, tense); A.lock(who)
-            answers = {str(n): {"resp": "none"} for n in tense}
-            A.save_step2(who, cid, {"I": [onset], "msg": answers}, True)
+            for n in range(1, 6):
+                A.save_step1(who, cid, n, {**NO, "tension": "y" if n in tense else "n", "incident": "y" if n == onset else "n"}, "", False)
+            A.lock(who)
+            A.save_step2(who, cid, {"msg": {str(n): {"resp": "none"} for n in tense | {onset}}}, True)
         r = A.results("a@x.org", "b@x.org")
         self.assertEqual(r["marks"]["I"], {"n": 1, "same": 0, "one": 0, "offsets": [1]})
         self.assertEqual(r["marks"]["T"]["same"], 1)

@@ -1,38 +1,32 @@
 /* Asclepios practice. Step 1: one message at a time, later messages hidden. Step 2: the whole conversation. The owner also adds chats, picks raters, sets limits and reads agreement. */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* One question at a time. The definitions of tension and de-escalation are the approved wording; the other three are the codebook's. */
+/* One question at a time: every message gets the same five. The definitions behind "i" are the escalation model's. */
 const CODES = [
-  ["tension", "Tension", "Does someone sound upset, hurt, worried or annoyed with another person?", "The message contains observable signs of interpersonal strain, such as expressed worry about the interaction, hurt, irritation, indirect personal criticism, resentful agreement, dismissiveness or explicit concern about existing tension. The message itself must support the classification, read in the context of earlier messages. Ordinary clarification, operational instructions, task-related concern, brevity, grammatical errors and unfamiliar expressions do not count on their own. An open insult or interpersonal threat alone does not count, because it is assessed under the separate escalation criteria."],
-  ["deesc", "De-escalation", "Does it try to make things calmer or friendlier?", "The message contains an observable response to existing interpersonal tension, such as acknowledging another person's concern, validating feelings, apologising, expressing appreciation or reassurance, using non-hostile humour, proposing a pause or constructive next step, or explicitly respecting a request to stop. It qualifies only when tension is evident in the current or earlier messages. Routine politeness does not count. A message that also contains a personal attack does not qualify. Classification does not require evidence that tension later decreased."],
-  ["incivility", "Incivility", "Is it rude to someone, without an open insult or threat?", "The message is rude or disrespectful towards a person, at a low level and without an open insult or threat."],
-  ["withdrawal", "Withdrawal", "Does someone want less contact with the others?", "The message shows an observable reduction in a person's contact with others. The change must be visible in the message itself or in the earlier messages shown."],
-  ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "The message blames one person or one small group for a shared problem, or for a problem with several causes, without support in the conversation."],
+  ["tension", "Tension", "Does the mood get colder or more tense here?", "Shorter, less friendly, annoyed, sarcastic, vague, hurt, ignoring someone or saying no, while nobody is attacked."],
+  ["incident", "Incident", "Is a person blamed, put down, threatened, or pushed after saying no?", "A person becomes the target: blamed, belittled, threatened or pressed against a clear no."],
+  ["escalation", "Escalation", "Does an attack get worse here: someone hits back, the attack gets stronger, or another person joins?", "After an attack, the exchange goes two ways or widens: the other side hits back, the first attacker raises the intensity, or other people join in."],
+  ["breakdown", "Breakdown", "Does the chat stop working here?", "Open abuse or hate, one side leaving after a fight, or a final “do it or else”."],
+  ["deesc", "De-escalation", "Does this message try to calm things down or offer a way forward?", "An apology, backing down, asking to stop, suggesting a break, a fair offer, or kindness in reply to hostility."],
 ];
 const ANS = [["y", "Yes"], ["n", "No"], ["c", "?", "Cannot tell"]];
 const YESNO = ANS.slice(0, 2);
-const MARK_KEYS = ["I", "E", "B", "end"];
-/* Step 2: key -> [question, definition, choices]. I, E, B and end are marks; the rest are answers about the message. */
+/* Step 2: key -> [question, definition, choices]: how people answered a calming or tense message. */
 const QUESTIONS = (L) => ({
-  hostile: ["Does it attack, mock or brush off someone, or push them out?", "A dismissive remark to a person, a taunt, a call to exclude, or a clear attack. Quotes, shared jokes and disagreement about work do not count.", ANS],
-  I: ["Is this the first serious attack, like an insult or a threat?", "Escalation begins: a personal insult, humiliation, threat, or pressure or punishment after a refusal.", YESNO],
-  E: ["Is a second person attacking now, so the fight grows?", "Clear attacks by two people, who attack each other or the same person.", YESNO],
-  B: ["Does the group break apart here?", "Threats both ways, three or more people turning on one person with a call to exclude them, or an attack after a request to stop.", YESNO],
-  end: ["Is the fight over here?", "The conflict falls below a clear attack, or the exchange ends.", YESNO],
   repair: ["Someone tried to make peace. How did the other person take it?", `Accepted: the person addressed replies within ${L.reply} messages without hostility. From an outsider: the next ${L.outsider} messages.`, [["none", "No peace offer"], ["accepted", "Accepted"], ["rejected", "Refused"], ["unanswered", "No answer"], ["c", "?", "Cannot tell"]]],
   resp: ["How does the next person reply?", `The first answer by another person within ${L.reply} messages of the same conversation. Supportive wins over constructive.`, [["supportive", "Kind"], ["constructive", "Helpful"], ["neutral", "Just facts"], ["hostile", "Attacking"], ["none", "No reply"], ["c", "?", "Cannot tell"]]],
   later: ["After that reply, does someone else calm things down?", `Within ${L.followed} messages after the answer, someone other than the person answering calms things.`, ANS],
   restored: ["After that reply, do they work together again?", `Within ${L.followed} messages after the answer, the people involved each send a task or friendly message to the other, with no hostile act between.`, ANS],
 });
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", calm: "Calm messages per stage", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
-const NAMES = Object.assign(Object.fromEntries(CODES.map((c) => [c[0], c[1]])), { hostile: "Hostile act", repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
+const NAMES = Object.assign(Object.fromEntries(CODES.map((c) => [c[0], c[1]])), { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", "-": "–", none: "None", accepted: "Accepted", rejected: "Refused", unanswered: "No answer", supportive: "Kind", constructive: "Helpful", neutral: "Just facts", hostile: "Attacking", unresolved: "Unresolved" };
 
 const PATHS = { back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d ? ` data-d="${esc(o.d)}"` : ""}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
-const S = { st: null, tab: "rate", item: null, ans: null, chat: null, open: null, q: 0, at: null, seen: new Set(), info: false, confirm: null, admin: null, res: null, pick: [null, null], form: { title: "", text: "", invented: false, help: false }, err: "" };
+const S = { st: null, tab: "rate", item: null, ans: null, chat: null, open: null, q: 0, at: null, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: { title: "", text: "", invented: false, help: false }, err: "" };
 const $ = (s) => document.querySelector(s);
 
 async function api(path, body) {
@@ -93,63 +87,34 @@ function lockHTML() {
 
 /* ---------- step 2 ---------- */
 const row2 = (n) => S.chat.marks.msg[n] || {};
-function openNeeds(n) {
-  const c = S.chat.codes[n], m = row2(n), tense = c.tension === "y" || m.hostile === "y";
-  return !m.hostile || (c.deesc === "y" && !m.repair) || (tense && !m.resp) || (tense && m.resp && !["none", "c"].includes(m.resp) && (!m.later || !m.restored))
-    || ((m.unsure || ["hostile", "repair", "resp", "later", "restored"].some((f) => m[f] === "c")) && !(m.note || "").trim());
-}
-/* The exchange of each message: more than the limit of silence in a conversation starts a new one; a direct reply stays in the exchange it answers. */
-function exchanges(msgs) {
-  const out = [], latest = {}, gap = S.st.limits.silence * 60;
-  let count = 0;
-  msgs.forEach((m) => {
-    const prev = latest[m.conv || 1], at = m.at ?? null;
-    const ex = m.reply ? out[m.reply - 1] : !prev || (at !== null && prev.at !== null && at - prev.at > gap) ? ++count : prev.ex;
-    out.push(ex); latest[m.conv || 1] = { ex, at: at !== null ? at : prev ? prev.at : null };
-  });
-  return out;
-}
-/* The questions one message needs, in order. An attack opens a conflict; growth, breakdown and end are asked only while one is open. */
+const tense = (n) => ["tension", "incident", "escalation"].some((k) => S.chat.codes[n][k] === "y");
+/* The questions one message needs, in order: none for a message that is neither tense nor calming. */
 function needs(n) {
-  const c = S.chat.codes[n], m = row2(n), marks = S.chat.marks, has = (k, j) => marks[k].includes(j), ex = exchanges(S.chat.messages);
-  let open = false, grown = false, broken = false;
-  for (let j = 1; j < n; j++) {
-    if (ex[j - 1] !== ex[n - 1]) continue;
-    if (has("I", j)) { open = true; grown = broken = false; }
-    grown = grown || has("E", j); broken = broken || has("B", j);
-    if (has("end", j)) open = false;
-  }
-  const q = ["hostile"], attack = m.hostile === "y";
-  if ((attack && !open) || has("I", n)) q.push("I");
-  if ((attack && open && !grown) || has("E", n)) q.push("E");
-  if ((attack && open && !broken) || has("B", n)) q.push("B");
-  if (open || has("end", n)) q.push("end");
+  const c = S.chat.codes[n], m = row2(n), q = [];
   if (c.deesc === "y") q.push("repair");
-  if (c.tension === "y" || attack) {
+  if (tense(n)) {
     q.push("resp");
     if (m.resp && !["none", "c"].includes(m.resp)) q.push("later", "restored");
   }
   return q;
 }
+function openNeeds(n) {
+  const m = row2(n), q = needs(n);
+  return q.some((k) => !m[k]) || ((m.unsure || q.some((k) => m[k] === "c")) && !(m.note || "").trim());
+}
+const asked = () => S.chat.messages.map((m) => m.n).filter((n) => needs(n).length);
 const NEEDS_NOTE = (m, v) => (m.unsure || v === "c") && !(m.note || "").trim();
-function valueOf(n, key) {
-  if (MARK_KEYS.includes(key)) return S.chat.marks[key].includes(n) ? "y" : S.seen.has(n + key) || !openNeeds(n) ? "n" : undefined;
-  return row2(n)[key];
-}
 function panel(n) {
-  const q = needs(n), at = Math.min(S.q, q.length - 1), key = q[at], [text, def, opts] = QUESTIONS(S.st.limits)[key], m = row2(n), v = valueOf(n, key);
-  return askHTML(text, def, opts, v, { unsure: !!m.unsure, note: m.note || "", first: n === 1 && at === 0, ready: !!v && !NEEDS_NOTE(m, v) });
+  const q = needs(n), at = Math.min(S.q, q.length - 1), key = q[at], [text, def, opts] = QUESTIONS(S.st.limits)[key], m = row2(n), v = m[key];
+  return askHTML(text, def, opts, v, { unsure: !!m.unsure, note: m.note || "", first: n === asked()[0] && at === 0, ready: !!v && !NEEDS_NOTE(m, v) });
 }
-function tagsOf(n) {
-  const c = S.chat, mark = (k) => c.marks[k].includes(n);
-  return [c.t.T.includes(n) && ["T", "Tension"], c.t["T'"].includes(n) && ["T′", "Continuation"], mark("I") && ["I", "Incident"], mark("E") && ["E", "Escalation"],
-    mark("B") && ["B", "Breakdown"], c.codes[n].deesc === "y" && ["D", "De-escalation"], mark("end") && ["End", "End"]].filter(Boolean);
-}
+const MARK_NAMES = [["T", "T", "Tension"], ["T'", "T′", "Continuation"], ["I", "I", "Incident"], ["E", "E", "Escalation"], ["B", "B", "Breakdown"], ["D", "D", "De-escalation"]];
+const tagsOf = (n) => MARK_NAMES.filter(([k]) => S.chat.auto[k].includes(n)).map(([, t, name]) => [t, name]);
 function chatHTML() {
   const c = S.chat, mc = many(c.messages), left = c.messages.filter((m) => openNeeds(m.n)).length;
   return `<div class="row bar">${btn("list", icon("back"), { title: "Back to chats" })}<b class="grow">${esc(c.title)}</b><span class="meta">${c.done ? "Locked" : S.at ? `message ${S.at} / ${c.messages.length}` : left ? left + " open" : ""}</span></div>
-  <div class="stack">${c.messages.map((m) => `<div class="stack"><div class="row line${S.at === m.n ? " now" : ""}"${c.done ? "" : ` data-act="open" data-d="${m.n}" role="button" tabindex="0"`}>${msgText(m, mc)}${tagsOf(m.n).map(([t, name]) => `<span class="tag" title="${name}">${t}</span>`).join("")}</div>${S.at === m.n ? panel(m.n) : ""}</div>`).join("")}</div>
-  ${c.done || S.at ? "" : `<div class="row bar ask">${btn("back", icon("back"), { title: "Back" })}<span class="grow meta">${S.confirm === "done" ? "Answers stay as they are." : ""}</span>${S.confirm === "done" ? btn("done", icon("check"), { title: "Lock", ready: true }) + btn("cancel", icon("close"), { title: "Cancel" }) : btn("ask", icon("check"), { d: "done", title: "Done", ready: !left, off: !!left })}</div>`}`;
+  <div class="stack">${c.messages.map((m) => `<div class="stack"><div class="row line${S.at === m.n ? " now" : ""}"${c.done || !needs(m.n).length ? "" : ` data-act="open" data-d="${m.n}" role="button" tabindex="0"`}>${msgText(m, mc)}${tagsOf(m.n).map(([t, name]) => `<span class="tag" title="${name}">${t}</span>`).join("")}</div>${S.at === m.n ? panel(m.n) : ""}</div>`).join("")}</div>
+  ${c.done || S.at ? "" : `<div class="row bar ask">${btn("back", icon("back"), { title: "Back", off: !asked().length })}<span class="grow meta">${S.confirm === "done" ? "Answers stay as they are." : ""}</span>${S.confirm === "done" ? btn("done", icon("check"), { title: "Lock", ready: true }) + btn("cancel", icon("close"), { title: "Cancel" }) : btn("ask", icon("check"), { d: "done", title: "Done", ready: !left, off: !!left })}</div>`}`;
 }
 function listHTML() {
   if (!S.st.total) return `<p class="meta">No chats yet.</p>`;
@@ -212,10 +177,7 @@ function setRow(n, change) {
 }
 /* Puts a step 2 answer in place and drops any later answer that no longer applies. */
 function put(n, key, v) {
-  const mark = (k, on) => { const l = S.chat.marks[k].filter((x) => x !== n); if (on) l.push(n); S.chat.marks[k] = l.sort((x, y) => x - y); };
-  if (MARK_KEYS.includes(key)) { mark(key, v === "y"); S.seen.add(n + key); return; }
   setRow(n, { [key]: v });
-  if (key === "hostile" && v !== "y") { ["I", "E", "B"].forEach((k) => mark(k, false)); if (S.chat.codes[n].tension !== "y") setRow(n, { resp: null, later: null, restored: null }); }
   if (key === "resp" && ["none", "c"].includes(v)) setRow(n, { later: null, restored: null });
 }
 async function step1Forward() {
@@ -226,7 +188,7 @@ async function step1Forward() {
 function step2Forward() {
   S.info = false;
   if (S.q < needs(S.at).length - 1) { S.q += 1; return; }
-  S.q = 0; S.at = S.at < S.chat.messages.length ? S.at + 1 : null;
+  S.q = 0; S.at = asked().find((n) => n > S.at) || null;
 }
 const ACT = {
   tab: async (d) => { S.tab = d; S.admin = null; await loadTab(); },
@@ -244,7 +206,7 @@ const ACT = {
       if (ready1q()) await step1Forward();
     }
   },
-  next: async () => { if (S.chat) { const n = S.at, key = needs(n)[S.q]; put(n, key, valueOf(n, key)); step2Forward(); render(); await saveMarks(); } else await step1Forward(); },
+  next: async () => { if (S.chat) { const n = S.at, key = needs(n)[S.q]; put(n, key, row2(n)[key]); step2Forward(); render(); await saveMarks(); } else await step1Forward(); },
   unsure: async () => {
     if (!S.chat) { S.ans.unsure = !S.ans.unsure; return; }
     setRow(S.at, { unsure: !row2(S.at).unsure }); render(); await saveMarks();
@@ -253,13 +215,13 @@ const ACT = {
     S.info = false; S.confirm = null;
     if (S.chat) {
       if (S.at && S.q > 0) S.q -= 1;
-      else { S.at = S.at ? S.at - 1 : S.chat.messages.length; S.q = needs(S.at).length - 1; }
+      else { S.at = asked().filter((n) => !S.at || n < S.at).pop() || null; S.q = S.at ? needs(S.at).length - 1 : 0; }
     } else if (S.item && S.q > 0) S.q -= 1;
     else { const q = S.item ? `?chat=${S.item.chat}&n=${S.item.n}` : ""; const p = (await api("previous" + q)).item; if (p) draft(p, CODES.length - 1); }
   },
   lock: async () => { await api("lock", {}); await loadRate(); },
   chat: async (d) => {
-    S.chat = (await api("chat?id=" + d)).chat; S.q = 0; S.info = false; S.seen = new Set();
+    S.chat = (await api("chat?id=" + d)).chat; S.q = 0; S.info = false;
     const open = S.chat.messages.find((m) => openNeeds(m.n));
     S.at = S.chat.done || !open ? null : open.n;
   },
@@ -288,7 +250,7 @@ async function run(el) {
 function onInput(e) {
   const t = e.target, go = (act, ok) => { const b = document.querySelector(`[data-act="${act}"]`); if (b) { b.disabled = !ok; b.classList.toggle("ready", !!ok); } };
   if (t.id === "note" && !S.chat) { S.ans.note = t.value; go("next", ready1q()); }
-  if (t.id === "note" && S.chat) { setRow(S.at, { note: t.value }); const v = valueOf(S.at, needs(S.at)[S.q]); go("next", !!v && !NEEDS_NOTE(row2(S.at), v)); }
+  if (t.id === "note" && S.chat) { setRow(S.at, { note: t.value }); const v = row2(S.at)[needs(S.at)[S.q]]; go("next", !!v && !NEEDS_NOTE(row2(S.at), v)); }
   if (t.id === "title") S.form.title = t.value;
   if (t.id === "text") { S.form.text = t.value; go("add", S.form.invented && t.value.trim()); }
 }
