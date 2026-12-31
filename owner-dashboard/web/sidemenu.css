@@ -179,3 +179,7 @@ dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-ra
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}}
 html,body{max-width:100%;overflow-x:clip}      /* the page never slides sideways */
 @media(max-width:640px){header{flex-wrap:wrap}}
+
+/* a key row: name, state, pencil and x on one line; the field opens under it only while a key is being changed */
+.krow.rd{padding-right:34px}.kicon{width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted,#777);cursor:pointer;display:grid;place-items:center;min-height:0!important}
+.kicon svg{width:15px;height:15px}.kicon:hover,.kicon:focus-visible{color:#ffc21a;background:rgba(255,194,26,.14)}.krow .keyform[hidden]{display:none}
