@@ -281,3 +281,5 @@ details.fold>summary::-webkit-details-marker{color:rgba(255,194,26,.3)}
 .tryit{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.tryh{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:700;letter-spacing:.02em}
 .tryit .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.tryit input[type=number]{width:84px;text-align:right}.tryit .calc{margin:8px 0 0}
 .tile .eic.big svg.pic{width:24px;height:24px}@media(max-width:700px){.tile .eic.big svg.pic{width:22px;height:22px}}
+body.master header{z-index:50}      /* the Organizations list opens above the tabs, never under them */
+@media(max-width:640px){.orgs-menu{position:static}.orgs-pop{position:fixed;left:8px;right:8px;width:auto;max-height:calc(100vh - 90px)}}      /* the list is as wide as the screen and never reaches past it */

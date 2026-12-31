@@ -393,7 +393,7 @@ class PersonalPrice(Base):
 
     def test_a_personal_account_has_every_wizard_function_on_and_master_can_switch_one_off(self):
         s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a); org = a["org_id"]
-        r = self.row(org); self.assertEqual(r["wizard"], {k: True for k in ("analysis", "upload", "live", "heated", "sentiment")}); self.assertEqual(len(r["wizard_functions"]), 5)
+        r = self.row(org); self.assertEqual(r["wizard"], {**{k: True for k in ("analysis", "upload", "live", "heated", "sentiment")}, "decipher": False}); self.assertEqual(len(r["wizard_functions"]), 6)      # Decipher is an option, off until switched on
         plan = L.plan_of(org)["features"]; self.assertTrue(plan["heated"] and plan["sentiment"] and plan["upload"] and plan["live"])
         s, d, _ = self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"sentiment": False}}, headers=self.owner()); self.assertEqual(s, 200, d)
         self.assertEqual(d["wizard"]["sentiment"], False); self.assertTrue(d["wizard"]["heated"])

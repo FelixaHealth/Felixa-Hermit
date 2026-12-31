@@ -36,9 +36,9 @@ function drawHead() {
   const o = ORG, box = $("ohead"); box.textContent = "";
   const left = el("div", "ohead-l");
   left.append(el("h1", "", o.org_name));
-  const bits = [(CAT && CAT.productName) || o.product, o.region, o.contact_email].filter(Boolean).join(" · ");
+  const bits = (PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email] : [(CAT && CAT.productName) || o.product, o.region, o.contact_email]).filter(Boolean).join(" · ");      // a user: the app, not the region
   left.append(el("div", "muted", bits));
-  { const p = o.profile || {}; [p.goals && p.goals.length ? "Goals: " + p.goals.join(", ") : "", p.detail ? "About the goal: " + p.detail : "", p.size ? "Group size: " + p.size + (p.estimate ? " (about " + p.estimate + ")" : "") : "", (p.admins != null || p.devices != null) ? "Admins: " + (p.admins ?? "?") + ", devices: " + (p.devices ?? "?") : "", p.features && p.features.length ? "Features asked for: " + p.features.join(", ") : ""].filter(Boolean).forEach(x => left.append(el("div", "muted", x))); }
+  { const p = o.profile || {}; [p.goals && p.goals.length ? "Goals: " + p.goals.join(", ") : "", p.detail ? "About the goal: " + p.detail : "", !PERSON && p.size ? "Group size: " + p.size + (p.estimate ? " (about " + p.estimate + ")" : "") : "", !PERSON && (p.admins != null || p.devices != null) ? "Admins: " + (p.admins ?? "?") + ", devices: " + (p.devices ?? "?") : "", !PERSON && p.features && p.features.length ? "Features asked for: " + p.features.join(", ") : ""].filter(Boolean).forEach(x => left.append(el("div", "muted", x))); }
   const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", paid until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : "Locked" + (o.reason ? " (" + String(o.reason).replace(/_/g, " ") + ")" : "");
   const right = el("div", "ohead-r"); right.append(el("span", "ostate " + o.state, state));
   right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
@@ -55,7 +55,7 @@ function drawWizardProducts() {
   for (const f of fns) {
     const lab = el("label", "chk ofeat"), cb = input("checkbox"); cb.checked = have[f.key] !== false; boxes[f.key] = cb;
     const t = el("span", "ot"); t.append(el("b", "", f.label), el("small", "muted", f.description));
-    lab.append(cb, t, el("span", "op", f.key === "analysis" ? "Part of every plan" : "Included")); grid.append(lab);
+    lab.append(cb, t, el("span", "op", f.key === "analysis" ? "Part of every plan" : f.key === "decipher" ? "Option" : "Included")); grid.append(lab);
   }
   box.append(grid);
   const row = el("div", "orow");
@@ -407,7 +407,7 @@ function userWords(root) {                                  // a person's folder
   while ((n = w.nextNode())) { const t = n.nodeValue; if (!/rganization/.test(t) || n.parentNode.closest("input,textarea,script,style")) continue; n.nodeValue = t.replace(/organizations/g, "users").replace(/Organizations/g, "Users").replace(/organization/g, "user").replace(/Organization/g, "User"); }
 }
 function show(f) {
-  if (!FOLDERS.includes(f) || (PERSON && f === "workplace")) f = "products";
+  if (!FOLDERS.includes(f) || (PERSON && ["workplace", "keys", "engines"].includes(f))) f = "products";
   for (const k of FOLDERS) { $("f-" + k).hidden = k !== f; const t = $("t-" + k); t.setAttribute("aria-selected", String(k === f)); t.tabIndex = k === f ? 0 : -1; }
   if (location.hash.slice(1) !== f) history.replaceState(null, "", "#" + f);
 }
@@ -427,7 +427,7 @@ async function load() {
   PERSON = ORG.plan === "VIP" || !!(ORG.profile && ORG.profile.plan === "personal");
   drawHead(); for (const k of FOLDERS) DRAW[k]();
   if (PERSON) {                                             // a user has no workplace; the words follow every redraw
-    $("t-workplace").hidden = true; const main = document.querySelector("main"); userWords(main);
+    $("t-workplace").hidden = true; $("t-keys").hidden = true; $("t-engines").hidden = true; const main = document.querySelector("main"); userWords(main);
     let busy = false; new MutationObserver(() => { if (busy) return; busy = true; userWords(main); busy = false; }).observe(main, { childList: true, subtree: true, characterData: true });
   }
   $("otabs").hidden = false; show(location.hash.slice(1));

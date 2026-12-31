@@ -175,3 +175,7 @@ dialog.hsm-jd{width:min(580px,94vw);padding:12px;margin:12vh auto auto;border-ra
 .hsm-dlg .msg.err{color:#ff9a3c}
 #hsm-user .msg:empty{display:none}
 .hsm-dlg select{width:100%;height:40px;padding:0 10px;margin-top:8px;border-radius:8px;border:1px solid var(--hsm-line);background:var(--hsm-p);color:var(--hsm-ink);font:inherit}.hsm-dlg form>input+input{margin-top:8px}
+/* on a phone every field is at least 16px, so the browser never zooms in when one is tapped and the screen keeps its size */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}}
+html,body{max-width:100%;overflow-x:clip}      /* the page never slides sideways */
+@media(max-width:640px){header{flex-wrap:wrap}}
