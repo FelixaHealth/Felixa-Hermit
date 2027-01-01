@@ -90,8 +90,8 @@ class T(unittest.TestCase):
             def _err(s, code, msg): s.sent = (code, msg)
             def _json(s, *a, **k): s.sent = (200, a)
             def _cookie(s, *a): return ("Set-Cookie", "x")
-        f = Fake(); f._finish("closed-admin@example.com"); self.assertEqual(f.sent[0], 403)
-        store.set_org_limits(oid, status="Active"); f = Fake(); f._finish("closed-admin@example.com"); self.assertEqual(f.sent[0], 200)
+        f = Fake(); f._finish("closed-admin@example.com"); self.assertEqual(f.sent[0], 401)      # a customer never signs in to Master, paused or not
+        store.set_org_limits(oid, status="Active"); f = Fake(); f._finish("closed-admin@example.com"); self.assertEqual(f.sent[0], 401)
 
 
 if __name__ == "__main__": unittest.main()

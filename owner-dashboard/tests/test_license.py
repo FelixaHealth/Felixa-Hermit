@@ -59,7 +59,9 @@ class Base(unittest.TestCase):
         return {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
 
     def owner(self): return self.sign_in("owner-lic@example.com", self.secret)
-    def viewer(self): return self.sign_in("viewer-lic@example.com", self.rsec)
+    def session(self, email):                         # a signed-in person made directly: a person who is neither the owner nor chosen for a lab cannot sign in to Master, so the owner-only routes are tried with a session of theirs
+        t = auth.new_token(); store.add_session(auth.token_hash(t), email, 12); return {"Cookie": "hermit_session=" + t}
+    def viewer(self): return self.session("viewer-lic@example.com")
     def bearer(self, tok): return {"Authorization": "Bearer " + tok}
 
     def signup(self, name=None, email=None, **kw):

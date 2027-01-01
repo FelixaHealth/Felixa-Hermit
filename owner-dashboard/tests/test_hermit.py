@@ -145,10 +145,7 @@ class Customers(T):
         return tok, a["secret"], pw
 
     def sign_in(self, email, secret, pw):
-        auth._fails.clear(); store.set_totp_last(email, 0)
-        _, d, _ = self.call("POST", "/api/login", {"email": email, "password": pw})
-        s, _, r = self.call("POST", "/api/login/code", {"ticket": d["ticket"], "code": auth._code(secret, int(time.time()) // 30)}); self.assertEqual(s, 200)
-        return {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
+        t = auth.new_token(); store.add_session(auth.token_hash(t), email, 12); return {"Cookie": "hermit_session=" + t}      # a customer never signs in to Master: their session is made directly, to try what it may reach
 
     def test_customer_sees_only_own_org_and_no_money(self):
         _, sec, pw = self.make_customer("northwind", "admin@nw.test", "admin"); h = self.sign_in("admin@nw.test", sec, pw)
