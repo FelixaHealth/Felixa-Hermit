@@ -156,6 +156,13 @@ def _flags_by_pseudonym(flags: Sequence[Mapping], names: Mapping[str, str]) -> l
     return out
 
 
+def _not_read(reader: Mapping) -> dict:
+    """The answer when the AI was asked and read nothing: never a stage from the words alone, and never "calm"."""
+    why = ", ".join(sorted(set(str(x) for x in reader.get("reasons") or [])) or ["no answer"])
+    return {"engine": "felixa_fem", "phase": 2, "status": "failed", "reader": dict(reader), "reader_failed": True,
+            "reason": "The AI did not read this chat (" + why + "). This is not \"calm\": there is no reading.", "exchange_results": [], "events": [], "predicates": [], "marks": [], "notes": [], "held_for_review": []}
+
+
 def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None, order_fallback: bool = True) -> dict:
     """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags. `extra`: more candidates (an AI reader's, already shaped; felixa_fem's checker checks them like all others).
     `order_fallback` (on by default; the owner decided on 2026-11-14 that FEM always reads): a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. False restores the gate of the spec (answer "not read"), used by tests and old evaluations.
@@ -164,7 +171,13 @@ def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any
     who_presses = bool(reader and reader.get("who_presses"))                                                # the engine option `who_presses` (OFF by default): pressure is by the person who asks again after a no
     if who_presses: flags = _pressure_flags_by_label(flags, prepared)
     flags = _flags_by_pseudonym(flags, {m.get("speaker"): m["label"] for m in prepared if m.get("speaker")})
-    cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
+    ai = reader is not None                                                                                 # an AI read the chat (or was asked to): the word rules have no say in what is found
+    if ai and reader.get("windows") and reader.get("failed_windows") == reader.get("windows"): return _not_read(reader)
+    if ai:
+        authors = {m["n"]: m["speaker"] for m in msgs}; texts = {m["n"]: m["text"] for m in msgs}; labels = {m["speaker"]: m["speaker"] for m in msgs}
+        cands = _not_at_oneself(ea.flag_candidates(flags, labels, authors, texts, ea.level_of(banter)), authors, held)          # the engine's patterns, from the cues the AI read
+    else: cands = candidates_for(msgs, flags, banter)
+    cands += [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
     plain = [{"n": m["n"], "speaker": m["speaker"], "text": m["text"] if not m["_held"] else ""} for m in msgs]
     v2_parts = tuple(reader.get("model_v2_parts") or ()) if reader and reader.get("model_v2") else ()                        # the engine option `model_v2` (OFF by default): the parts that are on
     if "pursuit" in v2_parts: cands = cands + [c for c in model_v2.pursuit_candidates(plain) if c["n"] not in held]          # asking again after a no, a request for space or a stated need for time is pressure (I, the freedom kind)
@@ -178,9 +191,8 @@ def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any
     res["held_for_review"] = held_l          # words about danger: set aside for a person, never read by this finder
     if reader is not None:
         res["reader"] = dict(reader)
-        if reader.get("windows") and reader.get("failed_windows") == reader.get("windows"):          # no window of the AI reader worked: FEM still reads, from the word rules, and says so (it never refuses)
-            res["notes"] = list(res.get("notes") or []) + ["The AI reader did not work for this chat (" + ", ".join(sorted(set(str(x) for x in reader.get("reasons") or [])) or ["no answer"]) + "). It was read with the word rules only, which find much less. A stage from the word rules alone is weaker than one with the AI reader."]
-            res["reader_failed"] = True
+    if ai and reader.get("failed_windows"):
+        res["notes"] = list(res.get("notes") or []) + [f"The AI read {reader.get('messages_read', 0)} of {reader.get('messages_total', len(prepared))} messages. The others are not counted, which does not mean they are calm."]
     return res
 
 

@@ -1096,6 +1096,7 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
             fem_res = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("hermit_fem"), True)
             applied = fem_as_core.overlay(core_esc, fem_res)
             if applied is not None and applied.get("stage_source", {}).get("engine") == "felixa_fem": out["fem"] = fem_res; out["escalation"] = applied; out["escalation_core"] = core_esc
+            elif fem_res.get("reader_failed"): out["fem"] = fem_res; out["escalation"] = {**core_esc, "episodes": [], "stage_source": {"engine": "none", "why": "the AI did not read this chat"}}; out["escalation_core"] = core_esc          # the words alone give no stage
         out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)
     if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
@@ -1292,7 +1293,7 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     if "empathy" in (st["req"].get("tracks") or ()): hermit_empathy(st, req, caller, ai, say, tell)
     say("Writing the result", 0, 1)
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=cand, checks=checks, check_plan=check_plan)
-    drop = ("Screening: the AI checked",)                                                                              # only the patterns the AI named are checked in this mode, not every flag: the note below says what was done
+    drop = ("Screening: the AI checked", "The AI read all ", "The other ")                                             # the old reading's notes (which messages it chose, what was checked): the Hermit reader reads every message and the notes below say what was done
     out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", []) if not n.startswith(drop)], HERMIT_NOTE, *hermit_look_notes(look), *hermit_check_notes(look), *([res.notice] if res.notice else [])]
     if tension_on:                                                                                      # the owner's new T: a fixed rule over the tense signals the AI proposed (felixa_fem/tension.py); only the T mark moves
         if isinstance(out.get("fem"), dict):
