@@ -78,6 +78,11 @@ def spread_candidates(msgs: Sequence[Mapping], known: Sequence[Mapping], start: 
     return out
 
 
+def _not_at_oneself(cands: Sequence[Mapping], authors: Mapping[int, str], held: set) -> list[dict]:
+    """A flag that lists only its target's own messages keeps them (it may be what they fired back), with no target named, so the checker finds it as for any message: nobody attacks themselves."""
+    return [{**c, "target": None} if c.get("target") is not None and authors.get(c["n"]) == c["target"] else c for c in cands if c["n"] not in held]
+
+
 def candidates_for(msgs: Sequence[Mapping], flags: Sequence[Mapping] = (), banter: str = "standard") -> list[dict]:
     """All candidates the app can propose for these messages (fem_messages' output): word rules, flags, sign 2, sign 5."""
     level = ea.level_of(banter); cands: list[dict] = []
@@ -85,7 +90,7 @@ def candidates_for(msgs: Sequence[Mapping], flags: Sequence[Mapping] = (), bante
         if m.get("_readable") and not m.get("_held"): cands.extend(ea.rule_candidates({"n": m["n"], "text": m["text"]}, level))
     authors = {m["n"]: m["speaker"] for m in msgs}; texts = {m["n"]: m["text"] for m in msgs}; held = {m["n"] for m in msgs if m.get("_held")}
     labels = {m["speaker"]: m["speaker"] for m in msgs}
-    cands.extend(c for c in ea.flag_candidates(flags, labels, authors, texts, level) if c["n"] not in held)
+    cands.extend(_not_at_oneself(ea.flag_candidates(flags, labels, authors, texts, level), authors, held))
     cands.extend(contempt_candidates(msgs))
     cands.extend(spread_candidates(msgs, cands))
     return cands
@@ -140,6 +145,17 @@ def _pressure_flags_by_label(flags: Sequence[Mapping], prepared: Sequence[Mappin
     return out
 
 
+def _flags_by_pseudonym(flags: Sequence[Mapping], names: Mapping[str, str]) -> list[Mapping]:
+    """A flag names its target by the speaker's own name, and the candidates use the run's pseudonyms (P1, P2 ...). With the target named by its pseudonym, flag_candidates leaves the target's own message out of the harm when
+    the flag lists another writer's message too, and the event points at the person the flag names. The pressure flags (ESC-04) follow the engine option `who_presses` (_pressure_flags_by_label) and are left as they are here."""
+    out: list[Mapping] = []
+    for f in flags:
+        t = f.get("target")
+        if ea.FLAG_TO_ESC.get(str((f.get("behaviour") or {}).get("id"))) != "ESC-04" and isinstance(t, str) and t not in names.values() and t in names: f = {**f, "target": names[t]}
+        out.append(f)
+    return out
+
+
 def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any = None, banter: str = "standard", phase: int = 1, extra: Sequence[Mapping] = (), reader: Mapping | None = None, order_fallback: bool = True) -> dict:
     """FEM phase 1 (phase=2: with predicates, stages, marks) for the messages of a run (pipeline.prepare's messages) and the engine's flags. `extra`: more candidates (an AI reader's, already shaped; felixa_fem's checker checks them like all others).
     `order_fallback` (on by default; the owner decided on 2026-11-14 that FEM always reads): a chat with too few times and reply links is read from words and message order only (loud track; quiet track off) and says so. False restores the gate of the spec (answer "not read"), used by tests and old evaluations.
@@ -147,6 +163,7 @@ def run(prepared: Sequence[Mapping], flags: Sequence[Mapping] = (), profile: Any
     msgs = fem_messages(prepared); held = {m["n"] for m in msgs if m["_held"]}
     who_presses = bool(reader and reader.get("who_presses"))                                                # the engine option `who_presses` (OFF by default): pressure is by the person who asks again after a no
     if who_presses: flags = _pressure_flags_by_label(flags, prepared)
+    flags = _flags_by_pseudonym(flags, {m.get("speaker"): m["label"] for m in prepared if m.get("speaker")})
     cands = candidates_for(msgs, flags, banter) + [c for c in guard_ai(extra, msgs) if c.get("n") not in held]
     plain = [{"n": m["n"], "speaker": m["speaker"], "text": m["text"] if not m["_held"] else ""} for m in msgs]
     v2_parts = tuple(reader.get("model_v2_parts") or ()) if reader and reader.get("model_v2") else ()                        # the engine option `model_v2` (OFF by default): the parts that are on
@@ -171,16 +188,18 @@ class Live:
     """Real-time reading for the app: `add(prepared_message, flags)` with one message of a run at a time (pipeline.prepare's shape) returns felixa_fem's snapshot for it (stage now, marks that are new, the points of the exchange).
     The word rules look at the new message only (their result for a message never changes later); the engine's flags, if given, are replaced as a whole each time because the engine may revise them."""
     def __init__(self, profile: Any = None, banter: str = "standard"):
-        self.reader = felixa_fem.LiveReader(profile, order_fallback=True); self.level = ea.level_of(banter); self.msgs: list[dict] = []; self.word: list[dict] = []; self.flag: list[dict] = []; self._sent = 0
+        self.reader = felixa_fem.LiveReader(profile, order_fallback=True); self.level = ea.level_of(banter); self.msgs: list[dict] = []; self.names: dict[str, str] = {}; self.word: list[dict] = []; self.flag: list[dict] = []; self._sent = 0
 
     def add(self, prepared_message: Mapping, flags: Sequence[Mapping] | None = None) -> dict:
         m = fem_messages([prepared_message])[0]; self.msgs.append(m); i = len(self.msgs) - 1
+        if prepared_message.get("speaker"): self.names[prepared_message["speaker"]] = prepared_message["label"]
         if m["_readable"] and not m["_held"]: self.word.extend(ea.rule_candidates({"n": m["n"], "text": m["text"]}, self.level))
         self.word.extend(contempt_candidates(self.msgs[i:]))
         self.word.extend(spread_candidates(self.msgs, self.word + self.flag, start=i))
         if flags is not None:
             held = {x["n"] for x in self.msgs if x["_held"]}; authors = {x["n"]: x["speaker"] for x in self.msgs}; texts = {x["n"]: x["text"] for x in self.msgs}
-            self.flag = [c for c in ea.flag_candidates(flags, {x["speaker"]: x["speaker"] for x in self.msgs}, authors, texts, self.level) if c["n"] not in held]
+            flags = _flags_by_pseudonym(flags, self.names)
+            self.flag = _not_at_oneself(ea.flag_candidates(flags, {x["speaker"]: x["speaker"] for x in self.msgs}, authors, texts, self.level), authors, held)
         clean = {k: v for k, v in m.items() if not k.startswith("_")}
         self.reader.messages.append(clean); self.reader.candidates = self.word + self.flag
         snap = self.reader.snapshot(); snap["held_for_review"] = sorted(x["n"] for x in self.msgs if x["_held"]); return snap
