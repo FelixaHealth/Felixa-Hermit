@@ -5,7 +5,7 @@ A device holds an install token (only its hash is stored). The state is computed
 Money is manual: the owner records charges, fees and payments in an append-only ledger. A locked licence stops new analysis; nothing is deleted.
 No chat text is ever sent here: the routes carry counts and account details only. The visitor's address is used for a counter in memory only."""
 from __future__ import annotations
-import contextlib, hashlib, hmac, json, logging, math, os, re, secrets, threading, time
+import contextlib, sqlite3, hashlib, hmac, json, logging, math, os, re, secrets, threading, time
 from urllib.parse import parse_qs, urlsplit
 import config, store
 import contribute as C
@@ -1370,8 +1370,14 @@ def take_use(org_id: str, ref: str) -> tuple[str, int] | None:
 
 def give_back(org_id: str, ref: str) -> None:
     """An analysis the engine did not start is not counted."""
-    with _db(immediate=True) as c:
-        c.execute("DELETE FROM lic_use WHERE org_id=? AND ref=?", (org_id, ref))
+    for attempt in range(5):                                            # a busy database is waited for, so a use is never left counted
+        try:
+            with _db(immediate=True) as c:
+                c.execute("DELETE FROM lic_use WHERE org_id=? AND ref=?", (org_id, ref))
+            return
+        except sqlite3.OperationalError:
+            if attempt == 4: raise
+            time.sleep(0.2 * (attempt + 1))
 
 
 def use(h) -> None:

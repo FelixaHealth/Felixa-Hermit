@@ -336,10 +336,14 @@ def _relay(h, resp, body=None):
         h.wfile.write(chunk)
 
 
-def _proxy(h, method, target, body=None, inspect=None):
-    """Forward one request. `inspect(status, parsed_json)` may return a replacement answer (a JSON object) or None."""
+def _proxy(h, method, target, body=None, inspect=None, unreachable=None):
+    """Forward one request. `inspect(status, parsed_json)` may return a replacement answer (a JSON object) or None. `unreachable()` runs before the 502 goes out when the engine cannot be reached."""
     try: conn, resp = _upstream(h, method, target, body)
-    except Exception: return _msg(h, 502, "engine_down", "Reading is not available right now. Try again in a minute.")
+    except Exception:
+        if unreachable:
+            try: unreachable()
+            except Exception: pass
+        return _msg(h, 502, "engine_down", "Reading is not available right now. Try again in a minute.")
     try:
         if inspect is None:
             return _relay(h, resp)
@@ -937,7 +941,7 @@ def _read(h, org, target, req):
         engine = {**engine, "tension_layer": True}
     if req.get("mood") and (_not_in_plan(org, "sentiment") or (_plan(org) or {}).get("brand") != "wizard"): req.pop("mood")          # the mood pass is Wizard's, and only while Master leaves Sentiment on for the account
     req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or the person's allowed pick), whatever the page asked for; the family is the one Master assigned
-    ref, accepted = None, []
+    ref, accepted, released = None, [], []
     if config.LICENSE:                                               # one analysis of the plan is taken here and given back when the engine does not start it
         import licensing
         ref = "gw-" + secrets.token_hex(8)
@@ -945,8 +949,12 @@ def _read(h, org, target, req):
         if full:
             window = {"week": "weekly", "month": "monthly", "year": "yearly"}[full[0]]
             return _msg(h, 403, "plan_limit", f"Your plan's {window} limit of {full[1]} {'analysis' if full[1] == 1 else 'analyses'} is used up. Please ask the Felixa team.")
+    def release():                                                   # the use is handed back before the answer goes out, so the count is right the moment the page hears about the failure
+        if ref and not accepted and not released:
+            released.append(True); licensing.give_back(org, ref)
     def started(st, d):
         if st < 300 and isinstance(d, dict) and isinstance(d.get("job_id"), str): accepted.append(True)
+        else: release()
         if st < 300 and isinstance(d, dict):
             _add(org, d)
             if isinstance(d.get("job_id"), str):
@@ -956,9 +964,9 @@ def _read(h, org, target, req):
                     if service: JOB_BILL[jid] = (service, engine["model"], "phantom" if family == "phantom" else "hermit")
                 if service: threading.Thread(target=_watch, args=(org, jid), daemon=True, name="bill-" + jid[:8]).start()
     try:
-        return _proxy(h, "POST", target, json.dumps(req).encode(), started)
+        return _proxy(h, "POST", target, json.dumps(req).encode(), started, release)
     finally:
-        if ref and not accepted: licensing.give_back(org, ref)
+        if ref and not accepted and not released: licensing.give_back(org, ref)
 
 
 def _watch(org, jid):

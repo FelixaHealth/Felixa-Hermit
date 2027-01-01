@@ -65,9 +65,6 @@ class Plan(Gate):
         engine_connector.BASE = "http://127.0.0.1:9"                                      # nothing listens there
         try: self.assertEqual(self.call("POST", "/api/analyse", ASK, ck)[0], 502)
         finally: engine_connector.BASE = was; engine_connector.reader_for_app = reader; engine_connector.families = families
-        for _ in range(250):                                                              # the answer goes out a moment before the use is handed back
-            if not self.used(oid): break
-            time.sleep(0.02)
         self.assertEqual(self.used(oid), 0)
 
     def test_an_organization_made_by_hand_keeps_working_as_before(self):
