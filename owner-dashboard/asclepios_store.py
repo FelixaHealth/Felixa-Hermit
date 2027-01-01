@@ -20,7 +20,7 @@ ANSWERS = ("y", "n", "c")                                   # yes, no, cannot cl
 FOLLOW = ("repair", "resp", "later", "restored")        # what followed, worked out from the answers
 UNRESOLVED = "unresolved"
 # Starting values, adjustable until rater practice is done: (value, lowest, highest)
-LIMITS = {"reply": (3, 1, 20), "outsider": (2, 1, 20), "calm": (3, 1, 20), "silence": (4, 1, 72), "followed": (12, 1, 50), "context": (12, 0, 50)}
+LIMITS = {"reply": (3, 1, 20), "outsider": (2, 1, 20), "silence": (4, 1, 72), "followed": (12, 1, 50), "context": (12, 0, 50)}
 MAX_MSGS, MAX_TEXT, MAX_NOTE = 300, 600, 400
 KINDS = ("text", "voice")                                   # written messages, or voice written out as text
 TOPICS = ("escalation", "empathy", "signals", "patterns", "other")   # only escalation has questions; the others hold a place
