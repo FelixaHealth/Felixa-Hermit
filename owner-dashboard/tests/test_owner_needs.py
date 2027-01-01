@@ -95,6 +95,15 @@ class OwnerNeeds(Base):
         t = auth.new_token(); store.add_session(auth.token_hash(t), "cust-master@example.com", 12)
         s, _, r = self.call("GET", "/", headers={"Cookie": "hermit_session=" + t}); self.assertEqual(s, 302); self.assertIn("login.html", r.getheader("Location"))      # a Master session from before does not open Master
 
+    def test_a_customer_gets_no_reset_link_from_master_and_an_old_one_is_dead_but_the_owner_can_reset(self):
+        import auth, store, mailer
+        pw = "a long customer pass"; org = f"cust-reset-{time.time_ns()}"; store.add_org(org, "Cust Reset", "EU"); store.add_member_account("cust-reset@example.com", org, "admin", auth.hash_password(pw))
+        sent = []; old = (mailer.enabled, mailer.reset_password); mailer.enabled = lambda: True; mailer.reset_password = lambda to, path, app=None: sent.append((to, path)) or True; self.addCleanup(lambda: (setattr(mailer, "enabled", old[0]), setattr(mailer, "reset_password", old[1])))
+        auth._fails.clear(); s, d, _ = self.call("POST", "/api/forgot", {"email": "cust-reset@example.com"}); self.assertEqual(s, 200); self.assertEqual(sent, [])      # the answer is the same, and no mail leaves
+        tok = auth.new_token(); store.create_reset("cust-reset@example.com", auth.token_hash(tok), hours=2)
+        self.assertEqual(self.call("GET", "/api/reset/" + tok)[0], 404); self.assertEqual(self.call("POST", "/api/reset", {"token": tok, "password": "another long pass 1"})[0], 404)
+        auth._fails.clear(); s, d, _ = self.call("POST", "/api/forgot", {"email": "owner-lic@example.com"}); self.assertEqual(s, 200); self.assertEqual([to for to, _ in sent], ["owner-lic@example.com"])
+
     def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
         org = self.signup()["org_id"]
         self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})

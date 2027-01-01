@@ -178,7 +178,7 @@ class H(BaseHTTPRequestHandler):
             return self._json(200, {"email": inv["email"], "organization": inv["org_name"]}) if inv else self._err(404, "This invitation is not valid any more")
         if p.startswith("/api/reset/"):
             em = store.read_reset(auth.token_hash(p.rsplit("/", 1)[-1]))
-            return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
+            return self._json(200, {"email": em}) if em and self._may_use_master(em) else self._err(404, "This link is not valid any more")
         if p in contribute.TRAINER_PATHS:                               # the Mac training agent's routes (worker key): they do not depend on contributions being on
             return contribute.worker_get(self, p)
         if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes (token in the header, no cookie); 404 unless HERMIT_CONTRIBUTE=1
@@ -730,6 +730,8 @@ class H(BaseHTTPRequestHandler):
     def _reset_done(self):
         b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
         if len(pw) < config.MIN_PASSWORD or len(pw) > 200: return self._err(400, f"Use a password of at least {config.MIN_PASSWORD} characters")
+        em0 = store.read_reset(auth.token_hash(tok))
+        if em0 and not self._may_use_master(em0): return self._err(404, "This link is not valid any more")          # a customer has no password to reset on Master
         secret = None if config.NO_2FA else auth.new_totp_secret(); email = store.complete_reset(auth.token_hash(tok), auth.hash_password(pw), secret)
         if not email: return self._err(404, "This link is not valid any more")
         store.audit(email, "reset_done")
@@ -900,7 +902,7 @@ class H(BaseHTTPRequestHandler):
         auth.fail(key)                                                                      # counts every ask: five an address per 15 minutes
         sent = False
         try:
-            if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email):          # no mail set up: no link is made (a link nobody receives would only cancel the one an admin sent)
+            if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email) and self._may_use_master(email):          # no mail set up: no link is made (a link nobody receives would only cancel the one an admin sent)
                 tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
                 sent = mailer.reset_password(email, f"/reset.html?token={tok}")
         except Exception:
