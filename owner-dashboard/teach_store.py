@@ -90,6 +90,7 @@ def conn():
                 if "duplicate column name" not in str(e):
                     raise
     c.execute("CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
+    c.execute("CREATE TABLE IF NOT EXISTS research(id TEXT PRIMARY KEY, project INTEGER NOT NULL, held_out INTEGER NOT NULL, body TEXT NOT NULL)")
     c.execute("CREATE TABLE IF NOT EXISTS rater_pools(email TEXT NOT NULL, pool TEXT NOT NULL, PRIMARY KEY(email, pool))")
     _migrate_raters(c)
     _migrate_pools(c)
@@ -762,7 +763,33 @@ def export_rows(held_out: bool) -> list[dict]:
                              "teacher_answers": [{"rater": rid.get(x["teacher"], ""), "target": truth(it, block, x["choice"], json.loads(x["own"]) if x["own"] else None),
                                                   **dict(zip(("mode", "taxonomy_version"), _last_mode(c, it["id"], block, x["teacher"])))} for x in a],
                              "consent": bool(it.get("consent")), "label_source": "human", "product": product_of(it["id"]), "trains": ["hermit", "phantom"], "tracks": trk})
+        rows += _research_rows(c, held_out)
     return rows
+
+
+# ---- finished research ratings: they join the export, never the rating queue
+def set_research(rows: list):
+    """Replaces every research row with these [(project, row)]. All exchanges of one chat are held out together."""
+    with db() as c:
+        c.execute("DELETE FROM research")
+        for project, r in rows:
+            c.execute("INSERT INTO research VALUES(?,?,?,?)", (r["id"], project, int(R.held_out(r["chat"])), atrest.enc_text(json.dumps(r))))
+
+
+def research_counts() -> dict:
+    with db() as c:
+        return {r[0]: r[1] for r in c.execute("SELECT project, COUNT(*) FROM research GROUP BY project")}
+
+
+def _research_rows(c, held_out: bool) -> list:
+    out = []
+    for r in c.execute("SELECT body FROM research WHERE held_out=? ORDER BY id", (int(held_out),)):
+        x = json.loads(atrest.dec_text(r["body"]))
+        out.append({"id": x["id"], "block": "tie", "source": "sample", "held_out": bool(held_out), "messages": scrub(x["messages"]), "target": x["target"], "choice": "n",
+                    "readers": [], "reader_marks": [], "answers": len(x["rater_ids"]), "decision_ms": 0, "rater_ids": x["rater_ids"], "patterns": [],
+                    "teacher_answers": [{"rater": i, "target": x["target"], "mode": "unknown", "taxonomy_version": None} for i in x["rater_ids"]],
+                    "consent": True, "label_source": "human", "product": "hermit", "trains": ["hermit", "phantom"], "tracks": [], "research": x["research"]})
+    return out
 
 
 # ---- pools: which chats a rater may see. Worked out when read; items have no pool column.

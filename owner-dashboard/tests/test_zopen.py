@@ -188,7 +188,7 @@ class Choice(unittest.TestCase):
         from unittest import mock
         import engine_connector as ec
         sent = {}
-        def proxy(h, method, target, body=None, inspect=None): sent["body"] = json.loads(body)
+        def proxy(h, method, target, body=None, inspect=None, unreachable=None): sent["body"] = json.loads(body)
         raw = json.dumps(asked).encode()
         h = Stub(); h.command = "POST"; h.path = path
         pick = lambda key, model=None: ("claude_login", {"key": "claude_cli", "reader": "hermit", "model": model or "sonnet"}) if key == "claude_cli" else None

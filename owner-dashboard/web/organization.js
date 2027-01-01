@@ -36,9 +36,9 @@ function drawHead() {
   const o = ORG, box = $("ohead"); box.textContent = "";
   const left = el("div", "ohead-l");
   left.append(el("h1", "", o.org_name));
-  const bits = [(CAT && CAT.productName) || o.product, o.region, o.contact_email].filter(Boolean).join(" · ");
+  const bits = (PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email] : [(CAT && CAT.productName) || o.product, o.region, o.contact_email]).filter(Boolean).join(" · ");      // a user: the app, not the region
   left.append(el("div", "muted", bits));
-  { const p = o.profile || {}; [p.goals && p.goals.length ? "Goals: " + p.goals.join(", ") : "", p.detail ? "About the goal: " + p.detail : "", p.size ? "Group size: " + p.size + (p.estimate ? " (about " + p.estimate + ")" : "") : "", (p.admins != null || p.devices != null) ? "Admins: " + (p.admins ?? "?") + ", devices: " + (p.devices ?? "?") : "", p.features && p.features.length ? "Features asked for: " + p.features.join(", ") : ""].filter(Boolean).forEach(x => left.append(el("div", "muted", x))); }
+  { const p = o.profile || {}; [p.goals && p.goals.length ? "Goals: " + p.goals.join(", ") : "", p.detail ? "About the goal: " + p.detail : "", !PERSON && p.size ? "Group size: " + p.size + (p.estimate ? " (about " + p.estimate + ")" : "") : "", !PERSON && (p.admins != null || p.devices != null) ? "Admins: " + (p.admins ?? "?") + ", devices: " + (p.devices ?? "?") : "", !PERSON && p.features && p.features.length ? "Features asked for: " + p.features.join(", ") : ""].filter(Boolean).forEach(x => left.append(el("div", "muted", x))); }
   const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", paid until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : "Locked" + (o.reason ? " (" + String(o.reason).replace(/_/g, " ") + ")" : "");
   const right = el("div", "ohead-r"); right.append(el("span", "ostate " + o.state, state));
   right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
@@ -65,6 +65,12 @@ function drawWizardProducts() {
     act(() => api("api/license/admin/wizard", { org_id: o.org_id, switches: body }), "Products saved.");
   }));
   box.append(row);
+}
+function drawDecipher() {                                  // Decipher is a product of its own: bought once, whatever other apps the user has
+  const o = ORG, box = $("f-products"), n = o.decipher_qty || 0, sec = el("section", "astep");
+  sec.append(el("h3", "", "Decipher"), el("p", "muted", "A separate product, bought once and kept, whatever other apps this user has. " + (n ? "Bought " + n + (n === 1 ? " time." : " times.") : "Not bought yet.")));
+  sec.append(el("div", "orow", button(n ? "Record another purchase" : "Record a purchase", "", () => act(() => api("api/purchases", { org_id: o.org_id, qty: 1 }), "Recorded."))));
+  box.append(sec);
 }
 function drawProducts() {
   if (ORG && ORG.profile && ORG.profile.plan === "personal" && ORG.wizard_functions) return drawWizardProducts();
@@ -343,12 +349,13 @@ function drawAccess() {
   if (!mine.length) s4.append(el("p", "muted", "No requests."));
   for (const r of mine) {
     const row = el("div", "krow"); row.append(el("b", "", r.name), el("span", "muted", r.email + " \u00b7 " + day(r.ts)), el("span", "st " + (r.status === "approved" ? "active" : "trial"), r.status === "reviewing" ? "waiting for setup" : r.status));
-    if (r.status === "pending") { const a = el("a", "button primary", "Approve"); a.href = "licences.html?req=" + encodeURIComponent(r.id); row.append(a); }
+    if (r.status === "pending") { const a = el("a", "button primary", "Approve"); a.href = "licences.html?req=" + encodeURIComponent(r.id) + "&approve=1"; row.append(a); }
     s4.append(row);
   }
   box.append(s4);
   // remove
   const z = el("section", "astep"); z.id = "a-remove"; z.append(el("h3", "", "Remove this organization"));
+  if (o.owner_org) { z.append(el("p", "muted", "This is your own organization. Your code opens it, so it cannot be removed.")); box.append(z); return; }
   z.append(el("p", "muted", o.removal_requested ? "The organization asked for removal on " + day(o.removal_requested) + (o.removal_note ? ": \u201c" + o.removal_note + "\u201d" : ".") + " Only you can remove it." : "Only you can remove an organization. It locks for good: every device shows \u201cThis organization was removed.\u201d and the activation codes are deleted. The ledger, the audit log and the usage counts are kept."));
   z.append(el("div", "orow", button("Remove organization", "danger", () => {
     const typed = prompt("Remove " + o.org_name + "?\n\nIt locks for good. Type the name of the " + (PERSON ? "user" : "organization") + " to confirm.");
@@ -407,7 +414,7 @@ function userWords(root) {                                  // a person's folder
   while ((n = w.nextNode())) { const t = n.nodeValue; if (!/rganization/.test(t) || n.parentNode.closest("input,textarea,script,style")) continue; n.nodeValue = t.replace(/organizations/g, "users").replace(/Organizations/g, "Users").replace(/organization/g, "user").replace(/Organization/g, "User"); }
 }
 function show(f) {
-  if (!FOLDERS.includes(f) || (PERSON && f === "workplace")) f = "products";
+  if (!FOLDERS.includes(f) || (PERSON && ["workplace", "keys", "engines"].includes(f))) f = "products";
   for (const k of FOLDERS) { $("f-" + k).hidden = k !== f; const t = $("t-" + k); t.setAttribute("aria-selected", String(k === f)); t.tabIndex = k === f ? 0 : -1; }
   if (location.hash.slice(1) !== f) history.replaceState(null, "", "#" + f);
 }
@@ -426,8 +433,9 @@ async function load() {
   document.title = ORG.org_name + " · Felixa Master";
   PERSON = ORG.plan === "VIP" || !!(ORG.profile && ORG.profile.plan === "personal");
   drawHead(); for (const k of FOLDERS) DRAW[k]();
+  if (PERSON) drawDecipher();
   if (PERSON) {                                             // a user has no workplace; the words follow every redraw
-    $("t-workplace").hidden = true; const main = document.querySelector("main"); userWords(main);
+    $("t-workplace").hidden = true; $("t-keys").hidden = true; $("t-engines").hidden = true; const main = document.querySelector("main"); userWords(main);
     let busy = false; new MutationObserver(() => { if (busy) return; busy = true; userWords(main); busy = false; }).observe(main, { childList: true, subtree: true, characterData: true });
   }
   $("otabs").hidden = false; show(location.hash.slice(1));

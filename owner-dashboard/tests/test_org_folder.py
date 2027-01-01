@@ -46,7 +46,7 @@ class OrgFolder(Base):
             self.assertNotIn(gone, idx, gone)
         self.assertNotIn('"price", "Price"', menu); self.assertNotIn("price: 'v-price'", js)
         self.assertIn('id="orgtable"', idx); self.assertIn('id="orgs-foot"', idx); self.assertIn('id="pricesbox"', idx)       # the prices and the engine price list stay, in a box at the end of the Master page
-        for kept in ('id="p-save"', 'id="plist"', 'id="d-add"', 'id="envs"', 'id="purch"'):
+        for kept in ('id="p-save"', 'id="plist"', 'id="envs"'):
             self.assertIn(kept, idx, kept)
         self.assertIn("function decorateOrgs", js); self.assertIn("'Monthly fee'", js)
         self.assertIn("data-id", read("app.js")); self.assertIn("orgs-rendered", read("app.js"))
@@ -64,7 +64,7 @@ class OrgFolder(Base):
         self.assertNotIn("'/api/engine/switches'", read("app.js"))
 
     def test_the_organizations_button_is_loaded_on_the_home_and_the_folder_page(self):
-        self.assertIn('src="orgmenu.js"', read("index.html")); self.assertIn('src="orgmenu.js"', read("organization.html"))
+        self.assertNotIn('src="orgmenu.js"', read("index.html")); self.assertNotIn('src="orgmenu.js"', read("organization.html"))      # the menu lists the organizations: the top bar does not repeat them
         js = read("orgmenu.js")
         self.assertIn('id: "orgs-btn"', js); self.assertIn("organization.html?org=", js); self.assertIn("api/license/admin/overview", js)
 
@@ -203,8 +203,8 @@ class ManageAccess(Base):
         return s, a
 
     def test_the_menu_and_the_page_say_manage_access_and_the_folder_has_its_controls(self):
-        self.assertIn('["licences", "Manage Access", "licences.html"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
-        self.assertIn("<h1>Manage Access</h1>", read("licences.html"))
+        self.assertIn('["access", "Manage Access", "./#access"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
+        self.assertIn('<h1 class="sr">Plans and prices</h1>', read("licences.html"))
         hub, hjs = read("licences.html"), read("licences.js")
         for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"', 'id="a-price"'):
             self.assertIn(need, hub, need)
@@ -258,6 +258,190 @@ class ManageAccess(Base):
             self.assertIn("Felixa Health team", body)
             for hidden in ("Hermit engine", "Claude login", "engine_claude", "claude_login", "the master", "Master"):
                 self.assertNotIn(hidden, body, f"{plan}: customer mail names {hidden}")
+
+
+class AccessTab(Base):
+    """Manage Access is the tab after Overview: one row per account, with usage, activity and keys behind its name."""
+    def admin(self, path):
+        return self.call("GET", path, headers=self.owner())
+
+    def row(self, org):
+        return next(o for o in self.admin("/api/license/admin/overview")[1]["orgs"] if o["org_id"] == org)
+
+    def test_the_tab_sits_after_overview_and_the_files_are_served(self):
+        idx, js, css = read("index.html"), read("master.js"), read("master.css")
+        self.assertLess(idx.index('data-v="master"'), idx.index('data-v="access"')); self.assertLess(idx.index('data-v="access"'), idx.index('data-v="orgs"'))
+        for need in ('id="accesspane"', 'id="mx"', "maccess.js", "maccess.css"): self.assertIn(need, idx, need)
+        self.assertIn("access: 'access'", js); self.assertIn("window.maccess.show()", js); self.assertIn('data-tab="access"', css)
+        for f in ("maccess.js", "maccess.css"): self.assertEqual(self.call("GET", "/" + f)[0], 200, f)
+        mjs = read("maccess.js")
+        for need in ("api/license/admin/usage", "api/license/admin/activity", "api/license/admin/events/read", "api/license/admin/remove-org", "api/license/admin/archive-org", "mx-light"):
+            self.assertIn(need, mjs, need)
+        for tab in ("Usage", "Activity", "Keys"): self.assertIn(tab, mjs, tab)
+        for need in ("api/keys/admin/set", "api/keys/add", "api/keys/grant", "Add the key", "Replace the key", "FelixaRowX"): self.assertIn(need, mjs, need)      # a key is added from a list, replaced or taken away in the row
+        self.assertNotIn("Change keys", mjs); self.assertIn('a.href = "./#access"', read("sidemenu.js")); self.assertIn("vinfo", read("keys.html"))       # the long text sits behind an "i"
+
+    def test_a_key_is_added_to_an_account_from_the_list_and_taken_away_again(self):
+        org = self.signup()["org_id"]; o = self.owner()
+        s, k, _ = self.call("POST", "/api/keys/add", {"kind": "radar_source", "label": "Radar main", "secret": "radar-secret-12345"}, headers=o); self.assertEqual(s, 200, k)
+        def grants(): return [g for key in self.call("GET", "/api/keys", headers=o)[1]["keys"] if key["id"] == k["id"] for g in key["grants"]]
+        self.assertEqual(self.call("POST", "/api/keys/grant", {"id": k["id"], "org_id": org, "workplace_id": 0, "allowed": True}, headers=o)[0], 200)
+        self.assertEqual([(g["org_id"], g["workplace_id"]) for g in grants()], [(org, 0)])
+        self.assertEqual(self.call("POST", "/api/keys/grant", {"id": k["id"], "org_id": org, "workplace_id": 0, "allowed": False}, headers=o)[0], 200); self.assertEqual(grants(), [])
+        self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "secret": "AIzaFakeKeyForTests1234567890"}, headers=o)[0], 200)
+        self.assertEqual(self.call("POST", "/api/keys/admin/set", {"org_id": org, "source": "youtube", "remove": True}, headers=o)[0], 200)
+
+    def test_approve_opens_the_plan_of_that_person_and_the_icons_are_big_on_a_phone(self):
+        mjs, ljs, css = read("maccess.js"), read("licences.js"), read("maccess.css")
+        self.assertIn("licences.html?req=", mjs); self.assertIn("&approve=1", mjs); self.assertIn("licences.html?setup=", mjs)
+        self.assertIn("q.get('approve')", ljs); self.assertIn("openSetup('request', ask)", ljs)
+        self.assertIn("@media (pointer:coarse){.mx-i{width:36px;height:36px}", css)
+
+    def test_a_request_is_decided_in_the_open_row_and_the_setup_dialog_has_tabs(self):
+        mjs, html, ljs = read("maccess.js"), read("licences.html"), read("licences.js")
+        for need in ("mx-big yes", "api/license/admin/setup/confirm", "api/license/admin/requests/decide", "All settings"): self.assertIn(need, mjs, need)
+        for tab in ('data-p="plan"', 'data-p="reader"', 'data-p="limits"', 'data-p="functions"', 'id="sd-cancel"'): self.assertIn(tab, html, tab)
+        self.assertIn("sdTab('plan')", ljs)
+        d = self.signup(); o = self.owner()
+        s, r, _ = self.call("POST", "/api/license/request", {"name": "Bo Test", "email": f"bo{time.time_ns()}@example.com", "org_name": f"Open Row {time.time_ns()}"}); self.assertEqual(s, 201, r)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": r["request_id"], "decision": "approve", "setup": {"plan": "trial"}}, headers=o)
+        self.assertEqual(s, 200, a); self.assertTrue(a["code"])      # the plan alone is enough: the rest takes the defaults
+
+    def test_plans_and_prices_has_four_tabs_and_every_page_header_has_the_back_arrow(self):
+        html, js = read("licences.html"), read("sidemenu.js")
+        for p in ("new", "prices", "vip", "history"): self.assertIn(f'data-p="{p}"', html, p)
+        for need in ('id="selfsignup"', 'id="defengform"', 'id="deffeatform"', 'id="priceform"', 'id="vipform"', 'id="removedcard"', 'id="evrows"', 'id="oldlist"'): self.assertIn(need, html, need)      # every function stays
+        for page in ("licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"): self.assertIn(page, js[js.index("hback") - 600:], page)
+        self.assertIn('["plans", "Plans and prices", "licences.html"', js)
+
+    def test_the_icons_of_an_account_sit_at_its_name_and_every_change_asks_first(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        self.assertNotIn("mx-cardacts", mjs); self.assertNotIn('["codes", "Codes"]', mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
+        for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(acts, r.archived ? "Restore" : "Archive"', 'ask(acts, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
+
+    def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        for card in ('["info", "Info"]', '["plan", "Plan"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["usage", "Usage"]', '["activity", "Activity"]', '["keys", "Keys"]'): self.assertIn(card, mjs, card)
+        for need in ("function planCard", "function readerCard", "function limitsCard", "function pager", 'ask(row, "Save"', "api/license/admin/set"): self.assertIn(need, mjs, need)
+        self.assertIn("scroll-snap-type:x mandatory", css)
+        for need in ("cardTop(\"Reader\")", '"products")', '"reader")', "GO(\"info\")"): self.assertIn(need, mjs, need)      # Features and Engine open their cards, each with a way back
+        d = self.signup(); o = self.owner(); org = d["org_id"]
+        for body in ({"limits": {"week": 5, "month": 20, "year": None}}, {"features": {"chat": False}}, {"price_cents": 1500, "currency": "usd", "pay_note": "Bank transfer"}, {"engine": "claude_login", "engine_models": ["openai_login"]}, {"plan": "days30"}):
+            s, r, _ = self.call("POST", "/api/license/admin/set", {"org_id": org, **body}, headers=o); self.assertEqual(s, 200, (body, r))
+        row = next(x for x in self.call("GET", "/api/license/admin/overview", headers=o)[1]["orgs"] if x["org_id"] == org)
+        self.assertEqual((row["limits"]["week"], row["limits"]["month"], row["features"]["chat"], row["price_cents"], row["currency"], row["engine"], row["price_period"]), (5, 20, False, 1500, "USD", "claude_login", "month"))
+
+    def test_an_open_account_has_every_card_and_the_urgent_things_blink_faster(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        for card in ('["payments", "Payments"]', '["products", "Products"]', '["devices", "Devices"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
+        for need in ("api/license/admin/needs", "api/license/admin/need-done", "api/license/admin/mail", "api/license/admin/note", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/ledger", "api/license/admin/wizard", "api/purchases", "api/addons", "/members/role", "/invites/revoke", "function needsPanel", 'fact("E-mail", o.contact_email || "–", "email")'): self.assertIn(need, mjs, need)
+        self.assertIn("@keyframes mxgentle", css); self.assertIn("@keyframes mxurgent", css); self.assertIn("animation:mxurgent .9s", css); self.assertIn("animation:mxgentle 2.6s", css)
+
+    def test_a_screen_kept_open_loads_new_pages_by_itself(self):
+        js = read("sidemenu.js")
+        for need in ("async function autoUpdate", "visibilitychange", "pageshow", "setInterval(autoUpdate", "Update ready: tap to load"): self.assertIn(need, js, need)
+
+    def test_products_are_what_people_add_on_their_own_and_a_wizard_account_edits_its_functions(self):
+        mjs = read("maccess.js")
+        for need in ('prod("Felixa Phantom"', 'prod("Decipher"', 'prod("Felixa VIP"', 'prod("Wizard"', "api/license/admin/vip", "api/license/admin/wizard", "o.wizard_functions"): self.assertIn(need, mjs, need)
+        d = self.signup(email="vipperson@example.com"); org = d["org_id"]; o = self.owner()
+        s, r, _ = self.call("POST", "/api/license/admin/vip", {"email": "vipperson@example.com", "days": 31}, headers=o); self.assertEqual(s, 200, r)
+        row = next(x for x in self.call("GET", "/api/license/admin/overview", headers=o)[1]["orgs"] if x["org_id"] == org)
+        self.assertGreater(row["vip_until"], time.time() + 30 * 86400)          # the card reads when VIP ends from the account row
+
+    def test_the_account_list_is_filtered_by_a_dropdown_with_all_as_the_default(self):
+        mjs = read("maccess.js"); self.assertIn('el("select", "mx-filter")', mjs); self.assertNotIn('b.setAttribute("aria-pressed", String(FILTER === k))', mjs); self.assertIn('let ROWS = [], FILTER = "all"', mjs)
+
+    def test_a_row_of_the_activity_feed_opens_its_account_in_manage_access(self):
+        js, mjs = read("master.js"), read("maccess.js")
+        for need in ("window.maccess.open(", "e.organization && !e.url"): self.assertIn(need, js, need)
+        for need in ("open(name)", "WANT"): self.assertIn(need, mjs, need)
+
+    def test_the_overview_counts_organizations_and_not_workplaces_and_opens_them(self):
+        js, mjs = read("master.js"), read("maccess.js")
+        self.assertNotIn("Active workplaces", js); self.assertIn("Active organizations", js); self.assertIn("window.maccess.ensure()", js); self.assertIn("window.maccess.go('orgs')", js)
+        for need in ("access-orgs", "go(filter)", "WANTF"): self.assertIn(need, mjs, need)
+
+    def test_a_new_visit_starts_on_manage_access(self):
+        js = read("master.js"); self.assertIn("sessionStorage.getItem('mx.start')", js); self.assertIn("history.replaceState(null, '', '#access')", js)
+
+    def test_the_owner_sees_organizations_only_in_one_slim_row_and_a_row_opens_its_account(self):
+        app, idx, js = read("app.js"), read("index.html"), read("master.js")
+        self.assertIn("window.maccess.open(o.name)", app); self.assertIn("x !== 'workplaces'", js)
+        self.assertNotIn('id="colsbar"', idx); self.assertIn('id="allcols" data-t="orgs"', idx)
+
+    def test_the_master_has_a_white_background(self):
+        css = read("master.css"); self.assertIn("body.master{--bg:#fff;--p1:#fff;", css); self.assertIn("background:#fff;color:var(--ink)}", css)
+        self.assertNotIn("#ffc21a", read("maccess.css"))      # no light-on-dark colours left in the account list
+
+    def test_the_functions_are_folded_under_their_product_and_listed_like_the_account_page(self):
+        mjs = read("maccess.js")
+        for need in ("async function functionsList", "mx-pfold", "FOLDOPEN", "api/license/admin/options?product=", "Part of every plan", "mainFold"): self.assertIn(need, mjs, need)
+        self.assertNotIn("function functionsCard", mjs)
+
+    def test_text_stays_on_one_line_and_the_card_list_is_one_row(self):
+        side, mjs, idx, css = read("sidemenu.js"), read("maccess.js"), read("index.html"), read("maccess.css")
+        for need in ("One line, never cut", "whiteSpace = \"nowrap\"", "fontSize = size"): self.assertIn(need, side, need)
+        self.assertIn("text-overflow:clip!important", read("sidemenu.css"))
+        for need in ("mx-pcs", "mx-pa", "Previous card", "Next card", 'o.textContent = (n ? "● " : "")'): self.assertIn(need, mjs, need)
+        self.assertNotIn('"mx-pc"', mjs); self.assertIn(".mx-pa{", css)
+        self.assertIn('id="evsel"', idx); self.assertNotIn("class=\"chip evf\"", idx)
+        self.assertIn("innerWidth <= 640 ? COLS.over", read("master.js"))
+
+    def test_an_added_product_that_is_on_unfolds_its_function_list(self):
+        mjs = read("maccess.js")
+        for need in ('functionsList(r, "phantom")', "phantomOn ? el(\"div\", \"mx-pfold\") : null", "api/license/admin/phantom"): self.assertIn(need, mjs, need)
+        self.assertNotIn("async function catalogList", mjs)
+
+    def test_decipher_has_its_own_card_and_the_products_row_opens_it(self):
+        mjs = read("maccess.js")
+        for need in ('["decipher", "Decipher"]', 'tab === "decipher"', 'post("api/purchases", body)', 'GO("decipher")', 'get("api/price?days=30")'): self.assertIn(need, mjs, need)
+        self.assertNotIn('"Record", "Record", () => post("api/purchases", { org_id: r.id, qty: 1 })', mjs)
+
+    def test_the_side_menu_has_no_jump_box_and_lists_decipher_under_phantom_with_its_own_page(self):
+        side, mjs, css = read("sidemenu.js"), read("master.js"), read("master.css")
+        self.assertNotIn('class: "hsm-jump"', side); self.assertNotIn("Jump to\\u2026", side)
+        self.assertLess(side.index('k: "phantom"'), side.index('k: "decipher"')); self.assertLess(side.index('k: "decipher"'), side.index('k: "access"'))
+        for need in ("'app-decipher': ['Decipher', 'decipher']", "if (key === 'decipher')", "api('api/price?days=' + days)"): self.assertIn(need, mjs, need)
+        self.assertIn("#v-app .mbar{padding-left:56px", css); self.assertIn(".feed{list-style:none;margin:0;padding:0;max-height:420px", css)      # the title clears the menu button; a short list leaves no empty space
+
+    def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
+        js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
+        self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
+        self.assertIn("access-count", read("maccess.js"))
+
+    def test_the_overview_rows_carry_the_report_total_and_the_first_day(self):
+        d = self.signup(); org = d["org_id"]
+        r = self.row(org); self.assertEqual(r["reports_total"], 0); self.assertIsNotNone(r["first_seen"])
+        self.admin_set(org, limits={"week": None, "month": None, "year": None})
+        self.assertEqual(self.use(d["token"], 3)[0], 200); self.assertEqual(self.use(d["token"], 2)[0], 200)
+        self.assertEqual(self.row(org)["reports_total"], 5)
+
+    def test_usage_is_counted_by_day_week_and_month(self):
+        d = self.signup(); org = d["org_id"]; self.admin_set(org, limits={"week": None, "month": None, "year": None})
+        self.use(d["token"], 4)
+        for unit, count in (("day", 14), ("week", 12), ("month", 12)):
+            s, u, _ = self.admin(f"/api/license/admin/usage?org_id={org}&unit={unit}"); self.assertEqual(s, 200, u)
+            self.assertEqual((u["unit"], len(u["points"]), u["total"], sum(p["n"] for p in u["points"]), u["points"][-1]["n"]), (unit, count, 4, 4, 4), unit)
+        self.assertEqual(self.admin(f"/api/license/admin/usage?org_id={org}&unit=year")[1]["unit"], "day")
+        self.assertEqual(self.admin("/api/license/admin/usage?org_id=nobody")[0], 404)
+        self.assertEqual(self.call("GET", f"/api/license/admin/usage?org_id={org}")[0], 401)
+        self.assertIn(self.call("GET", f"/api/license/admin/usage?org_id={org}", headers=self.viewer())[0], (401, 403, 404))
+
+    def test_the_activity_lists_this_account_only_newest_first(self):
+        a = self.signup(); b = self.signup()
+        s, d, _ = self.admin(f"/api/license/admin/activity?org_id={a['org_id']}"); self.assertEqual(s, 200, d)
+        items = d["items"]; self.assertTrue(items); self.assertEqual([i["ts"] for i in items], sorted((i["ts"] for i in items), reverse=True))
+        self.assertTrue(any(i["kind"] == "signup" for i in items))
+        self.assertFalse(any(b["org_id"] in i["text"] for i in items))
+        self.assertEqual(self.admin("/api/license/admin/activity?org_id=nobody")[0], 404)
+
+    def test_reading_one_account_leaves_the_news_of_the_others_unread(self):
+        a = self.signup(); b = self.signup()
+        self.assertEqual(self.call("POST", "/api/license/admin/events/read", {"org_id": a["org_id"]}, headers=self.owner())[0], 200)
+        ev = self.events(); mine = [e for e in ev if e["org_id"] == a["org_id"]]; other = [e for e in ev if e["org_id"] == b["org_id"]]
+        self.assertTrue(mine and other); self.assertTrue(all(e["read"] for e in mine)); self.assertFalse(any(e["read"] for e in other))
+        self.assertEqual(self.call("POST", "/api/license/admin/events/read", {}, headers=self.owner())[0], 200); self.assertTrue(all(e["read"] for e in self.events()))
 
 
 class ModelsPage(Base):

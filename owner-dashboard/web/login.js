@@ -1,4 +1,6 @@
 const $ = id => document.getElementById(id);
+/* Signing in from the Research Lab leads back to it. */
+function onward() { try { const n = sessionStorage.getItem('hermit.next'); sessionStorage.removeItem('hermit.next'); if (n === 'research.html') return n; } catch (e) {} return './'; }
 let ticket = null, typed = null;
 async function post(url, body) {
   const r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'same-origin'});
@@ -12,7 +14,7 @@ $('f1').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, a
   typed = {email: $('email').value.trim(), password: $('pw').value};
   const d = await post('api/login', {...typed, remember: $('keep').checked});
   if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; title('Check it is you'); $('code').focus(); }
-  else { await remember(); location.href = './'; }
+  else { await remember(); location.href = onward(); }
 }); });
 $('forgot').addEventListener('click', () => { $('f1').hidden = true; $('f3').hidden = false; $('femail').value = $('email').value; $('err').hidden = true; title('Forgot password', 700); $('femail').focus(); });
 $('back').addEventListener('click', () => { $('f3').hidden = true; $('f1').hidden = false; $('err').hidden = true; title('Sign in', 600); });
@@ -22,7 +24,7 @@ $('f3').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, a
   $('err').className = 'note'; $('err').textContent = d.mail ? 'If that address has an account, a reset link is on its way. It works once, for 2 hours.' : 'E-mail is not set up yet, so no link can be sent. Sign in with Face ID, or ask Felixa to send you a reset link.'; $('err').hidden = false;
 }); });
 $('f2').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
-  await post('api/login/code', {ticket, code: $('code').value.trim(), remember: $('keep').checked}); await remember(); location.href = './';
+  await post('api/login/code', {ticket, code: $('code').value.trim(), remember: $('keep').checked}); await remember(); location.href = onward();
 }); });
 
 /* the title letters scramble into code and decode left to right, like the Hermit app's welcome screen */
@@ -62,7 +64,7 @@ async function faceSignIn(conditional) {
   const r = cred.response;
   await post('api/passkey/login', {ticket: o.ticket, id: cred.id, clientDataJSON: b64.enc(r.clientDataJSON), authenticatorData: b64.enc(r.authenticatorData), signature: b64.enc(r.signature), remember: $('keep').checked});
   try { localStorage.setItem('hermit.face', '1'); } catch (e) {}
-  location.href = './';
+  location.href = onward();
   return true;
 }
 (async () => {

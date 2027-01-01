@@ -1,15 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Keys · Felixa Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"><link rel="stylesheet" href="sidemenu.css?v=24"><script src="sidemenu.js?v=24" defer></script></head>
+<title>Keys · Felixa Master</title><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css"><link rel="stylesheet" href="sidemenu.css?v=26"><script src="sidemenu.js?v=27" defer></script></head>
 <body>
-<header><div class="brand">Felixa Master</div><span class="who">Keys</span><a class="link" href="./">Back to the dashboard</a></header>
+<header><div class="brand">Felixa Master</div><span class="who">Keys</span></header>
 <main>
-<h1>Keys</h1>
-<p class="muted">The keys for YouTube, Reddit and Twitch live here, once per organisation. When someone in the app wants to use one of them, you get an e-mail and the request shows below. Approve it, and add the key when you have it. From then on everyone in that organisation can use it, and nobody pastes a key anywhere. Keys are stored encrypted.</p>
+<div class="vhead"><h1 class="sr">Keys</h1><details class="vinfo"><summary title="About keys" aria-label="About keys">i</summary><div class="muted">The keys for YouTube, Reddit and Twitch live here, once per organisation. When someone in the app wants to use one of them, you get an e-mail and the request shows below. Approve it, and add the key when you have it. From then on everyone in that organisation can use it, and nobody pastes a key anywhere. Keys are stored encrypted.</div></details></div>
 <p id="msg" class="notice" role="status" hidden></p>
 
 <section class="card" aria-labelledby="h-req">
  <h2 id="h-req">Requests <span class="count" id="reqcount"></span></h2>
  <div id="reqlist" class="rows"></div>
+</section>
+
+<section class="card" aria-labelledby="h-mk">
+ <div class="vhead"><h2 id="h-mk">Remembered keys <span class="count" id="mkcount"></span></h2><details class="vinfo"><summary title="About remembered keys" aria-label="About remembered keys">i</summary><div class="muted">Every key of the Felixa apps. Nothing works until you allow it for an organization or a workplace. Add or remove a key for one account in Manage Access.</div></details></div>
+ <div id="mkeys"></div>
+ <div class="actions"><h4>Remember a key</h4><div class="row"><select id="kkind" aria-label="Kind"><option value="radar_source">Radar source</option><option value="discord_bot">Discord bot</option><option value="youtube">YouTube</option><option value="reddit">Reddit</option><option value="other">Other</option></select><input type="text" id="klabel" maxlength="80" placeholder="Label, for example Radar bot, main office" aria-label="Label"><input type="password" id="ksecret" autocomplete="off" placeholder="The key" aria-label="The key"><button class="primary" type="button" id="kadd">Remember</button></div><p class="muted" id="kmsg" role="status"></p></div>
 </section>
 
 <section class="card" aria-labelledby="h-org">

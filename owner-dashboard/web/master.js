@@ -2,7 +2,7 @@
    Uses h, api, clear, fmt, usd, short and ME from app.js. */
 (function () {
   const VIEWS = {master: 'v-master', engine: 'v-engine', models: 'v-models'};         // Overview, Organizations, Personal and Billing share the Master page (a tab shows its blocks); Engine and Trained models are their own pages
-  const TABS = {master: 'over', orgs: 'orgs', personal: 'personal', money: 'money'};
+  const TABS = {master: 'over', access: 'access', orgs: 'orgs', personal: 'personal', money: 'money'};
   const ALIAS = {billing: 'money', price: 'money', 's-prices': 'money', 's-orgs': 'orgs', 's-audit': 'master:aud', 's-activity': 'master:act', 's-versions': 'master:ver', 's-numbers': 'master', 's-ai': 'master'};      // older addresses still work
   const money = c => '$' + (c / 100).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const ago = ts => { const s = Math.max(0, Math.floor(Date.now() / 1000) - ts); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
@@ -24,18 +24,28 @@
   }
 
   /* ---- tabs ---- */
-  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Phantom', 'phantom'], 'app-community': ['Phantom', 'phantom']};
+  const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Phantom', 'phantom'], 'app-community': ['Phantom', 'phantom'], 'app-decipher': ['Decipher', 'decipher']};
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
     for (const k in VIEWS) $(VIEWS[k]).hidden = true;
     $('v-app').hidden = false; $('v-app').dataset.app = key; $('app-name').textContent = name; { const lg = $('app-logo'); lg.src = key === 'phantom' ? 'phantom-logo.png' : 'hermit-logo.png'; lg.width = 112; lg.height = 112; lg.hidden = false; }
     $('app-open').hidden = key !== 'hermit'; $('app-note').textContent = key === 'hermit' ? 'Numbers from the Hermit app and its gateway.' : '';
     const box = clear($('app-kpis')), feedBox = clear($('app-feed'));
+    if (key === 'decipher') {                                              // Decipher is bought on its own: what was bought, by whom, and for how much
+      try {
+        const lg = $('app-logo'); lg.hidden = true; $('app-note').textContent = '';
+        const p = await api('api/price?days=' + days), list = p.purchases || [], qty = list.reduce((s, x) => s + (x.qty || 0), 0), cents = list.reduce((s, x) => s + (x.amount_cents || 0), 0), orgs = new Set(list.map(x => x.org_id)).size;
+        box.append(...[['Bought', fmt(qty), list.length + (list.length === 1 ? ' purchase' : ' purchases')], ['Organizations', fmt(orgs), 'hold Decipher'], ['Paid', usd(cents / 100), 'recorded']].map(([l, x, d]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, x), h('div', {class: 'd'}, d))));
+        feedBox.append(...(list.length ? list.slice(0, 30).map(x => row({ts: x.ts, kind: 'ask', organization: x.organization, text: 'bought ' + x.qty + (x.amount_cents ? ' · ' + usd(x.amount_cents / 100) : '') + (x.note ? ' · ' + x.note : '')})) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
+      } catch (e) { if (e.message !== 'signed out') fail(box, 'Could not load this app. Reload the page.'); }
+      return;
+    }
     try {
       const a = await api('api/activity?days=' + days + '&app=' + key);
       if (key === 'phantom' && !a.installs && !a.runs && !a.downloads && !a.feed.length) { $('app-note').textContent = 'Phantom is not connected yet. When it runs online and reports here, its numbers appear on this page.'; }
       const wk = a.days === 7 ? 'this period' : 'this week';
-      const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
+      if (window.maccess) await window.maccess.ensure(); const os = (window.maccess && window.maccess.orgs().by[key]) || { total: 0, active: 0 };      // organizations of this app, not workplaces
+      const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Active organizations', `${os.active} of ${os.total}`, os.total - os.active ? `${os.total - os.active} quiet` : 'all active', os.total - os.active ? 'w' : '', null],
         ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
       box.append(...items.map(([l, x, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, x), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
       feedBox.append(...(a.feed.length ? a.feed.slice(0, 20).map(row) : [h('li', {}, h('span', {class: 'note'}, 'Nothing yet.'))]));
@@ -51,18 +61,20 @@
     g.append($('audit')); $('audit').open = true; panel('act');
   }
   let allcols = false; try { allcols = localStorage.getItem('hermit.master.allcols') === '1'; } catch (e) { /* no storage */ }
-  const COLS = {over: ['name', 'status', 'last active'], orgs: ['name', 'plan', 'status', 'setup', 'people', 'monthly fee', 'last active']};
+  const COLS = {over: ['name', 'status', 'last active'], personal: ['name', 'apps', 'status', 'last active'], orgs: ['name', 'plan', 'status', 'setup', 'people', 'monthly fee', 'last active']};
   function columns() {                                                      // the table of organizations: a few columns by default, all of them with one button
     const tbl = $('orgtable'); if (!tbl || !tbl.tHead || !tbl.tHead.rows[0]) return;
-    const tab = $('v-master').dataset.tab === 'orgs' ? 'orgs' : 'over', every = tab === 'orgs' && allcols, show = new Set(COLS[tab]);
-    const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => every || show.has(x));
+    const tab = ({orgs: 'orgs', personal: 'personal'})[$('v-master').dataset.tab] || 'over', every = tab === 'orgs' && allcols, show = new Set(tab === 'orgs' && innerWidth <= 640 ? COLS.over : COLS[tab]);
+    const heads = [...tbl.tHead.rows[0].cells].map(c => c.textContent.trim().toLowerCase().replace(/\s+/g, ' ')), vis = heads.map(x => x !== 'workplaces' && (every || show.has(x)));
+    const kind = tab === 'personal' ? 'personal' : 'org', body = [...tbl.tBodies[0].rows].filter(tr => tr.cells.length === heads.length && (tab === 'over' || !tr.dataset.kind || tr.dataset.kind === kind));
+    heads.forEach((x, i) => { if (i && body.length && body.every(tr => /^(|–|-)$/.test(tr.cells[i].textContent.trim()))) vis[i] = false; });      // a column with nothing in it takes no room
     tbl.querySelectorAll('tr').forEach(tr => { if (tr.cells.length === heads.length) [...tr.cells].forEach((c, i) => { c.hidden = !vis[i]; }); });
-    const b = $('allcols'); if (b) { b.setAttribute('aria-pressed', String(allcols)); b.textContent = allcols ? 'Fewer columns' : 'All columns'; }
+    const b = $('allcols'); if (b) { b.setAttribute('aria-pressed', String(allcols)); b.title = b.dataset.label = allcols ? 'Fewer columns' : 'All columns'; b.setAttribute('aria-label', b.title); }
   }
   function view(v) {
     if (ALIAS[v]) { const [t, p] = ALIAS[v].split(':'); if (p) panel(p); try { history.replaceState(null, '', '#' + t); } catch (e) { /* none */ } v = t; }
     const bar = $('ptabs'), sub = $('psub');
-    if (APPS[v]) { if (bar) bar.hidden = true; if (sub) sub.hidden = true; appView(v); return; }
+    if (APPS[v]) { if (bar) bar.hidden = !(ME && ME.is_owner); if (sub) sub.hidden = true; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', 'false')); appView(v); return; }
     $('v-app').hidden = true;
     let key = v; if (TABS[v]) { $('v-master').dataset.tab = TABS[v]; v = 'master'; }
     if (!VIEWS[v]) { v = 'master'; key = 'master'; $('v-master').dataset.tab = 'over'; }
@@ -70,6 +82,8 @@
     if (bar && ME && ME.is_owner) { bar.hidden = false; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (key === 'models' ? 'engine' : key) ? 'page' : 'false')); }
     if (sub) { sub.hidden = !(key === 'engine' || key === 'models'); qa('#psub a').forEach(a => a.setAttribute('aria-current', a.dataset.v === key ? 'page' : 'false')); }
     { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Users' : 'Organizations'; { const ft = q('#orgs-foot td'); if (ft) ft.textContent = t === 'personal' ? 'All users' : 'All organizations'; } const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All users' : 'All organizations'; }
+    if (typeof closePanel === 'function' && !$('panel').hidden) closePanel();      // the details of one account stay with the tab they were opened in
+    if (key === 'access' && window.maccess) window.maccess.show();
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') { readerIcons(); engines(); }
@@ -96,15 +110,24 @@
   const route = () => view(location.hash.slice(1));
 
   /* ---- master ---- */
+  let paintActions = null, paintOrgsNow = null; document.addEventListener('access-orgs', e => { if (paintOrgsNow) paintOrgsNow(e.detail); });
+  let _unused = null; document.addEventListener('access-count', e => { if (paintActions) paintActions(e.detail); });
   function kpis() {
     const a = ACT, wk = a.days === 7 ? 'this period' : 'this week';
-    const items = [['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads', fmt(a.downloads), `+${a.downloads_week} ${wk}`, '', a.series.downloads],
-      ['Active workplaces', `${a.active_workplaces} of ${a.workplaces}`, a.quiet_workplaces ? `${a.quiet_workplaces} quiet` : 'all active', a.quiet_workplaces ? 'w' : '', null],
-      ['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
-    clear($('kpis')).append(...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
+    const items = [['Runs', fmt(a.runs), `${a.runs_live} live · ${a.runs_report} reports`, '', a.series.runs], ['Flags', fmt(a.flags), `${a.high} High Risk`, a.high ? 'w' : '', a.series.flags], ['AI cost', usd(a.cost), 'provider price', '', null]];
+    const todo = h('a', {class: 'card kpi act', href: '#access', title: 'Open Manage Access'}, h('div', {class: 'l'}, 'Actions'), h('div', {class: 'v'}, '–'), h('div', {class: 'd'}, ''));
+    const paint = n => { todo.querySelector('.v').textContent = String(n); const d = todo.querySelector('.d'); d.textContent = n ? 'need you' : 'all clear'; d.className = 'd ' + (n ? 'w' : ''); todo.classList.toggle('hot', n > 0); };
+    if (window.maccess) { paint(window.maccess.needs()); window.maccess.refresh(); }
+    paintActions = paint;
+    const orgc = h('a', {class: 'card kpi act', href: '#access', title: 'Open the organizations'}, h('div', {class: 'l'}, 'Active organizations'), h('div', {class: 'v'}, '–'), h('div', {class: 'd'}, ''));
+    orgc.addEventListener('click', ev => { if (window.maccess) { ev.preventDefault(); window.maccess.go('orgs'); } });
+    const paintOrgs = s => { orgc.querySelector('.v').textContent = s.total ? s.active + ' of ' + s.total : '0'; const d = orgc.querySelector('.d'); const q = s.total - s.active; d.textContent = q ? q + ' quiet' : 'all active'; d.className = 'd ' + (q ? 'w' : ''); };
+    if (window.maccess) paintOrgs(window.maccess.orgs()); paintOrgsNow = paintOrgs;
+    clear($('kpis')).append(todo, orgc, ...items.map(([l, v, d, c, s]) => h('div', {class: 'card kpi'}, h('div', {class: 'l'}, l), h('div', {class: 'v'}, v), h('div', {class: 'd ' + c}, d), s ? spark(s) : null)));
   }
   const row = e => {
     const body = [h('span', {class: 't'}, ago(e.ts)), icon(e.icon || e.kind), h('span', {class: 'e', title: (e.organization ? e.organization + ' · ' : '') + e.text}, h('b', {}, e.organization || (e.kind === 'login' || e.kind === 'change' ? 'Owner' : 'Anonymous')), ' · ' + e.text)];
+    if (e.organization && !e.url && window.maccess) return h('li', {class: 'ask'}, h('a', {href: '#access', title: 'Open ' + e.organization, onclick: ev => { ev.preventDefault(); window.maccess.open(e.organization); }}, ...body));      // a row about an account opens that account
     return e.url ? h('li', {class: 'ask'}, h('a', {href: e.url}, ...body)) : h('li', {}, ...body);
   };
   function feed() {
@@ -118,8 +141,9 @@
     openai_login: () => { const n = 'http://www.w3.org/2000/svg', v = document.createElementNS(n, 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '14'); v.setAttribute('height', '14'); v.setAttribute('aria-hidden', 'true');
       const p = document.createElementNS(n, 'path'); p.setAttribute('d', 'M12 2.8l7.6 4.4v9.6L12 21.2l-7.6-4.4V7.2zM12 2.8v18.4M4.4 7.2l15.2 9.6M19.6 7.2L4.4 16.8'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '1.8'); p.setAttribute('stroke-linejoin', 'round'); v.append(p); return v; }};
   const aiIcon = (key, name) => ICONS[key] || (() => h('b', {}, name.charAt(0)));        // an AI added later gets its first letter until it has its own icon
-  const frog = () => h('img', {src: 'phantom-frog.png', alt: '', width: 34, height: 34});
-  const crab = () => h('img', {src: 'hermit-emblem.png', alt: '', width: 34, height: 34});
+  const pic = body => () => { const v = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pic">' + body + '</svg>', 'image/svg+xml').documentElement; return document.importNode(v, true); };
+  const frog = pic('<path d="M3.6 15.2c0-3.2 3.6-5.6 8.4-5.6s8.4 2.4 8.4 5.6c0 3-3.6 5-8.4 5s-8.4-2-8.4-5z"/><circle cx="7.6" cy="8.6" r="2.6"/><circle cx="16.4" cy="8.6" r="2.6"/><circle cx="7.6" cy="8.5" r=".9" fill="currentColor"/><circle cx="16.4" cy="8.5" r=".9" fill="currentColor"/><path d="M7.6 16c2.8 2.2 6.8 2.2 8.8 0"/><path d="M11 13.2h.01M13 13.2h.01"/>');        // Phantom: a frog
+  const crab = pic('<path d="M6.5 14.5c0-2.8 2.4-4.6 5.5-4.6s5.5 1.8 5.5 4.6c0 2.4-2.4 3.6-5.5 3.6s-5.5-1.2-5.5-3.6z"/><path d="M10 9.9V7.4M14 9.9V7.4"/><circle cx="10" cy="6.7" r=".9" fill="currentColor"/><circle cx="14" cy="6.7" r=".9" fill="currentColor"/><path d="M6.6 13.2C4.6 12.6 3.6 11 3.6 8.8"/><path d="M3.6 8.8c-1.4-.6-1.8-2.2-1.2-3.5 1 .2 1.8 1 2 2M3.6 8.8c.4-1.6 1.7-2.4 3-2.2-.1 1.4-1.2 2.3-3 2.2z"/><path d="M17.4 13.2c2-.6 3-2.2 3-4.4"/><path d="M20.4 8.8c1.4-.6 1.8-2.2 1.2-3.5-1 .2-1.8 1-2 2M20.4 8.8c-.4-1.6-1.7-2.4-3-2.2.1 1.4 1.2 2.3 3 2.2z"/><path d="M8 17.6l-1.8 2.2M10.2 18.1l-.8 2.4M13.8 18.1l.8 2.4M16 17.6l1.8 2.2"/>');        // Hermit: a crab
   const readerIcons = () => qa('#readers [data-ic]').forEach(n => { if (n.firstChild) return; const k = n.dataset.ic; n.append((k === 'hermit' ? crab : k === 'phantom' ? frog : aiIcon(k, k))()); });      // the same icons as the connection tiles on Overview
   function signin(key, name, r) {                         // the sign-in steps open in one strip under the tiles, no pop-up
     const box = clear($('aisign')); box.hidden = false;
@@ -208,15 +232,18 @@
 
   /* ---- the Engine page: every reader and every engine of the price list, with who uses it ---- */
   /* ---- who has Hermit and Phantom: one On/Off per organization and product (the owner's switch; a purchase sets the same one) ---- */
+  const acctSets = async () => { try { const os = (await api('api/overview')).organizations; return {gone: new Set(os.filter(o => o.removed || o.archived).map(o => o.id)), personal: new Set(os.filter(o => o.personal).map(o => o.id))}; } catch (e) { return {gone: new Set(), personal: new Set()}; } };
+  const goneIds = async () => (await acctSets()).gone;      // a removed or archived organization leaves every Engine list
   async function productSwitches() {
     const box = $('prodsw'); if (!box) return;
     try {
-      const list = (await api('api/addons')).addons || [];
+      const sets = await acctSets(), gone = sets.gone, list = ((await api('api/addons')).addons || []).filter(o => !gone.has(o.org_id));
+      const cnt = $('prodcount'); if (cnt) cnt.textContent = list.length || '';
       const btn = (o, product, label) => { const on = o[product + '_switch'];
-        return h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), title: label + ' for ' + o.organization, onclick: async () => {
+        return h('button', {class: 'pchip' + (on ? ' on' : ''), 'aria-pressed': String(on), title: `${label}: ${on ? 'On' : 'Off'} for ${o.organization}`, onclick: async () => {
           if (!confirm(`${on ? 'Turn off' : 'Turn on'} ${label} for ${o.organization}?`)) return;
-          try { await post('api/addons', {org_id: o.org_id, addon: product, enabled: !on}); productSwitches(); } catch (e) { fail(box, e.message); } }}, `${label}: ${on ? 'On' : 'Off'}`); };
-      clear(box).append(list.length ? h('div', {class: 'prodrows'}, ...list.map(o => h('div', {class: 'envrow'}, h('span', {}, o.organization), h('span', {class: 'muted'}, o.trial ? 'Trial: everything is open' : ''), btn(o, 'hermit', 'Hermit'), btn(o, 'phantom', 'Phantom')))) : h('p', {class: 'empty'}, 'No organizations yet.'));
+          try { await post('api/addons', {org_id: o.org_id, addon: product, enabled: !on}); productSwitches(); } catch (e) { fail(box, e.message); } }}, (product === 'hermit' ? crab : frog)(), h('span', {}, on ? 'On' : 'Off')); };
+      clear(box).append(list.length ? h('div', {class: 'prodrows'}, ...list.map(o => h('div', {class: 'prodrow'}, h('span', {class: 'pn', title: o.organization}, o.organization), o.trial ? h('span', {class: 'tpill', title: 'Trial: everything is open'}, 'Trial') : h('span', {}), btn(o, 'hermit', 'Hermit'), sets.personal.has(o.org_id) ? h('span', {}) : btn(o, 'phantom', 'Phantom')))) : h('p', {class: 'empty'}, 'No organizations yet.'));
     } catch (e) { if (e.message !== 'signed out') clear(box).append(h('p', {class: 'note'}, 'Could not load the switches. Reload the page.')); }
   }
   async function engines() {
@@ -235,6 +262,7 @@
         ['Phantom engine', 'Engine', 'Your Mac (Ollama), own algorithm: community health, vibe check and more', 'no AI cost', eng.phantom === false ? 'Off' : fam.includes('phantom') ? 'On' : 'On, not running on the engine (HERMIT_PHANTOM)', links(using(o => (o.engine_models || []).includes('phantom')))],
         ...PR.price_list.models.map(m => [m.label, 'API engine', m.provider || '–', `${usd(m.cost_in)} / ${usd(m.cost_out)}`, 'needs a key per organization', links(using(o => (o.engine_models || []).includes(m.model)))]),
       ];
+      { const cc = $('enginecount'); if (cc) cc.textContent = rows.length; }
       clear(tb).append(...rows.map(r => h('tr', {}, h('td', {}, r[0]), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {class: 'n'}, r[3]), h('td', {}, r[4]), h('td', {}, r[5]))));
       note.textContent = `${rows.length} engines. Each organization chooses its engines in its own folder (Organizations button, Engine). The switches of the Claude and OpenAI logins are above.`;
     } catch (e) { if (e.message !== 'signed out') note.textContent = 'Could not load the engines.'; }
@@ -251,19 +279,16 @@
       const pl = PR.price_list, pb = q('#plist tbody'); clear(pb);
       pl.models.forEach(m => pb.append(h('tr', {}, h('td', {}, m.label), h('td', {}, m.provider || '–'), h('td', {class: 'n'}, usd(m.cost_in)), h('td', {class: 'n'}, usd(m.cost_out)),
         h('td', {class: 'n'}, `${usd(m.report_in)} / ${usd(m.report_out)}`), h('td', {class: 'n'}, `${usd(m.live_in)} / ${usd(m.live_out)}`))));
-      $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
+      { const pc = $('pricecount'); if (pc) pc.textContent = pl.models.length; } $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
       const sel = $('c-model'), keep = sel.value; clear(sel).append(...pl.models.map(m => h('option', {value: m.model}, m.label))); if (keep) sel.value = keep; calc();
-      const org = $('d-org'), ok = org.value; clear(org).append(...b.organizations.map(o => h('option', {value: o.id}, o.name))); if (ok) org.value = ok;
-      const ev = clear($('envs'));
-      ev.append(...b.organizations.map(o => { const on = o.environment.enabled;
+      const gone = await goneIds();
+      const ev = clear($('envs')), live = b.organizations.filter(o => !gone.has(o.id));
+      ev.append(...live.map(o => { const on = o.environment.enabled;
         return h('div', {class: 'envrow'}, h('span', {}, o.name), h('span', {class: 'muted'}, `${fmt(o.environment.searches)} searches · ${money(o.environment.cents)}`),
           h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), onclick: async () => {
             if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment Setup for ${o.name}?`)) return;
             try { await post('api/addons', {org_id: o.id, addon: 'environment', enabled: !on}); price(); } catch (e) { fail($('envs'), e.message); } }}, on ? 'On' : 'Off')); }));
-      const pc = clear($('purch'));
-      pc.append(PR.purchases.length ? h('table', {class: 'tbl'}, h('thead', {}, h('tr', {}, ['When', 'Organization', 'How many', 'Amount'].map(x => h('th', {}, x)))),
-        h('tbody', {}, ...PR.purchases.map(p => h('tr', {}, h('td', {}, when(p.ts)), h('td', {}, p.organization), h('td', {class: 'n'}, p.qty), h('td', {class: 'n'}, money(p.amount_cents)))))) : h('p', {class: 'empty'}, 'No Deciphier purchases recorded yet.'));
-    } catch (e) { if (e.message !== 'signed out') fail($('purch'), 'Could not load the prices.'); }
+    } catch (e) { if (e.message !== 'signed out') fail($('envs'), 'Could not load the prices.'); }
   }
   function calc() {
     if (!PR) return; const pl = PR.price_list, m = pl.models.find(x => x.model === $('c-model').value); if (!m) return;
@@ -276,11 +301,11 @@
     if (!ME || !ME.is_owner) return;
     $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
     initTabs(); $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
-    addEventListener('hashchange', route);
+    addEventListener('hashchange', route); addEventListener('resize', () => { clearTimeout(window.__mxc); window.__mxc = setTimeout(columns, 120); });
     $('allcols').addEventListener('click', () => { allcols = !allcols; try { localStorage.setItem('hermit.master.allcols', allcols ? '1' : '0'); } catch (e) { /* none */ } columns(); });
     if (window.MutationObserver) { let t = 0; const again = () => { clearTimeout(t); t = setTimeout(columns, 60); }; ['orgtable'].forEach(id => new MutationObserver(again).observe($(id), {childList: true, subtree: true})); }
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
-    qa('.evf').forEach(b => b.addEventListener('click', () => { filt = b.dataset.e; qa('.evf').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (ACT) feed(); }));
+    $('evsel').addEventListener('change', () => { filt = $('evsel').value; if (ACT) feed(); });
     ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));
     $('p-save').addEventListener('click', async () => {
       const msg = $('p-msg'), cents = id => Math.round(parseFloat($(id).value) * 100), whole = id => parseInt($(id).value, 10);
@@ -289,9 +314,7 @@
       if (!confirm('Change the prices for every organization?')) return;
       try { await post('api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
     });
-    $('d-add').addEventListener('click', async () => {
-      const msg = $('d-msg'); try { await post('api/purchases', {org_id: $('d-org').value, qty: parseInt($('d-qty').value, 10) || 1}); msg.textContent = 'Recorded.'; price(); } catch (e) { msg.textContent = e.message; }
-    });
+    try { if (!location.hash && !sessionStorage.getItem('mx.start')) { sessionStorage.setItem('mx.start', '1'); history.replaceState(null, '', '#access'); } } catch (e) { /* no storage: the Overview opens */ }      // a new visit starts on Manage Access; the Overview is one tap away
     loadMaster(); route(); setInterval(() => { if (!$('v-master').hidden) loadMaster(); }, 60000);
   };
 })();
