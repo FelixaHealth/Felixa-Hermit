@@ -411,6 +411,10 @@ class AccessTab(Base):
         self.assertNotIn("hermit-crab.png", te + pl); self.assertNotIn("phantom-frog.png", te + pl); self.assertIn(".engic{", read("teach.css"))
         mj = read("master.js"); self.assertIn(ui[ui.index("hermit: '") + 9: ui.index("hermit: '") + 60], mj)      # the same drawing as the Hermit engine tile
 
+    def test_the_sign_in_page_has_one_row_for_the_owner_code(self):
+        h, j = read("login.html"), read("login.js")
+        self.assertIn('id="ocode"', h); self.assertIn('aria-label="Sign in with the owner code"', h); self.assertIn("api/login/owner-code", j); self.assertIn("#f1[hidden] ~ #fo", read("login.css"))
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

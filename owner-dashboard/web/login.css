@@ -68,3 +68,8 @@ video.logo.sil{width:300px;max-width:78vw;height:auto;aspect-ratio:1/1;object-fi
 .join .go{width:100%}
 .join .lnk{display:inline-block;margin-top:12px}
 .join .go[hidden],.join .lnk[hidden]{display:none}
+
+/* the owner code: one row under the passkey button, a field and a round arrow */
+.ocode{display:flex;gap:8px;margin:12px 0 0}.ocode input{flex:1;min-width:0}.ocode .go{flex:none;width:46px;height:46px;margin:0;padding:0;display:grid;place-items:center;border-radius:12px}
+.ocode[hidden]{display:none}
+#f1[hidden] ~ #fo{display:none}

@@ -29,7 +29,7 @@ TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css":
 CSP = "default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"          # media-src: the Felixa Infinity logo is a video inside felixa-infinity.js (a data: address)
 log = logging.getLogger("hermit")
 BEFORE_TERMS_PAGES = ("login.html", "accept.html", "reset.html", "renew.html", "terms-accept.html", "join.html")      # what opens before the agreement is accepted
-BEFORE_TERMS_POSTS = ("/api/login", "/api/login/code", "/api/logout", "/api/accept", "/api/forgot", "/api/reset", "/api/reset/done", "/api/password",
+BEFORE_TERMS_POSTS = ("/api/login", "/api/login/owner-code", "/api/login/code", "/api/logout", "/api/accept", "/api/forgot", "/api/reset", "/api/reset/done", "/api/password",
                       "/api/asclepios/join/look", "/api/asclepios/join/use", "/api/asclepios/join/code", "/api/asclepios/join/verify")
 MAX_UPLOAD = 25 * 1024 * 1024
 _jobs: dict = {}                      # chat jobs: numbers only, never the text
@@ -432,6 +432,7 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/passkey/"): return self._passkey(p)
             if p == "/api/account/code": return self._code_setting()
             if p == "/api/login": return self._login()
+            if p == "/api/login/owner-code": return self._login_owner_code()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
             if p == "/api/reset": return self._reset_done()
@@ -908,6 +909,21 @@ class H(BaseHTTPRequestHandler):
         except Exception:
             log.exception("forgot password: the reset link could not be made or sent"); sent = False          # the answer stays the same as for a stranger
         return self._json(200, {"ok": True, "mail": mailer.enabled(), "sent": bool(sent) if mailer.enabled() else False})
+
+    def _login_owner_code(self):
+        """The owner's own code (HERMIT_OWNER_CODE) signs the owner in to Master. Guesses are counted per address and across all addresses; the audit log records every sign-in made this way."""
+        b = self._body(); key = "oc|" + self._ip()
+        with auth._lock:
+            recent = [t for t in auth._fails.get("oc|all", []) if t > time.time() - 900]; auth._fails["oc|all"] = recent
+        if auth.blocked(key) or len(recent) >= 30: return self._err(429, "Too many tries. Try again in 15 minutes.")
+        want = licensing._owner_code(); got = licensing._norm_code(str(b.get("code", ""))[:64])
+        if not want or not hmac.compare_digest(got.encode(), want.encode()):
+            auth.fail(key); auth.fail("oc|all"); return self._err(401, "The code is not right")
+        owners = store.owner_emails()
+        if not owners: return self._err(401, "The code is not right")
+        em = (os.environ.get("HERMIT_OWNER_EMAIL", "").strip().lower() or owners[0]); em = em if em in owners else owners[0]
+        auth.clear(key); store.audit(em, "login.owner_code"); log.warning("Master sign-in with the owner code from %s", self._ip())
+        self._finish(em, b.get("remember") is not False)
 
     def _login_code(self):
         b = self._body(); email = auth.read_ticket(str(b.get("ticket", "")))

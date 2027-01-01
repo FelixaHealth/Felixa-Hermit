@@ -16,6 +16,9 @@ $('f1').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, a
   if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; title('Check it is you'); $('code').focus(); }
   else { await remember(); location.href = onward(); }
 }); });
+$('fo').addEventListener('submit', e => { e.preventDefault(); run(e.submitter || $('fo').querySelector('button'), async () => {
+  await post('api/login/owner-code', {code: $('ocode').value.trim(), remember: $('keep').checked}); await remember(); location.href = onward();
+}); });
 $('forgot').addEventListener('click', () => { $('f1').hidden = true; $('f3').hidden = false; $('femail').value = $('email').value; $('err').hidden = true; title('Forgot password', 700); $('femail').focus(); });
 $('back').addEventListener('click', () => { $('f3').hidden = true; $('f1').hidden = false; $('err').hidden = true; title('Sign in', 600); });
 $('f3').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {

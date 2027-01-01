@@ -103,6 +103,10 @@ def put_owner(email, pw_hash, totp_secret, is_owner=True):
     with db() as c:
         c.execute("INSERT OR REPLACE INTO users(email,pw_hash,totp_secret,totp_last,is_owner,created) VALUES(?,?,?,0,?,?)", (email.lower(), pw_hash, totp_secret, int(is_owner), int(time.time())))
 
+def owner_emails():
+    """The owner accounts, the oldest first."""
+    with db() as c: return [r["email"] for r in c.execute("SELECT email FROM users WHERE is_owner=1 ORDER BY created, email")]
+
 def set_totp_last(email, counter):
     with db() as c:
         c.execute("UPDATE users SET totp_last=? WHERE email=?", (counter, email.lower()))
