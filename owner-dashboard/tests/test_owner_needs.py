@@ -82,6 +82,19 @@ class OwnerNeeds(Base):
         for gone in ("How pricing works", "Record a Deciphier purchase", "Deciphier purchases", 'id="d-add"'): self.assertNotIn(gone, idx, gone)
         self.assertIn('<a href="keys.html" data-v="keys">Keys</a></nav>', idx); self.assertIn("function ownerTabs", rd("sidemenu.js")); self.assertIn("if (bar) bar.hidden = !(ME && ME.is_owner)", rd("master.js"))
 
+    def test_a_customer_never_signs_in_to_master_but_the_owner_and_a_chosen_rater_do(self):
+        import auth, store, teach_store
+        pw = "a long customer pass"; org = f"cust-master-{time.time_ns()}"; store.add_org(org, "Cust Master", "EU")
+        store.add_member_account("cust-master@example.com", org, "admin", auth.hash_password(pw))
+        store.put_owner("rater-master@example.com", auth.hash_password(pw), auth.new_totp_secret(), is_owner=False); teach_store.add_teacher("rater-master@example.com", "owner-lic@example.com")
+        auth._fails.clear()
+        s, d, r = self.call("POST", "/api/login", {"email": "cust-master@example.com", "password": pw}); self.assertEqual(s, 401, d); self.assertEqual(d["error"], "Email or password is not right"); self.assertIsNone(r.getheader("Set-Cookie"))
+        self.assertEqual(self.call("POST", "/api/login", {"email": "cust-master@example.com", "password": "some wrong password"})[1]["error"], "Email or password is not right")      # the same words as a wrong password
+        auth._fails.clear(); s, d, _ = self.call("POST", "/api/login", {"email": "rater-master@example.com", "password": pw}); self.assertEqual((s, d.get("step")), (200, "code"))      # a rater the owner chose signs in
+        auth._fails.clear(); s, d, _ = self.call("POST", "/api/login", {"email": "owner-lic@example.com", "password": "correct horse battery"}); self.assertEqual((s, d.get("step")), (200, "code"))
+        t = auth.new_token(); store.add_session(auth.token_hash(t), "cust-master@example.com", 12)
+        s, _, r = self.call("GET", "/", headers={"Cookie": "hermit_session=" + t}); self.assertEqual(s, 302); self.assertIn("login.html", r.getheader("Location"))      # a Master session from before does not open Master
+
     def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
         org = self.signup()["org_id"]
         self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})

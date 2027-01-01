@@ -288,6 +288,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(302, headers=[("Location", "research.html")])
         if f == "index.html" and not self._owner():
             return self._send(302, headers=[("Location", "login.html")])
+        if f == "index.html" and not self._may_use_master(self._owner()):        # a customer who still holds a Master session from before is sent to the sign-in page
+            return self._send(302, headers=[("Location", "login.html"), self._cookie("", 0)])
         if f == "index.html":                                             # a person who only rates goes to the rating page
             who = self._who()
             if who and not who[1] and not who[2] and asclepios_routes.can_rate(who) and not teach_routes.can_teach(who):
@@ -785,8 +787,18 @@ class H(BaseHTTPRequestHandler):
         store.audit(email, "terms.accept")
         self._json(200, out, headers=heads)
 
+    def _may_use_master(self, email):
+        """Master is for the owner and for the people the owner chose for the Training Lab and the Research Lab. A customer, whatever organization they belong to, never signs in here: they use the Hermit app."""
+        u = store.get_owner(email)
+        if not u: return False
+        if u["is_owner"]: return True
+        who = (email, False, {})
+        return bool(teach_routes.can_teach(who) or asclepios_routes.can_rate(who))
+
     def _finish(self, email, remember=True):
         u = store.get_owner(email)
+        if not self._may_use_master(email):
+            store.audit(email, "login.refused_master"); return self._err(401, "Email or password is not right")          # the same words as a wrong password: nothing tells a customer that the account exists
         if u and not u["is_owner"] and store.all_memberships(email) and not store.memberships_of(email):
             store.audit(email, "login.blocked"); return self._err(403, "Your organization is paused or its trial has ended. Contact Felixa.")
         store.audit(email, "login")
@@ -803,6 +815,8 @@ class H(BaseHTTPRequestHandler):
         if not (o and auth.check_password(pw, o["pw_hash"])):
             if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
+        if not self._may_use_master(email):
+            auth.fail(key); auth.fail(self._ip()); store.audit(email, "login.refused_master"); return self._err(401, "Email or password is not right")      # a customer learns nothing, not even that the password was right
         if auth.needs_code(o): return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email, b.get("remember") is not False)
 
