@@ -405,6 +405,12 @@ class AccessTab(Base):
         for need in ("'app-decipher': ['Decipher', 'decipher']", "if (key === 'decipher')", "api('api/price?days=' + days)"): self.assertIn(need, mjs, need)
         self.assertIn("#v-app .mbar{padding-left:56px", css); self.assertIn(".feed{list-style:none;margin:0;padding:0;max-height:420px", css)      # the title clears the menu button; a short list leaves no empty space
 
+    def test_the_training_lab_engine_choice_uses_the_crab_and_the_frog_of_the_connection_tiles(self):
+        ui, te, pl = read("teach_ui.js"), read("teach.js"), read("teach_play.js")
+        self.assertIn("const engineIcon", ui); self.assertIn("UI.engineIcon(k, 46)", te); self.assertIn("UI.engineIcon(k, 38)", pl)
+        self.assertNotIn("hermit-crab.png", te + pl); self.assertNotIn("phantom-frog.png", te + pl); self.assertIn(".engic{", read("teach.css"))
+        mj = read("master.js"); self.assertIn(ui[ui.index("hermit: '") + 9: ui.index("hermit: '") + 60], mj)      # the same drawing as the Hermit engine tile
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

@@ -229,8 +229,8 @@ const TeachPlay = (() => {
   const soundBtn = () => `<button type="button" class="pl-link pl-sound" data-pl="sound" aria-pressed="${P.sound}">${UI.icon(P.sound ? "sound" : "mute")} Sound ${P.sound ? "on" : "off"}</button>`;
   /* Which engine is being trained (the crab or the frog). The same choice as on the desktop pages (teach.js). */
   function engineHomeHTML() {
-    const e = S.engine, b = (k, img, name, sub) => `<button type="button" class="pl-engb${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}"><img src="${img}" alt="" width="36" height="36"><span><b>${name}</b><small>${sub}</small></span></button>`;
-    return `<section class="pl-card pl-eng" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="pl-engrow">${b("hermit", "hermit-crab.png", "Hermit", "Escalation, tension")}${b("phantom", "phantom-frog.png", "Phantom", "Tones, Track")}</div></section>`;
+    const e = S.engine, b = (k, img, name, sub) => `<button type="button" class="pl-engb${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}">${UI.engineIcon(k, 38)}<span><b>${name}</b><small>${sub}</small></span></button>`;
+    return `<section class="pl-card pl-eng" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="pl-engrow">${b("hermit", "", "Hermit", "Escalation, tension")}${b("phantom", "", "Phantom", "Tones, Track")}</div></section>`;
   }
   function homeHTML() {
     const st = playStats((P.play && P.play.finished) || [], nowSec()), p = S.progress || {}, left = p.left !== undefined ? p.left : Math.max(0, (p.total || 0) - (p.done || 0));
