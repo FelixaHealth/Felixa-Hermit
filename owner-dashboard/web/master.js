@@ -77,6 +77,7 @@
     const bar = $('ptabs'), sub = $('psub');
     if (APPS[v]) { if (bar) bar.hidden = !(ME && ME.is_owner); if (sub) sub.hidden = true; qa('#ptabs a').forEach(a => a.setAttribute('aria-current', 'false')); appView(v); return; }
     $('v-app').hidden = true;
+    if (v === 'orgs' || v === 'personal') { if (window.maccess) window.maccess.go(v === 'personal' ? 'people' : 'orgs'); try { history.replaceState(null, '', '#access'); } catch (e) { /* none */ } v = 'access'; }      // the two lists are tabs of Manage Access
     let key = v; if (TABS[v]) { $('v-master').dataset.tab = TABS[v]; v = 'master'; }
     if (!VIEWS[v]) { v = 'master'; key = 'master'; $('v-master').dataset.tab = 'over'; }
     for (const k in VIEWS) $(VIEWS[k]).hidden = k !== v;
