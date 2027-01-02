@@ -117,7 +117,7 @@ class PersonalTab(Base):
 
     def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
         idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
-        self.assertIn('data-v="orgs">Organizations</a><a href="#engine"', idx); self.assertNotIn('data-v="personal"', idx)      # the people are a filter of Manage Access
+        self.assertIn('data-v="orgs"><span class="lg">Organizations</span><span class="sh">Orgs</span></a><a href="#engine"', idx); self.assertNotIn('data-v="personal"', idx)      # the people are a filter of Manage Access
         self.assertIn('mkOrgs("people", "Personal", ICON.person)', menu); self.assertIn('["personal", "Personal"]', menu)
         self.assertIn('data-tab="personal"] #orgs tr[data-kind="org"]', css)
 
