@@ -9873,8 +9873,7 @@ show('radar');
     {id:'claude_cli:sonnet',key:'claude_cli',model:'sonnet',name:'Claude Sonnet',by:'Claude login · 4/5',cost:'Your Claude plan',goes:'Anthropic'},
     {id:'claude_cli:haiku',key:'claude_cli',model:'haiku',name:'Claude Haiku',by:'Claude login · 3/5',cost:'Your Claude plan',goes:'Anthropic'},
     {id:'codex_cli',key:'codex_cli',name:'OpenAI login',by:'Your ChatGPT sign-in',cost:'Your ChatGPT plan',goes:'OpenAI'},
-    {id:'ollama',key:'ollama',name:'Ollama',by:'Your own computer · 2/5',cost:'$0',goes:'Stays on your computer'},
-    {id:'rules',key:'rules',name:'Word rules',by:'No AI · 1/5',cost:'$0',goes:'Stays on your computer'}];
+    {id:'ollama',key:'ollama',name:'Ollama',by:'Your own computer · 2/5',cost:'$0',goes:'Stays on your computer'}];
   const PICKS=[['cheap','Least expensive','ollama','Free: it runs on your own computer'],['bal','Most balanced','claude_cli:haiku','The quicker Claude model'],['best','Best','claude_cli:sonnet','The most careful reading']];
   let EOPT=null, eoptAsk=null;   /* what the engine can run, asked once: {claude_cli, codex_cli, ollama, rules, may_pick, explicit, hosted, choices}; false when there is no engine. `choices` are the paid engines this organization may pick (Felixa's server only) */
   function loadReaders(){
@@ -9893,11 +9892,11 @@ show('radar');
   }
   const can=x=>!!EOPT&&(x.key==='incl'||!!x.paid||!!EOPT[x.key]);
   const stored=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, keep=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
-  function reader(){ const want=st.rd||stored(RDK), all=readerList(); return all.find(x=>x.id===want&&can(x))||all.find(x=>x.key!=='codex_cli'&&!x.paid&&can(x))||all[all.length-1]; }   /* the list is in the order of the default: Claude login first (a customer: the included engine). The OpenAI login and a paid engine are never picked for you */
+  function reader(){ const want=st.rd||stored(RDK), all=readerList(); return all.find(x=>x.id===want&&can(x))||all.find(x=>x.key!=='codex_cli'&&!x.paid&&can(x))||all[0]; }   /* the list is in the order of the default: Claude login first (a customer: the included engine). The OpenAI login and a paid engine are never picked for you */
   /* what a run sends; {} leaves the request as it was (no engine choice here) */
   function engBody(){
     if(!ENGON()) return {};
-    const r=reader(); if(r.key==='rules') return {engine:{key:'rules'}};
+    const r=reader();
     if(r.key==='incl') return {};                                            /* the server picks the included reader */
     if(r.paid) return {engine:{key:r.key,model:r.model,reader:'hermit',consent_cloud:true}};
     return Object.assign({engine:Object.assign({key:r.key,reader:'hermit'},r.model?{model:r.model}:{},r.key==='claude_cli'||r.key==='codex_cli'?{consent_cloud:true}:{})});
@@ -10638,7 +10637,7 @@ window.HermitOwnerEngine={open:open,unlocked:function(){ return !!(tok&&Date.now
    let r=await fetch('/api/upload',{method:'POST',body:fd});
    if(!r.ok){ let m=null; try{ m=await r.clone().json(); }catch(e){} if(m&&m.offer==='ocr'&&window.__screens){ const g=await window.__screens([f],say); const f2=new FormData(); f2.append('file',g); r=await fetch('/api/upload',{method:'POST',body:f2}); } if(!r.ok) await fail(r); }
    up=await r.json();
-   r=await fetch('/api/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({upload_id:up.upload_id,timeframe:{mode:'all'},volume:{mode:'all'},sensitivity:level,engine:{key:'rules'},context:{key:'online_community',areas:[]},tracks:['escalation','empathy'],...(window.HPOL&&window.HPOL.request()?{policies:window.HPOL.request()}:{})},eb))}); if(!r.ok) await fail(r);
+   r=await fetch('/api/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({upload_id:up.upload_id,timeframe:{mode:'all'},volume:{mode:'all'},sensitivity:level,engine:{key:'claude_cli',consent_cloud:true},context:{key:'online_community',areas:[]},tracks:['escalation','empathy'],...(window.HPOL&&window.HPOL.request()?{policies:window.HPOL.request()}:{})},eb))}); if(!r.ok) await fail(r);
    const id=(await r.json()).job_id; let j=null;
    for(let i=0;i<9000;i++){ r=await fetch('/api/jobs/'+id,{cache:'no-store'}); if(!r.ok) await fail(r); j=await r.json(); if(j.state==='done'||j.state==='error') break; say('Hermit is reading '+f.name+' ...'); await new Promise(k=>setTimeout(k,400)); }
    if(!j||j.state!=='done') throw new Error((j&&j.error&&j.error.message)||'The engine did not finish.');

@@ -595,7 +595,7 @@ def create_app() -> FastAPI:
         elif any(getattr(e, opt) for opt in ("banter_guard", "spam_not_attack", "who_presses", "action_fixes", "model_v2")) or e.tension_prompt: return None, err(400, "options_need_hermit", "These options work with the Hermit reader only.")
         if e.key == "ollama":
             models = callers.ollama_models()
-            if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose Word rules.")
+            if models is None: return None, err(400, "ollama_unavailable", callers.plain("ollama_unreachable") + " Start Ollama, or choose another engine.")
             if not eng["model"]: eng["model"] = callers.default_ollama_model(models)
             if not eng["model"] or eng["model"] not in [m["id"] for m in models]: return None, err(400, "model_not_found", callers.plain("ollama_model_missing"))
         elif e.key == "anthropic":
