@@ -284,7 +284,7 @@ class AccessTab(Base):
 
     def test_the_tab_sits_after_overview_and_the_files_are_served(self):
         idx, js, css = read("index.html"), read("master.js"), read("master.css")
-        self.assertLess(idx.index('data-v="master"'), idx.index('data-v="access"')); self.assertLess(idx.index('data-v="access"'), idx.index('data-v="orgs"'))
+        self.assertLess(idx.index('data-v="master"'), idx.index('data-v="access"')); self.assertLess(idx.index('data-v="access"'), idx.index('data-v="engine"')); self.assertNotIn('data-v="orgs"', idx)      # the lists of organizations and people are tabs of Manage Access
         for need in ('id="accesspane"', 'id="mx"', "maccess.js", "maccess.css"): self.assertIn(need, idx, need)
         self.assertIn("access: 'access'", js); self.assertIn("window.maccess.show()", js); self.assertIn('data-tab="access"', css)
         for f in ("maccess.js", "maccess.css"): self.assertEqual(self.call("GET", "/" + f)[0], 200, f)
@@ -646,3 +646,16 @@ class PersonalPrice(Base):
 
     def test_the_approve_window_fills_in_the_personal_price(self):
         self.assertIn("$('sd-price').value = '6.99'", read("licences.js")); self.assertIn("'CAD'", read("licences.js"))
+
+
+class AccessLists(Base):
+    """Manage Access: Organizations and Personal are two tabs you swipe between, and the filter lists what needs an action."""
+    def test_two_swipe_tabs_and_the_filter_of_open_actions(self):
+        mjs, css, idx, menu = read("maccess.js"), read("maccess.css"), read("index.html"), read("sidemenu.js")
+        for need in ('["orgs", "Organizations"', '["people", "Personal"', "mx-lp", "mx-tab2", "scroll-snap-type:x mandatory" if False else "mx-lpage"): self.assertIn(need, mjs + css, need)
+        self.assertIn("scroll-snap-type:x mandatory", css)
+        for lab in ('["approve", "Approve"]', '["reader", "Allocate reader"]', '["balance", "Outstanding balance"]', '["review", "Review request"]', '["needs", "Needs you"]'): self.assertIn(lab, mjs, lab)
+        self.assertNotIn('["orgs", "Organizations"], ["people", "Personal"], ["arch"', mjs)      # the two lists are no longer entries of the filter
+        self.assertNotIn('data-v="orgs"', idx); self.assertNotIn('["Organizations", "./#orgs"]', menu)
+        self.assertIn("window.maccess.go(v === 'personal' ? 'people' : 'orgs')", read("master.js"))      # an old link to the lists opens the matching tab
+

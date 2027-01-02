@@ -203,7 +203,5 @@ html.mx-dark .hsm-tabs a{background:#17140f;border-color:rgba(255,194,26,.3);col
 html.mx-dark .ptabs a,html.mx-dark .hsm-tabs a{background:linear-gradient(180deg,#221c12,#17140f);color:#d8cfbd;border-color:rgba(255,194,26,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 rgba(0,0,0,.5)}
 html.mx-dark .ptabs a[aria-current=page],html.mx-dark .hsm-tabs a[aria-current=page]{background:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff7a1f 100%);color:#1a1203;border-color:transparent}
 .ptabs,.hsm-tabs{gap:4px}
-@media(max-width:420px){.ptabs a,.hsm-tabs a{font-size:13px;padding:0 3px}}
-.ptabs a .sh,.hsm-tabs a .sh{display:none}
-@media(max-width:460px){.ptabs a .lg,.hsm-tabs a .lg{display:none}.ptabs a .sh,.hsm-tabs a .sh{display:inline}}
-@media(max-width:460px){.hsm-tabs{gap:3px;margin-left:8px;margin-right:4px}.hsm-tabs a{padding:0 2px;font-size:13px;letter-spacing:-.01em}}
+@media(max-width:420px){.ptabs a,.hsm-tabs a{font-size:14px;padding:0 3px}}
+@media(max-width:460px){.hsm-tabs{gap:3px;margin-left:8px;margin-right:4px}.hsm-tabs a{padding:0 4px;font-size:14px}}
