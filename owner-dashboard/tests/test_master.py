@@ -162,6 +162,15 @@ class T(unittest.TestCase):
             self.assertEqual((licensing.catalog(c, "hermit")["currency"], licensing.catalog(c, "phantom")["currency"]), ("EUR", "EUR"))
         store.set_price_currency("CAD")
 
+    def test_the_vip_currency_is_its_own_setting(self):
+        self.assertEqual(self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]["vip"]["currency"], "USD")
+        self.assertEqual(self.call("POST", "/api/price", {"vip_currency": "CAD"}, self.owner)[0], 200)
+        self.assertEqual(self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]["vip"]["currency"], "CAD")
+        self.assertEqual(self.call("POST", "/api/price", {"vip_currency": "GBP"}, self.owner)[0], 400)
+        import licensing, vip
+        self.assertTrue(vip.price_text().endswith(" CAD"))
+        store.set_vip_currency("USD"); self.assertTrue(vip.price_text().startswith("US$"))
+
     def test_defaults_charge_no_margin_and_deciphier_is_15_99(self):
         self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1999)
         self.assertEqual((store.PRICE_DEFAULTS["report_markup_pct"], store.PRICE_DEFAULTS["live_markup_pct"]), (0, 0))

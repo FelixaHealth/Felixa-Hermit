@@ -13,7 +13,6 @@ import config, mail_html, store
 
 log = logging.getLogger("hermit")
 
-CURRENCY = "USD"                   # the currency of the VIP payment link
 PRICE_CENTS = 499                   # the default; the price in force is the one set in Master (store.get_settings)
 
 
@@ -25,8 +24,8 @@ def price_cents(c=None) -> int:
 
 
 def price_text(db=None) -> str:
-    c = price_cents(db)                                    # VIP is paid through one Stripe payment link, which charges in US dollars
-    return "US$%d.%02d" % (c // 100, c % 100)
+    c, cur = price_cents(db), store.vip_currency(db)        # VIP is paid through one Stripe payment link: its currency is set here to match that link
+    return ("US$%d.%02d" % (c // 100, c % 100)) if cur == "USD" else ("%d.%02d %s" % (c // 100, c % 100, cur))
 MONTH_LIMIT = 20
 MONTH_DAYS = 31
 GRACE_DAYS = 3                      # a card that fails on the day of renewal is tried again before anything closes
@@ -109,7 +108,7 @@ def plan_extra(c, lic, org_id: str, state: str, now: int) -> dict:
 def _become(c, org_id: str, until: int) -> None:
     """The organisation becomes a VIP one: VIP's functions, 20 analyses a month, open until the paid month ends."""
     c.execute("UPDATE licenses SET features=?, limit_week=NULL, limit_month=?, limit_year=NULL, trial_ends=NULL, paid_until=?, vip_until=?, price_cents=?, price_period='month', currency=? WHERE org_id=?",
-              (json.dumps(features()), MONTH_LIMIT, until, until, price_cents(c), CURRENCY, org_id))
+              (json.dumps(features()), MONTH_LIMIT, until, until, price_cents(c), store.vip_currency(c), org_id))
     c.execute("UPDATE orgs SET plan='VIP', status='Active' WHERE id=?", (org_id,))
 
 

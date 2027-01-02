@@ -45,7 +45,7 @@ class OrgFolder(Base):
 
     def test_currency_is_chosen_from_usd_cad_and_eur(self):
         self.assertIn('"USD", "CAD", "EUR"', read("maccess.js"))
-        h = read("licences.html"); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h); self.assertIn('"Currency of every price"', read("billing.js")); self.assertIn('[["USD", "USD"], ["CAD", "CAD"], ["EUR", "EUR"]]', read("billing.js"))
+        h = read("licences.html"); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h); self.assertIn('"Default currency of new setups and price lists"', read("billing.js")); self.assertIn('[["USD", "USD"], ["CAD", "CAD"], ["EUR", "EUR"]]', read("billing.js"))
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
         idx, js = read("index.html"), read("master.js")
@@ -618,6 +618,9 @@ class PersonalPrice(Base):
     def decide(self, rid, **kw):
         return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve", **kw}, headers=self.owner())
 
+    def test_a_new_account_starts_in_cad(self):
+        self.assertEqual(self.row(self.signup()["org_id"])["currency"], "CAD")
+
     def test_an_empty_setup_gives_the_personal_price_and_the_14_free_days(self):
         s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a)
         r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"], r["state"]), (699, "month", "CAD", "trial"))
@@ -692,6 +695,10 @@ class AccessLists(Base):
         js, css = read("maccess.js"), read("maccess.css")
         for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: "Login AI"', 'short: "Remove"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
         for need in (".mx-ak{", ".mx-kb{", ".mx-kl{", ".mx-kt.on .mx-kb"): self.assertIn(need, css, need)
+
+    def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
+        js = read("billing.js")
+        for need in ("org.currency !== S.cur", "body.vip_currency = S.vipCur"): self.assertIn(need, js, need)
 
     def test_billing_edits_the_wizard_vip_decipher_and_setup_prices(self):
         js = read("billing.js")

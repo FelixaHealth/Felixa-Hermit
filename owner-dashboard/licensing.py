@@ -149,6 +149,9 @@ def _db(immediate: bool = False):
                     if c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lic_workplace'").fetchone():          # the first version kept one workplace per organisation: it becomes the entry 'main'
                         c.execute("INSERT OR IGNORE INTO lic_workplaces(org_id, wid, data, source, updated) SELECT org_id, 'main', data, source, updated FROM lic_workplace")
                         c.execute("DROP TABLE lic_workplace")
+                    if not c.execute("SELECT 1 FROM lic_settings WHERE key='cad_start'").fetchone():               # every account starts in CAD: one that has no price yet is set to it once
+                        c.execute("UPDATE licenses SET currency='CAD' WHERE currency='USD' AND COALESCE(price_cents,0)=0")
+                        c.execute("INSERT OR IGNORE INTO lic_settings(key, value) VALUES('cad_start', '1')")
                     c.commit(); _READY.add(config.DB_PATH)
         if immediate:
             c.commit()                       # store.conn() leaves a small transaction open; end it, then take the write lock
@@ -553,8 +556,8 @@ def ensure_license(org_id: str, c=None, trial_days: int | None = None, contact_e
             return
         w, m, y = config.DEFAULT_LIMITS
         now = _now()
-        cc.execute("INSERT INTO licenses(org_id, created, trial_ends, limit_week, limit_month, limit_year, contact_email, contact_name, features, engine, setup, product) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                   (org_id, now, None if hold else now + (trial_days or config.TRIAL_DAYS) * DAY, w, m, y, contact_email, contact_name, json.dumps(default_features(cc, product)), default_engine(cc, product), "pending" if hold else "ready", product_of(product)))
+        cc.execute("INSERT INTO licenses(org_id, created, trial_ends, limit_week, limit_month, limit_year, contact_email, contact_name, features, engine, setup, product, currency) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (org_id, now, None if hold else now + (trial_days or config.TRIAL_DAYS) * DAY, w, m, y, contact_email, contact_name, json.dumps(default_features(cc, product)), default_engine(cc, product), "pending" if hold else "ready", product_of(product), store.price_currency(cc)))
     if c is not None:
         return go(c)
     with _db() as cc:
