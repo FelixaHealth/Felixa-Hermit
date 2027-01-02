@@ -135,7 +135,7 @@
     if (OPEN === r.id && !r.standalone) { const keys = el("div", "okeys okeys-h"); panel = el("div", "oacard"); panel.hidden = true; actionKeys(keys, panel, r, true); row.append(keys); }      // the keys sit in the top right corner of the open card, at the level of its name
     else { const acts = el("span", "mx-acts"); drawActs(acts, r); row.append(acts); }
     wrap.append(row);
-    if (OPEN === r.id) wrap.append(detail(r, !!panel, panel));
+    if (OPEN === r.id) wrap.append(detail(r, false, panel));
     return wrap;
   }
 
@@ -380,17 +380,23 @@
     setTimeout(() => { const f = row.closest(".mx-form"); if (!f) return; const mark = () => { row.dataset.dirty = "1"; }; f.addEventListener("input", mark); f.addEventListener("change", mark); }, 0);
     return row;
   }
+  /* small buttons to click, for a few options: .value and a change event, like a select */
+  const chipSel = (opts, initial, toggleOff) => {
+    const box = el("div", "mx-chips"); let cur = initial == null ? "" : initial;
+    const draw = () => { box.textContent = ""; for (const [v, tx] of opts) { const b = el("button", "mx-chip" + (v === cur ? " on" : ""), tx); b.type = "button"; b.setAttribute("aria-pressed", String(v === cur)); b.addEventListener("click", () => { const n = toggleOff && v === cur ? "" : v; if (n === cur) return; cur = n; draw(); box.dispatchEvent(new Event("change")); }); box.append(b); } };
+    Object.defineProperty(box, "value", { get: () => cur, set: (v) => { cur = v; draw(); } }); draw(); return box;
+  };
   const curSel = (v) => { const s = el("select"); for (const c of [...new Set(["USD", "CAD", "EUR", v])]) { const op = el("option", "", c); op.value = c; s.append(op); } s.value = v; return s; };      // the three currencies; one already set stays
   const bad = (msg, t) => { msg.textContent = t; msg.className = "mx-msg bad"; msg.hidden = false; return null; };
   function planForm(r) {
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
-    const plan = el("select"); for (const [v, t] of [["", "Keep the current plan"]].concat(PLANS)) { const op = el("option", "", t); op.value = v; plan.append(op); }
-    const trial = inp("number", 14, { min: "1", max: "3650" }), price = inp("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01" }), cur = curSel(o.currency || "USD");
-    const per = el("select"); for (const [v, t] of (PERIODS.some((x) => x[0] === (o.price_period || "")) ? PERIODS : [...PERIODS, [o.price_period, o.price_period]])) { const op = el("option", "", t); op.value = v; per.append(op); } per.value = o.price_period || "";
+    const plan = chipSel(PLANS, "", true);
+    const trial = inp("number", 14, { min: "1", max: "3650" }), price = inp("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01" }), cur = chipSel([...new Set(["USD", "CAD", "EUR", o.currency || "CAD"])].map((c) => [c, c]), o.currency || "CAD");
+    const per = chipSel((PERIODS.some((x) => x[0] === (o.price_period || "")) ? PERIODS : [...PERIODS, [o.price_period, o.price_period]]).map(([v, tx]) => [v, v === "" ? "Not set" : tx]), o.price_period || "");
     const note = el("textarea"); note.rows = 2; note.maxLength = 500; note.value = o.pay_note || ""; note.placeholder = "Shown to the customer on the locked screen";
     const tf = field("Trial days", trial), pf = field("Per", per); tf.hidden = true;
     plan.addEventListener("change", () => { tf.hidden = plan.value !== "trial"; pf.hidden = !!plan.value; });
-    const g = el("div", "mx-fg"); g.append(field("Price", price), field("Currency", cur)); box.append(field("Plan", plan), tf, g, pf, field("How to pay", note), msg);
+    const g = el("div", "mx-fg"); g.append(field("Price", price), field("Currency", cur)); box.append(field("Plan (keep the current one, or choose)", plan), tf, g, pf, field("How to pay", note), msg);
     box.append(saveRow(r, msg, (m2) => {
       const body = {};
       if (plan.value) { body.plan = plan.value; if (plan.value === "trial") { const td = parseInt(trial.value, 10); if (!(td >= 1 && td <= 3650)) return bad(m2, "Trial days: a whole number from 1 to 3650."); body.trial_days = td; } }
@@ -503,7 +509,7 @@
             await post("api/license/admin/mail", { org_id: r.id, to, subject: "Invoice from Felixa", body: L.join("\n") });
           }, false, "Invoice sent."));
           const plw = (PLANS.find((x) => x[0] === (o.state === "trial" ? "trial" : o.price_period === "year" ? "year" : o.price_period === "once" ? "once" : "days30")) || ["", ""])[1];
-          pane.append(inv, fold(r, "Plan", plw, planForm(r)), fold(r, "Reports included", o.limits && o.limits.month != null ? o.used.month + "/" + o.limits.month : "", limitsForm(r))); }
+          pane.append(inv, planForm(r), fold(r, "Reports included", o.limits && o.limits.month != null ? o.used.month + "/" + o.limits.month : "", limitsForm(r))); }
         const top = rowK("Balance", owed ? "An open amount" : ""); top.append(el("span", "mx-pill " + (owed ? "" : "ok"), owed ? "owed " + money(lg.balance_cents, cur) : "paid up")); pane.append(top);
         const kind = el("select"); for (const [v, t] of [["payment", "Payment received"], ["charge", "Charge"], ["fee", "Fee"]]) { const op = el("option", "", t); op.value = v; kind.append(op); }
         const amt = inp("number", "", { min: "0.01", step: "0.01", placeholder: "Amount" }), lbl = inp("text", "", { maxLength: 120, placeholder: "What it is for" }), ext = inp("number", "", { min: "1", step: "1", placeholder: "Days" });
@@ -554,9 +560,34 @@
     } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
     pane.append(msg);
   }
-  /* one card for the whole account: its facts first, then one fold for each aspect; a fold is built when it is opened, and a fact or a blinking mark opens the one it belongs to */
-  function pager(r, facts) {
-    const wrap = el("div", "mx-stack"), panes = { reader: readerCard, account: accountCard }, folds = {};
+  /* the plan and what is owed, on a card of its own: plan buttons and the billing overview first; opened, it shows the whole billing window */
+  function billingCard(r, full) {
+    const o = r.o, box = el("div", "mx-bc"), ov = el("div", "mx-bov"), det = el("div", "mx-pane"), key = r.id + ":billing:open";
+    const now = o.state === "trial" ? "trial" : o.price_period === "year" ? "year" : o.price_period === "once" ? "once" : "days30", host = el("div", "mx-bpl");
+    const drawPlans = () => {
+      host.textContent = ""; const chips = el("div", "mx-chips");
+      for (const [v, tx] of PLANS) {
+        const b = el("button", "mx-chip" + (v === now ? " on" : ""), tx); b.type = "button"; b.setAttribute("aria-pressed", String(v === now));
+        b.addEventListener("click", () => { if (v === now) return; host.textContent = ""; ask(host, "Switch to " + tx, async () => { await post("api/license/admin/set", v === "trial" ? { org_id: o.org_id, plan: v, trial_days: 14 } : { org_id: o.org_id, plan: v }); await load(); }, drawPlans); host.prepend(el("span", "mx-bq", "Plan: " + tx + "?")); });
+        chips.append(b);
+      }
+      host.append(chips);
+    };
+    drawPlans();
+    const g = el("div", "mx-facts"), bal = el("span", "", "…");
+    g.append(fact("Price", o.price_cents ? money(o.price_cents, o.currency) + (o.price_period ? " per " + ({ month: "month", year: "year", once: "report" }[o.price_period] || o.price_period) : "") : "Not set"), fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends) || "–"),
+      fact("Reports", (o.used ? o.used.month : 0) + (o.limits && o.limits.month != null ? " / " + o.limits.month + " a month" : " a month")), fact("Balance", bal));
+    ov.append(host, g);
+    get("api/license/admin/ledger?org_id=" + enc(r.id)).then((lg) => { bal.textContent = lg.balance_cents > 0 ? "owed " + money(lg.balance_cents, lg.currency || o.currency) : "paid up"; }).catch(() => { bal.textContent = "–"; });
+    if (!full) { box.append(ov); return box; }                                                   // on the swipe card: the overview only; its full window is on the account's page
+    const more = el("button", "mx-foldh mx-bmore"); more.type = "button"; const cv = el("span", "mx-foldc"); cv.append(icon("M6 9l6 6 6-6")); more.append(el("b", "", "Billing window"), cv);
+    let built = false; const set = (open) => { det.hidden = !open; more.setAttribute("aria-expanded", String(open)); more.classList.toggle("open", open); FOLDOPEN[key] = open; if (open && !built) { built = true; extra(r, det, "payments"); } };
+    more.addEventListener("click", () => set(det.hidden)); set(FOLDOPEN[key] !== false);
+    box.append(ov, more, det); box.expand = () => set(true); return box;
+  }
+  /* the whole account on its own page: its facts, then a fold for each aspect, the billing window open */
+  function fullPage(r, facts) {
+    const wrap = el("div", "mx-stack"), panes = { reader: readerCard, account: accountCard, payments: (x) => billingCard(x, true) }, folds = {};
     const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };
     wrap.append(facts);
     for (const [k, label] of CARDS.filter((c) => c[0] !== "info")) {
@@ -565,10 +596,33 @@
       let built = false;
       const build = () => { if (built) return; built = true; if (panes[k]) body.append(panes[k](r)); else { const p = el("div", "mx-pane"); body.append(p); if (CUSTOM[k]) CUSTOM[k](r, p); else if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); } };
       const set = (open) => { body.hidden = !open; w.classList.toggle("open", open); h.setAttribute("aria-expanded", String(open)); FOLDOPEN[key] = open; if (open) build(); };
-      h.addEventListener("click", () => set(body.hidden)); set(!!FOLDOPEN[key]);
+      h.addEventListener("click", () => set(body.hidden)); set(FOLDOPEN[key] === undefined ? k === "payments" : !!FOLDOPEN[key]);
       w.append(h, body); folds[k] = { w, set }; wrap.append(w);
     }
-    GO = (key) => { key = { plan: "payments", devices: "account", decipher: "products" }[key] || key; if (key === "info") { facts.scrollIntoView({ block: "start", behavior: "smooth" }); return; } const f = folds[key]; if (f) { f.set(true); f.w.scrollIntoView({ block: "start", behavior: "smooth" }); } };
+    GO = (key) => { key = { plan: "payments", devices: "account", decipher: "products" }[key] || key; if (key === "info") { facts.scrollIntoView({ block: "start", behavior: "smooth" }); return; } const f = folds[key]; if (f) { f.set(true); setTimeout(() => f.w.scrollIntoView({ block: "start", behavior: "smooth" }), 150); } };
+    return wrap;
+  }
+  /* in the list an account is three small cards to swipe between: the account, its products, its billing; each has a way to its own page with everything */
+  function pager(r, facts) {
+    if (r.standalone) return facts;
+    const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [];
+    const expand = (hash) => { const b = el("button", "mx-chip mx-xp", "All details"); b.type = "button"; b.title = "The whole page of this account"; b.addEventListener("click", () => { location.href = "organization.html?org=" + enc(r.o.org_id) + (hash ? "#" + hash : ""); }); return b; };
+    const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };
+    const prodPane = el("div", "mx-pane"); extra(r, prodPane, "products");
+    const defs = [["Account", "account", (c) => c.append(facts)], ["Products", "products", (c) => c.append(prodPane)], ["Billing", "payments", (c) => c.append(billingCard(r, false))]];
+    const tabs = defs.map(([label, hash, fillCard], i) => {
+      const card = el("section", "mx-card"); card.setAttribute("aria-label", label); fillCard(card); { const xr = el("div", "mx-xrow"); xr.append(expand(hash === "account" ? "" : hash)); card.append(xr); }
+      cards.push(card); track.append(card);
+      const b = el("button", "mx-chip", label); b.type = "button"; b.addEventListener("click", () => go(i)); nav.append(b);
+      const nd = needOf(hash); if (nd) b.classList.add(nd); return b;
+    });
+    const go = (i) => track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+    const mark = () => tabs.forEach((b, i) => { b.classList.toggle("on", i === PAGE); b.setAttribute("aria-pressed", String(i === PAGE)); });
+    const fit = () => { const c = cards[PAGE]; if (c) track.style.height = c.offsetHeight + "px"; };
+    GO = (key) => { key = { plan: "payments", devices: "account", info: "account", decipher: "products" }[key] || key; const i = { account: 0, products: 1, payments: 2 }[key]; if (i != null) go(i); else location.href = "organization.html?org=" + enc(r.o.org_id) + "#" + key; };
+    let tm = 0; track.addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(() => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== PAGE) { PAGE = i; mark(); fit(); } }, 70); });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(fit); cards.forEach((c) => ro.observe(c)); }
+    wrap.append(nav, track); requestAnimationFrame(() => { track.scrollLeft = PAGE * track.clientWidth; fit(); mark(); });
     return wrap;
   }
   function detail(r, bare, panel) {
@@ -593,8 +647,8 @@
     const info = el("div", "mx-info"); const np = needsPanel(r); if (np) info.append(np); info.append(g);
     /* what is only to be read sits folded in the Info card, loaded when it is opened; a card exists only for what needs an action */
     const lazy = (title, build) => { const list = el("div", "mx-pane"), w = fold(r, title, "", list); let done = false; w.querySelector(".mx-foldh").addEventListener("click", () => { if (!done && !list.hidden) { done = true; build(list); } }); if (!list.hidden) { done = true; build(list); } info.append(w); };
-    lazy("Usage", (l) => fill(r, l, "usage")); lazy("Requests", (l) => extra(r, l, "requests")); { const ap = el("div", "mx-pane"); info.append(ap); fill(r, ap, "activity"); }      // the activity list folds itself
-    d.append(pager(r, info)); return d;
+    if (bare) { lazy("Usage", (l) => fill(r, l, "usage")); lazy("Requests", (l) => extra(r, l, "requests")); { const ap = el("div", "mx-pane"); info.append(ap); fill(r, ap, "activity"); } }      // the activity list folds itself
+    d.append(bare ? fullPage(r, info) : pager(r, info)); return d;
   }
 
   async function fill(r, pane, tab) {
