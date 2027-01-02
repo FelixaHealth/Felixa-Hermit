@@ -252,7 +252,7 @@ def catalog(c, product: str = "hermit") -> dict:
         d = {}
     d = d if isinstance(d, dict) else {}
     raw = d.get("items") if isinstance(d.get("items"), dict) else {}
-    cur = d.get("currency") if isinstance(d.get("currency"), str) and re.fullmatch(r"[A-Z]{3}", d["currency"]) else "USD"
+    cur = store.price_currency(c)                                 # one currency for every price
     items = []
     for key, label, desc, kind in CATALOGS[product]:
         it = raw.get(key) if isinstance(raw.get(key), dict) else {}
@@ -273,9 +273,7 @@ def _save_catalog(c, me: str, b: dict) -> dict:
     state = catalog(c, product)
     cur = state["currency"]
     if "currency" in b:
-        if not isinstance(b["currency"], str) or not re.fullmatch(r"[A-Za-z]{3}", b["currency"]):
-            raise ValueError("currency must be 3 letters")
-        cur = b["currency"].upper()
+        cur = store.set_price_currency(b["currency"], c)           # the currency is one for the whole organization
     items = b.get("items", {})
     if not isinstance(items, dict):
         raise ValueError("items must be an object")
@@ -455,7 +453,7 @@ def _personal(b):
 PERSONAL_PRICE = {"trial_days": 14, "price_cents": 699, "price_period": "month", "currency": "CAD"}
 
 
-def _with_personal(req, sp):
+def _with_personal(req, sp, c=None):
     """A personal request (Wizard) is approved at CA$6.99 a month after 14 free days, unless the setup already says otherwise."""
     if not isinstance(sp, dict) or not req:
         return sp
@@ -466,10 +464,10 @@ def _with_personal(req, sp):
     if not isinstance(prof, dict) or prof.get("plan") != "personal":
         return sp
     try:
-        cents = int(store.get_settings()["wizard_cents"])
+        cents = int(store.get_settings(c)["wizard_cents"])
     except Exception:
         cents = PERSONAL_PRICE["price_cents"]
-    return {**PERSONAL_PRICE, "price_cents": cents, **sp}
+    return {**PERSONAL_PRICE, "price_cents": cents, "currency": store.price_currency(c), **sp}
 
 
 def _profile_rows(p: dict) -> list:
@@ -2325,7 +2323,7 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
         if "setup" not in b and lic["setup"] == "ready":
             sp = None                                         # an organisation that is already set up: the code is released as before, nothing about it changes
         else:
-            sp = _parse_setup(lic, _with_personal(r, b.get("setup", {})))
+            sp = _parse_setup(lic, _with_personal(r, b.get("setup", {}), c))
     else:
         name = _text(b, "org_name", 1, 80) if b.get("org_name") else r["org_name"]
         if not name:
@@ -2338,7 +2336,7 @@ def _admin_decide(h, c, me: str, b: dict) -> None:
             return h._json(200, {"request_id": rid, "status": "reviewing", "org_id": org_id, "released": False})
         org_id = _new_org(c, name, "EU", "Main", r["email"].lower(), r["name"], product=r["product"])
         lic = c.execute("SELECT * FROM licenses WHERE org_id=?", (org_id,)).fetchone()
-        sp = _parse_setup(lic, _with_personal(r, b["setup"]))
+        sp = _parse_setup(lic, _with_personal(r, b["setup"], c))
     if sp is not None:
         _apply_setup(c, org_id, sp, now)
     code, exp = _release(c, me, org_id, r["email"], r["name"], now)
@@ -2519,7 +2517,7 @@ def _admin_setup_confirm(h, c, me: str, b: dict) -> None:
     if lic["setup"] != "pending":
         return h._err(409, "This organisation is already set up")
     req = c.execute("SELECT * FROM lic_requests WHERE org_id=? AND status='pending' ORDER BY ts DESC LIMIT 1", (org_id,)).fetchone()
-    sp = _parse_setup(lic, _with_personal(req, b.get("setup") if "setup" in b else None))
+    sp = _parse_setup(lic, _with_personal(req, b.get("setup") if "setup" in b else None, c))
     now = _now()
     _apply_setup(c, org_id, sp, now)
     to = req["email"] if req else (lic["contact_email"] or "")
