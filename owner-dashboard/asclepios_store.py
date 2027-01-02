@@ -47,6 +47,8 @@ def conn():
     CREATE TABLE IF NOT EXISTS step2(email TEXT NOT NULL, chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, first INTEGER NOT NULL, last INTEGER NOT NULL,
         pattern TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', asked TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(email, chat, first, last));
     CREATE TABLE IF NOT EXISTS demo_log(email TEXT NOT NULL, project INTEGER NOT NULL, card TEXT NOT NULL, value TEXT NOT NULL, ok INTEGER NOT NULL, ts INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS collab(project INTEGER NOT NULL, email TEXT NOT NULL, role TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', PRIMARY KEY(project, email));
+    CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, project INTEGER NOT NULL, author TEXT NOT NULL, text TEXT NOT NULL, shared INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS members(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, email TEXT NOT NULL, PRIMARY KEY(project, email));
     CREATE TABLE IF NOT EXISTS simple(email TEXT PRIMARY KEY);
@@ -245,7 +247,8 @@ def delete_dataset(pid: int) -> None:
         raise ValueError("That is a research project")
     with db() as c:
         c.execute("DELETE FROM chats WHERE project=?", (pid,))
-        c.execute("DELETE FROM projects WHERE id=?", (pid,))
+        for table in ("projects WHERE id", "collab WHERE project", "notes WHERE project"):
+            c.execute(f"DELETE FROM {table}=?", (pid,))
 
 
 # ---- chats shared through the apps: their sharers agreed to training and to invited raters who signed, not to research
@@ -531,15 +534,21 @@ def settled(a: str, b: str, cid: int) -> dict:
 
 def delete_project(pid: int) -> None:
     with db() as c:
+        p = c.execute("SELECT kind, source FROM projects WHERE id=?", (pid,)).fetchone()
+        if p and p["kind"] != "finetune" and p["source"] not in SOLO:
+            c.execute("UPDATE chats SET project=0 WHERE project=?", (pid,))      # a study's chats outlive it, in the database
         if c.execute("SELECT 1 FROM chats WHERE project=?", (pid,)).fetchone():
             raise ValueError("Delete or move its chats first")
         if c.execute("SELECT 1 FROM members WHERE project=?", (pid,)).fetchone():
             raise ValueError("Remove its raters first")
-        c.execute("DELETE FROM projects WHERE id=?", (pid,))
+        for table in ("projects WHERE id", "collab WHERE project", "notes WHERE project"):
+            c.execute(f"DELETE FROM {table}=?", (pid,))
 
 
 def add_member(pid: int, email: str) -> None:
     with db() as c:
+        if c.execute("SELECT 1 FROM collab WHERE project=? AND email=?", (pid, email.lower())).fetchone():
+            raise ValueError("A collaborator of this project sees its results, so cannot rate it")
         c.execute("INSERT OR IGNORE INTO members VALUES(?,?)", (pid, email.lower()))
 
 
@@ -556,6 +565,10 @@ def spaces_of(email: str) -> set:
 def rating_chats(email: str) -> list:
     """The chats this person rates: those of their spaces (every chat for a person with no space of their own), and only where there are questions."""
     mine, questions = spaces_of(email), questions_by_chat()
+    if not mine:
+        with db() as c:
+            if c.execute("SELECT 1 FROM collab WHERE email=?", (email.lower(),)).fetchone():
+                return []                                                    # a collaborator reads results, so rates nothing
     apart = {p["id"] for p in projects() if p["kind"] == "finetune"}              # dataset chats reach only the people invited to them
     with db() as c:
         where = {r["id"]: r["project"] for r in c.execute("SELECT id, project FROM chats")}
