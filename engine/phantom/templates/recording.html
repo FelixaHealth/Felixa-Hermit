@@ -1,15 +1,17 @@
 {% extends "base.html" %}{% from "_icons.html" import icon %}{% block title %}{{ product }} — {{ rec.name }}{% endblock %}
 {% block content %}
 <div class="shell"><div class="stage rcd">
-<p class="rcd-back"><a data-act="back" href="/database?open={{ a.id }}">{{ lu('chevron-left', 18) }}{{ a.person_name or 'Community' }} folder</a></p>
+<p class="rcd-back"><a data-act="back" href="/database?open={{ a.id }}">{{ lu('chevron-left', 18) }}{{ a.person_name or 'Environment' }} folder</a></p>
 <section class="rcd-card">
 <h1>{{ rec.name }}</h1>
 <p class="rcd-meta">{{ rec.created_at[:10] }}{% if rec.seconds %} · {{ length }}{% endif %} · {% if included %}In the analysis ({{ included }} message{{ '' if included == 1 else 's' }}){% elif lines %}Not in the current analysis{% else %}No speech found{% endif %}</p>
-{% if rec.size %}<audio controls preload="metadata" data-src="/analysis/{{ a.id }}/recordings/{{ rec.id }}/audio"></audio>{% else %}<p class="small-note">The sound of this recording was not kept.</p>{% endif %}
+{% if rec.size %}<audio controls preload="metadata" data-src="/analysis/{{ a.id }}/recordings/{{ rec.id }}/audio"></audio>{% else %}<p class="small-note">{% if (rec.digest or '').startswith('demo-') %}A written sample: there is no sound.{% else %}The sound of this recording was not kept.{% endif %}</p>{% endif %}
 <div class="rcd-act">
-{% if included %}<a data-act="run" class="btn primary" href="/analysis/{{ a.id }}/analytics">Run Analysis</a><a data-act="chart" class="btn" href="/analysis/{{ a.id }}/results">Results</a>
+{% if included %}<a data-act="run" class="btn primary" href="/analysis/{{ a.id }}/analytics" aria-label="Run Analysis">Go</a><a data-act="chart" class="btn" href="/analysis/{{ a.id }}/results">Results</a>
 {% elif lines %}<form method="post" action="/analysis/{{ a.id }}/recordings/{{ rec.id }}/include"><button data-act="plus" class="btn primary"{% if busy %} disabled{% endif %}>Add to the analysis</button></form>{% endif %}
+{% if lines %}<button type="button" class="btn" data-report aria-label="Report" title="Report" data-name="{{ rec.name }}" data-date="{{ rec.created_at[:10] }}" data-seconds="{{ rec.seconds or 0 }}" data-lines='{{ rec.lines|tojson }}'><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-2"/></svg></button>{% endif %}
 </div>
+<div class="rcd-report" data-report-box hidden></div>
 </section>
 <section class="rcd-card" aria-labelledby="rcd-tr"><h2 id="rcd-tr">Transcript</h2>
 {% if lines %}<ol class="rcd-tr">{% for l in lines %}<li><span class="rec-ts">{{ l.at }}</span><span class="rec-av rcd-s{{ ((l.who or 1) - 1) % 6 }}" title="{{ ('Speaker %d'|format(l.who)) if l.who else 'Speaker' }}">{{ l.who or '·' }}</span><span>{{ l.text }}</span></li>{% endfor %}</ol>
@@ -18,9 +20,10 @@
 <section class="rcd-card"><h2>Name and folder</h2>
 <form class="rcd-edit" method="post" action="/analysis/{{ a.id }}/recordings/{{ rec.id }}/edit">
 <label class="field">Name<input name="name" value="{{ rec.name }}" maxlength="80" required></label>
-<label class="field">Folder<select name="folder_id"><option value="">{{ a.person_name or 'Community' }}</option>{% for f in folders %}<option value="{{ f.id }}"{% if f.id == rec.folder_id %} selected{% endif %}>{{ '— ' * (f.depth + 1) }}{{ f.name }}</option>{% endfor %}</select></label>
+<label class="field">Folder<select name="folder_id">{% set home = folders|selectattr('name', 'equalto', 'Recordings')|selectattr('depth', 'equalto', 0)|list %}{% if not rec.folder_id %}<option value="" selected>{{ a.person_name or 'Environment' }}</option>{% endif %}<option value="{{ home[0].id if home else 'recordings' }}"{% if home and home[0].id == rec.folder_id %} selected{% endif %}>Recordings</option>{% for f in folders if not (home and f.id == home[0].id) %}<option value="{{ f.id }}"{% if f.id == rec.folder_id %} selected{% endif %}>{{ '— ' * (f.depth + 1) }}{{ f.name }}</option>{% endfor %}</select></label>
 <button data-act="save" class="btn"{% if busy %} disabled{% endif %}>Save changes</button></form>
 <form method="post" action="/analysis/{{ a.id }}/recordings/{{ rec.id }}/delete" data-confirm="Delete {{ rec.name }}? Its sound, its transcript and its messages are deleted, and the results made from them are cleared."><button data-act="minus" class="btn danger"{% if busy %} disabled{% endif %}>Delete recording</button></form>
 </section>
 </div></div>
+<script type="module" src="/static/report-page.js?v={{ asset_v }}"></script>
 {% endblock %}

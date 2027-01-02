@@ -24,6 +24,7 @@ class FakeMaster:
         self.reach = True
         self.calls = []
         self.use_code = 200
+        self.sharing = None
 
     def __call__(self, method, path, body=None, token=''):
         self.calls.append((method, path, body, token))
@@ -35,8 +36,18 @@ class FakeMaster:
             return 401, {'error': 'Not allowed'}
         if path == '/api/license/status':
             return 200, dict(self.status)
+        if path == '/api/license/terms' and method == 'GET':
+            return 200, {'needed': bool(self.status.get('terms')), 'email': '', 'intro': 'I confirm that:', 'notes': ['A note.'],
+                         'boxes': [{'key': k, 'text': k, 'url': 'https://master.test/legal/terms'} for k in ('terms', 'privacy', 'acceptable_use')]}
+        if path == '/api/license/terms':
+            if not all((body.get('boxes') or {}).get(k) is True for k in ('terms', 'privacy', 'acceptable_use')):
+                return 400, {'error': 'Tick all three boxes to continue.'}
+            self.status['terms'] = False
+            return 200, {'ok': True, **({'training': self.sharing} if body.get('training') else {})}
         if path == '/api/license/use':
             return self.use_code, {**self.status, 'allowed': self.use_code == 200}
+        if path == '/api/license/wish':
+            return 201, {'ok': True}
         return 404, {}
 
 
@@ -62,6 +73,40 @@ class Licence(VaultCase):
         self.assertEqual(self.open(client).status_code, 200)
         return client
 
+    def test_the_agreement_is_accepted_before_a_workspace_opens(self):
+        self.master.status['terms'] = True
+        client = self.browser()
+        r = self.open(client)
+        self.assertEqual((r.status_code, r.json()['error'], len(r.json()['terms']['boxes'])), (409, 'terms_needed', 3))
+        self.assertNotIn('set-cookie', r.headers)                                       # no workspace was opened
+        head = {'x-phantom-licence': 'T' * 30}
+        r = client.post('/vault/terms', json={'boxes': {'terms': True}}, headers=head)
+        self.assertEqual((r.status_code, r.json()['error']), (400, 'Tick all three boxes to continue.'))
+        ticks = {'terms': True, 'privacy': True, 'acceptable_use': True}
+        self.assertEqual(client.post('/vault/terms', json={'boxes': ticks, 'email': 'a@example.test'}, headers=head).status_code, 200)
+        self.assertIn(('POST', '/api/license/terms', {'boxes': ticks, 'email': 'a@example.test'}, 'T' * 30), self.master.calls)
+        self.assertEqual(self.open(client).status_code, 200)
+        self.assertIn('lic-terms', client.get('/vault/open').text)
+        self.assertIn('https://master.test/legal/terms', client.get('/vault/open').text)
+
+    def test_the_words_of_the_agreement_reach_the_create_account_screen(self):
+        self.master.status['terms'] = True
+        client = self.browser()
+        r = client.get('/vault/terms-text', headers={'x-phantom-licence': 'T' * 30})
+        self.assertEqual((r.status_code, r.json()['needed'], len(r.json()['boxes'])), (200, True, 3))
+        self.assertEqual(client.get('/vault/terms-text').json(), {'needed': False})                  # no device, nothing to show
+        self.master.status['terms'] = False
+        self.assertEqual(client.get('/vault/terms-text', headers={'x-phantom-licence': 'T' * 30}).json()['needed'], False)
+
+    def test_the_optional_box_about_training_is_passed_on_and_its_token_goes_to_the_browser(self):
+        self.master.status['terms'] = True
+        self.master.sharing = {'install_id': 'INS-ABCDEF', 'token': 'k' * 43, 'version': '1'}
+        client = self.browser()
+        ticks = {'terms': True, 'privacy': True, 'acceptable_use': True}
+        r = client.post('/vault/terms', json={'boxes': ticks, 'email': 'a@example.test', 'training': 'h' * 64}, headers={'x-phantom-licence': 'T' * 30})
+        self.assertEqual(r.json(), {'ok': True, 'training': self.master.sharing})
+        self.assertIn(('POST', '/api/license/terms', {'boxes': ticks, 'email': 'a@example.test', 'training': 'h' * 64}, 'T' * 30), self.master.calls)
+
     def test_a_visit_needs_a_code_and_the_page_asks_for_one(self):
         client = self.browser()
         r = self.open(client, token='')
@@ -69,6 +114,15 @@ class Licence(VaultCase):
         page = client.get('/vault/open').text
         self.assertIn('lic-input', page)
         self.assertIn('data-licence', page)
+
+    def test_a_source_request_reaches_the_felixa_team(self):
+        r = self.signed_in().post('/source-request', json={'name': '  Signal   export '})
+        self.assertEqual((r.status_code, r.json()), (200, {'sent': True}))
+        self.assertIn(('POST', '/api/license/wish', {'text': 'Signal export', 'product': 'phantom'}, 'T' * 30), self.master.calls)
+        client = self.signed_in()
+        self.assertEqual(client.post('/source-request', json={'name': ' '}).status_code, 400)
+        self.master.reach = False
+        self.assertEqual(client.post('/source-request', json={'name': 'Signal'}).json(), {'sent': False})
 
     def test_the_sign_in_page_has_the_lost_code_form_the_passkey_lock_and_the_master_address(self):
         page = self.browser().get('/vault/open').text
@@ -100,28 +154,33 @@ class Licence(VaultCase):
 
     def test_a_new_trial_workspace_opens_with_the_demo_in_it_and_a_paid_one_opens_empty(self):
         trial = self.signed_in()
-        names = [line for line in re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', trial.get('/').text)]
-        self.assertIn('Night Owls Community (demo)', names)
-        self.assertIn('Harbour Support Team (demo)', names)
+        names = [line for line in re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', trial.get('/').text)]
+        self.assertEqual(names, ['Env1'])
         self.assertNotIn('action="/demo"', trial.get('/').text)                                 # there is no button: the demo is simply there
         self.master.status['state'] = 'active'
         paid = self.signed_in()
-        self.assertEqual(re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', paid.get('/').text), [])
+        self.assertEqual(re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', paid.get('/').text), [])
 
     def test_a_trial_workspace_that_comes_back_from_the_device_is_not_given_the_demo_again(self):
         first = self.signed_in()
-        before = re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', first.get('/').text)
+        before = re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', first.get('/').text)
         mine = first.get('/vault/export').content
         self.assertTrue(mine)
         second = self.browser()
         r = second.post('/vault/open', content=mine, headers={'x-phantom-licence': 'T' * 30})
         self.assertEqual(r.status_code, 200)
-        names = re.findall(r'<option value="\d+"[^>]*>([^<]+)</option>', second.get('/').text)
+        names = re.findall(r'href="/\?w=\d+"><span>([^<]+)</span>', second.get('/').text)
         self.assertEqual(names, before)                                                          # the same two workplaces, not two more
 
-    def test_settings_offer_the_passkey_lock_and_signing_out_of_the_device(self):
+    def test_the_menu_and_settings_show_the_licence(self):
         client = self.signed_in()
-        self.assertIn('data-passkey', client.get('/settings').text)
+        page = client.get('/settings').text
+        self.assertIn('href="/settings#licence"', page)
+        self.assertIn('id="licence"', page)
+
+    def test_the_passkey_lock_script_is_served_and_settings_has_no_workspace_card(self):
+        client = self.signed_in()
+        self.assertNotIn('id="workspace"', client.get('/settings').text)          # the owner took the card off Settings
         js = client.get('/static/vault.js').text
         self.assertIn('userVerification', js)
         self.assertIn('/api/license/reissue', js)
@@ -196,12 +255,12 @@ class Licence(VaultCase):
             self.assertIn(part, trial)
         self.assertLess(trial.index('su-name'), trial.index('su-org'))                     # name and e-mail first; the organisation is optional and last
         login = page[page.index('id="lic-login"'):page.index('id="lic-ask"')]
-        for part in ('Create your login', 'id="lg-mail"', 'readonly', 'id="lg-pw"', 'change them later in Settings'):
+        for part in ('Create account', 'id="lg-mail"', 'readonly', 'id="lg-pw"'):
             self.assertIn(part, login)
         member = page[page.index('id="lic-member"'):page.index('id="lic-forgot"')]
-        for part in ('>Email</label>', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use a code</span>', 'id="mem-req" class="alt">', 'Request access</span>', 'id="mem-forgot">Forgot password?', '&larr; Back'):
+        for part in ('aria-label="Email"', 'id="mem-pw"', 'id="mem-eye"', 'id="mem-go" class="pri">Sign in</button>', 'class="or"', 'id="mem-pk" class="alt">', 'Sign in with a passkey', 'Use an access code</span>', 'id="mem-req"', 'Request access</button>', 'id="mem-trial"', 'id="mem-forgot">Forgot password?', 'id="mem-notyou"'):
             self.assertIn(part, member)
-        self.assertIn('src="/logo-anim.webp?v=2"', page)                      # the sign-in page shows the Felixa F with its name
+        self.assertIn('src="/static/felixa-logo.webp"', page)                      # the sign-in page shows the Felixa F with its name
         self.assertNotIn('id="lic-lock"', page)                                            # the passkey lock is part of the sign-in page
         for part in ('id="lic-ask"', 'id="rq-confirm"', 'id="lic-wait"', 'id="wt-check"', 'id="rq-opts"', 'id="lic-ask-full"'):          # asking for full access lives on the paused screen
             self.assertIn(part, page)
@@ -256,7 +315,7 @@ class Licence(VaultCase):
             client.post('/vault/signup', json={'org_name': 'Acme', 'contact_name': 'Ann', 'contact_email': 'ann@example.com', 'region': 'EU', 'profile': 'x'})
         self.assertNotIn('profile', call.call_args[0][0])                                  # only an object passes
         js = client.get('/static/felixa-form.js')
-        self.assertEqual(js.status_code, 200); self.assertIn('Free trial', js.text); self.assertIn('Request access', js.text); self.assertIn('Community privacy', js.text)
+        self.assertEqual(js.status_code, 200); self.assertIn('Free trial', js.text); self.assertIn('Request access', js.text); self.assertIn('Environment privacy', js.text)
         self.assertIn('/static/felixa-form.js', client.get('/vault/open').text)
 
     def test_a_trial_gets_a_code_from_the_master_and_the_first_login_is_made_with_the_device_token(self):
@@ -325,7 +384,7 @@ class Licence(VaultCase):
         client.post(f'/analysis/{aid}/upload', files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
         r = client.post(f'/analysis/{aid}/run-vibe')
         self.assertEqual(r.status_code, 303)
-        self.assertIn('may%20use%3A%20Claude', r.headers.get('set-cookie', ''))
+        self.assertIn('Press%20Go%20to%20run', r.headers.get('set-cookie', ''))       # no engine is named to a customer
         self.assertTrue(licence.engine_allowed('claude_login,ollama', 'ollama') and licence.engine_allowed('claude_login,ollama', 'claudecode:sonnet'))
         self.assertFalse(licence.engine_allowed('claude_login,ollama', 'codex:default') or licence.engine_allowed('openai_login', 'claude:x'))
         self.assertTrue(licence.engine_allowed('local', 'llama3') and licence.engine_allowed('', 'claude:x') and licence.engine_allowed('openai_login', __import__('rules').ENGINE))
@@ -384,10 +443,10 @@ if __name__ == '__main__':
 class SideMenu(unittest.TestCase):
     def test_menu_groups_each_page_once(self):
         html = open('templates/base.html').read()
-        for label in ('Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Report'):
+        for label in ('Analysis', 'Vibe Check', 'Sentiment', 'Badges &amp; Alerts', 'Report', 'Heated language'):
             self.assertEqual(html.count('<span>' + label + '</span>'), 1, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', html)
-        for k in ('Heated language', 'Empathy'):
+        for k in ('Empathy',):
             self.assertEqual(html.count("'" + k + "'"), 1, k)
         for k in ('Trends', 'Conflict', 'De-escalation'):
             self.assertNotIn("'" + k + "'", html, k)

@@ -318,7 +318,7 @@ class Journey(AppCase):
         todo = guidance['recommendations'][0]
         self.assertIn(['What to do next', todo['action'], todo['why'], f'Measure: {todo["measure"]}'], rows)
         self.assertIn(['Evidence confidence', guidance['confidence'], guidance['confidence_reason']], rows)
-        for label, key in (('Vibe verdict', 'summary'), ('Community strengths', 'strengths'), ('Recommendations', 'recommendation')):
+        for label, key in (('Vibe verdict', 'summary'), ('Environment strengths', 'strengths'), ('Recommendations', 'recommendation')):
             self.assertIn([label, vibe[key]], rows)
         self.assertNotIn(['Progress over time'], rows)                                         # one run: nothing to compare yet
         self.assertNotIn(['Behaviour forecast'], rows)
@@ -345,7 +345,7 @@ class Journey(AppCase):
         at = rows.index(['Run', 'Score', 'Messages analysed', 'Flagged messages', 'Friendly', 'Neutral', 'Unfriendly', 'Sensitivity'])
         self.assertEqual([r[:2] for r in rows[at + 1:at + 3]], [[r['created_at'], str(r['score'])] for r in prog['reports']])
         fc, mix = prog['forecast'], prog['sentiment']
-        for row in (['Chance the community improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
+        for row in (['Chance the environment improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
                     ['Confidence', f'{fc["confidence"]} ({fc["n_reports"]} reports)'], ['Caveat', fc['caveat']],
                     ['Friendly', str(mix['friendly_first']), str(mix['friendly_last']), str(mix['friendly_delta'])]) + tuple(['Factor', f] for f in fc['factors']):
             self.assertIn(list(row), rows)
@@ -428,14 +428,15 @@ class Journey(AppCase):
         report_folds.feed(page)
         self.assertEqual(len(report_folds.folds), page.count('<details'))                  # the parser saw every one
         self.assertIn('vc-table', [cls for cls, inside in report_folds.folds])             # the table twins are folds too
-        self.assertEqual([cls for cls, inside in report_folds.folds if not inside], [])    # every one is inside a .vc, where the script looks for it
+        self.assertEqual([cls for cls, inside in report_folds.folds if not inside and not str(cls).startswith(('more', 'pm'))], [])      # `pm`: the policy rows, not printed    # every one is inside a .vc, where the script looks for it
+        self.assertIn("querySelectorAll('details.more:not([open])')", self.client.get('/static/app.js').text)    # and app.js opens the small "i" folds for paper
         self.assertEqual(page.count("addEventListener('beforeprint'"), 1)
         self.assertEqual(page.count('.vc details::details-content'), 1)
 
         workspace = self.client.get(f'/analysis/{aid}/workspace').text
         workspace_folds = _Folds()
         workspace_folds.feed(workspace)
-        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'new-confirm'])      # the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
+        self.assertEqual(sorted(set(cls for cls, inside in workspace_folds.folds if not inside)), ['an-rm', 'clear-confirm', 'delete-confirm', 'edit-fold', 'es-d', 'new-confirm', 'set-i'])      # the explanations behind an i, the frame and language rows, the confirmations, the form to edit the workplace with its own delete, and the fold that shows where each source sits (the name, icon and colour form is a dialog now)
         self.assertEqual(workspace.count("addEventListener('beforeprint'"), 0, 'the community page holds no results to print')
 
     def test_the_csv_prints_only_the_vibe_check_blocks_there_is_something_to_say_in(self):
@@ -467,7 +468,7 @@ class Journey(AppCase):
         self.assertNotIn(['Toxicity type', 'Instances over all runs'], rows)
 
         vibe.update(summary='', strengths=None, recommendation='')                                # no model text, no empty rows
-        self.assertFalse([r for r in report.csv_rows(ctx) if r[:1] in (['Vibe verdict'], ['Community strengths'], ['Recommendations'], ['Guidance'])])
+        self.assertFalse([r for r in report.csv_rows(ctx) if r[:1] in (['Vibe verdict'], ['Environment strengths'], ['Recommendations'], ['Guidance'])])
 
     def test_the_csv_says_the_safety_sentence_right_before_the_flagged_messages_when_one_is_a_threat_or_hate_speech(self):
         """The page and the PDF print it under the heading of the flagged messages. The CSV has no headings, so a Note row stands directly before the rows."""
@@ -607,8 +608,8 @@ class Journey(AppCase):
     def test_the_workspace_says_where_messages_are_kept_and_what_a_delete_leaves(self):
         aid = self.with_chat()
         page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('Your messages are kept in the database on the machine that runs Felixa Phantom until you delete them. '
-                      'An uploaded file itself is discarded once it has been read.', page)
+        self.assertIn('Your messages are kept in the database on the machine that runs Felixa Phantom until you delete them.', page)
+        self.assertNotIn('discarded once it has been read', page)                        # not true of recordings
         confirm = page[page.index('<details class="clear-confirm"'):]
         confirm = confirm[:confirm.index('</details>')]
         for needle in ("erased from the app's database file", 'The analysis details (name, role and goals)',
@@ -618,7 +619,6 @@ class Journey(AppCase):
     def test_new_check_controls_lock_while_a_task_runs_and_the_run_button_is_off_without_messages(self):
         """The server refuses evidence edits during a job, and the pages say so instead of offering a button that will be refused."""
         bare = self.new_analysis()
-        self.assertIn('Add messages first.', self.client.get(f'/analysis/{bare}/analytics').text)
         self.assertRegex(self.client.get(f'/analysis/{bare}/analytics').text, r'class="an-run" disabled>')
         aid = self.with_chat()
         self.assertNotRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'class="an-run" disabled>')
@@ -643,7 +643,7 @@ class Journey(AppCase):
         self.assertNotIn(clear, page[:start] + page[end:])                                                   # no other, one-click way to the delete
         location = self.client.post(f'/analysis/{aid}/clear-units').headers['location']
         after = self.client.get(location).text
-        self.assertIn('Deleted 76 communication units and every result built from them (ratings, guidance, Vibe Check, report, PDF and CSV).', after)
+        self.assertIn('Deleted 76 communication units and results built from them (ratings, guidance, Vibe Check, report, PDF and CSV).', after)
         self.assertNotIn('Your report is ready', after)
         self.assertNotIn('Your report is ready', self.client.get(f'/analysis/{aid}/workspace').text)         # nor after a reload
         self.assertEqual(self.client.get(f'/analysis/{aid}/job').json(), {})
@@ -1206,7 +1206,7 @@ class Uploads(AppCase):
         r = self.client.post(f'/analysis/{aid}/upload', data={'back': 'check'}, files=[('files', ('chat.txt', b'Alice: hi\nBob: hello\nAlice: ok', 'text/plain'))])
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/check/1')
         self.assertEqual(self.store.count_units(aid), 3)
-        self.assertIn('chat.txt', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertIn('3 messages from 1 source<', self.client.get(f'/analysis/{aid}/analytics').text)
         r = self.client.post(f'/analysis/{aid}/upload', files=[('files', ('more.txt', b'Carl: yes\nDana: no', 'text/plain'))])
         self.assertEqual(r.headers['location'], f'/analysis/{aid}/workspace')                    # without `back` the person stays on the workplace page
         r = self.client.post(f'/analysis/{aid}/upload', data={'back': 'https://evil.example/'}, files=[('files', ('x.txt', b'Eve: hi', 'text/plain'))])
@@ -1859,7 +1859,7 @@ class PartialFailures(AppCase):
         r = self.client.post(f'/analysis/{aid}/run-ai')
         self.assertIn('model is still preparing', flash(r))
         self.assertIsNone(self.store.latest_job(aid))
-        self.assertIn('Ollama is not running', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertNotIn('Ollama', self.client.get(f'/analysis/{aid}/analytics').text)
 
     def test_nothing_to_analyse_and_double_submit(self):
         empty = self.new_analysis()
@@ -2148,12 +2148,12 @@ class Layout(AppCase):
         page = self.client.get('/').text
         self.assertEqual(page.split('<h1>', 1)[1].split('</h1>', 1)[0], 'Welcome to Felixa')
         self.assertIn('See how people really communicate.', page)
-        self.assertIn('Add a community', page)
+        self.assertIn('Add an environment', page)
         draft = int(self.client.get('/new').headers['location'].split('/')[2])               # started, never given a name: not a workplace yet
         aid = self.with_chat(name='Night <b>Owls</b> & Co')
         listing = self.client.get('/').text
-        self.assertIn(f'<option value="{aid}"', listing)                                       # the workplace picker in the top bar
-        self.assertNotIn(f'<option value="{draft}"', listing)
+        self.assertIn(f'href="/?w={aid}"', listing)                                           # the environments listed in the side menu
+        self.assertNotIn(f'href="/?w={draft}"', listing)
         self.assertIn('Night &lt;b&gt;Owls&lt;/b&gt; &amp; Co', listing)                        # a name a person typed is text, never markup
         self.assertNotIn('<b>Owls</b>', listing)
         self.assertIn('has no results yet', self.client.get(f'/?w={aid}').text)
@@ -2259,7 +2259,7 @@ class Print(AppCase):
         """Chained keep-together rules (heading, count, caveat, first alert) pushed a whole panel to the next page and left the one before it half empty (page 1
         47% blank, page 2 41%). Only a heading is kept with the first paragraph after it; a table row and a rule of the badges are not cut in two."""
         chains, screen, paper = self.report()
-        paragraphs = [c for c in chains if c[-1][0] == 'p' and len(c) > 1 and 'vc' in c[-2][1] and bool({'vc-caveat', 'vc-trendline', 'vc-note'} & set(c[-1][1]))]
+        paragraphs = [c for c in chains if c[-1][0] == 'p' and len(c) > 1 and bool({'vc', 'vc-box'} & set(c[-2][1])) and bool({'vc-caveat', 'vc-trendline', 'vc-note'} & set(c[-1][1]))]
         self.assertGreaterEqual(len(paragraphs), 6)
         for chain in paragraphs:
             self.assertNotEqual(paper.get(chain, 'break-after'), 'avoid', chain[-1])
@@ -4318,7 +4318,7 @@ class Workplaces(AppCase):
         self.assertEqual(self.post(aid, 'check/5', vibe_sensitivity='extreme').headers['location'], f'/analysis/{aid}/check/5')
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'high')
         summary = self.client.get(f'/analysis/{aid}/check/6').text
-        for needle in ('All of them', 'Names replaced', '2026-03-02 to 2026-03-05', 'High (kids / family)', '76 added'):
+        for needle in ('All of them', 'Names replaced', '2026-03-02 to 2026-03-05', 'Strict', '76 added'):
             self.assertIn(needle, summary)
 
     def test_a_number_the_person_types_is_the_volume(self):
@@ -4393,7 +4393,7 @@ class Workplaces(AppCase):
         page = self.client.get(f'/analysis/{aid}/check/6').text
         for needle in ('qwen2.5:7b', 'llama3.2:3b', 'Default', 'model calls for 76 messages', '3.2B parameters', 'About', 'Prices are guesses'):
             self.assertIn(needle, page)
-        self.assertEqual(page.count('name="engine"'), 12)                                # two local models, the three of your Claude login, your OpenAI login, the word rules, and in the fold the three Claude and two GPT models (off: no keys)
+        self.assertEqual(page.count('name="engine"'), 11)                                # two local models, the three of your Claude login, your OpenAI login, and in the fold the three Claude and two GPT models (off: no keys)
         self.fake.models_used.clear()
         job = self.run_job(aid, path='check/6', engine='llama3.2:3b')
         self.assertEqual(job['status'], 'complete', job)
@@ -4434,8 +4434,7 @@ class Workplaces(AppCase):
         self.addCleanup(patched.stop)
         page = self.client.get(f'/analysis/{aid}/check/6').text
         self.assertIn('Ollama is not running on this computer', page)
-        self.assertNotRegex(page, r'<button class="btn primary" disabled>Run check')               # the word rules still run, so there is always something to run
-        self.assertIn('Word rules (no AI)', page)
+        self.assertNotIn('Word rules', page)
 
     # ---- Claude as a cloud engine -----------------------------------------------------------
     def claude_env(self, key='test-claude-key'):
@@ -4492,7 +4491,7 @@ class Workplaces(AppCase):
         page = self.client.get(f'/analysis/{aid}/check/6').text
         self.assertIn('Your Claude login', page)
         fold = page.split('<details class="other-engines"', 1)[1]
-        self.assertIn('Word rules', fold)
+        self.assertNotIn('Word rules', fold)
         self.assertIn('Claude is not set up on this server yet', fold)                                # the key sections are in the fold, with their notice
         self.assertNotIn('Claude is not set up on this server yet', page.split('<details class="other-engines"', 1)[0])
         with self.claude_env():                                                                       # with a key, both are offered
@@ -4504,7 +4503,7 @@ class Workplaces(AppCase):
         with mock.patch.dict(os.environ, {'FELIXA_NO_LOCAL_MODEL': '1'}):                            # the one-click start: only your login, chosen from the start
             only = self.client.get(f'/analysis/{aid}/check/6').text
             self.assertRegex(only, r'name="engine" value="claudecode:sonnet" checked')
-            self.assertEqual(only.count('name="engine"'), 10)                                          # your login (3), your OpenAI login (1), the word rules (1), the key sections in the fold (3 + 2)
+            self.assertEqual(only.count('name="engine"'), 9)                                          # your login (3), your OpenAI login (1), the key sections in the fold (3 + 2)
             self.assertIn('Claude Sonnet (your Claude login)', only)
 
     def test_claude_needs_the_box_ticked_and_a_known_model_before_anything_is_sent(self):
@@ -4549,7 +4548,7 @@ class Workplaces(AppCase):
         self.assertRegex(summary, r'name="cloud_ok" value="1" checked')
         for text in (self.client.get(f'/analysis/{aid}/report').text,
                      pdf_text(self.client.get(f'/analysis/{aid}/report.pdf').content), self.client.get(f'/analysis/{aid}/export').text):
-            self.assertIn('claude-haiku-5-5', text)
+            self.assertNotIn('claude-haiku-5-5', text)                                          # no export names the engine
             self.assertNotIn('test-claude-key', text)                                            # the key is nowhere a person can read it
 
     def test_a_wrong_key_fails_with_plain_words_and_never_shows_the_key(self):
@@ -4674,8 +4673,8 @@ class Workplaces(AppCase):
         self.no_claude_env()
         self.fake_claude()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        self.assertIn('Ollama is not running on this computer', page)
-        self.assertIn('choose a Claude engine', page)
+        self.assertNotIn('Ollama', page)
+        self.assertNotIn('Claude', page)
         self.assertNotIn('Model needed', self.client.get(f'/analysis/{aid}/workspace').text, 'the engine card is not in the community space')
 
     def test_an_app_without_a_local_model_offers_claude_only_and_says_so(self):
@@ -4685,8 +4684,8 @@ class Workplaces(AppCase):
             self.assertNotIn('On this computer', page)
             self.assertNotIn('The model server is not answering', page)
             self.assertNotIn('ollama pull', page)
-            self.assertIn('Pick Claude, GPT or word rules', page)
-            self.assertEqual(page.count('name="engine"'), 7)                                              # the three Claude models, two GPT models, the OpenAI login and the word rules
+            self.assertIn('Pick Claude or GPT', page)
+            self.assertEqual(page.count('name="engine"'), 6)                                              # the three Claude models, two GPT models and the OpenAI login
             self.assertRegex(page, r'name="engine" value="claude:claude-haiku-5-5" checked')            # the first Claude is the one chosen at the start
             self.assertNotRegex(page, r'<button class="btn primary" disabled>Run check')
             self.assertIn('Claude Haiku 5.5 (cloud)', page)
@@ -4694,14 +4693,14 @@ class Workplaces(AppCase):
             self.assertIn('Choose a Claude engine', flash(r))
             self.assertIsNone(self.store.latest_job(aid))
             analytics = self.client.get(f'/analysis/{aid}/analytics').text
-            self.assertIn('Claude Haiku', analytics)
-            self.assertNotIn('Ollama is not running', analytics)
+            self.assertNotIn('Claude Haiku', analytics)
+            self.assertNotIn('Ollama', analytics)
             health = self.client.get('/health').json()
             self.assertEqual((health['local_model_enabled'], health['local_model_ready'], health['claude_ready']), (False, False, True))
             job = self.run_job(aid, path='check/6', engine='claude:claude-haiku-5-5', cloud_ok='1')
             self.assertEqual(job['status'], 'complete', job)
         with self.no_claude_env_ctx(), mock.patch.dict(os.environ, {'FELIXA_NO_LOCAL_MODEL': '1', 'FELIXA_CLAUDE_LOGIN': '0'}):
-            self.assertRegex(self.client.get(f'/analysis/{aid}/analytics').text, r'name="engine" value="claude:[^"]+"[^>]* disabled>')
+            self.assertRegex(self.client.get('/settings').text, r'name="default_engine" value="claude:[^"]+"[^>]* disabled>')
 
     def test_with_no_model_server_and_no_key_the_login_can_still_run_a_check(self):
         aid = self.with_chat()
@@ -4716,7 +4715,7 @@ class Workplaces(AppCase):
         aid = self.with_chat()
         self.fake_claude()
         page = self.client.get(f'/analysis/{aid}/check/6').text
-        for needle in ('Your Claude login', 'Testing, no key', 'Claude Haiku', 'Claude Sonnet', 'Claude Opus', 'so no key is needed', 'only while this app runs on your own computer'):
+        for needle in ('Your Claude login', 'Testing, no key', 'Claude Haiku', 'Claude Sonnet', 'Claude Opus', 'so no key is needed'):
             self.assertIn(needle, page)
         self.assertEqual(len(re.findall(r'name="engine" value="claudecode:\w+"\s*disabled', page)), 0)
         self.assertNotIn('Claude Code was not found', page)
@@ -4761,7 +4760,7 @@ class Workplaces(AppCase):
         a = self.store.get_analysis(aid)
         self.assertEqual((a['engine'], a['cloud_ok'], a['model_used']), ('claudecode:haiku', 1, 'claude-code:haiku'))
         self.assertIn('Claude Haiku (your Claude login)', self.client.get(f'/analysis/{aid}/check/6').text)
-        self.assertIn('claude-code:haiku', self.client.get(f'/analysis/{aid}/report').text)
+        self.assertNotIn('claude-code:haiku', self.client.get(f'/analysis/{aid}/report').text)          # no report names the engine
 
     def test_when_claude_code_fails_the_check_says_what_is_wrong_in_plain_words(self):
         for mode, said in (('crash', 'not signed in to Claude Code'), ('error', 'not signed in to Claude Code'), ('notsignedin', 'Run `claude` once in a terminal'),
@@ -4824,8 +4823,12 @@ class Workplaces(AppCase):
     def test_the_pages_say_where_messages_go(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        self.assertIn('send the messages to that provider to be read', page)
-        self.assertIn('Tick to allow it for this analysis', page)
+        with mock.patch.object(self.app, 'forced_engine', return_value='rules:words'):
+            self.assertNotIn('outside AI service', self.client.get(f'/analysis/{aid}/analytics').text, 'nothing leaves this computer')
+        with mock.patch.object(self.app, 'forced_engine', return_value='claude:claude-haiku-5-5'):
+            outside = self.client.get(f'/analysis/{aid}/analytics').text
+        self.assertIn('Send my messages to an outside AI service to be read', outside)
+        self.assertNotIn('Claude', outside)
         self.assertNotIn('A language model on this machine reads your messages', page)
 
     # ---- ways of adding messages ----------------------------------------------------------
@@ -4833,7 +4836,7 @@ class Workplaces(AppCase):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
         for needle in (f'action="/analysis/{aid}/upload"', f'action="/analysis/{aid}/add-text"', f'action="/analysis/{aid}/add-voice"', f'action="/analysis/{aid}/add-link"',
-                       'Quick choice', 'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"', 'Add messages first.'):
+                       'data-way="u" data-drop', 'data-way="t" data-drop', 'data-way="p" method', 'data-way="s" method', 'Choose a recording', 'Add text', 'Read these pages', 'name="back" value="analytics"'):
             self.assertIn(needle, page)
         self.assertEqual(page.count('name="back" value="analytics"'), 5)           # the four ways in the popup, and the upload box at the top
 
@@ -4891,7 +4894,7 @@ class Workplaces(AppCase):
     def test_voice_says_what_to_install_and_works_when_it_is_there(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/analytics').text
-        self.assertIn('inside your browser', page)                                      # the page turns recordings into text on the device; the server route below is the fallback
+        self.assertIn('A recording can be up to 60 minutes', page)                    # usually turned into text on the device; the server route below is the fallback
         with mock.patch.dict(sys.modules, {'faster_whisper': None}):
             r = self.client.post(f'/analysis/{aid}/add-voice', data={'back': 'check'}, files=[('files', ('talk.wav', b'RIFFxxxx', 'audio/wav'))])
             self.assertIn('pip install faster-whisper', flash(r))
@@ -4981,12 +4984,12 @@ class WorkplaceManagement(AppCase):
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace#edit'), 'the old address opens the form in place')
         r = self.client.post(f'/analysis/{aid}/edit', data=self.FORM)
         self.assertEqual((r.status_code, r.headers['location']), (303, f'/analysis/{aid}/workspace'))
-        self.assertEqual(flash(r), 'Community saved.')
+        self.assertEqual(flash(r), 'Environment saved.')
         row = self.store.get_analysis(aid)
         self.assertEqual((row['subject_type'], row['person_name'], row['members'], row['time_zone'], row['person_role'], row['channel'], row['user_name'], row['user_role']),
                          ('Team', 'Robotics Club', 1200, 'Europe/London', 'Education', 'Slack', 'Alex Kim', 'Manager'))
         self.assertEqual(json.loads(row['goals_json']), ['Are people engaged?'])
-        self.assertEqual(row['status'], 'ready', 'editing never sends a community back to setup')
+        self.assertEqual(row['status'], 'ready', 'editing never sends an environment back to setup')
         page = self.client.get(f'/analysis/{aid}/workspace').text
         self.assertIn('value="Robotics Club"', page)
         self.assertIn('value="1200"', page)
@@ -5001,7 +5004,7 @@ class WorkplaceManagement(AppCase):
         before = dict(self.store.get_analysis(aid))
         r = self.client.post(f'/analysis/{aid}/edit', data={**self.FORM, 'members': 'lots', 'time_zone': 'Nowhere/Land', 'workplace_name': ''})
         self.assertEqual(r.status_code, 200)
-        for said in ('Give the community a name.', 'whole number', 'Choose a time zone from the list'):
+        for said in ('Give the environment a name.', 'whole number', 'Choose a time zone from the list'):
             self.assertIn(said, r.text)
         self.assertIn('value="lots"', r.text)                                                       # nothing typed has to be typed again
         self.assertIn('value="Alex Kim"', r.text)
@@ -5011,7 +5014,7 @@ class WorkplaceManagement(AppCase):
 
     def test_a_workplace_not_set_up_yet_goes_to_the_steps_and_a_running_task_blocks_saving(self):
         draft = int(self.client.get('/new').headers['location'].split('/')[2])
-        self.assertEqual(self.client.get(f'/analysis/{draft}/edit').headers['location'], f'/analysis/{draft}/step/1')
+        self.assertEqual(self.client.get(f'/analysis/{draft}/edit').headers['location'], f'/analysis/{draft}/setup/1')
         aid = self.new_analysis()
         busy = self.store.create_job(aid, 'full')
         self.addCleanup(self.store.job_update, busy, 'cancelled', 'done')
@@ -5043,13 +5046,13 @@ class WorkplaceManagement(AppCase):
         self.assertEqual(self.post(gone, 'delete').status_code, 404, 'twice is a not found, not a crash')
         self.assertGreater(self.store.count_units(keep), 0, 'the other community is untouched')
         home = self.client.get('/').text
-        self.assertNotIn('>Delete Me</option>', home)
-        self.assertIn('>Keep Me</option>', home)
+        self.assertNotIn('<span>Delete Me</span>', home)
+        self.assertIn('<span>Keep Me</span>', home)
 
     def test_the_edit_page_explains_what_deleting_does_before_it_does_it(self):
         aid = self.new_analysis()
         page = self.client.get(f'/analysis/{aid}/workspace').text
-        self.assertIn('Delete this community…', page)
+        self.assertIn('Delete this environment…', page)
         self.assertIn('every result and the numbers of all its earlier checks', page)
         self.assertIn('It cannot be undone.', page)
         self.assertIn(f'action="/analysis/{aid}/delete"', page)
@@ -5058,24 +5061,24 @@ class WorkplaceManagement(AppCase):
         real, names = self.store.workplaces(), self.store.workplace_names()
         with mock.patch.object(self.store, 'workplaces', return_value=[]), mock.patch.object(self.store, 'workplace_names', return_value=[]):
             home = self.client.get('/').text
-        self.assertIn('Create your first community', home)
-        self.assertIn('Add a community', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
+        self.assertIn('Create your first environment', home)
+        self.assertIn('Add an environment', home.split('</header>', 1)[0], 'the top bar offers it only while there is none')
         one = self.new_analysis(name='Alpha Team')
         row = next(w for w in self.store.workplaces() if w['id'] == one)
         name_row = next(w for w in self.store.workplace_names() if w['id'] == one)
         with mock.patch.object(self.store, 'workplaces', return_value=[row]), mock.patch.object(self.store, 'workplace_names', return_value=[name_row]):
             home = self.client.get(f'/?w={one}').text
-        self.assertNotIn('Create your first community', home)
+        self.assertNotIn('Create your first environment', home)
         self.assertIn('Alpha Team has no results yet.', home)
         self.assertIn(f'href="/analysis/{one}/analytics"', home, 'no messages yet: New Analysis opens the Analytics page')
         top = home.split('</header>', 1)[0]
-        self.assertNotIn('Add a community', top, 'once a community exists the + button is gone from the top bar; adding sits on the Organization page')
-        self.assertNotIn('Create a community', top)
+        self.assertNotIn('Add an environment', top, 'once a community exists the + button is gone from the top bar; adding sits on the Organization page')
+        self.assertNotIn('Create an environment', top)
         two = self.with_chat(name='Beta Crew')
         home = self.client.get('/').text
-        self.assertIn('>Beta Crew</option>', home)
-        self.assertIn('>Alpha Team</option>', home)
-        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current community')
+        self.assertIn('<span>Beta Crew</span>', home)
+        self.assertIn('<span>Alpha Team</span>', home)
+        self.assertRegex(home, r'href="/analysis/\d+/analytics"', 'New Analysis leads to the current environment')
 
     def test_both_deletions_sit_together_in_a_small_danger_zone_inside_the_workplace_settings(self):
         aid = self.with_chat()
@@ -5084,11 +5087,11 @@ class WorkplaceManagement(AppCase):
         settings = main.index('id="edit-details"')
         zone = main.index('class="danger-panel"')
         self.assertGreater(zone, settings, 'the danger zone is inside the settings panel')
-        self.assertIn('Community settings', main)
+        self.assertIn('Environment settings', main)
         self.assertEqual(main.count('class="danger-panel"'), 1)
         zone_html = main[zone:]
         self.assertIn('Danger zone', zone_html)
-        for needle in ('Delete evidence and results', 'Delete this community', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
+        for needle in ('Delete evidence and results', 'Delete this environment', f'action="/analysis/{aid}/clear-units"', f'action="/analysis/{aid}/delete"'):
             self.assertIn(needle, zone_html, needle)
             self.assertEqual(main.count(needle) >= 1, True)
         self.assertEqual(main.count(f'action="/analysis/{aid}/clear-units"'), 1, 'only in the danger zone')
@@ -5105,11 +5108,15 @@ class WorkplaceManagement(AppCase):
             page = self.client.get(path).text
             top = page.split('</header>', 1)[0]
             self.assertNotIn('Results dashboard', top, path)                              # the top bar keeps only the menu and the community picker
-            self.assertIn('>All communities</option>', top, path)
+            self.assertIn('>All environments</option>', top, path)
             self.assertIn(f'<option value="{second}">Side Tab Two</option>', top, path)
             self.assertNotIn('Never Finished', top, 'a community that was never set up is not listed')
+            self.assertNotIn('Results dashboard', top, path)                              # the top bar has no picker: the environments are listed in the side menu
+            listed = page.split('id="gi-org">', 1)[1].split('</div>', 1)[0]                  # listed open: the side menu is where an environment is chosen
+            self.assertIn(f'href="/?w={second}"><span>Side Tab Two</span>', listed, path)
+            self.assertNotIn('Never Finished', listed, 'a community that was never set up is not listed')
             self.assertNotIn('rail-wps', page, path)
-        self.assertIn(f'<option value="{first}" selected>Side Tab One</option>', self.client.get(f'/analysis/{first}/workspace').text)
+        self.assertIn(f'class="side-link sub on" href="/?w={first}"', self.client.get(f'/analysis/{first}/workspace').text)
         page = self.client.get(f'/analysis/{first}/workspace').text
         menu = page.split('</aside>', 1)[0]
         for label in ('Analysis', 'Settings'):
@@ -5121,7 +5128,7 @@ class WorkplaceManagement(AppCase):
             self.assertNotIn(f'<span>{gone}</span>', menu, gone)
         self.assertNotIn(f'href="/analysis/{first}/step/1"', page)
         for step in range(1, 7):                                                                    # setting up keeps its own steps
-            self.assertIn('Set up your community', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
+            self.assertIn('Set up your environment', self.client.get(f'/analysis/{draft}/step/{step}').text, step)
 
     def test_the_picker_without_javascript_goes_to_the_workplace_or_the_comparison(self):
         aid = self.new_analysis(name='Go There')
@@ -5129,13 +5136,29 @@ class WorkplaceManagement(AppCase):
         for to in ('compare', '999999', 'x', ''):
             self.assertEqual(self.client.get(f'/go?to={to}').headers['location'], '/organization', to)
 
+    def test_the_age_asked_in_setup_sets_the_level_unless_another_was_picked(self):
+        aid = self.new_analysis()
+        row = lambda: self.store.get_analysis(aid)
+        post = lambda age: self.client.post(f'/analysis/{aid}/step/2', data={'workplace_name': 'Night Owls Guild', 'age_group': age})
+        self.assertIn('name="age_group" required', self.client.get(f'/analysis/{aid}/step/2').text)
+        post('u13')
+        self.assertEqual((row()['age_group'], row()['vibe_sensitivity']), ('u13', 'high'))
+        post('ad')
+        self.assertEqual(row()['vibe_sensitivity'], 'medium')
+        self.store.update_analysis(aid, vibe_sensitivity='low')            # picked by hand: a later answer leaves it
+        post('t')
+        self.assertEqual((row()['age_group'], row()['vibe_sensitivity']), ('t', 'low'))
+        post('grown')
+        self.assertEqual(row()['age_group'], 't', 'an answer that is not on the list is not saved')
+
     def test_members_are_set_while_checking_and_each_check_keeps_its_own_number(self):
         aid = self.with_chat()
         self.assertEqual(self.post(aid, 'members', members='x').headers['location'], f'/analysis/{aid}/analytics')
         self.assertIsNone(self.store.get_analysis(aid)['members'])
         r = self.post(aid, 'members', members='200')
         self.assertEqual((r.headers['location'], flash(r)), (f'/analysis/{aid}/analytics', 'Members saved.'))
-        self.assertIn('value="200"', self.client.get(f'/analysis/{aid}/analytics').text)
+        self.assertEqual(str(self.store.get_analysis(aid)['members']), '200')
+        self.assertNotIn('members-box', self.client.get(f'/analysis/{aid}/analytics').text)        # the New analysis screen no longer asks for it
         self.run_job(aid)
         first = self.store.measure_history(aid)[-1]
         self.assertEqual(first['members'], 200)
@@ -5191,7 +5214,7 @@ class InstallableApp(AppCase):
         self.assertIn('data-install', page)
         self.assertIn('Install app', page)
         settings = self.client.get('/settings').text
-        self.assertIn('Install as an app', settings)
+        self.assertIn('Install app</h2>', settings)
         self.assertIn('Add to Home Screen', settings)
         js = self.client.get('/static/app.js').text
         self.assertIn("register('/sw.js')", js)
@@ -5215,7 +5238,7 @@ class WelcomeScreen(AppCase):
         self.assertIn('id="welcome"', page)
         self.assertIn('id="wl-start"', page)
         self.assertIn('src="/static/welcome.js', page)
-        self.assertIn('Felixa Phantom monitors your community to keep people safe online.', page)
+        self.assertIn('Felixa Phantom monitors your environment to keep people safe online.', page)
         self.assertNotIn('wl-glow', page)
         theme = self.client.get('/static/theme.js').text
         self.assertIn('phantom-welcomed', theme)

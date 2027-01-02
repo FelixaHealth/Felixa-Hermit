@@ -1,4 +1,4 @@
-"""The bottom of the side menu: Settings, Help, the dark-mode switch and Logout. Run with:
+"""The bottom of the side menu: Settings and Logout, and the dark-mode button in the top bar. Run with:
 
     python3 -m unittest tests.test_side_menu -v
 """
@@ -55,7 +55,7 @@ class SideMenu(AppCase):
         self.assertIn('id="wl-logo"', page)                           # the Welcome screen plays the supplied animation
         css = (ROOT / 'static' / 'style.css').read_text(encoding='utf-8')
         foot = re.search(r'html body \.sidebar \.side-foot\{[^}]*\}', css).group(0)
-        self.assertIn('margin-top:auto', foot)                        # the footer (Settings, Help, Dark mode, Logout) sits at the end of the menu and never lies over the menu items
+        self.assertIn('margin-top:auto', foot)                        # the footer (Logout) sits at the end of the menu and never lies over the menu items
         sidebar = re.search(r'\.sidebar\{position:sticky;top:0;height:100vh;[^}]*\}', css).group(0)
         self.assertIn('overflow-y:auto', sidebar)                     # a window shorter than the menu scrolls it instead of cutting the footer off
         self.assertNotIn('overflow:hidden', sidebar)
@@ -115,12 +115,27 @@ class SideMenu(AppCase):
         for here in ('/results/vibe', '/results/sentiment', '/results/alerts', '/track/escalation', '/track/empathy', '/report', f'/analysis/{aid}/results"'):
             self.assertIn(here, menu)
         self.assertNotIn('appear here after the first analysis', menu)
-        for label in ('Organization', 'Database', 'Analysis', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', 'Compare', 'Report', 'Settings'):
+        for label in ('Demo Org', 'Analysis', 'Vibe Check', 'Sentiment', 'Empathy', 'Badges &amp; Alerts', 'Heated language', 'High Risk', 'Compare', 'Report', 'Settings'):
             self.assertIn(f'<span>{label}</span>', menu, label)
         self.assertIn('<span>Results</span></a><button class="sx-gt"', menu)       # Results is one link to all results, and the one group that folds
         self.assertNotIn('<span>All results</span>', menu)
-        self.assertEqual(menu.count('class="sx-g sx-grow'), 1)
-        order = [menu.index(x) for x in ('Organization', 'Database', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Heated language', 'Empathy', 'Badges &amp; Alerts', 'High Risk', '<span>Report</span>', 'Settings', 'Help')]
+        self.assertEqual(menu.count('class="sx-g sx-grow'), 4)      # Organization, Results, Live and Settings fold
+        for label in ('Insights', 'Sensitivity Level', 'About', 'Danger zone', 'Live', 'Connect', 'Radar', 'Forecast', 'Decipher'):
+            self.assertIn(f'<span>{label}</span>', menu, label)
+        self.assertNotIn('<span>Help</span>', menu)
+        self.assertNotIn(' +</span>', menu)                     # arrows, not "+"
+        self.assertNotIn('<span>Database</span>', menu)         # Database is a tile on the Organization page
+        self.assertIn('class="orx-db" href="/database"', self.client.get('/organization').text)
+        self.assertNotIn('sx-tag', menu)                        # no "new" or "soon" tags
+        self.assertNotIn('/communities/new', menu)              # adding a community is on the Organization page only
+        self.assertIn('href="/communities/new"', self.client.get('/organization').text)
+        self.assertIn('class="orx-db" href="/database"', self.client.get('/organization').text)
+        self.assertNotIn('data-theme-switch', menu)             # light and dark sits in the top bar
+        top = self.client.get('/').text.split('<header', 1)[1].split('</header>', 1)[0]
+        self.assertLess(top.index('data-theme-switch'), top.index('class="top-mic"'))     # the microphone stays on the right
+        about = self.client.get('/settings').text
+        self.assertIn('href="https://www.felixahealth.com/phantom/"', about)          # what was under Help is on the website
+        order = [menu.index(x) for x in ('Demo Org', 'Analysis', '>Results<', 'Vibe Check', 'Sentiment', 'Empathy', 'Badges &amp; Alerts', 'Heated language', 'High Risk', '<span>Report</span>', '<span>Settings</span>')]
         self.assertEqual(order, sorted(order))                 # the order of the design
         self.assertEqual(menu.count('/report"'), 1)                      # one Report link, no Full report, no second link
         for gone in ('Full report', 'Reports', 'Overview', 'Track', 'Trends', 'Conflict', 'De-escalation'):
@@ -128,6 +143,51 @@ class SideMenu(AppCase):
         cards = re.findall(r'<a class="hcard[^"]*" href="([^"]+)"', self.client.get(f'/?w={aid}').text)
         self.assertIn(f'/analysis/{aid}/results/health', cards)       # with results, each card opens its own screen
         self.assertNotIn(f'/analysis/{aid}/analytics', cards)
+
+    def test_what_is_not_built_yet_says_so(self):
+        for what in ('predictive', 'live', 'live-connect'):
+            page = self.client.get(f'/soon/{what}')
+            self.assertEqual(page.status_code, 200, what)
+            self.assertIn('Coming soon', page.text)
+        self.assertEqual(self.client.get('/soon/nothing').status_code, 404)
+
+    def test_decipher_offers_the_helper_and_the_way_to_add_its_file(self):
+        page = self.client.get('/decipher').text
+        self.assertIn('https://www.felixahealth.com/hermit/deciphier/', page)
+        self.assertIn('href="https://www.felixahealth.com/assets/Felixa-Decipher.dmg', page)      # one press downloads it
+        self.assertIn('Download JSON', page)
+        self.assertIn('href="/decipher"', menu_of(page))
+
+    def test_a_decipher_file_keeps_who_said_what(self):
+        import json
+        rows = [{'sequence': i + 1, 'sender_alias': 'Person-00%d' % (1 + i % 2), 'text': t, 'seconds_since_start': i * 40} for i, t in enumerate(['shall we meet', 'yes let us', 'good'])]
+        aid = self.new_analysis(name='From Decipher')
+        self.client.post(f'/analysis/{aid}/upload', files={'files': ('chat.json', json.dumps({'messages': rows}).encode())})
+        senders = [u['sender'] for u in self.store.units_for(aid)]
+        self.assertEqual(len(senders), 3)
+        self.assertTrue(all(senders), senders)
+        self.assertEqual(senders[0], senders[2])
+        self.assertNotEqual(senders[0], senders[1])
+
+    def test_radar_draws_the_chat(self):
+        import demo_data
+        aid = demo_data.load()
+        page = self.client.get(f'/analysis/{aid}/radar').text
+        self.assertIn('id="rdr-data"', page)
+        self.assertIn(f'href="/analysis/{aid}/radar"', menu_of(page))
+        import radar
+        data = radar.build(aid)
+        self.assertEqual(len(data['messages']), self.store.count_units(aid))
+        self.assertTrue(data['rated'])
+        self.assertEqual(data['kinds'], ['Heated', 'Toxic', 'High Risk'])
+        import high_risk, safety_module
+        listed = high_risk.build(aid, safety_module.build(aid) if safety_module.AVAILABLE else None)['messages']
+        self.assertEqual(sum(m[0] >> 2 & 1 for m in data['messages']), listed)          # the same messages as the High Risk screen
+        for name in ('Heated', 'Toxic', 'High Risk'):          # each is found somewhere in the demo chat
+            i = data['kinds'].index(name)
+            self.assertTrue(any(m[0] >> i & 1 for m in data['messages']), name)
+        empty = self.new_analysis(name='Nothing yet')
+        self.assertIn('No messages yet', self.client.get(f'/analysis/{empty}/radar').text)
 
     def test_the_dark_mode_switch_is_always_there_and_logout_only_where_there_is_a_sign_in(self):
         page = self.client.get('/').text

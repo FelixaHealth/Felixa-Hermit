@@ -172,6 +172,17 @@ CREATE TABLE IF NOT EXISTS check_facts(
   facts_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_checkfacts_analysis ON check_facts(analysis_id);
+CREATE TABLE IF NOT EXISTS offences(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  analysis_id INTEGER NOT NULL,
+  person TEXT NOT NULL,
+  code TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT '',
+  day TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  confirmed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(analysis_id, ref)
+);
 CREATE TABLE IF NOT EXISTS app_settings(
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -198,9 +209,11 @@ CREATE INDEX IF NOT EXISTS idx_vibehist_analysis ON vibe_history(analysis_id);
 # Columns added after the original schema. Older databases gain them on start.
 ADDED_COLUMNS = {'analyses': [('vibe_sensitivity', "TEXT DEFAULT 'medium'"), ('rated_units_total', 'INTEGER'), ('channel', 'TEXT'), ('user_name', 'TEXT'),
                               ('user_role', 'TEXT'), ('check_volume', 'INTEGER'), ('incognito', 'INTEGER DEFAULT 0'), ('engine', 'TEXT'), ('period_tz', 'INTEGER'), ('cloud_ok', 'INTEGER DEFAULT 0'), ('ollama_alongside', 'INTEGER'),
-                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'")], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
-                 'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER')],
-                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER')]}
+                              ('members', 'INTEGER'), ('time_zone', 'TEXT'), ('skip_sources', 'TEXT'), ('wid', 'TEXT'), ('icon', 'TEXT'), ('color', 'TEXT'), ('platform', 'TEXT'), ('connection', "TEXT DEFAULT 'upload'"), ('age_group', 'TEXT'), ('env_type', 'TEXT'), ('sens_reason', 'TEXT'),
+                              ('policies_json', 'TEXT'), ('setup_json', 'TEXT'), ('research_json', 'TEXT'),
+                              ('run_json', 'TEXT'), ('verdicts_json', 'TEXT'), ('run_folder', 'INTEGER')], 'jobs': [('cancel_requested', 'INTEGER DEFAULT 0')],
+                 'sources': [('content_hash', 'TEXT')], 'measure_history': [('gen', 'INTEGER'), ('folder_id', 'INTEGER')],
+                 'communication_units': [('sender', 'TEXT'), ('reply_to', 'TEXT'), ('reading', 'TEXT'), ('folder_id', 'INTEGER'), ('person', 'TEXT')]}
 
 
 @contextlib.contextmanager
@@ -339,6 +352,20 @@ def update_analysis(aid, **fields):
         c.execute('UPDATE analyses SET ' + ','.join(f'{k}=?' for k in keys) + ' WHERE id=?', [fields[k] for k in keys] + [aid])
 
 
+def run_record(a) -> dict | None:
+    """The settings the last check of `a` ran with (see runsettings), or None for a check made before they were kept."""
+    try:
+        rec = json.loads(a['run_json'] or 'null') if a else None
+    except (ValueError, TypeError, IndexError, KeyError):
+        return None
+    return rec if isinstance(rec, dict) and isinstance(rec.get('policies'), dict) else None
+
+
+def run_level(a) -> str:
+    """The sensitivity the tone ratings on show were read with: the record of their check, else the level set now."""
+    return (run_record(a) or {}).get('tones_level') or (a['vibe_sensitivity'] if a else None) or 'medium'
+
+
 def workplace_names(limit=50) -> list:
     """The workplaces that have been set up, for the side tab and the Workplaces list: id, name, icon and colour, in the order they were created."""
     with db() as c:
@@ -404,6 +431,32 @@ def outside_period(timestamp, period) -> bool:
     return stamp is not None and bool((start and stamp < _starts(start)) or (end and stamp >= _ends(end)))
 
 
+def skipped_sources(a) -> set:
+    """The (label, type) of every source the person left unticked for this analysis. Empty means all of them are read."""
+    try:
+        kept = a['skip_sources'] if a else None
+        return {(str(label), str(kind)) for label, kind in json.loads(kept)} if kept else set()
+    except (ValueError, TypeError, KeyError, IndexError):
+        return set()
+
+
+def chosen_only(units, a, skip=None) -> list:
+    """`units` without the unticked sources. A choice that would leave nothing (the ticked ones were removed since) counts as no choice."""
+    skip = skipped_sources(a) if skip is None else skip
+    if not skip:
+        return units
+    left = [u for u in units if (u['source_label'], u['source_type']) not in skip]
+    return left or units
+
+
+def count_chosen(aid) -> int:
+    """How many messages the ticked sources hold."""
+    a = get_analysis(aid)
+    if not skipped_sources(a):
+        return count_units(aid)
+    return len(chosen_only(units_for(aid), a))
+
+
 def period_coverage(a):
     """How the review period of analysis `a` splits its units: {'start', 'end', 'total', 'outside', 'undated', 'kept'}, or None when no
     period is set. `kept` is what an analysis reads: the units dated inside the period plus the undated ones."""
@@ -411,7 +464,8 @@ def period_coverage(a):
     if not any(period):
         return None
     with db() as c:
-        stamps = [r['timestamp'] for r in c.execute('SELECT timestamp FROM communication_units WHERE analysis_id=?', (a['id'],))]
+        rows = [dict(r) for r in c.execute('SELECT timestamp, source_label, source_type FROM communication_units WHERE analysis_id=?', (a['id'],))]
+    stamps = [r['timestamp'] for r in chosen_only(rows, a)]
     outside = sum(outside_period(s, period) for s in stamps)
     return {'start': period[0], 'end': period[1], 'total': len(stamps), 'outside': outside,
             'undated': sum(parse_ts(s) is None for s in stamps), 'kept': len(stamps) - outside}
@@ -422,20 +476,26 @@ UPLOAD_LOCK = threading.Lock()      # held while an uploaded file is checked aga
 
 
 def units_for(aid, in_period=False) -> list:
-    """The communication units of an analysis, oldest first. `in_period` leaves out those dated outside its review period."""
+    """The communication units of an analysis, oldest first. `in_period` leaves out what a check does not read: unticked sources and
+    messages dated outside its review period."""
     with db() as c:
         units = [dict(r) for r in c.execute('SELECT * FROM communication_units WHERE analysis_id=? ORDER BY id', (aid,))]
+    for u in units:
+        u.pop('person', None)                    # the Parent ID goes to no engine, share or export: `people` is the one place it is read
     if in_period:
-        period = period_of(get_analysis(aid))
+        a = get_analysis(aid)
+        units = chosen_only(units, a)
+        period = period_of(a)
         if any(period):
             units = [u for u in units if not outside_period(u['timestamp'], period)]
     return units
 
 
-def timestamp_span(aid):
-    """(oldest, newest) of the dated messages of an analysis as UTC datetimes, or None when none has a readable date."""
+def timestamp_span(aid, skip=None):
+    """(oldest, newest) of the dated messages of the ticked sources as UTC datetimes, or None when none has a readable date."""
     with db() as c:
-        stamps = [parse_ts(r['timestamp']) for r in c.execute('SELECT timestamp FROM communication_units WHERE analysis_id=?', (aid,))]
+        rows = [dict(r) for r in c.execute('SELECT timestamp, source_label, source_type FROM communication_units WHERE analysis_id=?', (aid,))]
+    stamps = [parse_ts(r['timestamp']) for r in chosen_only(rows, get_analysis(aid), skip)]
     stamps = [x for x in stamps if x]
     return (min(stamps), max(stamps)) if stamps else None
 
@@ -524,6 +584,7 @@ def add_units(aid, units, source_type: str) -> int:
     """Inserts vibe_check-style units ({'text','source','timestamp','role','external_id'}). Every unit is made confidential first (confidential.protect): speakers and
     names become aliases (P1, P2 ...), contact details are masked and the IDs are new. Returns how many were stored, never exceeding the per-analysis cap."""
     import confidential
+    import parentid
     import timestamps
     room = max(0, config.max_units() - count_units(aid))
     units = timestamps.normalize(units[:room])['units']        # dates such as 25/03/2026 10:15 become ISO, so the time views can read them
@@ -533,14 +594,14 @@ def add_units(aid, units, source_type: str) -> int:
         ids = [r['external_id'] for r in c.execute('SELECT external_id FROM communication_units WHERE analysis_id=?', (aid,))]
     first_label, first_id = confidential.next_numbers(senders, ids)
     rows = []
-    for u in confidential.protect(units, first_label, first_id):
+    for u in confidential.protect(units, first_label, first_id, parentid.maker(chat=units)):
         role = str(u.get('role') or '').upper()   # no role stays NULL: a chat with many authors is not 'the person'
         rows.append((aid, u['external_id'], role if role in ('SUBJECT', 'AUDIENCE') else None,
-                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], u['sender'], u['reply_to']))
+                     source_type, str(u.get('source') or 'Upload')[:200], str(u.get('timestamp') or ''), u['text'], u['sender'], u['reply_to'], u['person']))
     if rows:
         with db() as c:
-            c.executemany('INSERT INTO communication_units(analysis_id,external_id,actor_role,source_type,source_label,timestamp,text,sender,reply_to) '
-                          'VALUES(?,?,?,?,?,?,?,?,?)', rows)
+            c.executemany('INSERT INTO communication_units(analysis_id,external_id,actor_role,source_type,source_label,timestamp,text,sender,reply_to,person) '
+                          'VALUES(?,?,?,?,?,?,?,?,?,?)', rows)
         follow_newest(aid, before)
     return len(rows)
 
@@ -619,7 +680,8 @@ def clear_evidence(aid, recordings=True):
     the settings used, see MEASURE_FIELDS).
     The records of the imported files go with the messages (see has_upload), so a file can be uploaded again.
     Finished tasks go too: their message ("Your report is ready: ...") describes results that no longer exist.
-    A queued or running task is never touched, so its worker still finds its row."""
+    A queued or running task is never touched, so its worker still finds its row.
+    Confirmed records (`offences`) stay: they hold a Parent ID, a code and a day, no message, name or file name, and go after their own 180 days."""
     with UPLOAD_LOCK, db() as c:                                                    # not between the storing of a file and the note about it (see add_upload)
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
@@ -629,8 +691,19 @@ def clear_evidence(aid, recordings=True):
         c.execute("DELETE FROM jobs WHERE analysis_id=? AND status NOT IN ('queued','running')", (aid,))
         if recordings:
             c.execute('DELETE FROM recordings WHERE analysis_id=?', (aid,))
-    update_analysis(aid, ai_summary=None, ai_recommendations=None, rated_units_total=None, status='ready')
+    update_analysis(aid, ai_summary=None, ai_recommendations=None, rated_units_total=None, status='ready', run_json=None, verdicts_json=None)
     empty_log()
+
+
+def _reskip(c, aid, label, source_type, new):
+    """Keeps the unticked list true when a source is renamed (`new`) or removed (None)."""
+    row = c.execute('SELECT skip_sources FROM analyses WHERE id=?', (aid,)).fetchone()
+    skip = skipped_sources(row)
+    if (label, source_type) in skip:
+        skip.discard((label, source_type))
+        if new:
+            skip.add((new, source_type))
+        c.execute('UPDATE analyses SET skip_sources=? WHERE id=?', (json.dumps(sorted(skip)) if skip else '', aid))
 
 
 def remove_source(aid, label, source_type) -> int:
@@ -646,6 +719,7 @@ def remove_source(aid, label, source_type) -> int:
         c.execute(f'DELETE FROM unit_tracks WHERE unit_id IN ({marks})', ids)
         c.execute(f'DELETE FROM communication_units WHERE id IN ({marks})', ids)
         c.execute("DELETE FROM sources WHERE analysis_id=? AND label=? AND source_type IN ('raw_csv','upload_units')", (aid, label))
+        _reskip(c, aid, label, source_type, None)                    # a source added later under the same name starts ticked
         for table in ('behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute("DELETE FROM jobs WHERE analysis_id=? AND status NOT IN ('queued','running')", (aid,))
@@ -660,7 +734,49 @@ def search_messages(text, limit=40) -> list:
     with db() as c:
         rows = c.execute("SELECT cu.analysis_id, a.person_name, cu.text, cu.timestamp FROM communication_units cu JOIN analyses a ON a.id=cu.analysis_id "
                          "WHERE a.status != 'draft' AND cu.text LIKE ? ESCAPE '\\' ORDER BY cu.analysis_id DESC, cu.id LIMIT ?", (like, limit)).fetchall()
-    return [{'analysis_id': r['analysis_id'], 'workplace': r['person_name'] or 'Community', 'text': r['text'], 'timestamp': r['timestamp'] or ''} for r in rows]
+    return [{'analysis_id': r['analysis_id'], 'workplace': r['person_name'] or 'Environment', 'text': r['text'], 'timestamp': r['timestamp'] or ''} for r in rows]
+
+
+def people(aid) -> dict:
+    """{message number: Parent ID} for the messages whose writer has one."""
+    with db() as c:
+        return {r['id']: r['person'] for r in c.execute("SELECT id, person FROM communication_units WHERE analysis_id=? AND person != ''", (aid,))}
+
+
+def add_offence(aid, person, code, kind, day, ref) -> None:
+    with db() as c:
+        c.execute('INSERT OR IGNORE INTO offences(analysis_id, person, code, kind, day, ref) VALUES(?,?,?,?,?,?)', (aid, person, code, kind, day, ref))
+
+
+def remove_offence(aid, ref) -> None:
+    with db() as c:
+        c.execute('DELETE FROM offences WHERE analysis_id=? AND ref=?', (aid, ref))
+
+
+def offence_people() -> list:
+    """The confirmed records of the whole workspace, one entry for each person, the newest first: {'person', 'n', 'codes', 'last'}."""
+    out = {}
+    with db() as c:
+        for r in c.execute('SELECT person, code, day FROM offences ORDER BY day DESC, id DESC'):
+            p = out.setdefault(r['person'], {'person': r['person'], 'n': 0, 'codes': [], 'last': r['day']})
+            p['n'] += 1
+            if r['code'] not in p['codes']:
+                p['codes'].append(r['code'])
+    return list(out.values())
+
+
+def forget_person(person) -> None:
+    """Deletes every record of one Parent ID."""
+    with db() as c:
+        c.execute('DELETE FROM offences WHERE person=?', (person,))
+    empty_log()
+
+
+def expire_offences(days, now=None) -> int:
+    now = now or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    cutoff = (now - datetime.timedelta(days=days)).strftime('%Y-%m-%d %H:%M:%S')
+    with db() as c:
+        return c.execute('DELETE FROM offences WHERE confirmed_at < ?', (cutoff,)).rowcount
 
 
 def delete_everything() -> tuple:
@@ -679,7 +795,7 @@ def delete_analysis(aid) -> bool:
             return False
         c.execute('DELETE FROM unit_ratings WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
         c.execute('DELETE FROM unit_tracks WHERE unit_id IN (SELECT id FROM communication_units WHERE analysis_id=?)', (aid,))
-        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders', 'recordings'):
+        for table in ('communication_units', 'behavior_metrics', 'findings', 'vibe_runs', 'alongside_runs', 'vibe_history', 'measure_history', 'check_facts', 'sources', 'jobs', 'folders', 'recordings', 'offences'):
             c.execute(f'DELETE FROM {table} WHERE analysis_id=?', (aid,))
         c.execute('DELETE FROM analyses WHERE id=?', (aid,))
     empty_log()
@@ -690,7 +806,7 @@ def new_check(aid):
     """Starts a check from nothing: the messages and results of the last one go, its settings reset. The workplace and the numbers of earlier checks
     (scores and counts, never messages, names or file names; see `clear_evidence`) stay."""
     clear_evidence(aid, recordings=False)                            # the recordings stay in their folders until a person deletes them
-    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, ollama_alongside=None, period_start='', period_end='', period_tz=None)
+    update_analysis(aid, check_volume=None, engine=None, cloud_ok=0, ollama_alongside=None, skip_sources='', period_start='', period_end='', period_tz=None)
 
 
 # ---- jobs ------------------------------------------------------------------------
@@ -1043,13 +1159,20 @@ def measure_history(aid) -> list:
 
 # ---- names, icons, colours and folders ---------------------------------------------------
 ICONS = ('building', 'users', 'chat', 'folder', 'heart', 'shield', 'award', 'spark', 'home', 'target', 'chart', 'layers')
-COLORS = ('#242e22', '#4a6b45', '#2d6cdf', '#7c4dbd', '#c2410c', '#b91c1c', '#b7791f', '#0e7490')
+COLORS = ('#242e22', '#4a6b45', '#1f7a3a', '#7a5230', '#c2410c', '#b91c1c', '#b7791f', '#6b6b5c')
+# Blue, purple and teal are no longer offered. A value saved before is still accepted and kept; the pages show the colour on the right.
+RETIRED_COLORS = {'#2d6cdf': '#1f7a3a', '#7c4dbd': '#7a5230', '#0e7490': '#6b6b5c'}
 MAX_DEPTH = 4
+
+
+def shown_color(color):
+    """The colour a saved value is drawn in: a retired one as its replacement."""
+    return RETIRED_COLORS.get(color, color)
 
 
 def look(icon, color, default_icon='building'):
     """An icon and a colour as picked on a form: only the ones on offer are kept, anything else falls back to the default."""
-    return (icon if icon in ICONS else default_icon), (color if color in COLORS else COLORS[0])
+    return (icon if icon in ICONS else default_icon), (color if color in COLORS or color in RETIRED_COLORS else COLORS[0])
 
 
 def org_name() -> str:
@@ -1124,8 +1247,36 @@ def delete_folder(aid, fid) -> bool:
         c.execute('UPDATE folders SET parent_id=? WHERE parent_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('UPDATE communication_units SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('UPDATE recordings SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
+        c.execute('UPDATE measure_history SET folder_id=? WHERE folder_id=? AND analysis_id=?', (up, fid, aid))
         c.execute('DELETE FROM folders WHERE id=? AND analysis_id=?', (fid, aid))
     return True
+
+
+def file_run(aid):
+    """Puts the analytic just saved into the folder chosen on the Run step: `run_folder` is a folder id, 0 for a new folder, or None for no folder. A re-run of
+    the same messages replaces its analytic, so one that is already filed keeps its folder when "new" was chosen."""
+    a = get_analysis(aid)
+    want = a['run_folder'] if a else None
+    if want is None:
+        return
+    with db() as c:
+        row = c.execute('SELECT id, created_at, folder_id FROM measure_history WHERE analysis_id=? ORDER BY created_at DESC, id DESC LIMIT 1', (aid,)).fetchone()
+    if not row:
+        return
+    have = {r['id'] for r in folder_rows(aid)}
+    if want == 0:
+        if row['folder_id'] in have:
+            return
+        want = add_folder(aid, 'Run ' + str(row['created_at'] or '')[:16].replace('T', ' '))
+    if want and (a['run_folder'] == 0 or want in have):
+        with db() as c:
+            c.execute('UPDATE measure_history SET folder_id=? WHERE id=?', (want, row['id']))
+
+
+def run_folders(aid) -> dict:
+    """The folder of each filed analytic of a community, by the time it was made."""
+    with db() as c:
+        return {r['created_at']: r['folder_id'] for r in c.execute('SELECT created_at, folder_id FROM measure_history WHERE analysis_id=? AND folder_id IS NOT NULL', (aid,))}
 
 
 def delete_check(aid, created) -> bool:

@@ -48,6 +48,7 @@ import config
 import dashboard
 import deescalation
 import incidents
+import radar
 import high_risk
 import safety_module
 import sentiment_phases
@@ -61,6 +62,8 @@ from starlette.concurrency import run_in_threadpool
 import timeframes
 import ask
 import demo_data
+import envsetup
+import runsettings
 import pipeline
 import prices
 import track
@@ -237,7 +240,7 @@ def login_page(error=False, wait=0):
     return HTMLResponse("""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#242e22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f5efe0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:#242e22}
     main{box-sizing:border-box;padding:24px;width:min(380px,92vw);text-align:center}
@@ -251,7 +254,7 @@ def login_page(error=False, wait=0):
     [role=alert]{background:rgba(0,0,0,.3);color:#ffe3a0;padding:10px 14px;border-radius:10px;font-size:15px;margin:0 0 12px}
     #plain-http{background:rgba(0,0,0,.3);color:#ffe3a0;padding:12px 16px;border-radius:10px;font-size:15px;text-align:left}</style></head>
     <body><main><img class="logo flogo" src="/logo-anim.webp?v=2" alt="Felixa Phantom" width="150" height="150"><h1 class="sr">Sign in</h1>
-    <p class="tag">Felixa Phantom monitors your community to keep people safe online.</p>
+    <p class="tag">Felixa Phantom monitors your environment to keep people safe online.</p>
     <p id="plain-http" role="alert" hidden>Sign-in needs a secure connection. This page is open over plain http, so your browser would not keep
     your sign-in and you would land back here. Open the app over https, or on the computer that runs it at http://127.0.0.1 (same port).</p>""" + message + """
     <form method="post" action="/login"><label class="sr" for="username">Username</label>
@@ -292,6 +295,7 @@ def vault_page(error='', paused=''):
     lic = licence.enabled()
     ask = licence.request_url()
     ask_link = f'<a class="file" href="{html_escape(ask, quote=True)}" target="_blank" rel="noopener">I need a code: request access</a>' if ask else ''      # a new tab: the code page stays open for the code
+    terms_link = f'<a class="tm-link" href="{html_escape(licence.terms_url(), quote=True)}" target="_blank" rel="noopener">Terms</a>' if lic else ''
     code_box = ('''<div id="lic-setup" class="si" hidden><h1 class="sr">Felixa Phantom</h1><p id="su-days" class="sr">Try Phantom free. No card needed.</p>
     <button type="button" id="su-go" class="pri">Start free trial</button>
     <div class="or" id="su-or"><span>or</span></div>
@@ -303,10 +307,11 @@ def vault_page(error='', paused=''):
     <label class="fl" for="su-mail">Your e-mail</label><input id="su-mail" type="email" autocomplete="email" maxlength="120">
     <label class="fl" for="su-org">Organisation name (optional)</label><input id="su-org" autocomplete="organization" maxlength="80">
     <div class="hr"><button type="submit" id="su-start" class="pri">Start free trial</button><button type="button" id="su-back">Back</button></div></form>
-    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h">Create your login</h1><p>You use this e-mail and password to sign in next time. Use at least 12 characters. You can change them later in Settings.</p>
-    <label class="fl" for="lg-mail">E-mail</label><input id="lg-mail" type="email" readonly>
-    <label class="fl" for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="new-password">
-    <div class="hr"><button type="submit" id="lg-go" class="pri">Save login</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
+    <form id="lic-login" class="si sg" hidden novalidate><h1 class="lk-h" title="Use at least 12 characters.">Create account</h1>
+    <div class="lx"><input id="lg-mail" type="email" readonly aria-label="E-mail"><b class="ic" title="Your e-mail"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></b></div>
+    <div class="lx"><input id="lg-pw" type="password" autocomplete="new-password" placeholder="Password" aria-label="Password"><button type="button" class="ic" id="lg-eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><u id="lg-bar"></u></div>
+    <div id="lg-agree"></div><p class="lg-note" id="lg-about" hidden><b class="i">i</b> About these terms</p>
+    <div class="hr"><button type="submit" id="lg-go" class="pri">Create account</button><button type="button" id="lg-skip" hidden>Continue</button></div></form>
     <form id="lic-ask" class="si sg" hidden novalidate><h1 class="lk-h">Set up Phantom</h1><p>Tell the Felixa team who you are. You get a code once they approve.</p>
     <label class="fl" for="rq-name">Your name</label><input id="rq-name" autocomplete="name" maxlength="80" style="letter-spacing:0">
     <label class="fl" for="rq-mail">Your e-mail</label><input id="rq-mail" type="email" autocomplete="email" maxlength="120" style="letter-spacing:0">
@@ -322,16 +327,16 @@ def vault_page(error='', paused=''):
     <div id="lic-code" class="si sg" hidden><h1 class="lk-h">Enter your code</h1><p id="lic-code-p">Write the code your administrator gave you.</p>
     <label class="fl" for="lic-input">Code</label><input id="lic-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14">
     <div class="hr"><button type="button" id="lic-go" class="pri">Activate</button><button type="button" id="lic-code-back">Back</button><button type="button" id="mem-open" hidden>Sign in</button></div><button type="button" id="lic-lost-open" hidden>I lost my code</button><span hidden>''' + ask_link + '''</span></div>
-    <form id="lic-member" class="si" hidden novalidate><h1 class="lk-h sr">Sign in</h1>
-    <label class="fl" for="mem-mail">Email</label><input id="mem-mail" type="email" autocomplete="username">
-    <div class="pwhead"><label class="fl" for="mem-pw">Password</label><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
-    <div class="pwwrap"><input id="mem-pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="mem-eye" aria-label="Show password"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <form id="lic-member" class="si" hidden novalidate><h1 class="lk-h">Sign in</h1>
+    <p id="mem-who" hidden><i></i><span id="mem-who-mail"></span><button type="button" class="lnk" id="mem-notyou">Not you?</button></p>
+    <input id="mem-mail" type="email" autocomplete="username" placeholder="Email" aria-label="Email">
+    <div class="lx"><input id="mem-pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button type="button" class="ic" id="mem-eye" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div class="mo"><label class="keep"><input type="checkbox" id="mem-keep" checked> Keep me signed in</label><button type="button" class="lnk" id="mem-forgot">Forgot password?</button></div>
     <button type="submit" id="mem-go" class="pri">Sign in</button>
+    <button type="button" id="mem-pk" class="alt"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/></svg><span>Sign in with a passkey</span></button>
     <div class="or"><span>or</span></div>
-    <button type="button" id="mem-pk" class="alt"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.9.2 2.7.6"/><circle cx="17.5" cy="15.5" r="2.4"/><path d="M16 17.4 12.5 21l-1.5-1.5M14.2 19.2l1.3 1.3"/></svg><span>Sign in with a passkey</span></button>
-    <button type="button" id="mem-back" class="alt"><svg width="34" height="30" viewBox="0 0 34 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h30v5a4 4 0 0 0 0 8v5H2v-5a4 4 0 0 0 0-8z"/><circle cx="11" cy="12" r="1.4" fill="#ffd21f"/><circle cx="17" cy="12" r="1.4" fill="#ffd21f"/><circle cx="23" cy="12" r="1.4" fill="#ffd21f"/></svg><span>Use a code</span></button>
-    <button type="button" id="mem-req" class="alt"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Request access</span></button>
-    <button type="button" class="back" id="mem-set">&larr; Back</button></form>
+    <button type="button" id="mem-back" class="alt"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg><span>Use an access code</span></button>
+    <p class="mem-links"><button type="button" class="lnk" id="mem-trial">Start free trial</button><button type="button" class="lnk" id="mem-req">Request access</button></p><button type="button" id="mem-set" hidden>Back</button></form>
     <form id="lic-forgot" class="si sg" hidden novalidate><h1 class="lk-h">Forgot password</h1><p>Write the e-mail of your Phantom account. We send a link to choose a new password.</p>
     <label class="fl" for="fg-mail">E-mail</label><input id="fg-mail" type="email" autocomplete="email">
     <p class="lk-msg" id="fg-msg" role="status" aria-live="polite"></p>
@@ -343,13 +348,59 @@ def vault_page(error='', paused=''):
     <label class="fl" for="lic-mail">E-mail</label><input id="lic-mail" type="email" autocomplete="email" style="letter-spacing:0">
     <div class="hr"><button type="button" id="lic-lost-go" class="pri">E-mail me a new code</button><button type="button" id="lic-lost-back">Back</button></div></div>
     <div id="lic-pk" class="si sg" hidden><h1 class="lk-h">Signed in</h1><p class="lk-b">Lock this device with a passkey?</p>
-    <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you; nothing about the passkey leaves it.</p>
+    <p>Next time your fingerprint, face or PIN opens your workspace. Your device checks it is you.</p>
     <button type="button" id="lic-pk-yes" class="lk-key">''' + KEY_ICON + '''Set up a passkey</button>
     <button type="button" class="lnk" id="lic-pk-no">Not now</button><p id="lic-pk-msg" class="lk-msg" role="status" aria-live="polite"></p></div>
     <div id="lic-paused" class="si sg" hidden><p id="lic-why"></p><a class="file" id="lic-backup" href="/vault/export?download=1" hidden>Download my backup</a>
     <button type="button" id="lic-again">Enter a new code</button><button type="button" id="lic-ask-full">Ask for full access</button></div>
+    <div id="lic-terms" class="si sg" hidden><h1 class="lk-h">Terms</h1><p id="tm-intro"></p>
+    <input id="tm-mail" type="email" autocomplete="email" maxlength="200" placeholder="Your e-mail" aria-label="Your e-mail" hidden>
+    <div id="tm-boxes"></div><div id="tm-notes"></div>
+    <div class="hr"><button type="button" id="tm-go" class="pri" disabled>Accept and Continue</button><button type="button" id="tm-back">Back</button></div></div>
     <style>
 #vault-msg:empty{display:none}
+#tm-boxes{display:grid;gap:10px;margin:12px 0}.si label.tm-box{display:grid!important;grid-template-columns:22px 1fr;gap:10px;margin:0!important;padding:12px;border:1px solid rgba(255,255,255,.3);border-radius:12px;font:400 15px/1.5 system-ui,sans-serif!important;color:#fff!important;cursor:pointer}
+.si .tm-box input{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;margin:1px 0 0!important;accent-color:#e8c14e}.tm-box a{margin-left:6px;color:#ffe81a;white-space:nowrap}
+.si #tm-notes p{margin:0 0 8px!important;font-size:13px!important;line-height:1.45!important;color:#c9c9c9!important}
+/* Sign in and Create account: the same design as Hermit (same sizes, same order; only the colours differ) */
+html:has(main[data-vault-open]){background:#09080B!important}
+main[data-vault-open] img.sil-logo{animation:none!important}
+main[data-vault-open]{width:min(340px,calc(100vw - 32px))!important;padding:0!important;gap:10px!important}
+main[data-vault-open] img.sil-logo{height:84px!important;width:auto!important;object-fit:contain!important;margin:0 auto 2px!important}
+#lic-member,#lic-login{display:flex!important;flex-direction:column!important;gap:10px!important}#lic-member[hidden],#lic-login[hidden]{display:none!important}
+#lic-member h1.lk-h,#lic-login h1.lk-h{margin:0 0 -4px!important;text-align:center!important;font:700 14px/1 system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#C6F58A!important;-webkit-text-fill-color:#C6F58A!important}
+#lic-login h1.lk-h{cursor:help}#lic-login h1.lk-h:after{content:"i";display:inline-grid;place-items:center;width:16px;height:16px;margin-left:8px;vertical-align:middle;border-radius:50%;border:1px solid rgba(215,210,201,.35);color:#9FB09A;-webkit-text-fill-color:#9FB09A;font:600 10px/1 system-ui;letter-spacing:0;text-transform:none}
+#lic-member input,#lic-login input[type=email],#lic-login input[type=password],#lic-login input[type=text]{box-sizing:border-box!important;width:100%!important;min-height:44px!important;height:44px!important;padding:0 44px 0 14px!important;border-radius:12px!important;border:1px solid rgba(215,210,201,.26)!important;background:rgba(16,24,15,.85)!important;color:#F2F2EA!important;font:400 14px system-ui,sans-serif!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+#lic-member input:focus,#lic-login input:focus{border-color:rgba(215,210,201,.5)!important;outline:none!important}#lic-login input[readonly]{color:#9FB09A!important}
+#lic-member .lx,#lic-login .lx{position:relative}
+#lic-member .ic,#lic-login .ic{position:absolute!important;right:0!important;top:0!important;width:44px!important;height:44px!important;min-height:0!important;display:grid!important;place-items:center!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#9FB09A!important;cursor:pointer}
+#lic-member .ic:hover,#lic-login button.ic:hover{color:#7BDC4A!important}#lic-member svg,#lic-login .ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lic-login .lx u{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none;pointer-events:none}
+#lic-login .lx u:after{content:"";display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,#4DBB2B,#C6F58A);border-radius:2px;transition:width .15s}
+#lic-member .mo{display:flex!important;justify-content:space-between;align-items:center;margin:0 2px}#lic-member .keep{display:flex!important;align-items:center;gap:8px;margin:0!important;font:400 12.5px system-ui,sans-serif!important;color:#E6E3DC!important;cursor:pointer}#lic-member .keep input{appearance:none;-webkit-appearance:none;width:16px!important;height:16px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:5px!important;border:1.5px solid #7BDC4A!important;background:transparent!important;display:grid;place-items:center;box-shadow:none;cursor:pointer}#lic-member .keep input:checked{background:#7BDC4A!important}#lic-member .keep input:checked:after{content:"";width:4px;height:8px;border:solid #0c1a07;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#lic-member .lnk{width:auto!important;min-height:0!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;font:400 12.5px system-ui,sans-serif!important;color:#C6F58A!important;text-decoration:underline!important;text-underline-offset:3px}
+#lic-member #mem-go,#lic-login #lg-go{width:100%!important;min-height:44px!important;height:44px!important;margin:0!important;border-radius:999px!important;border:0!important;font:700 14px system-ui,sans-serif!important;color:#0c1a07!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.45)!important}
+#lic-member #mem-go:active,#lic-login #lg-go:active{transform:translateY(1px)}#lic-login #lg-go:disabled{opacity:.45;box-shadow:none!important;cursor:not-allowed}
+#lic-member .alt{width:100%!important;min-height:44px!important;height:44px!important;margin:0!important;padding:0 14px!important;border-radius:999px!important;border:1px solid rgba(123,220,74,.6)!important;background:transparent!important;color:#F2F2EA!important;font:600 14px system-ui,sans-serif!important;gap:9px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#lic-member .alt svg{stroke:#7BDC4A}
+#lic-member .or{display:flex!important;align-items:center!important;gap:12px!important;margin:0!important;color:#9FB09A!important;font:400 12px system-ui,sans-serif!important}#lic-member .or:before,#lic-member .or:after{content:"";flex:1;height:1px;background:rgba(123,220,74,.35)}#lic-member .or span{padding:0!important;background:none!important}
+#lic-member .mem-links{display:flex!important;flex-direction:row!important;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:2px 0 0!important}
+#mem-who{margin:-2px 0 2px!important;display:flex;align-items:center;justify-content:center;gap:8px;font:400 12.5px system-ui,sans-serif!important;color:#9FB09A!important}#mem-who i{width:7px;height:7px;border-radius:50%;background:#7fd68a;box-shadow:0 0 6px #7fd68a}
+#lic-member #mem-pk{order:5}#lic-member #mem-go{order:4}#lic-member .mo{order:3}#lic-member .or{order:6}#lic-member #mem-back{order:7}#lic-member .mem-links{order:8}
+#lic-member.back #mem-pk{order:1;border:0!important;color:#0c1a07!important;font-weight:700!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.45)!important}
+#lic-member.back #mem-pk svg{stroke:#0c1a07}#lic-member.back .lx{order:2}#lic-member.back #mem-who{order:0}#lic-member.back h1{order:-1}
+#lic-member.back #mem-go{background:transparent!important;color:#F2F2EA!important;box-shadow:none!important;border:1px solid rgba(123,220,74,.6)!important}#lic-member.back .or{display:none!important}
+#lg-agree{display:grid;gap:6px}
+#lg-agree label.ck{display:flex!important;align-items:flex-start;gap:10px;margin:0!important;padding:6px 10px;border-radius:10px;border:1px solid rgba(215,210,201,.18);background:rgba(16,24,15,.85);font:400 12px/1.3 system-ui,sans-serif!important;color:#F2F2EA!important;cursor:pointer}
+#lg-agree .ck input{appearance:none;-webkit-appearance:none;flex:none;width:16px!important;height:16px!important;min-height:0!important;margin:1px 0 0!important;padding:0!important;border-radius:5px!important;border:1.5px solid #7BDC4A!important;background:transparent!important;display:grid;place-items:center;cursor:pointer;box-shadow:none}
+#lg-agree .ck input:checked{background:#7BDC4A!important}#lg-agree .ck input:checked:after{content:"";width:4px;height:8px;border:solid #0c1a07;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#lg-agree .ck.all{border-color:rgba(123,220,74,.45);font-weight:600!important}#lg-agree .ck span{flex:1}#lg-agree .ck .rd{color:#C6F58A;text-decoration:none;font-size:14px;line-height:1.2}
+.si p.lg-note{margin:0!important;display:flex;gap:8px;justify-content:center;align-items:center;font:400 11.5px system-ui,sans-serif!important;color:#9FB09A!important;cursor:help}
+.lg-note .i{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid rgba(215,210,201,.35);font:600 10px/1 system-ui;font-style:normal}
+.tm-link{display:none!important;margin:0 0 8px!important;font:400 11.5px system-ui,sans-serif!important;color:#9FB09A!important}main:has(#lic-login:not([hidden])) .tm-link{display:none}
+#lic-member #mem-go,#lic-member #mem-pk,#lic-member .alt{width:auto!important;align-self:center!important;padding:0 28px!important}
+#lic-member{width:min(280px,100%)!important;margin:0 auto!important}
+.tm-link{display:block;margin:6px 0 12px;text-align:center;color:#ffe81a;font:400 14px system-ui,sans-serif}main:has(#lic-terms:not([hidden])) .tm-link{display:none}
 main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-direction:column;gap:12px}main[data-vault-open] .logo{width:min(56vw,30vh,240px);height:auto;margin:14px auto 12px}
 #lic-code,#lic-member,#lic-passcode,#lic-lost,#lic-forgot,#lic-ask,#lic-wait,#lic-setup,#lic-trial,#lic-login{display:flex;flex-direction:column;gap:12px;text-align:left}
 .si{display:flex!important;flex-direction:column!important;gap:0!important;text-align:left!important}
@@ -370,33 +421,14 @@ main[data-vault-open]{width:min(560px,100%);padding:0 16px;display:flex;flex-dir
 .si .msg,.si .lk-msg{min-height:0!important;margin:12px 0 0!important;font-size:16px!important}.si .msg:empty{display:none!important}
 .si button:disabled{opacity:.5}.si[hidden],.si [hidden]{display:none!important}
 .sil{display:none}
-#lic-member label{font-size:19px!important}
-#lic-member input{border-color:#7a7a7a!important}
-#lic-member input:focus,#lic-member input:focus-visible{border-color:#f5c518!important}
-#lic-member .lnk{color:#f5c518!important;text-decoration:none!important;font-weight:600!important;font-size:17px!important}
-#lic-member .pri{margin-top:26px!important;min-height:66px!important;color:#1a1204!important;font-weight:800!important;font-size:26px!important;border:2px solid #e2a92c!important;background:linear-gradient(180deg,#ffe9a0 0%,#f0bf4a 45%,#b9801f 100%)!important}
-#lic-member .or{color:#fff!important;font-size:21px!important}
-#lic-member .or:before,#lic-member .or:after{background:#f5c518!important;height:1.5px!important}
-#lic-member .alt{border:2px solid #f5c518!important;min-height:62px!important;font-size:22px!important;font-weight:700!important}
-#lic-member .back{color:#cfcfcf!important}
 @media(max-width:600px),(max-height:800px){
-#lic-member label{font-size:16px!important;margin:8px 0 5px!important}
-#lic-member .pwhead label,#lic-member .pwhead .lnk{margin:8px 0 5px!important}
-#lic-member .lnk{font-size:15px!important}
-#lic-member input{min-height:46px!important;font-size:16px!important;padding:4px 14px!important;border-radius:12px!important}
-#lic-member .eye{width:42px!important}
-#lic-member .pri{margin-top:14px!important;min-height:52px!important;font-size:21px!important}
-#lic-member .or{margin:12px 0 2px!important;font-size:17px!important}
-#lic-member .alt{margin-top:9px!important;min-height:48px!important;font-size:18px!important;gap:10px!important}
-#lic-member .alt svg{width:24px!important;height:24px!important}
-#lic-member .back{margin-top:8px!important;min-height:40px!important;font-size:17px!important}
 }
-body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:#242e22!important;align-content:start!important;place-items:start center!important}
+body:has(#lic-member:not([hidden]),#lic-setup:not([hidden]),.sg:not([hidden])){background:linear-gradient(180deg,#100F13 0%,#09080B 100%) fixed!important;align-content:center!important;place-items:center!important}
 main img.logo{display:none!important}
 .sil{display:none!important}
 .flogo{object-fit:cover}
-.sil-logo{display:block!important;width:165px!important;height:165px!important;margin:0 auto -14px!important}
-@media(max-width:600px),(max-height:800px){.sil-logo{width:130px!important;height:130px!important;margin:0 auto -10px!important}}
+.sil-logo{display:block!important;width:auto!important;height:150px!important;object-fit:contain!important;margin:14px auto 6px!important}@keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@media (prefers-reduced-motion:reduce){.sil-logo{animation:none}}
+@media(max-width:600px),(max-height:800px){.sil-logo{width:auto!important;height:120px!important;margin:0 auto 4px!important}}
 .sg h1{margin:10px 0 6px!important;font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#fff2c8!important}
 .sg p{margin:0 0 8px!important;font-size:16px!important;line-height:1.45!important;color:#e6e6e6!important}
 .sg label{margin:10px 0 5px!important;font-size:16px!important}
@@ -412,13 +444,34 @@ main img.logo{display:none!important}
 .sg form>.pri{margin-top:14px!important;min-height:48px!important;font-size:18px!important}
 .sg .lk-key{margin-top:8px}.sg .lnk{align-self:center;margin-top:6px!important;color:#f5c518!important;font-size:16px!important}
 .si .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+/* the sign-in column: one width for every control, air that grows with the screen (the same design as Hermit) */
+main[data-vault-open]{--gap:clamp(12px,1.8dvh,16px);--tall:52px}
+main[data-vault-open]:has(#lic-member:not([hidden]),#lic-login:not([hidden])){width:min(360px,calc(100vw - 40px))!important;margin:20px 0}
+body main[data-vault-open] img.sil-logo.flogo{height:clamp(76px,13dvh,120px)!important;margin:0 auto clamp(4px,1.2dvh,12px)!important}
+main[data-vault-open] #lic-member,main[data-vault-open] #lic-login{width:100%!important;gap:var(--gap)!important}
+main[data-vault-open] #lic-member h1.lk-h,main[data-vault-open] #lic-login h1.lk-h{margin:0 0 clamp(4px,1.4dvh,14px)!important;font:700 clamp(24px,3.4dvh,28px)/1.15 system-ui,sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important;color:#F6F4EF!important;-webkit-text-fill-color:#F6F4EF!important}
+main[data-vault-open] #lic-member input:not([type=checkbox]),main[data-vault-open] #lic-login input:not([type=checkbox]){height:var(--tall)!important;min-height:var(--tall)!important;border-radius:14px!important;font-size:16px!important;padding:0 52px 0 16px!important}
+main[data-vault-open] #lic-member .ic,main[data-vault-open] #lic-login .ic{width:52px!important;height:var(--tall)!important}
+main[data-vault-open] #lic-member #mem-go,main[data-vault-open] #lic-member #mem-pk,main[data-vault-open] #lic-member .alt,main[data-vault-open] #lic-login #lg-go{width:100%!important;height:var(--tall)!important;min-height:var(--tall)!important;align-self:stretch!important;padding:0 20px!important;font-size:16px!important}
+main[data-vault-open] #lic-member .alt,main[data-vault-open] #lic-member.back #mem-go{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 0 rgba(0,0,0,.35)!important}
+main[data-vault-open] #lic-member .mo{margin:0 4px!important;padding:2px 0}main[data-vault-open] #lic-member .keep{font-size:14px!important}main[data-vault-open] #lic-member .keep input{width:18px!important;height:18px!important}
+main[data-vault-open] #lic-member .lnk{font-size:14px!important;padding:6px 0!important}
+main[data-vault-open] #mem-who{display:inline-flex;align-self:center!important;flex-wrap:wrap;justify-content:center;max-width:100%;box-sizing:border-box;margin:calc(-1 * clamp(4px,1.4dvh,14px)) 0 6px!important;padding:8px 14px!important;gap:10px;border:1px solid rgba(215,210,201,.2);border-radius:999px;font-size:13.5px!important;overflow-wrap:anywhere}
+main[data-vault-open] #mem-who .lnk{font-size:13.5px!important;padding:0!important}
+main[data-vault-open] #lic-member #mem-back{margin-top:clamp(4px,1.4dvh,14px)!important}
+main[data-vault-open] #lic-member.back .lx{order:3}main[data-vault-open] #lic-member.back .mo{order:4}main[data-vault-open] #lic-member.back #mem-go{order:5}
+main[data-vault-open] #lic-member.back:has(#mem-pk:not([hidden])) .or{display:flex!important;order:2}
+main[data-vault-open] #lic-member.back:not(:has(#mem-pk:not([hidden]))) #mem-go{border:0!important;color:#0c1a07!important;background:linear-gradient(180deg,#C6F58A 0%,#7BDC4A 50%,#4DBB2B 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.45)!important}
+main[data-vault-open] #lic-member .mem-links{margin:clamp(8px,2.4dvh,22px) 0 0!important;gap:8px 28px}
+@media(min-width:600px) and (min-height:700px){main[data-vault-open]:has(#lic-member:not([hidden]),#lic-login:not([hidden])){width:440px!important;box-sizing:border-box;padding:36px 40px 28px!important;border:1px solid rgba(255,255,255,.08);border-radius:28px;background:rgba(255,255,255,.025);box-shadow:0 24px 60px rgba(0,0,0,.35)}}
+@media(max-height:680px){main[data-vault-open]{--gap:9px;--tall:46px}body main[data-vault-open] img.sil-logo.flogo{height:60px!important;margin:0 auto!important}main[data-vault-open] #lic-member h1.lk-h{margin-bottom:4px!important;font-size:22px!important}main[data-vault-open] #mem-who{margin-top:-4px!important;padding:5px 12px!important}main[data-vault-open] #lic-member #mem-back{margin-top:2px!important}main[data-vault-open] #lic-member .mem-links{margin-top:4px!important}main[data-vault-open]:has(#lic-member:not([hidden]),#lic-login:not([hidden])){margin:8px 0}}
+@media(min-width:600px) and (min-height:700px) and (max-height:860px){main[data-vault-open]{--tall:48px;--gap:12px}body main[data-vault-open] img.sil-logo.flogo{height:80px!important}main[data-vault-open] #lic-member .mem-links{margin-top:6px!important}}
 
-#lic-member .links{display:flex;flex-wrap:wrap;gap:4px 18px}#lic-member button.lnk{align-self:flex-start;width:auto;margin:0;padding:4px 0;font-size:14px}
 #lic-forgot .lk-msg{margin:0;min-height:0}
 #lic-code[hidden],#lic-member[hidden],#lic-passcode[hidden],#lic-lost[hidden],#lic-forgot[hidden]{display:none!important}
-#lic-code p,#lic-member p,#lic-passcode p,#lic-lost p,#lic-forgot p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e7ebf2}
+#lic-code p,#lic-member p,#lic-passcode p,#lic-lost p,#lic-forgot p{margin:0;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e9ece2}
 #lic-code h1.lk-h,#lic-member h1.lk-h,#lic-passcode h1.lk-h,#lic-lost h1.lk-h,#lic-forgot h1.lk-h{margin:6px 0 0;font:800 22px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#fff2c8;-webkit-text-fill-color:#fff2c8;background:none;filter:none;text-transform:uppercase;letter-spacing:.04em}
-#lic-trial .fl,#lic-login .fl,#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#cfd5df}
+#lic-trial .fl,#lic-login .fl,#lic-ask .fl,#lic-code .fl,#lic-member .fl,#lic-passcode .fl,#lic-lost .fl,#lic-forgot .fl{display:block;margin:8px 0 6px;font-size:15px;font-weight:700;color:#d3d8cc}
 #lic-code input,#lic-member input,#lic-passcode input,#lic-lost input,#lic-forgot input,#lic-trial input,#lic-login input,#lic-ask input:not([type=checkbox]){width:100%;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;text-align:left}
 #lic-trial input:focus-visible,#lic-login input:focus-visible,#lic-ask input:focus-visible,#lic-code input:focus-visible,#lic-member input:focus-visible,#lic-passcode input:focus-visible,#lic-lost input:focus-visible,#lic-forgot input:focus-visible{outline:2px solid #ffd21f;outline-offset:2px}
 .hr{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
@@ -432,7 +485,7 @@ main img.logo{display:none!important}
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening your workspace | Felixa Phantom</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="stylesheet" href="/static/welcome.css"><script src="/static/theme.js"></script>
-    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#242e22"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f5efe0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa"><script src="/pwa.js" defer></script>
     <style>body{margin:0;color:#fff;font:17px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;
     background:#242e22}
     main{box-sizing:border-box;padding:24px;width:min(400px,92vw);text-align:center}.logo{display:block;width:min(260px,70vw);height:auto;margin:0 auto 10px}
@@ -453,11 +506,11 @@ main img.logo{display:none!important}
     button.lnk{width:auto;margin:16px auto 0;padding:6px 4px;background:none;border:0;box-shadow:none;color:#ffe9a0;font:600 15px system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
     .lk-msg{min-height:22px;margin:14px 0 0;font-size:15px;color:#ffe3a0}
     input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:0;background:#f4f2ec;font:600 18px system-ui,sans-serif;letter-spacing:2px;text-align:center;color:#222}</style></head>
-    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo flogo" src="/logo-anim.webp?v=2" alt="Felixa Phantom" width="210" height="210"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
-    <p id="vault-msg">Opening your workspace from this device.</p>""" + message + """
-    <div id="vault-choose" hidden><p>Your work is kept on this device. This server keeps nothing after you leave.</p>
+    <body>""" + (BASE_DIR / 'templates' / '_welcome.html').read_text(encoding='utf-8') + """<main data-vault-open""" + (f' data-licence="1" data-master="{licence.master()}"' if lic else '') + """><img class="sil-logo flogo" src="/static/felixa-logo.webp" alt="Felixa" width="99" height="150"><video class="sil" muted loop playsinline disablepictureinpicture aria-label="Felixa" width="360" height="252"></video><img class="logo" src="/logo-side.png" alt="Felixa Phantom" width="260" height="221">
+    <p id="vault-msg">Opening your workspace.</p>""" + message + """
+    <div id="vault-choose" hidden>
     <button type="button" id="vault-new">Start a new workspace</button>
-    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + """</main>
+    <label class="file">Restore from a backup file<input type="file" id="vault-file" accept=".zip,.phantom"></label></div>""" + code_box + terms_link + """</main>
     <script src="/static/felixa-infinity.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/felixa-form.js?v=""" + templates.env.globals['asset_v'] + """"></script><script src="/static/vault.js?v=""" + templates.env.globals['asset_v'] + """"></script>""" + (f'<script src="/static/member.js?v={templates.env.globals["asset_v"]}"></script>' if lic else '') + """<script src="/static/welcome-parallel.js" defer></script><script src="/static/welcome.js" defer></script></body></html>""", status_code=200)
 
 
@@ -703,14 +756,52 @@ async def vault_open_post(request: Request):
         gate = licence.Gate(device, answer, time.monotonic())
         if gate.locked:
             return JSONResponse({'error': 'paused', 'status': licence.summary(answer)}, status_code=402)
+        if answer.get('terms'):                                                     # the Felixa agreement is accepted before a workspace opens
+            status, terms = licence.terms(device)
+            if status != 200:
+                return JSONResponse({'error': 'The Felixa team cannot be reached. Try again soon.'}, status_code=503)
+            if terms.get('needed'):
+                return JSONResponse({'error': 'terms_needed', 'terms': terms}, status_code=409)
     try:
         trial = bool(gate and not body and gate.st.get('state') == 'trial')            # a new workspace of a trial starts with the demo in it, ready to explore
-        token = vault.open_session(body or None, gate, demo_data.load if trial else None)
+        token = vault.open_session(body or None, gate, demo_data.load if trial else None, demo_data.renew)
     except ValueError as why:
         return JSONResponse({'error': str(why)}, status_code=400)
     response = JSONResponse({'ok': True, 'status': licence.summary(gate.st) if gate else None})
     response.set_cookie(vault.COOKIE, token, max_age=None, secure=True, httponly=True, samesite='strict', path='/')
     return response
+
+
+@app.get('/vault/terms-text')
+async def vault_terms_text(request: Request):
+    """The words of the agreement for the Create account screen: the same text the accept screen shows, from the master."""
+    device = request.headers.get('x-phantom-licence', '')[:200]
+    if not licence.enabled() or not device:
+        return JSONResponse({'needed': False})
+    status, answer = await run_in_threadpool(licence.terms, device)
+    return JSONResponse(answer if status == 200 and isinstance(answer, dict) else {'needed': False})
+
+
+@app.post('/vault/terms')
+async def vault_terms(request: Request):
+    """"Accept and Continue" of the Felixa agreement, passed on to the master, which keeps the record and sends the copy."""
+    device = request.headers.get('x-phantom-licence', '')[:200]
+    if not licence.enabled() or not device:
+        return JSONResponse({'error': 'licence_off'}, status_code=404)
+    try:
+        b = await request.json()
+        body = {'boxes': b.get('boxes'), 'email': str(b.get('email') or '')[:200]}
+        if b.get('training'):                    # the optional box about training was ticked
+            body['training'] = str(b['training'])[:100]
+        if b.get('sharing') is True:             # this device said yes before: an empty box does not undo that
+            body['sharing'] = True
+    except (ValueError, AttributeError):
+        return JSONResponse({'error': 'Tick all three boxes to continue.'}, status_code=400)
+    status, answer = await run_in_threadpool(licence.accept_terms, device, body)
+    if status == 200:
+        shared = answer.get('training')          # the optional box was ticked: the sharing token is for this device's browser, and nothing is kept here
+        return JSONResponse({'ok': True, **({'training': shared} if isinstance(shared, dict) else {})})
+    return JSONResponse({'error': answer.get('error') or 'The Felixa team cannot be reached. Try again soon.'}, status_code=status or 503)
 
 
 @app.get('/vault/export')
@@ -894,7 +985,7 @@ class BodyLimit:
 app.add_middleware(BodyLimit)
 
 
-PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png', '/logo-video.mp4': 'felixa-logo.mp4', '/logo-video-poster.webp': 'felixa-logo-poster.webp', '/logo-anim.webp': 'felixa-logo-anim.webp',
+PUBLIC_ICONS = {'/favicon.ico': 'favicon.ico', '/favicon.svg': 'favicon.svg', '/apple-touch-icon.png': 'apple-touch-icon.png', '/logo.png': 'logo_wide.png', '/logo-side.png': 'logo_side.png', '/logo-video-poster.webp': 'felixa-logo-poster.webp', '/logo-anim.webp': 'felixa-logo-anim.webp',
                 '/icon-192.png': 'icon-192.png', '/icon-512.png': 'icon-512.png', '/manifest.webmanifest': 'manifest.webmanifest',
                 '/icon-maskable-192.png': 'icon-maskable-192.png', '/icon-maskable-512.png': 'icon-maskable-512.png', '/sw.js': 'sw.js', '/pwa.js': 'pwa.js'}
 
@@ -955,9 +1046,20 @@ LICENCE_FEATURES = ((re.compile(r'^/analysis/[^/]+/(run-ai|run-vibe)$'), 'analys
                     (re.compile(r'^/analysis/[^/]+/(add-link|add-voice|add-transcript|add-text|upload|raw-csv|recordings|recordings/[0-9]+/include)$'), 'upload'),
                     (re.compile(r'^/analysis/[^/]+/track/escalation'), 'heated'), (re.compile(r'^/analysis/[^/]+/track/empathy'), 'empathy'),
                     (re.compile(r'^/analysis/[^/]+/vibe$'), 'vibe'), (re.compile(r'^/analysis/[^/]+/sentiment$'), 'sentiment'), (re.compile(r'^/analysis/[^/]+/alerts$'), 'badges'),
-                    (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/safety'), 'highrisk'),
+                    (re.compile(r'^/analysis/[^/]+/track/'), 'tracks'), (re.compile(r'^/analysis/[^/]+/(safety|radar)'), 'highrisk'),
                     (re.compile(r'^/analysis/[^/]+/(report\.pdf|flagged\.csv)$'), 'pdf'),
                     (re.compile(r'^/analysis/[^/]+/share\.json$'), 'teach'))
+
+
+def licence_view():
+    """This visit's licence as Settings shows it (plain status only), or None when the app runs without one."""
+    gate = CURRENT_GATE.get()
+    if gate is None:
+        return None
+    st = licence.summary(gate.st)
+    until = st.get('paid_until') or st.get('trial_ends')
+    st['until'] = time.strftime('%Y-%m-%d', time.gmtime(until)) if isinstance(until, (int, float)) else ''
+    return st
 
 
 def licence_feature(method: str, path: str):
@@ -1006,11 +1108,12 @@ app.mount('/static', StaticFiles(directory=BASE_DIR / 'static'), name='static')
 from vibe_check.common import long_date as _long_date  # noqa: E402
 templates = Jinja2Templates(directory=str(BASE_DIR / 'templates'))
 templates.env.filters['long'] = lambda d: _long_date(d.isoformat())
+templates.env.filters['shown_goal'] = workplace.shown_goal
 templates.env.globals.update(
-    communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
-    org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
+    env_view=lambda aid: envsetup.view(store.get_analysis(aid)), communities=communities, pf_tile=communities.tile, lu=communities.lucide, spark=organization.spark_points, tone=organization.tone,
+    terms_url=licence.terms_url, org_name=store.org_name, org_look=organization.organization, look_icons=store.ICONS, look_colors=store.COLORS, shown=store.shown_color, vault_on=vault.enabled, password_on=lambda: bool(os.getenv('FELIXA_PASSWORD')), contrib_master=contrib_master, members_on=members_on, licence_view=licence_view, demo_loaded=demo_data.loaded, product=config.PRODUCT, product_long=config.PRODUCT_LONG, version=config.VERSION, with_problems=pipeline.WITH_PROBLEMS,
     unit_limit=config.max_units, max_file_mb=config.MAX_UPLOAD_BYTES // 1_000_000, max_upload_mb=config.MAX_UPLOAD_BYTES * config.MAX_UPLOAD_FILES // 1_000_000,
-    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js'))).hexdigest()[:8])
+    asset_v=hashlib.sha1(b''.join((BASE_DIR / 'static' / f).read_bytes() for f in ('style.css', 'app.js', 'actions.js', 'actions.css', 'felixa-form.js', 'welcome.css', 'welcome.js', 'welcome-parallel.js', 'guide.js', 'guide.css', 'vault.js', 'member.js', 'voice-browser.js', 'radar.js', 'device-read.js', 'chatdb.js', 'flatten.js', 'recorder.js', 'whisper/worker.js', 'whisper/speakers.js', 'whisper/live.js', 'whisper/alert.js', 'report.js', 'report-page.js', 'who.js'))).hexdigest()[:8])
 
 if vault.enabled():                      # the device vault: nothing is kept on the server, every visit gets a private workspace (see vault.py)
     vault.wipe_all()
@@ -1128,9 +1231,19 @@ def report_context(aid, what):
     if not ctx:
         not_found()
     if not ctx['has_results']:
-        raise PageError(404, 'No results yet', f'Run a check on the community page to create this {what}.',
+        raise PageError(404, 'No results yet', f'Run a check on the environment page to create this {what}.',
                         back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
     return ctx
+
+
+def run_extras(aid, a=None) -> dict:
+    """What the result pages and exports add: the "breaks policy" matches (none when the plan has no High Risk) and the settings the last check used."""
+    a = a or store.get_analysis(aid)
+    gate = licence_gate()
+    record = store.run_record(a)
+    allowed = gate is None or gate.allows('highrisk')                        # a check that kept no matches (an older one) is not matched on these pages: Policies does it
+    kept = allowed and record is not None and 'found' in record
+    return {'marks': envsetup.marks(aid) if kept else None, 'used': runsettings.used(a), 'unmatched': allowed and not kept}
 
 
 # ---- creating a workplace ----------------------------------------------------------------
@@ -1143,8 +1256,8 @@ def setup_rows(a):
     goals = [g for g in json.loads(a['goals_json'] or '[]') if g] + ([a['goal_text']] if a['goal_text'] else [])
     you = ', '.join(x for x in (a['user_name'], a['user_role']) if x)
     members = f'{int(a["members"]):,}' if str(a['members'] or '').isdigit() else str(a['members'] or '')
-    return [('users', 'Environment', a['subject_type']), ('target', 'Community', a['person_name']), ('users', 'Members', members), ('clock', 'Time zone', a['time_zone']),
-            ('gauge', 'Area', a['person_role']), ('chat', 'Chat', a['channel']), ('person', 'You', you), ('check', 'Goals', '; '.join(goals))]
+    return [('users', 'Kind', a['subject_type']), ('target', 'Environment', a['person_name']), ('users', 'Members', members), ('clock', 'Time zone', a['time_zone']),
+            ('gauge', 'Area', a['person_role']), ('chat', 'Chat', a['channel']), *([('users', 'Age', next(x[1] for x in workplace.AGES if x[0] == a['age_group']))] if a['age_group'] else []), ('person', 'You', you), ('check', 'Goals', '; '.join(goals))]
 
 
 def setup_context(a, step):
@@ -1155,13 +1268,13 @@ def setup_context(a, step):
     role, role_other = workplace.split_choice(a['user_role'], workplace.USER_ROLES)
     goals = [g for g in json.loads(a['goals_json'] or '[]') if g]
     return {'a': a, 'step': step, 'steps': workplace.SETUP_STEPS, 'last': SETUP_LAST, 'environments': workplace.ENVIRONMENTS,
-            'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'discord_url': workplace.DISCORD_BOT_URL, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS,
+            'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'discord_url': workplace.DISCORD_BOT_URL, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS, 'ages': workplace.AGES,
             'env': env, 'env_other': env_other, 'area': area, 'area_other': area_other, 'channels_on': channels_on, 'channel_other': channel_other,
             'role': role, 'role_other': role_other, 'goals': goals, 'goal_other': a['goal_text'] or '', 'time_zones': workplace.time_zones(),
             'members_text': a['members'] or '',
-            'summary_title': 'Your community', 'summary_rows': setup_rows(a),
+            'summary_title': 'Your environment', 'summary_rows': setup_rows(a),
             'rail': wizard_rail(a['id'], workplace.SETUP_STEPS, f'/analysis/{a["id"]}/step', step,
-                                foot={'icon': 'eye', 'label': 'Community', 'href': f'/analysis/{a["id"]}/workspace'} if a['status'] != 'draft' else None)}
+                                foot={'icon': 'eye', 'label': 'Environment', 'href': f'/analysis/{a["id"]}/workspace'} if a['status'] != 'draft' else None)}
 
 
 CHIP_WORDS = {'none': 'Low', 'small': 'Low', 'clear': 'Moderate', 'steep': 'High', 'early': 'Early', 'Rare': 'Low', 'Some': 'Moderate', 'Often': 'High'}
@@ -1271,8 +1384,42 @@ def index(request: Request, w: int = 0):
 def organization_response(request):
     items = organization.cards()
     score, change = organization.organization_score(items)
-    return render(request, 'organization.html', org=organization.organization(), cards=items, score=score, change=change, total_messages=sum(c['messages'] for c in items),
+    used = (licence_view() or {}).get('used')                  # the analyses the licence counted; without a licence nothing is counted, so there is no Usage tab
+    tab = 'usage' if used and request.query_params.get('tab') == 'usage' else 'overview'
+    return render(request, 'organization.html', tab=tab, org=organization.organization(), cards=items, score=score, change=change, total_messages=sum(c['messages'] for c in items),
                   total_folders=sum(c['folders'] for c in items), min_history=organization.MIN_HISTORY)
+
+
+# Menu entries that are announced but not built. Each opens a page that says so, so no link pretends to work.
+SOON = {'predictive': ('Forecast', 'Where an environment\u2019s conversation is heading.'),
+        'live': ('Live', 'Felixa Phantom will read new messages as they arrive.'),
+        'live-connect': ('Connect', 'Link a chat that is happening now, so new messages arrive by themselves.'),}
+
+
+@app.get('/analysis/{aid}/radar', response_class=HTMLResponse)
+def radar_page(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    return render(request, 'radar.html', aid=aid, data=radar.build(aid), a=store.get_analysis(aid), rail={'steps': [], 'foot': None, 'setup': False})
+
+
+@app.get('/decipher', response_class=HTMLResponse)
+def decipher_page(request: Request):
+    return render(request, 'decipher.html', rail={'steps': [], 'foot': None, 'setup': False})
+
+
+@app.get('/soon/{what}', response_class=HTMLResponse)
+def soon_page(request: Request, what: str):
+    if what not in SOON:
+        raise StarletteHTTPException(404)
+    kept = []
+    if what == 'live':                # the recordings made in the app are listed here too, newest first
+        for w in store.workplace_names(limit=500):
+            for r in recordings.listing(w['id']):
+                kept.append({'aid': w['id'], 'community': w['name'], 'id': r['id'], 'name': r['name'], 'created': r['created_at'],
+                             'length': f"{int(r['seconds'] or 0) // 60}:{int(r['seconds'] or 0) % 60:02d}", 'included': recordings.in_analysis(w['id'], r['name']), 'lines': bool(r['lines'])})
+        kept.sort(key=lambda r: r['created'], reverse=True)
+    return render(request, 'soon.html', title=SOON[what][0], about=SOON[what][1], kept=kept, rail={'steps': [], 'foot': None, 'setup': False})
 
 
 @app.get('/organization', response_class=HTMLResponse)
@@ -1287,6 +1434,452 @@ async def organization_edit(request: Request):
     logo = None if form.get('logo') is None else str(form.get('logo'))
     organization.set_organization(form.get('org_name', ''), str(form.get('icon', '')), str(form.get('color', '')), logo)
     return redirect('/organization', 'Name, icon and colour saved.')
+
+
+# ---- the nine steps of setting an environment up, as in Hermit ---------------------------
+SETUP9 = list(enumerate(envsetup.STEPS, 1))
+
+
+def setup_engine(a):
+    """The engine an AI step of the setup would ask: the one a check of this environment starts on. Returns (engine, label, provider or '', what stops it)."""
+    engine = forced_engine({**dict(a), 'engine': None})
+    gate = licence_gate()
+    why = ''
+    if rules.is_rules(engine):
+        why = engine_words('Choose an AI engine in Settings.')
+    elif gate is not None and not (gate.allows('analysis') and licence.engine_allowed(gate.st.get('engine'), engine)):
+        why = 'Your plan does not include AI help for this.'
+    elif cloud.is_cloud(engine) and not cloud.available(engine):
+        why = engine_words(f'{cloud.provider(engine)} is not set up here. Choose another engine in Settings.')
+    return engine, engine_label(engine), cloud.provider(engine) if cloud.is_cloud(engine) else '', why
+
+
+def setup_ask(a, instructions, text, consented):
+    """Asks the engine of this environment, under the same consent as a check: nothing goes to another company without the ticked box.
+    Returns (answer, what is wrong). A paid read is reported for the bill like any other."""
+    engine, _label, provider, why = setup_engine(a)
+    if why:
+        return '', why
+    if provider and not consented:
+        return '', 'Tick the box to confirm that this text may be sent to an outside AI service.'
+    call = pipeline.engine_call({'engine': engine, 'cloud_ok': int(consented)})
+    gate = licence_gate()
+    try:
+        with cloud.metered() as used:
+            answer, _model = call(instructions, text)
+    except RuntimeError as e:
+        log.warning('setup AI step failed: %s', e)
+        return '', 'The AI did not answer. Please try again.'
+    if gate is not None and used:
+        licence.report_usage(gate.token, used)
+    return answer, ''
+
+
+def setup_page_context(a, n):
+    s = envsetup.setup(a)
+    env, env_other = workplace.split_choice(a['subject_type'], ENV_NAMES)
+    area, area_other = workplace.split_choice(a['person_role'], workplace.AREAS)
+    channels_on, channel_other = workplace.split_channels(a['channel'])
+    role, role_other = workplace.split_choice(a['user_role'], workplace.USER_ROLES)
+    age = 'other' if a['age_group'] == 'unk' and s.get('age_other') else a['age_group'] or ''
+    v = envsetup.view(a)
+    mine = envsetup.policies(a)['items']
+    goals = [g for g in json.loads(a['goals_json'] or '[]') if g]
+    ages = {k: l for k, l, _n, _w in workplace.AGES}
+    on = len([p for p in mine if p['enabled']])
+    review = [('Name', a['person_name'] or '', 1), ('Kind', ' · '.join(x for x in (a['subject_type'], a['person_role'], f'{a["members"]} members' if a['members'] else '') if x), 1),
+              ('You', ' · '.join(x for x in (a['user_name'], a['user_role']) if x), 1), ('Goals', '; '.join([workplace.shown_goal(g) for g in goals] + ([a['goal_text']] if a['goal_text'] else [])), 1),
+              ('Audience', s['age_other'] if age == 'other' else ages.get(age, 'Not set'), 7), ('Frame', v['frame_text'], 4),
+              ('Policies', f'HR-SAFETY + {on} on' + (f' · checklist of {len(s["rules"])} ' + ('confirmed' if s['rules_ok'] else 'not confirmed')), 5),
+              ('Sensitivity', dict(envsetup.LEVELS)[v['level']], 7),
+              ('Check', f'{len(research_rows(a))} kept', 8)]
+    return {'a': a, 'n': n, 'last': len(SETUP9), 'shown': envsetup.SHOWN, 'title': envsetup.TITLES[n - 1], 'about': envsetup.ABOUT[n - 1], 's': s, 'v': v,
+            'env': env, 'env_other': env_other, 'area': area, 'area_other': area_other, 'channels_on': channels_on + ([workplace.OTHER] if channel_other else []),
+            'channel_other': channel_other, 'role': role, 'role_other': role_other, 'goals': goals, 'age': age, 'review': review,
+            'environments': workplace.ENVIRONMENTS, 'areas': workplace.AREAS, 'channels': workplace.CHANNELS, 'roles': workplace.USER_ROLES, 'goal_options': workplace.GOAL_OPTIONS,
+            'ages': workplace.AGES, 'time_zones': workplace.time_zones(), 'members_text': a['members'] or '', 'discord_url': workplace.DISCORD_BOT_URL,
+            'presets': envsetup.PRESETS, 'frame_kinds': envsetup.FRAME_KINDS, 'modes': envsetup.POLICY_MODES, 'stances': envsetup.STANCES, 'recommended': audience_level(a),
+            'research': research_rows(a), 'mine': mine, 'families': envsetup.FAMILIES, 'slots': range(envsetup.SOURCE_SLOTS), 'drafts': s.get('drafts', []), 'engine': setup_engine(a) if n in (5, 8) else None,
+            'rail': wizard_rail(a['id'], SETUP9, f'/analysis/{a["id"]}/setup', n)}
+
+
+def research_rows(a) -> list:
+    try:
+        rows = json.loads(a['research_json'] or '[]')
+        return [r for r in rows if isinstance(r, dict) and r.get('label')]
+    except ValueError:
+        return []
+
+
+@app.get('/analysis/{aid}/setup/{n}', response_class=HTMLResponse)
+def setup_get(request: Request, aid: AnalysisId, n: int):
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    if not 1 <= n <= len(SETUP9):
+        return redirect(f'/analysis/{aid}/setup/1')
+    if n not in envsetup.SHOWN:
+        return redirect(f'/analysis/{aid}/setup/{4 if n == 2 else 7}')
+    return render(request, 'setup.html', **setup_page_context(a, n))
+
+
+def words(form, key, limit=120):
+    return ' '.join(str(form.get(key, '')).split())[:limit]
+
+
+async def setup_save(aid, n, form) -> str:
+    """Saves what one step shows. Returns what is wrong; everything that is right is saved all the same."""
+    a = store.get_analysis(aid)
+    wrong = []
+    if n == 1:
+        fields = {}
+        name = words(form, 'workplace_name', 200)
+        if len(name) >= 2:
+            fields['person_name'] = name
+        else:
+            wrong.append('Name the environment first.')
+        for key, field, options, label in (('environment', 'subject_type', ENV_NAMES, 'what kind of place this is'), ('area', 'person_role', workplace.AREAS, 'the area it works in'),
+                                           ('user_role', 'user_role', workplace.USER_ROLES, 'your role')):
+            if form.get(key):
+                value, error = workplace.pick(form, key, options, label)
+                if error:
+                    wrong.append(error)
+                else:
+                    fields[field] = value
+        members, e1 = workplace.read_members(form)
+        zone, e2 = workplace.read_time_zone(form)
+        wrong += [e for e in (e1, e2) if e]
+        if not e1:
+            fields['members'] = members
+        if not e2:
+            fields['time_zone'] = zone or None
+        fields['user_name'] = words(form, 'user_name')
+        if form.getlist('goals'):
+            goals, other, error = workplace.read_goals(form)
+            if error:
+                wrong.append(error)
+            else:
+                fields.update(goals_json=json.dumps(goals), goal_text=other)
+        else:
+            fields.update(goals_json='[]', goal_text='')
+        store.update_analysis(aid, **fields)
+        preset = next((f for k, _n, f in envsetup.PRESETS if k == form.get('preset')), '')
+        if preset and envsetup.setup(a).get('preset') != form.get('preset'):
+            envsetup.save_setup(aid, preset=str(form.get('preset')))
+            save_frames(aid, [preset])
+    elif n == 2:
+        channel, error = workplace.pick_channels(form)
+        if error and form.getlist('channel'):
+            wrong.append(error)
+        else:
+            store.update_analysis(aid, channel=channel or None)
+        store.update_analysis(aid, connection='live' if form.get('connection') == 'live' else 'upload')
+    elif n == 3:
+        value, other = str(form.get('age_group', '')), words(form, 'age_other')
+        if value == 'other' and not other:
+            wrong.append('Say what "Other" is first.')
+        elif value == 'other' or value in {x[0] for x in workplace.AGES}:
+            store.update_analysis(aid, age_group='unk' if value == 'other' else value)
+            envsetup.save_setup(aid, age_other=other if value == 'other' else '')
+            if a['env_type']:
+                store.update_analysis(aid, env_type=envsetup.strictest('unk' if value == 'other' else value, envsetup.frames(a)))
+        else:
+            wrong.append('Choose the age group of the members.')
+    elif n == 4:
+        chosen, other = [f for f in form.getlist('frame') if f in envsetup.FRAME_NAMES], words(form, 'frame_other')
+        if not chosen:
+            wrong.append('Keep at least one frame.')
+        elif 'other' in chosen and not other:
+            wrong.append('Say what "Other" is first.')
+        else:
+            save_frames(aid, chosen, other if 'other' in chosen else None)
+            picked = form.getlist('kind')
+            envsetup.save_setup(aid, frame_kinds={f: [k for k in envsetup.FRAME_KINDS.get(f, []) if f'{f}:{k}' in picked] for f in chosen})
+    elif n == 5:
+        wrong += await save_written_rules(aid, form)
+    elif n == 6:
+        chosen, other = [x for x in envsetup.LANGUAGES if x in form.getlist('language')], words(form, 'lang_other')
+        if not chosen:
+            wrong.append('Keep at least one language.')
+        elif 'Other' in chosen and not other:
+            wrong.append('Say what "Other" is first.')
+        else:
+            envsetup.save_setup(aid, languages=chosen, lang_other=other if 'Other' in chosen else '')
+    elif n == 7:
+        level, reason = str(form.get('level', '')), words(form, 'reason', 300)
+        if level == 'low' and not reason:
+            wrong.append('Say why before choosing Relaxed.')
+        elif level in workplace.LEVELS:
+            store.update_analysis(aid, vibe_sensitivity=level, **({'sens_reason': reason} if level == 'low' else {}))
+        age, chosen = str(form.get('age_group', '')), [f for f in form.getlist('frame') if f in envsetup.FRAME_NAMES]      # the audience sits on this step too
+        if chosen and set(chosen) != set(envsetup.frames(a)):
+            save_frames(aid, chosen, envsetup.setup(a).get('frame_other') if 'other' in chosen else None)
+        other = words(form, 'age_other')
+        if age == 'other' and not other:
+            wrong.append('Say what "Other" is first.')
+        elif age == 'other' or age in {x[0] for x in workplace.AGES}:
+            value, typed = ('unk', other) if age == 'other' else (age, '')
+            if value != a['age_group'] or typed != (envsetup.setup(a).get('age_other') or ''):
+                store.update_analysis(aid, age_group=value)
+                envsetup.save_setup(aid, age_other=typed)
+                now = store.get_analysis(aid)
+                if now['env_type']:
+                    store.update_analysis(aid, env_type=envsetup.strictest(value, envsetup.frames(now)))
+    elif n == 8:
+        wrong += save_research(aid, form)
+        if form.get('go') == 'research':
+            wrong += await run_research(aid, form)
+    follow = store.get_analysis(aid)
+    if follow and (n == 3 or (n == 7 and str(form.get('level', '')) == (a['vibe_sensitivity'] or 'medium'))):      # an untouched level follows a new audience
+        follow_audience(aid, a)
+    return wrong[0] if wrong else ''
+
+
+async def save_written_rules(aid, form) -> list:
+    s = envsetup.setup(store.get_analysis(aid))
+    go = str(form.get('go', ''))
+    wrong = []
+    mode = str(form.get('policy_mode', s['policy_mode']))
+    mode = mode if mode in envsetup.POLICY_MODES else 'No written policy'
+    text = str(form.get('policy_text', ''))[:envsetup.POLICY_TEXT_MAX].strip()
+    upload = form.get('policy_file')
+    if mode == 'Upload a file' and getattr(upload, 'filename', ''):
+        read, error = envsetup.read_rules_text(upload.filename, await upload.read(200_000))
+        if error:
+            wrong.append(error)
+        else:
+            text = read
+    drop = go[4:] if go.startswith('del:') else ''
+    rows = []
+    for i in range(min(len(form.getlist('rule')), envsetup.RULES_MAX)):
+        rule = ' '.join(str(form.getlist('rule')[i]).split())[:160]
+        stance = str(form.get(f'stance_{i}', ''))
+        if rule and str(i) != drop:
+            src = next((r['src'] for r in s['rules'] if r['rule'] == rule), 'Added')
+            rows.append({'rule': rule, 'stance': stance if stance in envsetup.STANCES else 'Note only', 'src': src})
+    extra = words(form, 'new_rule', 160)
+    if extra and go in ('add', 'next', 'back'):
+        rows.append({'rule': extra, 'stance': 'Note only', 'src': 'Added'})
+    changed = [(r['rule'], r['stance']) for r in rows] != [(r['rule'], r['stance']) for r in s['rules']]
+    ok = s['rules_ok'] and not changed
+    if go == 'confirm':
+        ok = True
+    envsetup.save_setup(aid, policy_mode=mode, policy_text=text, policy_other=words(form, 'policy_other'), rules=rows, rules_ok=ok)
+    if go == 'detect':
+        if not text:
+            return wrong + ['Add the text of the rules first.']
+        sent = runsettings.scrubber(aid)(text)                       # names become P numbers before any engine reads it
+        answer, error = await run_in_threadpool(setup_ask, store.get_analysis(aid), envsetup.RULES_PROMPT, sent, form.get('cloud_ok') == '1')
+        found = [] if error else envsetup.parse_rules(answer, sent)
+        if error or not found:
+            return wrong + [error or 'No rule was found that quotes the text. Add rules by hand.']
+        names = {r['rule'].lower() for r in found}
+        envsetup.save_setup(aid, rules=found + [r for r in rows if r['rule'].lower() not in names], rules_ok=False)
+    return wrong
+
+
+def save_research(aid, form) -> list:
+    """The kept rows of step 8, as edited on the screen; a row added by hand is marked so."""
+    old = research_rows(store.get_analysis(aid))
+    go = str(form.get('go', ''))
+    rows = []
+    for i, r in enumerate(old):
+        value = words(form, f'value_{i}', 200) if f'value_{i}' in form else r['value']
+        if go != f'del:{i}' and value:
+            rows.append({**r, 'value': value})
+    label, value = words(form, 'new_label', 60), words(form, 'new_value', 200)
+    if label and value and go in ('add', 'next', 'back'):
+        rows.append({'label': label, 'value': value, 'kind': 'by hand', 'quote': '', 'sources': []})
+    drafts = envsetup.setup(store.get_analysis(aid)).get('drafts', [])
+    if go == 'keep':                                          # the drafts that stay ticked are kept; a label kept again takes the new value
+        ticked = {drafts[int(i)]['label']: drafts[int(i)] for i in form.getlist('keep') if i.isdigit() and int(i) < len(drafts)}
+        rows = [r for r in rows if r['label'] not in ticked] + list(ticked.values())
+        envsetup.save_setup(aid, drafts=[])
+    elif go == 'drop':
+        envsetup.save_setup(aid, drafts=[])
+    store.update_analysis(aid, research_json=json.dumps(rows[:60]))
+    return []
+
+
+async def run_research(aid, form) -> list:
+    """Reads the pasted sources with the engine of the environment. The text is not stored: only the rows, their quotes and the names of the sources."""
+    a = store.get_analysis(aid)
+    if not a['person_name']:
+        return ['Name the environment first.']
+    sources = []
+    for i in range(envsetup.SOURCE_SLOTS):
+        text = str(form.get(f'src_text_{i}', '')).strip()
+        upload = form.get(f'src_file_{i}')
+        if getattr(upload, 'filename', ''):
+            read, error = envsetup.read_rules_text(upload.filename, await upload.read(200_000))
+            if error:
+                return [error]
+            text = (text + '\n' + read).strip()
+        family = str(form.get(f'src_family_{i}', ''))
+        if text:
+            sources.append({'id': f'S{i + 1}', 'family': family if family in envsetup.FAMILIES else envsetup.FAMILIES[0],
+                            'name': words(form, f'src_name_{i}', 80), 'text': text[:envsetup.SOURCE_MAX]})
+    if not sources:
+        return ['Paste the text of a source first.']
+    clean = runsettings.scrubber(aid, [x['text'] for x in sources if x['family'] in envsetup.ITEM_FAMILIES])               # names become P numbers before any engine reads them
+    sources = [{**x, 'name': clean(x['name']), 'text': clean(x['text'])} for x in sources]
+    body = '\n\n'.join(f'[{x["id"]}] {x["family"]}: {x["name"]}\n{x["text"]}' for x in sources)
+    answer, error = await run_in_threadpool(setup_ask, a, envsetup.research_prompt(a['person_name']), body, form.get('cloud_ok') == '1')
+    if error:
+        return [error]
+    drafts, error = envsetup.verify_research(answer, sources)
+    if drafts:
+        envsetup.save_setup(aid, drafts=drafts)
+    return [error] if error else []
+
+
+@app.post('/analysis/{aid}/setup/{n}')
+async def setup_post(request: Request, aid: AnalysisId, n: int):
+    a = store.get_analysis(aid)
+    if not a or not 1 <= n <= len(SETUP9):
+        return not_found()
+    form = await request.form()
+    go = str(form.get('go', 'next'))
+    here = f'/analysis/{aid}/setup/{n}'
+    if go == 'discard':
+        if a['status'] == 'draft':
+            store.delete_analysis(aid)
+        return redirect('/organization')
+    if store.active_job(aid):
+        return redirect(here, BUSY_SETTINGS)
+    wrong = await setup_save(aid, n, form)
+    share_workplace(aid)
+    if go == 'back':
+        return redirect(f'/analysis/{aid}/setup/{max((x for x in envsetup.SHOWN if x < n), default=1)}')
+    if wrong:
+        return redirect(here, wrong)
+    if go.startswith('goto:') and go[5:].isdigit() and 1 <= int(go[5:]) <= len(SETUP9):      # a step picked in the row of steps: what was changed here is saved first
+        return redirect(f'/analysis/{aid}/setup/{go[5:]}')
+    if go != 'next':
+        return redirect(here)
+    if n < len(SETUP9):
+        return redirect(f'/analysis/{aid}/setup/{min(x for x in envsetup.SHOWN if x > n)}')
+    row = store.get_analysis(aid)
+    if not row['person_name']:
+        return redirect(f'/analysis/{aid}/setup/1', 'Name the environment first.')
+    new = row['status'] == 'draft'
+    store.update_analysis(aid, status='ready')
+    share_workplace(aid)
+    return redirect(f'/analysis/{aid}/workspace' if new else f'/organization?open={aid}', 'Environment saved.')
+
+
+# ---- policies of an environment ------------------------------------------------------------
+@app.get('/policies')
+def policies_start(env: str = ''):
+    """The Policies button of the organization: the environment in view, else the first one."""
+    names = store.workplace_names()
+    pick = next((w['id'] for w in names if str(w['id']) == env), None) or (current_workplace(None, names) or {}).get('id')
+    if not pick:
+        return redirect('/organization', 'Add an environment first.')
+    return redirect(f'/analysis/{pick}/policies')
+
+
+@app.get('/analysis/{aid}/policies', response_class=HTMLResponse)
+def policies_page(request: Request, aid: AnalysisId):
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    gate = licence_gate()
+    view = envsetup.policy_view(aid)
+    if gate is not None and not gate.allows('highrisk'):                     # the matches come from High Risk: a plan without it shows the list alone
+        view = {**view, 'read': False, 'builtin': [], 'rows': [{**r, 'found': []} for r in view['rows']]}
+    return render(request, 'policies.html', a=a, v=view, categories=envsetup.CATEGORIES, names=envsetup.CATEGORY_NAMES, typed='',
+                  rail={'steps': [], 'foot': None, 'setup': False})
+
+
+@app.post('/analysis/{aid}/policies')
+async def policies_post(request: Request, aid: AnalysisId):
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    do, code = str(form.get('do', '')), str(form.get('id', ''))[:40]
+    here = f'/analysis/{aid}/policies'
+    if do == 'forget':
+        store.forget_person(code)
+        return redirect(here, f'Records of {code} deleted.')
+    if do == 'toggle':
+        envsetup.toggle_policy(aid, code)
+        return redirect(here)
+    if do == 'remove':
+        envsetup.remove_policy(aid, code)
+        return redirect(here, f'{code} removed.')
+    if do in ('add', 'edit'):
+        wrong = envsetup.put_policy(aid, code, form.getlist('categories'), form.get('enabled') == '1', old=code if do == 'edit' else '')
+        return redirect(here, wrong or f'{code.strip()} saved.')
+    return redirect(here)
+
+
+@app.post('/analysis/{aid}/verdict')
+async def verdict_post(request: Request, aid: AnalysisId):
+    """A person's answer to one "breaks policy" candidate: confirmed, dismissed, or taken back."""
+    if not store.get_analysis(aid):
+        return not_found()
+    form = await request.form()
+    key, back = str(form.get('key', ''))[:80], str(form.get('back', ''))
+    back = back if back in ('results', 'report', 'policies') else 'results'
+    envsetup.set_verdict(aid, key, str(form.get('verdict', '')))
+    where = f'open={quote(key.split("|")[0])}' if back == 'policies' else 'open=marks#marks'
+    return redirect(f'/analysis/{aid}/{back}?{where}')
+
+
+@app.post('/analysis/{aid}/setting')
+async def setting_post(request: Request, aid: AnalysisId):
+    """One choice of the environment card: the level, one frame or one language, saved as it is tapped."""
+    a = store.get_analysis(aid)
+    if not a:
+        return not_found()
+    form = await request.form()
+    field, value = str(form.get('field', '')), str(form.get('value', ''))
+    other = ' '.join(str(form.get('other', '')).split())[:120]
+    here = f'/organization?open={aid}' if form.get('back') == 'organization' else f'/analysis/{aid}/workspace?'
+    if field in ('frame', 'language'):
+        here += f'&set={field}'
+    here = here.replace('?&', '?').rstrip('?')
+    if store.active_job(aid):
+        return redirect(here, BUSY_SETTINGS)
+    wrong = ''
+    if field == 'level' and value in workplace.LEVELS:
+        reason = ' '.join(str(form.get('reason', '')).split())[:300] or a['sens_reason']
+        if value == 'low' and not reason:
+            wrong = 'Say why before choosing Relaxed.'
+        else:
+            store.update_analysis(aid, vibe_sensitivity=value, **({'sens_reason': reason} if value == 'low' else {}))
+    elif field == 'frame' and value in envsetup.FRAME_NAMES:
+        chosen = envsetup.frames(a)
+        if value == 'other' and value not in chosen and not other:
+            wrong = 'Say what Other is.'
+        else:
+            chosen = [f for f in chosen if f != value] if value in chosen else chosen + [value]
+            if not chosen:
+                wrong = 'Keep at least one frame.'
+            else:
+                save_frames(aid, chosen, other if value == 'other' else None)
+    elif field == 'language' and value in envsetup.LANGUAGES:
+        chosen = envsetup.languages(a)
+        if value == 'Other' and value not in chosen and not other:
+            wrong = 'Say which language.'
+        else:
+            chosen = [x for x in chosen if x != value] if value in chosen else chosen + [value]
+            if not chosen:
+                wrong = 'Keep at least one language.'
+            else:
+                envsetup.save_setup(aid, languages=[x for x in envsetup.LANGUAGES if x in chosen], **({'lang_other': other} if value == 'Other' and other else {}))
+    share_workplace(aid)
+    return redirect(here, wrong or None)
+
+
+def save_frames(aid, chosen, other=None):
+    """Keeps the frames, and the strictest as the one the level is worked out from; the level moves with it unless another one was picked."""
+    before = store.get_analysis(aid)
+    chosen = [f for f, _n in envsetup.FRAMES if f in chosen]
+    envsetup.save_setup(aid, frames=chosen, **({'frame_other': other} if other else {}))
+    store.update_analysis(aid, env_type=envsetup.strictest(before['age_group'], chosen))
+    follow_audience(aid, before)
 
 
 @app.get('/communities', response_class=HTMLResponse)
@@ -1306,7 +1899,7 @@ async def community_create(request: Request):
     form = await request.form()
     key = str(form.get('platform', ''))
     if key not in communities.BY_KEY:
-        return redirect('/communities/new', 'Choose where this community talks.')
+        return redirect('/communities/new', 'Choose where this environment talks.')
     name = ' '.join(str(form.get('name', '')).split())[:200] or communities.get(key)['label']
     connection = 'live' if str(form.get('connection', '')) == 'live' else 'upload'
     aid = store.create_community(name, key, connection=connection)
@@ -1350,7 +1943,7 @@ def compare_page(request: Request, mode: str = 'communities', days: int = 30, ag
             if pts:
                 series.append({'name': names[aid], 'role': roles.get(names[aid], 'cat1'), 'points': pts})
         if series:
-            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each community.',
+            chart = dashboard.figure(lambda w: dashboard.lines(series[:dashboard.MAX_LINES], title='Health score over time', desc='Health score at each check, out of 100, one line for each environment.',
                                                                y_max=100, ticks=[0, 25, 50, 75, 100], width=w))
     return render(request, 'compare.html', mode=mode, days=days, against=against, which=which, cards=items, comp=comp, tf=tf, periods=organization.PERIODS, measures=organization.MEASURES,
                   link=link, chart=chart, assets=vibe_check.assets_html(), any_data=any(c['now']['checks'] for c in comp), tone=organization.tone,
@@ -1361,13 +1954,13 @@ def compare_page(request: Request, mode: str = 'communities', days: int = 30, ag
 def remove_demo():
     """Takes the demo workplaces out of the workspace again. Workplaces of the person's own are never touched."""
     gone = demo_data.remove()
-    return redirect('/', 'The demo communities are removed.' if gone else 'There was no demo data to remove.')
+    return redirect('/', 'The demo environments are removed.' if gone else 'There was no demo data to remove.')
 
 
 @app.get('/new')
 def new_workplace():
     """The long setup (six steps). The pages link to /communities/new, which asks only where people talk and what to call it."""
-    return redirect(f'/analysis/{store.create_analysis()}/step/1')
+    return redirect(f'/analysis/{store.create_analysis()}/setup/1')
 
 
 @app.get('/analysis/{aid}/step/{step}', response_class=HTMLResponse)
@@ -1376,7 +1969,7 @@ def onboarding_get(request: Request, aid: AnalysisId, step: int):
     if not a:
         return not_found()
     if not 1 <= step <= SETUP_LAST:
-        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up a community has steps 1 to {SETUP_LAST}.',
+        raise PageError(404, 'Step not found', f'There is no step {step}. Setting up an environment has steps 1 to {SETUP_LAST}.',
                         back=(f'/analysis/{aid}/step/1', 'Go to step 1'))
     return render(request, 'onboarding.html', **setup_context(a, step))
 
@@ -1395,15 +1988,37 @@ def unshare_workplaces(rows):
     if not gate:
         return
     for wid, name in rows:
-        if name not in demo_data.NAMES and wid and not store.wid_exists(wid):
+        if name not in demo_data.EVERY_NAME and wid and not store.wid_exists(wid):
             licence.send_workplace_removed(gate.token, wid)
+
+
+def read_age(form):
+    """The age group from a setup form: (key or '', what is wrong). A form that does not send the question leaves the saved answer."""
+    if 'age_group' not in form:
+        return '', ''
+    age = str(form.get('age_group', ''))
+    return (age, '') if age in {x[0] for x in workplace.AGES} else ('', 'Choose the age group of the members.')
+
+
+def audience_level(row):
+    """The level the audience of this community calls for. Before anyone answered, that is adults."""
+    return workplace.recommend(row['age_group'] or 'ad', row['env_type'] or workplace.default_env(row['person_role'], row['subject_type']))
+
+
+def follow_audience(aid, before):
+    """After the age, the area or the kind of place changed: the level moves with the recommendation, unless another one was picked."""
+    row = store.get_analysis(aid)
+    if row and row['age_group'] and (before['vibe_sensitivity'] or 'medium') == audience_level(before):
+        store.update_analysis(aid, vibe_sensitivity=audience_level(row))
 
 
 def setup_saved(aid, step, error, **fields):
     """Saves one step and moves on, or goes back to the step with what was wrong."""
     if error:
         return redirect(f'/analysis/{aid}/step/{step}', error)
+    before = store.get_analysis(aid)
     store.update_analysis(aid, **fields)
+    follow_audience(aid, before)
     share_workplace(aid)
     return redirect(f'/analysis/{aid}/step/{step + 1}')
 
@@ -1424,7 +2039,9 @@ async def step2(request: Request, aid: AnalysisId):
     name = ' '.join(str(form.get('workplace_name', '')).split())[:200]
     members, e1 = workplace.read_members(form)
     zone, e2 = workplace.read_time_zone(form)
-    return setup_saved(aid, 2, ('' if name else 'Give the community a name.') or e1 or e2, person_name=name, members=members, time_zone=zone or None)
+    age, e3 = read_age(form)
+    return setup_saved(aid, 2, ('' if name else 'Give the environment a name.') or e3 or e1 or e2, person_name=name, members=members, time_zone=zone or None,
+                       **({'age_group': age} if age else {}))
 
 
 @app.post('/analysis/{aid}/step/3')
@@ -1612,7 +2229,7 @@ def upload_message(added, problems):
 def wizard_rail(aid, steps, base, current, foot=None):
     """The left-hand list of steps: each with a state (on, done or todo), and the item below the rule."""
     items = [{'num': n, 'label': label, 'href': f'{base}/{n}', 'state': 'on' if n == current else 'done' if n < current else 'todo'} for n, label in steps]
-    return {'steps': items, 'foot': foot, 'setup': base.endswith('/step')}      # the steps of setting a workplace up (once) do not carry the list of workplaces
+    return {'steps': items, 'foot': foot, 'setup': base.endswith(('/step', '/setup'))}      # the steps of setting a workplace up (once) do not carry the list of workplaces
 
 
 @app.get('/search', response_class=HTMLResponse)
@@ -1632,10 +2249,10 @@ def search_page(request: Request, q: str = ''):
 
 
 @app.get('/go')
-def go(to: str = ''):
+def go(to: str = '', then: str = ''):
     """The workplace picker of the top bar without JavaScript: a workplace id opens its page, anything else opens the comparison of all of them."""
     if to.isdigit() and any(str(w['id']) == to for w in store.workplace_names()):
-        return RedirectResponse(f'/?w={int(to)}', status_code=303)
+        return RedirectResponse(f'/analysis/{int(to)}/analytics' if then == 'analytics' else f'/?w={int(to)}', status_code=303)
     return RedirectResponse('/organization', status_code=303)
 
 
@@ -1648,7 +2265,6 @@ def engine_choices():
         out += [(f'claudecode:{m}', f'{name} · {about}', 'Your Claude login') for m, name, about, _s in cloud.LOGIN_MODELS]
     if config.local_model_enabled():
         out.append((config.model_name(), f'{config.model_name()} · runs on this computer', 'Felixa engine'))
-    out.append(('rules:words', 'Word rules · no AI, nothing leaves this computer', 'Other engines'))
     if cloud.available():
         out += [(f'claude:{m}', f'{name} · {about}', 'Anthropic API') for m, name, about, _s in cloud.CLAUDE_MODELS]
     if cloud.openai_available():
@@ -1662,12 +2278,31 @@ def settings_page(request: Request):
     current = store.setting('default_engine')
     if current and current not in {v for v, _l, _g in choices}:
         current = ''
-    return render(request, 'settings.html', rail={'steps': [], 'foot': None, 'setup': False}, engine_choices=choices, default_engine=current,
+    lab = engine_settings() if research() else None
+    return render(request, 'settings.html', lab=lab, rail={'steps': [], 'foot': None, 'setup': False}, engine_choices=choices, default_engine=current,
                   default_sensitivity=store.setting('default_sensitivity') if store.setting('default_sensitivity') in store.SENSITIVITIES else 'medium',
                   sens_options=[(k, SENSITIVITY_LABELS[k], workplace.SENSITIVITY_HELP[k]) for k in pipeline.SENSITIVITIES],
                   version=config.VERSION, data_folder=str(config.data_dir()), workplace_count=len(store.workplaces()), workplaces_list=store.workplaces(), claude_cli=bool(cloud.cli_path()),
                   login_offered=cloud.login_offered(), login_ready=cloud.login_available(), local_enabled=config.local_model_enabled(), hosted=bool(os.getenv('FELIXA_PASSWORD')), switches_editable=cloud.switches_editable(), codex_offered=cloud.codex_offered(), codex_ready=cloud.codex_available(), openai_key=bool(config.openai_key()), openai_on=cloud.openai_available(),
                   retention_days=store.retention_days(), retention_choices=store.RETENTION_CHOICES)
+
+
+def engine_settings() -> dict:
+    """The engine list of Settings: what can run now, which one new analyses use, and whether Ollama reads beside it."""
+    local = config.local_model_enabled()
+    models = local_models() if local else []
+    engines = workplace.engine_options(models, config.model_name(), 1, None, 1, cloud.CLAUDE_MODELS, cloud.available(),
+                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), avg_chars=0,
+                                       codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
+    if not local:
+        engines = [e for e in engines if e['kind'] != 'local']
+    installed = any(m['name'] in (config.model_name(), config.model_name() + ':latest') for m in models)
+    got = engine_step({'engine': None, 'model_used': '', 'ollama_alongside': None}, engines, local, installed, models)
+    got['on'] = [e for e in got['engine_rows'] if e['ready']]
+    got['off'] = [e for e in got['engine_rows'] if not e['ready']]
+    got['beside'] = bool(local and alongside.reader_model(models))
+    got['beside_on'] = store.setting('ollama_alongside') != '0'
+    return got
 
 
 MEMBER_ACTIONS = ('add', 'update', 'remove', 'invite')
@@ -1690,6 +2325,19 @@ async def members_call(request: Request, call):
 @app.get('/settings/members.json')
 async def settings_members(request: Request):
     return await members_call(request, licence.members)
+
+
+@app.post('/source-request')
+async def source_request(request: Request):
+    """"Request a source" of the Upload Data step. It is sent when this visit has a licence; without one there is nobody to send it to and the page says so."""
+    name = ' '.join(str((await json_dict(request)).get('name') or '').split())[:60]
+    if not name:
+        return JSONResponse({'error': 'Say which source'}, status_code=400)
+    gate = licence_gate()
+    if gate is None:
+        return JSONResponse({'sent': False})
+    status, _ = await run_in_threadpool(licence.wish, gate.token, name)
+    return JSONResponse({'sent': status == 201})
 
 
 @app.post('/settings/members/{action}')
@@ -1731,22 +2379,24 @@ async def settings_switches(request: Request):
 @app.post('/settings')
 async def settings_save(request: Request):
     form = await request.form()
-    full = 'default_engine' in form          # the page no longer has the engine list: a form that still sends it is read as before, one that does not leaves the saved engine as it is
+    full = research() and 'default_engine' in form          # the page no longer has the engine list: a form that still sends it is read as before, one that does not leaves the saved engine as it is
     engine = str(form.get('default_engine', '')).strip()
     if full and engine not in {v for v, _l, _g in engine_choices()}:
         return redirect('/settings', 'Choose one of the engines in the list.')
-    sens = str(form.get('default_sensitivity', 'medium'))
+    sens = str(form.get('default_sensitivity') or store.setting('default_sensitivity') or 'medium')
     if sens not in store.SENSITIVITIES:
         return redirect('/settings', 'Choose how strict the check should be.')
     if full:
         store.set_setting('default_engine', engine)
     store.set_setting('default_sensitivity', sens)
+    if research() and 'ollama_shown' in form:
+        store.set_setting('ollama_alongside', '1' if form.get('ollama_alongside') == '1' else '0')
     if 'retention_days' in form:
         keep = str(form.get('retention_days', '')).strip()
         if not keep.isdigit() or int(keep) not in store.RETENTION_CHOICES:
             return redirect('/settings', 'Choose how long messages are kept from the list.')
         store.set_setting('retention_days', keep)
-    return redirect('/settings', 'Settings saved. New communities and new checks start with them.')
+    return redirect('/settings', 'Settings saved. New environments and new checks start with them.')
 
 
 @app.post('/settings/delete-selected')
@@ -1757,12 +2407,12 @@ async def settings_delete_selected(request: Request):
     known = {w['id'] for w in store.workplaces(limit=1000)}
     ids = [int(x) for x in form.getlist('ids') if str(x).isdigit() and int(x) in known]
     if not ids:
-        return redirect('/settings#danger', 'Nothing was deleted. Tick the communities to delete.')
+        return redirect('/settings#danger', 'Nothing was deleted. Tick the environments to delete.')
     before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, ids) if r]
     done = sum(1 for aid in ids if store.delete_analysis(aid))
     unshare_workplaces(before)
     left = len(ids) - done
-    return redirect('/settings#danger', f'Deleted {done} {"community" if done == 1 else "communities"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    return redirect('/settings#danger', f'Deleted {done} {"environment" if done == 1 else "environments"}.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.post('/settings/delete-all')
@@ -1773,7 +2423,7 @@ async def settings_delete_all(request: Request):
     before = [(r['wid'], r['person_name']) for r in map(store.get_analysis, [w['id'] for w in store.workplaces(limit=100000)]) if r]
     done, left = store.delete_everything()
     unshare_workplaces(before)
-    return redirect('/settings', f'Deleted {done} {"community" if done == 1 else "communities"} with everything saved for them.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
+    return redirect('/settings', f'Deleted {done} {"environment" if done == 1 else "environments"}.' + (f' {left} could not be deleted while a task was running for it. Try again when it finishes.' if left else ''))
 
 
 @app.get('/dashboard', response_class=HTMLResponse)
@@ -1808,7 +2458,7 @@ def read_setup(form):
     user = ' '.join(str(form.get('user_name', '')).split())[:120]
     role, e_role = workplace.pick(form, 'user_role', workplace.USER_ROLES, 'your role')
     goals, other, e_goals = workplace.read_goals(form)
-    errors = [e for e in (e_env, '' if name else 'Give the community a name.', e_members, e_zone, e_area, e_channel, '' if user else 'Tell us your name.', e_role, e_goals) if e]
+    errors = [e for e in (e_env, '' if name else 'Give the environment a name.', e_members, e_zone, e_area, e_channel, '' if user else 'Tell us your name.', e_role, e_goals) if e]
     fields = {'subject_type': env, 'person_name': name, 'members': members, 'time_zone': zone or None, 'person_role': area, 'channel': channel, 'user_name': user,
               'user_role': role, 'goals_json': json.dumps(goals), 'goal_text': other}
     return fields, errors
@@ -1819,7 +2469,7 @@ def edit_get(aid: AnalysisId):
     a = store.get_analysis(aid)
     if not a:
         return not_found()
-    return redirect(f'/analysis/{aid}/workspace#edit' if a['status'] != 'draft' else f'/analysis/{aid}/step/1')      # edited in place on the workplace page
+    return redirect(f'/analysis/{aid}/workspace#edit' if a['status'] != 'draft' else f'/analysis/{aid}/setup/1')      # edited in place on the workplace page
 
 
 @app.post('/analysis/{aid}/edit')
@@ -1831,12 +2481,17 @@ async def edit_post(request: Request, aid: AnalysisId):
         return redirect(f'/analysis/{aid}/workspace', BUSY_SETTINGS)
     form = await request.form()
     fields, errors = read_setup(form)
+    age, e_age = read_age(form)
+    if age:
+        fields['age_group'] = age
+    errors += [e_age] if e_age else []
     if errors:                                                           # the page comes back with what was typed, so nothing has to be typed again
         typed = {'members': str(form.get('members', ''))[:12], 'time_zone': str(form.get('time_zone', ''))[:60]}
         return workspace_page(request, aid, {**dict(a), **fields, **typed}, errors=errors, msg=errors[0], edit_open=True)
     store.update_analysis(aid, **fields)
+    follow_audience(aid, a)
     share_workplace(aid)
-    return redirect(f'/analysis/{aid}/workspace', 'Community saved.')
+    return redirect(f'/analysis/{aid}/workspace', 'Environment saved.')
 
 
 @app.post('/analysis/{aid}/look')
@@ -1848,10 +2503,12 @@ async def look_post(request: Request, aid: AnalysisId):
     form = await request.form()
     name = ' '.join(str(form.get('name', '')).split())[:200]
     if not name:
-        return redirect(f'/analysis/{aid}/workspace', 'A community needs a name.')
+        return redirect(f'/analysis/{aid}/workspace', 'An environment needs a name.')
     icon, color = store.look(str(form.get('icon', '')), str(form.get('color', '')))
     store.update_analysis(aid, person_name=name, icon=icon, color=color)
     share_workplace(aid)
+    if form.get('back') == 'organization':
+        return redirect(f'/organization?open={aid}', 'Name, icon and colour saved.')
     return redirect(f'/analysis/{aid}/workspace', 'Name, icon and colour saved.')
 
 
@@ -1933,9 +2590,9 @@ def delete_workplace(aid: AnalysisId):
     if not a:
         return not_found()
     if not store.delete_analysis(aid):
-        return redirect(f'/analysis/{aid}/workspace#edit', 'Wait for the current task to finish, or cancel it, before deleting this community.')
+        return redirect(f'/analysis/{aid}/workspace#edit', 'Wait for the current task to finish, or cancel it, before deleting this environment.')
     unshare_workplaces([(a['wid'], a['person_name'])])
-    return redirect('/', f'Deleted {a["person_name"] or "the community"}, with its messages, results and the numbers of its earlier checks.')
+    return redirect('/', f'Deleted {a["person_name"] or "the environment"}, with its messages, results and the numbers of its earlier checks.')
 
 
 @app.get('/analysis/{aid}/workspace', response_class=HTMLResponse)
@@ -1965,7 +2622,7 @@ def workspace_page(request, aid, shown=None, **extra):
         when = ''
     return render(request, 'workspace.html', **ctx, **form, folders=store.folder_tree(aid), goal_items=goals, last_when=when, local_model_ready=local_model_ready(), job=job, job_progress=progress_of(job), model=config.model_name(),
                   local_enabled=config.local_model_enabled(), claude_ready=cloud.available() or cloud.login_available(),
-                  summary_title='Your community', summary_rows=setup_rows(a), **extra)
+                  summary_title='Your environment', summary_rows=setup_rows(a), **extra)
 
 
 # ---- a new check ----------------------------------------------------------------------------
@@ -1990,7 +2647,7 @@ def check_rows(a, units_n, in_scope=None, sources=1, avg_chars=None):
             ('layers', 'Volume', '' if volume is None else 'All of them' if volume == 0 else f'{volume:,} messages'),
             ('lock', 'Privacy', 'Names replaced'),
             ('calendar', 'Time frame', span), ('gauge', 'Sensitivity', SENSITIVITY_LABELS.get(a['vibe_sensitivity'] or 'medium', '')),
-            ('target', 'Price', price_label(a['engine'], units_n if in_scope is None else in_scope, volume, sources, avg_chars)), ('cpu', 'Engine', engine_label(a['engine']) if a['engine'] else '')]
+            *([('target', 'Price', price_label(a['engine'], units_n if in_scope is None else in_scope, volume, sources, avg_chars)), ('cpu', 'Engine', engine_label(a['engine']) if a['engine'] else '')] if research() else [])]
 
 
 def price_label(engine, units_n, volume, sources=1, avg_chars=None) -> str:
@@ -2011,10 +2668,22 @@ def engine_label(engine) -> str:
     return 'Word rules (no AI)' if rules.is_rules(engine) else cloud.label(engine)
 
 
+def audience_of(a, ran_before):
+    """The audience shown on the Sensitivity step, and the level it starts on. A community that was already checked keeps its level;
+    a new one, with no level set in Settings, starts on the recommended one."""
+    age = a['age_group'] or 'ad'
+    env = a['env_type'] or workplace.default_env(a['person_role'], a['subject_type'])
+    level = a['vibe_sensitivity'] or 'medium'
+    if not a['age_group'] and not ran_before and not store.setting('default_sensitivity'):
+        level = workplace.recommend(age, env)
+    return {'age': age, 'env': env, 'level': level, 'recommended': workplace.recommend(age, env), 'reason': a['sens_reason'] or '',
+            'relaxed_ok': level == 'low' and bool(ran_before or a['sens_reason']), 'ages': workplace.AGES, 'envs': workplace.AUDIENCE_ENVS}
+
+
 def check_context(a, step):
     aid = a['id']
     period = store.period_coverage(a)
-    units_n = store.count_units(aid)
+    units_n = store.count_chosen(aid) if store.skipped_sources(a) else store.count_units(aid)
     in_scope = period['kept'] if period else units_n
     avg_chars = store.average_chars(aid, in_period=bool(period))
     evidence = store.evidence_by_source(aid)
@@ -2030,7 +2699,7 @@ def check_context(a, step):
            'sensitivity': a['vibe_sensitivity'] or 'medium', 'extensions': ', '.join(config.UPLOAD_EXTENSIONS),
            'voice_ok': voice.available(), 'audio': ', '.join(voice.AUDIO_EXTENSIONS), 'discord': 'Discord' in workplace.split_channels(a['channel'])[0], 'channel_tips': workplace.channel_tips(a['channel']),
            'rail': wizard_rail(aid, workplace.CHECK_STEPS, f'/analysis/{aid}/check', step,
-                               foot={'icon': 'eye', 'label': 'Community', 'href': f'/analysis/{aid}/workspace'}),
+                               foot={'icon': 'eye', 'label': 'Environment', 'href': f'/analysis/{aid}/workspace'}),
            'summary_title': 'Your check', 'summary_rows': check_rows(a, units_n, in_scope, max(1, len(evidence)), avg_chars), 'busy': bool(store.active_job(aid))}
     if step == CHECK_LAST:
         local = config.local_model_enabled()
@@ -2039,7 +2708,7 @@ def check_context(a, step):
         est_n = in_scope or (volume or workplace.DEFAULT_VOLUME)
         ctx['estimate_example'], ctx['estimate_n'] = example, est_n
         ctx['engines'] = workplace.engine_options(models, config.model_name(), est_n, volume, max(1, len(evidence)), cloud.CLAUDE_MODELS, cloud.available(),
-                                                  cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=avg_chars,
+                                                  cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), avg_chars=avg_chars,
                                                   codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
         if not local:
             ctx['engines'] = [e for e in ctx['engines'] if e['kind'] != 'local']
@@ -2058,7 +2727,7 @@ def check_context(a, step):
         ctx['codex_offered'] = cloud.codex_offered()
         ctx['codex_ready'] = cloud.codex_available()
         ctx['cloud_ok'] = bool(a['cloud_ok'])
-        ctx['summary_rows'] = ctx['summary_rows'][:-2] + [('target', 'Price', price_label(ctx['engine'], in_scope or ctx['estimate_n'], a['check_volume'], max(1, len(evidence)), avg_chars)), ('cpu', 'Engine', engine_label(ctx['engine']))]          # what is selected now is what will run
+        ctx['summary_rows'] = ctx['summary_rows'][:-2 if research() else None] + ([('target', 'Price', price_label(ctx['engine'], in_scope or ctx['estimate_n'], a['check_volume'], max(1, len(evidence)), avg_chars)), ('cpu', 'Engine', engine_label(ctx['engine']))] if research() else [])          # what is selected now is what will run
     return ctx
 
 
@@ -2072,9 +2741,9 @@ def quick_picks(rows) -> list:
     ready = {e['name']: e for e in rows if e['ready']}
     local = sorted((e for e in ready.values() if e['kind'] == 'local'), key=lambda e: e['billions'])
     small, large, own = [e['name'] for e in local[:1]], [e['name'] for e in local[-1:]], [config.model_name()]
-    orders = (('cheap', 'Least expensive', ['claudecode:haiku', *small, 'claude:claude-haiku-5-5', 'openai:gpt-4o-mini', 'codex:default', 'rules:words']),
-              ('balanced', 'Most balanced', [USUAL_LOGIN, *own, 'claude:claude-sonnet-5-5', 'openai:gpt-4o', 'codex:default', *small, 'rules:words']),
-              ('best', 'Best', ['claudecode:opus', 'claude:claude-opus-5-5', 'openai:gpt-4o', 'codex:default', *large, 'rules:words']))
+    orders = (('cheap', 'Least expensive', ['claudecode:haiku', *small, 'claude:claude-haiku-5-5', 'openai:gpt-4o-mini', 'codex:default']),
+              ('balanced', 'Most balanced', [USUAL_LOGIN, *own, 'claude:claude-sonnet-5-5', 'openai:gpt-4o', 'codex:default', *small]),
+              ('best', 'Best', ['claudecode:opus', 'claude:claude-opus-5-5', 'openai:gpt-4o', 'codex:default', *large]))
     out = []
     for key, label, order in orders:
         name = next((n for n in order if n in ready), '')
@@ -2082,10 +2751,32 @@ def quick_picks(rows) -> list:
     return out
 
 
-def engine_locked() -> bool:
-    """True when the Felixa master chooses the engine: a licence that is not paid (a trial). Only a paid licence, or a copy with no master at all, picks its own engine."""
+def research() -> bool:
+    """Who may see and choose the engine: the owner's own copy (no master) and an organization the master marks as testing. Everyone else never learns which engine reads."""
+    if not licence.enabled():
+        return True
     gate = licence_gate()
-    return gate is not None and gate.st.get('state') != 'active'
+    return bool(gate is not None and gate.st.get('testing'))
+
+
+def engine_locked() -> bool:
+    """True when the engine is not this person's to choose: everyone but research. The master's readers decide."""
+    return not research()
+
+
+def engine_words(specific: str) -> str:
+    """A message that names an engine is only for research; anyone else reads the plain one."""
+    return specific if research() else 'The analysis cannot run right now. Please try again later.'
+
+
+ENGINE_NAMES = re.compile(r'claude|anthropic|ollama|openai|chatgpt|codex|gpt-|word rules|llama|qwen|mistral|gemma', re.I)
+
+
+def plain_job(job):
+    """A task's message as this person may read it: no engine is named."""
+    if job and not research() and ENGINE_NAMES.search(str(job.get('message') or '')):
+        job = {**dict(job), 'message': 'The analysis did not finish. Please try again later.' if job.get('status') == 'failed' else 'Reading your messages…' if job.get('status') in ('queued', 'running') else 'Finished.'}
+    return job
 
 
 def forced_engine(a) -> str:
@@ -2093,7 +2784,7 @@ def forced_engine(a) -> str:
     local = config.local_model_enabled()
     models = local_models() if local else []
     engines = workplace.engine_options(models, config.model_name(), 1, None, 1, cloud.CLAUDE_MODELS, cloud.available(),
-                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), rules=True, avg_chars=0,
+                                       cloud.LOGIN_MODELS if cloud.login_offered() else (), cloud.login_available(), cloud.OPENAI_MODELS, cloud.openai_available(), avg_chars=0,
                                        codex_models=cloud.CODEX_MODELS if cloud.codex_offered() else (), codex_ready=cloud.codex_available())
     if not local:
         engines = [e for e in engines if e['kind'] != 'local']
@@ -2188,15 +2879,18 @@ def analytics_page(request: Request, aid: AnalysisId):
     a = store.get_analysis(aid)
     if not a or a['status'] == 'draft':
         return not_found()
+    a = {**dict(a), 'skip_sources': ''}          # a new analysis reads every source that is loaded
     ctx = check_context(a, CHECK_LAST)
     volume_now = 'all' if a['check_volume'] == 0 else str(a['check_volume']) if a['check_volume'] else ('all' if ctx['volume'] >= ctx['units_n'] and ctx['units_n'] else str(ctx['volume']))
+    listed, typed = workplace.split_channels(a['channel'])
+    ctx.update(channels=workplace.CHANNELS, channels_on=listed + ([workplace.OTHER] if typed else []), channel_other=typed, discord_url=workplace.DISCORD_BOT_URL)
     ctx['volume_now'] = volume_now
     ctx['volume_options'] = [(str(v), f'{v:,} messages') for v in ctx['volumes']] + [('all', f'All messages ({ctx["units_n"]:,})' if ctx['units_n'] else 'All messages')]
     if ctx['custom']:
         ctx['volume_options'].insert(0, (str(ctx['custom']), f'{int(ctx["custom"]):,} messages'))
         ctx['volume_now'] = str(ctx['custom'])
     start, end = a['period_start'] or '', a['period_end'] or ''
-    now, span = 'all', store.timestamp_span(aid)
+    now, span = 'all', store.timestamp_span(aid, set())
     if start or end:
         now = 'custom'
         for key, _l, delta in PRESETS:
@@ -2205,9 +2899,13 @@ def analytics_page(request: Request, aid: AnalysisId):
     ctx['period_now'] = now
     ctx['period_options'] = list(ANALYTICS_PERIODS) + ([('custom', 'Custom dates: ' + (ctx['period_text'] or 'saved'))] if ctx['period_now'] == 'custom' else [])
     ctx['busy'] = bool(store.active_job(aid))
+    ctx['outside'] = cloud.is_cloud(forced_engine({**dict(a), 'engine': None}))
     ctx['evaluate'] = EVALUATE
     ctx['rec_folders'] = store.folder_tree(aid)
     ctx['ran_before'] = bool(store.latest_vibe(aid) or analysis.metrics_for(aid))      # a check was already made with these choices: every light starts green
+    ctx['audience'] = audience_of(ctx['a'], ctx['ran_before'])
+    ctx['sensitivity'] = ctx['audience']['level']
+    ctx['mine'], ctx['written'] = envsetup.policies(ctx['a'])['items'], envsetup.setup(ctx['a'])      # step 3 shows the policies and the written rules
     return render(request, 'analytics.html', **ctx)
 
 
@@ -2222,12 +2920,22 @@ async def analytics_run(request: Request, aid: AnalysisId):
         return redirect(f'/analysis/{aid}/workspace', BUSY_SETTINGS)
     form = await request.form()
     fields = {}
+    if form.getlist('channel'):      # where people talk and how messages come in are chosen under Source
+        channel, error = workplace.pick_channels(form)
+        if not error:
+            fields['channel'] = channel
+    if form.get('connection') in ('upload', 'live'):
+        fields['connection'] = str(form.get('connection'))
     sens = str(form.get('vibe_sensitivity', ''))
     if sens not in pipeline.SENSITIVITIES:
         return redirect(here, 'Choose how sensitive the check should be.')
     fields['vibe_sensitivity'] = sens
+    age, env = str(form.get('age_group', '')), str(form.get('env_type', ''))
+    if age in {a[0] for a in workplace.AGES} and env in {e[0] for e in workplace.AUDIENCE_ENVS}:
+        fields.update(age_group=age, env_type=env, sens_reason=' '.join(str(form.get('sens_reason', '')).split())[:300] if sens == 'low' else '')
     vol = str(form.get('volume', ''))
     typed = str(form.get('volume_custom', '')).strip().replace(',', '')
+    skip, fields['skip_sources'] = set(), ''     # a new analysis reads every source that is loaded
     have = store.count_units(aid)
     if typed:
         top = min(config.max_units(), have) if have else config.max_units()
@@ -2251,7 +2959,7 @@ async def analytics_run(request: Request, aid: AnalysisId):
         start, end = utc_bound(d1, None, 0, False), utc_bound(d2, None, 0, True)
         if start and end and store.period_of({'period_start': start, 'period_end': end}) == (None, None):
             return redirect(here, 'The end cannot be before the start.')
-        have_span = store.timestamp_span(aid)
+        have_span = store.timestamp_span(aid, skip)
         if have_span:
             first, last = have_span[0].date(), have_span[1].date()
             if (d1 and d1 < first) or (d2 and d2 > last) or (d1 and d1 > last) or (d2 and d2 < first):
@@ -2261,34 +2969,36 @@ async def analytics_run(request: Request, aid: AnalysisId):
         fields.update(period_start='', period_end='', period_tz=None)
     elif period != 'custom':
         chosen = next((delta for key, _l, delta in PRESETS if key == period), None)
-        span = store.timestamp_span(aid)
+        span = store.timestamp_span(aid, skip)
         if chosen is None or span is None:
             return redirect(here, 'None of your messages has a readable date, so that time frame cannot be worked out. Choose all dates.')
         stamp = '%Y-%m-%dT%H:%M'
         fields.update(period_start=(span[1] - chosen).strftime(stamp), period_end=span[1].strftime(stamp), period_tz=0)
     engine = str(form.get('engine', '')).strip()
-    if engine_locked():                                  # a trial: the master chooses, whatever the form says
+    if engine_locked():                                  # not research: whatever the form says
         engine = forced_engine(a)
     if not engine and form.get('engine_list'):          # the page lists the engines as radio buttons: none ticked means none was chosen, not "the model on this computer"
         return redirect(here, 'Choose an engine in the Engine window.')
+    if not engine and not form.get('engine_list'):      # the Run step has no engine: the one set in Settings, else the usual one
+        engine = forced_engine({**dict(a), 'engine': None})
     sent = False
     if rules.is_rules(engine):
-        pass
+        return redirect(here, engine_words('Choose an AI engine from the list.'))
     elif cloud.is_cloud(engine):
         if not cloud.known(engine):
-            return redirect(here, 'Choose an engine from the list.')
+            return redirect(here, engine_words('Choose an engine from the list.'))
         if not cloud.available(engine):
-            return redirect(here, 'Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
-                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.')
+            return redirect(here, engine_words('Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
+                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.'))
         if form.get('cloud_ok') != '1':
-            return redirect(here, f'Tick the box to confirm that your messages may be sent to {cloud.provider(engine)} to be read.')
+            return redirect(here, 'Tick the box to confirm that your messages may be sent to an outside AI service to be read.')
         sent = True
     else:
         if not config.local_model_enabled():
-            return redirect(here, 'This app runs without a model of its own. Choose a Claude engine.')
+            return redirect(here, engine_words('This app runs without a model of its own. Choose a Claude engine.'))
         installed = [m['name'] for m in local_models()]
         if engine and engine != config.model_name() and engine not in installed:
-            return redirect(here, 'That engine is not downloaded on this computer. Choose one from the list.')
+            return redirect(here, engine_words('That engine is not downloaded on this computer. Choose one from the list.'))
     chosen = set(form.getlist('evaluate')) if form.get('evaluate_sent') else VIBE_PARTS | TONE_PARTS
     want_vibe, want_tones = bool(chosen & VIBE_PARTS), bool(chosen & TONE_PARTS)
     if not (want_vibe or want_tones):
@@ -2296,12 +3006,19 @@ async def analytics_run(request: Request, aid: AnalysisId):
     gate = licence_gate()
     offered = (config.local_model_enabled() and not alongside.is_ollama(engine)
                and (gate is None or licence.engine_allowed(gate.st.get('engine'), config.model_name())))
-    if offered and form.get('ollama_alongside') == '1':
+    if not research():
+        along = 0
+    elif offered and form.get('ollama_alongside') == '1':
         along = 1
     elif offered and form.get('ollama_shown'):
         along = 0
+    elif offered and not form.get('engine') and store.setting('ollama_alongside') != '0' and alongside.reader_model(local_models()):
+        along = 1
     else:                                               # not asked this time: an earlier "no" is kept
         along = 0 if a['ollama_alongside'] == 0 else None
+    if 'run_folder' in form:                             # where the finished run is filed on the Database page
+        name, pick = str(form.get('run_folder_name', '')).strip(), str(form.get('run_folder', ''))
+        fields['run_folder'] = (store.add_folder(aid, name) if name else int(pick) if pick.isdigit() else 0)
     store.update_analysis(aid, engine=engine or None, cloud_ok=int(sent), ollama_alongside=along, **fields)          # the person's own choice is kept as chosen
     return start_job(aid, 'full' if want_vibe and want_tones else 'vibe' if want_vibe else 'tones')
 
@@ -2315,6 +3032,8 @@ def check_get(request: Request, aid: AnalysisId, step: int):
         return redirect(f'/analysis/{aid}/analytics')
     if not 1 <= step <= CHECK_LAST:
         raise PageError(404, 'Step not found', f'There is no step {step}. A new check has steps 1 to {CHECK_LAST}.', back=(f'/analysis/{aid}/check/1', 'Go to step 1'))
+    if step == CHECK_LAST and not research():          # the old last step lists engines: everyone else runs from Analytics
+        return redirect(f'/analysis/{aid}/analytics')
     return render(request, 'check.html', **check_context(a, step))
 
 
@@ -2464,22 +3183,22 @@ async def check_run(request: Request, aid: AnalysisId):
     engine = forced_engine(a) if engine_locked() else str(form.get('engine', '')).strip()
     sent = False
     if rules.is_rules(engine):
-        pass                                                                       # word lists: no model to download, nothing to send
+        return redirect(f'/analysis/{aid}/check/6', 'Choose an AI engine from the list.')      # every reader is an AI
     elif cloud.is_cloud(engine):
         if not cloud.known(engine):
             return redirect(f'/analysis/{aid}/check/6', 'Choose an engine from the list.')
         if not cloud.available(engine):
-            return redirect(f'/analysis/{aid}/check/6', 'Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
-                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.')
+            return redirect(f'/analysis/{aid}/check/6', engine_words('Codex is not available here. Install it and sign in with ChatGPT, or choose another engine.' if cloud.is_codex(engine) else 'Claude Code is not available here. Install it and sign in, or choose another engine.' if cloud.is_login(engine)
+                            else f'{cloud.provider(engine)} is not set up on this server. Choose another engine.'))
         if form.get('cloud_ok') != '1':
-            return redirect(f'/analysis/{aid}/check/6', f'Tick the box to confirm that your messages may be sent to {cloud.provider(engine)} to be read.')
+            return redirect(f'/analysis/{aid}/check/6', 'Tick the box to confirm that your messages may be sent to an outside AI service to be read.')
         sent = True
     else:
         if not config.local_model_enabled():
-            return redirect(f'/analysis/{aid}/check/6', 'This app runs without a model of its own. Choose a Claude engine.')
+            return redirect(f'/analysis/{aid}/check/6', engine_words('This app runs without a model of its own. Choose a Claude engine.'))
         installed = [m['name'] for m in local_models()]
         if engine and engine != config.model_name() and engine not in installed:
-            return redirect(f'/analysis/{aid}/check/6', 'That engine is not downloaded on this computer. Choose one from the list.')
+            return redirect(f'/analysis/{aid}/check/6', engine_words('That engine is not downloaded on this computer. Choose one from the list.'))
     store.update_analysis(aid, engine=engine if engine and engine != config.model_name() else None, cloud_ok=int(sent),
                           **({'check_volume': workplace.DEFAULT_VOLUME} if a['check_volume'] is None else {}))
     return start_job(aid, 'full')
@@ -2487,6 +3206,8 @@ async def check_run(request: Request, aid: AnalysisId):
 
 @app.post('/analysis/{aid}/check/6/test-login')
 def check_test_login(aid: AnalysisId):
+    if not research():
+        return redirect(f'/analysis/{aid}/analytics')
     """One tiny question to Claude Code, so a person can see at once whether their login works. No message of theirs is sent."""
     if not store.get_analysis(aid):
         return not_found()
@@ -2498,6 +3219,8 @@ def check_test_login(aid: AnalysisId):
 
 @app.post('/analysis/{aid}/check/6/test-codex')
 def check_test_codex(aid: AnalysisId):
+    if not research():
+        return redirect(f'/analysis/{aid}/analytics')
     """One tiny question to Codex, so a person can see at once whether their OpenAI login works. No message of theirs is sent."""
     if not store.get_analysis(aid):
         return not_found()
@@ -2623,7 +3346,7 @@ def run_again(aid) -> str:
     """After new messages: starts the check again with the choices already saved, when one was made before. A paid or outside service is never
     sent anything on its own. Returns the sentence that tells the person what happens to the new messages."""
     a = store.get_analysis(aid)
-    later = 'Press Run Analysis to include it in the results.'
+    later = 'Press Go to include it in the results.'
     if not (store.latest_vibe(aid) or analysis.metrics_for(aid)) or store.active_job(aid):
         return later
     gate = licence_gate()
@@ -2648,12 +3371,21 @@ def into_check(aid, rec) -> str:
     return run_again(aid)
 
 
+def recording_folder(aid, folder_id: str):
+    """The folder a recording goes into. "recordings" is the top folder named Recordings, made the first time it is needed."""
+    rows = store.folder_rows(aid)
+    if folder_id == 'recordings':
+        home = next((r['id'] for r in rows if r['name'] == 'Recordings' and not r['parent_id']), None)
+        return home or store.add_folder(aid, 'Recordings')
+    return int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in rows} else None
+
+
 @app.post('/analysis/{aid}/recordings')
 def recording_save(aid: AnalysisId, sentences: str = Form('[]'), name: str = Form(''), folder_id: str = Form(''), recorded: str = Form(''),
                    seconds: str = Form(''), digest: str = Form(''), audio: UploadFile = File(None)):
     """Keeps one recording in the app (its sound, name, folder and transcript) and adds its messages to the check. Answers the page's script with JSON."""
     if not store.get_analysis(aid):
-        return JSONResponse({'error': 'That community was not found.'}, status_code=404)
+        return JSONResponse({'error': 'That environment was not found.'}, status_code=404)
     try:
         listed = json.loads(sentences)
     except ValueError:
@@ -2661,11 +3393,11 @@ def recording_save(aid: AnalysisId, sentences: str = Form('[]'), name: str = For
     digest = digest.lower()
     if not isinstance(listed, list) or not re.fullmatch(r'[0-9a-f]{64}', digest):
         return JSONResponse({'error': 'The recording could not be read.'}, status_code=400)
-    folder = int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in store.folder_rows(aid)} else None
     old = recordings.find(aid, digest)
     if old:
         url = f'/analysis/{aid}/recordings/{old["id"]}'
         return JSONResponse({'name': old['name'], 'url': url, 'next': url, 'note': 'This recording is already saved.'})
+    folder = recording_folder(aid, folder_id)
     title = recordings.unique_name(aid, file_label(name.strip() or 'Recording'))
     sound = audio.file.read(recordings.MAX_AUDIO_BYTES + 1) if audio is not None else b''
     mime = (audio.content_type or '').split(';')[0].strip().lower() if audio is not None else ''
@@ -2733,30 +3465,33 @@ def recording_edit(aid: AnalysisId, rid: int, name: str = Form(''), folder_id: s
         return redirect(here, 'Wait for the current task to finish before changing the recording.')
     if name.strip() and file_label(name.strip()) != rec['name']:
         recordings.rename(aid, rid, file_label(name.strip()))
-    recordings.move(aid, rid, int(folder_id) if folder_id.isdigit() and int(folder_id) in {r['id'] for r in store.folder_rows(aid)} else None)
+    recordings.move(aid, rid, recording_folder(aid, folder_id))
     return redirect(here, 'Saved.')
 
 
 @app.post('/analysis/{aid}/recordings/{rid}/include')
-def recording_include(aid: AnalysisId, rid: int):
+def recording_include(aid: AnalysisId, rid: int, to: str = Form('')):
     rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
     if not rec:
         return not_found()
     here = f'/analysis/{aid}/recordings/{rid}'
     if store.active_job(aid):
         return redirect(here, 'Wait for the current task to finish before adding it.')
-    return redirect(here, into_check(aid, rec))
+    said = into_check(aid, rec)
+    if to == 'analytics' and recordings.in_analysis(aid, rec['name']):      # "Send to analytics" on the Live page goes on there
+        return redirect(f'/analysis/{aid}/analytics', said)
+    return redirect(here, said)
 
 
 @app.post('/analysis/{aid}/recordings/{rid}/delete')
-def recording_delete(aid: AnalysisId, rid: int):
+def recording_delete(aid: AnalysisId, rid: int, to: str = Form('')):
     rec = recordings.get(aid, rid) if store.get_analysis(aid) else None
     if not rec:
         return not_found()
     if store.active_job(aid):
         return redirect(f'/analysis/{aid}/recordings/{rid}', 'Wait for the current task to finish before deleting it.')
     recordings.delete(aid, rid)
-    return redirect(f'/database?open={aid}', f'Deleted "{rec["name"]}".')
+    return redirect('/soon/live' if to == 'live' else f'/database?open={aid}', f'Deleted "{rec["name"]}".')
 
 
 @app.get('/whisper-models/{path:path}')
@@ -2894,7 +3629,7 @@ def cleared_message(units, had_results):
         return 'There was no evidence to delete.'
     gone = f'{units:,} communication unit{"" if units == 1 else "s"}'
     if had_results:
-        gone += ' and every result built from them (ratings, guidance, Vibe Check, report, PDF and CSV)'
+        gone += ' and results built from them (ratings, guidance, Vibe Check, report, PDF and CSV)'
     return f'Deleted {gone}. The analysis details and the numbers of earlier checks (scores and counts, never messages, names or file names) are kept, so trends survive a re-upload.'
 
 
@@ -2929,6 +3664,11 @@ def start_job(aid, kind):
     if not a:
         return not_found()
     destination = f'/analysis/{aid}/workspace'
+    if engine_locked() and a['engine']:                                 # a choice made earlier is not this person's to keep
+        usual = forced_engine(a)
+        if usual != a['engine'] and (a['cloud_ok'] or not cloud.is_cloud(usual)):
+            store.update_analysis(aid, engine=usual)
+            a = store.get_analysis(aid)
     if not store.count_units(aid):
         return redirect(destination, 'Add some communication to analyze first.')
     period = store.period_coverage(a)
@@ -2936,18 +3676,17 @@ def start_job(aid, kind):
         return redirect(destination, f'All {period["total"]:,} communication units are dated outside the review period '
                                      f'({report.period_span(period)}). Change the time frame in the New check, or choose all dates.')
     if rules.is_rules(a['engine']):
-        pass                                                                                   # word lists need nothing to be ready
+        pass                                                                                   # only the sample data and old checks hold it: nobody can pick it any more
     elif cloud.is_cloud(a['engine']):
         if not cloud.available(a['engine']):
-            return redirect(destination, 'That engine is not available here, so it cannot run. Choose another engine.')
+            return redirect(destination, engine_words('That engine is not available here, so it cannot run. Choose another engine.'))
     elif not local_model_ready(a['engine']):
         return redirect(destination, 'The model is still preparing. Please retry shortly.')
     gate = licence_gate()
     if gate is not None:
         wanted = gate.st.get('engine')
         if not licence.engine_allowed(wanted, a['engine']):
-            names = {'claude': 'Claude', 'claude_login': 'Claude login', 'openai_login': 'OpenAI login', 'ollama': 'Ollama'}
-            return redirect(destination, 'Your organisation may use: ' + ', '.join(names.get(k, k) for k in sorted(licence.engines_of(wanted))) + '. Choose one of those engines for this check.')
+            return redirect(f'/analysis/{aid}/analytics?step=4', 'Press Go to run the analysis again.' if not research() else 'Your plan does not include the engine set in Settings. Choose another there.')
     with JOB_LOCK:
         if store.active_job(aid):
             return redirect(destination, 'A task is already in progress.')
@@ -3011,6 +3750,7 @@ def job_status(aid: AnalysisId):
         job.pop('result', None)
         a = store.get_analysis(aid)
         job['progress'] = progress_of(job)
+        job = plain_job(job)
     return JSONResponse(job or {})
 
 
@@ -3031,7 +3771,7 @@ def report_page(request: Request, aid: AnalysisId):
     if built and not built['has_results']:          # nothing analysed yet: the Results page says so and leads to the first analysis
         return redirect(f'/analysis/{aid}/results')
     ctx = report_context(aid, 'report')
-    return render(request, 'report.html', **ctx)
+    return render(request, 'report.html', **ctx, **run_extras(aid))
 
 
 def track_views(ms, only=None, de=None, black=None, green=None, conflict=True):
@@ -3106,7 +3846,7 @@ def results_page(request: Request, aid: AnalysisId):
         return render(request, 'results.html', home=home, rid=aid, aid=aid, a=a, rnav=[], assets='', flagged_n=0, answers_n=0, units_n=store.count_units(aid))
     ctx = results_context(aid)
     flagged_n = len((ctx['vibe'] or {}).get('flagged') or []) if ctx.get('vibe') and ctx['vibe'].get('status') == 'ok' else 0
-    return render(request, 'results.html', home=home, rid=aid, flagged_n=flagged_n, answers_n=len(ctx.get('answers') or []), rnav=results_nav(aid, ctx, 'overview'), scope=store.scope(aid), **ctx)
+    return render(request, 'results.html', home=home, rid=aid, flagged_n=flagged_n, answers_n=len(ctx.get('answers') or []), rnav=results_nav(aid, ctx, 'overview'), scope=store.scope(aid), **ctx, **run_extras(aid, a))
 
 
 @app.get('/analysis/{aid}/results/{screen}', response_class=HTMLResponse)
@@ -3129,9 +3869,6 @@ def results_screen(request: Request, aid: AnalysisId, screen: str, compare: str 
         if view == 'passive' and not ctx.get('measures'):
             view = 'overview'
         extra['sview'] = view
-        fam = ctx.get('families') or []
-        extra['family_figure'] = vibe_check.figure(lambda w: dashboard.hbars([(f['name'], f['avg_fas'], {'Positive': 'green', 'Tense': 'warn', 'Toxic': 'crit'}.get(f['name'], 'pos'), f"{f['avg_fas']:.1f} · strongest {f['top']}") for f in fam],
-                                                                          title='Average FAS', desc='The average strength (FAS, 0 to 100) of the tones in each family: Positive, Tense and Toxic.', width=w, sort=False)) if fam else ''
         if view == 'phases':
             ph = sentiment_phases.build(store.rated_text_units(aid))
             extra['ph'] = ph
@@ -3213,9 +3950,9 @@ def frame_context(aid, ctx, by, tf, gap):
         de, black, green = r['de'], r['black'], r['green']
     timed = ms['m'].get('basis') == 'time'
     n_inc = len(incidents.find(store.rated_text_units(aid), gap))
-    options = [('time', 'By timeframe', timed, 'Needs times on the messages. This chat has none.'),
-               ('messages', 'By messages', True, ''),
-               ('incident', 'By incident', n_inc >= 2, 'Needs at least two incidents. This chat has ' + ('one.' if n_inc == 1 else 'none.'))]
+    options = [('time', 'Timeframe', timed, 'Needs times on the messages. This chat has none.'),
+               ('messages', 'Messages', True, ''),
+               ('incident', 'Incident', n_inc >= 2, 'Needs at least two incidents. This chat has ' + ('one.' if n_inc == 1 else 'none.'))]
     pick = {'options': options, 'by': r['by'], 'asked': by if by in ('time', 'incident') else 'time', 'tf': tf if tf in (timeframes.MSG_SIZES if r['by'] == 'messages' else timeframes.SIZES) else 0, 'frames': timeframes.MSG_FRAMES if r['by'] == 'messages' else timeframes.FRAMES, 'used': r['used'], 'bumped': r['bumped'], 'note': r['note'],
             'used_name': (f"{r['used']} messages" if r['by'] == 'messages' else timeframes.frame_name(r['used'])) if r['used'] else '', 'timed': timed, 'gaps': incidents.GAPS, 'gap': gap}
     return dict(ms, m=r['m']), de, black, green, pick
@@ -3247,7 +3984,7 @@ def detail_page(request, aid, page, *, attrs, title, kind, blurb, parent=None):
         not_found()
     metrics = [m for m in analysis.metrics_for(aid) if m['attribute'] in attrs]
     if not metrics:
-        raise PageError(404, 'No results yet', 'Run a check on the community page to rate the messages first.', back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
+        raise PageError(404, 'No results yet', 'Run a check on the environment page to rate the messages first.', back=(f'/analysis/{aid}/workspace', 'Open the workspace'))
     rows, total, pages, page = detail.comments(aid, attrs, page)
     figure_html, figure_note = detail.chart(aid, attrs, title)
     rated = metrics[0]['n']
@@ -3313,7 +4050,7 @@ async def progress_add(aid: AnalysisId, request: Request):
 
 @app.get('/analysis/{aid}/report.pdf')
 def report_pdf(aid: AnalysisId):
-    ctx = report_context(aid, 'report')
+    ctx = {**report_context(aid, 'report'), **run_extras(aid)}
     data = report_export.pdf(ctx, BASE_DIR)
     return StreamingResponse(io.BytesIO(data), media_type='application/pdf',
                              headers={'Content-Disposition': f'attachment; filename="FelixaPhantom_Report_{aid}.pdf"'})
@@ -3342,7 +4079,7 @@ def flagged_csv(aid: AnalysisId, kind: str = '', level: str = '', source: str = 
 
 @app.get('/analysis/{aid}/export')
 def export(aid: AnalysisId):
-    ctx = report_context(aid, 'export')
+    ctx = {**report_context(aid, 'export'), **run_extras(aid)}
     out = io.StringIO()
     csv.writer(out).writerows(report.csv_rows(ctx))
     return StreamingResponse(io.BytesIO(out.getvalue().encode('utf-8-sig')), media_type='text/csv; charset=utf-8',

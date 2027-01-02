@@ -106,7 +106,7 @@
     var codeBox = document.getElementById('lic-code'), pausedBox = document.getElementById('lic-paused'), why = document.getElementById('lic-why');
     var token = function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
     var setupBox = document.getElementById('lic-setup'), trialBox = document.getElementById('lic-trial'), loginBox = document.getElementById('lic-login');
-    var SCREENS = ['lic-setup', 'lic-trial', 'lic-code', 'lic-member', 'lic-passcode', 'lic-forgot', 'lic-ask', 'lic-wait', 'lic-lost', 'lic-login', 'lic-pk', 'lic-paused'];
+    var SCREENS = ['lic-setup', 'lic-trial', 'lic-code', 'lic-member', 'lic-passcode', 'lic-forgot', 'lic-ask', 'lic-wait', 'lic-lost', 'lic-login', 'lic-pk', 'lic-paused', 'lic-terms'];
     var hideScreens = function () {
       choose.hidden = true; SCREENS.forEach(function (id) { var e = document.getElementById(id); if (e) { e.hidden = true; } });
       if (typeof poll !== 'undefined' && poll) { clearInterval(poll); poll = null; }
@@ -124,6 +124,44 @@
       msg.textContent = 'Access paused'; why.textContent = text || 'Access is paused.';
       document.getElementById('lic-backup').hidden = !blobAvailable;
     };
+    /* The Felixa agreement, accepted once before the workspace opens. The words come from the master exactly as written. */
+    var showTerms = function (t, blob) {
+      hideScreens(); msg.textContent = '';
+      var box = document.getElementById('lic-terms'), mail = document.getElementById('tm-mail'), go = document.getElementById('tm-go');
+      var list = document.getElementById('tm-boxes'), notes = document.getElementById('tm-notes');
+      var ticks = function () { return Array.prototype.slice.call(list.querySelectorAll('input:not([data-optional])')); };
+      /* the optional answer about training is kept where static/share.js looks for it; one "yes" given before is never undone here */
+      var kept = function () { try { return JSON.parse(localStorage.getItem('phantom.contrib') || 'null') || {}; } catch (e) { return {}; } };
+      var sharing = function () { var s = kept(); return s.answer === 'yes' && !!s.token; };
+      var keep = function (a) {
+        if (!a && sharing()) { return; }
+        try { localStorage.setItem('phantom.contrib', JSON.stringify(a ? { answer: 'yes', install_id: a.install_id, token: a.token } : { answer: 'no' })); } catch (e) { /* no storage */ }
+      };
+      var ready = function () { go.disabled = !(ticks().every(function (c) { return c.checked; }) && (mail.hidden || /\S@\S+\.\S/.test(mail.value))); };
+      document.getElementById('tm-intro').textContent = t.intro; list.textContent = ''; notes.textContent = '';
+      var addBox = function (b, name) {
+        var row = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), a = document.createElement('a');
+        row.className = 'tm-box'; c.type = 'checkbox'; c.name = name; c.onchange = ready;
+        s.textContent = b.text; a.href = b.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read';
+        s.appendChild(a); row.appendChild(c); row.appendChild(s); list.appendChild(row);
+        return c;
+      };
+      t.boxes.forEach(function (b) { addBox(b, b.key); });
+      var opt = null;
+      if (t.training) { opt = addBox(t.training, 'training'); opt.setAttribute('data-optional', ''); }
+      t.notes.forEach(function (n) { var p = document.createElement('p'); p.textContent = n; notes.appendChild(p); });
+      mail.hidden = !!t.email; mail.oninput = ready; ready(); box.hidden = false;
+      document.getElementById('tm-back').onclick = function () { box.hidden = true; showSignIn(); };
+      go.onclick = function () {
+        var boxes = {}; ticks().forEach(function (c) { boxes[c.name] = c.checked; });
+        var share = opt && opt.checked ? t.training.hash : '';
+        go.disabled = true; msg.textContent = '';
+        fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': token() }, body: JSON.stringify({ sharing: sharing(), boxes: boxes, email: mail.value.trim(), training: share }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.error || 'Something went wrong. Try again.'); } if (opt) { keep(j.training); } }); })
+          .then(function () { box.hidden = true; start(blob); })
+          .catch(function (e) { msg.textContent = e.message; ready(); });
+      };
+    };
     var tries = 0;
     var start = function (blob) {
       msg.textContent = 'Opening your workspace.'; choose.hidden = true;
@@ -133,6 +171,7 @@
         .then(function (x) {
           if (x.ok) { location.href = safeNext(); return; }
           if (licensed && x.status === 401 && x.j && x.j.error === 'code_needed') { try { localStorage.removeItem(KEY); } catch (e) {} askCode('Enter the code the Felixa team sent you.'); return; }
+          if (licensed && x.status === 409 && x.j && x.j.error === 'terms_needed') { showTerms(x.j.terms, blob); return; }
           if (licensed && x.status === 402) { get('workspace').then(function (b) { pendingBlob = b || null; showPaused(x.j.status && x.j.status.message, !!b); }); return; }
           if (licensed && x.status === 503 && tries < 6) { tries += 1; msg.textContent = ((x.j && x.j.error) || 'The Felixa team cannot be reached.') + ' Trying again.'; setTimeout(function () { start(blob); }, 5000); return; }          /* the saved activation stays */
           show((x.j && x.j.error) || 'The workspace could not be opened.');
@@ -228,6 +267,7 @@
       };
       document.getElementById('su-go').addEventListener('click', showTrial);
       document.getElementById('su-req').addEventListener('click', function () { askAccess(); });
+      document.getElementById('mem-trial').addEventListener('click', function () { document.getElementById('su-go').click(); });
       document.getElementById('mem-req').addEventListener('click', function () { askAccess(); });                 /* "Request access" on the sign-in page: the shared request form */
       document.getElementById('su-back').addEventListener('click', function () { askSetup(); });
       document.getElementById('mem-back').addEventListener('click', function () { codeFrom = 'signin'; askCode(''); });         /* "I have a code" on the sign-in page (member.js also shows the code box) */
@@ -254,16 +294,57 @@
         hideScreens(); msg.textContent = ''; loginBox.hidden = false;
         document.getElementById('lg-mail').value = trialCtx ? trialCtx.email : ''; document.getElementById('lg-skip').hidden = true; document.getElementById('lg-pw').focus();
         document.getElementById('lg-skip').onclick = function () { trialCtx = null; signedIn(tok); };
+        var pwBox = document.getElementById('lg-pw'), bar = document.getElementById('lg-bar'), eye = document.getElementById('lg-eye'), agree = document.getElementById('lg-agree'), go = document.getElementById('lg-go'), wording = null;
+        pwBox.oninput = function () { bar.style.setProperty('--w', Math.min(100, pwBox.value.length / 12 * 100) + '%'); };
+        eye.onclick = function () { var hide = pwBox.type === 'password'; pwBox.type = hide ? 'text' : 'password'; eye.title = hide ? 'Hide password' : 'Show password'; eye.setAttribute('aria-label', eye.title); };
+        document.getElementById('lg-about').hidden = true; agree.textContent = '';
+        var ticks = function () { return Array.prototype.slice.call(agree.querySelectorAll('input:not([data-optional]):not(.allbox)')); };
+        var ready = function () { var on = ticks().every(function (c) { return c.checked; }), a = agree.querySelector('.all input'); if (a) { var o = agree.querySelector('input[data-optional]'); a.checked = on && ticks().length > 0 && (!o || o.checked); } go.disabled = !!wording && !on; };
+        var kept = function () { try { return JSON.parse(localStorage.getItem('phantom.contrib') || 'null') || {}; } catch (e) { return {}; } };
+        fetch('/vault/terms-text', { credentials: 'same-origin', headers: { 'X-Phantom-Licence': tok } }).then(function (r) { return r.ok ? r.json() : { needed: false }; }).then(function (t) {
+          if (!t.needed) { return; }
+          wording = t;
+          var all = document.createElement('label'), allBox = document.createElement('input'), allText = document.createElement('span');
+          all.className = 'ck all'; allBox.type = 'checkbox'; allText.textContent = 'Tick all';
+          allBox.className = 'allbox'; allBox.onchange = function () { Array.prototype.slice.call(agree.querySelectorAll('input:not(.allbox)')).forEach(function (c) { c.checked = allBox.checked; }); ready(); };
+          all.appendChild(allBox); all.appendChild(allText); agree.appendChild(all);
+          var rows = t.boxes.map(function (b) { return [b.key, b.text, b.url, false]; });
+          if (t.training) { rows.push(['training', t.training.text, t.training.url, true]); }
+          rows.forEach(function (x) {
+            var l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), a = document.createElement('a');
+            l.className = 'ck'; c.type = 'checkbox'; c.name = x[0]; c.onchange = ready; if (x[3]) { c.setAttribute('data-optional', ''); }
+            s.textContent = x[1]; a.href = x[2]; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Read'; a.className = 'rd'; a.textContent = '\u2197';
+            l.appendChild(c); l.appendChild(s); l.appendChild(a); agree.appendChild(l);
+          });
+          Array.prototype.slice.call(agree.querySelectorAll('input')).forEach(function (c) { c.checked = true; });
+          var about = document.getElementById('lg-about'); about.hidden = false; about.title = t.notes.join(' '); ready();
+        }).catch(function () {});
+        var accept = function () {
+          if (!wording) { return Promise.resolve(true); }
+          var boxes = {}; ticks().forEach(function (c) { boxes[c.name] = c.checked; });
+          var opt = agree.querySelector('input[data-optional]'), share = opt && opt.checked && wording.training ? wording.training.hash : '';
+          var sharing = kept().answer === 'yes' && !!kept().token;
+          return fetch('/vault/terms', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': tok }, body: JSON.stringify({ sharing: sharing, boxes: boxes, email: document.getElementById('lg-mail').value, training: share }) })
+            .then(function (r) { return r.json().then(function (j) {
+              if (!r.ok) { msg.textContent = j.error || 'Something went wrong. Try again.'; return false; }
+              if (opt) { try { if (j.training) { localStorage.setItem('phantom.contrib', JSON.stringify({ answer: 'yes', install_id: j.training.install_id, token: j.training.token })); } else if (!sharing) { localStorage.setItem('phantom.contrib', JSON.stringify({ answer: 'no' })); } } catch (e) { /* no storage */ } }
+              return true;
+            }); });
+        };
         loginBox.onsubmit = function (e) {
           e.preventDefault();
-          var pw = document.getElementById('lg-pw').value, go = document.getElementById('lg-go');
-          if (!pw) { msg.textContent = 'Choose a password.'; return; }
+          var pw = pwBox.value;
+          if (pw.length < 12) { msg.textContent = 'Use a password of at least 12 characters.'; return; }
+          if (wording && !ticks().every(function (c) { return c.checked; })) { msg.textContent = 'Tick the three boxes to continue.'; return; }
           go.disabled = true; msg.textContent = 'Saving.';
           fetch('/vault/member/setup', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Phantom-Licence': tok }, body: JSON.stringify({ password: pw }), credentials: 'same-origin' })
             .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
             .then(function (x) {
+              if (x.ok && x.j.ok) {
+                pwBox.value = ''; msg.textContent = '';
+                return accept().then(function (ok) { if (ok) { trialCtx = null; signedIn(tok); } else { go.disabled = false; document.getElementById('lg-skip').hidden = false; } });
+              }
               go.disabled = false;
-              if (x.ok && x.j.ok) { document.getElementById('lg-pw').value = ''; trialCtx = null; signedIn(tok); return; }
               msg.textContent = (x.j && x.j.error) || 'The login could not be saved.';
               if (x.status === 409) { document.getElementById('lg-skip').hidden = false; }
             })
@@ -447,6 +528,44 @@
   setInterval(sync, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { sync(); } });
   window.addEventListener('pagehide', sync);
+  /* Settings, Backup: the workspace as one file in the person's own hands, and back again */
+  var backup = document.querySelector('[data-backup]');
+  if (backup) {
+    var part = function (n) { return backup.querySelector('[data-backup-' + n + ']'); };
+    var say = function (t) { part('msg').textContent = t || ''; };
+    var chosen = null;
+    var download = function (again) {
+      return fetch('/vault/export?download=1', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+        if (r.status === 401 && !again) { return reopen().then(function (ok) { if (!ok) { throw new Error('closed'); } return download(true); }); }
+        if (!r.ok) { throw new Error('refused'); }
+        return r.blob().then(function (b) {
+          var a = document.createElement('a'), url = URL.createObjectURL(b);
+          a.href = url; a.download = 'phantom-backup-' + new Date().toISOString().slice(0, 10) + '.zip';
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          say('Backup saved to your downloads.');
+        });
+      });
+    };
+    var restore = function (file) {
+      if (busy) { setTimeout(function () { restore(file); }, 300); return; }
+      busy = true;                                     /* no copy of the old workspace may land on top of the restored one */
+      say('Restoring ...');
+      var headers = {}, licence = ''; try { licence = localStorage.getItem('phantom.licence') || ''; } catch (e) { /* no storage */ }
+      if (licence) { headers['X-Phantom-Licence'] = licence; }
+      var back = function (why) { return reopen().then(function () { busy = false; say(why); }); };          /* the file was refused: this device's own copy is opened again */
+      fetch('/vault/open', { method: 'POST', body: file, credentials: 'same-origin', headers: headers })
+        .then(function (r) {
+          if (r.ok) { return put('workspace', file).then(function () { location.reload(); }); }
+          return r.json().then(function (j) { return back(r.status === 400 || r.status === 413 ? j.error : 'The backup could not be restored. Try again.'); });
+        })
+        .catch(function () { return back('The backup could not be restored. Try again.'); });
+    };
+    part('get').addEventListener('click', function () { say('Preparing the backup ...'); download(false).catch(function () { say('The backup could not be made. Reload the page and try again.'); }); });
+    part('put').addEventListener('click', function () { part('file').click(); });
+    part('file').addEventListener('change', function () { chosen = this.files[0] || null; this.value = ''; if (chosen) { say(''); part('ask').hidden = false; } });
+    part('yes').addEventListener('click', function () { part('ask').hidden = true; if (chosen) { restore(chosen); } });
+    part('no').addEventListener('click', function () { part('ask').hidden = true; chosen = null; });
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-vault-close]');
     if (!b) { return; }

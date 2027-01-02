@@ -17,6 +17,7 @@ from reportlab.platypus import CondPageBreak, Flowable, Image, KeepTogether, Pag
 import analysis
 import bei_charts
 import measures_export
+import workplace
 from vibe_check import pdf_flowables
 from vibe_check.charts import W as CHART_W
 from vibe_check.charts import pdf_safe, to_drawing
@@ -174,9 +175,14 @@ def pdf(ctx, base: Path) -> bytes:
     if ctx['period_text']:
         story.append(p(ctx['period_text']))
     if ctx['goals'] or a['goal_text']:
-        story.append(p('Goals: ' + ', '.join(ctx['goals'] + ([a['goal_text']] if a['goal_text'] else []))))
+        story.append(p('Goals: ' + ', '.join([workplace.shown_goal(g) for g in ctx['goals']] + ([a['goal_text']] if a['goal_text'] else []))))
     story.append(p('Evidence-based working report. Ratings come from a language model and need review before anyone acts on them.'))
     story += [p(f'**{title}: not available.** {reason}') for title, reason in ctx['gaps']]      # a part with no results is said so, not left out silently
+    used, marks = ctx.get('used'), ctx.get('marks')
+    if used:
+        story.append(p('Settings used: ' + '; '.join(f'{label}: {value}' for label, value in used['rows']) + '. ' + ' '.join(used['notes']), 'BeiSmall'))
+    if marks and marks['count']:
+        story.append(p(f'Breaks policy: {marks["count"]} candidate match{"" if marks["count"] == 1 else "es"} ({marks["confirmed"]} confirmed by a person).', 'BeiSmall'))
     contact = os.getenv('FELIXA_REPORT_CONTACT', '').strip()
     contact_line = p(contact, 'BeiContact') if contact else None
     art = _cover_artwork(base / 'static' / 'report_cover.png')
@@ -194,7 +200,7 @@ def pdf(ctx, base: Path) -> bytes:
         page('Your questions answered')
         story.append(p('These answers use only the numbers in this report. Each says what the messages show and what they cannot tell.', 'BeiSmall'))
         for ans in ctx['answers']:
-            block = [p(ans['question'], 'BeiSub'), p('**' + ans['verdict'] + '**')]
+            block = [p(workplace.shown_goal(ans['question']), 'BeiSub'), p('**' + ans['verdict'] + '**')]
             block += [p('• ' + x) for x in ans['points']]
             block.append(p(ans['caution'], 'BeiSmall'))
             story += [KeepTogether(block[:3])] + block[3:]
@@ -241,8 +247,6 @@ def pdf(ctx, base: Path) -> bytes:
     if ctx['evidence']:
         story.append(p('Evidence loaded', 'BeiSub'))
         table([['Source', 'Type', 'Units']] + [[e['source_label'], e['source_type'], fmt_int(e['n'])] for e in ctx['evidence']], [296, 98, 98], tight=True)
-    if a['model_used']:
-        story.append(p(f'Model: {a["model_used"]}.', 'BeiSmall'))      # under the evidence it rated: after the method text it was left alone on a last page
     # The method is one block: it stays on the page of the evidence when all of it fits (up to about five sources), else it moves to the next page whole, so that
     # the last entry never lands alone on a page of its own. An entry is read whole: its heading and text never part.
     method = [p('How this report works', 'BeiSub')] + [KeepTogether([p(heading, 'BeiMethodHead'), p(text, 'BeiMethod')]) for heading, text in analysis.HOW_IT_WORKS]

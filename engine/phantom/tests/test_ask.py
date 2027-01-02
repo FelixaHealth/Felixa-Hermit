@@ -45,7 +45,7 @@ class Ask(AppCase):
         self.assertIn('Start with this', r['text'])
         self.assertEqual(r['pages'][0][1], f'/analysis/{self.aid}/results/alerts')
         r = self.post('Is it better since the last check?').json()
-        self.assertIn('Since the last check', r['text'])
+        self.assertIn('last check', r['text'])                                          # short chats: the answer says they are too short to compare
         r = self.post('what does empathy mean').json()
         self.assertIn('Empathy is', r['text'])
         self.assertEqual(r['pages'][0][1], f'/analysis/{self.aid}/track/empathy')
@@ -163,13 +163,13 @@ class Ask(AppCase):
         r = self.client.get('/ask')
         self.assertEqual((r.status_code, r.headers['location'].split('?')[0]), (303, f'/analysis/{self.aid}/ask'))
         chat = self.client.get(f'/analysis/{self.aid}/ask').text
-        for needle in ('data-ask', 'What should I do first?', 'Nothing you type here is kept', '/static/ask.js'):
+        for needle in ('data-ask', 'What should I do first?', '/static/ask.js'):
             self.assertIn(needle, chat)
         self.assertNotIn('coming next', chat)
         self.store.delete_everything()
         empty = self.client.get('/ask')
         self.assertEqual(empty.status_code, 200)
-        self.assertIn('Create a community first', empty.text)
+        self.assertIn('Create an environment first', empty.text)
 
 
 if __name__ == '__main__':

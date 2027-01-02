@@ -10,6 +10,7 @@ import re
 
 import prices
 import config
+import vault
 
 # ---- the choices -----------------------------------------------------------------------
 ENVIRONMENTS = [('Online community', 'A forum, server or group that people join online'),
@@ -42,7 +43,12 @@ GOAL_OPTIONS = ['Is my community healthy?', 'Why are people leaving?', 'Why did 
 OTHER = 'Other'
 MAX_TEXT = 120
 
-SETUP_STEPS = [(1, 'Environment'), (2, 'Community'), (3, 'Area'), (4, 'Chat'), (5, 'You'), (6, 'Goals')]
+def shown_goal(goal):
+    """A goal as the pages word it. The stored text stays as it was: the analysis reads it."""
+    return 'Is my environment healthy?' if goal == 'Is my community healthy?' else goal
+
+
+SETUP_STEPS = [(1, 'Kind'), (2, 'Environment'), (3, 'Area'), (4, 'Chat'), (5, 'You'), (6, 'Goals')]
 CHECK_STEPS = [(1, 'Upload'), (2, 'Volume'), (3, 'Privacy'), (4, 'Time frame'), (5, 'Sensitivity'), (6, 'Engine')]
 
 VOLUMES = [100, 300, 1000, 3000]                 # the presets; "all of them" and a number the person types are always offered too
@@ -51,9 +57,49 @@ DEFAULT_VOLUME = 300
 
 SENSITIVITY_HELP = {
     'low': 'Treats banter and strong language as normal. Fits adult and gaming communities.',
-    'medium': 'A balanced bar for most communities and communities.',
+    'medium': 'A balanced bar for most environments.',
     'high': 'Flags any rude or negative tone. Fits children, families and formal settings.',
 }
+
+
+# ---- the audience of a community and the level it calls for (the same rule as Hermit) ----------
+# key, name, steps of caution it adds (None: always the strictest), the sentence that says why
+AGES = [
+    ('u13', 'Under 13', 2, 'Under 13 adds two steps of caution.'),
+    ('t', '13 to 17', 1, 'Ages 13 to 17 add one step of caution.'),
+    ('ad', '18+', 0, 'Ages 18+ add no caution.'),
+    ('unk', 'Unknown', None, 'Unknown age always means Strict.'),
+]
+AUDIENCE_ENVS = [
+    ('games', 'Games and play', 0, 'Games and play adds none, because banter and trash talk are normal there.'),
+    ('tech', 'Tech and business', 0, 'Tech and business adds none, because the talk is mostly calm.'),
+    ('learn', 'Learning and care', 1, 'Learning and care adds one step, because the people there need more protection.'),
+    ('talk', 'Talk and ideas', 0, 'Talk and ideas adds none, because heated debate is normal.'),
+    ('creative', 'Creative', -1, 'Creative takes one step off, because dark themes and role play are common.'),
+    ('social', 'Social', 0, 'Social adds none.'),
+    ('romantic', 'Romantic', 1, 'Romantic adds one step, because the people are close and what is said carries their shared history.'),
+    ('research', 'Research', 0, 'Research adds none, because the group is read to learn from it.'),
+    ('work', 'Workplace', 0, 'Workplace adds none, because the talk is mostly calm.'),
+    ('sec', 'Security forces', 1, 'Security forces adds one step, because the stakes are high.'),
+    ('other', 'Other', 1, 'An unknown setting adds one step.'),
+]
+AREA_ENV = {'Gaming': 'games', 'Cybersecurity': 'tech', 'IT and software': 'tech', 'Finance': 'tech', 'Customer service': 'work', 'Retail and e-commerce': 'work',
+            'Government and public sector': 'work', 'Education': 'learn', 'Healthcare': 'learn', 'Media and creators': 'creative'}
+LEVELS = ['low', 'medium', 'high']              # index = strictness
+
+
+def recommend(age, env):
+    """The level for this audience: every chat starts at medium, and the age group and the environment move it."""
+    add_age = next((a[2] for a in AGES if a[0] == age), None)
+    if add_age is None:
+        return 'high'
+    add_env = next((e[2] for e in AUDIENCE_ENVS if e[0] == env), 0)
+    return LEVELS[max(0, min(2, 1 + add_age + add_env))]
+
+
+def default_env(area, kind):
+    """Where the advice starts, from what the community said about itself when it was set up."""
+    return AREA_ENV.get(area or '') or ('work' if kind == 'Team' else 'social')
 
 
 # ---- reading the setup forms ------------------------------------------------------------
@@ -198,7 +244,7 @@ def tier(name):
     return 'Best' if 'opus' in name else 'Balanced' if 'sonnet' in name else 'Fastest'
 
 
-def engine_options(models, default, messages, volume, sources=1, cloud_models=(), cloud_ready=False, login_models=(), login_ready=False, openai_models=(), openai_ready=False, rules=False, avg_chars=None, codex_models=(), codex_ready=False):
+def engine_options(models, default, messages, volume, sources=1, cloud_models=(), cloud_ready=False, login_models=(), login_ready=False, openai_models=(), openai_ready=False, avg_chars=None, codex_models=(), codex_ready=False):
     """The engines to choose from, each with its estimate. `models` are what the local model server has downloaded: [{'name', 'details'}].
     The configured default comes first and is marked, whether or not it is downloaded yet. `cloud_models` are (id, name, about, seconds a
     call takes); they follow the local ones, and are marked not ready when the server has no key for them."""
@@ -217,7 +263,7 @@ def engine_options(models, default, messages, volume, sources=1, cloud_models=()
                 installed, billions = True, params_billions(name, installed_copy.get('details'))
         out.append({'name': name, 'label': name, 'kind': 'local', 'default': name == default, 'installed': installed, 'billions': billions,
                     'size': f'{billions:g}B parameters', 'estimate': estimate(messages, volume, billions, sources),
-                    'tag': 'Fastest' if billions <= 4 else 'Balanced' if billions <= 9 else 'Best', 'price': 'Free, runs on this computer', 'cost': 'Free'})
+                    'tag': 'Fastest' if billions <= 4 else 'Balanced' if billions <= 9 else 'Best', 'price': 'Free' if vault.enabled() else 'Free, runs on this computer', 'cost': 'Free'})
     for model, label, about, seconds in cloud_models:
         out.append({'name': 'claude:' + model, 'label': label, 'kind': 'cloud', 'default': False, 'installed': cloud_ready, 'billions': None,
                     'size': about, 'estimate': estimate(messages, volume, None, sources, per_call=seconds),
@@ -232,9 +278,6 @@ def engine_options(models, default, messages, volume, sources=1, cloud_models=()
         out.append({'name': 'codex:' + model, 'label': label, 'kind': 'codex', 'default': False, 'installed': codex_ready, 'billions': None,
                     'size': about, 'estimate': estimate(messages, volume, None, sources, per_call=seconds),
                     'tag': 'Balanced', 'price': 'Uses your ChatGPT plan, no key', 'cost': 'Included in your plan'})
-    if rules:
-        out.append({'name': 'rules:words', 'label': 'Word rules (no AI)', 'kind': 'rules', 'default': False, 'installed': True, 'billions': None,
-                    'size': 'Word lists, no language model', 'estimate': estimate(messages, volume, None, sources, per_call=0.02), 'tag': 'Fastest', 'price': 'Free, nothing leaves this computer', 'cost': 'Free'})
     for model, label, about, seconds in openai_models:
         out.append({'name': 'openai:' + model, 'label': label, 'kind': 'openai', 'default': False, 'installed': openai_ready, 'billions': None,
                     'size': about, 'estimate': estimate(messages, volume, None, sources, per_call=seconds),

@@ -29,14 +29,14 @@ def build(aid):
     rated_n = metrics[0]['n'] if metrics else 0
     units_n = store.count_units(aid)
     period = store.period_coverage(a)
-    scope_n = period['kept'] if period else units_n        # the units a run reads: those inside the review period, if one is set
+    scope_n = period['kept'] if period else store.count_chosen(aid)        # the units a run reads: those inside the review period, if one is set
     rated_total = (a['rated_units_total'] or scope_n) if metrics else scope_n       # the units there were when the signals were rated
     ctx = {
         'aid': aid, 'a': a, 'metrics': metrics, 'guidance': guidance, 'vibe': vibe, 'vibe_notice': notice, 'alongside': alongside.view(aid, vibe), 'felixa_flags': flags.build(aid, vibe) if metrics else None,
         'units_n': units_n, 'scope_n': scope_n, 'rated_n': rated_n, 'rated_total': rated_total,
         'sampled': bool(metrics) and rated_n < rated_total, 'added_since': max(0, scope_n - rated_total) if metrics else 0,
         'period': period, 'period_text': period_text(period),
-        'evidence': store.evidence_by_source(aid), 'families': bei_charts.family_summary(metrics),
+        'evidence': chosen_evidence(a), 'families': bei_charts.family_summary(metrics),
         'goals': [g for g in json.loads(a['goals_json'] or '[]') if g],
         'pathway': analysis.pathway(a), 'facts': [x for x in (a['subject_type'], a['person_role'], a['channel']) if x],
         'generated': datetime.date.today().isoformat(),
@@ -80,6 +80,13 @@ def period_text(period) -> str:
     if period['undated']:
         text += f' Kept: {units(period["undated"])} with no readable date.'
     return text
+
+
+def chosen_evidence(a) -> list:
+    """The sources the report's check reads: the ticked ones."""
+    listed = store.evidence_by_source(a['id'])
+    skip = store.skipped_sources(a)
+    return [e for e in listed if (e['source_label'], e['source_type']) not in skip] or listed
 
 
 def has_results(metrics, vibe) -> bool:
@@ -175,7 +182,7 @@ def _progress_rows(prog) -> list:
     if prog['toxicity']:
         rows += [[], ['Toxicity type', 'Instances over all runs']] + [[k, v] for k, v in prog['toxicity']]
     if fc:
-        rows += [[], ['Behaviour forecast'], ['Chance the community improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
+        rows += [[], ['Behaviour forecast'], ['Chance the environment improves', f'{fc["improve"]}%'], ['Chance toxicity increases', f'{fc["worsen"]}%'],
                  ['Confidence', f'{fc["confidence"]} ({fc["n_reports"]} reports)'], ['Caveat', fc['caveat']]]
         rows += [['Factor', f] for f in fc['factors']]
     advice = [['Prediction', _plain(x['text'])] for x in prog['predictions']]
@@ -186,8 +193,7 @@ def _progress_rows(prog) -> list:
 def csv_rows(ctx) -> list:
     """The report as rows: the same blocks as the page and the PDF, with each chart as its table and every text as a cell."""
     a, vibe = ctx['a'], ctx['vibe']
-    rows = [['Felixa Phantom analysis', ctx['aid']], ['Community', a['person_name']], ['Kind', a['subject_type']], ['Area', a['person_role']], ['Chat', a['channel']],
-            ['Model', a['model_used']],
+    rows = [['Felixa Phantom analysis', ctx['aid']], ['Environment', a['person_name']], ['Kind', a['subject_type']], ['Area', a['person_role']], ['Chat', a['channel']],
             ['Generated', ctx['generated']]]
     if ctx['period']:
         rows += [['Review period', period_span(ctx['period'])], ['Units left out (dated outside the period)', ctx['period']['outside']],
@@ -204,6 +210,7 @@ def csv_rows(ctx) -> list:
         rows += measures_export.csv_rows(ctx['measures'])
     for title, reason in ctx['gaps']:
         rows += [[title], ['Not available', reason], []]
+    rows += extra_rows(ctx)
     if vibe and vibe.get('status') == 'ok':
         mix = vibe['sentiment']
         rows.append(['Vibe Check'])
@@ -211,7 +218,7 @@ def csv_rows(ctx) -> list:
             rows.append(['Note', ctx['vibe_notice']])
         rows += [['Score (out of 10)', vibe['score']], ['Rating', vibe['label']], ['Sensitivity', vibe['sensitivity']],
                  ['Messages analysed', vibe['analyzed_n']], ['Sources', len(vibe['sources'])], ['Flagged messages', vibe['flagged_total']]]
-        rows += [[label, vibe[key]] for label, key in (('Vibe verdict', 'summary'), ('Community strengths', 'strengths'), ('Recommendations', 'recommendation'))
+        rows += [[label, vibe[key]] for label, key in (('Vibe verdict', 'summary'), ('Environment strengths', 'strengths'), ('Recommendations', 'recommendation'))
                  if vibe.get(key)]
         rows += [['Sentiment', 'Messages', 'Share'],
                  ['Friendly', mix['friendly'], f'{mix["pct"]["friendly"]}%'], ['Neutral', mix['neutral'], f'{mix["pct"]["neutral"]}%'],
@@ -229,6 +236,22 @@ def csv_rows(ctx) -> list:
     elif vibe:
         rows += [['Vibe Check'], ['Not run', vibe.get('reason', '')]]
     return [[csv_safe(c) for c in row] for row in rows]
+
+
+def extra_rows(ctx) -> list:
+    """The settings the check used and the policy matches, for the CSV."""
+    rows = []
+    used, marks = ctx.get('used'), ctx.get('marks')
+    if used:
+        rows += [['Settings used'], *[[label, value] for label, value in used['rows']], *[['About these settings', note] for note in used['notes']]]
+        if used['stale']:
+            rows.append(['About these settings', 'Changed since this check. Run it again to apply them.'])
+        rows.append([])
+    if marks and marks['items']:
+        rows += [['Breaks policy (candidates)', marks['count']], ['Policy', 'Answer', 'Message']]
+        rows += [[x['code'], x['state'] or 'not reviewed', x['text']] for x in marks['items']]
+        rows.append([])
+    return rows
 
 
 def summary_line(ctx) -> str:
