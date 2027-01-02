@@ -358,7 +358,7 @@
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
   const PERIODS = [["", "not set"], ["once", "per report"], ["month", "monthly"], ["year", "yearly"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
-  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["account", "Account"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
+  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["account", "Account"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]), CUSTOM = {};      // CUSTOM: cards a page adds to the row of cards (the folder adds its dates)
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
@@ -413,11 +413,11 @@
     }, "Reader"));
     return box;
   }
-  function limitsCard(r) {
+  function limitsForm(r) {
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true; const L = o.limits || {}, U = o.used || {}, ins = {};
     const g = el("div", "mx-fg3");
     for (const [k, t] of [["week", "Per 7 days"], ["month", "Per 30 days"], ["year", "Per 365 days"]]) { ins[k] = inp("number", L[k] == null ? "" : L[k], { min: "0", step: "1", placeholder: "no cap" }); g.append(field(t + " · used " + (U[k] || 0), ins[k])); }
-    box.append(cardTop("Limits"), g, msg);
+    box.append(el("h3", "mx-ctitle", "Reports included"), g, msg);
     box.append(saveRow(r, msg, (m2) => {
       const lim = {}; for (const k of Object.keys(ins)) { const v = ins[k].value === "" ? null : parseInt(ins[k].value, 10); if (v !== null && !(v >= 0)) return bad(m2, "A cap is a whole number or empty."); if (v !== (L[k] == null ? null : L[k])) lim[k] = v; }
       return Object.keys(lim).length ? { limits: lim } : bad(m2, "Nothing changed.");
@@ -480,6 +480,20 @@
         if (d.installs.length) pane.append(fold(r, "Devices", d.installs.length, dl));
       } else if (tab === "payments") {
         const lg = await get("api/license/admin/ledger?org_id=" + enc(r.id)), cur = lg.currency || o.currency || "USD", owed = lg.balance_cents > 0;
+        /* the invoice is calculated from the plan price, what was used in the last 30 days, the add-ons and the purchases; the limits it counts against sit right under it */
+        { const pr = await get("api/price?days=30").catch(() => null), bl = (pr && pr.billing) || {}, b = (bl.organizations || []).find((x) => x.id === r.id), bc = bl.currency || "USD", lines = [];
+          if (o.state !== "trial" && o.price_cents) lines.push(["Plan" + (o.price_period ? " · " + (PERW[o.price_period] || o.price_period) : ""), o.price_cents, o.currency || cur]);
+          if (b) { const env = b.environment || { cents: 0, searches: 0 }, use = b.usage_cents - env.cents; if (use > 0) lines.push(["Usage, last 30 days", use, bc]); if (env.cents) lines.push(["Environment setup · " + env.searches + " searches", env.cents, bc]); if (b.deciphier_cents) lines.push(["Decipher · " + b.deciphier_qty + " bought", b.deciphier_cents, bc]); }
+          const inv = el("div", "mx-inv"); inv.append(el("h3", "mx-ctitle", "Invoice"));
+          if (!lines.length) inv.append(el("p", "note", o.state === "trial" ? "Free during the trial." : "Nothing to invoice yet."));
+          const tot = {}; for (const [lab, c, cu] of lines) { const row = rowK(lab, ""); row.append(el("span", "mx-sub", money(c, cu))); inv.append(row); tot[cu] = (tot[cu] || 0) + c; }
+          for (const [cu, c] of Object.entries(tot)) { const row = rowK("Total", ""); row.classList.add("mx-tot"); row.append(el("b", "", money(c, cu))); inv.append(row); }
+          if (lines.length) inv.append(askBtn("need", "Send the invoice", "Send", async () => {
+            const m = await get("api/license/admin/mail?org_id=" + enc(r.id)), to = (m.to && m.to[0] && (m.to[0].email || m.to[0])) || o.contact_email; if (!to) throw new Error("This account has no e-mail address.");
+            const L = ["Invoice for " + o.org_name, ""]; for (const [lab, c, cu] of lines) L.push(lab + ": " + money(c, cu)); L.push(""); for (const [cu, c] of Object.entries(tot)) L.push("Total " + cu + ": " + money(c, cu)); L.push("", "The Felixa team");
+            await post("api/license/admin/mail", { org_id: r.id, to, subject: "Invoice from Felixa", body: L.join("\n") });
+          }, false, "Invoice sent."));
+          pane.append(inv, limitsForm(r)); }
         const top = rowK("Balance", owed ? "An open amount" : ""); top.append(el("span", "mx-pill " + (owed ? "" : "ok"), owed ? "owed " + money(lg.balance_cents, cur) : "paid up")); pane.append(top);
         const kind = el("select"); for (const [v, t] of [["payment", "Payment received"], ["charge", "Charge"], ["fee", "Fee"]]) { const op = el("option", "", t); op.value = v; kind.append(op); }
         const amt = inp("number", "", { min: "0.01", step: "0.01", placeholder: "Amount" }), lbl = inp("text", "", { maxLength: 120, placeholder: "What it is for" }), ext = inp("number", "", { min: "1", step: "1", placeholder: "Days" });
@@ -543,7 +557,7 @@
   }
   function pager(r, facts) {
     const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [];
-    const panes = { info: facts, plan: planCard(r), reader: readerCard(r), limits: limitsCard(r), account: accountCard(r) };
+    const panes = { info: facts, plan: planCard(r), reader: readerCard(r), account: accountCard(r) };
     const prev = el("button", "mx-pa"), next = el("button", "mx-pa"), box = el("span", "mx-sel"), sel = el("select", "mx-filter mx-pcs");
     prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous card"); next.setAttribute("aria-label", "Next card"); prev.title = "Previous"; next.title = "Next"; prev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; next.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
     const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };

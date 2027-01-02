@@ -31,7 +31,7 @@ class OrgFolder(Base):
         self.assertIn('id="odetail"', html); self.assertNotIn('id="otabs"', html); self.assertNotIn('id="opager"', html)
         for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
         self.assertIn("window.maccess.detail(ORG_ID, null, true)", js); self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js)
-        for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Billing"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
+        for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Billing"]', '["reader", "Reader"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for extra in ('card("dates", "Dates"', 'card("models", "Models"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
         self.assertIn("const fold = (r, title, n, list)", mjs)
         for title in ('fold(r, "Activity"', 'fold(r, "Devices"', 'fold(r, "People"', 'fold(r, "Requests"', 'fold(r, "Entries"', 'fold(r, "Purchases"', 'fold(r, "Sent"'): self.assertIn(title, mjs, title)      # long lists are always folded
@@ -60,7 +60,7 @@ class OrgFolder(Base):
             self.assertNotIn(gone, idx, gone)
         self.assertNotIn('"price", "Price"', menu); self.assertNotIn("price: 'v-price'", js)
         self.assertIn('id="orgtable"', idx); self.assertIn('id="orgs-foot"', idx); self.assertIn('id="pricesbox"', idx)       # the prices and the engine price list stay, in a box at the end of the Master page
-        for kept in ('id="p-save"', 'id="plist"', 'id="envs"'):
+        for kept in ('id="p-save"', 'id="plist"'):
             self.assertIn(kept, idx, kept)
         self.assertIn("function decorateOrgs", js); self.assertIn("'Monthly fee'", js)
         self.assertIn("data-id", read("app.js")); self.assertIn("orgs-rendered", read("app.js"))
@@ -336,8 +336,8 @@ class AccessTab(Base):
 
     def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
-        for card in ('["info", "Info"]', '["plan", "Plan"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["usage", "Usage"]', '["activity", "Activity"]', '["keys", "Keys"]'): self.assertIn(card, mjs, card)
-        for need in ("function planCard", "function readerCard", "function limitsCard", "function pager", 'ask(row, "Save"', "api/license/admin/set"): self.assertIn(need, mjs, need)
+        for card in ('["info", "Info"]', '["plan", "Plan"]', '["reader", "Reader"]', '["products", "Products"]', '["usage", "Usage"]', '["activity", "Activity"]', '["keys", "Keys"]'): self.assertIn(card, mjs, card)
+        for need in ("function planCard", "function readerCard", "function limitsForm", "function pager", 'ask(row, "Save"', "api/license/admin/set"): self.assertIn(need, mjs, need)
         self.assertIn("scroll-snap-type:x mandatory", css)
         for need in ("cardTop(\"Reader\")", '"products")', '"reader")', "GO(\"info\")"): self.assertIn(need, mjs, need)      # Features and Engine open their cards, each with a way back
         d = self.signup(); o = self.owner(); org = d["org_id"]
@@ -703,6 +703,13 @@ class AccessLists(Base):
         acct = js[js.index("  function accountList(r)"):js.index("  function accountCard(r)")]
         for need in ('"Edit"', '"Login AI"', '"Archive"', '"Remove"'): self.assertIn(need, acct, need)
         self.assertIn('["account", "Account"]', js)
+
+    def test_limits_sit_in_the_billing_card_with_an_invoice_and_environment_is_a_product(self):
+        js, pl, idx = read("maccess.js"), read("prodlist.js"), read("index.html")
+        self.assertNotIn('["limits", "Limits"]', js); self.assertIn("limitsForm(r)", js)
+        pay = js[js.index('} else if (tab === "payments") {'):js.index('} else if (tab === "products") {')]
+        for need in ('"Invoice"', "Send the invoice", "pane.append(inv, limitsForm(r))", '"Total"'): self.assertIn(need, pay, need)
+        self.assertIn('row("Environment setup"', pl); self.assertIn('addon: "environment"', pl); self.assertNotIn("Environment Setup, optional add-on", idx)
 
     def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
         js = read("billing.js")

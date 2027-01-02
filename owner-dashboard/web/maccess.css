@@ -203,3 +203,5 @@ html.mx-dark .mx-kt.go .mx-kb{color:#3ecf8e}html.mx-dark .mx-kt.bad .mx-kb{color
 
 .mx-psel{height:34px;min-width:0;max-width:112px;padding:0 6px;border-radius:10px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);color:var(--ink);font-family:inherit;font-weight:600;font-size:13px}html.mx-dark .mx-psel{background:linear-gradient(180deg,#221c12,#17140f);color:#f6f1e6}
 .mx-ar:has(.mx-psel){flex-wrap:wrap}.mx-ar:has(.mx-psel) .mx-ab{flex:1 1 100%;padding-bottom:0}.mx-ar:has(.mx-psel) .mx-ah{flex:1 1 100%;justify-content:flex-end;padding:0 0 8px}.mx-ah .mx-psel{flex:1 1 auto}
+.mx-inv{margin:0 0 12px}.mx-inv .mx-k{align-items:baseline}.mx-tot{border-top:1px solid rgba(255,194,26,.35);border-bottom:0}.mx-tot b{font-size:15px}.mx-form .mx-ctitle{margin:12px 0 6px}
+.mx-tot b{margin-left:auto}.mx-pane .mx-ctitle,.mx-form .mx-ctitle{color:var(--ink)}
