@@ -150,7 +150,7 @@ async function load() {
   }
   if (!window.maccess) return;
   const box = $("odetail"), keep = box.firstChild ? 0 : 1;
-  const d = await window.maccess.detail(ORG_ID);
+  const d = await window.maccess.detail(ORG_ID, null, true);
   if (!d) { say("This organization was not found.", true); return; }
   box.textContent = ""; box.append(d);
   const want = CARD_OF[location.hash.slice(1)]; if (want && keep) setTimeout(() => window.maccess.jump(want), 150);
