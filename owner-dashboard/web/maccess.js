@@ -175,6 +175,33 @@
     form.addEventListener("submit", async (ev) => { ev.preventDefault(); go.disabled = true; try { const body = { org_id: o.id, name: name.value, contact_email: mail.value }; if (!o.personal) body.region = reg.value; await post("api/license/admin/edit-org", body); d.close(); await load(); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; go.disabled = false; } });
     d.showModal(); name.focus(); name.select();
   }
+  /* the actions of one account as rows with names, for the folder: each row says what it does, asks once in the same row, and blinks when it needs you */
+  function actionRows(box, r) {
+    box.textContent = ""; if (r.standalone) return;
+    const o = r.o, again = async () => { await load(); }, has = (k) => r.needs.some((n) => n.kind === k);
+    const rows = [];
+    const add = (ic, label, sub, cls, run, extra) => rows.push({ ic, label, sub, cls: cls || "", run, extra });
+    if (r.pending) { const q0 = r.pending[0];
+      add(IC.check, "Approve request", "A request waits for your answer", "urg go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; });
+      add(IC.x, "Deny request", "The person is told no", "", (host, back) => ask(host, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)); }
+    if (o.state === "setup") add(IC.check, "Set up access", "Reader, functions, caps, plan and code are chosen in one window", "urg go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); });
+    if (!r.ownerOrg || o.suspended) add(o.suspended ? IC.play : IC.pause, o.suspended ? "Resume access" : "Pause access", o.suspended ? "Paused: every device is locked" : "Every device locks at its next check", o.suspended ? "need" : "", (host, back) => ask(host, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back));
+    add(IC.phone, "Devices" + (o.installs ? " · " + o.installs : ""), o.last_seen ? "Last seen " + day(o.last_seen) : "No device has opened the app yet", "", () => { if (GO) GO("devices"); });
+    add(IC.key, "New code", "Lets a person open the app: up to 5 times in 14 days", "", (host, back, row) => ask(host, "Make", async () => { const d = await post("api/license/admin/code", { org_id: o.org_id }); row.sub.textContent = "Code: " + d.code + ". Send it to the customer."; back(); }, back));
+    if (o.state === "trial") add(IC.clock, "Trial +7 days", o.trial_ends ? "Ends " + day(o.trial_ends) : "Gives the trial seven more days", has("ending") ? "need" : "", (host, back) => ask(host, "Extend", async () => { await post("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }); await again(); }, back));
+    if ((o.product || "hermit") === "hermit") add(IC.flask, "Login AI", o.testing ? "On: people may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing });
+    add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back));
+    add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); });
+    if (!r.ownerOrg) add(IC.trash, "Remove", has("removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", has("removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back));
+    for (const a of rows) {
+      const row = el("div", "mx-ar " + a.cls), b = el("button", "mx-ab"); b.type = "button";
+      const ic = el("span", "mx-aic"); ic.append(icon(a.ic)); const t = el("span", "mx-at"), nm = el("b", "", a.label), sub = el("small", "", a.sub); t.append(nm, sub); b.append(ic, t); row.sub = sub;
+      const host = el("span", "mx-ah"); if (a.extra && "sw" in a.extra) { const sw = el("i", "mx-asw" + (a.extra.sw ? " on" : "")); sw.append(el("i")); host.append(sw); }
+      const back = () => { host.textContent = ""; if (a.extra && "sw" in a.extra) { const sw = el("i", "mx-asw" + (a.extra.sw ? " on" : "")); sw.append(el("i")); host.append(sw); } };
+      b.addEventListener("click", () => { if (host.querySelector(".mx-conf")) return; a.run(host, back, row); });
+      row.append(b, host); box.append(row);
+    }
+  }
   async function toggle(r) {
     OPEN = OPEN === r.id ? null : r.id; TAB = "usage"; PAGE = 0; draw();
     if (OPEN && !r.standalone && r.needs.some((n) => n.hot && ["user", "phone", "star"].includes(n.ic))) {      // opening it reads its news
@@ -545,7 +572,7 @@
     } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
   }
 
-  window.maccess = { async detail(id, holder) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return null; OPEN = r.id; const d = detail(r); if (holder) holder.r = r; return d; }, async actions(id, box) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; box.textContent = ""; drawActs(box, r, true); return true; }, card(key, label, build) { if (!CARDS.some((c) => c[0] === key)) CARDS.splice(CARDS.findIndex((c) => c[0] === "keys") + 1, 0, [key, label]); CUSTOM[key] = build; }, jump: (key) => { if (GO) GO(key); }, onchange: null, needs: () => NEED, orgs: () => ORGSTAT, async ensure() { for (let i = 0; BUSY && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); if (!LOADED) await load(); }, go(filter) { WANTF = filter; if (filter === "orgs" || filter === "people") { LIST = filter; } if (location.hash === "#access") load(); else location.hash = "#access"; }, refresh: (quiet) => load(quiet), open(name) { WANT = String(name || ""); if (location.hash === "#access") load(); else location.hash = "#access"; }, show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
+  window.maccess = { async actionRows(id, box) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; actionRows(box, r); return true; }, async detail(id, holder) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return null; OPEN = r.id; const d = detail(r); if (holder) holder.r = r; return d; }, async actions(id, box) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; box.textContent = ""; drawActs(box, r, true); return true; }, card(key, label, build) { if (!CARDS.some((c) => c[0] === key)) CARDS.splice(CARDS.findIndex((c) => c[0] === "keys") + 1, 0, [key, label]); CUSTOM[key] = build; }, jump: (key) => { if (GO) GO(key); }, onchange: null, needs: () => NEED, orgs: () => ORGSTAT, async ensure() { for (let i = 0; BUSY && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); if (!LOADED) await load(); }, go(filter) { WANTF = filter; if (filter === "orgs" || filter === "people") { LIST = filter; } if (location.hash === "#access") load(); else location.hash = "#access"; }, refresh: (quiet) => load(quiet), open(name) { WANT = String(name || ""); if (location.hash === "#access") load(); else location.hash = "#access"; }, show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
   document.addEventListener("orgs-rendered", () => { if (document.getElementById("v-master") && document.getElementById("v-master").dataset.tab === "access") load(); });
   window.addEventListener("felixa-org-removed", () => { if (LOADED) load(); });
 })();
