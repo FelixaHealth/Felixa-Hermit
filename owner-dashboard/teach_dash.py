@@ -191,7 +191,7 @@ def models(path: str | None = None) -> dict:
                 rep[str(k)[:40]] = round(v * 100, 1) if (0 <= v <= 1 and str(k).endswith(SCORE_SUFFIX)) else round(v, 2)
             rows.append({"version": str(e.get("version", ""))[:60], "date": str(e.get("date", ""))[:20], "n_train_chats": int(_num(e.get("n_train_chats")) or 0),
                          "report": rep, "gate": e.get("gate"), "task": e.get("task", "marks"), "data_rights": e.get("data_rights", "unverified"),
-                         "live": bool(e.get("live")), "source": "registry"})
+                         "live": bool(e.get("live")), "source": "registry", "parts": e.get("parts") or {}})
         if rows:
             rows.sort(key=lambda m: (m["n_train_chats"], m["date"]))
             return {"found": True, "models": rows, "source": "registry"}

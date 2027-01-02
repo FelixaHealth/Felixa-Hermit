@@ -62,14 +62,14 @@ class Served(unittest.TestCase):
         self.assertIn('RESULT_TABS = ["dashboard", "accuracy", "marks", "models", "study"]', read("teach.js"))       # the old #accuracy #marks #models #study links open the tabs of Results
 
     def test_one_navigation_the_side_menu(self):
-        """The page has no pill bar, no brand line and no inner tab strip of its own: the side menu is the navigation, and the menu names the five Training Lab pages."""
+        """The page has no pill bar, no brand line and no inner tab strip of its own: the side menu is the navigation, and the menu names the Training Lab pages."""
         js = read("teach.js") + read("teach_ui.js") + read("teach_lab.js")
         for gone in ('class="tabs"', 'class="brand"', "Felixa Hermit</div>", 'aria-label="Training Lab pages"', "Teaching dashboard</a>"):
             self.assertNotIn(gone, js, gone)
         menu = read("sidemenu.js")
-        for label in ('"Play"', '"Rate chats"', '"Chats and raters"', '"Results"'):
+        for label in ('"Play"', '"Rate chats"', '"Chats and raters"', '"Research Lab"'):
             self.assertIn(label, menu, label)
-        self.assertNotIn('"Home", "teach.html#overview"', menu); self.assertIn('home: "teach.html#overview"', menu)         # the Training Lab row itself opens Home; no extra Home item
+        self.assertNotIn('"Home", "teach.html#overview"', menu); self.assertIn('home: "research.html"', menu)         # the owner's Training Lab row opens the Research Lab; no extra Home item
         self.assertNotIn('["overview", "Overview"', menu); self.assertNotIn('"Teaching dashboard"', menu)      # no menu row called Overview (the Jump window knows the tabs of the Master page, which is not a row)
 
 

@@ -20,7 +20,7 @@ DATA_RIGHTS = ("commercial", "research_only", "unverified")
 COMPAT = ("pass", "fail", "untested")
 ALLOWED = ("version", "date", "status", "previous_version", "base", "ollama_model", "n_train_chats", "n_weak_examples", "n_heldout_chats", "gate", "gate_reason", "gate_n_shared",
            "gate_rows", "report", "ceiling_normalised", "heldout_sha256", "data_manifest_sha256", "prompt_sha256", "content_sha256",
-           "task", "data_rights", "compat", "teachers", "taxonomy_version", "train_config", "artifact_sha256", "label_sources")
+           "task", "data_rights", "compat", "teachers", "taxonomy_version", "train_config", "artifact_sha256", "label_sources", "parts")
 VER = re.compile(r"[A-Za-z0-9._-]{1,40}")
 MODEL = re.compile(r"[A-Za-z0-9._:/-]{1,100}")
 HASH = re.compile(r"[0-9a-f]{64}")
