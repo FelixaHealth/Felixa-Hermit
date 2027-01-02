@@ -175,7 +175,8 @@
     form.addEventListener("submit", async (ev) => { ev.preventDefault(); go.disabled = true; try { const body = { org_id: o.id, name: name.value, contact_email: mail.value }; if (!o.personal) body.region = reg.value; await post("api/license/admin/edit-org", body); d.close(); await load(); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; go.disabled = false; } });
     d.showModal(); name.focus(); name.select();
   }
-  /* the actions of one account: a key each (icon, name on hover), and what it does, its state and its confirmation in a panel above the info when the key is tapped */
+  /* the keys of one account are the actions that need the owner and have to do with billing: answer a renewal, set up, activate a paid plan, pause for non-payment, give more trial. Everything else (trials, codes, devices, passwords) happens by itself; the account's own actions sit in its Account card. */
+  const swOf = (on) => { const sw = el("i", "mx-asw" + (on ? " on" : "")); sw.append(el("i")); return sw; };
   function actionList(r) {
     if (r.standalone) return [];
     const o = r.o, again = async () => { await load(); }, has = (k) => r.needs.some((n) => n.kind === k);
@@ -185,22 +186,45 @@
       add(IC.check, "Approve request", "A request waits for your answer", "urg go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }, null, { short: "Approve", direct: true });
       add(IC.x, "Deny request", "The person is told no", "", (host, back) => ask(host, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back), null, { short: "Deny" }); }
     if (o.state === "setup") add(IC.check, "Set up access", "Reader, functions, caps, plan and code are chosen in one window", "urg go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }, null, { short: "Set up", direct: true });
+    if (!r.ownerOrg && o.state !== "setup") {
+      const paid = o.state === "active";
+      add(IC.check, paid ? "Renew" : "Activate", paid ? "Payment arrived: the paid time starts again" : "Payment arrived: the account moves from trial to the plan", has("ending") || has("expired") || o.state === "locked" ? "need go" : "go", (host, back) => {
+        host.textContent = ""; const sel = el("select", "mx-psel"); sel.setAttribute("aria-label", "Plan"); for (const [v, tx] of PLANS.filter((x) => x[0] !== "trial")) { const op = el("option", "", tx); op.value = v; sel.append(op); }
+        sel.value = o.price_period === "year" ? "year" : o.price_period === "once" ? "once" : "days30";
+        const yes = el("button", "mx-conf yes", paid ? "Renew" : "Activate"), no = el("button", "mx-conf", "Cancel"); yes.type = no.type = "button";
+        yes.addEventListener("click", async (e) => { e.stopPropagation(); yes.disabled = true; yes.textContent = "…"; try { await post("api/license/admin/set", { org_id: o.org_id, plan: sel.value }); await again(); } catch (er) { yes.textContent = "Could not"; setTimeout(back, 1800); } });
+        no.addEventListener("click", (e) => { e.stopPropagation(); back(); }); host.append(sel, yes, no);
+      }, null, { short: paid ? "Renew" : "Activate" });
+    }
     if (!r.ownerOrg || o.suspended) add(o.suspended ? IC.play : IC.pause, o.suspended ? "Resume access" : "Pause access", o.suspended ? "Paused: every device is locked" : "Every device locks at its next check", o.suspended ? "need" : "", (host, back) => ask(host, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back), null, { short: o.suspended ? "Resume" : "Pause" });
-    add(IC.phone, "Devices" + (o.installs ? " · " + o.installs : ""), o.last_seen ? "Last seen " + day(o.last_seen) : "No device has opened the app yet", "", () => { if (GO) GO("devices"); }, null, { short: "Devices", direct: true });
-    add(IC.key, "New code", "Lets a person open the app: up to 5 times in 14 days", "", (host, back, row) => ask(host, "Make", async () => { const d = await post("api/license/admin/code", { org_id: o.org_id }); row.sub.textContent = "Code: " + d.code + ". Send it to the customer."; row.sub.hidden = false; back(); }, back), null, { short: "Code" });
     if (o.state === "trial") add(IC.clock, "Trial +7 days", o.trial_ends ? "Ends " + day(o.trial_ends) : "Gives the trial seven more days", has("ending") ? "need" : "", (host, back) => ask(host, "Extend", async () => { await post("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }); await again(); }, back), null, { short: "Trial +7" });
-    if ((o.product || "hermit") === "hermit") add(IC.flask, "Login AI", o.testing ? "On: people may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing }, { short: "Login AI" });
-    add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back), null, { short: r.archived ? "Restore" : "Archive" });
-    add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); }, null, { short: "Edit", direct: true });
-    if (!r.ownerOrg) add(IC.trash, "Remove", has("removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", has("removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back), null, { short: "Remove" });
     return rows;
+  }
+  function accountList(r) {                                           // what the owner may still do to the account itself, apart from billing
+    if (r.standalone) return [];
+    const o = r.o, again = async () => { await load(); }, rows = [];
+    const add = (ic, label, sub, cls, run, extra) => rows.push({ ic, label, sub, cls: cls || "", run, extra, key: label });
+    add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); });
+    if ((o.product || "hermit") === "hermit") add(IC.flask, "Login AI", o.testing ? "On: people may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing });
+    add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back));
+    if (!r.ownerOrg) add(IC.trash, "Remove", r.needs.some((n) => n.kind === "removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", r.needs.some((n) => n.kind === "removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back));
+    return rows;
+  }
+  function accountCard(r) {
+    const box = el("div", "mx-form"); box.append(cardTop("Account"));
+    for (const d of accountList(r)) {
+      const row = el("div", "mx-ar " + d.cls), b = el("button", "mx-ab"); b.type = "button";
+      const ic = el("span", "mx-aic"); ic.append(icon(d.ic)); const tx = el("span", "mx-at"); tx.append(el("b", "", d.label), el("small", "", d.sub)); b.append(ic, tx);
+      const host = el("span", "mx-ah"), back = () => { host.textContent = ""; if (d.extra && "sw" in d.extra) host.append(swOf(d.extra.sw)); };
+      back(); b.addEventListener("click", () => { if (!host.querySelector(".mx-conf")) d.run(host, back, row); }); row.append(b, host); box.append(row);
+    }
+    return box;
   }
   function actionKeys(keys, panel, r, link) {
     keys.textContent = ""; panel.textContent = ""; panel.hidden = true;
     const list = actionList(r); if (!list.length) return;
     if (link) list.unshift({ ic: IC.open, label: "Open the folder", sub: "The full page of this account", cls: "", key: "Open the folder", run: () => { location.href = "organization.html?org=" + encodeURIComponent(r.o.org_id); }, short: "Open", direct: true });
     const frame = el("div", "mx-ak"), tiles = new Map(); let cur = null, defOnly = false;
-    const swOf = (on) => { const sw = el("i", "mx-asw" + (on ? " on" : "")); sw.append(el("i")); return sw; };
     const close = () => { cur = null; panel.textContent = ""; panel.hidden = true; mark(); };
     const show = (d, def) => {                                            // the row above the info: what the key is, its state and its question; the definition unfolds only from the name
       panel.textContent = ""; const row = el("div", "mx-ar " + d.cls), b = el("button", "mx-ab"); b.type = "button";
@@ -338,7 +362,7 @@
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
   const PERIODS = [["", "not set"], ["once", "per report"], ["month", "monthly"], ["year", "yearly"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
-  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
+  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["account", "Account"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]), CUSTOM = {};      // CUSTOM: cards a page adds to the row of cards (the folder adds its dates)
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
@@ -523,7 +547,7 @@
   }
   function pager(r, facts) {
     const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [];
-    const panes = { info: facts, plan: planCard(r), reader: readerCard(r), limits: limitsCard(r) };
+    const panes = { info: facts, plan: planCard(r), reader: readerCard(r), limits: limitsCard(r), account: accountCard(r) };
     const prev = el("button", "mx-pa"), next = el("button", "mx-pa"), box = el("span", "mx-sel"), sel = el("select", "mx-filter mx-pcs");
     prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous card"); next.setAttribute("aria-label", "Next card"); prev.title = "Previous"; next.title = "Next"; prev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; next.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
     const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };

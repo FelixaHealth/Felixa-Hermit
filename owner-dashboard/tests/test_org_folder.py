@@ -45,7 +45,7 @@ class OrgFolder(Base):
 
     def test_currency_is_chosen_from_usd_cad_and_eur(self):
         self.assertIn('"USD", "CAD", "EUR"', read("maccess.js"))
-        h = read("licences.html"); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h); self.assertIn('"Currency of every price"', read("billing.js")); self.assertIn('[["USD", "USD"], ["CAD", "CAD"], ["EUR", "EUR"]]', read("billing.js"))
+        h = read("licences.html"); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h); self.assertIn('"Default currency of new setups and price lists"', read("billing.js")); self.assertIn('[["USD", "USD"], ["CAD", "CAD"], ["EUR", "EUR"]]', read("billing.js"))
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
         idx, js = read("index.html"), read("master.js")
@@ -451,7 +451,7 @@ class AccessTab(Base):
     def test_the_folder_of_an_organization_shows_its_state_in_words_and_the_actions_in_one_highlighted_row(self):
         js, css, idx = read("organization.js"), read("master.css"), read("index.html")
         mjs = read("maccess.js")
-        for need in ('"Resume access"', '"Pause access"', "Trial +7 days", '"New code"', '"Login AI"', 'o.suspended ? "need" : ""', "urg go"): self.assertIn(need, mjs, need)      # every action is a named row of the second card
+        for need in ('"Resume access"', '"Pause access"', "Trial +7 days", '"Activate"', '"Login AI"', 'o.suspended ? "need" : ""', "urg go"): self.assertIn(need, mjs, need)      # every action is a named row of the second card
         for need in ('Active: devices can open the app', 'Not active: every device is locked at its next check'): self.assertIn(need, js, need)
         self.assertIn(".mx-ar.need{animation:mxgentle", read("maccess.css")); self.assertIn(".mx-ar.urg{animation:mxurgent", read("maccess.css")); self.assertIn('id="oactions"', read("organization.html")); self.assertIn("minmax(0,1fr)}}", css)
         self.assertIn('id="v-master" data-tab="access"', idx)      # the Billing boxes stay hidden even before the page script runs
@@ -618,6 +618,9 @@ class PersonalPrice(Base):
     def decide(self, rid, **kw):
         return self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve", **kw}, headers=self.owner())
 
+    def test_a_new_account_starts_in_cad(self):
+        self.assertEqual(self.row(self.signup()["org_id"])["currency"], "CAD")
+
     def test_an_empty_setup_gives_the_personal_price_and_the_14_free_days(self):
         s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a)
         r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"], r["state"]), (699, "month", "CAD", "trial"))
@@ -690,8 +693,20 @@ class AccessLists(Base):
 
     def test_action_keys_are_large_tiles_with_a_short_name_that_unfolds_what_it_does(self):
         js, css = read("maccess.js"), read("maccess.css")
-        for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: "Login AI"', 'short: "Remove"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
+        for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: paid ? "Renew" : "Activate"', 'short: "Trial +7"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
         for need in (".mx-ak{", ".mx-kb{", ".mx-kl{", ".mx-kt.on .mx-kb"): self.assertIn(need, css, need)
+
+    def test_the_keys_are_only_billing_actions_and_the_rest_sits_in_the_account_card(self):
+        js = read("maccess.js"); keys = js[js.index("  function actionList(r)"):js.index("  function accountList(r)")]
+        for need in ('"Approve request"', '"Set up access"', 'paid ? "Renew" : "Activate"', '"Pause access"', '"Trial +7 days"'): self.assertIn(need, keys, need)
+        for gone in ('"New code"', '"Devices"', '"Login AI"', '"Archive"', 'add(IC.edit', '"Remove"'): self.assertNotIn(gone, keys, gone)
+        acct = js[js.index("  function accountList(r)"):js.index("  function accountCard(r)")]
+        for need in ('"Edit"', '"Login AI"', '"Archive"', '"Remove"'): self.assertIn(need, acct, need)
+        self.assertIn('["account", "Account"]', js)
+
+    def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
+        js = read("billing.js")
+        for need in ("org.currency !== S.cur", "body.vip_currency = S.vipCur"): self.assertIn(need, js, need)
 
     def test_billing_edits_the_wizard_vip_decipher_and_setup_prices(self):
         js = read("billing.js")

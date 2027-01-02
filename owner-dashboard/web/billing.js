@@ -77,9 +77,9 @@
     const r1 = el("div", "bl-r"), r2 = el("div", "bl-r"), r3 = el("div", "bl-r");
     r1.append(sel((price.models || []).map((x) => [x.model, x.label]), m ? m.model : "", (v) => { S.model = v; draw(); }, "Reader"));
     { const cs = sel([["USD", "USD"], ["CAD", "CAD"], ["EUR", "EUR"]], S.cur, (v) => {      // one currency for every price of the organization, asked once
-        const ok = el("button", "pl-conf yes", "Apply"), no = el("button", "pl-conf", "Cancel"), msg = el("span", "bl-msg", "Every price in " + v + "."); ok.type = no.type = "button";
+        const ok = el("button", "pl-conf yes", "Apply"), no = el("button", "pl-conf", "Cancel"), msg = el("span", "bl-msg", "New setups and price lists in " + v + "."); ok.type = no.type = "button";
         r1.replaceChildren(msg, ok, no); no.addEventListener("click", draw);
-        ok.addEventListener("click", async () => { ok.disabled = true; try { await api("api/price", { currency: v }); S.pr = null; S.single = {}; S.sdirty = false; await init(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); }, "Currency of every price"); cs.classList.add("bl-cur"); r1.append(cs); }
+        ok.addEventListener("click", async () => { ok.disabled = true; try { await api("api/price", { currency: v }); S.pr = null; S.single = {}; S.sdirty = false; await init(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); }, "Default currency of new setups and price lists"); cs.classList.add("bl-cur"); r1.append(cs); }
     r2.append(sel(PLANS.map((p) => [p[0], "Plan: " + p[1]]), S.plan, (v) => { S.plan = v; draw(); }, "Plan"), sel([["screening", "Screening"], ["in_depth", "In-depth"]], S.depth, (v) => { S.depth = v; draw(); }, "Depth"));
     const per = S.plan === "use", n = el("input"); n.type = "number"; n.min = "0"; n.step = per ? "1" : "100"; n.value = per ? S.reports : S.msgs; n.placeholder = per ? "Reports" : "Messages a month"; n.setAttribute("aria-label", n.placeholder); n.title = n.placeholder + (per ? " (each reads 100 messages)" : ""); n.addEventListener("change", () => { const v = Math.max(0, parseInt(n.value, 10) || 0); if (per) S.reports = v; else S.msgs = v; draw(); });
     r3.append(sel([["report", "Reports"], ["live", "Live"]], S.kind, (v) => { S.kind = v; draw(); }, "Use"), n);
@@ -136,18 +136,20 @@
       if (on) lines.push({ cur, label: name, amount });
       const r = row(k, name, (period === "month" ? "a month" : period === "once" ? "one time" : "each setup") + (note ? " · " + note : ""), on, toggle(k), null, "bl-fr");
       const ed = el("div", "bl-ed"), pi = el("input"); pi.type = "number"; pi.min = "0"; pi.step = "0.01"; pi.value = v; pi.setAttribute("aria-label", name + ": price in " + cur); pi.title = "Price in " + cur;
-      pi.addEventListener("change", () => { S.single[id] = pi.value; S.sdirty = true; draw(); }); ed.append(el("span", "bl-u", sym(cur)), pi); r[0].append(ed);
+      pi.addEventListener("change", () => { S.single[id] = pi.value; S.sdirty = true; draw(); }); ed.append(el("span", "bl-u", sym(cur)), pi);
+      if (id === "vip") { const vs = el("select"); vs.setAttribute("aria-label", "VIP currency (the currency of its payment link)"); vs.title = "The currency of the VIP payment link"; for (const c of ["USD", "CAD", "EUR"]) { const o = el("option", "", c); o.value = c; vs.append(o); } vs.value = cur; vs.addEventListener("change", () => { S.vipCur = vs.value; S.sdirty = true; draw(); }); ed.append(vs); } r[0].append(ed);
       list.append(...r);
     };
     one("wizard", "Felixa Wizard", (prod.wizard || {}).price_cents || 0, S.cur, "month", (prod.wizard || {}).trial_days ? (prod.wizard.trial_days + " free days") : "");
-    one("vip", "Felixa VIP", (prod.vip || {}).price_cents || 0, (prod.vip || {}).currency || "USD", "month", ((prod.vip || {}).month_limit || 0) + " analyses a month");
+    if (!S.vipCur) S.vipCur = (prod.vip || {}).currency || "CAD";
+    one("vip", "Felixa VIP", (prod.vip || {}).price_cents || 0, S.vipCur, "month", ((prod.vip || {}).month_limit || 0) + " analyses a month");
     one("decipher", "Decipher", st.deciphier_cents, S.cur, "once", "");
     one("env", "Environment setup", st.environment_per_use_cents, S.cur, "use", "");
     { const bar = el("div", "bl-pub"), msg = el("span", "bl-msg"), go = el("button", "pl-go", "Save these prices"); go.type = "button"; go.disabled = !S.sdirty;
       go.addEventListener("click", () => { const ok = el("button", "pl-conf yes", "Save"), no = el("button", "pl-conf", "Cancel"); ok.type = no.type = "button"; bar.replaceChildren(ok, no, msg); msg.textContent = "Changes the prices for every organization.";
         no.addEventListener("click", draw);
         ok.addEventListener("click", async () => { ok.disabled = true; try { const body = {}; for (const [id, f] of Object.entries(SET)) { const c = Math.round(parseFloat(S.single[id]) * 100); if (!Number.isFinite(c) || c < 0) throw new Error("Check the price of " + id + "."); body[f] = c; }
-          await api("api/price", body); S.pr = await api("api/price?days=30"); S.single = {}; S.sdirty = false; draw(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); });
+          body.vip_currency = S.vipCur; await api("api/price", body); S.pr = await api("api/price?days=30"); S.single = {}; S.vipCur = null; S.sdirty = false; draw(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); });
       bar.append(go, msg); list.append(bar); }
     pl.append(list); root.append(pl);
 
@@ -166,7 +168,9 @@
     btn.addEventListener("click", () => {
       if (!acct.value) { msg.textContent = "Choose who receives it."; return; }
       if (!lines.some((l) => l.amount)) { msg.textContent = "Nothing to invoice."; return; }
-      const org = S.orgs.find((o) => o.org_id === acct.value), body = () => {
+      const org = S.orgs.find((o) => o.org_id === acct.value);
+      if (org.currency && org.currency !== S.cur) { msg.textContent = org.org_name + " is set up in " + org.currency + "; these prices are in " + S.cur + "."; return; }
+      const body = () => {
         const L = ["Invoice for " + org.org_name, "Plan: " + plan()[3], ""]; for (const l of lines) if (l.amount) L.push(l.label + ": " + money(l.amount, l.cur)); L.push(""); for (const [c, v] of Object.entries(bycur)) if (v) L.push("Total " + c + ": " + money(v, c)); L.push("", "Usage is billed on what is read.", "", "The Felixa team"); return L.join("\n");
       };
       btn.textContent = ""; btn.append(el("span", "", "Send"));
