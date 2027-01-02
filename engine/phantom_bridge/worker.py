@@ -12,6 +12,13 @@ import re
 import sys
 
 
+# The sealed Phantom copy is never edited: what Hermit asks of its guidance step is added here, as it runs.
+FOR_THE_ORGANIZATION = """
+Write for the leaders of the organization that ordered this report. Guide them in bringing out the best in their people and keeping them safe, so that productivity, retention and revenue can grow. Treat those as aims, never as measured results, and promise no figure. Say why each step matters for the organization's people, and never call anything a hypothesis.
+"working" lists strengths seen in the messages that the organization can build on. Every recommendation is something its leaders can do with their people.
+Never mention data fields, missing goals or context, metric names or definitions, sample size, coverage, raters, confidence, validation, software, or how any analysis or system could be improved. Write plain language with no abbreviations."""
+
+
 def _plain(o):
     if isinstance(o, (_dt.datetime, _dt.date)):
         return o.isoformat()
@@ -94,6 +101,7 @@ def main(argv) -> int:
 
     try:
         store.init_db()
+        analysis.GUIDANCE_INSTRUCTIONS = analysis.GUIDANCE_INSTRUCTIONS.split(FOR_THE_ORGANIZATION)[0] + FOR_THE_ORGANIZATION
         aid = store.create_analysis()
         fields = {"vibe_sensitivity": opts.get("sensitivity") or "medium"}
         if opts.get("volume") is not None:
