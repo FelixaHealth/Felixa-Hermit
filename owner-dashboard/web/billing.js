@@ -68,33 +68,38 @@
     S.cat[pid] = await api("api/license/admin/options?product=" + pid); S.draft[pid] = makeDraft(S.cat[pid]); S.dirty[pid] = false;
   }
 
+  let PRICES = null;
+  const foldBox = (title, k, content) => { const w = el("div", "bl-fold"), h = el("button", "bl-fh"); h.type = "button"; h.append(el("b", "", title), el("span", "bl-fc")); content.hidden = !S.open[k]; w.classList.toggle("open", !content.hidden); h.setAttribute("aria-expanded", String(!content.hidden)); h.addEventListener("click", () => { content.hidden = !content.hidden; S.open[k] = !content.hidden; w.classList.toggle("open", !content.hidden); h.setAttribute("aria-expanded", String(!content.hidden)); }); w.append(h, content); return w; };
+  const foldSection = (sec, k) => { const body = sec.body, key = "sec:" + k; sec.card.classList.add("bl-folding"); body.hidden = !S.open[key]; sec.card.classList.toggle("open", !body.hidden); sec.head.setAttribute("role", "button"); sec.head.tabIndex = 0; sec.head.setAttribute("aria-expanded", String(!body.hidden)); sec.head.append(el("span", "bl-fc")); const go = () => { body.hidden = !body.hidden; S.open[key] = !body.hidden; sec.card.classList.toggle("open", !body.hidden); sec.head.setAttribute("aria-expanded", String(!body.hidden)); }; sec.head.addEventListener("click", go); sec.head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); return sec.card; };
   function draw() {
-    const root = $("billing"); if (!root || !S.pr) return; root.textContent = "";
+    const root = $("billing"); if (!root || !S.pr) return; if (!PRICES) PRICES = document.getElementById("pricescard"); root.textContent = "";
     const m = reader(), st = S.pr.settings, prod = S.pr.products || {}, price = S.pr.price_list;
     /* 1. the filters: one row each */
-    const bar = el("section", "card bl-bar");
+    const section = (title, cls) => { const card = el("section", "card bl-sec " + (cls || "")), head = el("div", "bl-sh"), body = el("div", "bl-sb"); head.append(el("h2", "", title)); card.append(head, body); return { card, head, body }; };
+    const bar = el("div", "bl-bar");
     const sel = (opts, val, fn, label) => { const s = el("select"); s.setAttribute("aria-label", label); for (const [v, t] of opts) { const o = el("option", "", t); o.value = v; s.append(o); } s.value = val; s.addEventListener("change", () => fn(s.value)); return s; };
     const r1 = el("div", "bl-r"), r2 = el("div", "bl-r"), r3 = el("div", "bl-r");
+    const r1c = el("div", "bl-r");
     r1.append(sel((price.models || []).map((x) => [x.model, x.label]), m ? m.model : "", (v) => { S.model = v; draw(); }, "Reader"));
     { const cs = sel([["USD", "USD"], ["CAD", "CAD"], ["EUR", "EUR"]], S.cur, (v) => {      // one currency for every price of the organization, asked once
         const ok = el("button", "pl-conf yes", "Apply"), no = el("button", "pl-conf", "Cancel"), msg = el("span", "bl-msg", "New setups and price lists in " + v + "."); ok.type = no.type = "button";
-        r1.replaceChildren(msg, ok, no); no.addEventListener("click", draw);
-        ok.addEventListener("click", async () => { ok.disabled = true; try { await api("api/price", { currency: v }); S.pr = null; S.single = {}; S.sdirty = false; await init(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); }, "Default currency of new setups and price lists"); cs.classList.add("bl-cur"); r1.append(cs); }
+        r1c.replaceChildren(msg, ok, no); no.addEventListener("click", draw);
+        ok.addEventListener("click", async () => { ok.disabled = true; try { await api("api/price", { currency: v }); S.pr = null; S.single = {}; S.sdirty = false; await init(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); }, "Default currency of new setups and price lists"); cs.classList.add("bl-cur"); r1c.append(el("span", "bl-n", "Currency"), cs); }
     r2.append(sel(PLANS.map((p) => [p[0], "Plan: " + p[1]]), S.plan, (v) => { S.plan = v; draw(); }, "Plan"), sel([["screening", "Screening"], ["in_depth", "In-depth"]], S.depth, (v) => { S.depth = v; draw(); }, "Depth"));
     const per = S.plan === "use", n = el("input"); n.type = "number"; n.min = "0"; n.step = per ? "1" : "100"; n.value = per ? S.reports : S.msgs; n.placeholder = per ? "Reports" : "Messages a month"; n.setAttribute("aria-label", n.placeholder); n.title = n.placeholder + (per ? " (each reads 100 messages)" : ""); n.addEventListener("change", () => { const v = Math.max(0, parseInt(n.value, 10) || 0); if (per) S.reports = v; else S.msgs = v; draw(); });
     r3.append(sel([["report", "Reports"], ["live", "Live"]], S.kind, (v) => { S.kind = v; draw(); }, "Use"), n);
-    bar.append(r1, r2, r3); root.append(bar);
+    bar.append(r2, r3);
 
     /* 2. the AI cost of each section for 100 messages, with the reader that is chosen */
-    const est = el("section", "card"); const eh = el("div", "ch"); eh.append(el("h2", "", "AI cost per 100 messages"));
+    const est = el("div", "bl-est"); const eh = el("div", "ch"); eh.append(el("h3", "", "AI cost per 100 messages"));
     const info = el("details", "info"); info.append(el("summary", "", "i")); info.firstChild.setAttribute("aria-label", "About the estimate"); const ib = el("div", "infobody"); ib.append(el("p", "", "What the AI costs for 100 messages in each section, with the reader and the markup that are set. The numbers come from the characters measured on made-up chats; a real chat differs. The message fee is the price you set per 1,000 messages. Ollama runs on your computer and costs nothing.")); info.append(ib); eh.append(info); est.append(eh);
     const tbl = el("div", "bl-t"); let total = 0;
     for (const [id, d] of Object.entries(SECTIONS)) { const v = per100(id); total += id === "tracks" ? 0 : v; const r = el("div", "bl-row"); const t = el("span", "bl-n"); t.append(el("b", "", d.name)); r.append(t, el("span", "bl-v", money(v))); r.title = d.about; tbl.append(r); }
     const feeRow = el("div", "bl-row"); feeRow.append(el("span", "bl-n", "Message fee"), el("span", "bl-v", money(fee100()))); tbl.append(feeRow);
-    est.append(tbl, el("p", "note", "Reader: " + (m ? m.label : "none") + (m && m.provider ? " · " + m.provider : ""))); root.append(est);
+    est.append(tbl, el("p", "note", "Reader: " + (m ? m.label : "none") + (m && m.provider ? " · " + m.provider : "")));
 
     /* 3. every product and function with its price, its AI cost and one switch */
-    const lines = []; const pl = el("section", "card"); const ph = el("div", "ch"); ph.append(el("h2", "", "Products")); pl.append(ph);
+    const lines = []; const PS = section("Products", "bl-products"), pl = PS.card; PS.body.append(r1c);
     const list = el("div", "pl");
     const row = (k, name, sub, on, onToggle, fold, cls) => {
       const r = el("div", "pl-row " + (cls || "")), nm = el("div", "pl-n"); nm.append(el("b", "", name), el("small", "", sub));
@@ -151,10 +156,10 @@
         ok.addEventListener("click", async () => { ok.disabled = true; try { const body = {}; for (const [id, f] of Object.entries(SET)) { const c = Math.round(parseFloat(S.single[id]) * 100); if (!Number.isFinite(c) || c < 0) throw new Error("Check the price of " + id + "."); body[f] = c; }
           body.vip_currency = S.vipCur; await api("api/price", body); S.pr = await api("api/price?days=30"); S.single = {}; S.vipCur = null; S.sdirty = false; draw(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); });
       bar.append(go, msg); list.append(bar); }
-    pl.append(list); root.append(pl);
+    PS.body.append(list);
 
     /* 4. the invoice built from what is on */
-    const inv = el("section", "card"); const ih = el("div", "ch"); ih.append(el("h2", "", "Invoice")); inv.append(ih);
+    const IS = section("Invoice", "bl-invoice"), inv = IS.body; inv.append(bar);
     const bycur = {}; for (const l of lines) bycur[l.cur] = (bycur[l.cur] || 0) + l.amount;
     const ib2 = el("div", "bl-t");
     for (const l of lines) { if (!l.amount) continue; const r = el("div", "bl-row"); r.append(el("span", "bl-n", l.label), el("span", "bl-v", money(l.amount, l.cur))); ib2.append(r); }
@@ -180,7 +185,12 @@
       no.addEventListener("click", back);
       ok.addEventListener("click", async () => { ok.disabled = true; try { const t = await api("api/license/admin/mail?org_id=" + encodeURIComponent(org.org_id)); const to = (t.to && (t.to[0].email || t.to[0])) || org.contact_email; await api("api/license/admin/mail", { org_id: org.org_id, to, subject: "Invoice from Felixa", body: body() }); msg.textContent = "Sent to " + to + "."; } catch (e) { msg.textContent = e.message || "Could not send."; } back(); });
     });
-    send.append(acct, btn, msg); inv.append(send); root.append(inv);
+    send.append(acct, btn, msg); inv.append(send);
+    if (PRICES) { const pf = el("div", "bl-prices"); pf.append(PRICES); PRICES.hidden = false; const w = foldBox("Prices", "prices", pf); inv.append(w); }
+    /* the three sections in their order: the products, the reader, the invoice */
+    const RS = section("Reader", "bl-reader"), rb = RS.body; rb.append(r1, est);
+    { const kr = el("div", "bl-keys"), ka = el("a", "pl-go", "Keys"); ka.href = "keys.html"; ka.title = "Provider keys and sources"; kr.append(el("span", "bl-n", "Provider keys and sources"), ka); rb.append(kr); }
+    root.append(PS.card, foldSection(RS, "reader"), IS.card);
   }
 
   async function init() {
