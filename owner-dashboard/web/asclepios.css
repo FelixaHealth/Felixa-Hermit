@@ -117,6 +117,15 @@ select.move{width:auto;max-width:9.5em;height:36px;flex:none}
 .bar3 .side{fill:color-mix(in srgb,var(--c) 70%,#000)}
 .bar3 text{fill:var(--muted);font:600 10px var(--body);text-anchor:middle}
 .sub.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.party{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.party b{padding:12px 20px;border-radius:14px;border:1px solid #b97600;border-bottom-width:4px;background:linear-gradient(#ffbc4d,#f7a21b);color:#241700;font:800 18px var(--body);animation:pop .35s ease-out}
+.party i{position:absolute;top:-16px;width:8px;height:13px;border-radius:3px;background:#f7a21b;animation:drop 1.6s ease-in forwards}
+.party i:nth-child(3n){background:#e0542f}.party i:nth-child(3n+1){background:#5f8417}.party i:nth-child(4n){background:#e3ad00}
+.party i:nth-child(1){left:3%;animation-delay:0.12s}.party i:nth-child(2){left:8%;animation-delay:0.23s}.party i:nth-child(3){left:14%;animation-delay:0.05s}.party i:nth-child(4){left:19%;animation-delay:0.17s}.party i:nth-child(5){left:25%;animation-delay:0.28s}.party i:nth-child(6){left:30%;animation-delay:0.10s}.party i:nth-child(7){left:35%;animation-delay:0.22s}.party i:nth-child(8){left:41%;animation-delay:0.03s}.party i:nth-child(9){left:46%;animation-delay:0.15s}.party i:nth-child(10){left:52%;animation-delay:0.27s}.party i:nth-child(11){left:57%;animation-delay:0.08s}.party i:nth-child(12){left:62%;animation-delay:0.20s}.party i:nth-child(13){left:68%;animation-delay:0.02s}.party i:nth-child(14){left:73%;animation-delay:0.13s}.party i:nth-child(15){left:79%;animation-delay:0.25s}.party i:nth-child(16){left:84%;animation-delay:0.07s}.party i:nth-child(17){left:89%;animation-delay:0.18s}.party i:nth-child(18){left:95%;animation-delay:0.00s}
+@keyframes drop{to{transform:translateY(105vh) rotate(420deg);opacity:.2}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.party i{display:none}.party b{animation:none}}
+.nowrap{white-space:nowrap}
 .filen{font-weight:700;font-size:14px}
 .rule{width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
 a.b{display:inline-flex;align-items:center;justify-content:center;flex:none}

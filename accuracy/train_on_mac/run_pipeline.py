@@ -440,9 +440,13 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
 
     ctx.say("== 7. eval on held-out, then the gate")
     rep_dir = os.path.join(run_dir, "report")
+    parts = None
     verdict = {"verdict": "dry-run"}
     if research_held and not ctx.dry:                          # part by part, on research chats the model never saw
         parts = RS.score(research_held, RS.ollama(cfg["eval"]["url"], cand))
+        before = RS.score(research_held, RS.ollama(cfg["eval"]["url"], m["ollama"]))      # the same chats, the model before training
+        for name, p in parts.items():
+            p.update({"before_" + k: before[name][k] for k in ("hit", "false_alarm", "missed")})
         C.write_json(os.path.join(run_dir, "research_report.json"), parts)
         ctx.say("  research parts: " + json.dumps(parts))
     if not ctx.dry and not held_rows:
@@ -467,6 +471,7 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
     rec_extra = {"task": "marks", "purpose": rights_info["purpose"], "data_rights": rights_info["data_rights"], "rights_dropped": rights_info["dropped"],
                  "rights_summary": rights_info["summary"], "compat": compat, "taxonomy_version": taxonomy_version(),
                  "artifact_sha256": C.sha256_file(gguf) if (not ctx.dry and os.path.exists(gguf)) else None,
+                 "parts": parts,
                  "train_config": {k: cfg["lora"][k] for k in ("rank", "alpha", "lr", "batch_size", "max_seq_length", "num_layers") if k in cfg["lora"]}}
     rec = {**rec_extra, "version": version, "date": ctx.now(), "base": m["hf"], "base_key": model_key, "ollama_model": cand, "path": sv["path"], "data_manifest_sha256": manifest_sha,
            "report": os.path.join(rep_dir, "report.json"), "baseline_report": os.path.join(base_dir, "report.json"), "gate": verdict["verdict"],
@@ -482,10 +487,11 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
         ctx.say(f"{verdict['verdict'].upper()}: {version} is recorded as rejected. The live model '{cfg['serve']['ollama_name']}' is unchanged.")
     save_registry(reg_path, reg)
     pub = _publisher(ctx)
-    if pub.enabled and os.path.exists(os.path.join(rep_dir, "report.json")):
+    has_report = os.path.exists(os.path.join(rep_dir, "report.json"))
+    if pub.enabled and (has_report or parts):
         gate_doc = verdict if isinstance(verdict, dict) else None
         counts = json.load(open(os.path.join(data_dir, "manifest.json")))["counts"] if os.path.exists(os.path.join(data_dir, "manifest.json")) else None
-        entry = PM.build_entry(reg["records"][-1], json.load(open(os.path.join(rep_dir, "report.json"))), gate_doc, counts)
+        entry = PM.build_entry(reg["records"][-1], json.load(open(os.path.join(rep_dir, "report.json"))) if has_report else None, gate_doc, counts)
         ctx.say("  dashboard: " + str(pub.publish_entry(entry)))
         if passed:
             ctx.say("  dashboard: " + str(pub.publish_active(version, cfg["serve"]["ollama_name"])))

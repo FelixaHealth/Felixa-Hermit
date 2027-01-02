@@ -57,7 +57,7 @@ async function loadTab() {
   const results = S.view === "results" || (S.view === "project" && S.pane === "results");
   if ((S.view === "home" && !S.fine) || results) S.cal = (await api("calendar")).sittings;
   if (results) await loadResults();
-  if (S.view === "home" && S.fine) S.mac = await api("api/teach/trainer", undefined, true).catch(() => null);
+  if (S.view === "home" && S.fine) [S.mac, S.models] = await Promise.all(["api/teach/trainer", "api/teach/models"].map((u) => api(u, undefined, true).catch(() => null)));
   if (S.view === "raters" || (S.view === "project" && S.pane === "raters")) S.people = (await api("raters?space=" + (S.view === "project" ? S.project : S.scope))).people;
 }
 /* ---------- rating ---------- */
@@ -78,6 +78,14 @@ function playHTML(play) {
   let streak = 0; while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
   return `<div class="row line play"><span class="streak" title="Days in a row">${icon("flame")}<b>${streak}</b></span><progress max="${GOAL}" value="${Math.min(today, GOAL)}" aria-label="Today's goal"></progress>
   <span class="meta">${today < GOAL ? `${today} / ${GOAL}` : "Goal done. Good place to stop."}</span></div>`;
+}
+/* Gamify: every finished chat is marked the same way, whatever was answered. */
+function party() {
+  const el = document.createElement("div");
+  el.className = "party"; el.setAttribute("role", "status");
+  el.innerHTML = `${"<i></i>".repeat(18)}<b>Chat done</b>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1800);
 }
 /* The question in front of the rater: its definition behind the "i", the choices, the reason, then back and next. */
 function askHTML(q, def, opts, value, o) {
@@ -213,6 +221,20 @@ function macHTML() {
   return row({ body: `<button type="button" class="open grow" data-act="qinfo" data-d="mac"${more.length ? ` aria-expanded="${!!open}"` : " disabled"}><b>Your Mac</b><span class="sub">${esc(meta)}</span></button>`, right: more.length ? `<span class="fold${open ? " up" : ""}">${icon("down")}</span>` : "" })
     + (open ? more.map((x) => `<p class="def">${esc(x)}</p>`).join("") : "");
 }
+/* Scores of the newest training run: each part on held-out chats, beside the same chats before training. */
+const score = (hit, fa, missed) => (2 * hit + fa + missed ? Math.round((200 * hit) / (2 * hit + fa + missed)) + "%" : "–");
+const MEASURES = { T_exact: "Tension, right message", I_exact: "Incident, right message", E_exact: "Escalation, right message", toxic_f1: "Toxic", high_risk_recall: "High Risk found" };
+function scoresHTML() {
+  if (!S.models) return "";
+  const m = [...(S.models.models || [])].sort((a, b) => b.date.localeCompare(a.date) || b.version.localeCompare(a.version, undefined, { numeric: true }))[0];
+  if (!m) return row({ body: `<b class="grow">Model scores</b><span class="meta">No run yet</span>` });
+  const state = m.live ? "Live" : m.gate === "pass" ? "Passed" : m.gate === "fail" ? "Not passed" : "Untested";
+  const line = (name, now, was) => row({ body: `<span class="grow">${esc(name)}</span>${was ? `<span class="meta">before ${was}</span>` : ""}<b class="num">${now}</b>` });
+  const parts = Object.entries(m.parts || {}).map(([name, p]) => line(name, score(p.hit, p.false_alarm, p.missed), p.before_hit === undefined ? "" : score(p.before_hit, p.before_false_alarm, p.before_missed))).join("");
+  const marks = Object.entries(MEASURES).filter(([k]) => (m.report || {})[k] !== undefined).map(([k, name]) => line(name, Math.round(m.report[k]) + "%")).join("");
+  return `<div class="row"><h3 class="cap grow nowrap">Model scores</h3><span class="meta">${esc(m.date)} · ${state}</span>${btn("qinfo", "i", { d: "score", title: "What the score means", on: S.open === "score" })}</div>
+  ${S.open === "score" ? `<p class="def">100% means the model found every case and raised no false alarm, on chats it never learned from.</p>` : ""}${parts}${marks}`;
+}
 const fileLink = (set, name) => `<span class="grow filen">${name}</span><a class="b" href="api/teach/export/${set}" download title="Download the ${name.toLowerCase()} file" aria-label="Download the ${name.toLowerCase()} file">${icon("save")}</a>`;
 const filesHTML = () => `<div class="sw"><div class="face">${fileLink("train", "Training")}<span class="rule"></span>${fileLink("heldout", "Held-out")}</div></div>`;
 /* Training: find a dataset, connect what the licence allows, and see what is ready. */
@@ -225,7 +247,7 @@ function trainingHTML() {
   const found = (S.found || []).filter((x) => !have.has(x.id)).map((x) => `<div class="row line"><span class="grow word">${esc(x.id)}</span><span class="meta">${esc(x.licence || "no licence")}</span>${x.open ? btn("connect", icon("plus"), { d: x.id, title: "Connect", off: !!S.busy }) : `<span class="tag" title="The licence does not allow training a product model">${icon("lock")}</span>`}</div>`).join("");
   return `${header()}<h3 class="cap">Datasets</h3><div class="row">${field("words", S.words, { label: "Search datasets", ph: "Search datasets" })}${btn("find", icon("search"), { title: "Search", off: !S.words.trim() || !!S.busy, ready: !!S.words.trim() })}</div>
   ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}
-  <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${filesHTML()}`;
+  <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${scoresHTML()}${filesHTML()}`;
 }
 const dbHTML = () => `${back("Database", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${[{ id: 0, name: "No project" }, ...S.admin.projects].filter((p) => countOf(p.id).length).map((p) => `<h3 class="cap">${esc(p.name)}</h3>${countOf(p.id).map((c) => chatRow(c, true)).join("")}`).join("")}`;
 
@@ -410,7 +432,9 @@ function render() {
 async function step1Forward() {
   S.info = false;
   if (S.q < asked().length - 1) { S.q += 1; return; }
-  await api("step1", { chat: S.item.chat, n: S.item.n, ...S.ans, secs: Math.round((Date.now() - S.since) / 1000) }); await loadRate();
+  const done = S.item;
+  await api("step1", { chat: done.chat, n: done.n, ...S.ans, secs: Math.round((Date.now() - S.since) / 1000) }); await loadRate();
+  if (done.play && (!S.item || S.item.chat !== done.chat)) party();
 }
 const ACT = {
   view: async (d) => { S.view = d; S.project = S.day = S.edit = S.set = S.qe = S.open = S.fold = S.item = S.chat = null; S.adding = S.showF = false; await loadTab(); window.scrollTo(0, 0); },
