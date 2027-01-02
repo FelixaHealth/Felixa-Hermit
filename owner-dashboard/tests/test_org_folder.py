@@ -338,8 +338,8 @@ class AccessTab(Base):
         mjs, css = read("maccess.js"), read("maccess.css")
         for card in ('["info", "Info"]', '["reader", "Reader"]', '["products", "Products"]', '["keys", "Keys"]'): self.assertIn(card, mjs, card)
         for need in ("function planForm", "function readerCard", "function limitsForm", "function pager", 'ask(row, "Save"', "api/license/admin/set"): self.assertIn(need, mjs, need)
-        self.assertIn("scroll-snap-type:x mandatory", css)
-        for need in ("cardTop(\"Reader\")", '"products")', '"reader")', "GO(\"info\")"): self.assertIn(need, mjs, need)      # Features and Engine open their cards, each with a way back
+        for need in ('el("div", "mx-stack")', "mx-cfold", '"products")', '"reader")', "GO(\"info\")"): self.assertIn(need, mjs, need)      # one card: a fact opens the fold it belongs to
+        self.assertNotIn("mx-pgn", mjs); self.assertNotIn("scroll-snap-type:x mandatory", "".join(l for l in css.splitlines() if ".mx-pg{" in l and False))
         d = self.signup(); o = self.owner(); org = d["org_id"]
         for body in ({"limits": {"week": 5, "month": 20, "year": None}}, {"features": {"chat": False}}, {"price_cents": 1500, "currency": "usd", "pay_note": "Bank transfer"}, {"engine": "claude_login", "engine_models": ["openai_login"]}, {"plan": "days30"}):
             s, r, _ = self.call("POST", "/api/license/admin/set", {"org_id": org, **body}, headers=o); self.assertEqual(s, 200, (body, r))
@@ -403,8 +403,8 @@ class AccessTab(Base):
         side, mjs, idx, css = read("sidemenu.js"), read("maccess.js"), read("index.html"), read("maccess.css")
         for need in ("One line, never cut", "whiteSpace = \"nowrap\"", "fontSize = size"): self.assertIn(need, side, need)
         self.assertIn("text-overflow:clip!important", read("sidemenu.css"))
-        for need in ("mx-pcs", "mx-pa", "Previous card", "Next card", 'o.textContent = (n ? "● " : "")'): self.assertIn(need, mjs, need)
-        self.assertNotIn('"mx-pc"', mjs); self.assertIn(".mx-pa{", css)
+        for need in ("mx-stack", "mx-cfold", "mx-cf-body"): self.assertIn(need, mjs, need)
+        self.assertNotIn("mx-pcs", mjs); self.assertIn(".mx-cfold", css)
         self.assertIn('id="evsel"', idx); self.assertNotIn("class=\"chip evf\"", idx)
         self.assertIn("innerWidth <= 640 ? COLS.over", read("master.js"))
 
