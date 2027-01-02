@@ -178,7 +178,7 @@ html.mx-dark .mx-ar{background:linear-gradient(180deg,#221c12,#17140f);box-shado
 .okeys{margin-top:10px}.okeys .mx-acts{flex-wrap:wrap;gap:2px;justify-content:flex-start}
 .mx-i.open{background:rgba(255,194,26,.22);color:var(--gold)}
 .mx-i.urg{color:#c4382d;border:1px solid #ff9a3c;background:rgba(255,154,60,.14);animation:mxurgent .9s ease-in-out infinite}
-.mx-ar:has(.mx-conf){flex-wrap:wrap}.mx-ar:has(.mx-conf) .mx-ab{flex:1 1 100%}.mx-ar:has(.mx-conf) .mx-ah{flex:1 1 100%;justify-content:flex-end;padding:0 0 8px}
+.mx-ar:has(.mx-conf):has(.mx-at small:not([hidden])){flex-wrap:wrap}.mx-ar:has(.mx-conf):has(.mx-at small:not([hidden])) .mx-ab{flex:1 1 100%}.mx-ar:has(.mx-conf):has(.mx-at small:not([hidden])) .mx-ah{flex:1 1 100%;justify-content:flex-end;padding:0 0 8px}
 .mx-at small{white-space:normal!important}
 .oacard{margin:8px 0}.oacard[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.mx-i.urg{animation:none}}
@@ -186,3 +186,17 @@ html.mx-dark .mx-ar{background:linear-gradient(180deg,#221c12,#17140f);box-shado
 /* an open account shows its keys in the card, so the row of icons at the name steps aside */
 .mx-r.open .mx-row .mx-acts{display:none}
 .mx-d>.okeys{margin:10px 0 0}
+/* action tiles: a large slick key with its short name beneath; the name unfolds what it does */
+.mx-ak{display:flex;gap:3px;align-items:flex-start;overflow-x:auto;scrollbar-width:none;padding:2px 1px 6px;-webkit-overflow-scrolling:touch}.mx-ak::-webkit-scrollbar{display:none}
+.mx-kt{flex:1 0 38px;min-width:38px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mx-kb{width:100%;max-width:52px;height:42px;padding:0;border-radius:13px;border:1px solid rgba(255,194,26,.55);background:linear-gradient(180deg,#fffdf6,#f3e9d2);color:#8a5a00;display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(150,105,20,.35),0 5px 8px rgba(120,80,0,.15);transition:transform .08s,box-shadow .08s}
+.mx-kb svg{width:22px;height:22px}.mx-kb:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(150,105,20,.35)}
+.mx-kt.on .mx-kb,.mx-kt.open .mx-kb{background:linear-gradient(180deg,#ffd166,#f7a21b);color:#2a1a00;border-color:#c98410}
+.mx-kt.go .mx-kb{color:#1d7a46}.mx-kt.bad .mx-kb{color:#c4382d}.mx-kt.go.open .mx-kb,.mx-kt.bad.open .mx-kb{color:#2a1a00}
+.mx-kt.need .mx-kb{animation:mxgentle 2.6s ease-in-out infinite}.mx-kt.urg .mx-kb{animation:mxurgent .9s ease-in-out infinite}
+.mx-kl{max-width:100%;padding:0;border:0;background:none;color:var(--muted);font-family:inherit;font-weight:700;font-size:9.5px;line-height:1.1;cursor:pointer;white-space:nowrap;text-decoration:underline dotted rgba(138,90,0,.45);text-underline-offset:2px}
+.mx-kt.open .mx-kl{color:var(--ink)}
+html.mx-dark .mx-kb{background:linear-gradient(180deg,#2c2416,#17140f);color:#ffd166;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 rgba(0,0,0,.6),0 5px 8px rgba(0,0,0,.4)}
+html.mx-dark .mx-kt.on .mx-kb,html.mx-dark .mx-kt.open .mx-kb{background:linear-gradient(180deg,#ffd166,#f7a21b);color:#2a1a00}
+html.mx-dark .mx-kt.go .mx-kb{color:#3ecf8e}html.mx-dark .mx-kt.bad .mx-kb{color:#ff9a3c}
+@media(prefers-reduced-motion:reduce){.mx-kt.need .mx-kb,.mx-kt.urg .mx-kb{animation:none}}

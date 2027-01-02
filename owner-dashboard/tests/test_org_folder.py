@@ -30,7 +30,7 @@ class OrgFolder(Base):
         html, js, mjs = read("organization.html"), read("organization.js"), read("maccess.js")
         self.assertIn('id="odetail"', html); self.assertNotIn('id="otabs"', html); self.assertNotIn('id="opager"', html)
         for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
-        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js)
+        self.assertIn("window.maccess.detail(ORG_ID, null, true)", js); self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js)
         for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Billing"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for extra in ('card("dates", "Dates"', 'card("models", "Models"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
         self.assertIn("const fold = (r, title, n, list)", mjs)
@@ -687,6 +687,17 @@ class AccessLists(Base):
         for need in ("AI cost per 100 messages", "Tension signals", "Reading (semantic analysis)", '"Felixa Wizard"', '"Felixa VIP"', '"Decipher"', '"Environment setup"', "api/license/admin/mail", "Send invoice", 'role", "switch"', "Pay per use"): self.assertIn(need, js, need)
         self.assertIn('id="billing"', idx); self.assertIn("billing.js", idx); self.assertIn('"billing.js"', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
         self.assertIn('window.mxBilling.init()', read("master.js")); self.assertIn('gear.href = "./#money"', read("maccess.js"))
+
+    def test_action_keys_are_large_tiles_with_a_short_name_that_unfolds_what_it_does(self):
+        js, css = read("maccess.js"), read("maccess.css")
+        for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: "Login AI"', 'short: "Remove"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
+        for need in (".mx-ak{", ".mx-kb{", ".mx-kl{", ".mx-kt.on .mx-kb"): self.assertIn(need, css, need)
+
+    def test_billing_edits_the_wizard_vip_decipher_and_setup_prices(self):
+        js = read("billing.js")
+        for need in ('wizard: "wizard_cents"', 'vip: "vip_cents"', 'decipher: "deciphier_cents"', 'env: "environment_per_use_cents"', 'api/price'): self.assertIn(need, js, need)
+        html = read("index.html")
+        for gone in ('id="p-env"', 'id="p-dec"'): self.assertNotIn(gone, html, gone)
 
     def test_billing_has_four_plans_and_edits_the_price_list_of_each_product(self):
         js = read("billing.js")

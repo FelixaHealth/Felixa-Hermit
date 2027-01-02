@@ -24,7 +24,7 @@
   };
   const OF = { analysis: "reading", escalation: "reading", toxic: "reading", deescalation: "reading", tension: "tension", patternmap: "look", tracks: "tracks", empathy: "empathy", health: "empathy" };          // the section a function is read in; the others need no AI
 
-  const S = { pr: null, cat: {}, draft: {}, dirty: {}, orgs: [], model: "", plan: "month", depth: "screening", kind: "report", msgs: 1000, reports: 10, on: {}, open: {} };
+  const S = { pr: null, cat: {}, draft: {}, dirty: {}, single: {}, sdirty: false, orgs: [], model: "", plan: "month", depth: "screening", kind: "report", msgs: 1000, reports: 10, on: {}, open: {} };
   const key = (p, k) => p + ":" + k;
   const isOn = (k) => (k in S.on ? S.on[k] : !k.startsWith("x:"));          // Hermit and Phantom start on; the single products start off
   const reader = () => (S.pr.price_list.models || []).find((m) => m.model === S.model) || (S.pr.price_list.models || [])[0];
@@ -126,15 +126,26 @@
       const k = key(P.id, "_"), on = isOn(k);
       list.append(...row(k, P.title, (plan()[0] === "trial" ? "Free for the trial" : licence ? money(licence, P.cur) + (S.plan === "use" ? " for " + S.reports + " reports" : " " + plan()[3]) : "No licence price") + " · AI " + money(ai) + " per 100 messages", on, toggle(k), kids));
     }
+    const SET = { wizard: "wizard_cents", vip: "vip_cents", decipher: "deciphier_cents", env: "environment_per_use_cents" };
     const one = (id, name, cents, cur, period, note) => {
-      const k = key("x", id), on = isOn(k), c = cents / 100, amount = id === "decipher" || id === "env" ? c : (S.plan === "trial" || S.plan === "use" ? 0 : period === "month" ? priceFor(cents, "month") : c);
+      if (!(id in S.single)) S.single[id] = (cents / 100).toFixed(2);
+      const v = S.single[id], cc = Math.round(parseFloat(v) * 100) || 0, k = key("x", id), on = isOn(k), c = cc / 100, amount = id === "decipher" || id === "env" ? c : (S.plan === "trial" || S.plan === "use" ? 0 : period === "month" ? priceFor(cc, "month") : c);
       if (on) lines.push({ cur, label: name, amount });
-      list.append(...row(k, name, money(c, cur) + (period === "month" ? " a month" : period === "once" ? " one time" : " each setup") + (note ? " · " + note : ""), on, toggle(k), null));
+      const r = row(k, name, (period === "month" ? "a month" : period === "once" ? "one time" : "each setup") + (note ? " · " + note : ""), on, toggle(k), null, "bl-fr");
+      const ed = el("div", "bl-ed"), pi = el("input"); pi.type = "number"; pi.min = "0"; pi.step = "0.01"; pi.value = v; pi.setAttribute("aria-label", name + ": price in " + cur); pi.title = "Price in " + cur;
+      pi.addEventListener("change", () => { S.single[id] = pi.value; S.sdirty = true; draw(); }); ed.append(el("span", "bl-u", sym(cur)), pi); r[0].append(ed);
+      list.append(...r);
     };
     one("wizard", "Felixa Wizard", (prod.wizard || {}).price_cents || 0, (prod.wizard || {}).currency || "CAD", "month", (prod.wizard || {}).trial_days ? (prod.wizard.trial_days + " free days") : "");
     one("vip", "Felixa VIP", (prod.vip || {}).price_cents || 0, (prod.vip || {}).currency || "USD", "month", ((prod.vip || {}).month_limit || 0) + " analyses a month");
     one("decipher", "Decipher", st.deciphier_cents, "USD", "once", "");
     one("env", "Environment setup", st.environment_per_use_cents, "USD", "use", "");
+    { const bar = el("div", "bl-pub"), msg = el("span", "bl-msg"), go = el("button", "pl-go", "Save these prices"); go.type = "button"; go.disabled = !S.sdirty;
+      go.addEventListener("click", () => { const ok = el("button", "pl-conf yes", "Save"), no = el("button", "pl-conf", "Cancel"); ok.type = no.type = "button"; bar.replaceChildren(ok, no, msg); msg.textContent = "Changes the prices for every organization.";
+        no.addEventListener("click", draw);
+        ok.addEventListener("click", async () => { ok.disabled = true; try { const body = {}; for (const [id, f] of Object.entries(SET)) { const c = Math.round(parseFloat(S.single[id]) * 100); if (!Number.isFinite(c) || c < 0) throw new Error("Check the price of " + id + "."); body[f] = c; }
+          await api("api/price", body); S.pr = await api("api/price?days=30"); S.single = {}; S.sdirty = false; draw(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); });
+      bar.append(go, msg); list.append(bar); }
     pl.append(list); root.append(pl);
 
     /* 4. the invoice built from what is on */
