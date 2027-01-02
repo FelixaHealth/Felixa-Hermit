@@ -32,7 +32,7 @@ class LogoVideoPolicy(unittest.TestCase):
         c.request("GET", "/" + name); r = c.getresponse(); r.read(); out = (r.status, r.getheader("Content-Security-Policy") or ""); c.close(); return out
 
     def test_the_sign_in_pages_load_the_logo_script(self):
-        for name in SIGNIN_PAGES:
+        for name in ("reset.html", "accept.html"):
             self.assertIn("felixa-infinity.js", (WEB / name).read_text(encoding="utf-8"), name)
 
     def test_the_policy_that_comes_with_them_lets_the_logo_video_in(self):

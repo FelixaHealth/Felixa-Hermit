@@ -415,6 +415,11 @@ class AccessTab(Base):
         h, j = read("login.html"), read("login.js")
         self.assertIn('id="ocode"', h); self.assertIn('aria-label="Sign in with the owner code"', h); self.assertIn("api/login/owner-code", j); self.assertIn("#f1[hidden] ~ #fo", read("login.css"))
 
+    def test_the_welcome_screen_is_the_still_logo_and_the_name_felixa_master(self):
+        h, j = read("login.html"), read("login.js")
+        self.assertIn('src="felixa-master-logo.webp"', h); self.assertIn('<h1 id="mh">Felixa Master</h1>', h); self.assertNotIn("<video", h); self.assertNotIn("felixa-infinity.js", h)
+        self.assertNotIn("function decode", j); self.assertIn("felixa-master-logo.webp", open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
