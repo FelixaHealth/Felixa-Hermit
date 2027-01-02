@@ -126,6 +126,7 @@ select.move{width:auto;max-width:9.5em;height:36px;flex:none}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.party i{display:none}.party b{animation:none}}
 .nowrap{white-space:nowrap}
+.row input.crange{flex:0 0 55%;width:55%}
 .filen{font-weight:700;font-size:14px}
 .rule{width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
 a.b{display:inline-flex;align-items:center;justify-content:center;flex:none}

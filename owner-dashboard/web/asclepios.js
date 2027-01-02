@@ -31,12 +31,12 @@ async function api(path, body, whole) {
 function draft(item, q = 0) {
   S.item = item; S.q = q; S.info = false; S.since = Date.now();
   const a = item && item.answer;
-  S.ans = item ? { codes: a ? { ...a.codes } : {}, note: a ? a.note : "", unsure: a ? a.unsure : false } : null;
+  S.ans = item && (item.cluster || item.seal) ? { pattern: "", note: "" } : item ? { codes: a ? { ...a.codes } : {}, note: a ? a.note : "", unsure: a ? a.unsure : false } : null;
 }
 async function loadRate() {
   S.st = await api("state"); S.chat = null; S.confirm = null;
   const here = S.view === "project" && S.project !== null ? "?project=" + S.project : "";
-  draft(S.st.done < S.st.total ? (await api("next" + here)).item : null);
+  draft(S.st.done < S.st.total || S.st.clusters ? (await api("next" + here)).item : null);
 }
 const rating = () => !S.st || !S.st.owner || S.view === "rate" || (S.view === "project" && S.pane === "rate");
 async function loadResults() {
@@ -106,6 +106,20 @@ function lockHTML() {
   <div class="row line">${btn("back", icon("back"), { title: "Back" })}<span class="grow">${S.confirm === "lock" ? "Answers stay as they are." : ""}</span>${S.confirm === "lock" ? btn("lock", icon("check"), { title: "Lock", ready: true }) + btn("cancel", icon("close"), { title: "Cancel" }) : btn("ask", icon("lock") + " Lock answers", { d: "lock", ready: true })}</div>`;
 }
 
+/* The cluster step: the message answers lock, then a group of messages is read together and its pattern named. */
+const OTHER = "Something else";
+const readyCl = () => !!S.ans.pattern && (S.ans.pattern !== OTHER || !!S.ans.note.trim());
+function sealHTML() {
+  return `<div class="row line">${btn("back", icon("back"), { title: "Back" })}<span class="grow">Your message answers stay as they are.</span>${btn("seal", "Continue", { ready: true })}</div>`;
+}
+function clusterHTML() {
+  const it = S.item, mc = many(it.messages);
+  return `${playHTML(it.play)}<div class="row bar"><span class="meta">messages ${it.first}–${it.last} · ${it.left} to go</span></div>
+  <div class="stack">${it.messages.map((m) => `<div class="row line">${msgText(m, mc)}</div>`).join("")}</div>
+  <div class="stack ask"><span class="qt">${esc(it.question)}</span><div class="ans">${it.patterns.map((x) => btn("pattern", esc(x), { d: esc(x), on: S.ans.pattern === x })).join("")}</div>
+  <div class="row"><input type="text" id="cnote" maxlength="400" placeholder="Which words? Why?" value="${esc(S.ans.note)}">${btn("cnext", icon("next"), { title: "Next", ready: readyCl(), off: !readyCl() })}</div></div>`;
+}
+
 /* ---------- locked chats ---------- */
 const MARK_NAMES = [["T", "T", "Tension"], ["T'", "T′", "Continuation"], ["I", "I", "Incident"], ["E", "E", "Escalation"], ["B", "B", "Breakdown"], ["D", "D", "De-escalation"]];
 const tagsOf = (n) => MARK_NAMES.filter(([k]) => S.chat.auto[k].includes(n)).map(([, t, name]) => `<span class="tag" title="${name}">${t}</span>`).join("");
@@ -119,7 +133,7 @@ function listHTML() {
   return `<div class="stack">${S.st.chats.map((c) => `<div class="row line"><span class="grow">${esc(c.title)}</span>${btn("chat", icon("next"), { d: c.id, title: "Open" })}</div>`).join("")}</div>`;
 }
 const waitingHTML = () => (S.st.waiting || []).map((t) => `<div class="row line"><span class="grow">${cap(t)} questions</span><span class="meta">Placeholder</span></div>`).join("");
-const rateHTML = () => (S.chat ? chatHTML() : S.item ? step1HTML() : S.st.unlocked && S.st.done >= S.st.total ? lockHTML() : `<div class="stack">${waitingHTML()}${S.st.total || !(S.st.waiting || []).length ? listHTML() : ""}</div>`);
+const rateHTML = () => (S.chat ? chatHTML() : S.item ? (S.item.seal ? sealHTML() : S.item.cluster ? clusterHTML() : step1HTML()) : S.st.unlocked && S.st.done >= S.st.total ? lockHTML() : `<div class="stack">${waitingHTML()}${S.st.total || !(S.st.waiting || []).length ? listHTML() : ""}</div>`);
 
 /* ---------- owner ---------- */
 const field = (id, v, o = {}) => `<input type="${o.type || "text"}" id="${id}" value="${esc(v)}" aria-label="${o.label}" title="${o.label}"${o.type ? "" : ' maxlength="60"'}${o.ph ? ` placeholder="${o.ph}"` : ""}${o.list ? ` list="${o.list}"` : ""}>`;
@@ -356,11 +370,25 @@ function ratersHTML(space) {
   }).join("");
   return `${add}${sentHTML()}${stats}${rows}`;
 }
-const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"]];
+/* The owner's setup of the cluster step. Raters see none of it. */
+const RULE_NAMES = [["every", "Every N"], ["flagged", "Around flags"], ["chat", "Whole chat"], ["hand", "By hand"]];
+function clustersHTML(space) {
+  if (!space.cluster) return `<div class="row line"><span class="grow">Cluster step</span>${btn("clon", "Switch on")}</div>`;
+  if (!S.cl || S.cl.id !== space.id) S.cl = { id: space.id, ...space.cluster, patterns: space.cluster.patterns.join("\n") };
+  const e = S.cl, fixed = space.patterned, chats = S.admin.chats.filter((c) => c.project === space.id);
+  const setup = fixed ? `<p class="meta">Raters have started, so the setup stays as it is.</p>` : `<div class="row parts">${RULE_NAMES.map(([k, l]) => btn("crule", l, { d: k, on: e.rule === k })).join("")}</div>
+  ${e.rule === "every" || e.rule === "flagged" ? `<div class="row"><span class="lbl">Messages</span>${field("csize", e.size, { type: "number", label: "Messages in a cluster" })}</div>` : ""}
+  <input type="text" id="cq" maxlength="200" value="${esc(e.question)}" placeholder="Question" aria-label="Question">
+  <textarea id="cp" placeholder="Patterns, one a line" aria-label="Patterns, one a line">${esc(e.patterns)}</textarea>
+  <div class="row">${S.confirm === "cloff" ? `<span class="grow">Switch off?</span>${btn("cloff", icon("check"), { title: "Switch off" })}${btn("cancel", icon("close"), { title: "Cancel" })}` : `${btn("ask", "Switch off", { d: "cloff" })}<span class="grow"></span>${btn("clsave", "Save")}`}</div>
+  ${e.rule === "hand" ? "" : S.confirm === "clmake" ? `<div class="row"><span class="grow">Replace the clusters?</span>${btn("clmake", icon("check"), { title: "Replace" })}${btn("cancel", icon("close"), { title: "Cancel" })}</div>` : `<div class="row">${chats.some((c) => c.clusters) ? btn("ask", "Make clusters", { d: "clmake" }) : btn("clmake", "Make clusters", { ready: true })}</div>`}`;
+  return `${setup}${chats.map((c) => `<div class="row line"><span class="grow cut">${esc(c.title)}</span><span class="meta">${c.n} msg</span><input type="text" class="crange" data-chat="${c.id}" value="${esc(c.clusters)}" placeholder="1-8, 9-15" aria-label="Clusters of ${esc(c.title)}"${fixed ? " disabled" : ""}></div>`).join("")}`;
+}
+const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["clusters", "Clusters"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"]];
 function projectHTML() {
   const space = S.admin.projects.find((p) => p.id === S.project);
   if (!space) return back("No project") + chatsHTML(null);
-  const body = { scenario: scenarioHTML, signals: signalsHTML, definitions: definitionsHTML, questions: questionsHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML }[S.pane](space);
+  const body = { scenario: scenarioHTML, signals: signalsHTML, definitions: definitionsHTML, questions: questionsHTML, clusters: clustersHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML }[S.pane](space);
   return `${back(space.name)}<nav class="row tabs">${PANES.map(([k, l]) => btn("pane", l, { d: k, on: S.pane === k })).join("")}</nav>${body}`;
 }
 const LIMIT_HELP = {
@@ -386,6 +414,7 @@ function resultsHTML(space) {
   const chartData = scope === "" ? S.bars.map((x) => ({ name: x.name, v: x.v === null ? 0 : Math.max(0, x.v), label: x.v ?? "none" })) : codes.filter(([k]) => STAGE[k]).map(([k, v]) => ({ name: STAGE[k][0], v: Math.max(0, v.kappa || 0), label: v.kappa ?? "none", cls: STAGE[k][1] }));
   return `<section class="panel"><h3>Agreement between raters (κ)</h3><b class="big">${top ?? "–"}</b>${bars(chartData)}</section>${stats}${pick}
   ${codes.length ? `<table><tr><th>Code</th><th>n</th><th>Agree</th><th>κ</th></tr>${codes.map(([k, v]) => `<tr><td>${esc(NAMES[k] || r.labels[k])}</td><td>${v.n}</td><td>${v.pct}%</td><td>${v.kappa ?? "–"}</td></tr>`).join("")}</table>
+  ${r.pattern && r.pattern.n ? `<div class="row line"><span class="grow">Patterns in clusters</span><span class="meta">${r.pattern.n} clusters · ${r.pattern.pct}% agree</span><b class="num">κ ${r.pattern.kappa ?? "–"}</b></div>` : ""}
   <table><tr><th>Mark</th><th>Same message</th><th>Only one</th><th title="${b} minus ${a}, in messages">Apart</th></tr>${Object.entries(r.marks).map(([k, v]) => `<tr><td>${k}</td><td>${v.same} / ${v.n}</td><td>${v.one}</td><td>${v.offsets.map((o) => (o > 0 ? "+" : "") + o).join(", ") || "–"}</td></tr>`).join("")}</table>
   <div class="row bar"><b class="grow">After discussion</b><span class="meta">${r.open} open · ${r.unresolved} unresolved</span></div>
   ${r.diffs.map((d, i) => `<div class="row wrap line"><span class="full"><b>${esc(NAMES[d.code] || r.labels[d.code] || d.code)}</b> <span class="meta">${esc(d.title)}${d.n ? " · " + d.n : ""}</span> ${esc(d.text)}</span>${[["a", a], ["b", b]].map(([side, id]) => btn("agree", `${id.replace("RTR-", "R")}: ${VAL[d[side]] ?? (d[side] === null ? "–" : d[side])}`, { d: i + ":" + side, on: d.agreed === String(d[side]) })).join("")}${btn("agree", "Unresolved", { d: i + ":u", on: d.agreed === "unresolved" })}</div>`).join("")}` : ""}${cal}`;
@@ -441,6 +470,7 @@ async function step1Forward() {
   await api("step1", { chat: done.chat, n: done.n, ...S.ans, secs: Math.round((Date.now() - S.since) / 1000) }); await loadRate();
   if (done.play && (!S.item || S.item.chat !== done.chat)) party();
 }
+const saveCluster = () => api("projects/cluster", { id: S.cl.id, setup: { rule: S.cl.rule, size: +S.cl.size, question: S.cl.question, patterns: S.cl.patterns.split("\n") } });
 const ACT = {
   view: async (d) => { S.view = d; S.project = S.day = S.edit = S.set = S.qe = S.open = S.fold = S.item = S.chat = null; S.adding = S.showF = false; await loadTab(); window.scrollTo(0, 0); },
   mode: async (d) => { S.fine = d === "training"; history.replaceState(null, "", S.fine ? "#finetune" : location.pathname + location.search); await loadTab(); },
@@ -455,6 +485,18 @@ const ACT = {
   delscen: async (d) => { await api("scenarios", { names: S.admin.scenarios.filter((x) => x !== d) }); await loadTab(); },
   info: () => { S.info = !S.info; },
   ask: (d) => { S.confirm = d; },
+  seal: async () => { await api("step2/open", { chat: S.item.chat }); await loadRate(); },
+  pattern: (d) => { S.ans.pattern = d; },
+  cnext: async () => {
+    const done = S.item;
+    await api("step2", { chat: done.chat, first: done.first, last: done.last, ...S.ans, secs: Math.round((Date.now() - S.since) / 1000) }); await loadRate();
+    if (done.play && (!S.item || S.item.chat !== done.chat)) party();
+  },
+  clon: async () => { await api("projects/cluster", { id: S.project, setup: S.admin.clusterDefault }); S.cl = null; await loadTab(); },
+  cloff: async () => { await api("projects/cluster", { id: S.project, setup: null }); S.cl = null; await loadTab(); },
+  crule: (d) => { S.cl.rule = d; },
+  clsave: async () => { await saveCluster(); await loadTab(); },
+  clmake: async () => { await saveCluster(); await api("clusters/make", { id: S.project }); await loadTab(); },
   cancel: () => { S.confirm = null; },
   answer: async (v) => { S.ans.codes[asked()[S.q][0]] = v; if (ready1q()) await step1Forward(); },
   next: async () => { await step1Forward(); },
@@ -535,6 +577,10 @@ async function run(el) {
 /* Typing keeps its place: only the button that waits for the text is switched on, the page is not redrawn. */
 function onInput(e) {
   const t = e.target, go = (act, ok) => { const b = document.querySelector(`[data-act="${act}"]`); if (b) { b.disabled = !ok; b.classList.toggle("ready", !!ok); } };
+  if (t.id === "cnote") { S.ans.note = t.value; go("cnext", readyCl()); }
+  if (t.id === "csize") S.cl.size = t.value;
+  if (t.id === "cq") S.cl.question = t.value;
+  if (t.id === "cp") S.cl.patterns = t.value;
   if (t.id === "note") { S.ans.note = t.value; go("next", ready1q()); }
   if (["title", "day", "env"].includes(t.id)) S.form[t.id] = t.value;
   if (t.id === "name") { S.name = t.value; go("addproject", t.value.trim()); }
@@ -610,6 +656,7 @@ function start() {
       const c = S.admin.chats.find((x) => x.id === +e.target.dataset.chat);
       again(api("chats/labels", { ...c, project: +e.target.value })); return;
     }
+    if (e.target.classList.contains("crange")) { again(api("clusters/chat", { chat: +e.target.dataset.chat, ranges: e.target.value })); return; }
     const file = (e.target.id === "file" || e.target.id === "file2") && e.target.files[0];
     if (file) file.text().then((text) => { S.form.text = text; S.form.title ||= file.name.replace(/\.[^.]*$/, ""); S.adding = true; render(); });
   });
