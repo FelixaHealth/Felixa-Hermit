@@ -1026,6 +1026,7 @@ def create_app() -> FastAPI:
         jid = store.new_job(uid)
         if body and body.light: req["light"] = True
         if body and body.mood: req["mood"] = True
+        _arm(jid, eng, req, msgs)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                 # None for the word rules
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
@@ -1633,6 +1634,17 @@ def _mood(messages, req, caller, tick=None) -> dict:
     except Exception as e:
         if isinstance(e, (asyncio.CancelledError, _JobGone)): raise
         return {"status": "unavailable", "read": 0, "positive": [], "negative": []}
+
+
+def _arm(jid: str, eng: dict, req: dict, messages: list) -> None:
+    """The reader a run uses and about how many seconds it will take (the page shows both before the AI has timed any call); the promise follows the real speed of this reader on this computer."""
+    store.set_reader(jid, eng["key"], eng.get("model"))
+    if eng["key"] == "rules": return
+    scoped = pipeline.scope(messages, req["timeframe"], req["volume"])[0]
+    raw = estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer")))
+    light = bool(req.get("light")); fac = speed.factor(eng["key"], light)
+    _promise[jid] = (eng["key"], light, raw, fac, time.monotonic())
+    store.set_estimate(jid, int(round(raw * fac)))
 
 
 def _mood_tick(jid: str):

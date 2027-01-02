@@ -90,4 +90,5 @@ def test_a_source_is_read_with_the_named_reader_and_without_one_with_the_word_ru
     r = client.post(f"/api/sources/{sid}/analyse", json={"engine": {"key": "claude_cli", "reader": "hermit", "consent_cloud": True}, "alongside": "ollama"}).json()
     got = wait_job(client, r["job_id"])
     assert got["result"]["summary"]["engine_used"]["key"] == "claude_cli" and beside(client, r["job_id"])["state"] == "done"
+    assert got["reader"]["key"] == "claude_cli"                        # a run of a source tells which reader reads it, like an upload does
     assert client.post(f"/api/sources/{sid}/analyse", json={"engine": {"key": "claude_cli"}}).status_code == 400      # no tick: nothing goes out
