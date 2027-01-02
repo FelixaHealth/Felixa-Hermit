@@ -10,7 +10,7 @@ MAX_BODY = 512 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 
 
-SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "datasets/delete", "projects/train"))  # what can change what training holds
+SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "projects/signals", "sets/question", "sets/question/delete", "datasets/delete", "projects/train"))  # what can change what training holds
 
 
 def can_rate(who) -> bool:
@@ -22,9 +22,11 @@ def _state(who) -> dict:
 
 
 def _admin() -> dict:
+    A.seed()
     people = sorted({e for p in A.projects() for e in p["raters"]} | set(A.rated()))
-    return {"chats": A.labelled(), "projects": [{**p, "asked": p["questions"], "questions": len(p["questions"]), "sent": T.research_counts().get(p["id"], 0)} for p in A.projects()],
-            "sets": A.sets(),
+    sent = T.research_counts()
+    return {"chats": A.labelled(), "projects": A.ordered("projects", [{**p, "asked": p["questions"], "questions": len(p["questions"]), "sent": sent.get(p["id"], 0)} for p in A.projects()]),
+            "sets": A.ordered("sets", A.sets()), "scenarios": A.scenarios(), "counts": A.counts(),
             "people": [{"email": e, "rater_id": T.rater_id(e), "rated": e in set(A.rated())} for e in people],
             "limits": A.limits(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
 
@@ -45,7 +47,7 @@ def get(h, p: str, who) -> bool:
             J.accepted(who[0])                                       # a person who signs in as usual accepts by opening the page
             h._json(200, _state(who)); return True
         if p == "/api/asclepios/next":
-            h._json(200, {"item": A.next_item(who[0])}); return True
+            h._json(200, {"item": A.next_item(who[0], int(q["project"]) if q.get("project") else None)}); return True
         if p == "/api/asclepios/previous":
             h._json(200, {"item": A.previous_item(who[0], int(q.get("chat", 0)), int(q.get("n", 0)))}); return True
         if p == "/api/asclepios/chat":
@@ -54,6 +56,8 @@ def get(h, p: str, who) -> bool:
             h._err(404, "Not found"); return True
         if p == "/api/asclepios/datasets/search":
             h._json(200, {"found": D.search(q.get("q", ""))}); return True
+        if p == "/api/asclepios/raters":
+            h._json(200, {"people": [{**x, "rater_id": T.rater_id(x["email"])} for x in A.raters(int(q["space"]) if q.get("space") else None)]}); return True
         if p == "/api/asclepios/admin":
             h._json(200, _admin()); return True
         if p == "/api/asclepios/calendar":
@@ -70,7 +74,7 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/projects/signals", "/api/asclepios/projects/scenario", "/api/asclepios/scenarios", "/api/asclepios/order", "/api/asclepios/sets/order", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -98,6 +102,16 @@ def post(h, p: str, who) -> bool:
             store.audit(who[0], "asclepios.dataset.delete", None, str(b.get("id")))
         elif p == "/api/asclepios/projects/set":
             A.choose_set(int(b.get("id")), int(b.get("set")))
+        elif p == "/api/asclepios/projects/signals":
+            A.choose_signals(int(b.get("id")), b.get("ids"))
+        elif p == "/api/asclepios/projects/scenario":
+            A.set_scenario(int(b.get("id")), str(b.get("name") or ""))
+        elif p == "/api/asclepios/scenarios":
+            A.set_scenarios(b.get("names"))
+        elif p == "/api/asclepios/order":
+            A.set_order(str(b.get("list")), b.get("ids"))
+        elif p == "/api/asclepios/sets/order":
+            A.order_questions(int(b.get("id")), b.get("keys"))
         elif p == "/api/asclepios/sets":
             sid = A.add_set(b.get("name"), b.get("topic"), None if b.get("copy") is None else int(b.get("copy")))
             h._json(200, {"id": sid}); return True
@@ -121,7 +135,7 @@ def post(h, p: str, who) -> bool:
             if p.endswith("uninvite"):
                 J.uninvite(int(b.get("id")), email); store.audit(who[0], "asclepios.uninvite", None, email)
             else:
-                out = J.invite(int(b.get("id")), email, who[0]); store.audit(who[0], "asclepios.invite", None, email)
+                out = J.invite(int(b.get("id")), email, who[0]); A.set_name(email, b.get("name")); store.audit(who[0], "asclepios.invite", None, email)
                 h._json(200, out); return True
         elif p == "/api/asclepios/projects/delete":
             A.delete_project(int(b.get("id")))

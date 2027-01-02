@@ -16,7 +16,7 @@ BUILTIN = [
     ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "Blames one person or small group for a shared problem, without support in the conversation."],
 ]
 ORIGINAL = {k: (q, d) for k, _, q, d in BUILTIN}
-MAX_QUESTIONS, MAX_Q, MAX_DEF = 30, 200, 600
+MAX_QUESTIONS, MAX_Q, MAX_DEF = 60, 200, 600
 
 
 def marked(questions: list) -> bool:
