@@ -688,6 +688,12 @@ class AccessLists(Base):
         self.assertIn('id="billing"', idx); self.assertIn("billing.js", idx); self.assertIn('"billing.js"', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
         self.assertIn('window.mxBilling.init()', read("master.js")); self.assertIn('gear.href = "./#money"', read("maccess.js"))
 
+    def test_billing_edits_the_wizard_vip_decipher_and_setup_prices(self):
+        js = read("billing.js")
+        for need in ('wizard: "wizard_cents"', 'vip: "vip_cents"', 'decipher: "deciphier_cents"', 'env: "environment_per_use_cents"', 'api/price'): self.assertIn(need, js, need)
+        html = read("index.html")
+        for gone in ('id="p-env"', 'id="p-dec"'): self.assertNotIn(gone, html, gone)
+
     def test_billing_has_four_plans_and_edits_the_price_list_of_each_product(self):
         js = read("billing.js")
         for plan in ('["trial", "Trial"', '["use", "Pay per use"', '["month", "Monthly"', '["year", "Yearly"'):

@@ -465,7 +465,11 @@ def _with_personal(req, sp):
         prof = {}
     if not isinstance(prof, dict) or prof.get("plan") != "personal":
         return sp
-    return {**PERSONAL_PRICE, **sp}
+    try:
+        cents = int(store.get_settings()["wizard_cents"])
+    except Exception:
+        cents = PERSONAL_PRICE["price_cents"]
+    return {**PERSONAL_PRICE, "price_cents": cents, **sp}
 
 
 def _profile_rows(p: dict) -> list:
