@@ -45,7 +45,7 @@ class OrgFolder(Base):
 
     def test_currency_is_chosen_from_usd_cad_and_eur(self):
         self.assertIn('"USD", "CAD", "EUR"', read("maccess.js"))
-        h = read("licences.html"); self.assertIn('<select id="pl-cur"', h); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h)
+        h = read("licences.html"); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h); self.assertIn('P.title + ": currency"', read("billing.js")); self.assertIn('"USD", "CAD", "EUR", D.cur', read("billing.js"))
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
         idx, js = read("index.html"), read("master.js")
@@ -220,7 +220,7 @@ class ManageAccess(Base):
         self.assertIn('["access", "Manage Access", "./#access"', read("sidemenu.js")); self.assertNotIn('"Licences"', read("sidemenu.js"))      # the row sits in the Keys and access group
         self.assertIn('<h1 class="sr">Plans and prices</h1>', read("licences.html"))
         hub, hjs = read("licences.html"), read("licences.js")
-        for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"', 'id="a-price"'):
+        for need in ('id="orgcards"', 'id="helpslot"', 'id="a-need"', 'id="a-settings"'):
             self.assertIn(need, hub, need)
         for gone in ('id="detail"', 'id="orgs"', 'id="editform"'):
             self.assertNotIn(gone, hub, gone)                                  # the one-page detail is gone: the folder of the organization is the place
@@ -232,7 +232,7 @@ class ManageAccess(Base):
         self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
         for need in ("api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "Pause access"):
             self.assertIn(need, js + mjs, need)
-        for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
+        for plan in ("Trial", "Pay per use", "Monthly", "Yearly"):
             self.assertIn(plan, read("licences.html")); self.assertIn(plan, mjs)
 
     def test_a_billing_plan_grants_its_first_period_at_approval_without_a_trial(self):
@@ -323,8 +323,9 @@ class AccessTab(Base):
 
     def test_plans_and_prices_has_four_tabs_and_every_page_header_has_the_back_arrow(self):
         html, js = read("licences.html"), read("sidemenu.js")
-        for p in ("new", "prices", "vip", "history"): self.assertIn(f'data-p="{p}"', html, p)
-        for need in ('id="selfsignup"', 'id="defengform"', 'id="deffeatform"', 'id="priceform"', 'id="vipform"', 'id="removedcard"', 'id="evrows"', 'id="oldlist"'): self.assertIn(need, html, need)      # every function stays
+        for p in ("new", "vip", "history"): self.assertIn(f'data-p="{p}"', html, p)
+        self.assertNotIn('data-p="prices"', html); self.assertNotIn('id="priceform"', html)      # the price list is edited on the Billing page
+        for need in ('id="selfsignup"', 'id="defengform"', 'id="deffeatform"', 'id="vipform"', 'id="removedcard"', 'id="evrows"', 'id="oldlist"'): self.assertIn(need, html, need)      # every function stays
         for page in ("licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"): self.assertIn(page, js[js.index("hback") - 600:], page)
         self.assertIn('["plans", "Plans and prices", "licences.html"', js)
 
@@ -683,7 +684,16 @@ class AccessLists(Base):
 
     def test_billing_is_one_page_with_the_readers_plans_products_estimates_and_the_invoice(self):
         js, idx, css = read("billing.js"), read("index.html"), read("billing.css")
-        for need in ("AI cost per 100 messages", "Tension signals", "Reading (semantic analysis)", '"Felixa Wizard"', '"Felixa VIP"', '"Decipher"', '"Environment setup"', "api/license/admin/mail", "Send invoice", 'role", "switch"', "One time"): self.assertIn(need, js, need)
+        for need in ("AI cost per 100 messages", "Tension signals", "Reading (semantic analysis)", '"Felixa Wizard"', '"Felixa VIP"', '"Decipher"', '"Environment setup"', "api/license/admin/mail", "Send invoice", 'role", "switch"', "Pay per use"): self.assertIn(need, js, need)
         self.assertIn('id="billing"', idx); self.assertIn("billing.js", idx); self.assertIn('"billing.js"', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
         self.assertIn('window.mxBilling.init()', read("master.js")); self.assertIn('gear.href = "./#money"', read("maccess.js"))
+
+    def test_billing_has_four_plans_and_edits_the_price_list_of_each_product(self):
+        js = read("billing.js")
+        for plan in ('["trial", "Trial"', '["use", "Pay per use"', '["month", "Monthly"', '["year", "Yearly"'):
+            self.assertIn(plan, js, plan)
+        for gone in ("days60", "days90", "months6"): self.assertNotIn(gone, js, gone)
+        for need in ('api/license/admin/options", { product: pid, currency: D.cur, items }', "Save the price list", "Shown to everyone on the request form.", '[["", "-"], ["once", "per report"], ["month", "a month"], ["year", "a year"]]'): self.assertIn(need, js, need)
+        self.assertIn('<option value="once">Pay per use</option><option value="days30">Monthly</option><option value="year">Yearly</option>', read("licences.html"))
+        self.assertIn('["once", "Pay per use"], ["days30", "Monthly"], ["year", "Yearly"]', read("maccess.js"))
 
