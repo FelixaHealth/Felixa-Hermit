@@ -18,11 +18,10 @@ CLOSE_CALL = "A close call: the stage sits on the border between a hostile incid
 
 
 def close_call(peak: int, evs: Sequence[dict]) -> dict:
-    """The S2-to-S3 border, from the checked events of one exchange (no new rule: it only says how close the stage was). S3 needs a clear attack that is hit back or joined: a peak of S3 that rests on one such reply is on the border, and so is a peak of S2 although a reply was found (something else held S3 back).
+    """The S2-to-S3 border, from the checked events of one exchange (no new rule: it only says how close the stage was). S3 needs two clear attacks (strength 2 or more): a peak of S3 with exactly two is on the border, and so is a peak of S2 although two clear attacks were found (something else held S3 back).
     It is a hint for the reader of the result, not a verdict. It changes no stage and no mark."""
     clear = sum(1 for e in evs if e.get("kind") == "harm" and (e.get("strength") or 0) >= 2)
-    back = len(loud.replies([e for e in evs if e.get("kind") == "harm" and e.get("counts", True)]))
-    on = (peak == 3 and back == 1) or (peak == 2 and back >= 1)
+    on = (peak == 3 and clear == 2) or (peak == 2 and clear >= 2)
     return {"is": on, "clear_attacks": clear, "says": CLOSE_CALL if on else None}
 
 

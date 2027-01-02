@@ -3,31 +3,28 @@ from ptb_app.felixa_fem import analyze
 from ptb_app.felixa_fem.analyze2 import close_call
 
 
-def ev(strength, kind="harm", who="A", target="B"): return {"kind": kind, "strength": strength, "speaker": who, "target": target, "signs": [3], "counts": True}
+def ev(strength, kind="harm"): return {"kind": kind, "strength": strength}
 
 
-def back(strength, kind="harm"): return ev(strength, kind, who="B", target="A")
+def test_s3_on_exactly_two_clear_attacks_is_a_close_call():
+    r = close_call(3, [ev(2), ev(2), ev(1)])
+    assert r["is"] is True and r["clear_attacks"] == 2 and "border" in r["says"]
 
 
-def test_s3_resting_on_one_reply_is_a_close_call():
-    r = close_call(3, [ev(2), back(1)])
-    assert r["is"] is True and r["clear_attacks"] == 1 and "border" in r["says"]
+def test_s3_on_more_clear_attacks_is_not():
+    assert close_call(3, [ev(2), ev(2), ev(3)])["is"] is False
 
 
-def test_s3_with_several_replies_is_not():
-    assert close_call(3, [ev(2), back(1), back(2)])["is"] is False
-
-
-def test_s2_although_a_reply_was_found_is_a_close_call():
-    assert close_call(2, [ev(2), back(1)])["is"] is True
+def test_s2_although_two_clear_attacks_were_found_is_a_close_call():
+    assert close_call(2, [ev(2), ev(3)])["is"] is True
 
 
 def test_calm_or_clear_cases_are_not():
-    assert close_call(0, [])["is"] is False and close_call(2, [ev(2), ev(3)])["is"] is False and close_call(1, [ev(1)])["says"] is None
+    assert close_call(0, [])["is"] is False and close_call(2, [ev(2)])["is"] is False and close_call(4, [ev(3)] * 5)["is"] is False and close_call(1, [ev(1)])["says"] is None
 
 
 def test_only_harm_events_count():
-    assert close_call(3, [ev(2), back(1), back(3, "repair"), back(3, "boundary")])["is"] is True
+    assert close_call(3, [ev(2), ev(2), ev(3, "repair"), ev(3, "boundary")])["is"] is True
 
 
 def c(n, strength, target): return {"n": n, "codes": ["ESC-02"], "strength": strength, "target": target, "signs": [], "stance": "endorsed", "source": "rules", "source_ref": None}

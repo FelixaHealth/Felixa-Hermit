@@ -30,7 +30,7 @@ T′ a reply or later message shows the tension: upset, irritated,   (stage S1)
    sarcastic, dismissive, self-centred or confused
 I  a person becomes the target: blamed, belittled, threatened,     (stage S2)
    or pressed against a clear no
-E  the other side hits back, or others join in                     (stage S3)
+E  the other side hits back, someone raises it, or others join     (stage S3)
 B  the exchange stops working                                      (stage S4)
 D  someone calms it: an apology, backing down, a break             (any point)
 ```
@@ -53,7 +53,7 @@ Every message receives a stage from S0 to S4. The stage is computed from signs i
 | S0 | Constructive or neutral | no sign | nothing is wrong | none |
 | S1 | Emerging tension | only mild signs (strength 1); nobody is attacked | the mood cools or the next person is put on edge | **T** |
 | S2 | Hostile incident | one clear act sign at strength 2 or more: aims at the person, contempt or pressure | a person is blamed, belittled or pressed against a clear no | **I** |
-| S3 | Escalating conflict | after a clear attack, another writer hits back at the attacker or joins in against the same person, however mildly | the other side hits back, or others join | **E** |
+| S3 | Escalating conflict | signs from two different groups (act, growth, two-way) in one exchange, and at least one is two-way or comes from more than one writer | the other side hits back, it is raised, or others join | **E** |
 | S4 | Polarisation or breakdown | S3 plus one of: several people target one person and someone calls to exclude them; threats from both sides; a stop request that is ignored while the attack goes both ways | the exchange stops working | **B** |
 
 **The eight signs and their groups.**
@@ -201,7 +201,7 @@ The same six kinds can appear on the action side (TA-8) and on the reaction side
 
 ### 4.4 E: the escalation point
 
-**Definition.** E is the first message after I where the hostility comes back or spreads: the other side hits back, or other people join in. The reply may be mild. A stop request, a boundary and friendly teasing do not count. One writer alone, however often or however hard, stays at S2. It is the first message at S3. It repeats while the exchange continues.
+**Definition.** E is the first message after I where the exchange goes two ways or widens: the other side hits back, the first attacker raises the intensity, or other people join in. It is the first message at S3. It repeats while the exchange continues.
 
 **Test.** After I, does the other side hit back, does the attacker raise the intensity, or do others join in?
 
@@ -398,7 +398,7 @@ Each transition between stages is a testable claim. This section gives the reaso
 
 **S1 to S2 (I).** *Claim:* the first message that makes a person the target is the point where an exchange becomes a hostile incident. *Reason:* attacks on character and contempt (Gottman), threats to a person's image (Brown and Levinson), and the start of the descent into win-lose conflict (Glasl stages 2 to 4) coincide with that message. *Evidence:* in conversations that start civil, a personal attack is the event they derail into (Zhang 2018). In a GitHub study of derailed threads, a mocking comment came before the first toxic comment. First targeting as a turning point in group chat is untested.
 
-**S2 to S3 (E).** *Claim:* hitting back or drawing others in turns an incident into a conflict. *Reason:* blow and counterblow (Pruitt and Rubin), defensiveness (Gottman), the contagion of toxic behaviour online. *Evidence:* reciprocity is supported. Pruitt notes that most escalation sequences are bilateral. Whether intensity keeps rising across rounds has mixed support, so the model counts the first hit-back or widening as E and does not require a rising trend.
+**S2 to S3 (E).** *Claim:* hitting back, raising the intensity or drawing others in turns an incident into a conflict. *Reason:* blow and counterblow (Pruitt and Rubin), defensiveness (Gottman), the contagion of toxic behaviour online. *Evidence:* reciprocity is supported. Pruitt notes that most escalation sequences are bilateral. Whether intensity keeps rising across rounds has mixed support, so the model counts the first hit-back or widening as E and does not require a rising trend.
 
 **S3 to S4 (B).** *Claim:* the exchange reaches a point where it cannot work as a conversation. *Reason:* ultimatums, calls for exclusion and mutual threats (Glasl stages 5 to 7), pile-ons and stonewalling (Gottman). *Evidence:* the stonewalling and pile-on descriptions are well documented. The point at which an exchange can no longer work is partly a judgement, so B is marked once and is reviewed.
 
@@ -416,7 +416,7 @@ The practical use of the model follows from what the stages mean and from what t
 |---|---|---|
 | S1 (T, T′) | nobody has been attacked | a light private nudge, a pause, a check-in. No sanction applies |
 | S2 (I) | a person is the target | an invitation to step back, a reminder of the rules, a closer look by a moderator or manager |
-| S3 (E) | it is hit back or joined | an active step to calm the exchange; separate the parties or slow the pace |
+| S3 (E) | it goes two ways or widens | an active step to calm the exchange; separate the parties or slow the pace |
 | S4 (B) | the exchange has stopped working | a repair attempt, a mediator, or separating the parties; a safety review where a person is in danger |
 | Quiet track | a person is ignored or shut out | a direct invitation to the person; a check on whether the group is working for them |
 

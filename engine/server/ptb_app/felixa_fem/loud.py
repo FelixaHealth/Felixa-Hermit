@@ -29,22 +29,16 @@ def _usable(e: dict, profile: Profile, repeat_ns: set, objected) -> str | None:
     return None
 
 
-def replies(evs: Sequence[dict]) -> list:
-    """The messages where the hostility comes back or spreads: after a clear attack (strength 2 or more), another writer hits back at the attacker or joins in against the same person. The reply may be mild. A stop request, a
-    repair and friendly teasing are not among the events given here, so they never count."""
-    out: list = []; clear: list = []
-    for e in evs:
-        if any(e["speaker"] != c["speaker"] and e["target"] in (c["speaker"], c["target"]) for c in clear): out.append(e)
-        if e["strength"] >= 2 and set(e["signs"]) & {3, 5, 6}: clear.append(e)
-    return out
-
-
 def _stage_of(evs: list, items: list, profile: Profile, objection_or_repeat: bool) -> int:
     if not evs: return 0
     st = 1
     if any(e["strength"] >= 2 and set(e["signs"]) & {3, 5, 6} for e in evs): st = 2
     if st < 2: return st          # S3 builds on S2: it needs a clear attack (strength 2 or more). Mild digs from several people or both ways are friction and a pile of small jabs (S1), as the Core reads two mild taunts both ways and as the labelling guide says (S3 needs a clear attack on at least one side). Found on the held-out chats: five S2 chats read S3 from "more join in" with mild digs only.
-    if not replies(evs): return st          # S3 is a conflict that feeds itself: the hostility comes back or spreads. One writer alone, however often or however hard, stays S2
+    if sum(1 for e in evs if e["strength"] >= 2) < 2: return st          # ... and on a clear attack that is repeated: one clear attack and a few digs is an incident that could have ended there (S2); a second clear attack is what makes it "feed itself". Found on the 100 tuning chats (S3 needs two clear attacks: escalation point 69% to 77%, false alarms 35% to 23% with the stricter reader prompt)
+    if len({e["speaker"] for e in evs if e["strength"] >= 2}) < 2: return st          # ... by two different writers: S3 is a conflict that feeds itself, so a clear attack from only one writer, however often repeated, stays S2 (2026-11-22: fewer false S3 and E marks on 244 made-up chats, no loss on the held-out half; accuracy/results_fem_s3_two_writers_2026-11-22.md)
+    groups = {it["group"] for it in items}; writers: dict = {}
+    for it in items: writers.setdefault(it["key"], set()).update(it["writers"])
+    if len(groups) < 2 or not ("two-way" in groups or any(len(w) >= 2 for w in writers.values())): return st
     if "objection or a repeat" in profile.s3_needs and not objection_or_repeat: return st
     st = 3
     by_target: dict = {}
