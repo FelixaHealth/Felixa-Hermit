@@ -179,5 +179,5 @@ Checks: `node hermit-app/checks/license_check.js` (41 steps, loader included).
 ## The Engine step (step 3 of an analysis)
 
 Shown where there is an engine and the person may choose: the owner's own copy and a testing organization (`/api/options` `may_pick`). Never for a licensed customer, and not on a page with no engine.
-Claude Sonnet through the Claude login is selected, with "Ollama reads alongside" on; the list also has Claude Haiku, Ollama and Word rules. A run sends `engine` (with `reader: "hermit"`) and `alongside`; the page asks
+Claude Sonnet through the Claude login is selected, with "Ollama reads alongside" on; the list also has Claude Haiku and Ollama. A run sends `engine` (with `reader: "hermit"`) and `alongside`; the page asks
 `GET /api/jobs/{id}/alongside` for what only Ollama marked and lists it under the finished run and on the Results page. The Claude login must be signed in on the computer that runs the engine (`claude`, then sign in).

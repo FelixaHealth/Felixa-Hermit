@@ -152,7 +152,7 @@ def test_the_options_say_which_model_reads_the_tracks(client):
     o = client.get("/api/options").json()
     assert o["engine_modes"]["tracks"]["model"] == {k: dict(v) for k, v in config.TRACKS_MODEL.items()}
     by = {e["key"]: e for e in o["engines"]}
-    assert "tracks_model" not in by["rules"] and by["claude_cli"]["tracks_model"] == "sonnet" and by["openai"]["tracks_model"] == "gpt-5" and by["anthropic"]["tracks_model"] == "claude-sonnet-5-5"
+    assert "rules" not in by and by["claude_cli"]["tracks_model"] == "sonnet" and by["openai"]["tracks_model"] == "gpt-5" and by["anthropic"]["tracks_model"] == "claude-sonnet-5-5"
     assert not by["ollama"]["available"] and "tracks_models" in by["ollama"] and by["ollama"]["tracks_models"] == {}          # (the test client has no Ollama: the next test installs models)
 
 
