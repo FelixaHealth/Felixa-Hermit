@@ -1300,6 +1300,9 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
             fem_adapter.apply_tension(out["fem"], prepared, res.tension, [n for n, s_ in res.status.get("tension", {}).items() if s_ == "ok"], indicators=config.tension_indicators(eng.get("tension_indicators")), fixes=config.action_fixes(eng.get("action_fixes")), model_v2_parts=v2_parts)
             out["summary"]["notes"] = [*out["summary"].get("notes", []), TENSION_NOTE, ACTION_NOTE]
     if v2_parts and isinstance(out.get("fem"), dict): fem_adapter.apply_model_v2(out["fem"], prepared, v2_parts)                 # the finalised model: new fields under result["fem"]["model_v2"] only
+    if isinstance(out.get("fem"), dict):
+        try: out["fem"]["quiet_forms"] = fem_adapter.quiet_forms(out["fem"], prepared)
+        except Exception: out["fem"]["quiet_forms"] = {"status": "off", "findings": []}            # noqa: BLE001  a failed reading of the silences never costs the rest of the result
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
                      "notice": res.notice, "second_look": look, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()},

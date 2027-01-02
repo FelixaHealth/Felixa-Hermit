@@ -229,6 +229,14 @@ def apply_tension(fem: dict, prepared: Sequence[Mapping], proposals: Sequence[Ma
     return felixa_fem.tension.apply(fem, fem_messages(prepared), proposals, read, is_banter, use_actions, indicators, fixes, "delay" in model_v2_parts)
 
 
+def quiet_forms(fem: Mapping, prepared: Sequence[Mapping]) -> dict:
+    """The four forms of quiet behaviour (exclusion, withdrawal, push and pull, calming pause), on for every AI reading. It reads reply behaviour and changes no stage, mark or flag.
+    Only a repeated pattern (level 2 or more) read from reply behaviour is kept: a single hint, a calming pause and an exclusion guessed from who is named in words are left out."""
+    got = model_v2.quiet_read(fem, fem_messages(prepared), {m["label"]: m.get("speaker") for m in prepared})
+    keep = [f for f in got.get("findings") or [] if f["level"] >= 2 and f.get("basis") != "words"]
+    return {"status": got["status"], "findings": keep}
+
+
 def apply_model_v2(fem: dict, prepared: Sequence[Mapping], parts: Sequence[str]) -> dict:
     """The engine option `model_v2` (felixa_fem/model_v2.py): writes `fem["model_v2"]` (the kind of I, held threats, the delay and pursuit findings and the quiet track in its four forms) after the tension layer, if it ran. Never raises."""
     msgs = fem_messages(prepared); names = {m["label"]: m.get("speaker") for m in prepared}
