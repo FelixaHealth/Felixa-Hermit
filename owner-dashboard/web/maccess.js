@@ -195,9 +195,10 @@
     if (!r.ownerOrg) add(IC.trash, "Remove", has("removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", has("removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back));
     return rows;
   }
-  function actionKeys(keys, panel, r) {
+  function actionKeys(keys, panel, r, link) {
     keys.textContent = ""; panel.textContent = ""; panel.hidden = true;
     const list = actionList(r); if (!list.length) return;
+    if (link) list.unshift({ ic: IC.open, label: "Open the folder", sub: "The full page of this account", cls: "", key: "Open the folder", run: () => { location.href = "organization.html?org=" + encodeURIComponent(r.o.org_id); } });
     const frame = el("span", "mx-acts"), btns = new Map(); let cur = null;
     const swOf = (on) => { const sw = el("i", "mx-asw" + (on ? " on" : "")); sw.append(el("i")); return sw; };
     const show = (d) => {
@@ -328,7 +329,7 @@
     return box;
   }
   /* ---- the cards of one account: swipe left and right (or tap a name) ---- */
-  const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts" };
+  const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
   const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
   const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
@@ -553,6 +554,7 @@
       if (x.note) g.append(fact("Note", x.note));
       d.append(g); return d;
     }
+    { const keys = el("div", "okeys"), panel = el("div", "oacard"); panel.hidden = true; d.append(keys, panel); actionKeys(keys, panel, r, true); }      // the keys of the account: a tap opens what it does above the info
     const o = r.o, g = el("div", "mx-facts");
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;

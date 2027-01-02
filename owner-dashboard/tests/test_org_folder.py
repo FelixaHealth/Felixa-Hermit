@@ -673,3 +673,11 @@ class AccessLists(Base):
         mjs = read("maccess.js")
         for need in ('text: "No reader is allocated"', 'text: "The reader needs a key"', 'kind: "reader"', 'n.kind === "reader" ? "reader"', "local: true", "if (!n.local) acts.append(ibtn(IC.check"): self.assertIn(need, mjs, need)
 
+    def test_the_health_function_has_a_name_and_the_default_readers_fit_a_phone(self):
+        self.assertIn('health: "Community Health"', read("prodlist.js")); self.assertIn('health: "Community Health"', read("maccess.js"))
+        css = read("master.css"); self.assertIn(".engrow{flex-wrap:wrap}", css); self.assertIn(".engrow .tiles{flex:1 1 100%}", css)
+
+    def test_an_open_account_shows_its_keys_and_the_panel_above_the_info(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        self.assertIn("actionKeys(keys, panel, r, true)", mjs); self.assertIn('"Open the folder"', mjs); self.assertIn(".mx-r.open .mx-row .mx-acts{display:none}", css)
+
