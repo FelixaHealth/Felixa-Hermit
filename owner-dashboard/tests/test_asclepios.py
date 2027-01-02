@@ -386,6 +386,14 @@ class PracticeCheck(unittest.TestCase):
             A.PATH = old
 
 
+class PlainWords(unittest.TestCase):
+    def test_everyday_words_follow_the_standard_definition_only(self):
+        import asclepios_questions as Q
+        self.assertEqual(set(Q.PLAIN), Q.KEYS)
+        self.assertTrue(Q.plain("tension", Q.BUILTIN[0][3]))
+        self.assertIsNone(Q.plain("tension", "The owner's own wording."))
+
+
 class Notes(Base):
     def test_a_scenario_keeps_its_description_until_it_is_deleted(self):
         A.describe_scenario("Gaming lobby", "Strangers playing together.")

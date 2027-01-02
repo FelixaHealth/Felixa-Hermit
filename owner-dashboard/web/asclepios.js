@@ -90,10 +90,17 @@ function party() {
 }
 /* A definition as short points: the owner's own lines, or one point a sentence. The words stay as written. */
 const points = (text) => String(text || "").split(/\n+|(?<=[.!?;])\s+(?=[A-Z])/).map((x) => x.trim()).filter(Boolean);
-const bullets = (text) => `<ul class="def">${points(text).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+/* Examples after "such as" are highlighted, and a point about what does not count is set apart. */
+const lit = (x) => {
+  const m = /^(.*?\b(?:such as|including) )(.*?)([.;]?)$/.exec(x);
+  return m ? `${esc(m[1])}${m[2].split(/(, | or )/).map((p, i) => (i % 2 || !p ? esc(p) : `<mark>${esc(p)}</mark>`)).join("")}${m[3]}` : esc(x);
+};
+const bullets = (text) => `<ul class="def">${points(text).map((x) => `<li${/\b(do|does) not (count|qualify)\b/i.test(x) ? ' class="not"' : ""}>${lit(x)}</li>`).join("")}</ul>`;
+/* Under the "i": the short everyday version first, then the full definition. */
+const explain = (def, plain) => (plain ? `<div class="plain"><p><b>Yes if</b>${esc(plain[0])}</p>${plain[1] ? `<p class="not"><b>No if</b>${esc(plain[1])}</p>` : ""}</div><span class="meta">Full definition</span>` : "") + bullets(def);
 /* The question in front of the rater: its definition behind the "i", the choices, the reason, then back and next. */
 function askHTML(q, def, opts, value, o) {
-  return `<div class="stack ask">${o.name ? `<span class="signal">${esc(o.name)}</span>` : ""}<div class="row"><span class="qt">${q}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? bullets(def) : ""}
+  return `<div class="stack ask">${o.name ? `<span class="signal">${esc(o.name)}</span>` : ""}<div class="row"><span class="qt">${q}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? explain(def, o.plain) : ""}
   <div class="ans">${opts.map(([v, l, t]) => btn("answer", l, { d: v, on: value === v, title: t })).join("")}</div>
   <div class="row">${btn("unsure", "Not sure", { on: o.unsure })}<input type="text" id="note" maxlength="400" placeholder="Which words? Why?" value="${esc(o.note)}"></div>
   <div class="row bar">${btn("back", icon("back"), { title: "Back", off: o.first })}${btn("next", icon("next"), { title: "Next", ready: o.ready, off: !o.ready })}</div></div>`;
@@ -103,7 +110,7 @@ function step1HTML() {
   const it = S.item, mc = many(it.messages), [k, , q, def] = asked()[S.q];
   return `${playHTML(it.play)}<div class="row bar"><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${asked().length}</span></div>
   <div class="stack">${it.messages.map((m) => `<div class="row line${m.n === it.n ? " now" : ""}">${msgText(m, mc)}</div>`).join("")}</div>
-  ${askHTML(q, def, ANS, S.ans.codes[k], { name: asked()[S.q][1], unsure: S.ans.unsure, note: S.ans.note, first: !S.q && !S.st.unlocked, ready: ready1q() })}`;
+  ${askHTML(q, def, ANS, S.ans.codes[k], { name: asked()[S.q][1], plain: (S.item.plain || {})[asked()[S.q][0]], unsure: S.ans.unsure, note: S.ans.note, first: !S.q && !S.st.unlocked, ready: ready1q() })}`;
 }
 function lockHTML() {
   return `<div class="row bar"><span class="meta">${S.st.done} / ${S.st.total}</span></div>
@@ -117,7 +124,7 @@ function demoHTML() {
   const it = S.item, t = S.told;
   return `<div class="row bar"><span class="signal">Practice ${it.n} of ${it.of}</span><span class="meta">Examples only</span></div>
   <div class="stack">${it.lines.map((x) => `<div class="row line">${esc(x)}</div>`).join("")}</div>
-  <div class="stack ask"><span class="signal">${esc(it.name)}</span><div class="row"><span class="qt">${esc(it.question)}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? bullets(it.def) : ""}
+  <div class="stack ask"><span class="signal">${esc(it.name)}</span><div class="row"><span class="qt">${esc(it.question)}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? explain(it.def, it.plain) : ""}
   <div class="ans">${ANS.slice(0, 2).map(([v, l]) => btn("demo", l, { d: v, on: S.ans.value === v })).join("")}</div>
   ${t ? `<p class="told ${t.ok ? "ok" : "no"}" role="status"><b>${t.ok ? "Right." : "Look again."}</b> ${esc(t.why)}</p><div class="row bar"><span class="grow"></span>${btn("demonext", icon("next"), { title: t.ok ? "Next" : "Try again", ready: true })}</div>` : ""}</div>`;
 }

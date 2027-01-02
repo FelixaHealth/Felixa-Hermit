@@ -782,7 +782,8 @@ def extract(email: str, cid: int, n: int) -> dict:
     with db() as c:
         r = _mine(c, email).get((cid, n))
     answer = {"codes": json.loads(r["codes"]), "note": r["note"], "unsure": bool(r["unsure"]), "locked": bool(r["locked"])} if r else None
-    return {"chat": cid, "n": n, "play": play_of(email, cid), "questions": questions_by_chat()[cid], "messages": [dict(msgs[i - 1], n=i) for i in range(first, n + 1)], "answer": answer}
+    asked = questions_by_chat()[cid]
+    return {"chat": cid, "n": n, "play": play_of(email, cid), "questions": asked, "plain": {q[0]: Q.plain(q[0], q[3]) for q in asked}, "messages": [dict(msgs[i - 1], n=i) for i in range(first, n + 1)], "answer": answer}
 
 
 def next_item(email: str, project: int | None = None):

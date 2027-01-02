@@ -4,7 +4,7 @@ The owner keeps the examples of each study; until then the standard ones are use
 one begins with the check again. Every attempt is kept, apart from the ratings."""
 from __future__ import annotations
 import hashlib, json, time
-import asclepios_store as A
+import asclepios_questions as Q, asclepios_store as A
 
 # Clear cases under the standard definitions.
 STANDARD = [
@@ -86,7 +86,7 @@ def next_card(email: str, pid: int):
         return None
     x = left[0]
     q = next(q for q in A.space(pid)["questions"] if q[0] == x["key"])
-    return {"demo": True, "project": pid, "card": _id(x), "n": len(mine) - len(left) + 1, "of": len(mine), "name": q[1], "question": q[2], "def": q[3],
+    return {"demo": True, "project": pid, "card": _id(x), "n": len(mine) - len(left) + 1, "of": len(mine), "name": q[1], "question": q[2], "def": q[3], "plain": Q.plain(q[0], q[3]),
             "lines": x["text"].split("\n")}
 
 
