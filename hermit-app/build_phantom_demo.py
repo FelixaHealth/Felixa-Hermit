@@ -5,7 +5,7 @@ Usage: start an engine with Phantom on (HERMIT_PHANTOM=1; any reader works, Phan
     python3 hermit-app/build_phantom_demo.py http://127.0.0.1:8795
 It uploads each demo chat of index.html, runs the engine on it, crawls every page Phantom shows for it (with each filter and tab it links to),
 and writes them, one gzip-compressed block per sample, between the markers <!--PH-DEMO-BEGIN--> and <!--PH-DEMO-END--> of index.html. Links between the pages become #ph:<page> so
-the app can open them without an engine. The numbers of a demo built with the fake reader are an example, not a reading; the app says so on every demo page."""
+the app can open them without an engine. The chats are made up."""
 import base64, collections, gzip, html, json, re, sys, time, urllib.parse as up, urllib.request as ur, uuid
 from pathlib import Path
 
@@ -30,13 +30,14 @@ def build(end):
     up_ = json.load(ur.urlopen(ur.Request(ENGINE + "/api/upload", data=body, method="POST", headers={"Content-Type": "multipart/form-data; boundary=" + bd}), timeout=60))
     assert up_["messages"] == len(chat), "the engine read %s of %s messages" % (up_["messages"], len(chat))
     job = post_json("/api/analyse", {"upload_id": up_["upload_id"], "timeframe": {"mode": "all"}, "volume": {"mode": "all"}, "sensitivity": "balanced",
-                                     "engine": {"key": "rules", "family": "both"}, "context": {"key": "online_community", "areas": []}})
-    for _ in range(300):
+                                     "engine": {"key": "claude_cli", "model": "haiku", "consent_cloud": True, "family": "both"}, "context": {"key": "online_community", "areas": []}})
+    for _ in range(1500):
         j = json.loads(get("/api/jobs/" + job["job_id"]))
         if j["state"] in ("done", "error"): break
         time.sleep(1)
     ph = (j.get("result") or {}).get("phantom") or {}
     assert j["state"] == "done" and ph.get("status") == "complete", "Phantom did not finish: %s" % (ph.get("message") or j.get("error"))
+    assert ph.get("pages_base"), "no pages: %s" % {k: v for k, v in ph.items() if k in ("status", "message", "pages_error", "pages")}
     base = ph["pages_base"]
 
     pages, q = {}, collections.deque(["results"])

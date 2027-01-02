@@ -19,6 +19,11 @@ from test_tracks_ai import ASKED, CHAT, LABELS, LINE, ROWS, RULES, api_chat, bod
 LINE_COST = 12                                  # what the budget counts in front of the text of every line (its number and its speaker), whatever they are
 
 
+
+@pytest.fixture(autouse=True)
+def _first_look(monkeypatch):
+    monkeypatch.setenv("PTB_FIRST_LOOK", "1")
+
 def rows_of(n):
     return (ROWS * (n // len(ROWS) + 1))[:n]
 

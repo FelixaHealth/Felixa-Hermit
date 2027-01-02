@@ -33,7 +33,7 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_ai, empathy_read, empathy_result, empathy_words, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
+from . import empathy_ai, empathy_read, empathy_result, empathy_words, escalation_adapter, fem_adapter, quiet_ai, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
@@ -1096,6 +1096,7 @@ def assemble(st: Mapping, stage: str, ai: "ai_run.Outcome | None" = None, readin
             fem_res = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("hermit_fem"), True)
             applied = fem_as_core.overlay(core_esc, fem_res)
             if applied is not None and applied.get("stage_source", {}).get("engine") == "felixa_fem": out["fem"] = fem_res; out["escalation"] = applied; out["escalation_core"] = core_esc
+            elif fem_res.get("reader_failed"): out["fem"] = fem_res; out["escalation"] = {**core_esc, "episodes": [], "stage_source": {"engine": "none", "why": "the AI did not read this chat"}}; out["escalation_core"] = core_esc          # the words alone give no stage
         out["talk_flow"] = talk_flow.run_safe(prepared, out["escalation"], banter)
     if req.get("fem") and "escalation" in (req.get("tracks") or ()): out["fem"] = fem_adapter.with_profile(fem_adapter.run_safe, prepared, all_flags, req.get("context"), req.get("fem_profile"), banter, req.get("fem_reader") or req.get("hermit_fem"), bool(req.get("fem_order_fallback", True)))          # FEM (experimental, beside the Core, only when asked for through /api/jobs/{id}/fem): never replaces the Core's answer
     out.update(_safety(prepared))                                                                    # FELIXA Safety (FBSI): word rules only; every risk match is held for a person, none is an alert
@@ -1292,13 +1293,17 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
     if "empathy" in (st["req"].get("tracks") or ()): hermit_empathy(st, req, caller, ai, say, tell)
     say("Writing the result", 0, 1)
     out = assemble(st, "final", ai=ai, reading=reading, changes_from=first, cand=cand, checks=checks, check_plan=check_plan)
-    drop = ("Screening: the AI checked",)                                                                              # only the patterns the AI named are checked in this mode, not every flag: the note below says what was done
+    drop = ("Screening: the AI checked", "The AI read all ", "The other ")                                             # the old reading's notes (which messages it chose, what was checked): the Hermit reader reads every message and the notes below say what was done
     out["summary"]["notes"] = [*[n.replace("Felixa set them aside.", "The Hermit reader read them too, like every message.") for n in out["summary"].get("notes", []) if not n.startswith(drop)], HERMIT_NOTE, *hermit_look_notes(look), *hermit_check_notes(look), *([res.notice] if res.notice else [])]
     if tension_on:                                                                                      # the owner's new T: a fixed rule over the tense signals the AI proposed (felixa_fem/tension.py); only the T mark moves
         if isinstance(out.get("fem"), dict):
             fem_adapter.apply_tension(out["fem"], prepared, res.tension, [n for n, s_ in res.status.get("tension", {}).items() if s_ == "ok"], indicators=config.tension_indicators(eng.get("tension_indicators")), fixes=config.action_fixes(eng.get("action_fixes")), model_v2_parts=v2_parts)
             out["summary"]["notes"] = [*out["summary"].get("notes", []), TENSION_NOTE, ACTION_NOTE]
     if v2_parts and isinstance(out.get("fem"), dict): fem_adapter.apply_model_v2(out["fem"], prepared, v2_parts)                 # the finalised model: new fields under result["fem"]["model_v2"] only
+    if isinstance(out.get("fem"), dict):
+        say("Reading the silences", 0, 1)
+        try: out["fem"]["quiet_forms"] = asyncio.run(quiet_ai.read(prepared, caller, callers.tracks_model(engine_key, model) or model))
+        except Exception: out["fem"]["quiet_forms"] = {"status": "off", "findings": []}            # noqa: BLE001  a failed reading of the silences never costs the rest of the result
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
                      "notice": res.notice, "second_look": look, **{k: v for k, v in hermit_tem.read(res, prepared, model, (req.get("context") or {}).get("game_setting")).items()},
