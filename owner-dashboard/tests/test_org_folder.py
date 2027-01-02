@@ -89,7 +89,7 @@ class OrgFolder(Base):
             with L._db() as c: return L._org_row(c, o)
         self.assertFalse(row()["testing"])
         store.set_test_readers(o, True); self.assertTrue(row()["testing"])
-        self.assertIn('"/appaccess", { action: "testing"', read("organization.js"))      # the Testing switch is in the Engines card of the folder
+        self.assertIn('"/appaccess", { action: "testing"', read("maccess.js")); self.assertNotIn("appaccess", read("organization.js"))      # the switch is an icon in the actions, in the list and in the folder
 
     def test_the_folders_use_only_routes_that_exist_and_show_no_secret(self):
         js = read("organization.js")
