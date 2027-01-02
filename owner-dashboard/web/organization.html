@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><meta name="theme-color" content="#070605"><title>Organization · Felixa Master</title>
-<script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="access.css?v=2"><link rel="stylesheet" href="master.css?v=12"><link rel="stylesheet" href="sidemenu.css?v=27"><script src="sidemenu.js?v=28" defer></script></head>
+<script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="access.css?v=2"><link rel="stylesheet" href="master.css?v=15"><link rel="stylesheet" href="sidemenu.css?v=27"><script src="sidemenu.js?v=28" defer></script></head>
 <body class="master">
 <header>
 </header>
@@ -8,18 +8,18 @@
  <p id="om" class="notice" role="status" hidden></p>
  <section id="ohead" class="card ohead" hidden></section>
  <nav id="otabs" class="otabs" role="tablist" aria-label="Folders of this organization" hidden>
+  <button role="tab" id="t-access" data-f="access" aria-controls="f-access">Access</button>
   <button role="tab" id="t-products" data-f="products" aria-controls="f-products">Products</button>
-  <button role="tab" id="t-time" data-f="time" aria-controls="f-time">Time and volume</button>
+  <button role="tab" id="t-billing" data-f="billing" aria-controls="f-billing">Billing</button>
   <button role="tab" id="t-engines" data-f="engines" aria-controls="f-engines">Engine</button>
   <button role="tab" id="t-keys" data-f="keys" aria-controls="f-keys">Keys</button>
-  <button role="tab" id="t-payments" data-f="payments" aria-controls="f-payments">Payments</button>
-  <button role="tab" id="t-access" data-f="access" aria-controls="f-access">Manage Access</button>
  </nav>
- <section id="f-products" class="card ofolder" role="tabpanel" aria-labelledby="t-products" hidden></section>
- <section id="f-time" class="card ofolder" role="tabpanel" aria-labelledby="t-time" hidden></section>
- <section id="f-engines" class="card ofolder" role="tabpanel" aria-labelledby="t-engines" hidden></section>
- <section id="f-keys" class="card ofolder" role="tabpanel" aria-labelledby="t-keys" hidden></section>
- <section id="f-payments" class="card ofolder" role="tabpanel" aria-labelledby="t-payments" hidden></section>
- <section id="f-access" class="card ofolder" role="tabpanel" aria-labelledby="t-access" hidden></section>
+ <div id="opager" class="opager">
+  <section id="f-access" class="card ofolder opage" role="tabpanel" aria-labelledby="t-access"></section>
+  <section id="f-products" class="card ofolder opage" role="tabpanel" aria-labelledby="t-products"></section>
+  <section id="f-billing" class="card ofolder opage" role="tabpanel" aria-labelledby="t-billing"><div id="f-time"></div><div id="f-payments" class="osub"></div></section>
+  <section id="f-engines" class="card ofolder opage" role="tabpanel" aria-labelledby="t-engines"></section>
+  <section id="f-keys" class="card ofolder opage" role="tabpanel" aria-labelledby="t-keys"></section>
+ </div>
 </main>
 <script src="accesshelp.js"></script><script src="organization.js"></script></body></html>

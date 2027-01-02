@@ -26,12 +26,20 @@ class OrgFolder(Base):
         for f in ("organization.js", "orgmenu.js"):
             s, body, r = self.get("/" + f); self.assertEqual(s, 200, f); self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
 
-    def test_the_page_has_the_seven_folders_in_order_the_last_is_workplace(self):
-        html = read("organization.html")
-        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["products", "time", "engines", "keys", "payments", "access"])
-        self.assertIn(">Engine<", html); self.assertNotIn(">Engines<", html); self.assertIn(">Manage Access<", html)
-        for k in ("products", "time", "engines", "keys", "payments", "access"):
+    def test_the_folder_has_five_tabs_in_one_row_and_five_cards_you_swipe_between(self):
+        html, js, css = read("organization.html"), read("organization.js"), read("master.css")
+        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["access", "products", "billing", "engines", "keys"])
+        self.assertIn(">Engine<", html); self.assertNotIn(">Engines<", html); self.assertNotIn(">Manage Access<", html)
+        for k in ("access", "products", "billing", "engines", "keys"):
             self.assertIn(f'id="f-{k}"', html)
+        self.assertIn('id="f-time"', html); self.assertIn('id="f-payments"', html)          # time and volume and payments share the Billing card
+        self.assertIn('id="opager"', html); self.assertIn("scroll-snap-type:x mandatory", css); self.assertIn(".otabs{flex-wrap:nowrap", css)
+        self.assertIn('billing: () => { drawTime(); drawPayments(); }', js); self.assertIn('OLD = { time: "billing", payments: "billing", workplace: "products" }', js)
+
+    def test_the_products_card_holds_hermit_phantom_decipher_vip_and_wizard(self):
+        js = read("organization.js")
+        for k in ('"Felixa Phantom"', '"Decipher"', '"Felixa VIP"', '"Wizard"', 'api/addons', 'api/license/admin/phantom', 'api/license/admin/vip', 'api/purchases'):
+            self.assertIn(k, js, k)
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
         idx, js = read("index.html"), read("master.js")
