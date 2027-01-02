@@ -11,3 +11,6 @@ html.mx-dark .bl-bar select,html.mx-dark .bl-bar input,html.mx-dark .bl-send sel
 .bl-pub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}.bl-pub select{flex:0 0 90px}.bl-pub .pl-go:disabled{opacity:.5}
 html.mx-dark .bl-ed input,html.mx-dark .bl-ed select,html.mx-dark .bl-pub select{background:linear-gradient(180deg,#221c12,#17140f);color:#f6f1e6}
 .bl-fr{padding-left:0;box-sizing:border-box}.bl-fr .bl-ed{box-sizing:border-box;width:100%;max-width:100%}.bl-ed select{flex:1 1 0}
+
+.bl-r .bl-cur{flex:0 0 84px}.bl-r .bl-msg{flex:1 1 auto}.bl-r .pl-conf{flex:none}
+.bl-bar .bl-r{align-items:center}.bl-r .pl-conf{height:44px}

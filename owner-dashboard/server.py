@@ -264,7 +264,7 @@ class H(BaseHTTPRequestHandler):
                     import models_registry; return self._json(200, models_registry.list_models())
                 if p == "/api/addons": return self._json(200, {"addons": store.list_addons()})
                 if p == "/api/audit": return self._json(200, {"log": store.audit_log(100, (q.get("org") or [None])[0])})
-                return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "addons": store.list_addons(), "purchases": store.list_purchases(), "products": {"wizard": {**licensing.PERSONAL_PRICE, "price_cents": store.get_settings()["wizard_cents"]}, "vip": {"price_cents": vip.price_cents(), "price_period": "month", "currency": "USD", "month_limit": vip.MONTH_LIMIT}}})
+                return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "addons": store.list_addons(), "purchases": store.list_purchases(), "currency": store.price_currency(), "products": {"wizard": {**licensing.PERSONAL_PRICE, "price_cents": store.get_settings()["wizard_cents"], "currency": store.price_currency()}, "vip": {"price_cents": vip.price_cents(), "price_period": "month", "currency": store.price_currency(), "month_limit": vip.MONTH_LIMIT}}})
             if m and self._role(who, m.group(1)):
                 if m.group(2): r = store.results(m.group(1), int(m.group(2)), is_owner)
                 else: r = store.workplaces(m.group(1), is_owner)
@@ -547,6 +547,9 @@ class H(BaseHTTPRequestHandler):
                 store.set_addon(str(b.get("org_id") or ""), str(b.get("addon") or ""), b.get("enabled"))
                 store.audit(who[0], "addon.on" if b.get("enabled") else "addon.off", str(b.get("org_id")), str(b.get("addon"))); return self._json(200, {"ok": True})
             vals = {k: b[k] for k in store.PRICE_DEFAULTS if k in b}
+            if "currency" in b:
+                cur = store.set_price_currency(b["currency"]); store.audit(who[0], "price.currency", None, cur)
+                if not vals: return self._json(200, {"currency": cur, "settings": store.get_settings()})
             if not vals: return self._err(400, "Nothing to change")
             res = store.set_settings(**vals); store.audit(who[0], "price.set", None, ",".join(f"{k}={v}" for k, v in vals.items())); return self._json(200, {"settings": res})
         except ValueError as e: return self._err(400, str(e))
