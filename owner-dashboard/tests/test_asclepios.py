@@ -314,6 +314,42 @@ class SharedFromApps(unittest.TestCase):
             A.PATH, TS.PATH = a, t
 
 
+class Clusters(unittest.TestCase):
+    def test_a_rater_locks_the_messages_then_names_the_pattern_of_each_cluster(self):
+        import asclepios_clusters as C
+        d = tempfile.mkdtemp()
+        old, A.PATH = A.PATH, os.path.join(d, "a.db")
+        try:
+            pid, who = A.add_project("Study"), "r@example.com"
+            A.add_member(pid, who)
+            cid = A.add_chat("c", "P1: a\nP2: b\nP1: c\nP2: d\nP1: e", pid)
+            C.configure(pid, {**C.DEFAULT, "size": 2})
+            self.assertEqual(C.make(pid), 2)
+            self.assertEqual(C.ranges()[cid], "1-2, 3-5")
+            self.assertIsNone(C.next_item(who))                       # the messages come first
+            for n in range(1, 6):
+                A.save_step1(who, cid, n, {k: "n" for k in A.keys_of(cid)}, "", False)
+            self.assertTrue(C.next_item(who)["seal"])
+            self.assertRaises(LookupError, C.save, who, cid, 1, 2, "Repair", "")
+            C.open_chat(who, cid)
+            item = C.next_item(who)
+            self.assertEqual((item["first"], item["last"], len(item["messages"])), (1, 2, 2))
+            self.assertRaises(ValueError, C.save, who, cid, 1, 2, C.OTHER, "")
+            C.save(who, cid, 1, 2, "Repair", "")
+            self.assertRaises(ValueError, C.configure, pid, None)     # started: the setup stays
+            self.assertRaises(ValueError, C.set_ranges, cid, "1-5")
+            C.save(who, cid, 3, 5, C.NONE, "")
+            self.assertIsNone(C.next_item(who))
+            self.assertEqual(C.agreement(who, who)["pct"], 100)
+        finally:
+            A.PATH = old
+
+    def test_flags_make_clusters_only_after_every_rater_finished(self):
+        import asclepios_clusters as C
+        self.assertEqual(C._around([2, 3, 12], 14, 4), [(1, 4), (10, 13)])
+        self.assertEqual(C._every(5, 2), [(1, 2), (3, 5)])
+
+
 class Notes(Base):
     def test_a_scenario_keeps_its_description_until_it_is_deleted(self):
         A.describe_scenario("Gaming lobby", "Strangers playing together.")
