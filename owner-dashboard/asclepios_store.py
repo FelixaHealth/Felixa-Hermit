@@ -46,6 +46,7 @@ def conn():
     CREATE TABLE IF NOT EXISTS clusters(chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, first INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY(chat, first, last));
     CREATE TABLE IF NOT EXISTS step2(email TEXT NOT NULL, chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, first INTEGER NOT NULL, last INTEGER NOT NULL,
         pattern TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', asked TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(email, chat, first, last));
+    CREATE TABLE IF NOT EXISTS demo_log(email TEXT NOT NULL, project INTEGER NOT NULL, card TEXT NOT NULL, value TEXT NOT NULL, ok INTEGER NOT NULL, ts INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS members(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, email TEXT NOT NULL, PRIMARY KEY(project, email));
     CREATE TABLE IF NOT EXISTS simple(email TEXT PRIMARY KEY);
@@ -62,7 +63,7 @@ def conn():
         c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(projects)")}
     for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''"), ("signals", "TEXT NOT NULL DEFAULT ''"), ("scenario", "TEXT NOT NULL DEFAULT ''"),
-                       ("skip", "TEXT NOT NULL DEFAULT '[]'"), ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''"), ("cluster", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
+                       ("skip", "TEXT NOT NULL DEFAULT '[]'"), ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''"), ("cluster", "TEXT NOT NULL DEFAULT ''"), ("demo", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
         if name not in have:
             c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
@@ -185,6 +186,9 @@ def add_chat(title: str, text: str, project=0, day="", kind="text", env="") -> i
 def label_chat(cid: int, project=0, day="", kind="text", env="") -> None:
     labels = _labels(project, day, kind, env)
     with db() as c:
+        shared = c.execute("SELECT app FROM chats WHERE id=?", (cid,)).fetchone()
+        if shared and shared["app"] and not c.execute("SELECT 1 FROM projects WHERE id=? AND source=?", (labels[0], APPS)).fetchone():
+            raise ValueError("A chat shared through an app stays in training")
         if not c.execute("UPDATE chats SET project=?, day=?, kind=?, env=? WHERE id=?", (*labels, cid)).rowcount:
             raise LookupError("no such chat")
 
@@ -199,7 +203,7 @@ def labelled() -> list:
         at = [m["at"] for m in msgs if m["at"] is not None]
         out.append({"id": r["id"], "title": r["title"], "project": r["project"], "day": r["day"], "kind": r["kind"], "env": r["env"], "n": len(msgs),
                     "speakers": len({m["who"] for m in msgs}), "start": f"{at[0] % 1440 // 60:02d}:{at[0] % 60:02d}" if at else "",
-                    "minutes": max(at) - min(at) if at else None})
+                    "minutes": max(at) - min(at) if at else None, "app": bool(r["app"]), "peek": " ".join(m["text"] for m in msgs)[:600]})
     return out
 
 
@@ -418,6 +422,12 @@ def questions_by_chat() -> dict:
     mine = {p["id"]: p["questions"] for p in projects()}
     with db() as c:
         return {r["id"]: mine.get(r["project"], builtin()) for r in c.execute("SELECT id, project FROM chats")}
+
+
+def project_of(cid: int) -> int:
+    with db() as c:
+        r = c.execute("SELECT project FROM chats WHERE id=?", (cid,)).fetchone()
+    return r["project"] if r else 0
 
 
 def keys_of(cid: int) -> set:
