@@ -2,7 +2,7 @@
 Only finished chats go: two raters locked every message and every difference between them is settled. They go as they were agreed, one exchange a row.
 sync() writes the whole picture each time, so switching a project off, deleting or moving a chat, or reopening a difference takes the rows back out."""
 from __future__ import annotations
-import itertools
+import itertools, json
 import asclepios_questions as Q, asclepios_store as A, teach_store as T
 
 MARKS = ("T", "I", "E", "B")
@@ -12,6 +12,14 @@ DECIDING = ("tension", "incident", "escalation", "breakdown")      # an unsettle
 def agreed_codes(cid: int, size: int):
     """(the two raters, {message: {question: answer}}) for the first pair who locked the chat and settled every difference, or None. An unresolved answer stays 'c'."""
     locked = {e: c for e in sorted(A.rated()) if len(c := A._codes(e, cid)) == size}
+    solo = A.project_of(cid) in A.solo_projects()
+    if solo:                                                    # a set only the owner rates: their finished answers stand, no second rater
+        for e in sorted(A.rated()):
+            with A.db() as c:
+                mine = A._mine(c, e)
+            if all((cid, n) in mine for n in range(1, size + 1)):
+                return (e,), {n: json.loads(mine[(cid, n)]["codes"]) for n in range(1, size + 1)}
+        return None
     for a, b in itertools.combinations(locked, 2):
         settled = A.settled(a, b, cid)
         out, open_ = {}, False
@@ -86,6 +94,6 @@ def rows_of(project: int, chat: dict) -> list:
 
 def sync() -> None:
     A.prune_app()      # a chat its sharer took back goes before anything is written for training
-    projects = {p["id"] for p in A.projects() if p["train"]}
+    projects = {p["id"] for p in A.projects() if p["train"]} | A.solo_projects()
     where = {c["id"]: c["project"] for c in A.labelled()}
     T.set_research([(where[c["id"]], row) for c in A.chats() if where[c["id"]] in projects for row in rows_of(where[c["id"]], c)])
