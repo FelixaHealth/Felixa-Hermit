@@ -1,4 +1,4 @@
-/* One folder per organization (owner only): Products, Time and volume, Engines, Keys, Payments, Manage Access, Workplace.
+/* One folder per organization (owner only): Products, Time and volume, Engines, Keys, Payments, Manage Access.
    Everything here uses the routes that already exist (licence admin routes and the keys routes); no chat text, no secret is shown. */
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -8,8 +8,8 @@ const el = (tag, cls, ...kids) => {
   return n;
 };
 const ORG_ID = new URLSearchParams(location.search).get("org") || "";
-const FOLDERS = ["products", "time", "engines", "keys", "payments", "access", "workplace"];
-let ORG = null, CAT = null, KEYS = null, LEDGER = null, PRICE_MODELS = null, INSTALLS = [], REQS = [], WORKPLACE = null;
+const FOLDERS = ["products", "time", "engines", "keys", "payments", "access"];
+let ORG = null, CAT = null, KEYS = null, LEDGER = null, PRICE_MODELS = null, INSTALLS = [], REQS = [];
 
 function say(text, bad) { const m = $("om"); m.textContent = text || ""; m.className = "notice" + (bad ? " bad" : ""); m.hidden = !text; if (text) m.scrollIntoView({ block: "nearest" }); }
 async function api(path, body) {
@@ -379,55 +379,15 @@ function drawAccess() {
   box.append(z);
 }
 
-/* ---------- 7. workplace: who and where this organization is (labels and numbers, never chat text). An organization can have several workplaces. ---------- */
-let WP_NEW = [];                                            // workplaces the owner has started here and not saved yet
-function drawWorkplace() {
-  const box = $("f-workplace"); box.textContent = ""; const o = ORG, w = WORKPLACE || { fields: [], workplaces: [] };
-  box.append(el("h2", "", "Workplace"));
-  const prod = (CAT && CAT.productName) || o.product;
-  box.append(el("p", "muted", "Who and where " + o.org_name + " is, for " + prod + ". The app sends this when its workplace is set up or changes; you can also write or correct it here."));
-  const entries = [...(w.workplaces || []).map((x) => ({ ...x, fresh: false })), ...WP_NEW.map((id) => ({ id, workplace: {}, source: null, updated: null, fresh: true }))];
-  if (!entries.length) box.append(el("p", "small muted", "Nothing saved yet."));
-  for (const e of entries) box.append(wpCard(e, w.fields || [], entries.length));
-  if (!o.removed) box.append(el("div", "orow", button("+ Add a workplace", "", () => { WP_NEW.push("owner-" + Math.random().toString(36).slice(2, 8)); drawWorkplace(); })));
-}
-function wpCard(e, fields, total) {
-  const o = ORG, d = e.workplace || {}, card = el("section", "astep wpcard");
-  const title = d.workplace_name || (e.fresh ? "New workplace" : e.id);
-  const h = el("h3", "", title); card.append(h);
-  card.append(el("p", "small muted", e.updated ? "Last saved " + day(e.updated) + (e.source === "app" ? " from the app" : " by you") + "." : "Not saved yet."));
-  const g = el("div", "ogrid"), ins = {};
-  for (const f of fields) { if (f.key === "goals") continue; const i = input("text", d[f.key] || "", { maxlength: "200" }); ins[f.key] = i; g.append(field(f.label, i)); }
-  card.append(g);
-  const goals = el("textarea"); goals.rows = 4; goals.maxLength = 2000; goals.value = (d.goals || []).join("\n"); goals.className = "wpgoals";
-  card.append(field("Goals (one per line, at most 10)", goals));
-  if (o.removed) return card;
-  const collect = () => { const wp = {}; for (const [k, i] of Object.entries(ins)) if (i.value.trim()) wp[k] = i.value.trim(); const gl = goals.value.split("\n").map((x) => x.trim()).filter(Boolean); if (gl.length > 10) { say("At most 10 goals.", true); return null; } if (gl.length) wp.goals = gl; return wp; };
-  const done = () => { WP_NEW = WP_NEW.filter((x) => x !== e.id); };
-  card.append(el("div", "orow",
-    button("Save this workplace", "primary", () => {
-      const wp = collect(); if (!wp) return;
-      if (!Object.keys(wp).length) { say("Write at least one answer, or press Remove.", true); return; }
-      if (!confirm("Save this workplace of " + o.org_name + "?")) return;
-      act(async () => { await api("api/license/admin/workplace", { org_id: o.org_id, workplace_id: e.id, workplace: wp }); done(); }, "Workplace saved.");
-    }),
-    button("Remove", "danger", () => {
-      if (e.fresh) { done(); drawWorkplace(); return; }
-      if (!confirm("Remove this workplace of " + o.org_name + " from Master? The app can send it again.")) return;
-      act(async () => { await api("api/license/admin/workplace", { org_id: o.org_id, workplace_id: e.id, workplace: {} }); }, "Workplace removed.");
-    })));
-  return card;
-}
-
 /* ---------- the folders ---------- */
-const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments, access: drawAccess, workplace: drawWorkplace };
+const DRAW = { products: drawProducts, time: drawTime, engines: drawEngines, keys: drawKeys, payments: drawPayments, access: drawAccess };
 let PERSON = false;
 function userWords(root) {                                  // a person's folder speaks of a user, never of an organization
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const t = n.nodeValue; if (!/rganization/.test(t) || n.parentNode.closest("input,textarea,script,style")) continue; n.nodeValue = t.replace(/organizations/g, "users").replace(/Organizations/g, "Users").replace(/organization/g, "user").replace(/Organization/g, "User"); }
 }
 function show(f) {
-  if (!FOLDERS.includes(f) || (PERSON && ["workplace", "keys", "engines"].includes(f))) f = "products";
+  if (!FOLDERS.includes(f) || (PERSON && ["keys", "engines"].includes(f))) f = "products";
   for (const k of FOLDERS) { $("f-" + k).hidden = k !== f; const t = $("t-" + k); t.setAttribute("aria-selected", String(k === f)); t.tabIndex = k === f ? 0 : -1; }
   if (location.hash.slice(1) !== f) history.replaceState(null, "", "#" + f);
 }
@@ -442,13 +402,12 @@ async function load() {
   LEDGER = lg; KEYS = ks;
   const [ins, rq] = await Promise.all([api("api/license/admin/installs?org_id=" + encodeURIComponent(ORG_ID)).catch(() => ({ installs: [] })), api("api/license/admin/requests").catch(() => ({ requests: [] }))]);
   INSTALLS = ins.installs || []; REQS = rq.requests || [];
-  WORKPLACE = await api("api/license/admin/workplace?org_id=" + encodeURIComponent(ORG_ID)).catch(() => null);
   document.title = ORG.org_name + " · Felixa Master";
   PERSON = ORG.plan === "VIP" || !!(ORG.profile && ORG.profile.plan === "personal");
   drawHead(); for (const k of FOLDERS) DRAW[k]();
   if (PERSON) drawDecipher();
   if (PERSON) {                                             // a user has no workplace; the words follow every redraw
-    $("t-workplace").hidden = true; $("t-keys").hidden = true; $("t-engines").hidden = true; const main = document.querySelector("main"); userWords(main);
+    $("t-keys").hidden = true; $("t-engines").hidden = true; const main = document.querySelector("main"); userWords(main);
     let busy = false; new MutationObserver(() => { if (busy) return; busy = true; userWords(main); busy = false; }).observe(main, { childList: true, subtree: true, characterData: true });
   }
   $("otabs").hidden = false; show(location.hash.slice(1));
