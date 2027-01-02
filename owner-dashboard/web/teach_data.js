@@ -112,16 +112,6 @@ function workerKeyHTML(i) {
   if (!i || i.mode !== "pull") return "";
   return `<p class="sub">Key for the pull worker on your computer: <button class="btn small" id="wkshow" type="button">Show key</button> <code id="wkval" class="mono" aria-live="polite"></code> <button class="btn small" id="wkcopy" type="button" hidden>Copy</button> Keep it private. Anyone with it can read the chats waiting here.</p>`;
 }
-function trainerHTML(t) {
-  const s = t && t.status;
-  if (!s) return `<section class="dcard" aria-labelledby="d-trainer"><h2 id="d-trainer">Training on your Mac</h2><p class="empty3">No training run reported yet. When the agent on your Mac runs, its steps appear here.</p></section>`;
-  const ago = Math.max(0, (t.now || 0) - (s.received || 0)), when = ago < 90 ? "just now" : ago < 5400 ? Math.round(ago / 60) + " min ago" : Math.round(ago / 3600) + " h ago";
-  const steps = (s.steps || []).map(x => esc(x.name)).join(" &rarr; ");
-  const d = s.dataset && s.dataset.items != null ? ` ${s.dataset.items} chats, ${s.dataset.train} training and ${s.dataset.valid} validation examples.` : "";
-  return `<section class="dcard" aria-labelledby="d-trainer"><h2 id="d-trainer">Training on your Mac</h2>
-    <p class="lead">Last report ${when}: <b>${esc(s.state)}</b>${s.step ? ", step " + esc(s.step) : ""}.${d}</p>
-    ${steps ? `<p class="sub">${steps}</p>` : ""}${s.error ? `<p class="sub">Stopped because: ${esc(s.error)}</p>` : ""}</section>`;
-}
 function contribHTML(d) {
   if (!S.me || !S.me.contribute || !d.contrib) return "";
   const rows = d.contrib.installs.map((i) => `<tr${i.revoked_at ? ' class="revoked"' : ""}><th scope="row" class="mono">${esc(i.install_id)}</th><td>${day(i.consented_at)}</td><td>${esc(i.terms_version)}</td><td class="n">${i.chats}</td><td class="n">${i.windows}</td><td>${i.revoked_at ? "Revoked " + day(i.revoked_at) : "No"}</td></tr>`).join("");
@@ -172,14 +162,12 @@ function chatsHTML(d) {
     ${row("Language", st.english_only ? `English only: ${st.english} chats to rate. ${st.other_languages} in other languages are waiting.` : `All languages, English first: ${st.english} English, ${st.other_languages} other.`, st.english_only ? '<button class="btn" type="button" id="langall">Also rate other languages</button>' : '<button class="btn" type="button" id="langen">English only</button>')}
     ${row("Order", st.real_first ? "Your own chats, added from files, come first." : "Sample chats come first.", st.real_first ? '<button class="btn" type="button" id="rfoff">Sample chats first again</button>' : '<button class="btn" type="button" id="rfon">Show my own chats first</button>')}
     </div>
-    <div class="subsec">${addHTML()}</div></section>`;
+    ${shareHTML(st)}<div class="subsec">${addHTML()}</div></section>`;
 }
-function filesHTML(d) {
-  const st = d.stats, sh = st.share || {}, pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
-  return `<section class="dcard" aria-labelledby="d-files"><h2 id="d-files">${UI.icon("file")} Files for the Mac</h2>
-    <p class="lead">The training file holds the chats where raters agree. The held-out file is for the check and is never trained on.</p>
-    <div class="racts"><a class="btn primary" href="api/teach/export/train" download>Training file</a><a class="btn" href="api/teach/export/heldout" download>Held-out file</a></div>
-    <p class="sub">How raters answer so far: reader A ${pct("a")}, reader B ${pct("b")}, own marks ${pct("n")}, none ${pct("z")}.</p></section>`;
+/* How the raters answer, between the two readers: shown once there are answers. */
+function shareHTML(st) {
+  const sh = st.share || {}, pct = (k) => Math.round(100 * (sh[k] || 0)) + "%";
+  return Object.values(sh).some((v) => v > 0) ? `<p class="sub">How raters answer so far: reader A ${pct("a")}, reader B ${pct("b")}, own marks ${pct("n")}, none ${pct("z")}.</p>` : "";
 }
 function planHTML() {
   return `<section class="dcard" aria-labelledby="d-src"><h2 id="d-src">${UI.icon("target")} Where chats come from</h2>
@@ -192,16 +180,15 @@ function dataHTML() {
   const d = S.tdata;
   if (!d) return `${head}<main class="labmain" id="labmain" tabindex="-1"><p class="loading">Loading…</p></main>`;
   const contrib = !!(S.me && S.me.contribute && d.contrib);
-  const TABS = [["chats", "Chats"], ["raters", "Raters"], ["train", "Training on your Mac"], ...(contrib ? [["mail", "Shared chats and mail"]] : []), ["plan", "Where chats come from"]];
+  const TABS = [["chats", "Chats"], ["raters", "Raters"], ...(contrib ? [["mail", "Shared chats and mail"]] : []), ["plan", "Where chats come from"]];
   const tab = TABS.some(([k]) => k === S.dtab) ? S.dtab : "chats";
-  const body = { chats: () => chatsHTML(d), raters: () => ratersHTML(d), train: () => trainerHTML(d.trainer) + filesHTML(d), mail: () => contribHTML(d) + outboxHTML(d), plan: () => planHTML() }[tab]();
+  const body = { chats: () => chatsHTML(d), raters: () => ratersHTML(d), mail: () => contribHTML(d) + outboxHTML(d), plan: () => planHTML() }[tab]();
   const nav = `<nav class="tabbar" role="tablist" aria-label="Chats and raters sections">${TABS.map(([k, t]) => `<a href="#data" role="tab" data-dtab="${k}"${tab === k ? ' aria-selected="true" aria-current="page" class="on"' : ' aria-selected="false"'}>${t}</a>`).join("")}</nav>`;
   return `${head}<main class="labmain data" id="labmain" tabindex="-1">${nav}${body}</main><div class="toast" role="status" aria-live="polite">${esc(S.msg)}</div>`;
 }
 async function loadTools() {
   const [stats, t] = await Promise.all([api("api/teach/stats"), api("api/teach/raters")]);
   S.tdata = { stats, teachers: t.teachers, raters: t.raters, pools: t.pools || [], owner_rater_id: t.owner_rater_id };
-  try { S.tdata.trainer = await api("api/teach/trainer"); } catch (e) { S.tdata.trainer = null; }
   if (S.me && S.me.contribute) {                       // only when the master has contributions on
     try { const [c, o] = await Promise.all([api("api/teach/contributors"), api("api/teach/outbox")]); S.tdata.contrib = c; S.tdata.outbox = o.messages || []; } catch (e) { S.tdata.contrib = null; S.tdata.outbox = []; }
   }

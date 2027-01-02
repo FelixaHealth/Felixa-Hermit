@@ -1,5 +1,5 @@
-"""The question sets of the Research Lab. The built-in Escalation set is protected: the turning points are worked out from its ten questions, so a copy
-keeps them only while those ten stay word for word. A question is [key, short name, question, explanation]."""
+"""The question sets of the Research Lab. A question is [key, signal name, question, definition]. The turning points are worked out from the ten escalation
+signals, found by their keys. Nothing is locked unless the owner locks it."""
 from __future__ import annotations
 import secrets
 
@@ -15,21 +15,20 @@ BUILTIN = [
     ["withdrawal", "Withdrawal", "Does someone want less contact with the others?", "A visible drop in a person’s contact with others, in this message or the earlier ones. Silence alone does not count."],
     ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "Blames one person or small group for a shared problem, without support in the conversation."],
 ]
-ORIGINAL = {k: (q, d) for k, _, q, d in BUILTIN}
-MAX_QUESTIONS, MAX_Q, MAX_DEF = 60, 200, 600
+KEYS = {x[0] for x in BUILTIN}
+MAX_QUESTIONS, MAX_NAME, MAX_Q, MAX_DEF = 60, 60, 200, 1500
 
 
 def marked(questions: list) -> bool:
-    """True when the set still holds all ten built-in questions unchanged, so tension, incident, escalation, breakdown and calming can be worked out."""
-    have = {x[0]: (x[2], x[3]) for x in questions}
-    return all(have.get(k) == v for k, v in ORIGINAL.items())
+    """True when the set holds all ten escalation signals, so tension, incident, escalation, breakdown and calming can be worked out."""
+    return KEYS <= {x[0] for x in questions}
 
 
-def question(q, d) -> list:
-    """A new question. A changed wording is a new question, with a key of its own."""
-    q, d = " ".join(str(q or "").split()), str(d or "").strip()
+def question(q, d, name="") -> list:
+    """A new question with its signal's name and definition."""
+    q, d, name = " ".join(str(q or "").split()), str(d or "").strip(), " ".join(str(name or "").split())
     if not q:
         raise ValueError("Write the question")
-    if len(q) > MAX_Q or len(d) > MAX_DEF:
+    if len(q) > MAX_Q or len(d) > MAX_DEF or len(name) > MAX_NAME:
         raise ValueError("That is too long")
-    return ["q" + secrets.token_hex(4), q, q, d]
+    return ["q" + secrets.token_hex(4), name or q[:MAX_NAME], q, d]
