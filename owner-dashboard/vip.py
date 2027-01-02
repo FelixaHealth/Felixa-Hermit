@@ -16,16 +16,16 @@ log = logging.getLogger("hermit")
 PRICE_CENTS = 499                   # the default; the price in force is the one set in Master (store.get_settings)
 
 
-def price_cents() -> int:
+def price_cents(c=None) -> int:
     try:
-        return int(store.get_settings()["vip_cents"])
+        return int(store.get_settings(c)["vip_cents"])
     except Exception:
         return PRICE_CENTS
 
 
-def price_text() -> str:
-    c = price_cents()
-    return "US$%d.%02d" % (c // 100, c % 100)
+def price_text(db=None) -> str:
+    c, cur = price_cents(db), store.price_currency(db)
+    return ("US$%d.%02d" % (c // 100, c % 100)) if cur == "USD" else ("%d.%02d %s" % (c // 100, c % 100, cur))
 MONTH_LIMIT = 20
 MONTH_DAYS = 31
 GRACE_DAYS = 3                      # a card that fails on the day of renewal is tried again before anything closes
@@ -101,14 +101,14 @@ def plan_extra(c, lic, org_id: str, state: str, now: int) -> dict:
     can = mic_allowed(c, lic, org_id, state, now)
     out = {"record": can, "brand": "vip" if is_vip(c, org_id) else ""}
     if not can:
-        out["vip"] = {"price": price_text(), "month_limit": MONTH_LIMIT, "url": checkout_url(org_id, lic["contact_email"] or "")}
+        out["vip"] = {"price": price_text(c), "month_limit": MONTH_LIMIT, "url": checkout_url(org_id, lic["contact_email"] or "")}
     return out
 
 
 def _become(c, org_id: str, until: int) -> None:
     """The organisation becomes a VIP one: VIP's functions, 20 analyses a month, open until the paid month ends."""
-    c.execute("UPDATE licenses SET features=?, limit_week=NULL, limit_month=?, limit_year=NULL, trial_ends=NULL, paid_until=?, vip_until=?, price_cents=?, price_period='month', currency='USD' WHERE org_id=?",
-              (json.dumps(features()), MONTH_LIMIT, until, until, price_cents(), org_id))
+    c.execute("UPDATE licenses SET features=?, limit_week=NULL, limit_month=?, limit_year=NULL, trial_ends=NULL, paid_until=?, vip_until=?, price_cents=?, price_period='month', currency=? WHERE org_id=?",
+              (json.dumps(features()), MONTH_LIMIT, until, until, price_cents(c), store.price_currency(c), org_id))
     c.execute("UPDATE orgs SET plan='VIP', status='Active' WHERE id=?", (org_id,))
 
 

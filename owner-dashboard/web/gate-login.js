@@ -37,8 +37,8 @@
     } else { $('bylic').hidden = false; $('bylic').onclick = function () { run($('bylic'), byLicence); }; }
   }
 
-  // Wizard opens on the code: one box, and the phone stays signed in (no choice to make)
-  if (HOME === '/wizard/') { document.documentElement.classList.add('wzdoor'); LEAD.f = 'Sign in'; if (location.hash !== '#account') show('f'); }
+  // Wizard opens on the access code, as the Hermit page does
+  if (HOME === '/wizard/') { if (location.hash !== '#account') show('f'); }
 
   // the cursor waits in the code box only where there is a mouse: on a phone a focused box opens the keyboard over the buttons under it
   if (!$('f').hidden && window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('code').focus();

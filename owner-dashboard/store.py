@@ -706,10 +706,30 @@ def audit_log(limit=100, org_id=None):
 PRICE_DEFAULTS = {"report_markup_pct": 0, "live_markup_pct": 0, "report_per_1k_cents": 0, "live_per_1k_cents": 0, "min_monthly_cents": 0, "deciphier_cents": 1999, "environment_per_use_cents": 500, "wizard_cents": 699, "vip_cents": 499}
 PRICE_LIMITS = {"report_markup_pct": (0, 1000), "live_markup_pct": (0, 1000), "report_per_1k_cents": (0, 100000), "live_per_1k_cents": (0, 100000), "min_monthly_cents": (0, 1000000), "deciphier_cents": (0, 100000), "environment_per_use_cents": (0, 10000), "wizard_cents": (0, 100000), "vip_cents": (0, 100000)}
 
-def get_settings():
-    with db() as c:
-        got = {r["k"]: r["v"] for r in c.execute("SELECT k, v FROM settings")}
+def get_settings(c=None):
+    """c: the connection of a caller that already holds one (the licence tables share this file, so a second connection would wait on its write lock)."""
+    if c is None:
+        with db() as c2: return get_settings(c2)
+    got = {r["k"]: r["v"] for r in c.execute("SELECT k, v FROM settings")}
     return {k: (int(got[k]) if k in got and re.fullmatch(r"\d+", got[k]) else d) for k, d in PRICE_DEFAULTS.items()}
+
+CURRENCIES = ("USD", "CAD", "EUR")
+
+def price_currency(c=None):
+    """The one currency of every price Master shows and invoices: plan, products and setup."""
+    try:
+        if c is None:
+            with db() as c2: r = c2.execute("SELECT v FROM settings WHERE k='price_currency'").fetchone()
+        else: r = c.execute("SELECT v FROM settings WHERE k='price_currency'").fetchone()
+    except Exception: return "USD"
+    return r["v"] if r and r["v"] in CURRENCIES else "USD"
+
+def set_price_currency(cur, c=None):
+    if not isinstance(cur, str) or cur not in CURRENCIES: raise ValueError("Choose USD, CAD or EUR")
+    if c is None:
+        with db() as c2: c2.execute("INSERT OR REPLACE INTO settings(k,v) VALUES('price_currency',?)", (cur,))
+    else: c.execute("INSERT OR REPLACE INTO settings(k,v) VALUES('price_currency',?)", (cur,))
+    return cur
 
 def set_settings(**kw):
     for k, v in kw.items():
