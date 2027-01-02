@@ -246,7 +246,7 @@
     for (const k of (o ? o.engine_keys : [])) if (k.connected) eng.push(k.provider + " key");
     for (const m of ["claude_login", "openai_login"]) if (models.includes(m) || (r.o.engine_models || []).includes(m)) eng.push(ENGINE[m]);
     if ((r.o.engine_models || []).includes("phantom")) eng.push("Phantom engine");
-    if (eng.length) { const e = el("div", "mx-k"); e.append(el("b", "", "Engines"), el("span", "mx-sub", eng.join(" · "))); box.append(e); }
+    if (eng.length) { const e = el("div", "mx-k"); e.append(el("b", "", "Readers"), el("span", "mx-sub", eng.join(" · "))); box.append(e); }
     pane.append(box, msg);
   }
 
@@ -517,7 +517,7 @@
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
     const shown = wiz || feats, fv = el("span", "mx-pills"); shown.slice(0, 2).forEach((f) => fv.append(el("span", "mx-pill", f))); if (shown.length > 2) { const m = el("span", "mx-pill", "+" + (shown.length - 2)); m.title = shown.slice(2).join(", "); fv.append(m); }
-    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Engine", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
+    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Reader", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
       fact("Reports", String(o.reports_total) + (o.limits.month != null ? " · " + o.used.month + "/" + o.limits.month + " this month" : " · " + o.used.month + " this month"), "usage"),
       fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "plan"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : ""), "devices"), fact("Apps", r.apps.join(" · "), "products"));
     if (o.price_cents) g.append(fact("Price", money(o.price_cents, o.currency) + (o.price_period ? " per " + o.price_period : ""), "payments"));

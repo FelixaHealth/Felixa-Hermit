@@ -8,7 +8,7 @@ const el = (tag, cls, ...kids) => {
   return n;
 };
 const ORG_ID = new URLSearchParams(location.search).get("org") || "";
-const CARD_OF = { access: "plan", products: "products", billing: "payments", time: "dates", payments: "payments", engines: "engines", engine: "engines", keys: "keys", workplace: "products", devices: "devices", people: "people" };   // an old link opens the matching card
+const CARD_OF = { access: "plan", products: "products", billing: "payments", time: "dates", payments: "payments", engines: "models", engine: "models", readers: "models", models: "models", keys: "keys", workplace: "products", devices: "devices", people: "people" };   // an old link opens the matching card
 let ORG = null, CAT = null, PERSON = false, KEYS = null, PRICE_MODELS = null;
 const ENGINE_NAME = { claude_login: "Claude login", engine: "Hermit engine", engine_claude: "Hermit engine and Claude login", claude: "Claude key (cloud reader)", local: "Reader on the Phantom server" };
 
@@ -71,8 +71,8 @@ function drawEngines(r, box) {
   const byId = Object.fromEntries(models.map((m) => [m.model, m]));
   const head = el("div", "eng-h"), info = el("details", "eng-i");
   info.append(el("summary", "", "i"), el("p", "muted small", "A tap switches an engine on or off for this organization and saves it. Customers never see this list. The flask icon at the top switches the Claude and OpenAI login on for this organization. Everyone else is read by the Hermit engine, or by word rules while it is offline. Claude and GPT engines read on an active plan with the provider's key. Other engines are recorded for the organization."));
-  info.firstChild.setAttribute("aria-label", "About engines");
-  head.append(el("h3", "mx-ctitle", "Engines"), info); box.append(head);
+  info.firstChild.setAttribute("aria-label", "About the models");
+  head.append(el("h3", "mx-ctitle", "Models"), info); box.append(head);
 
   const save = (body, what) => { box.querySelectorAll("button").forEach((x) => { x.disabled = true; }); act(() => api("api/license/admin/set", { org_id: o.org_id, ...body }), what); };
   const row = (name) => { const r = el("div", "eng-row"), set = el("div", "eng-set"); r.append(el("span", "eng-n", name), set); box.append(r); return set; };
@@ -167,7 +167,7 @@ async function load() {
 }
 if (window.maccess) {
   window.maccess.card("dates", "Dates", (r, pane) => drawDates(r, pane));
-  window.maccess.card("engines", "Engines", (r, pane) => drawEngines(r, pane));
+  window.maccess.card("models", "Models", (r, pane) => drawEngines(r, pane));
   window.maccess.onchange = () => { load().catch((e) => { if (e.message !== "signed out") say(e.message, true); }); };
 }
 window.addEventListener("felixa-org-removed", () => { location.href = "./#access"; });

@@ -349,7 +349,7 @@
     const file = (location.pathname.split("/").pop() || "index.html");
     if (!owner || !["licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"].includes(file) || document.querySelector(".hsm-tabs, #ptabs")) return;
     const nav = document.createElement("nav"); nav.className = "hsm-tabs"; nav.setAttribute("aria-label", "Master");
-    for (const [t, h] of [["Overview", "./#master"], ["Access", "./#access"], ["Engine", "./#engine"], ["Billing", "./#money"], ["Keys", "keys.html"]]) { const a = document.createElement("a"); a.href = h; a.textContent = t; if (h === file) a.setAttribute("aria-current", "page"); nav.append(a); }
+    for (const [t, h] of [["Overview", "./#master"], ["Access", "./#access"], ["Readers", "./#engine"], ["Billing", "./#money"], ["Keys", "keys.html"]]) { const a = document.createElement("a"); a.href = h; a.textContent = t; if (h === file) a.setAttribute("aria-current", "page"); nav.append(a); }
     const hd = document.querySelector("body > header"); if (hd) hd.after(nav); else document.body.prepend(nav);
   }
   async function signOut() {
@@ -396,7 +396,7 @@
     menu.querySelectorAll('li[data-g="orgs"],li[data-g="people"]').forEach((g) => { const c = g.querySelector(".hsm-count"); if (c) c.textContent = String(g.querySelectorAll("li.hsm-org").length); });
   });
 
-  const TAB_LABELS = [["master", "Overview"], ["access", "Manage Access"], ["engine", "Engine"], ["models", "Trained models"], ["money", "Billing"]];      // the tabs of the Master page, for the Jump window on the other pages
+  const TAB_LABELS = [["master", "Overview"], ["access", "Manage Access"], ["engine", "Readers"], ["models", "Trained models"], ["money", "Billing"]];      // the tabs of the Master page, for the Jump window on the other pages
 
   const owner = () => !!(me && (me.is_owner || me.owner));
   function items() {                                         // everything the Jump palette can open: the rows of the menu
