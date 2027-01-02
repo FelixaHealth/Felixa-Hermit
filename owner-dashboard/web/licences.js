@@ -28,6 +28,7 @@ const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots
   teach: 'Sharing chats for training', tracks: 'Track graphs', highrisk: 'High Risk', pdf: 'Report', vibe: 'Vibe Check', sentiment: 'Sentiment', heated: 'Heated language', empathy: 'Empathy', badges: 'Badges & Alerts' };
 const feats = p => pk(p).feature_keys.map(k => [k, FLABEL[k] || k]);      // the switches of one product
 const isOn = (f, k) => f[k] !== false;                                // every switch is on unless it says false
+function setCur(sel, v) { v = v || 'USD'; if (![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v)); sel.value = v; }      // USD, CAD or EUR; a currency already set stays listed
 const priceOf = p => PRICES[p] || { currency: 'USD', items: [] };
 const PERWORD = { month: 'per month', year: 'per year', once: 'one time', days60: 'every 60 days', days90: 'every 90 days', months6: 'every 6 months' };
 const PLANWORD = { trial: 'Trial', days30: 'Billing every 30 days', days60: 'Billing every 60 days', days90: 'Billing every 90 days', months6: 'Billing every 6 months', year: 'Billing every year', once: 'One time use (1 analysis, valid 30 days)' };
@@ -136,7 +137,7 @@ function hintText(r) { return r.price_hint_cents == null ? '' : ' (price list to
 // ---- the price list: shown to everyone on the request form, every price set here
 function renderPriceList() {
   const prod = $('pl-prod').value || 'hermit', pl = priceOf(prod);
-  $('pl-cur').value = pl.currency; const tb = $('pricerows'); tb.textContent = '';
+  setCur($('pl-cur'), pl.currency); const tb = $('pricerows'); tb.textContent = '';
   for (const it of pl.items) {
     const tr = el('tr'), opt = el('td', 'opt'), off = el('td'), pr = el('td'), per = el('td'), fixed = it.key === 'analysis';
     opt.append(el('strong', '', it.label), el('div', 'muted', it.description)); tr.dataset.k = it.key;
@@ -179,7 +180,7 @@ function openSetup(mode, ref) {
   $('sd-trial').value = DTRIAL; $('sd-plan').value = 'trial';
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
   $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
-  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; $('sd-cur').value = org ? org.currency : (priceOf(product).currency || 'USD');
+  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; setCur($('sd-cur'), org ? org.currency : (priceOf(product).currency || 'USD'));
   $('sd-note').value = org ? org.pay_note : '';
   // what the person asked for on the request form: those functions start ticked (plus New analysis); the owner stays the authority and can tick anything
   // a product row on the form (Felixa Phantom on the Hermit form) is not a switch: it has its own request page and licence
@@ -192,8 +193,8 @@ function openSetup(mode, ref) {
   for (const k of prodRow) note.push('Also asked for ' + optLabel(k, product) + ': it has its own request page and licence.');
   $('sd-asked-i').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); $('sd-hint-i').hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
-  if (!$('sd-price').value) $('sd-cur').value = priceOf(product).currency || 'USD';
-  if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; $('sd-cur').value = 'CAD'; }       // a personal request: 14 days free, then CA$6.99 a month
+  if (!$('sd-price').value) setCur($('sd-cur'), priceOf(product).currency || 'USD');
+  if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; setCur($('sd-cur'), 'CAD'); }       // a personal request: 14 days free, then CA$6.99 a month
   $('sd-later').hidden = mode !== 'request'; planChanged();
   if (!dlg.open) dlg.showModal();
 }

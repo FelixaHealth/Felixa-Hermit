@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plans and prices · Felixa Master</title><link rel="icon" href="favicon.svg"><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css?v=2"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="sidemenu.css?v=30"><script src="sidemenu.js?v=28" defer></script></head>
+<title>Plans and prices · Felixa Master</title><link rel="icon" href="favicon.svg"><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="licences.css?v=2"><link rel="stylesheet" href="access.css"><link rel="stylesheet" href="sidemenu.css?v=31"><script src="sidemenu.js?v=28" defer></script></head>
 <body>
 <header><div class="brand">Felixa Master</div><span class="who" id="who">Plans and prices</span></header>
 <main>
@@ -53,7 +53,7 @@
  <div class="pp-card">
   <div class="pp-line"><h2>Price list</h2><details class="pp-i"><summary title="About the price list" aria-label="About the price list">i</summary><p class="muted">Shown to everyone on the request form. An option with no price reads "Included". New analysis is part of every plan. You set every price: nothing is filled in for you.</p></details></div>
   <form id="priceform" novalidate>
-   <div class="pp-row"><label class="pp-f">Product<select id="pl-prod" aria-label="Product"></select></label><label class="pp-f pp-cur">Currency<input id="pl-cur" maxlength="3" size="4" aria-label="Currency"></label></div>
+   <div class="pp-row"><label class="pp-f">Product<select id="pl-prod" aria-label="Product"></select></label><label class="pp-f pp-cur">Currency<select id="pl-cur" aria-label="Currency"><option>USD</option><option>CAD</option><option>EUR</option></select></label></div>
    <div class="tablewrap"><table id="pricetable"><thead><tr><th>Option</th><th>Offered on the form</th><th>Price</th><th>Per</th></tr></thead><tbody id="pricerows"></tbody></table></div>
    <div class="btns"><button class="primary pp-save" type="submit">Save the price list</button></div>
   </form>
@@ -93,7 +93,7 @@
     <label id="sd-trial-l">Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
     <label>Price<input type="number" min="0" step="0.01" id="sd-price"></label>
     <label>Per<select id="sd-period"><option value="">not set</option><option value="month">every 30 days</option><option value="days60">every 60 days</option><option value="days90">every 90 days</option><option value="months6">every 6 months</option><option value="year">year</option><option value="once">once</option></select></label>
-    <label>Currency<input id="sd-cur" maxlength="3" size="4"></label>
+    <label>Currency<select id="sd-cur"><option>USD</option><option>CAD</option><option>EUR</option></select></label>
    </div>
    <details class="sd-i" id="sd-hint-i" hidden><summary title="Price list" aria-label="Price list">i</summary><p class="muted" id="sd-hint"></p></details>
    <label>How to pay<textarea id="sd-note" rows="2" maxlength="500" placeholder="Shown to the customer on the locked screen"></textarea></label>

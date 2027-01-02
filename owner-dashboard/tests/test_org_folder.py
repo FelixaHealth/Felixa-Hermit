@@ -36,10 +36,16 @@ class OrgFolder(Base):
         self.assertIn('id="opager"', html); self.assertIn("scroll-snap-type:x mandatory", css); self.assertIn(".otabs{flex-wrap:nowrap", css)
         self.assertIn('billing: () => { drawTime(); drawPayments(); }', js); self.assertIn('OLD = { time: "billing", payments: "billing", workplace: "products" }', js)
 
-    def test_the_products_card_holds_hermit_phantom_decipher_vip_and_wizard(self):
-        js = read("organization.js")
-        for k in ('"Felixa Phantom"', '"Decipher"', '"Felixa VIP"', '"Wizard"', 'api/addons', 'api/license/admin/phantom', 'api/license/admin/vip', 'api/purchases'):
-            self.assertIn(k, js, k)
+    def test_the_folder_and_manage_access_draw_the_same_product_rows_each_folds_and_has_one_switch(self):
+        js, pl, css = read("organization.js"), read("prodlist.js"), read("prodlist.css")
+        self.assertIn("window.mxProducts.render(box, ORG", js); self.assertIn("mxProducts.render(pane, o", read("maccess.js"))
+        for k in ('row("Felixa Phantom"', 'row("Decipher"', 'row("Felixa VIP"', 'row("Wizard"', 'role", "switch"', "pl-cv", "api/addons", "api/license/admin/phantom", "api/license/admin/vip", "api/purchases"): self.assertIn(k, pl, k)
+        self.assertIn(".pl-sw.on", css); self.assertIn("prodlist.js", read("organization.html")); self.assertIn("prodlist.js", read("index.html"))
+        self.assertIn('"prodlist.js"', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
+
+    def test_currency_is_chosen_from_usd_cad_and_eur(self):
+        for f in ("maccess.js", "organization.js"): self.assertIn('"USD", "CAD", "EUR"', read(f), f)
+        h = read("licences.html"); self.assertIn('<select id="pl-cur"', h); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h)
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
         idx, js = read("index.html"), read("master.js")
@@ -278,7 +284,7 @@ class AccessTab(Base):
 
     def test_the_tab_sits_after_overview_and_the_files_are_served(self):
         idx, js, css = read("index.html"), read("master.js"), read("master.css")
-        self.assertLess(idx.index('data-v="master"'), idx.index('data-v="access"')); self.assertLess(idx.index('data-v="access"'), idx.index('data-v="orgs"'))
+        self.assertLess(idx.index('data-v="master"'), idx.index('data-v="access"')); self.assertLess(idx.index('data-v="access"'), idx.index('data-v="engine"')); self.assertNotIn('data-v="orgs"', idx)      # the lists of organizations and people are tabs of Manage Access
         for need in ('id="accesspane"', 'id="mx"', "maccess.js", "maccess.css"): self.assertIn(need, idx, need)
         self.assertIn("access: 'access'", js); self.assertIn("window.maccess.show()", js); self.assertIn('data-tab="access"', css)
         for f in ("maccess.js", "maccess.css"): self.assertEqual(self.call("GET", "/" + f)[0], 200, f)
@@ -342,7 +348,8 @@ class AccessTab(Base):
     def test_an_open_account_has_every_card_and_the_urgent_things_blink_faster(self):
         mjs, css = read("maccess.js"), read("maccess.css")
         for card in ('["payments", "Payments"]', '["products", "Products"]', '["devices", "Devices"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
-        for need in ("api/license/admin/needs", "api/license/admin/need-done", "api/license/admin/mail", "api/license/admin/note", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/ledger", "api/license/admin/wizard", "api/purchases", "api/addons", "/members/role", "/invites/revoke", "function needsPanel", 'fact("E-mail", o.contact_email || "–", "email")'): self.assertIn(need, mjs, need)
+        for need in ("api/license/admin/needs", "api/license/admin/need-done", "api/license/admin/mail", "api/license/admin/note", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/ledger", "/members/role", "/invites/revoke", "function needsPanel", 'fact("E-mail", o.contact_email || "–", "email")'): self.assertIn(need, mjs, need)
+        for need in ("api/license/admin/wizard", "api/purchases", "api/addons"): self.assertIn(need, read("prodlist.js"), need)
         self.assertIn("@keyframes mxgentle", css); self.assertIn("@keyframes mxurgent", css); self.assertIn("animation:mxurgent .9s", css); self.assertIn("animation:mxgentle 2.6s", css)
 
     def test_a_screen_kept_open_loads_new_pages_by_itself(self):
@@ -351,7 +358,9 @@ class AccessTab(Base):
 
     def test_products_are_what_people_add_on_their_own_and_a_wizard_account_edits_its_functions(self):
         mjs = read("maccess.js")
-        for need in ('prod("Felixa Phantom"', 'prod("Decipher"', 'prod("Felixa VIP"', 'prod("Wizard"', "api/license/admin/vip", "api/license/admin/wizard", "o.wizard_functions"): self.assertIn(need, mjs, need)
+        pl = read("prodlist.js")
+        for need in ('row("Felixa Phantom"', 'row("Decipher"', 'row("Felixa VIP"', 'row("Wizard"', "api/license/admin/vip", "api/license/admin/wizard", "o.wizard_functions"): self.assertIn(need, pl, need)
+        self.assertIn("window.mxProducts.render(pane, o", mjs)
         d = self.signup(email="vipperson@example.com"); org = d["org_id"]; o = self.owner()
         s, r, _ = self.call("POST", "/api/license/admin/vip", {"email": "vipperson@example.com", "days": 31}, headers=o); self.assertEqual(s, 200, r)
         row = next(x for x in self.call("GET", "/api/license/admin/overview", headers=o)[1]["orgs"] if x["org_id"] == org)
@@ -384,7 +393,9 @@ class AccessTab(Base):
 
     def test_the_functions_are_folded_under_their_product_and_listed_like_the_account_page(self):
         mjs = read("maccess.js")
-        for need in ("async function functionsList", "mx-pfold", "FOLDOPEN", "api/license/admin/options?product=", "Part of every plan", "mainFold"): self.assertIn(need, mjs, need)
+        pl = read("prodlist.js")
+        for need in ("pl-fold", "open[key]", "api/license/admin/options?product=", "Part of every plan", "functions("): self.assertIn(need, pl, need)
+        self.assertIn("FOLDOPEN", mjs)
         self.assertNotIn("function functionsCard", mjs)
 
     def test_text_stays_on_one_line_and_the_card_list_is_one_row(self):
@@ -398,7 +409,8 @@ class AccessTab(Base):
 
     def test_an_added_product_that_is_on_unfolds_its_function_list(self):
         mjs = read("maccess.js")
-        for need in ('functionsList(r, "phantom")', "phantomOn ? el(\"div\", \"mx-pfold\") : null", "api/license/admin/phantom"): self.assertIn(need, mjs, need)
+        pl = read("prodlist.js")
+        for need in ('cat("phantom")', "phantomOn ? functions(", "api/license/admin/phantom"): self.assertIn(need, pl, need)
         self.assertNotIn("async function catalogList", mjs)
 
     def test_decipher_has_its_own_card_and_the_products_row_opens_it(self):
@@ -634,3 +646,16 @@ class PersonalPrice(Base):
 
     def test_the_approve_window_fills_in_the_personal_price(self):
         self.assertIn("$('sd-price').value = '6.99'", read("licences.js")); self.assertIn("'CAD'", read("licences.js"))
+
+
+class AccessLists(Base):
+    """Manage Access: Organizations and Personal are two tabs you swipe between, and the filter lists what needs an action."""
+    def test_two_swipe_tabs_and_the_filter_of_open_actions(self):
+        mjs, css, idx, menu = read("maccess.js"), read("maccess.css"), read("index.html"), read("sidemenu.js")
+        for need in ('["orgs", "Organizations"', '["people", "Personal"', "mx-lp", "mx-tab2", "scroll-snap-type:x mandatory" if False else "mx-lpage"): self.assertIn(need, mjs + css, need)
+        self.assertIn("scroll-snap-type:x mandatory", css)
+        for lab in ('["approve", "Approve"]', '["reader", "Allocate reader"]', '["balance", "Outstanding balance"]', '["review", "Review request"]', '["needs", "Needs you"]'): self.assertIn(lab, mjs, lab)
+        self.assertNotIn('["orgs", "Organizations"], ["people", "Personal"], ["arch"', mjs)      # the two lists are no longer entries of the filter
+        self.assertNotIn('data-v="orgs"', idx); self.assertNotIn('["Organizations", "./#orgs"]', menu)
+        self.assertIn("window.maccess.go(v === 'personal' ? 'people' : 'orgs')", read("master.js"))      # an old link to the lists opens the matching tab
+
