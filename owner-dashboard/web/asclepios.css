@@ -102,6 +102,9 @@ select.move{width:auto;max-width:9.5em;height:36px;flex:none}
 .switch.on{background:linear-gradient(#ffbc4d,#f7a21b);border-color:#b97600;justify-content:flex-end}
 .switch:disabled{opacity:.45;cursor:default}
 .addbox{border:1px dashed #d8b64a;border-radius:13px;padding:6px}
+.addbox.over{border:2px solid #f7a21b;background:rgba(247,162,27,.18)}
+.store .mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:linear-gradient(#ffb93f,#f7a21b);color:#2b1a00;box-shadow:0 3px 0 #b87708}
+.store:not(.addbox){border:1px solid rgba(128,110,60,.25);border-radius:13px;padding:6px}
 .panel{flex:none;border-radius:17px;padding:10px 14px;background:linear-gradient(var(--card),color-mix(in srgb,var(--card) 60%,var(--bg2)));border:1px solid var(--line);box-shadow:0 4px 0 color-mix(in srgb,#b08a2e 30%,var(--line)),0 12px 18px -14px rgba(90,60,10,.6)}
 .panel h3{font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .panel .big{display:block;font:800 40px/1.1 var(--body)}

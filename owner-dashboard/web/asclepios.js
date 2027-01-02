@@ -9,7 +9,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { scene: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { upload: "M12 16V4M7 9l5-5 5 5M5 20h14", scene: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d === undefined || o.d === "" ? "" : ` data-d="${esc(String(o.d))}"`}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -208,7 +208,7 @@ function headline(res) {
 const countOf = (id) => S.admin.chats.filter((c) => c.project === id);
 const research = () => S.admin.projects.filter((p) => p.kind !== "finetune");
 const datasets = () => S.admin.projects.filter((p) => p.kind === "finetune");
-const header = () => `<div class="row head">${btn("mode", "Research", { d: "research", on: !S.fine })}${btn("mode", "Training", { d: "training", on: S.fine })}<span class="grow"></span>${btn("view", icon("check"), { d: "rate", title: "Rate" })}${btn("view", icon("people"), { d: "raters", title: "Raters" })}${btn("view", icon("chart"), { d: "results", title: "Results" })}${btn("view", icon("db"), { d: "db", title: "Database" })}</div>`;
+const header = () => `<div class="row head">${btn("mode", "Research", { d: "research", on: !S.fine })}${btn("mode", "Training", { d: "training", on: S.fine })}<span class="grow"></span>${btn("view", icon("check"), { d: "rate", title: "Rate" })}${btn("view", icon("people"), { d: "raters", title: "Raters" })}${btn("view", icon("chart"), { d: "results", title: "Results" })}</div>`;
 const back = (title, right = "") => `<div class="row head">${btn("view", icon("back"), { d: "home", title: "Back" })}<h2 class="grow cut">${esc(title)}</h2>${right}</div>`;
 
 function cardsHTML() {
@@ -236,12 +236,18 @@ const addForm = () => { const f = S.form; return `<div class="row">${field("titl
   ${f.help ? '<p class="def">One message a line: 14:05 P1: words. Add &gt;3 for a direct reply to message 3, #2 for a second conversation, d2 for day two. People appear as codes. Voice is added as written-out text.</p>' : ""}
   <textarea id="text" placeholder="09:02 P1: …" aria-label="Messages">${esc(f.text)}</textarea>
   <div class="row bar">${btn("invented", "Invented chat", { on: f.invented })}${btn("add", "Add chat", { ready: f.invented && !!f.text.trim(), off: !(f.invented && f.text.trim()) })}</div>`; };
-const addRow = () => `<div class="row addbox">${btn("adding", "Add a chat", { on: S.adding })}<span class="grow"></span><label class="b on" title="Choose a file">Choose file<input type="file" id="file2" hidden></label></div>${pickHTML()}${S.adding ? addForm() : ""}`;
+/* One row takes files: drop one anywhere on the page, or tap the arrow. The pencil writes a chat by hand. */
+const addTools = () => `${btn("adding", icon("edit"), { title: "Write a chat", on: S.adding })}<label class="b on" title="Add a file" aria-label="Add a file">${icon("upload")}<input type="file" id="file2" hidden></label>`;
+const addRow = () => `<div class="row addbox"><span class="meta grow">Drop a file</span>${addTools()}</div>${pickHTML()}${S.adding ? addForm() : ""}`;
+/* Home: the two stores behind a study, each one row and one tap away. */
+const tile = (view, mark, name, sub, right) => `<div class="row store${view === "db" ? " addbox" : ""}"><span class="mark">${icon(mark)}</span><button type="button" class="open grow" data-act="view" data-d="${view}"><b>${name}</b><span class="sub">${sub}</span></button>${right}</div>`;
+const stores = () => `${tile("db", "db", "Files", sumOf(S.admin.chats), addTools())}${pickHTML()}${S.adding ? addForm() : ""}
+  ${tile("scen", "scene", "Scenarios", S.admin.scenarios.length, btn("view", icon("next"), { d: "scen", title: "Open" }))}`;
 /* A chosen or dropped file asks one thing, in one row: which kind of chat it holds. */
-const pickHTML = () => (S.busyFile ? `<p class="meta" role="status">${S.busyFile}</p>` : S.pick ? `<div class="row line"><span class="grow cut">${esc(S.pick.name)}</span>${btn("pickinv", "Invented", { title: "Invented chats, for research" })}${btn("pickreal", "Real, mine", { title: "Real chats you have the right to use: names are coded and they train the model only" })}${btn("pickno", icon("close"), { title: "Cancel" })}</div>` : S.added ? `<p class="meta" role="status">${esc(S.added)}</p>` : "");
+const pickHTML = () => (S.busyFile ? `<p class="meta" role="status">${S.busyFile}</p>` : S.dropped ? `<div class="row line"><span class="grow cut">${esc(S.dropped.name)}</span>${btn("pickinv", "Invented", { title: "Invented chats, for research" })}${btn("pickreal", "Real, mine", { title: "Real chats you have the right to use: names are coded and they train the model only" })}${btn("pickno", icon("close"), { title: "Cancel" })}</div>` : S.added ? `<p class="meta" role="status">${esc(S.added)}</p>` : "");
 async function bring(real) {
-  const file = S.pick;
-  S.pick = null; S.busyFile = "Reading the file…"; render();
+  const file = S.dropped;
+  S.dropped = null; S.busyFile = "Reading the file…"; render();
   try {
     const r = await fetch("api/asclepios/file?real=" + (real ? 1 : 0), { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) }, body: file });
     const d = await r.json().catch(() => ({}));
@@ -269,7 +275,8 @@ function homeHTML() {
     body: `${chip(initial(p.name), pColor(p))}<button type="button" class="open grow" data-act="project" data-d="${p.id}"><b>${esc(p.name)}</b><span class="sub">${sumOf(countOf(p.id))}</span></button>`,
     right: btn("project", icon("next"), { d: p.id, title: "Open" }) })).join("");
   return `${header()}${cardsHTML()}<h3 class="cap">Projects</h3>${list("projects", rows)}
-  <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>`;
+  <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>
+  ${stores()}`;
 }
 /* The Mac: what its training agent last reported, and the two files it learns from and is checked on. */
 function macHTML() {
@@ -316,7 +323,7 @@ function trainingHTML() {
   ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}${apps}
   <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${scoresHTML()}${filesHTML()}`;
 }
-const dbHTML = () => `${back("Database", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${addRow()}
+const dbHTML = () => `${back("Files", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${addRow()}
   <div class="row">${field("chatq", S.cq || "", { type: "search", label: "Search chats", ph: "Search chats" })}</div><div id="chatbox" class="stack">${chatBox()}</div>
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}`;
 
@@ -377,10 +384,10 @@ function scenesHTML() {
     : "");
   const rows = list("scenarios", S.admin.scenarios.map((n, i) => row({ id: n, drag: true, del: { key: "sc" + i, act: "delscen", d: n },
     body: `${chip(initial(n), "p" + (i % 5))}<button type="button" class="open grow" data-act="note" data-d="${esc(n)}" title="Edit the description"><b>${esc(n)}</b>${S.admin.notes[n] ? `<span class="sub clip">${esc(S.admin.notes[n])}</span>` : ""}</button>`,
-    right: `<button type="button" class="tick${space.scenario === n ? " on" : ""}" data-act="scenario" data-d="${esc(n)}" aria-pressed="${space.scenario === n}" aria-label="Choose ${esc(n)}" title="Choose">${icon("check")}</button>` }) + note(n)).join(""))
+    right: !space ? "" : `<button type="button" class="tick${space.scenario === n ? " on" : ""}" data-act="scenario" data-d="${esc(n)}" aria-pressed="${space.scenario === n}" aria-label="Choose ${esc(n)}" title="Choose">${icon("check")}</button>` }) + note(n)).join(""))
     + `<div class="row">${field("scen", S.scen, { label: "Your own scenario", ph: "Your own scenario" })}${btn("addscen", icon("plus"), { title: "Create", off: !S.scen.trim(), ready: !!S.scen.trim() })}</div>`;
-  const mine = team() ? S.st.team[space.id] : "";
-  return `<div class="row head">${btn("backp", icon("back"), { title: "Back" })}<h2 class="grow cut">Scenarios</h2></div><div class="stack${mine ? " collab " + mine : ""}">${mine === "view" ? `<fieldset class="ro" disabled>${rows}</fieldset>` : rows}</div>`;
+  const mine = team() && space ? S.st.team[space.id] : "";
+  return `<div class="row head">${space ? btn("backp", icon("back"), { title: "Back" }) : btn("view", icon("back"), { d: "home", title: "Back" })}<h2 class="grow cut">Scenarios</h2></div><div class="stack${mine ? " collab " + mine : ""}">${mine === "view" ? `<fieldset class="ro" disabled>${rows}</fieldset>` : rows}</div>`;
 }
 function scenarioHTML(space) {
   const fine = space.kind === "finetune";
@@ -670,12 +677,12 @@ const ACT = {
   ntshare: async (d) => { const n = S.admin.projects.find((x) => x.id === S.project).team.notes.find((x) => x.id === +d); await api("note/share", { project: S.project, id: +d, on: !n.shared }); await loadTab(); },
   ntdel: async (d) => { await api("note/delete", { project: S.project, id: +d }); await loadTab(); },
   pickinv: async () => {
-    const f = S.pick;
-    if (/\.(txt|csv)$/i.test(f.name) && /^\s*(d\d+\s+)?(\d{1,2}:\d\d\s+)?[A-Z]{1,6}\d{0,2}(\s+[>#]\d+)*\s*:/.test(await f.text())) { S.pick = null; S.adding = true; S.form.text = await f.text(); S.form.title = f.name.replace(/\.[^.]*$/, "").slice(0, 60); }
+    const f = S.dropped;
+    if (/\.(txt|csv)$/i.test(f.name) && /^\s*(d\d+\s+)?(\d{1,2}:\d\d\s+)?[A-Z]{1,6}\d{0,2}(\s+[>#]\d+)*\s*:/.test(await f.text())) { S.dropped = null; S.adding = true; S.form.text = await f.text(); S.form.title = f.name.replace(/\.[^.]*$/, "").slice(0, 60); }
     else await bring(false);
   },
   pickreal: async () => { await bring(true); },
-  pickno: () => { S.pick = null; },
+  pickno: () => { S.dropped = null; },
   about: (d) => { S.about = S.about === d ? null : d; },
   newlink: async (d) => { const out = await api("raters/link", { email: d }); const x = S.people.find((p) => p.email === d); S.sent = { email: d, name: x.name, link: out.link, project: "Felixa Research Lab" }; await loadTab(); },
   unsent: async (d) => { await navigator.clipboard.writeText(S.people.find((p) => p.email === d).unsent); S.copied = d; },
@@ -776,9 +783,11 @@ function gestures(app) {
     try { await reorder(done.box.dataset.list, itemsOf(done.box).map((x) => x.dataset.id)); await loadTab(); } catch (e) { S.err = e.message; }
     render();
   };
-  const box = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files") && e.target.closest?.(".addbox");
-  app.addEventListener("dragover", (e) => { if (box(e)) e.preventDefault(); });
-  app.addEventListener("drop", (e) => { if (!box(e)) return; e.preventDefault(); S.pick = e.dataTransfer.files[0]; S.added = ""; S.adding = false; render(); });
+  const box = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files") && app.querySelector(".addbox");
+  const lit = (on) => app.querySelector(".addbox")?.classList.toggle("over", on);
+  app.addEventListener("dragover", (e) => { if (box(e)) { e.preventDefault(); lit(true); } });
+  app.addEventListener("dragleave", (e) => { if (!app.contains(e.relatedTarget)) lit(false); });
+  app.addEventListener("drop", (e) => { if (!box(e)) return; e.preventDefault(); S.dropped = e.dataTransfer.files[0]; S.added = ""; S.adding = false; render(); });
   app.addEventListener("pointerup", end);
   app.addEventListener("pointercancel", end);
 }
@@ -796,7 +805,7 @@ function start() {
       again(api("chats/labels", { ...c, project: +e.target.value })); return;
     }
     if (e.target.classList.contains("crange")) { again(api("clusters/chat", { chat: +e.target.dataset.chat, ranges: e.target.value })); return; }
-    if (e.target.id === "file2" && e.target.files[0]) { S.pick = e.target.files[0]; S.added = ""; S.adding = false; render(); return; }
+    if (e.target.id === "file2" && e.target.files[0]) { S.dropped = e.target.files[0]; S.added = ""; S.adding = false; render(); return; }
     const file = (e.target.id === "file") && e.target.files[0];
     if (file) file.text().then((text) => { S.form.text = text; S.form.title ||= file.name.replace(/\.[^.]*$/, ""); S.adding = true; render(); });
   });
