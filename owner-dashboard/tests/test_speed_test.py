@@ -41,6 +41,13 @@ if __name__ == "__main__": unittest.main()
 
 
 class PickTest(unittest.TestCase):
+    def test_another_reader_takes_a_model_from_its_own_list(self):
+        eng = {"engines": [{"key": "codex_cli", "available": True, "models": [{"id": "default"}, {"id": "gpt-4o-mini"}]}, {"key": "ollama", "available": True, "models": [{"id": "qwen2.5:7b"}]}]}
+        with mock.patch.object(ec, "_get", lambda p, t=3: eng), mock.patch.object(ec, "_codex_login_on", lambda: True), mock.patch.object(ec, "login_status", lambda k: {"logged_in": True}):
+            self.assertEqual(ec.tester_reader("codex_cli", "gpt-4o-mini")[1].get("model"), "gpt-4o-mini")
+            self.assertNotEqual(ec.tester_reader("codex_cli", "gpt-9")[1].get("model"), "gpt-9")          # not on its list
+            self.assertEqual(ec.tester_reader("ollama", "qwen2.5:7b")[1].get("model"), "qwen2.5:7b")
+
     def test_the_claude_login_reads_with_the_testers_model_else_the_owners(self):
         eng = {"claude_cli": {"available": True}}
         with mock.patch.object(ec, "_get", lambda p, t=3: {"engines": [{"key": "claude_cli", "available": True}]}), mock.patch.object(ec, "_claude_login_on", lambda: True), mock.patch.object(ec, "login_status", lambda k: {"logged_in": True}), mock.patch.object(ec, "claude_model", lambda: "sonnet"):

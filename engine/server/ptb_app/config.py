@@ -43,7 +43,7 @@ CLAUDE_CLI_DEFAULT_MODEL = "haiku"
 CLAUDE_CLI_TIMEOUT = 120.0           # seconds for one call
 
 # OpenAI login (testing only): the local `codex` command (OpenAI Codex), signed in with the person's own ChatGPT account. No key. "default" leaves the model to Codex (PTB_CODEX_MODEL names one), so no model name can go out of date.
-CODEX_CLI_MODELS = (("default", "ChatGPT default model"),)
+CODEX_CLI_MODELS = (("default", "ChatGPT default model"), ("gpt-4o", "GPT-4o"), ("gpt-4o-mini", "GPT-4o mini (cheaper, faster)"))
 CODEX_CLI_DEFAULT_MODEL = "default"
 CODEX_CLI_TIMEOUT = 150.0            # seconds for one call: the command starts afresh each time
 

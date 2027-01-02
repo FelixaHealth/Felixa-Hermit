@@ -160,7 +160,9 @@ def tester_reader(key, model=None):
           "hermit_engine": bool(engines.get("ollama", {}).get("available")), "word_rules": True}[want]
     if not ok: return None
     engine = _engine(KEYS[want])
+    ids = [m.get("id") for m in (engines.get(KEYS[want]) or {}).get("models") or [] if isinstance(m, dict)]
     if want == "claude_login": engine["model"] = model if model in CLAUDE_MODELS else claude_model()          # which Claude model: the tester's pick in the app, else the owner's pick in Master
+    elif want in ("codex_login", "hermit_engine") and model in ids: engine["model"] = model          # any other model the reader offers
     return want, engine
 
 # the paid engines a licensed customer may pick: the price list's id -> (the engine's key, the service its tokens are billed as, the name people see)
