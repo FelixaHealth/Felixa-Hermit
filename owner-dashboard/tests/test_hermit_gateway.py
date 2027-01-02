@@ -393,6 +393,12 @@ class T(unittest.TestCase):
         store.set_addon(oid, "hermit", False); self.assertEqual(self.start(code)[2], "phantom")             # Phantom only
         store.set_addon(oid, "phantom", False); s, d, fam = self.start(code); self.assertEqual((s, d["code"], fam), (403, "not_entitled", None))   # neither: refused, the engine never saw it
 
+    def test_the_owners_own_account_is_a_master_account_and_picks_the_reader(self):
+        import licensing
+        with mock.patch.object(gateway.config, "LICENSE", True), mock.patch.object(gateway, "_plan", return_value={"brand": "hermit", "features": {}}), mock.patch.object(gateway.store, "test_readers", return_value=False):
+            with mock.patch.object(licensing, "owner_org", return_value=True): self.assertTrue(gateway._testing("o1"))
+            with mock.patch.object(licensing, "owner_org", return_value=False): self.assertFalse(gateway._testing("o1"))
+
     def test_an_older_account_is_asked_once_and_its_answers_are_kept_with_the_date(self):
         oid, code = self.org("Consent Co"); ck = self.signin(code)
         with mock.patch.object(gateway.config, "LICENSE", True): self._consent_checks(ck)

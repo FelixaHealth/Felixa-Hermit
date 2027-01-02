@@ -1741,6 +1741,18 @@ def _is_mine(c, org_id: str, name: str, email: str) -> bool:
     return bool(re.match(r"(?i)^(master|mater)\b", name or ""))
 
 
+def owner_org(org_id: str) -> bool:
+    """True for an account of the owner (see _is_mine): it is the master account, so it gets the tester features."""
+    try:
+        with _db() as c:
+            o = c.execute("SELECT name FROM orgs WHERE id=?", (str(org_id or ""),)).fetchone()
+            if not o: return False
+            lic = c.execute("SELECT contact_email FROM licenses WHERE org_id=?", (str(org_id),)).fetchone()
+            return _is_mine(c, str(org_id), o["name"], (lic["contact_email"] if lic else "") or "")
+    except Exception:
+        return False
+
+
 def _org_row(c, org_id: str, now: int | None = None) -> dict | None:
     now = _now() if now is None else now
     o = c.execute("SELECT * FROM orgs WHERE id=?", (org_id,)).fetchone()
