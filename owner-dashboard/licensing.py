@@ -827,12 +827,61 @@ OWNER_ORG = "Master"          # the organisation the owner's code joins: the nam
 
 
 def _owner_code() -> str:
-    """The owner's own code from HERMIT_OWNER_CODE (set in the environment only), written the way codes are compared. Unset or shorter than 4 characters: off."""
+    """The Master code from HERMIT_OWNER_CODE (the environment), written the way codes are compared. Unset or shorter than 4 characters: off. A code chosen in Master's settings replaces it."""
     o = _norm_code(os.environ.get("HERMIT_OWNER_CODE", ""))
     return o if len(o) >= 4 else ""
 
 
+_MC: dict = {}          # database path -> the Master code chosen in settings, stored as a salted hash ("" when none); read without a write lock so it is safe inside a licence transaction
+
+
+def _mc_stored() -> str:
+    p = config.DB_PATH
+    if p in _MC:
+        return _MC[p]
+    try:
+        import sqlite3
+        cc = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=5)
+        try:
+            r = cc.execute("SELECT v FROM settings WHERE k='master_code'").fetchone()
+        finally:
+            cc.close()
+    except Exception:
+        return ""
+    _MC[p] = r[0] if r else ""
+    return _MC[p]
+
+
+def _mc_hash(code: str, salt: bytes) -> str:
+    return hashlib.pbkdf2_hmac("sha256", code.encode(), salt, 120000).hex()
+
+
+def master_code_source() -> str:
+    """Where the Master code comes from: "settings" (chosen in Master), "environment" or "none". Never the code itself."""
+    return "settings" if _mc_stored() else "environment" if _owner_code() else "none"
+
+
+def set_master_code(code) -> str:
+    """Choose the Master code in settings: 4 to 64 letters, digits, spaces or dashes. Stored as a salted hash; the code itself is never kept."""
+    n = _norm_code(code)
+    if not isinstance(code, str) or len(n) < 4 or len(n) > 64 or not re.fullmatch(r"[A-Z0-9]+", n):
+        raise ValueError("The Master code is 4 to 64 letters or digits")
+    salt = secrets.token_bytes(16)
+    v = "pbkdf2$" + salt.hex() + "$" + _mc_hash(n, salt)
+    with store.db() as cc:
+        cc.execute("INSERT OR REPLACE INTO settings(k,v) VALUES('master_code',?)", (v,))
+    _MC[config.DB_PATH] = v
+    return "settings"
+
+
 def _is_owner_code(code: str) -> bool:
+    s = _mc_stored()
+    if s:
+        try:
+            _, salt, h = s.split("$")
+            return hmac.compare_digest(_mc_hash(code, bytes.fromhex(salt)).encode(), h.encode())
+        except ValueError:
+            return False
     o = _owner_code()
     return bool(o) and hmac.compare_digest(code.encode(), o.encode())          # bytes: a typed character outside ASCII must give "not valid", not an error
 
@@ -1186,10 +1235,10 @@ def activate(h) -> None:
             _keep_open(c, owner_org, prod)
         else:
             c.execute("UPDATE lic_codes SET uses=uses+1 WHERE code_hash=?", (r["code_hash"],))
-        token = _new_token(c, r["org_id"], "owner code" if owner_org else "code")
+        token = _new_token(c, r["org_id"], "Master code" if owner_org else "code")
         st = status_of(c, r["org_id"])
         store_audit(c, "app", "lic.activate_owner" if owner_org else "lic.activate", r["org_id"], None)
-        _event(c, "activate", r["org_id"], f"A device was added to {st['org_name']} with " + ("the owner code." if owner_org else "a code."), None)
+        _event(c, "activate", r["org_id"], f"A device was added to {st['org_name']} with " + ("the Master code." if owner_org else "a code."), None)
         if vip.is_vip(c, r["org_id"]) and not c.execute("SELECT 1 FROM lic_installs WHERE org_id=? AND member IS NOT NULL", (r["org_id"],)).fetchone():
             st["first_login"] = c.execute("SELECT contact_email FROM licenses WHERE org_id=?", (r["org_id"],)).fetchone()[0]      # no login yet: the sign-in page asks for a password
     return _reply(h, 200, {"token": token, **st})
@@ -1221,7 +1270,7 @@ def redeem_product_code(h, org_id: str, who: str, product: str, code) -> tuple[i
         store.set_addon(org_id, "phantom", True, c)
         name = c.execute("SELECT name FROM orgs WHERE id=?", (org_id,)).fetchone()["name"]
         store_audit(c, who, "lic.product_code_owner" if owner else "lic.product_code", org_id, "phantom")
-        _event(c, "activate", org_id, f"Felixa Phantom was switched on for {name} with " + ("the owner code." if owner else "a code."), None)
+        _event(c, "activate", org_id, f"Felixa Phantom was switched on for {name} with " + ("the Master code." if owner else "a code."), None)
     return 200, {"state": "ready"}
 
 

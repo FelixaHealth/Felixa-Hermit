@@ -445,9 +445,9 @@ class Codes(Base):
         s, b, _ = self.activate_owner(); self.assertEqual((s, b["org_id"]), (200, a["org_id"])); self.assertNotEqual(a["token"], b["token"])           # never used up, always the same organisation
         self.assertEqual(self.call("POST", "/api/license/activate", {"code": "2222"})[0], 404)
         with L._db() as c:
-            self.assertEqual(c.execute("SELECT label FROM lic_installs WHERE token_hash=?", (L._thash(a["token"]),)).fetchone()[0], "owner code")
+            self.assertEqual(c.execute("SELECT label FROM lic_installs WHERE token_hash=?", (L._thash(a["token"]),)).fetchone()[0], "Master code")
             self.assertTrue(c.execute("SELECT 1 FROM audit WHERE action='lic.activate_owner' AND org_id=?", (a["org_id"],)).fetchone())
-        self.assertTrue([e for e in self.events() if e["kind"] == "activate" and e["org_id"] == a["org_id"] and "owner code" in e["text"]])
+        self.assertTrue([e for e in self.events() if e["kind"] == "activate" and e["org_id"] == a["org_id"] and "Master code" in e["text"]])
 
     def test_the_owner_code_gives_full_access_no_limits_and_every_function(self):
         self.owner_code()
