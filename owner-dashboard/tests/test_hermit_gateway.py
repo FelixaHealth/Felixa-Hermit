@@ -393,6 +393,18 @@ class T(unittest.TestCase):
         store.set_addon(oid, "hermit", False); self.assertEqual(self.start(code)[2], "phantom")             # Phantom only
         store.set_addon(oid, "phantom", False); s, d, fam = self.start(code); self.assertEqual((s, d["code"], fam), (403, "not_entitled", None))   # neither: refused, the engine never saw it
 
+    def test_an_older_account_is_asked_once_and_its_answers_are_kept_with_the_date(self):
+        oid, code = self.org("Consent Co"); ck = self.signin(code)
+        with mock.patch.object(gateway.config, "LICENSE", True): self._consent_checks(ck)
+
+    def _consent_checks(self, ck):
+        s, d, _ = self.call("GET", "/api/gate/consent", None, ck); self.assertEqual((s, d["done"]), (200, False))
+        self.assertEqual(self.call("POST", "/api/gate/consent", {"terms": True}, ck)[0], 400)                    # both required answers are needed
+        s, d, _ = self.call("POST", "/api/gate/consent", {"terms": True, "ai": True, "training": True}, ck); self.assertEqual((s, d["done"], d["training"]), (200, True, "yes"))
+        self.assertTrue(self.call("GET", "/api/gate/consent", None, ck)[1]["done"])
+        s, d, _ = self.call("POST", "/api/gate/consent", {"terms": True, "ai": True, "training": False}, ck); self.assertEqual(d["training"], "no")   # the training answer can be changed
+        self.assertEqual(self.call("GET", "/api/gate/consent")[0], 401)
+
     def test_wizard_reads_with_the_claude_login_and_never_with_the_word_rules(self):
         global FAMILIES; FAMILIES = ["hermit"]
         oid, code = self.org("Wizard Co", status="Active"); store.set_test_readers(oid, True); ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")
@@ -400,11 +412,14 @@ class T(unittest.TestCase):
         ask = {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": {"key": "ollama", "model": "qwen"}}
         with mock.patch.object(gateway, "_plan", return_value=plan), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=login) as pick:
             SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual(s, 200, d)
-            pick.assert_called_with("claude_cli", "qwen")          # the page's model is handed over, and tester_reader replaces it with the owner's pick                                       # whatever the page asked for
+            pick.assert_called_with("ollama", "qwen")          # the page's model is handed over, and tester_reader replaces it with the owner's pick                                       # whatever the page asked for
             self.assertEqual(json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1])["engine"]["key"], "claude_cli")
         with mock.patch.object(gateway, "_plan", return_value={"brand": "hermit", "features": {}}), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=login) as pick:
             SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", {**ask, "wizard": True}, ck); self.assertEqual(s, 200, d)          # the Wizard door of a testing organization
-            pick.assert_called_with("claude_cli", "qwen"); self.assertNotIn("wizard", json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1]))
+            pick.assert_called_with("ollama", "qwen"); self.assertNotIn("wizard", json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1]))
+        with mock.patch.object(gateway, "_plan", return_value=plan), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=login) as pick:
+            self.call("POST", "/api/analyse", {**ask, "engine": {"key": "ollama"}}, ck); pick.assert_called_with("ollama", None)          # the tester's own pick in the app
+            self.call("POST", "/api/analyse", {**ask, "engine": {"key": "rules"}}, ck); pick.assert_called_with("claude_cli", None)         # never the word rules
         with mock.patch.object(gateway, "_plan", return_value=plan), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=None):
             SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual((s, d["code"]), (503, "engine_down"))     # the login is off: no silent word rules
             self.assertEqual([p for m, p, b in SEEN if p == "/api/analyse"], [])

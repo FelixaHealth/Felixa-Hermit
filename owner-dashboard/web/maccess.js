@@ -97,7 +97,7 @@
     sel.value = FILTER; if (count.needs && FILTER === "all") sel.classList.add("need");          // something waits: the frame blinks gently until a filter of the open actions is chosen
     /* the open list changes when it has nothing for this filter and the other has */
     sel.addEventListener("change", () => { FILTER = sel.value; OPEN = null; const mine = (k) => ROWS.some((r) => (k === "people" ? r.personal : !r.personal) && wants(r, FILTER)); if (!mine(LIST) && mine(LIST === "orgs" ? "people" : "orgs")) LIST = LIST === "orgs" ? "people" : "orgs"; draw(); }); const sw = el("span", "mx-sel"); sw.append(sel); bar.append(sw);
-    const gear = el("a", "mx-i mx-gear"); gear.href = "licences.html"; gear.title = "Plans and prices"; gear.setAttribute("aria-label", "Plans and prices"); gear.append(icon(IC.gear)); bar.append(gear);
+    const gear = el("a", "mx-i mx-gear"); gear.href = "./#money"; gear.title = "Billing"; gear.setAttribute("aria-label", "Billing"); gear.append(icon(IC.gear)); bar.append(gear);
     box.append(bar);
     /* two lists you swipe between: organizations and personal accounts; the filter applies to both */
     const KINDS = [["orgs", "Organizations", (r) => !r.personal], ["people", "Personal", (r) => r.personal]];
@@ -332,7 +332,7 @@
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
   const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
-  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
+  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]), CUSTOM = {};      // CUSTOM: cards a page adds to the row of cards (the folder adds its dates)
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
