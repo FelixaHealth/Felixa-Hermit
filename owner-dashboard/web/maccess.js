@@ -409,7 +409,7 @@
     else items.push(["engine", "Ollama (Hermit engine)", on.includes("engine") || on.includes("engine_claude")], ["claude_login", "Claude login", on.includes("claude_login") || on.includes("engine_claude")], ["openai_login", "OpenAI login", models.includes("openai_login")]);
     const ticks = el("div", "mx-ticks"), boxes = {};
     for (const [k, t, v] of items) { const l = el("label", "mx-tk"), c = el("input"); c.type = "checkbox"; c.checked = v; boxes[k] = c; l.append(c, el("span", "", t)); ticks.append(l); }
-    box.append(cardTop("Reader"), ticks, msg);
+    box.append(ticks, msg);
     box.append(saveRow(r, msg, (m2) => {
       const t = Object.keys(boxes).filter((k) => boxes[k].checked), body = {};
       if (product === "phantom") { const v = t.join(",") || "claude"; if (v !== o.engine) body.engine = v; }
@@ -554,34 +554,21 @@
     } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
     pane.append(msg);
   }
+  /* one card for the whole account: its facts first, then one fold for each aspect; a fold is built when it is opened, and a fact or a blinking mark opens the one it belongs to */
   function pager(r, facts) {
-    const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [];
-    const panes = { info: facts, reader: readerCard(r), account: accountCard(r) };
-    const prev = el("button", "mx-pa"), next = el("button", "mx-pa"), box = el("span", "mx-sel"), sel = el("select", "mx-filter mx-pcs");
-    prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous card"); next.setAttribute("aria-label", "Next card"); prev.title = "Previous"; next.title = "Next"; prev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; next.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+    const wrap = el("div", "mx-stack"), panes = { reader: readerCard, account: accountCard }, folds = {};
     const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };
-    CARDS.forEach(([k, label], i) => {
-      const card = el("section", "mx-card"); card.setAttribute("aria-label", label);
-      if (panes[k]) card.append(panes[k]); else { const p = el("div", "mx-pane"); card.append(p); if (CUSTOM[k]) CUSTOM[k](r, p); else if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); }
-      const o = el("option", "", label); o.value = String(i); sel.append(o);
-      cards.push(card); track.append(card);
-    });
-    box.append(sel); nav.append(prev, box, next);
-    const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(CARDS.length - 1, i)) * track.clientWidth, behavior: "smooth" });
-    prev.addEventListener("click", () => go(PAGE - 1)); next.addEventListener("click", () => go(PAGE + 1)); sel.addEventListener("change", () => go(+sel.value));
-    GO = (key) => { key = { plan: "payments", devices: "account", decipher: "products" }[key] || key; const i = CARDS.findIndex((c) => c[0] === key); if (i >= 0) go(i); };
-    const fit = () => { const c = cards[PAGE]; if (c) track.style.height = c.offsetHeight + "px"; };
-    const mark = () => {
-      CARDS.forEach(([k, label], i) => { const o = sel.options[i]; const n = needOf(k); o.textContent = (n ? "● " : "") + label; });
-      sel.value = String(PAGE); prev.disabled = PAGE <= 0; next.disabled = PAGE >= CARDS.length - 1;
-      const here = needOf(CARDS[PAGE][0]); const other = CARDS.some(([k], i) => i !== PAGE && needOf(k) === "urg") ? "urg" : CARDS.some(([k], i) => i !== PAGE && needOf(k)) ? "need" : "";
-      box.classList.remove("need", "urg"); const st = here || other; if (st) box.classList.add(st);
-    };
-    let t = 0;
-    track.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== PAGE) { PAGE = i; mark(); fit(); } }, 70); });
-    if (window.ResizeObserver) { const ro = new ResizeObserver(fit); cards.forEach((c) => ro.observe(c)); }
-    wrap.append(nav, track);
-    requestAnimationFrame(() => { track.scrollLeft = PAGE * track.clientWidth; fit(); mark(); });
+    wrap.append(facts);
+    for (const [k, label] of CARDS.filter((c) => c[0] !== "info")) {
+      const key = r.id + ":card:" + k, body = el("div", "mx-cf-body"), w = el("div", "mx-fold mx-cfold"), h = el("button", "mx-foldh"); h.type = "button";
+      const cv = el("span", "mx-foldc"); cv.append(icon("M6 9l6 6 6-6")); h.append(el("b", "", label), cv); const nd = needOf(k); if (nd) w.classList.add(nd);
+      let built = false;
+      const build = () => { if (built) return; built = true; if (panes[k]) body.append(panes[k](r)); else { const p = el("div", "mx-pane"); body.append(p); if (CUSTOM[k]) CUSTOM[k](r, p); else if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); } };
+      const set = (open) => { body.hidden = !open; w.classList.toggle("open", open); h.setAttribute("aria-expanded", String(open)); FOLDOPEN[key] = open; if (open) build(); };
+      h.addEventListener("click", () => set(body.hidden)); set(!!FOLDOPEN[key]);
+      w.append(h, body); folds[k] = { w, set }; wrap.append(w);
+    }
+    GO = (key) => { key = { plan: "payments", devices: "account", decipher: "products" }[key] || key; if (key === "info") { facts.scrollIntoView({ block: "start", behavior: "smooth" }); return; } const f = folds[key]; if (f) { f.set(true); f.w.scrollIntoView({ block: "start", behavior: "smooth" }); } };
     return wrap;
   }
   function detail(r, bare, panel) {
