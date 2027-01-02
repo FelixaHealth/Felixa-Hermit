@@ -944,6 +944,7 @@ def _read(h, org, target, req):
             pick = engine_connector.tester_reader((asked.get("key") if asked.get("key") in ("claude_cli", "codex_cli", "ollama") else "claude_cli") if wiz else asked.get("key"), asked.get("model"))          # Wizard: the Claude login unless the tester picked the Hermit engine in the app; never the word rules
             if pick:
                 label, engine = pick
+                if wiz and engine.get("key") == "claude_cli" and engine.get("model"): engine = {**engine, "tracks_model": engine["model"]}          # Wizard reads the Tracks with the model it chose, so Faster is faster all the way
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
     if engine.get("key") == "rules" and wiz: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
