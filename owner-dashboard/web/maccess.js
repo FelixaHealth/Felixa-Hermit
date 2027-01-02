@@ -6,6 +6,7 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const NS = "http://www.w3.org/2000/svg";
   const IC = {
+    flask: "M9 3h6M10 3v6l-5 9.5A1.5 1.5 0 0 0 6.3 21h11.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3M8 15h8",
     inbox: "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5", setup: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.4-.6-.6-2.4z", clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
     coin: "M12 3v18M16 7.500C16 6 14.200 5 12 5s-4 1-4 2.500 1.800 2.500 4 2.500 4 1 4 2.500S14.200 17 12 17s-4-1-4-2.500", user: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.5-4 3-6 7-6s6.500 2 7 6M19 8v6M16 11h6",
     star: "M12 3l2.800 5.700 6.200.9-4.500 4.400 1 6.200L12 17.200 6.500 20.200l1-6.200L3 9.600l6.200-.9z", key: "M14.500 9.500a4.500 4.500 0 1 1-1.300-3.200L21 14.100V17h-2.900v-1.700h-1.700V13.600h-1.700L11 11.900",
@@ -156,6 +157,7 @@
     if (!r.pending && OPEN !== r.id && o.state === "setup") acts.append(ibtn(IC.check, "Set up", "go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }));
     if (!f) acts.append(ibtn(IC.open, "Open the folder", "", () => { location.href = "organization.html?org=" + encodeURIComponent(o.org_id); }));
     if (!f && (!r.ownerOrg || o.suspended)) acts.append(ibtn(o.suspended && !r.archived ? IC.play : IC.pause, o.suspended ? "Resume" : "Pause", o.suspended ? "on need" : "", () => ask(acts, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back)));
+    if ((o.product || "hermit") === "hermit") acts.append(ibtn(IC.flask, o.testing ? "Login AI is on (testing and training). Tap to switch off" : "Login AI is off. Tap to allow the Claude and OpenAI login", o.testing ? "on" : "", () => ask(acts, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back)));      // the switch that lets this account use the Claude and OpenAI login
     acts.append(ibtn(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "on" : "", () => ask(acts, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back)));
     acts.append(ibtn(IC.edit, "Edit", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); }));
     if (!r.ownerOrg) acts.append(ibtn(IC.trash, "Remove", "bad", () => ask(acts, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); OPEN = null; if (f) { location.href = "./#access"; return; } await again(); }, back)));
