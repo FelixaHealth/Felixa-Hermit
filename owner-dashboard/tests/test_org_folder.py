@@ -332,7 +332,7 @@ class AccessTab(Base):
     def test_the_icons_of_an_account_sit_at_its_name_and_every_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
         self.assertNotIn("mx-cardacts", mjs); self.assertNotIn('["codes", "Codes"]', mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
-        for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(acts, r.archived ? "Restore" : "Archive"', 'ask(acts, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
+        for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(host, r.archived ? "Restore" : "Archive"', 'ask(host, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
 
     def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
@@ -451,7 +451,7 @@ class AccessTab(Base):
     def test_the_folder_of_an_organization_shows_its_state_in_words_and_the_actions_in_one_highlighted_row(self):
         js, css, idx = read("organization.js"), read("master.css"), read("index.html")
         mjs = read("maccess.js")
-        for need in ('"Resume access"', '"Pause access"', "Trial +7 days", '"New code"', '"Login AI"', 'o.suspended ? "need" : ""', "urg go"): self.assertIn(need, mjs, need)      # every action is a named row of the second card
+        for need in ('"Resume access"', '"Pause access"', "Trial +7 days", '"Activate"', '"Login AI"', 'o.suspended ? "need" : ""', "urg go"): self.assertIn(need, mjs, need)      # every action is a named row of the second card
         for need in ('Active: devices can open the app', 'Not active: every device is locked at its next check'): self.assertIn(need, js, need)
         self.assertIn(".mx-ar.need{animation:mxgentle", read("maccess.css")); self.assertIn(".mx-ar.urg{animation:mxurgent", read("maccess.css")); self.assertIn('id="oactions"', read("organization.html")); self.assertIn("minmax(0,1fr)}}", css)
         self.assertIn('id="v-master" data-tab="access"', idx)      # the Billing boxes stay hidden even before the page script runs
@@ -693,8 +693,16 @@ class AccessLists(Base):
 
     def test_action_keys_are_large_tiles_with_a_short_name_that_unfolds_what_it_does(self):
         js, css = read("maccess.js"), read("maccess.css")
-        for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: "Login AI"', 'short: "Remove"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
+        for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: paid ? "Renew" : "Activate"', 'short: "Trial +7"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
         for need in (".mx-ak{", ".mx-kb{", ".mx-kl{", ".mx-kt.on .mx-kb"): self.assertIn(need, css, need)
+
+    def test_the_keys_are_only_billing_actions_and_the_rest_sits_in_the_account_card(self):
+        js = read("maccess.js"); keys = js[js.index("  function actionList(r)"):js.index("  function accountList(r)")]
+        for need in ('"Approve request"', '"Set up access"', 'paid ? "Renew" : "Activate"', '"Pause access"', '"Trial +7 days"'): self.assertIn(need, keys, need)
+        for gone in ('"New code"', '"Devices"', '"Login AI"', '"Archive"', 'add(IC.edit', '"Remove"'): self.assertNotIn(gone, keys, gone)
+        acct = js[js.index("  function accountList(r)"):js.index("  function accountCard(r)")]
+        for need in ('"Edit"', '"Login AI"', '"Archive"', '"Remove"'): self.assertIn(need, acct, need)
+        self.assertIn('["account", "Account"]', js)
 
     def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
         js = read("billing.js")

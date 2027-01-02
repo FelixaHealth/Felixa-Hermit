@@ -255,7 +255,7 @@ class OwnOrgs(Base):
 
     def test_the_screens_leave_out_the_remove_controls_of_the_owner_organisations(self):
         self.assertIn("...(o.owner_org ? [] : [b('del'", read("app.js")); self.assertIn("rm: !o.owner_org", read("sidemenu.js"))
-        self.assertIn("if (!o.owner_org) rowx(a,", read("licences.js")); self.assertIn("if (!r.ownerOrg) acts.append(ibtn(IC.trash", read("maccess.js"))
+        self.assertIn("if (!o.owner_org) rowx(a,", read("licences.js")); self.assertIn("if (!r.ownerOrg) add(IC.trash", read("maccess.js"))
 
 
 class FaceIdMessages(unittest.TestCase):

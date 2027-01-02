@@ -200,3 +200,6 @@ html.mx-dark .mx-kb{background:linear-gradient(180deg,#2c2416,#17140f);color:#ff
 html.mx-dark .mx-kt.on .mx-kb,html.mx-dark .mx-kt.open .mx-kb{background:linear-gradient(180deg,#ffd166,#f7a21b);color:#2a1a00}
 html.mx-dark .mx-kt.go .mx-kb{color:#3ecf8e}html.mx-dark .mx-kt.bad .mx-kb{color:#ff9a3c}
 @media(prefers-reduced-motion:reduce){.mx-kt.need .mx-kb,.mx-kt.urg .mx-kb{animation:none}}
+
+.mx-psel{height:34px;min-width:0;max-width:112px;padding:0 6px;border-radius:10px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);color:var(--ink);font-family:inherit;font-weight:600;font-size:13px}html.mx-dark .mx-psel{background:linear-gradient(180deg,#221c12,#17140f);color:#f6f1e6}
+.mx-ar:has(.mx-psel){flex-wrap:wrap}.mx-ar:has(.mx-psel) .mx-ab{flex:1 1 100%;padding-bottom:0}.mx-ar:has(.mx-psel) .mx-ah{flex:1 1 100%;justify-content:flex-end;padding:0 0 8px}.mx-ah .mx-psel{flex:1 1 auto}

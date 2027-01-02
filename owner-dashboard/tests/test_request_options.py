@@ -25,7 +25,7 @@ class Opt(Base):
 
 class Catalogue(Opt):
     def test_a_fresh_master_has_no_prices_and_everything_reads_included(self):
-        s, d, r = self.catalog(); self.assertEqual(s, 200); self.assertEqual(d["currency"], "USD")
+        s, d, r = self.catalog(); self.assertEqual(s, 200); self.assertEqual(d["currency"], "CAD")
         keys = [i["key"] for i in d["items"]]; self.assertEqual(keys, FUNCS + ["phantom"]); self.assertNotIn("teach", keys); self.assertEqual(len(keys), 15)
         for i in d["items"]:
             self.assertEqual(set(i), {"key", "label", "description", "kind", "included", "price_cents", "period"}, i)
