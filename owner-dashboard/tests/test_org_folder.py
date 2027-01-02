@@ -1,5 +1,5 @@
 """The Master's top bar has an Organizations button, the old top tabs and the Distribution view are gone, and each organization has its own folder page (owner only)."""
-import os, re, sys, time, unittest
+import json, os, re, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_license import Base
 import licensing as L
@@ -608,7 +608,7 @@ class PersonalPrice(Base):
     """A personal request (Wizard) is approved at CA$6.99 a month after 14 free days, unless the owner says otherwise."""
     def ask(self, personal=True, **extra):
         body = {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", **extra}
-        if personal: body.update({"plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}})
+        if personal: body.update({"plan": "personal", "dob": "1991-05-14", "disclaimer": True, "consents": {"terms": True, "ai": True, "training": False}, "profile": {}})
         s, d, _ = self.call("POST", "/api/license/request", body); self.assertEqual(s, 201, d); return d["request_id"]
 
     def row(self, org):
@@ -645,6 +645,14 @@ class PersonalPrice(Base):
         plan = L.plan_of(org)["features"]; self.assertFalse(plan["sentiment"]); self.assertTrue(plan["heated"])
         self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"nonsense": True}}, headers=self.owner())[0], 400)
         self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"live": False}}, headers=None)[0] in (401, 403, 404), True)
+
+    def test_a_personal_request_without_the_two_consents_is_refused(self):
+        body = {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": "Maya", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}
+        for c in (None, {"terms": True}, {"ai": True}):
+            s, d, _ = self.call("POST", "/api/license/request", {**body, **({"consents": c} if c else {})}); self.assertEqual(s, 400, d)
+        s, d, _ = self.call("POST", "/api/license/request", {**body, "consents": {"terms": True, "ai": True, "training": True}}); self.assertEqual(s, 201, d)
+        got = json.dumps(self.call("GET", "/api/license/admin/requests", headers=self.owner())[1])
+        self.assertIn('"training": "yes ', got); self.assertIn('"ai_at"', got)
 
     def test_the_approve_window_fills_in_the_personal_price(self):
         self.assertIn("$('sd-price').value = '6.99'", read("licences.js")); self.assertIn("'CAD'", read("licences.js"))

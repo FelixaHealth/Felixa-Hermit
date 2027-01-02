@@ -65,7 +65,7 @@ class PersonalTab(Base):
 
     def test_a_person_is_marked_personal_and_an_organization_is_not(self):
         org = self.signup()["org_id"]
-        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "consents": {"terms": True, "ai": True, "training": False}, "profile": {}}); self.assertEqual(s, 201, d)
         s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a)
         ov = self.overview(); self.assertIs(ov[a["org_id"]]["personal"], True); self.assertIs(ov[org]["personal"], False)
         self.assertIn(a["org_id"], __import__("licensing").personal_ids()); self.assertNotIn(org, __import__("licensing").personal_ids())
@@ -86,7 +86,7 @@ class PersonalTab(Base):
         L = __import__("licensing")
         org = self.signup()["org_id"]
         s, a, _ = self.call("POST", "/api/license/admin/vip", {"email": f"v{time.time_ns()}@example.com", "name": "Vera Vip", "days": 31}, headers=self.owner()); self.assertEqual(s, 200, a)
-        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); rid = d["request_id"]
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "consents": {"terms": True, "ai": True, "training": False}, "profile": {}}); rid = d["request_id"]
         s, w, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, w)
         ov = self.overview()
         self.assertEqual(ov[org]["apps"], ["Hermit"]); self.assertEqual(ov[a["org_id"]]["apps"], ["Felixa VIP"]); self.assertEqual(ov[w["org_id"]]["apps"], ["Wizard"])
@@ -95,7 +95,7 @@ class PersonalTab(Base):
 
     def test_decipher_is_a_product_of_its_own_bought_once_whatever_other_apps_the_account_has(self):
         L = __import__("licensing")
-        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "consents": {"terms": True, "ai": True, "training": False}, "profile": {}}); self.assertEqual(s, 201, d)
         s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a); org = a["org_id"]
         s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
         self.assertEqual(row["decipher_qty"], 0); self.assertNotIn("decipher", [f["key"] for f in row["wizard_functions"]])      # not a function of Wizard
@@ -106,7 +106,7 @@ class PersonalTab(Base):
         self.assertIn("mxProducts.render", read("maccess.js")); self.assertIn("api/purchases", read("prodlist.js"))
 
     def test_phantom_is_never_switched_on_for_a_personal_account(self):
-        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "consents": {"terms": True, "ai": True, "training": False}, "profile": {}}); self.assertEqual(s, 201, d)
         s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a)
         s, r, _ = self.call("POST", "/api/addons", {"org_id": a["org_id"], "addon": "phantom", "enabled": True}, headers=self.owner()); self.assertEqual(s, 409, r); self.assertIn("not offered for personal", r["error"])
         org = self.signup()["org_id"]; s, r, _ = self.call("POST", "/api/addons", {"org_id": org, "addon": "phantom", "enabled": True}, headers=self.owner()); self.assertEqual(s, 200, r)      # an organization may have it
