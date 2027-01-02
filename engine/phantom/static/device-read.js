@@ -85,8 +85,8 @@
       d.className = 'dr-pick';
       d.setAttribute('aria-labelledby', 'dr-pick-h');
       d.innerHTML = '<div class="dr-ph"><h3 id="dr-pick-h">Choose one chat</h3><button type="button" class="sp-x" data-act="x" aria-label="Close without adding">&times;</button></div>'
-        + '<p class="dr-note">Only the chat you choose is read. Names and numbers are not shown or kept.</p><ul class="dr-list"></ul>';
-      d.querySelector('.dr-note').textContent += ` A longer chat adds its newest ${limit.toLocaleString('en-US')} messages.`;
+        + '<p class="dr-note"></p><ul class="dr-list"></ul>';
+      d.querySelector('.dr-note').textContent = `A longer chat adds its newest ${limit.toLocaleString('en-US')} messages.`;
       const list = d.querySelector('ul');
       let picked = null;
       const show = (from) => {
@@ -136,17 +136,13 @@
   }
 
   // ---- the file boxes ------------------------------------------------------------
-  const language = (form) => {
-    const select = form.querySelector('[data-pic-lang]');
-    let kept = 'eng';
-    try { kept = localStorage.getItem('phantom-pic-lang') || 'eng'; } catch (e) { /* not kept */ }
-    return select ? select.value : kept;
+  // The words in screenshots are read in the language of the phone or computer. A choice made earlier, when the page offered one, is kept.
+  const PIC_LANGS = { en: 'eng', es: 'spa', fr: 'fra', de: 'deu', pt: 'por', it: 'ita', nl: 'nld', pl: 'pol', tr: 'tur', ru: 'rus' };
+  const language = () => {
+    let kept = null;
+    try { kept = localStorage.getItem('phantom-pic-lang'); } catch (e) { /* not kept */ }
+    return Object.values(PIC_LANGS).includes(kept) ? kept : PIC_LANGS[String(navigator.language || '').slice(0, 2).toLowerCase()] || 'eng';
   };
-  document.querySelectorAll('[data-pic-lang]').forEach((select) => {
-    try { select.value = localStorage.getItem('phantom-pic-lang') || 'eng'; } catch (e) { /* not kept */ }
-    if (!select.value) select.value = 'eng';
-    select.addEventListener('change', () => { try { localStorage.setItem('phantom-pic-lang', select.value); } catch (e) { /* not kept */ } });
-  });
 
   async function read(form, input, files) {
     const zone = input.closest('.dropzone'), note = zone && zone.querySelector('.dz-picked');
@@ -165,7 +161,7 @@
         if (!chat) { say('Nothing was added.'); done(); zone && zone.classList.remove('has-files'); return; }
         out.push(chat);
       }
-      if (pictures.length) out.push(await screenshots(pictures, language(form), say));
+      if (pictures.length) out.push(await screenshots(pictures, language(), say));
       const transfer = new DataTransfer();
       out.forEach((f) => transfer.items.add(f));
       input.files = transfer.files;

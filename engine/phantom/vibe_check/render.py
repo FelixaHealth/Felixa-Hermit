@@ -21,9 +21,9 @@ _UIDS = itertools.count(1)
 # ---- assets ------------------------------------------------------------------------
 CSS = """
 .vc{--vc-surface:var(--panel,#fff);--vc-ink:var(--ink,#0b0b0b);--vc-ink2:#52514e;--vc-muted:#898781;--vc-grid:#e1e0d9;--vc-axis:#c3c2b7;
---vc-series1:#1f66bf;--vc-pos:#1f66bf;--vc-neu:#898781;--vc-neg:#c93838;--vc-good:#0ca30c;--vc-warn:#fab219;--vc-serious:#ec835a;--vc-crit:#d03b3b;
---vc-on-fill:#fff;--vc-on-neu:#0b0b0b;--vc-on-warn:#0b0b0b;--vc-tile:#f4f4f1;--vc-soft:#fff0e0;--vc-rule:var(--line,#dfe3e8)}
-@media screen{[data-theme="dark"] .vc{--vc-surface:#1a1a19;--vc-ink:#f0efec;--vc-ink2:#c3c2b7;--vc-grid:#2c2c2a;--vc-axis:#383835;--vc-series1:#3987e5;--vc-pos:#3987e5;
+--vc-series1:#1f7a3a;--vc-pos:#1f7a3a;--vc-neu:#898781;--vc-neg:#c93838;--vc-good:#0ca30c;--vc-warn:#fab219;--vc-serious:#ec835a;--vc-crit:#d03b3b;
+--vc-on-fill:#fff;--vc-on-neu:#0b0b0b;--vc-on-warn:#0b0b0b;--vc-tile:#f4f4f1;--vc-soft:#fff0e0;--vc-rule:var(--line,#dfe3da)}
+@media screen{[data-theme="dark"] .vc{--vc-surface:#1a1a19;--vc-ink:#f0efec;--vc-ink2:#c3c2b7;--vc-grid:#2c2c2a;--vc-axis:#383835;--vc-series1:#4cc27f;--vc-pos:#4cc27f;
 --vc-neu:#c3c2b7;--vc-neg:#e66767;--vc-on-neu:#0b0b0b;--vc-tile:#242423;--vc-soft:#33200f;--vc-rule:#383835}}
 .vc h3{margin:40px 0 4px;font-size:22px}.vc h4{margin:24px 0 4px;font-size:18px}
 .vc .vc-hero{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:36px;align-items:center;margin:28px 0 8px}
@@ -165,6 +165,11 @@ def _lines(items) -> str:
         f'<li>{charts.icon_svg(i["tone"])}<span>{_md(i["text"])}</span></li>' for i in items) + '</ul>'
 
 
+def _info(*parts) -> str:
+    """An explanation behind a small "i", so the screen shows the figures and the words are one press away. In print it is open."""
+    return '<details class="vc-i"><summary aria-label="About this"></summary><div>' + ''.join(parts) + '</div></details>'
+
+
 def _tile(value, label) -> str:
     return f'<div class="vc-kpi"><strong>{E(str(value))}</strong><span>{E(label)}</span></div>'
 
@@ -190,7 +195,7 @@ def _sev_role(severity: int) -> str:
 
 # ---- sections --------------------------------------------------------------------
 # Printed under the heading of the flagged messages when any of them is a threat or hate speech: the page, the PDF and the alert that points here say the same thing.
-SAFETY_NOTE = "A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services."
+SAFETY_NOTE = "A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services."
 SAFETY_TYPES = ('threat', 'hate_speech')
 
 
@@ -213,7 +218,7 @@ def _flagged_html(vibe) -> str:
             f'<ul class="vc-flags">{"".join(item(f) for f in rest)}</ul></details>') if rest else ''
     safety = f'<p class="vc-note">{E(SAFETY_NOTE)}</p>' if any(f.get('type') in SAFETY_TYPES for f in flagged) else ''
     return (f'<h3 id="vc-flagged">Flagged messages ({fmt_int(total)})</h3>{safety}'
-            '<p class="vc-note">Ordered by severity. Each message is copied from your upload, never paraphrased.</p>'
+            f'{_info("<p>Ordered by severity.</p>")}'
             f'<ul class="vc-flags">{head}</ul>{more}')
 
 
@@ -222,15 +227,15 @@ FORECAST_HEAD = '<h3>Behaviour forecast and recommendations</h3>'
 
 def _forecast_html(fc) -> str:
     bar = _fig(lambda w: charts.forecast_bar(fc['improve'], fc['worsen'], width=w))
-    tab = _table(['Measure', 'Value'], [['Chance the community improves', f'{fc["improve"]}%'],
+    tab = _table(['Measure', 'Value'], [['Chance the environment improves', f'{fc["improve"]}%'],
                                        ['Chance toxicity increases', f'{fc["worsen"]}%'],
                                        ['Confidence', f'{fc["confidence"]} ({fc["n_reports"]} reports)']])
     factors = ''.join(f'<li>{E(f)}</li>' for f in fc['factors'])
     return (_keep(FORECAST_HEAD, '<h4>Probability forecast</h4>',
-                  f'<div class="vc-kpis">{_tile(str(fc["improve"]) + "%", "chance the community improves")}'
+                  f'<div class="vc-kpis">{_tile(str(fc["improve"]) + "%", "chance the environment improves")}'
                   f'{_tile(str(fc["worsen"]) + "%", "chance toxicity increases")}'
                   f'{_tile(fc["confidence"], "confidence, from " + str(fc["n_reports"]) + " reports")}</div>',
-                  f'<p class="vc-caveat">{E(fc["caveat"])}</p>', bar)
+                  _info(f'<p class="vc-caveat">{E(fc["caveat"])}</p>'), bar)
             + f'{tab}<details><summary>Why these numbers</summary><ul>{factors}</ul></details>')
 
 
@@ -258,10 +263,10 @@ def _progress_html(prog) -> str:
     tox_desc = 'Toxicity types added up over all saved Vibe Checks: ' + ', '.join(f'{type_label(k)} {v}' for k, v in prog['toxicity'][:7]) + '.'
 
     parts = [
-        '<h3>Progress over time</h3>',
-        f'<p class="vc-note">{E(head)}</p>',
-        f'<p class="vc-trendline">{_md(prog["trend"]["text"])}</p>',
-        _lines(prog['health']),
+        '<div class="vc-box"><h3>Progress over time</h3>'
+        f'<p class="vc-note">{E(head)}</p>'
+        f'<p class="vc-trendline">{_md(prog["trend"]["text"])}</p>'
+        + _lines(prog['health']) + '</div>',
         _keep(f'<h4>{"Impact" if prog["multi_source"] else "Friendliness"} score over time</h4>',
               _fig(lambda w: charts.score_trend(reps, prog['multi_source'], width=w))), score_tab,
         _keep('<h4>Sentiment evolution</h4>',
@@ -275,8 +280,8 @@ def _progress_html(prog) -> str:
               _fig(lambda w: charts.ranked_bars(prog['toxicity'], title='Cumulative toxicity breakdown', desc=tox_desc, unit='instances', width=w))
               if prog['toxicity'] else '<p class="vc-note">No toxicity detected across all reports.</p>'), tox_tab,
         _forecast_html(prog['forecast']) if prog.get('forecast') else FORECAST_HEAD,
-        '<h4>Predictions</h4>' + _lines(prog['predictions']) if prog['predictions'] else '',
-        '<h4>Positive psychology recommendations</h4>' + _lines(prog['recommendations']),
+        '<div class="vc-box"><h4>Predictions</h4>' + _lines(prog['predictions']) + '</div>' if prog['predictions'] else '',
+        '<div class="vc-box"><h4>Positive psychology recommendations</h4>' + _lines(prog['recommendations']) + '</div>',
     ]
     return ''.join(parts)
 
@@ -330,8 +335,8 @@ def render_html(vibe: dict | None, *, assets: bool = True, notice: str = '') -> 
     out = [pre, '<section class="panel vc" id="vibe-check" aria-labelledby="vc-h">',
            '<div class="vc-keep"><div class="eyebrow">Behaviour intelligence</div><h2 id="vc-h">Vibe Check</h2>',
            f'<div class="vc-callout"><strong>Latest attempt failed</strong>{E(notice)}</div>' if notice else '',
-           '<p>How friendly the communication feels across everything you supplied, what is working, and where a small change would help.</p>',
-           f'<p class="vc-note">{E(meta)}</p>',
+           _info('<p>How friendly the communication feels across everything you supplied, what is working, and where a small change would help.</p>',
+                 f'<p class="vc-note">{E(meta)}</p>'),
            '<div class="vc-hero"><div>',
            f'<div class="vc-score"><span class="vc-score-num">{E(fmt_score(score))}</span><span class="vc-score-den">/ 10</span></div>',
            f'<div class="vc-badge">{charts.icon_svg(tone, 20)}<span>{E(score_label(score))}</span></div></div>',
@@ -344,14 +349,14 @@ def render_html(vibe: dict | None, *, assets: bool = True, notice: str = '') -> 
     out += [_keep('<h3>Sentiment mix</h3>', _fig(lambda w: charts.sentiment_bar(mix['friendly'], mix['neutral'], mix['unfriendly'], width=w))), sent_tab,
             '<div class="vc-cols">']
     if vibe.get('strengths'):
-        out.append(f'<div class="vc-card"><h3>Community strengths</h3><p>{E(vibe["strengths"])}</p></div>')
+        out.append(f'<div class="vc-card"><h3>Environment strengths</h3><p>{E(vibe["strengths"])}</p></div>')
     if vibe.get('recommendation'):
         out.append(f'<div class="vc-card"><h3>Recommendations</h3><p>{E(vibe["recommendation"])}</p></div>')
     out.append('</div>')
     out += [_keep('<h3 id="vc-toxicity">Toxicity breakdown</h3>', _fig(lambda w: charts.toxicity_bars(vibe['toxicity_types'], width=w)) if has_tox
-                  else '<p class="vc-note">No toxicity detected.</p>'), tox_tab, _flagged_html(vibe)]
+                  else '<p class="vc-note">No toxicity detected.</p>'), tox_tab, f'<div class="vc-box">{_flagged_html(vibe)}</div>']
     if vibe.get('multi_source'):
-        out += [_keep('<h3>Impact score by source</h3>', f'<p class="vc-note">{E(IMPACT_NOTE)}</p>',
+        out += [_keep('<h3>Impact score by source</h3>', _info(f'<p class="vc-note">{E(IMPACT_NOTE)}</p>'),
                       _fig(lambda w: charts.source_meters(vibe['sources'], width=w))),
                 _table(['Source', 'Score', 'Messages', 'Flagged'], [[s['name'], f'{fmt_score(s["score"])}/10', fmt_int(s['analyzed_n']),
                                                                   fmt_int(s.get('flagged_n', 0))] for s in vibe['sources']])]
@@ -360,7 +365,7 @@ def render_html(vibe: dict | None, *, assets: bool = True, notice: str = '') -> 
                'upload to start tracking trends and unlock the behaviour forecast.</p>')
     notes = ''.join(f'<li>{E(x)}</li>' for x in vibe.get('notes', []))
     out.append(f'<details><summary>How Vibe Check works</summary><p>{E(METHOD)}</p>'
-               f'<p class="vc-note">Sources: {E(src_names)}. Model: {E(", ".join(vibe.get("models") or []) or "not recorded")}. '
+               f'<p class="vc-note">Sources: {E(src_names)}. '
                f'Method {E(vibe["version"])}.</p>{"<ul>" + notes + "</ul>" if notes else ""}</details>')
     out.append('</section>')
     return ''.join(out)
@@ -419,7 +424,7 @@ def pdf_flowables(vibe: dict | None, *, fonts=('Helvetica', 'Helvetica-Bold'), w
     story.append(P(f'Friendly {fmt_int(mix["friendly"])} ({mix["pct"]["friendly"]}%) | Neutral {fmt_int(mix["neutral"])} '
                    f'({mix["pct"]["neutral"]}%) | Unfriendly {fmt_int(mix["unfriendly"])} ({mix["pct"]["unfriendly"]}%)', 'small'))
     if vibe.get('strengths'):
-        story += [P('Community strengths', 'sub'), P(vibe['strengths'])]
+        story += [P('Environment strengths', 'sub'), P(vibe['strengths'])]
     if vibe.get('recommendation'):
         story += [P('Recommendations', 'sub'), P(vibe['recommendation'])]
 
@@ -463,7 +468,7 @@ def pdf_flowables(vibe: dict | None, *, fonts=('Helvetica', 'Helvetica-Bold'), w
             # The heading goes inside the KeepTogether with its bar: reportlab does not keep a paragraph with a container that follows it, so a heading placed
             # before a KeepTogether was left alone at the bottom of a page.
             story += [KeepTogether([P('Behaviour forecast', 'sub'), drawing(charts.forecast_bar(fc['improve'], fc['worsen']))]),
-                      P(f'{fc["improve"]}% chance the community improves | {fc["worsen"]}% chance toxicity increases | '
+                      P(f'{fc["improve"]}% chance the environment improves | {fc["worsen"]}% chance toxicity increases | '
                         f'confidence {fc["confidence"]} ({fc["n_reports"]} reports)'),
                       P(fc['caveat'], 'small')]
             story += [P('- ' + f, 'small') for f in fc['factors']]

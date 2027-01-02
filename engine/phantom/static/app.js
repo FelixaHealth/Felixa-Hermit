@@ -1,3 +1,10 @@
+/* phones: the frame stays put and only its inside scrolls; the old window scroll calls follow the frame */
+(()=>{ const f=document.querySelector('body>.main-col'); if(!f||!window.matchMedia||!matchMedia('(max-width:640px)').matches) return;
+  const to=window.scrollTo.bind(window);
+  window.scrollTo=(a,b)=>{ if(typeof a==='object') f.scrollTo(a); else f.scrollTo(a,b); to(0,0); };
+  try{ Object.defineProperty(window,'scrollY',{configurable:true,get:()=>f.scrollTop}); Object.defineProperty(window,'pageYOffset',{configurable:true,get:()=>f.scrollTop}); }catch(e){}
+  f.addEventListener('scroll',()=>window.dispatchEvent(new Event('scroll')),{passive:true});
+})();
 (() => {
   const root = document.documentElement;
   const toggle = document.getElementById('theme-toggle');
@@ -13,10 +20,6 @@
   });
   paint();
 
-  const help = document.getElementById('help-dialog');
-  document.querySelectorAll('[data-help-open]').forEach(b => b.addEventListener('click', () => { if (help && help.showModal) help.showModal(); }));
-  document.querySelectorAll('[data-help-close]').forEach(b => b.addEventListener('click', () => help && help.close()));
-  if (help) help.addEventListener('click', e => { if (e.target === help) help.close(); });
 
   document.querySelectorAll('.dropzone').forEach(zone => {
     const input = zone.querySelector('input[type=file]'), picked = zone.querySelector('.dz-picked');
@@ -50,6 +53,10 @@
 
 // Typing a number for the volume chooses that option.
 document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventListener('input', () => {
+  const top = Number(n.max), note = n.closest('.an-sub') && n.closest('.an-sub').querySelector('[data-vol-note]');   // never more than the source holds
+  const over = top > 0 && Number(n.value) > top;
+  if (over) n.value = String(top);
+  if (note) note.textContent = over ? 'You have ' + top.toLocaleString() + ' messages, so ' + top.toLocaleString() + ' is the most.' : '';
   const radio = document.querySelector('input[name=volume][value=custom]'); if (radio) radio.checked = true;
 }));
 
@@ -152,7 +159,7 @@ document.querySelectorAll('input[name=volume_custom]').forEach(n => n.addEventLi
 
 // Badges and alerts: the Dashboard / Trends switch, and the "Compare to" menu that reloads with its choice.
 (() => {
-  document.querySelectorAll('select[data-submit], input[type=file][data-submit]:not([data-voice])').forEach((s) => s.addEventListener('change', () => s.form.submit()));
+  document.querySelectorAll('select[data-submit], input[type=radio][data-submit], input[type=file][data-submit]:not([data-voice])').forEach((s) => s.addEventListener('change', () => s.form.submit()));
   document.querySelectorAll('[data-act]').forEach((box) => {
     const buttons = [...box.querySelectorAll('[data-act-view]')];
     buttons.forEach((b) => b.addEventListener('click', () => {
@@ -283,6 +290,24 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('/sw.js').catch(() => {});
   let offer = null;
   const buttons = document.querySelectorAll('[data-install]');
+  // "Install app" in the menu opens the browser's own install question when it has one, and the steps in Settings otherwise.
+  document.querySelectorAll('[data-install-link]').forEach((a) => a.addEventListener('click', async (e) => { if (!offer) return; e.preventDefault(); offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; }));
+  // the Install button in Settings: one press asks the browser to install; where a browser cannot be asked (Safari, iPhone) the steps open under "i"
+  const now = document.querySelector('[data-install-now]');
+  const installed = () => { if (now) { now.textContent = 'Installed'; now.disabled = true; } };
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) installed();
+  if (now) now.addEventListener('click', async () => {
+    if (!offer) { const steps = now.closest('.set-card').querySelector('.set-i'); if (steps) steps.open = true; return; }
+    offer.prompt(); await offer.userChoice.catch(() => {}); offer = null;
+  });
+  // Apple lets no website install itself: on an iPhone, iPad or Safari the row shows the two taps in place of a button that cannot work
+  const ua = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const safari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|FxiOS|Firefox|Android/.test(ua);
+  if (now && !now.disabled && (ios || safari)) { const how = document.createElement('strong'); how.textContent = ios ? 'Share → Home Screen' : 'File → Add to Dock'; now.replaceWith(how); }
+  // Decipher is a Mac app: elsewhere its button says so and opens its page
+  const dcp = document.querySelector('[data-decipher]');
+  if (dcp && (ios || !/Macintosh/.test(ua))) { dcp.textContent = 'Mac only'; dcp.href = '/decipher'; dcp.removeAttribute('download'); dcp.classList.replace('primary', 'quiet'); }
+  window.addEventListener('appinstalled', installed);
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; buttons.forEach((b) => { b.hidden = false; }); });
   window.addEventListener('appinstalled', () => { offer = null; buttons.forEach((b) => { b.hidden = true; }); });
   buttons.forEach((b) => b.addEventListener('click', async () => { if (!offer) return; offer.prompt(); await offer.userChoice.catch(() => {}); offer = null; b.hidden = true; }));
@@ -291,9 +316,9 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
 // Side menu: switch between light and dark mode (the choice is kept in this browser, as on the Settings page).
 (() => {
   const btn = document.querySelector('[data-theme-switch]'); if (!btn) return;
-  const root = document.documentElement, label = btn.querySelector('.ts-label');
+  const root = document.documentElement;
   const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const paint = () => { btn.setAttribute('aria-pressed', dark() ? 'true' : 'false'); if (label) label.textContent = dark() ? 'Light mode' : 'Dark mode'; };
+  const paint = () => { const name = dark() ? 'Light mode' : 'Dark mode'; btn.setAttribute('aria-pressed', dark() ? 'true' : 'false'); btn.setAttribute('aria-label', name); btn.title = name; };
   btn.addEventListener('click', () => {
     const next = dark() ? 'light' : 'dark';
     root.dataset.theme = next;
@@ -303,14 +328,19 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   paint();
 })();
 
-// Side menu: Results folds and opens (its heading and "Collapse all" / "Expand all" do the same thing), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
+// Side menu: Results, Live and Settings fold and open ("Collapse all" / "Expand all" does both), and the floating Felixa logo plays or pauses (paused when the person asks the browser for less motion).
 (() => {
-  const side = document.getElementById('side'), all = document.getElementById('sx-all'), res = document.getElementById('g-res'); if (!side || !all || !res) return;
-  const body = document.getElementById(res.getAttribute('aria-controls'));
-  const setOpen = (open) => { res.setAttribute('aria-expanded', String(open)); if (body) body.hidden = !open; all.textContent = open ? 'Collapse all' : 'Expand all'; all.setAttribute('data-act', open ? 'collapse' : 'expand'); };
-  res.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
-  all.addEventListener('click', () => setOpen(res.getAttribute('aria-expanded') !== 'true'));
-  setOpen(res.getAttribute('aria-expanded') === 'true');
+  const side = document.getElementById('side'), all = document.getElementById('sx-all'); if (!side || !all) return;
+  const heads = [...side.querySelectorAll('.sx-gt')];
+  const isOpen = (h) => h.getAttribute('aria-expanded') === 'true';
+  const paintAll = () => { const open = heads.some(isOpen); all.textContent = open ? 'Collapse all' : 'Expand all'; all.setAttribute('data-act', open ? 'collapse' : 'expand'); };
+  const setOpen = (h, open) => { h.setAttribute('aria-expanded', String(open)); const body = document.getElementById(h.getAttribute('aria-controls')); if (body) body.hidden = !open; paintAll(); };
+  heads.forEach((h) => h.addEventListener('click', () => setOpen(h, !isOpen(h))));
+  all.addEventListener('click', () => { const open = !heads.some(isOpen); heads.forEach((h) => setOpen(h, open)); });
+  if (innerWidth <= 700) heads.forEach((h) => setOpen(h, false));   // on a phone every row starts closed, level with its icon in the strip
+  paintAll();
+  // On a phone the menu lies over the page: a jump to a part of the Settings page you are already on closes it.
+  side.querySelectorAll('a[href^="/settings#"]').forEach((a) => a.addEventListener('click', (e) => { if (!e.defaultPrevented && location.pathname === '/settings' && innerWidth <= 900) { const s = document.querySelector('[data-menu-close]'); if (s) s.click(); } }));
   const v = document.getElementById('sx-logo');
   if (v && v.tagName === 'VIDEO') {
     const label = () => v.setAttribute('aria-label', v.paused ? 'Felixa Phantom. Press to play.' : 'Felixa Phantom. Press to pause.');
@@ -416,7 +446,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const g = GUIDES[key]; if (!g || !(g.u || []).length) return { list: [], go: [] };
     if (w === 'u' || (w === 't' && AUDIO_FROM_EXPORT.includes(key))) {
       const list = g.u.slice();
-      list.push(w === 'u' ? (g.last || 'Drop the file in the box below, or click the box to choose it.') : 'Press Choose a recording below. It becomes text on this computer.');
+      list.push(w === 'u' ? (g.last || 'Drop the file in the box below, or click the box to choose it.') : 'Press Choose a recording below.');
       return { list, go: g.go || [] };
     }
     return { list: [], go: [] };
@@ -433,7 +463,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
       const a = document.createElement('a'); a.className = 'sp-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = label + ' \u2197'; links.appendChild(a);
     });
     prev.hidden = at === 0; next.hidden = last;
-    forms.forEach(f => { f.hidden = !last || f.dataset.way !== way; });    // the box comes with the last step
+    forms.forEach(f => { f.hidden = f.dataset.way !== way || !(last || way === 'u' || way === 't'); });    // upload and audio show their box at once, with the steps above it
     if (!last) next.focus({ preventScroll: true });
   };
   prev.addEventListener('click', () => { if (at > 0) { at--; showStep(); } });
@@ -485,13 +515,13 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const g = GUIDES[card.dataset.key] || { n: card.dataset.name, ph: '' };
     const typed = card.dataset.key === 'other' ? clean(ask.value) : '';
     const name = typed || card.dataset.name;
-    title.textContent = w === 'r' ? 'Request a source' : name + ' \u00b7 ' + NAMES[w];
+    title.textContent = w === 'r' ? 'Request a source or feature' : name + ' \u00b7 ' + NAMES[w];
     const source = panel.querySelector('[data-sp-source]');
     if (source) source.value = typed;                             // pasted text is then listed under the typed name
     const slow = panel.querySelector('[data-sp-js]');
     if (slow) slow.hidden = !g.js;
-    if (w === 'r') { saved = ''; rq.value = clean(ask.value); rqs.textContent = 'Save request'; rqm.textContent = 'The request is kept on this device only.'; }
-    hint.textContent = w === 'r' ? 'Tell us which app or site you need.' : w === 'c' ? 'Live chats are not ready yet.' : w === 's' && g.js ? card.dataset.line + '. Public pages only.' : w === 'p' ? 'Copy and paste the messages. Works right away.' : card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
+    if (w === 'r') { saved = ''; rq.value = clean(ask.value); rqs.textContent = 'Send'; rqs.disabled = false; rqm.textContent = ''; }
+    hint.textContent = w === 'r' ? '' : w === 'c' ? 'Live chats are not ready yet.' : w === 's' && g.js ? card.dataset.line + '. Public pages only.' : w === 'p' ? 'Copy and paste the messages. Works right away.' : card.dataset.line + '. ' + (card.dataset.now.includes(w) ? 'Works right away.' : NEED[w]);
     logo.textContent = ''; const lg = card.querySelector('.src-lg'); if (lg) logo.appendChild(lg.cloneNode(true));
     const brand = card.querySelector('.src-logo'); panel.style.setProperty('--sc', (brand && brand.style.getPropertyValue('--brand')) || '#dc9114');
     panel.querySelectorAll('[data-for]').forEach(el => { el.hidden = el.dataset.for !== card.dataset.key; });     // notes and choices of one source
@@ -510,8 +540,8 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   root.querySelectorAll('.sp-line').forEach(c => c.querySelectorAll('button[data-way]').forEach(b => b.addEventListener('click', () => choose(c, b.dataset.way))));
   if (ask) ask.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); choose(ask.closest('.sp-line'), 'o'); } });
   panel.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => choose(sel, b.dataset.goto)));
-  // A request has nowhere to be sent from this app, so it is kept on the device and can be copied.
-  if (rqs) rqs.addEventListener('click', () => {
+  // A request goes to the Felixa team. Where there is nobody to send it to (no licence, or no connection), it is kept on this device and can be copied.
+  if (rqs) rqs.addEventListener('click', async () => {
     if (saved) {
       const done = () => { rqs.textContent = 'Copied'; }, select = () => { rqm.textContent = 'Select the name and copy it.'; rq.select(); };
       if (navigator.clipboard) navigator.clipboard.writeText('Source request for Felixa Phantom: ' + saved).then(done, select); else select();
@@ -519,10 +549,17 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     }
     const n = clean(rq.value);
     if (!n) { rq.focus(); return; }
+    rqs.disabled = true; rqm.textContent = 'Sending…';
+    let sent = false;
+    try { const r = await fetch(appPath('/source-request'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: n }) }); sent = r.ok && !!(await r.json()).sent; } catch (e) {}
+    rqs.disabled = false;
+    if (sent) { rqs.textContent = 'Sent ✓'; rqs.disabled = true; rqm.textContent = 'The Felixa team has it.'; return; }
     try { const all = JSON.parse(localStorage.getItem('phantom.source-requests') || '[]'); all.push({ name: n, at: new Date().toISOString() }); localStorage.setItem('phantom.source-requests', JSON.stringify(all.slice(-20))); } catch (e) {}
     saved = n; rqs.textContent = 'Copy request';
-    rqm.textContent = 'Saved on this device. Phantom does not send it, so copy it and send it to Felixa.';
+    rqm.textContent = 'Not sent. Copy it and send it to Felixa.';
   });
+  rq && rq.addEventListener('input', () => { if (saved || rqs.disabled) { saved = ''; rqs.textContent = 'Send'; rqs.disabled = false; rqm.textContent = ''; } });
+  rq && rq.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); rqs.click(); } });
   panel.querySelector('[data-sp-close]').addEventListener('click', () => closePanel());
 
   // Text and Voice at the top open the same popup as a tile does. Record goes straight to the recording window (static/recorder.js).
@@ -545,7 +582,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   if (win) win._closePanel = closePanel;                         // the window's Back and Esc close the panel first
 })();
 
-// Analytics: five steps in one row, the same as in the Hermit app (Source, Timeframe and volume, Engine, Sensitivity, Run). One step at a time, Back and Next under it.
+// Analytics: five steps in one row, the same as in the Hermit app (Source, Timeframe and volume, Sensitivity, Run). One step at a time, Back and Next under it.
 (() => {
   const board = document.querySelector('[data-an-board]');
   if (!board) return;
@@ -559,8 +596,7 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const STEPS = [
     { c: 'source', wins: ['win-source'], keys: ['source'] },
     { c: 'time', wins: ['win-time', 'win-volume'], keys: ['time', 'volume'] },
-    { c: 'sens', wins: ['win-sens', 'win-health'], keys: ['sens', 'health'] },
-    { c: 'engine', wins: ['win-engine'], keys: ['engine'] },
+    { c: 'sens', wins: ['win-sens'], keys: ['sens'] },
     { c: 'run', wins: [], keys: [] },
   ];
   const tabs = [...board.querySelectorAll('.an-ft')], runPanel = board.querySelector('[data-run-step]');
@@ -571,35 +607,83 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     time: () => { const s = val('period'), a = val('period_start'), b = val('period_end'); return (a && a.value) || (b && b.value) ? 'Custom dates' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     volume: () => { const c = val('volume_custom'), s = val('volume'); const n = c && c.value.trim(); return n && /^\d+$/.test(n) ? Number(n).toLocaleString() + ' messages' : (s && s.selectedOptions[0] ? s.selectedOptions[0].text : ''); },
     sens: () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r && r.nextElementSibling ? r.nextElementSibling.textContent.trim() : ''; },
-    health: () => { const all = form.querySelectorAll('input[name=evaluate]'), on = form.querySelectorAll('input[name=evaluate]:checked'); return on.length + ' of ' + all.length + ' chosen'; },
-    engine: () => { const r = form.querySelector('input[name=engine]:checked'); return r ? r.dataset.name : ''; },
   };
   const isOn = k => k === 'source' ? board.dataset.hasSource === '1' : (board.dataset.ran === '1' || ok.has(k));
   const stepOn = i => STEPS[i].keys.length ? STEPS[i].keys.every(isOn) : false;
   const refresh = () => {
     STEPS.forEach((st, i) => { const m = board.querySelector('[data-st="' + st.c + '"]'); if (m) m.textContent = stepOn(i) ? '\u2713' : ''; tabs[i].classList.toggle('done', stepOn(i)); });
     Object.keys(sums).forEach(k => board.querySelectorAll('[data-sum="' + k + '"]').forEach(s => { const t = sums[k](); if (t) s.textContent = t; }));
+    markNeeds();
   };
+  // What is not set up yet is red on its own row of the Run step; one tap on it goes there.
+  const NEED = {
+    source: [0, () => board.dataset.hasSource !== '1'], volume: [1, () => board.dataset.hasSource !== '1'],
+    sens: [2, () => !lowAllowed()], engine: [3, () => !form.querySelector('input[name=engine]:checked:not(:disabled)')],
+  };
+  const markNeeds = () => {
+    Object.keys(NEED).forEach(k => board.querySelectorAll('.an-sum [data-sum="' + k + '"]').forEach(d => {
+      const miss = NEED[k][1]();
+      [d, d.previousElementSibling].forEach(x => { x.classList.toggle('an-need', miss); x.title = miss ? 'Not set up yet. Tap to set it.' : ''; });
+    }));
+    const boxes = [...form.querySelectorAll('input[name=evaluate]')], head = boxes.length && boxes[0].closest('dd');
+    if (head) [head.previousElementSibling].forEach(x => x.classList.toggle('an-need', !boxes.some(b => b.checked)));
+  };
+  board.querySelector('.an-sum')?.addEventListener('click', e => {
+    const x = e.target.closest('.an-need'); if (!x) return;
+    const d = x.matches('dt') ? x.nextElementSibling : x, n = NEED[d.dataset.sum];
+    if (n) go(n[0], true);
+  });
   const touch = el => { const w = el.closest('.an-win'); if (w && w.dataset.key && w.dataset.key !== 'source') { ok.add(w.dataset.key); save(); } refresh(); };
-  // The engine window: a quick choice ticks its engine in the list, and "Ollama reads alongside" follows whether the chosen engine is Ollama itself.
-  const along = form.querySelector('[data-along]');
-  const engineNow = () => {
-    const r = form.querySelector('input[name=engine]:checked');
-    form.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', String(!!r && b.dataset.pick === r.value)));
-    if (!along || along.dataset.ready !== '1') return;
-    const own = !!r && r.dataset.ollama === '1', why = form.querySelector('[data-along-why]');
-    along.disabled = own;
-    along.checked = !own && along.dataset.want === '1';
-    if (why) why.textContent = own ? why.dataset.ownText : why.dataset.readyText;
-  };
-  form.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-    const r = [...form.querySelectorAll('input[name=engine]')].find(x => x.value === b.dataset.pick);
-    if (r && !r.disabled) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); r.closest('label').scrollIntoView({ block: 'nearest' }); }
-  }));
-  if (along) along.addEventListener('change', () => { along.dataset.want = along.checked ? '1' : '0'; });
-  form.addEventListener('change', e => { if (e.target.name === 'engine') engineNow(); });
-  form.addEventListener('change', e => touch(e.target));
+  form.addEventListener('change', e => { touch(e.target); gate(); });
   form.addEventListener('input', e => { if (e.target.matches('input[type=number],input[type=date]')) touch(e.target); });
+
+  // The audience (age group and environment) calls for a level. The level follows the recommendation until another one is picked; Relaxed needs a written reason.
+  const au = form.querySelector('[data-au]');
+  let relaxedOk = !au || au.dataset.relaxedOk === '1', followRec = true, lowAllowed = () => true;
+  if (au) {
+    const age = val('age_group'), env = val('env_type'), mx = au.querySelector('[data-au-mx]'), why = au.querySelector('[data-au-why]');
+    const reasonRow = au.querySelector('[data-au-reason]'), reason = val('sens_reason'), saveB = au.querySelector('[data-au-save]');
+    const LV = ['low', 'medium', 'high'], NAME = { low: 'Relaxed', medium: 'Normal', high: 'Strict' };
+    const level = () => { const r = form.querySelector('input[name=vibe_sensitivity]:checked'); return r ? r.value : ''; };
+    const rec = (a, e) => { const x = a.dataset.add, y = e.dataset.add; return x === '' ? 'high' : LV[Math.max(0, Math.min(2, 1 + Number(x) + Number(y)))]; };
+    followRec = level() === au.dataset.rec;
+    lowAllowed = () => level() !== 'low' || relaxedOk;
+    const paintSave = () => { saveB.textContent = relaxedOk ? '\u2713 Saved' : 'Save'; saveB.disabled = relaxedOk || !reason.value.trim(); };
+    const paint = () => {
+      const a = age.selectedOptions[0], e = env.selectedOptions[0], r = rec(a, e);
+      au.dataset.rec = r;
+      au.querySelectorAll('.au-lv').forEach(l => l.classList.toggle('rec', l.querySelector('input').value === r));
+      why.textContent = a.dataset.why + ' ' + e.dataset.why + ' Recommended: ' + NAME[r] + '. High Risk is never lowered by a level.';
+      reasonRow.hidden = level() !== 'low';
+      mx.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === age.value && b.dataset.e === env.value)));
+      paintSave();
+    };
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th scope="col">Environment</th></tr></thead><tbody></tbody>';
+    [...age.options].forEach(a => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = a.textContent; table.tHead.rows[0].append(th); });
+    [...env.options].forEach(e => {
+      const tr = table.tBodies[0].insertRow(), th = document.createElement('th'); th.scope = 'row'; th.textContent = e.textContent; tr.append(th);
+      [...age.options].forEach(a => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.a = a.value; b.dataset.e = e.value; b.textContent = NAME[rec(a, e)];
+        b.addEventListener('click', () => { age.value = a.value; env.value = e.value; age.dispatchEvent(new Event('change', { bubbles: true })); });
+        tr.insertCell().append(b);
+      });
+    });
+    mx.append(table);
+    au.querySelector('[data-au-table]').addEventListener('click', ev => { mx.hidden = !mx.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!mx.hidden)); });
+    au.addEventListener('change', ev => {
+      if (ev.target === age || ev.target === env) {
+        if (followRec) { const r = form.querySelector('input[name=vibe_sensitivity][value=' + rec(age.selectedOptions[0], env.selectedOptions[0]) + ']'); if (r) r.checked = true; }
+      } else if (ev.target.name === 'vibe_sensitivity') followRec = ev.target.value === au.dataset.rec;
+      paint();
+    });
+    reason.addEventListener('input', () => { relaxedOk = false; paintSave(); gate(); });
+    reason.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); saveB.click(); } });
+    saveB.addEventListener('click', () => { if (!reason.value.trim()) return; relaxedOk = true; paintSave(); gate(); });
+    paint();
+  }
+  const gate = () => { next.disabled = STEPS[cur].c === 'sens' && !lowAllowed(); };
+  form.addEventListener('submit', e => { if (!lowAllowed()) { e.preventDefault(); e.stopImmediatePropagation(); go(2); val('sens_reason').focus(); } });
 
   // One step at a time: its windows are shown in place (not as pop-ups), the others are closed.
   const all = [...board.parentElement.querySelectorAll('dialog.an-win')];
@@ -607,13 +691,17 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
   const go = (i, focus) => {
     cur = Math.max(0, Math.min(STEPS.length - 1, i));
     const want = STEPS[cur].wins;
-    all.forEach(w => { if (want.includes(w.id)) { if (!w.open) w.show(); } else if (w.open) w.close(); });
+    all.forEach(w => { if (want.includes(w.id)) { if (!w.open) { w.show(); if (w.contains(document.activeElement)) document.activeElement.blur(); } } else if (w.open) w.close(); });
     if (runPanel) runPanel.hidden = STEPS[cur].c !== 'run';
     board.dataset.step = String(cur + 1); board.dataset.many = want.length > 1 ? '1' : '0';
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === cur)); t.tabIndex = k === cur ? 0 : -1; });
     back.disabled = cur === 0; next.hidden = cur === STEPS.length - 1;
-    if (hint) hint.textContent = cur === 0 && board.dataset.hasSource !== '1' ? 'Add messages to begin.' : '';
+    if (hint) hint.textContent = cur === 0 && board.dataset.hasSource !== '1' ? 'Add messages first.' : '';
+    const at = document.querySelector('.an-status [data-at]'), doing = document.querySelector('.an-status [data-doing]');
+    if (at) at.textContent = (cur + 1) + '/' + STEPS.length;
+    if (doing) doing.textContent = ['Choose your chat', 'Set time window', 'Check the level', 'Ready to run'][cur];
     refresh();
+    gate();
     if (focus) tabs[cur].focus({ preventScroll: true });
   };
   tabs.forEach((t, k) => t.addEventListener('click', () => go(k)));
@@ -623,10 +711,11 @@ document.querySelectorAll('[data-slider]').forEach((box) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
     e.preventDefault(); go((cur + d + STEPS.length) % STEPS.length, true);
   });
-  // ?step=2 opens on Timeframe (Continue after a recording comes this way); the mark is used once, and only when there are messages to work on.
+  // ?step=2 opens on Timeframe (Continue after a recording comes this way) and ?step=4 on Run (a check to start again); the mark is used once, and only when there are messages to work on.
   const address = new URL(location.href), asked = address.searchParams.get('step');
   if (asked !== null) { address.searchParams.delete('step'); history.replaceState(history.state, '', address.pathname + address.search + address.hash); }
   go(asked === '2' && board.dataset.hasSource === '1' ? 1 : 0);
+  if (asked === '4' && board.dataset.hasSource === '1') go(3);
 })();
 
 // A form with data-confirm asks before it goes.
@@ -635,15 +724,190 @@ document.addEventListener('submit', (e) => { const m = e.target.getAttribute && 
 // A kept recording's player: the address is set here so it also works behind the website, where the app sits under /phantom/app.
 document.querySelectorAll('audio[data-src]').forEach(a => { a.src = window.appPath ? window.appPath(a.dataset.src) : a.dataset.src; });
 
-// Timeframe and Volume: the choices of the list are also shown as round buttons (the list stays in the form and keeps the value).
-document.querySelectorAll('select[data-chips]').forEach(sel => {
-  const box = document.createElement('div'); box.className = 'an-chips'; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', sel.getAttribute('aria-label') || '');
-  const paint = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === sel.value)));
-  [...sel.options].forEach(o => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'an-chip'; b.setAttribute('role', 'radio'); b.dataset.v = o.value; b.textContent = o.textContent; b.disabled = o.disabled;
-    b.addEventListener('click', () => { sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); paint(); });
-    box.appendChild(b);
-  });
-  sel.addEventListener('change', paint); paint();
-  const wrap = sel.closest('.an-sel') || sel; wrap.classList.add('has-chips'); wrap.after(box);
+
+// While a message number is being typed, the phone keyboard's arrows must not jump to a dropdown or date field and pop it open.
+document.querySelectorAll('input[name=volume_custom]').forEach(n => {
+  const hold = (on) => document.querySelectorAll('select[name=period], select[name=volume], input[name=period_start], input[name=period_end]').forEach(el => { el.inert = on; });
+  n.addEventListener('focus', () => hold(true)); n.addEventListener('blur', () => hold(false));
 });
+
+// New analysis on a phone: when a step is short, Back and Next sit right under it; when it is long, they stay fixed at the bottom.
+(() => {
+  const flow = document.querySelector('.stage .an-flow'), nav = flow && flow.querySelector('.an-nav'); if (!nav || !window.ResizeObserver) return;
+  const place = () => {
+    let end = 0;
+    flow.querySelectorAll('.an-win[open], .an-rpanel:not([hidden])').forEach(e => { const r = e.getBoundingClientRect(); if (r.height) end = Math.max(end, r.bottom + window.scrollY); });
+    flow.classList.toggle('nav-under', end > 0 && end + nav.offsetHeight + 24 < window.innerHeight);
+  };
+  const soon = () => requestAnimationFrame(place);
+  const watch = new ResizeObserver(soon); flow.querySelectorAll('.an-win, .an-rpanel').forEach(e => watch.observe(e));
+  new MutationObserver(soon).observe(flow, { attributes: true, attributeFilter: ['data-step'] });
+  window.addEventListener('resize', soon); soon();
+})();
+
+// The same thing is shown once on a page, and edited where it is shown.
+(() => {
+  // in an open community row, the name and the icon open the form for name, icon and colour
+  document.querySelectorAll('details.cm-d').forEach((d) => {
+    const parts = d.querySelectorAll(':scope > summary [data-look]');
+    const mark = () => parts.forEach((p) => {
+      if (d.open) { p.tabIndex = 0; p.setAttribute('role', 'button'); p.title = 'Change the name, icon and colour'; }
+      else { p.removeAttribute('tabindex'); p.removeAttribute('role'); p.removeAttribute('title'); }
+    });
+    const open = (e, p) => { if (!d.open) return; e.preventDefault(); const dlg = document.getElementById(p.dataset.look); if (dlg && !dlg.open) dlg.showModal(); };
+    parts.forEach((p) => {
+      p.addEventListener('click', (e) => open(e, p));
+      p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(e, p); });
+    });
+    d.addEventListener('toggle', mark); mark();
+  });
+  const main = document.getElementById('main'); if (!main) return;
+  // the last step of the breadcrumb is the page's own heading; a heading that the picked tab already says is left to screen readers
+  const crumb = main.querySelector('.crumbs [aria-current="page"]');
+  if (crumb) { crumb.hidden = true; const sep = crumb.previousElementSibling; if (sep) sep.hidden = true; }
+  const back = main.querySelector('.views .back');
+  if (back) main.querySelectorAll('.crumbs a').forEach((a) => { if (back.textContent.includes(a.textContent.trim())) { a.hidden = true; const sep = a.previousElementSibling; if (sep) sep.hidden = true; } });
+  const h1 = main.querySelector('h1');
+  if (h1 && [...main.querySelectorAll('a.on, a[aria-current="page"], a[aria-current="true"]')].some((a) => a.textContent.trim() === h1.textContent.trim())) h1.classList.add('sr-only');
+  // the community's name: the page's own heading keeps it, else the "Chat" line, else the breadcrumb, else the picker at the top
+  const pick = document.getElementById('wp-pick'), opt = pick && pick.selectedOptions[0];
+  if (pick) pick.closest('.wp-pick').classList.add('icon-only');   // the top bar shows the building and the arrow on every page
+  if (!opt || !/^\d+$/.test(opt.value)) return;
+  const name = opt.textContent.trim(), says = (el) => el && el.getClientRects().length && el.textContent.trim() === name;
+  const places = [...main.querySelectorAll('h1, h2, .cm-name, .cmc-name')].filter(says);
+  const chat = [...main.querySelectorAll('.scope strong')].find(says), link = [...main.querySelectorAll('.crumbs a')].find(says);
+  if (chat) { if (places.length) chat.parentElement.hidden = true; else places.push(chat); }
+  if (link) { if (places.length) { link.hidden = true; if (link.nextElementSibling) link.nextElementSibling.hidden = true; } else places.push(link); }
+  if (!places.length) return;
+})();
+/* Phones: a dropdown opens a floating menu over the page, so each one on New analysis shows as one row of buttons instead.
+   The select stays in the page, hidden, and keeps the value: a tap sets it and fires the same events as picking from the menu. */
+(function () {
+  const paint = s => {
+    const host = s.closest('label') && !s.closest('label').textContent.replace([...s.options].map(o => o.text).join(''), '').trim() ? s.closest('label') : s;
+    let row = s.pickRow;
+    if (!row) {
+      row = s.pickRow = document.createElement('div'); row.className = 'pick'; row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', s.getAttribute('aria-label') || s.name || 'Choose');
+      host.classList.add('picked');
+    }
+    if (row.previousElementSibling !== host) host.after(row);
+    if (row.hidden !== host.hidden) row.hidden = host.hidden;
+    const opts = [...s.options].filter(o => !(o.disabled && !o.value)), sig = JSON.stringify([s.value, s.disabled, opts.map(o => [o.value, o.text, o.disabled])]);
+    if (row.dataset.sig === sig) return;
+    row.dataset.sig = sig;
+    row.replaceChildren(...opts.map(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.title = o.text; b.textContent = o.text.replace(/^Last /, '').replace(/ hours$/, ' h').replace(/^All messages \((.+)\)$/, 'All $1').replace(/ messages$/, '').replace(/^All in this period \(about (.+)\)$/, 'All ~$1').replace(/^All sources$/, 'All'); b.disabled = s.disabled || o.disabled;
+      b.setAttribute('aria-pressed', String(o.value === s.value));
+      b.addEventListener('click', () => { if (s.value === o.value) return; s.value = o.value; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); paint(s); });
+      return b;
+    }));
+    const on = row.querySelector('[aria-pressed=true]');
+    if (on && row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  };
+  const scan = () => document.querySelectorAll('.an-flow select:not(.sp-flt)').forEach(paint);
+  let waiting = false;
+  const later = () => { if (!waiting) { waiting = true; setTimeout(() => { waiting = false; scan(); }, 0); } };
+  document.addEventListener('change', later, true);
+  document.addEventListener('click', later, true);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
+  scan();
+})();
+
+/* The words behind the small "i" are part of the page: open them for print and close them after. */
+addEventListener('beforeprint',()=>document.querySelectorAll('details.more:not([open])').forEach(d=>{d.open=true;d.dataset.print='1'}));
+addEventListener('afterprint',()=>document.querySelectorAll('details.more[data-print]').forEach(d=>{d.open=false;delete d.dataset.print}));
+// One row at the top: the path to the page (or its title) sits beside the round buttons, not on a row of its own.
+{const slot=document.querySelector('.appbar .bar-mid'),head=slot&&!slot.children.length&&(document.querySelector('main .crumbs')||document.querySelector('main .wp-head'));
+if(head){const mark=document.createComment('head');head.before(mark);slot.append(head);addEventListener('beforeprint',()=>mark.after(head));addEventListener('afterprint',()=>slot.append(head))}}
+
+// Relaxed needs a reason: tapping it first shows the box for it, in the same row.
+(() => document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-es-reason]'); if (!b) return;
+  const why = b.form.querySelector('.es-why'); why.hidden = !why.hidden; b.setAttribute('aria-expanded', String(!why.hidden));
+  const i = why.querySelector('input'); i.required = !why.hidden; if (!why.hidden) i.focus();
+}))();
+
+// Each row that can be removed has a small red "<" handle on its right edge: a tap on it, or a swipe to the left anywhere on the row, shows "Remove".
+// Neither removes anything; a swipe right, a tap elsewhere or a moment's wait puts the button away.
+(() => {
+  let x = 0, y = 0, row = null;
+  const rows = '.dbx-rows > li, .dbx-folders > .dbx-uf, .live-recs li, .orx .cm-list > li, .orx .om-list > li.om-row';
+  const away = (b) => { b.hidden = true; clearTimeout(b.t); };
+  const show = (b) => {
+    document.querySelectorAll('.sw-rm:not([hidden])').forEach((o) => { if (o !== b) away(o); });
+    b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 8000);
+  };
+  // A thumb moves in an arc: the swipe counts as soon as it goes clearly more sideways than up or down.
+  const move = (t) => {
+    if (!row || !t) return;
+    const dx = t.clientX - x, dy = t.clientY - y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    const b = row.querySelector('.sw-rm'); row = null;
+    if (b) (dx < 0 ? show : away)(b);
+  };
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; row = e.touches.length === 1 && e.target.closest ? e.target.closest(rows) : null;
+    document.querySelectorAll('.sw-rm:not([hidden])').forEach((b) => { if (!row || !row.contains(b)) away(b); });
+    if (row) { x = t.clientX; y = t.clientY; }
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => move(e.touches[0]), { passive: true });
+  document.addEventListener('touchend', (e) => { move(e.changedTouches[0]); row = null; }, { passive: true });
+
+  const cues = () => document.querySelectorAll(rows).forEach((li) => {
+    if (!li.querySelector('.sw-rm') || li.querySelector(':scope > .sw-cue')) return;
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'sw-cue';
+    c.setAttribute('aria-label', 'Show the remove button');
+    c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+    c.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const b = li.querySelector('.sw-rm'); if (b) show(b); });
+    li.appendChild(c);
+  });
+  cues();
+  new MutationObserver(cues).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* Run step: "+" swaps the folder list for a name box; the folder is made when the run starts. */
+(function () {
+  const b = document.querySelector('[data-fold-add]');
+  if (!b) return;
+  const row = b.closest('.an-fold'), name = row.querySelector('input[name=run_folder_name]');
+  b.addEventListener('click', () => {
+    const on = name.hidden;
+    name.hidden = !on; if (!on) name.value = '';
+    row.classList.toggle('naming', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '×' : '+';
+    if (on) name.focus();
+  });
+  name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); name.blur(); } });
+})();
+
+/* sensitivity: a slider with one colour per level; the words under it stay as the choice itself */
+(() => {
+  const ORDER = ['high', 'medium', 'low'];
+  document.querySelectorAll('.au-lvs, .su-levels').forEach(box => {
+    const radios = [...box.querySelectorAll('input[type=radio]')], by = v => radios.find(r => r.value === v);
+    const r = document.createElement('input'); r.type = 'range'; r.className = 'lv-range'; r.min = '0'; r.max = '2'; r.step = '1'; r.setAttribute('aria-label', 'Sensitivity, from Strict to Relaxed');
+    const sync = () => { const on = radios.find(x => x.checked), v = on ? on.value : 'medium'; r.value = String(ORDER.indexOf(v)); r.dataset.lv = box.dataset.lv = v; };
+    r.addEventListener('input', e => { e.stopPropagation(); const t = by(ORDER[+r.value]); if (t) { t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); } sync(); });
+    r.addEventListener('change', e => e.stopPropagation());
+    box.before(r); (box.closest('form') || box).addEventListener('change', () => setTimeout(sync, 0)); sync();
+  });
+})();
+
+
+/* phones: the chat button sits in the top bar with the other controls, never over a row */
+(() => {
+  const chat=document.querySelector('a.help-fab.ask-fab'), bar=document.querySelector('.appbar'), next=bar&&bar.querySelector('.top-mode'), mq=matchMedia('(max-width:700px)');
+  if(!chat||!next) return;
+  const home=document.createComment('chat'); chat.before(home);
+  const place=()=>{ if(mq.matches) next.before(chat); else home.after(chat); };
+  mq.addEventListener('change',place); place();
+})();
+/* the chat button takes its neighbour's face, in light and in dark */
+(() => {
+  const chat=document.querySelector('.appbar a.help-fab.ask-fab'), next=document.querySelector('.appbar .top-mode');
+  if(!chat||!next) return;
+  const dress=()=>{ const c=getComputedStyle(next);
+    ['background-image','background-color','border-top','border-right','border-bottom','border-left','box-shadow','color'].forEach(k=>chat.style.setProperty(k,c.getPropertyValue(k),'important')); };
+  dress(); new MutationObserver(()=>setTimeout(dress,50)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
+})();
