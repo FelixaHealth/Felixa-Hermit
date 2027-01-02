@@ -297,6 +297,23 @@ class Parts(Base):
         self.assertIn("T", json.loads(marks[2]["content"]))
 
 
+class SharedFromApps(unittest.TestCase):
+    def test_shared_chats_come_in_once_and_leave_when_taken_back(self):
+        d = tempfile.mkdtemp()
+        a, t, A.PATH, TS.PATH = A.PATH, TS.PATH, os.path.join(d, "a.db"), os.path.join(d, "t.db")
+        try:
+            msgs = json.dumps([{"who": "P1", "text": "You said\nyou would."}, {"who": "P2", "text": "I will."}])
+            with TS.db() as c:
+                c.execute("INSERT INTO items(id, source, messages, reader_a, reader_b, a, b, blocks, rank, created) VALUES(?, 'real', ?, '', '', '{}', '{}', '[]', 1, 1)", ("app-" + "a" * 24, msgs))
+            self.assertEqual((A.apps_waiting(), A.add_apps(), A.add_apps(), A.apps_waiting()), (1, 1, 0, 0))
+            self.assertEqual(A.labelled()[-1]["n"], 2)
+            self.assertEqual(A.prune_app(), 0)
+            TS.delete_item("app-" + "a" * 24)
+            self.assertEqual((A.prune_app(), A.labelled()), (1, []))
+        finally:
+            A.PATH, TS.PATH = a, t
+
+
 class Notes(Base):
     def test_a_scenario_keeps_its_description_until_it_is_deleted(self):
         A.describe_scenario("Gaming lobby", "Strangers playing together.")

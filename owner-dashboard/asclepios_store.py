@@ -63,7 +63,7 @@ def conn():
         if name not in have:
             c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
-    for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''")):
+    for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''"), ("app", "TEXT NOT NULL DEFAULT ''")):
         if name not in have:
             c.execute(f"ALTER TABLE chats ADD COLUMN {name} {kind}")
     return c
@@ -237,6 +237,56 @@ def delete_dataset(pid: int) -> None:
     with db() as c:
         c.execute("DELETE FROM chats WHERE project=?", (pid,))
         c.execute("DELETE FROM projects WHERE id=?", (pid,))
+
+
+# ---- chats shared through the apps: their sharers agreed to training and to invited raters who signed, not to research
+APPS = "apps"
+
+
+def _shared() -> dict:
+    """The masked chats people shared through the apps and have not taken back."""
+    import teach_store as T
+    with T.db() as c:
+        return {r["id"]: json.loads(r["messages"]) for r in c.execute("SELECT id, messages FROM items WHERE id LIKE 'app-%' ORDER BY created, id")}
+
+
+def apps_waiting() -> int:
+    with db() as c:
+        have = {r[0] for r in c.execute("SELECT app FROM chats WHERE app!=''")}
+    return len(set(_shared()) - have)
+
+
+def add_apps() -> int:
+    """Brings the shared chats that are new into one training set of their own, which only the owner rates."""
+    shared, now, added = _shared(), int(time.time()), 0
+    with db() as c:
+        have = {r[0] for r in c.execute("SELECT app FROM chats WHERE app!=''")}
+        row = c.execute("SELECT id FROM projects WHERE source=? AND kind='finetune'", (APPS,)).fetchone()
+        for item, msgs in shared.items():
+            if item in have:
+                continue
+            try:
+                out = parse("\n".join(f"{m['who']}: {' '.join(str(m['text']).split())}" for m in msgs))
+            except (ValueError, KeyError, TypeError):
+                continue
+            if not row:
+                row = (c.execute("INSERT INTO projects(name, created, topic, kind, source, licence) VALUES(?,?,?,?,?,?)", ("Shared from apps", now, "escalation", "finetune", APPS, "Shared for training")).lastrowid,)
+            added += 1
+            c.execute("INSERT INTO chats(title, messages, created, project, day, kind, env, app) VALUES(?,?,?,?,?,?,?,?)", (f"Shared {item[4:10]}", json.dumps(out), now, row[0], "", "text", "Apps", item))
+    return added
+
+
+def prune_app() -> int:
+    """A chat its sharer took back leaves the lab, with its ratings."""
+    with db() as c:
+        mine = {r[0]: r[1] for r in c.execute("SELECT id, app FROM chats WHERE app!=''")}
+    if not mine:
+        return 0
+    kept = _shared()
+    gone = [(cid,) for cid, item in mine.items() if item not in kept]
+    with db() as c:
+        c.executemany("DELETE FROM chats WHERE id=?", gone)
+    return len(gone)
 
 
 # ---- the question library

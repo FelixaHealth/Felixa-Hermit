@@ -85,6 +85,7 @@ def rows_of(project: int, chat: dict) -> list:
 
 
 def sync() -> None:
+    A.prune_app()      # a chat its sharer took back goes before anything is written for training
     projects = {p["id"] for p in A.projects() if p["train"]}
     where = {c["id"]: c["project"] for c in A.labelled()}
     T.set_research([(where[c["id"]], row) for c in A.chats() if where[c["id"]] in projects for row in rows_of(where[c["id"]], c)])

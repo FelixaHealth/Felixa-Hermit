@@ -57,7 +57,7 @@ async function loadTab() {
   const results = S.view === "results" || (S.view === "project" && S.pane === "results");
   if ((S.view === "home" && !S.fine) || results) S.cal = (await api("calendar")).sittings;
   if (results) await loadResults();
-  if (S.view === "home" && S.fine) [S.mac, S.models] = await Promise.all(["api/teach/trainer", "api/teach/models"].map((u) => api(u, undefined, true).catch(() => null)));
+  if (S.view === "home" && S.fine) [S.mac, S.dash] = await Promise.all(["api/teach/trainer", "api/teach/dashboard"].map((u) => api(u, undefined, true).catch(() => null)));
   if (S.view === "raters" || (S.view === "project" && S.pane === "raters")) S.people = (await api("raters?space=" + (S.view === "project" ? S.project : S.scope))).people;
 }
 /* ---------- rating ---------- */
@@ -225,15 +225,19 @@ function macHTML() {
 const score = (hit, fa, missed) => (2 * hit + fa + missed ? Math.round((200 * hit) / (2 * hit + fa + missed)) + "%" : "–");
 const MEASURES = { T_exact: "Tension, right message", I_exact: "Incident, right message", E_exact: "Escalation, right message", toxic_f1: "Toxic", high_risk_recall: "High Risk found" };
 function scoresHTML() {
-  if (!S.models) return "";
-  const m = [...(S.models.models || [])].sort((a, b) => b.date.localeCompare(a.date) || b.version.localeCompare(a.version, undefined, { numeric: true }))[0];
-  if (!m) return row({ body: `<b class="grow">Model scores</b><span class="meta">No run yet</span>` });
-  const state = m.live ? "Live" : m.gate === "pass" ? "Passed" : m.gate === "fail" ? "Not passed" : "Untested";
+  if (!S.dash) return "";
+  const runs = [...((S.dash.models || {}).models || [])].sort((a, b) => b.date.localeCompare(a.date) || b.version.localeCompare(a.version, undefined, { numeric: true })), m = runs[0];
+  const pairs = (S.dash.pairs || []).flatMap((p) => [p.tie, p.danger]).filter(Boolean), shared = pairs.reduce((n, p) => n + (p.shared || 0), 0);
+  const answers = (S.dash.raters || []).reduce((n, r) => n + (r.answers || 0), 0);
+  const chats = answers ? row({ body: `<span class="grow">Chat ratings</span><span class="meta">${answers} answers</span><b class="num">${shared ? Math.round((100 * pairs.reduce((n, p) => n + (p.agree || 0), 0)) / shared) + "% agree" : ""}</b>` }) : "";
+  if (!m) return row({ body: `<b class="grow">Model scores</b><span class="meta">No run yet</span>` }) + chats;
+  const stateOf = (x) => (x.live ? "Live" : x.gate === "pass" ? "Passed" : x.gate === "fail" ? "Not passed" : "Untested");
+  const older = runs.slice(1).map((x) => row({ body: `<span class="grow">${esc(x.date)}</span><span class="meta">${x.n_train_chats} chats · ${stateOf(x)}</span>` })).join("");
   const line = (name, now, was) => row({ body: `<span class="grow">${esc(name)}</span>${was ? `<span class="meta">before ${was}</span>` : ""}<b class="num">${now}</b>` });
   const parts = Object.entries(m.parts || {}).map(([name, p]) => line(name, score(p.hit, p.false_alarm, p.missed), p.before_hit === undefined ? "" : score(p.before_hit, p.before_false_alarm, p.before_missed))).join("");
   const marks = Object.entries(MEASURES).filter(([k]) => (m.report || {})[k] !== undefined).map(([k, name]) => line(name, Math.round(m.report[k]) + "%")).join("");
-  return `<div class="row"><h3 class="cap grow nowrap">Model scores</h3><span class="meta">${esc(m.date)} · ${state}</span>${btn("qinfo", "i", { d: "score", title: "What the score means", on: S.open === "score" })}</div>
-  ${S.open === "score" ? `<p class="def">100% means the model found every case and raised no false alarm, on chats it never learned from.</p>` : ""}${parts}${marks}`;
+  return `<div class="row"><h3 class="cap grow nowrap">Model scores</h3><span class="meta">${esc(m.date)} · ${stateOf(m)}</span>${btn("qinfo", "i", { d: "score", title: "What the score means", on: S.open === "score" })}</div>
+  ${S.open === "score" ? `<p class="def">100% means the model found every case and raised no false alarm, on chats it never learned from.</p>` : ""}${parts}${marks}${older ? btn("qinfo", "Earlier runs", { d: "runs", on: S.open === "runs" }) : ""}${S.open === "runs" ? older : ""}${chats}`;
 }
 const fileLink = (set, name) => `<span class="grow filen">${name}</span><a class="b" href="api/teach/export/${set}" download title="Download the ${name.toLowerCase()} file" aria-label="Download the ${name.toLowerCase()} file">${icon("save")}</a>`;
 const filesHTML = () => `<div class="sw"><div class="face">${fileLink("train", "Training")}<span class="rule"></span>${fileLink("heldout", "Held-out")}</div></div>`;
@@ -244,9 +248,10 @@ function trainingHTML() {
     body: `${chip(initial(p.name), pColor(p))}<button type="button" class="open grow" data-act="project" data-d="${p.id}"><b>${esc(p.name)}</b><span class="sub">${esc(p.licence)} · ${sumOf(countOf(p.id))}</span></button>`,
     right: btn("project", icon("next"), { d: p.id, title: "Open" }) })).join("");
   const have = new Set(datasets().map((p) => p.source));
+  const apps = S.admin.apps ? row({ body: `<span class="grow">Shared from apps</span><span class="meta">${S.admin.apps} new</span>`, right: btn("appsin", icon("plus"), { title: "Add to the lab" }) }) : "";
   const found = (S.found || []).filter((x) => !have.has(x.id)).map((x) => `<div class="row line"><span class="grow word">${esc(x.id)}</span><span class="meta">${esc(x.licence || "no licence")}</span>${x.open ? btn("connect", icon("plus"), { d: x.id, title: "Connect", off: !!S.busy }) : `<span class="tag" title="The licence does not allow training a product model">${icon("lock")}</span>`}</div>`).join("");
   return `${header()}<h3 class="cap">Datasets</h3><div class="row">${field("words", S.words, { label: "Search datasets", ph: "Search datasets" })}${btn("find", icon("search"), { title: "Search", off: !S.words.trim() || !!S.busy, ready: !!S.words.trim() })}</div>
-  ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}
+  ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}${apps}
   <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${scoresHTML()}${filesHTML()}`;
 }
 const dbHTML = () => `${back("Database", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${[{ id: 0, name: "No project" }, ...S.admin.projects].filter((p) => countOf(p.id).length).map((p) => `<h3 class="cap">${esc(p.name)}</h3>${countOf(p.id).map((c) => chatRow(c, true)).join("")}`).join("")}`;
@@ -488,6 +493,7 @@ const ACT = {
   delq: async (d) => { const [sid, key] = d.split(":"); await api("sets/question/delete", { id: +sid, key }); S.qe = null; await loadTab(); },
   find: async () => { S.busy = "Searching…"; render(); try { S.found = (await api("datasets/search?q=" + encodeURIComponent(S.words))).found; } finally { S.busy = ""; } },
   connect: async (d) => { S.busy = "Connecting and preparing…"; render(); try { await api("datasets", { id: d }); await loadTab(); } finally { S.busy = ""; } },
+  appsin: async () => { await api("apps", {}); await loadTab(); },
   deldata: async (d) => { await api("datasets/delete", { id: +d }); await loadTab(); },
   addproject: async () => { await api("projects", { name: S.name }); S.name = ""; await loadTab(); },
   invite: async () => {
