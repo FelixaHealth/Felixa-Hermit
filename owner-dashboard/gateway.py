@@ -729,6 +729,14 @@ def handle(h):
         with licensing._db(immediate=True) as c:
             licensing.wish(c, org, str(actor or org), "hermit", text)
         return h._json(201, {"ok": True})
+    if p == "/api/gate/consent" and method in ("GET", "POST") and config.LICENSE:       # the agreements of this account: asked once by the Wizard page when an older account has none on record
+        import licensing
+        if method == "GET":
+            with licensing._db() as c: return h._json(200, licensing.consent_state(c, org))
+        b = _body(h); b = json.loads(b or b"{}") if isinstance(b, (bytes, bytearray)) else (b or {})
+        with licensing._db(immediate=True) as c:
+            got = licensing.record_consents(c, org, b if isinstance(b, dict) else {})
+        return h._json(200, got) if got else _msg(h, 400, "bad", "Agree to the terms and to the AI reading first.")
     if method == "GET" and p == "/api/gate/plan": return h._json(200, {"plan": _plan(org)})      # the app hides what the plan leaves out; the server refuses it anyway
     # --- the parts of the engine the pilot needs
     if method == "GET" and p == "/api/options":
@@ -930,7 +938,7 @@ def _read(h, org, target, req):
     else:
         label, engine = engine_connector.reader_for_app()
         if _testing(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
-            pick = engine_connector.tester_reader("claude_cli" if wiz else asked.get("key"), asked.get("model"))
+            pick = engine_connector.tester_reader((asked.get("key") if asked.get("key") in ("claude_cli", "ollama") else "claude_cli") if wiz else asked.get("key"), asked.get("model"))          # Wizard: the Claude login unless the tester picked the Hermit engine in the app; never the word rules
             if pick:
                 label, engine = pick
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"

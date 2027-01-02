@@ -415,6 +415,24 @@ def _consents(b):
 CONSENT_MESSAGE = "Please agree to the terms and privacy policy, and to Wizard reading your chats with an AI"
 
 
+def consent_state(c, org_id: str) -> dict:
+    """What this account agreed to: done when the terms and the reading of chats by an AI are both agreed; training is yes, no or not asked."""
+    p = _stored_profile(c, org_id)
+    tr = str(p.get("training") or "")
+    return {"done": bool(p.get("terms_at") and p.get("ai_at")), "training": tr[:3].strip() if tr else "", "at": p.get("terms_at", "")}
+
+
+def record_consents(c, org_id: str, b: dict) -> dict | None:
+    """Saves the answers of an account that was set up before the consents existed (or changes the training answer). None when the terms and the AI reading are not both agreed."""
+    ok, got = _consents({"consents": b})
+    if not ok: return None
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    p = dict(_stored_profile(c, org_id))
+    p.setdefault("terms_at", today); p.setdefault("ai_at", today); p["training"] = ("yes " if got["training"] else "no ") + today
+    c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (f"profile:{org_id}", json.dumps(p)))
+    return consent_state(c, org_id)
+
+
 def _personal(b):
     """A personal-use request: (None, None) for an organisation, (True, 'YYYY-MM-DD') for an adult, (False, None) when the date of birth is missing, wrong or under 18."""
     if not isinstance(b, dict) or b.get("plan") != "personal":

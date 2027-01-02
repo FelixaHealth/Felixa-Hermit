@@ -41,9 +41,10 @@ if __name__ == "__main__": unittest.main()
 
 
 class PickTest(unittest.TestCase):
-    def test_the_claude_login_reads_with_the_owners_model_whatever_the_page_asks(self):
+    def test_the_claude_login_reads_with_the_testers_model_else_the_owners(self):
         eng = {"claude_cli": {"available": True}}
         with mock.patch.object(ec, "_get", lambda p, t=3: {"engines": [{"key": "claude_cli", "available": True}]}), mock.patch.object(ec, "_claude_login_on", lambda: True), mock.patch.object(ec, "login_status", lambda k: {"logged_in": True}), mock.patch.object(ec, "claude_model", lambda: "sonnet"):
-            label, engine = ec.tester_reader("claude_cli", "haiku")
+            self.assertEqual(ec.tester_reader("claude_cli", "haiku")[1]["model"], "haiku")          # picked in the app
+            label, engine = ec.tester_reader("claude_cli", "qwen")                                   # not a Claude model: the owner's pick
         self.assertEqual((label, engine["model"]), ("claude_login", "sonnet"))
         with mock.patch.object(ec, "claude_model", lambda: "haiku"): self.assertEqual(ec._engine("claude_cli")["model"], "haiku")
