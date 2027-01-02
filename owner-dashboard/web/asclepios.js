@@ -31,7 +31,8 @@ async function api(path, body, whole) {
 function draft(item, q = 0) {
   S.item = item; S.q = q; S.info = false; S.since = Date.now();
   const a = item && item.answer;
-  S.ans = item && (item.cluster || item.seal) ? { pattern: "", note: "" } : item ? { codes: a ? { ...a.codes } : {}, note: a ? a.note : "", unsure: a ? a.unsure : false } : null;
+  S.told = null;
+  S.ans = item && item.demo ? {} : item && (item.cluster || item.seal) ? { pattern: "", note: "" } : item ? { codes: a ? { ...a.codes } : {}, note: a ? a.note : "", unsure: a ? a.unsure : false } : null;
 }
 async function loadRate() {
   S.st = await api("state"); S.chat = null; S.confirm = null;
@@ -87,9 +88,19 @@ function party() {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 1800);
 }
+/* A definition as short points: the owner's own lines, or one point a sentence. The words stay as written. */
+const points = (text) => String(text || "").split(/\n+|(?<=[.!?;])\s+(?=[A-Z])/).map((x) => x.trim()).filter(Boolean);
+/* Examples after "such as" are highlighted, and a point about what does not count is set apart. */
+const lit = (x) => {
+  const m = /^(.*?\b(?:such as|including) )(.*?)([.;]?)$/.exec(x);
+  return m ? `${esc(m[1])}${m[2].split(/(, | or )/).map((p, i) => (i % 2 || !p ? esc(p) : `<mark>${esc(p)}</mark>`)).join("")}${m[3]}` : esc(x);
+};
+const bullets = (text) => `<ul class="def">${points(text).map((x) => `<li${/\b(do|does) not (count|qualify)\b/i.test(x) ? ' class="not"' : ""}>${lit(x)}</li>`).join("")}</ul>`;
+/* Under the "i": the short everyday version first, then the full definition. */
+const explain = (def, plain) => (plain ? `<div class="plain"><p><b>Yes if</b>${esc(plain[0])}</p>${plain[1] ? `<p class="not"><b>No if</b>${esc(plain[1])}</p>` : ""}</div><span class="meta">Full definition</span>` : "") + bullets(def);
 /* The question in front of the rater: its definition behind the "i", the choices, the reason, then back and next. */
 function askHTML(q, def, opts, value, o) {
-  return `<div class="stack ask"><div class="row"><span class="qt">${q}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? `<p class="def">${esc(def)}</p>` : ""}
+  return `<div class="stack ask">${o.name ? `<span class="signal">${esc(o.name)}</span>` : ""}<div class="row"><span class="qt">${q}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? explain(def, o.plain) : ""}
   <div class="ans">${opts.map(([v, l, t]) => btn("answer", l, { d: v, on: value === v, title: t })).join("")}</div>
   <div class="row">${btn("unsure", "Not sure", { on: o.unsure })}<input type="text" id="note" maxlength="400" placeholder="Which words? Why?" value="${esc(o.note)}"></div>
   <div class="row bar">${btn("back", icon("back"), { title: "Back", off: o.first })}${btn("next", icon("next"), { title: "Next", ready: o.ready, off: !o.ready })}</div></div>`;
@@ -99,7 +110,7 @@ function step1HTML() {
   const it = S.item, mc = many(it.messages), [k, , q, def] = asked()[S.q];
   return `${playHTML(it.play)}<div class="row bar"><span class="meta">message ${Math.min(S.st.done + 1, S.st.total)} / ${S.st.total} · question ${S.q + 1} / ${asked().length}</span></div>
   <div class="stack">${it.messages.map((m) => `<div class="row line${m.n === it.n ? " now" : ""}">${msgText(m, mc)}</div>`).join("")}</div>
-  ${askHTML(q, def, ANS, S.ans.codes[k], { unsure: S.ans.unsure, note: S.ans.note, first: !S.q && !S.st.unlocked, ready: ready1q() })}`;
+  ${askHTML(q, def, ANS, S.ans.codes[k], { name: asked()[S.q][1], plain: (S.item.plain || {})[asked()[S.q][0]], unsure: S.ans.unsure, note: S.ans.note, first: !S.q && !S.st.unlocked, ready: ready1q() })}`;
 }
 function lockHTML() {
   return `<div class="row bar"><span class="meta">${S.st.done} / ${S.st.total}</span></div>
@@ -109,6 +120,14 @@ function lockHTML() {
 /* The cluster step: the message answers lock, then a group of messages is read together and its pattern named. */
 const OTHER = "Something else";
 const readyCl = () => !!S.ans.pattern && (S.ans.pattern !== OTHER || !!S.ans.note.trim());
+function demoHTML() {
+  const it = S.item, t = S.told;
+  return `<div class="row bar"><span class="signal">Practice ${it.n} of ${it.of}</span><span class="meta">Examples only</span></div>
+  <div class="stack">${it.lines.map((x) => `<div class="row line">${esc(x)}</div>`).join("")}</div>
+  <div class="stack ask"><span class="signal">${esc(it.name)}</span><div class="row"><span class="qt">${esc(it.question)}</span>${btn("info", "i", { title: "What counts", on: S.info })}</div>${S.info ? explain(it.def, it.plain) : ""}
+  <div class="ans">${ANS.slice(0, 2).map(([v, l]) => btn("demo", l, { d: v, on: S.ans.value === v })).join("")}</div>
+  ${t ? `<p class="told ${t.ok ? "ok" : "no"}" role="status"><b>${t.ok ? "Right." : "Look again."}</b> ${esc(t.why)}</p><div class="row bar"><span class="grow"></span>${btn("demonext", icon("next"), { title: t.ok ? "Next" : "Try again", ready: true })}</div>` : ""}</div>`;
+}
 function sealHTML() {
   return `<div class="row line">${btn("back", icon("back"), { title: "Back" })}<span class="grow">Your message answers stay as they are.</span>${btn("seal", "Continue", { ready: true })}</div>`;
 }
@@ -116,7 +135,7 @@ function clusterHTML() {
   const it = S.item, mc = many(it.messages);
   return `${playHTML(it.play)}<div class="row bar"><span class="meta">messages ${it.first}–${it.last} · ${it.left} to go</span></div>
   <div class="stack">${it.messages.map((m) => `<div class="row line">${msgText(m, mc)}</div>`).join("")}</div>
-  <div class="stack ask"><span class="qt">${esc(it.question)}</span><div class="ans">${it.patterns.map((x) => btn("pattern", esc(x), { d: esc(x), on: S.ans.pattern === x })).join("")}</div>
+  <div class="stack ask"><div class="row"><span class="qt">${esc(it.question)}</span>${it.help.length ? btn("info", "i", { title: "What each pattern means", on: S.info }) : ""}</div>${S.info ? it.help.map((x) => `<div class="def"><b>${esc(x.split(":")[0])}</b>${bullets(x.slice(x.indexOf(":") + 1))}</div>`).join("") : ""}<div class="ans">${it.patterns.map((x) => btn("pattern", esc(x), { d: esc(x), on: S.ans.pattern === x })).join("")}</div>
   <div class="row"><input type="text" id="cnote" maxlength="400" placeholder="Which words? Why?" value="${esc(S.ans.note)}">${btn("cnext", icon("next"), { title: "Next", ready: readyCl(), off: !readyCl() })}</div></div>`;
 }
 
@@ -133,7 +152,7 @@ function listHTML() {
   return `<div class="stack">${S.st.chats.map((c) => `<div class="row line"><span class="grow">${esc(c.title)}</span>${btn("chat", icon("next"), { d: c.id, title: "Open" })}</div>`).join("")}</div>`;
 }
 const waitingHTML = () => (S.st.waiting || []).map((t) => `<div class="row line"><span class="grow">${cap(t)} questions</span><span class="meta">Placeholder</span></div>`).join("");
-const rateHTML = () => (S.chat ? chatHTML() : S.item ? (S.item.seal ? sealHTML() : S.item.cluster ? clusterHTML() : step1HTML()) : S.st.unlocked && S.st.done >= S.st.total ? lockHTML() : `<div class="stack">${waitingHTML()}${S.st.total || !(S.st.waiting || []).length ? listHTML() : ""}</div>`);
+const rateHTML = () => (S.chat ? chatHTML() : S.item ? (S.item.demo ? demoHTML() : S.item.seal ? sealHTML() : S.item.cluster ? clusterHTML() : step1HTML()) : S.st.unlocked && S.st.done >= S.st.total ? lockHTML() : `<div class="stack">${waitingHTML()}${S.st.total || !(S.st.waiting || []).length ? listHTML() : ""}</div>`);
 
 /* ---------- owner ---------- */
 const field = (id, v, o = {}) => `<input type="${o.type || "text"}" id="${id}" value="${esc(v)}" aria-label="${o.label}" title="${o.label}"${o.type ? "" : ' maxlength="60"'}${o.ph ? ` placeholder="${o.ph}"` : ""}${o.list ? ` list="${o.list}"` : ""}>`;
@@ -197,12 +216,13 @@ function cardsHTML() {
     ${card("Raters this month", `<button type="button" class="mini" data-act="view" data-d="results" aria-label="Open the rating calendar" title="Open the rating calendar">${Array.from({ length: last }, (_, i) => `<span class="${days.has(i + 1) ? "hit" : ""}">${i + 1}</span>`).join("")}</button>`)}
     ${card("Signals found", bars([["T", "tension", "s1"], ["I", "incident", "s2"], ["E", "escalation", "s3"], ["B", "breakdown", "s4"], ["D", "deesc", "sd"]].map(([name, k, cls]) => ({ name, v: sum(k), cls }))))}</div>`;
 }
-function chatRow(c, move) {
+function chatRow(c, move, q) {
+  const found = q && !c.title.toLowerCase().includes(q) ? c.peek.toLowerCase().indexOf(q) : -1;
   const meta = [c.day, c.start, c.kind === "voice" ? "Voice" : "Text", c.env, c.n + " msg", c.minutes === null ? "" : c.minutes + " min", c.speakers + " speakers"].filter(Boolean).join(" · ");
   const e = S.edit && S.edit.id === c.id ? S.edit : null;
-  const right = move ? `<select class="move" data-chat="${c.id}" aria-label="Move to project" title="Move to project"><option value="">Move to…</option>${S.admin.projects.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>` : "";
-  return row({ id: c.id, del: { key: "del" + c.id, act: "del", d: c.id, ask: "Delete with its answers?" }, right,
-    body: `<button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${esc(c.title)}</b><span class="sub">${esc(meta)}</span></button>` }) + (e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
+  const right = move && !c.app ? `<select class="move" data-chat="${c.id}" aria-label="Move to project" title="Move to project"><option value="">Move to…</option>${S.admin.projects.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>` : "";
+  return row({ id: c.id, drag: !!(move && !c.app && q !== undefined), cls: c.app ? "shared" : "own", del: { key: "del" + c.id, act: "del", d: c.id, ask: "Delete with its answers?" }, right,
+    body: `<button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${marked(c.title, q)}</b><span class="sub">${esc(meta)}</span>${found < 0 ? "" : `<span class="sub">…${marked(c.peek.slice(Math.max(0, found - 20), found + 60), q)}…</span>`}</button>` }) + (e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
   <div class="row">${field("eenv", e.env, { label: "Environment", ph: "Environment", list: "envs" })}<select id="eproject" aria-label="Project">${[{ id: 0, name: "No project" }, ...S.admin.projects].map((p) => `<option value="${p.id}"${p.id === e.project ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${btn("save", icon("check"), { title: "Save", ready: true })}</div>` : "");
 }
 const addForm = () => { const f = S.form; return `<div class="row">${field("title", f.title, { label: "Title", ph: "Title" })}<label class="b" title="Upload a file">${icon("file")}<input type="file" id="file" accept=".txt,.csv,text/plain" hidden></label>${btn("help", "i", { title: "How to write a chat", on: f.help })}</div>
@@ -213,14 +233,24 @@ const addForm = () => { const f = S.form; return `<div class="row">${field("titl
   <div class="row bar">${btn("invented", "Invented chat", { on: f.invented })}${btn("add", "Add chat", { ready: f.invented && !!f.text.trim(), off: !(f.invented && f.text.trim()) })}</div>`; };
 const addRow = () => `<div class="row addbox">${btn("adding", "Add a chat", { on: S.adding })}<span class="grow"></span><label class="b on" title="Choose a file">Choose file<input type="file" id="file2" accept=".txt,.csv,text/plain" hidden></label></div>${S.adding ? addForm() : ""}`;
 
+/* Chats waiting for a study (drag one onto it by the dots), then the chats people shared from Hermit, which train the model only. */
+const marked = (text, q) => { const i = q ? text.toLowerCase().indexOf(q) : -1; return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`; };
+function chatBox() {
+  const q = (S.cq || "").trim().toLowerCase(), hit = (c) => !q || [c.title, c.env, c.day, c.peek].some((x) => String(x).toLowerCase().includes(q));
+  const loose = countOf(0).filter(hit), shared = S.admin.chats.filter((c) => c.app && hit(c));
+  const fresh = S.admin.apps ? row({ body: `<span class="grow">New from Hermit</span><span class="meta">${S.admin.apps}</span>`, right: btn("appsin", icon("plus"), { title: "Bring them in" }) }) : "";
+  return `${list("chats", loose.map((c) => chatRow(c, true, q)).join(""))}
+  ${shared.length || fresh ? `<h3 class="cap">From Hermit · training only</h3>${fresh}${shared.map((c) => chatRow(c, false, q)).join("")}` : ""}
+  ${q && !loose.length && !shared.length ? `<p class="meta">Nothing found</p>` : ""}`;
+}
 function homeHTML() {
   const rows = research().map((p) => row({ id: p.id, drag: true, del: !countOf(p.id).length && !p.raters.length ? { key: "pr" + p.id, act: "delproject", d: p.id } : null,
     body: `${chip(initial(p.name), pColor(p))}<button type="button" class="open grow" data-act="project" data-d="${p.id}"><b>${esc(p.name)}</b><span class="sub">${sumOf(countOf(p.id))}</span></button>`,
     right: btn("project", icon("next"), { d: p.id, title: "Open" }) })).join("");
-  const loose = countOf(0);
   return `${header()}${cardsHTML()}<h3 class="cap">Projects</h3>${list("projects", rows)}
   <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>
-  <h3 class="cap">Add data</h3>${envList()}${addRow()}${loose.map((c) => chatRow(c, true)).join("")}
+  <h3 class="cap">Chats</h3>${envList()}${addRow()}
+  <div class="row">${field("chatq", S.cq || "", { type: "search", label: "Search chats", ph: "Search chats" })}</div><div id="chatbox" class="stack">${chatBox()}</div>
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}`;
 }
 /* The Mac: what its training agent last reported, and the two files it learns from and is checked on. */
@@ -370,6 +400,20 @@ function ratersHTML(space) {
   }).join("");
   return `${add}${sentHTML()}${stats}${rows}`;
 }
+/* The owner's examples for the practice check. */
+const demoCards = (pid) => { const p = S.admin.projects.find((x) => x.id === pid), keys = new Set(p.asked.map((q) => q[0])); return (p.demo || S.admin.demoStandard).filter((x) => keys.has(x.key)); };
+const saveDemo = (cards) => api("projects/demo", { id: S.project, cards });
+function practiceHTML(space) {
+  const cards = demoCards(space.id), name = (k) => (space.asked.find((q) => q[0] === k) || [])[1] || k;
+  if (!S.mc || !space.asked.some((q) => q[0] === S.mc.key)) S.mc = { text: "", key: (space.asked[0] || [""])[0], answer: "y", why: "" };
+  const m = S.mc;
+  return `${cards.map((x, i) => row({ id: i, del: { key: "md" + i, act: "mdel", d: i }, body: `<span class="grow"><b>${esc(name(x.key))} · ${x.answer === "y" ? "Yes" : "No"}</b><span class="sub">${x.text.split("\n").map(esc).join("<br>")}</span></span>` })).join("") || `<p class="meta">No check. Raters start rating at once.</p>`}
+  <div class="row">${space.demo ? btn("mstd", "Standard examples") : ""}<span class="grow"></span>${cards.length ? btn("moff", "Switch off") : ""}</div>
+  <h3 class="cap">New example</h3><textarea id="mt" placeholder="P1: ...&#10;P2: ..." aria-label="Example messages">${esc(m.text)}</textarea>
+  <select id="mk" aria-label="Signal">${space.asked.map((q) => `<option value="${esc(q[0])}"${q[0] === m.key ? " selected" : ""}>${esc(q[1])}</option>`).join("")}</select>
+  <div class="row parts">${ANS.slice(0, 2).map(([v, l]) => btn("mcard", l, { d: v, on: m.answer === v })).join("")}</div>
+  <div class="row">${field("mw", m.why, { label: "Why this is the answer", ph: "Why" })}${btn("madd", icon("plus"), { title: "Add the example" })}</div>`;
+}
 /* The owner's setup of the cluster step. Raters see none of it. */
 const RULE_NAMES = [["every", "Every N"], ["flagged", "Around flags"], ["chat", "Whole chat"], ["hand", "By hand"]];
 function clustersHTML(space) {
@@ -379,16 +423,16 @@ function clustersHTML(space) {
   const setup = fixed ? `<p class="meta">Raters have started, so the setup stays as it is.</p>` : `<div class="row parts">${RULE_NAMES.map(([k, l]) => btn("crule", l, { d: k, on: e.rule === k })).join("")}</div>
   ${e.rule === "every" || e.rule === "flagged" ? `<div class="row"><span class="lbl">Messages</span>${field("csize", e.size, { type: "number", label: "Messages in a cluster" })}</div>` : ""}
   <input type="text" id="cq" maxlength="200" value="${esc(e.question)}" placeholder="Question" aria-label="Question">
-  <textarea id="cp" placeholder="Patterns, one a line" aria-label="Patterns, one a line">${esc(e.patterns)}</textarea>
+  <textarea id="cp" placeholder="Name: what it looks like; another sign" aria-label="Patterns, one a line">${esc(e.patterns)}</textarea>
   <div class="row">${S.confirm === "cloff" ? `<span class="grow">Switch off?</span>${btn("cloff", icon("check"), { title: "Switch off" })}${btn("cancel", icon("close"), { title: "Cancel" })}` : `${btn("ask", "Switch off", { d: "cloff" })}<span class="grow"></span>${btn("clsave", "Save")}`}</div>
   ${e.rule === "hand" ? "" : S.confirm === "clmake" ? `<div class="row"><span class="grow">Replace the clusters?</span>${btn("clmake", icon("check"), { title: "Replace" })}${btn("cancel", icon("close"), { title: "Cancel" })}</div>` : `<div class="row">${chats.some((c) => c.clusters) ? btn("ask", "Make clusters", { d: "clmake" }) : btn("clmake", "Make clusters", { ready: true })}</div>`}`;
   return `${setup}${chats.map((c) => `<div class="row line"><span class="grow cut">${esc(c.title)}</span><span class="meta">${c.n} msg</span><input type="text" class="crange" data-chat="${c.id}" value="${esc(c.clusters)}" placeholder="1-8, 9-15" aria-label="Clusters of ${esc(c.title)}"${fixed ? " disabled" : ""}></div>`).join("")}`;
 }
-const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["clusters", "Clusters"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"]];
+const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["clusters", "Clusters"], ["practice", "Practice"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"]];
 function projectHTML() {
   const space = S.admin.projects.find((p) => p.id === S.project);
   if (!space) return back("No project") + chatsHTML(null);
-  const body = { scenario: scenarioHTML, signals: signalsHTML, definitions: definitionsHTML, questions: questionsHTML, clusters: clustersHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML }[S.pane](space);
+  const body = { scenario: scenarioHTML, signals: signalsHTML, definitions: definitionsHTML, questions: questionsHTML, clusters: clustersHTML, practice: practiceHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML }[S.pane](space);
   return `${back(space.name)}<nav class="row tabs">${PANES.map(([k, l]) => btn("pane", l, { d: k, on: S.pane === k })).join("")}</nav>${body}`;
 }
 const LIMIT_HELP = {
@@ -485,6 +529,13 @@ const ACT = {
   delscen: async (d) => { await api("scenarios", { names: S.admin.scenarios.filter((x) => x !== d) }); await loadTab(); },
   info: () => { S.info = !S.info; },
   ask: (d) => { S.confirm = d; },
+  demo: async (v) => { S.ans.value = v; S.told = await api("demo", { project: S.item.project, card: S.item.card, value: v }); },
+  demonext: async () => { S.info = false; if (S.told.ok) await loadRate(); else { S.told = null; S.ans = {}; } },
+  mcard: (d) => { S.mc.answer = d; },
+  madd: async () => { await saveDemo([...demoCards(S.project), S.mc]); S.mc = null; await loadTab(); },
+  mdel: async (d) => { await saveDemo(demoCards(S.project).filter((_, i) => i !== +d)); await loadTab(); },
+  mstd: async () => { await saveDemo(null); await loadTab(); },
+  moff: async () => { await saveDemo([]); await loadTab(); },
   seal: async () => { await api("step2/open", { chat: S.item.chat }); await loadRate(); },
   pattern: (d) => { S.ans.pattern = d; },
   cnext: async () => {
@@ -577,6 +628,10 @@ async function run(el) {
 /* Typing keeps its place: only the button that waits for the text is switched on, the page is not redrawn. */
 function onInput(e) {
   const t = e.target, go = (act, ok) => { const b = document.querySelector(`[data-act="${act}"]`); if (b) { b.disabled = !ok; b.classList.toggle("ready", !!ok); } };
+  if (t.id === "mt") S.mc.text = t.value;
+  if (t.id === "mk") S.mc.key = t.value;
+  if (t.id === "mw") S.mc.why = t.value;
+  if (t.id === "chatq") { S.cq = t.value; $("#chatbox").innerHTML = chatBox(); }
   if (t.id === "cnote") { S.ans.note = t.value; go("cnext", readyCl()); }
   if (t.id === "csize") S.cl.size = t.value;
   if (t.id === "cq") S.cl.question = t.value;
@@ -615,13 +670,19 @@ function gestures(app) {
     if (grip) {
       const box = grip.closest("[data-list]"); if (!box) return;
       const item = [...box.children].find((x) => x.contains(grip));
-      g = { drag: item, box, y: e.clientY }; item.classList.add("lifted"); grip.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      g = { drag: item, box, y: e.clientY, over: null }; item.classList.add("lifted"); grip.setPointerCapture(e.pointerId); e.preventDefault(); return;
     }
     const face = e.target.closest(".face.slides");
     if (face && !e.target.closest("select,input")) g = { face, x: e.clientX, y: e.clientY };
   });
   app.addEventListener("pointermove", (e) => {
     if (!g) return;
+    if (g.drag && g.box.dataset.list === "chats") {          // a chat is carried onto a study, not re-ordered
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-list="projects"] > .sw') || null;
+      if (g.over !== over) { g.over?.classList.remove("drop"); over?.classList.add("drop"); g.over = over; }
+      if (e.clientY < 90) scrollBy(0, -14); else if (e.clientY > innerHeight - 90) scrollBy(0, 14);
+      return;
+    }
     if (g.drag) {
       const after = itemsOf(g.box).find((x) => x !== g.drag && e.clientY < x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2);
       if (after) g.box.insertBefore(g.drag, after); else g.box.appendChild(g.drag);
@@ -637,6 +698,15 @@ function gestures(app) {
     if (!done.drag) return;
     done.drag.classList.remove("lifted");
     S.err = "";
+    if (done.box.dataset.list === "chats") {
+      done.over?.classList.remove("drop");
+      if (done.over) {
+        const c = S.admin.chats.find((x) => x.id === +done.drag.dataset.id);
+        try { await api("chats/labels", { ...c, project: +done.over.dataset.id }); await loadTab(); } catch (e) { S.err = e.message; }
+        render();
+      }
+      return;
+    }
     try { await reorder(done.box.dataset.list, itemsOf(done.box).map((x) => x.dataset.id)); await loadTab(); } catch (e) { S.err = e.message; }
     render();
   };

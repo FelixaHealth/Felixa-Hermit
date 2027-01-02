@@ -14,6 +14,10 @@ DEFAULT = {"rule": "every", "size": 10, "question": "Which pattern do you see in
 STARTED = "Raters have started the cluster step"
 
 
+def _names(setup: dict) -> list:
+    return [x.partition(":")[0] for x in setup["patterns"]]
+
+
 def setups() -> dict:
     with A.db() as c:
         return {r["id"]: json.loads(r["cluster"]) for r in c.execute("SELECT id, cluster FROM projects WHERE cluster!=''")}
@@ -37,8 +41,12 @@ def configure(pid: int, setup) -> None:
     if setup is not None:
         rule, size = setup.get("rule"), int(setup.get("size") or 0)
         question = " ".join(str(setup.get("question") or "").split())[:200]
-        names = list(dict.fromkeys(" ".join(str(x).split())[:60] for x in setup.get("patterns") or []))
-        names = [x for x in names if x and x not in (NONE, OTHER)]
+        lines = {}
+        for x in setup.get("patterns") or []:                       # "Name: what it looks like; another point"
+            name, _, help_ = " ".join(str(x).split()).partition(":")
+            if name.strip() and name.strip() not in (NONE, OTHER):
+                lines.setdefault(name.strip()[:60], help_.strip()[:300])
+        names = [f"{k}: {v}" if v else k for k, v in lines.items()]
         if rule not in RULES:
             raise ValueError("Choose how clusters are made")
         if not 2 <= size <= 100:
@@ -170,7 +178,7 @@ def next_item(email: str, project=None):
     if open_:
         return {"seal": True, "chat": cid}
     return {"cluster": True, "chat": cid, "first": first, "last": last, "left": len(todo), "play": A.play_of(email, cid),
-            "question": setup["question"], "patterns": [*setup["patterns"], NONE, OTHER],
+            "question": setup["question"], "patterns": [*_names(setup), NONE, OTHER], "help": [x for x in setup["patterns"] if ":" in x],
             "messages": [dict(x["messages"][n - 1], n=n) for n in range(first, last + 1)]}
 
 
@@ -186,7 +194,7 @@ def save(email: str, cid: int, first: int, last: int, pattern: str, note: str, s
     if not hit or (next_item(email) or {}).get("seal"):
         raise LookupError("no such cluster")
     setup, note = hit[3], str(note or "").strip()[:A.MAX_NOTE]
-    if pattern not in [*setup["patterns"], NONE, OTHER]:
+    if pattern not in [*_names(setup), NONE, OTHER]:
         raise ValueError("Choose one answer")
     if pattern == OTHER and not note:
         raise ValueError("Name the pattern")

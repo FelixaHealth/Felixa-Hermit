@@ -16,6 +16,27 @@ BUILTIN = [
     ["scapegoat", "Scapegoating", "Is one person or group unfairly blamed for a problem?", "Blames one person or small group for a shared problem, without support in the conversation."],
 ]
 KEYS = {x[0] for x in BUILTIN}
+# The same ten in everyday words, shown to raters above the full definition: (yes if, no if). The definition decides; training never sees these.
+PLAIN = {
+    "tension": ("Someone sounds hurt, worried, irritated or dismissive, or agrees while sounding resentful.",
+                "It is only a normal question, an instruction, a short reply or a spelling mistake. An open insult or threat alone belongs to another question."),
+    "incident": ("Someone blames or insults a person, laughs at them, keeps pushing after a no, punishes them for disagreeing, or threatens them.", ""),
+    "escalation": ("After an attack, someone hits back, it gets stronger, or another person joins.", "No attack came before."),
+    "breakdown": ("The chat stops working: open abuse, someone leaves, or someone makes a final demand.", ""),
+    "deesc": ("There is tension, and the message tries to calm it: it hears the concern, apologises, thanks, reassures, jokes kindly, suggests a pause or next step, or respects a request to stop.",
+              "It is everyday politeness, or it also attacks someone."),
+    "kind": ("It shows a feeling or worry was heard, or it reassures, thanks or apologises.", ""),
+    "helpful": ("It works on the problem: a calm question, a solution, a pause or a next step.", ""),
+    "incivility": ("It is rude to a person in a small way: sarcasm about them, a put-down, brushing their idea aside or mocking politeness.", "It is an open insult or threat."),
+    "withdrawal": ("Someone takes part less and pulls away from the others, now or over earlier messages.", "They are only silent."),
+    "scapegoat": ("One person or small group is blamed for a shared problem, and nothing in the chat supports it.", ""),
+}
+
+
+def plain(key: str, definition: str):
+    """The everyday words for a question, while its definition is the standard one."""
+    hit = next((x for x in BUILTIN if x[0] == key), None)
+    return list(PLAIN[key]) if hit and hit[3] == definition and key in PLAIN else None
 MAX_QUESTIONS, MAX_NAME, MAX_Q, MAX_DEF = 60, 60, 200, 1500
 
 
