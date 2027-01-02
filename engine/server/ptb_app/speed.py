@@ -44,6 +44,11 @@ def _save() -> None:
         pass
 
 
+def tag(engine_key: str, model: str | None = None) -> str:
+    """A reader and, for the logins, its model: Haiku and Sonnet have their own speed."""
+    return f"{engine_key}@{model}" if model and engine_key in ("claude_cli", "codex_cli") else engine_key
+
+
 def key_of(engine_key: str, light: bool = False) -> str:
     return f"{engine_key}:{'light' if light else 'full'}"
 
@@ -57,12 +62,13 @@ def factor(engine_key: str, light: bool = False) -> float:
 
 def record(engine_key: str, light: bool, promised_s: float, took_s: float, messages: int = 0, told_s: float | None = None) -> None:
     """One finished run: `promised_s` is what the run was told it would take before it started (without any earlier correction)."""
+    engine_key, _, model = engine_key.partition("@")
     if engine_key == "rules" or promised_s < 3 or took_s <= 0: return
-    ratio = took_s / promised_s
+    ratio = took_s / promised_s; engine_key = tag(engine_key, model) if model else engine_key
     if not (LOW <= ratio <= HIGH): return
     with _lock:
         _load(); k = key_of(engine_key, light); _ratios[k] = (_ratios.get(k, []) + [round(ratio, 3)])[-KEEP:]
-        _runs.append({"at": int(time.time()), "engine": engine_key, "light": bool(light), "messages": int(messages), "told": round(told_s if told_s is not None else promised_s), "took": round(took_s)}); del _runs[:-RUNS_KEEP]
+        _runs.append({"at": int(time.time()), "engine": engine_key.partition("@")[0], "model": engine_key.partition("@")[2], "light": bool(light), "messages": int(messages), "told": round(told_s if told_s is not None else promised_s), "took": round(took_s)}); del _runs[:-RUNS_KEEP]
         _save()
 
 

@@ -37,9 +37,6 @@
     } else { $('bylic').hidden = false; $('bylic').onclick = function () { run($('bylic'), byLicence); }; }
   }
 
-  // Wizard opens on the access code, as the Hermit page does
-  if (HOME === '/wizard/') { if (location.hash !== '#account') show('f'); }
-
   // the cursor waits in the code box only where there is a mouse: on a phone a focused box opens the keyboard over the buttons under it
   if (!$('f').hidden && window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('code').focus();
 
@@ -357,9 +354,10 @@
       var a = document.createElement('a'); a.id = 'getvip'; a.href = '/master/api/stripe/vip'; a.textContent = 'Get VIP \u00b7 ' + v.price + ' a month'; $('msg').parentNode.insertBefore(a, $('msg'));
     }, function () {});
   }
-  if (/^\/wizard\//.test(location.pathname)) {                                               // Wizard's own address: its name, the access code first, personal use only
+  if (/^\/wizard\//.test(location.pathname)) {                                               // Wizard's own address: its name, e-mail first, personal use only
     document.documentElement.classList.add('wizdoor');
     var wm = document.createElement('p'); wm.className = 'wizmark'; wm.textContent = 'Wizard'; $('lead').parentNode.insertBefore(wm, $('lead'));
+    if (!location.hash && !/[?&]join=1(&|$)/.test(location.search) && !$('f').hidden && !licence()) show('fa');
   }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
   if (!standalone) {

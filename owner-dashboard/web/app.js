@@ -349,7 +349,7 @@ async function drawRuns() {
     const tb = document.createElement('table'); tb.className = 'tbl'; const hr = tb.createTHead().insertRow();
     for (const h of ['When', 'Engine', 'Messages', 'Told', 'Took']) { const c = document.createElement('th'); c.textContent = h; if (h !== 'When' && h !== 'Engine') c.className = 'n'; hr.append(c); }
     const bd = tb.createTBody();
-    for (const x of j.runs) { const row = bd.insertRow(); [new Date(x.at * 1000).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), (names[x.engine] || x.engine) + (x.light ? '' : ' · full'), x.messages, t(x.told), t(x.took)].forEach((v, i) => { const c = row.insertCell(); c.textContent = v; if (i > 1) c.className = 'n'; }); }
+    for (const x of j.runs) { const row = bd.insertRow(); [new Date(x.at * 1000).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), (names[x.engine] || x.engine) + (x.model ? ' · ' + x.model : '') + (x.light ? '' : ' · full'), x.messages, t(x.told), t(x.took)].forEach((v, i) => { const c = row.insertCell(); c.textContent = v; if (i > 1) c.className = 'n'; }); }
     box.append(tb); box.hidden = false; } catch (e) { box.hidden = true; } }
 $('swSpeed').addEventListener('click', async () => {
   const b = $('swSpeed'), m = $('swMsg'); b.disabled = true; m.textContent = 'Timing…';
