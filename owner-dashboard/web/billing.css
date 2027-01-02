@@ -7,3 +7,7 @@
 .bl-send{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px}.bl-send select{flex:1 1 150px;min-width:0;height:44px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);color:var(--ink);font:600 15px/1 inherit}
 .bl-msg{flex:1 1 100%;color:var(--muted);font-size:13px}
 html.mx-dark .bl-bar select,html.mx-dark .bl-bar input,html.mx-dark .bl-send select{background:linear-gradient(180deg,#221c12,#17140f);color:#f6f1e6}
+.bl-fr{flex-wrap:wrap}.bl-ed{flex:1 1 100%;display:flex;gap:6px;margin:2px 0 4px}.bl-ed input,.bl-ed select,.bl-pub select{flex:1 1 0;min-width:0;height:40px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);color:var(--ink);font:600 14px/1 inherit}
+.bl-pub{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}.bl-pub select{flex:0 0 90px}.bl-pub .pl-go:disabled{opacity:.5}
+html.mx-dark .bl-ed input,html.mx-dark .bl-ed select,html.mx-dark .bl-pub select{background:linear-gradient(180deg,#221c12,#17140f);color:#f6f1e6}
+.bl-fr{padding-left:0;box-sizing:border-box}.bl-fr .bl-ed{box-sizing:border-box;width:100%;max-width:100%}.bl-ed select{flex:1 1 0}

@@ -7,8 +7,8 @@
   const api = async (p, b) => { const r = await fetch(p, b === undefined ? { credentials: "same-origin" } : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }); const d = await r.json().catch(() => ({})); if (r.status === 401) { location.href = "login.html"; throw new Error("signed out"); } if (!r.ok) throw new Error(d.error || "Error " + r.status); return d; };
   const CUR = { USD: "$", CAD: "CA$", EUR: "€" }, sym = (c) => CUR[c] || (c ? c + " " : "$");
   const money = (v, cur) => v > 0 && v < 0.001 ? "<" + sym(cur || "USD") + "0.001" : sym(cur || "USD") + (v > 0 && v < 0.1 ? v.toFixed(3) : v.toFixed(2));
-  const PLANS = [["trial", "Trial", 14, "the 14-day trial"], ["days30", "30 days", 30, "30 days"], ["days60", "60 days", 60, "60 days"], ["days90", "90 days", 90, "90 days"], ["months6", "6 months", 180, "6 months"], ["year", "1 year", 365, "a year"], ["once", "One time", 0, "one time use"]];
-  const SPAN = { month: 30, year: 365, days60: 60, days90: 90, months6: 180, once: 0 };
+  const PLANS = [["trial", "Trial", 14, "the 14-day trial"], ["use", "Pay per use", 0, "pay per use"], ["month", "Monthly", 30, "a month"], ["year", "Yearly", 365, "a year"]];
+  const PERIODS = [["", "-"], ["once", "per report"], ["month", "a month"], ["year", "a year"]];
   const LABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", health: "Community Health", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts" };
 
   /* what the AI reads for 100 messages, by section: the characters sent (measured on made-up chats) and the share that comes back */
@@ -24,7 +24,7 @@
   };
   const OF = { analysis: "reading", escalation: "reading", toxic: "reading", deescalation: "reading", tension: "tension", patternmap: "look", tracks: "tracks", empathy: "empathy", health: "empathy" };          // the section a function is read in; the others need no AI
 
-  const S = { pr: null, cat: {}, orgs: [], model: "", plan: "days30", depth: "screening", kind: "report", msgs: 1000, on: {}, open: {} };
+  const S = { pr: null, cat: {}, draft: {}, dirty: {}, single: {}, sdirty: false, orgs: [], model: "", plan: "month", depth: "screening", kind: "report", msgs: 1000, reports: 10, on: {}, open: {} };
   const key = (p, k) => p + ":" + k;
   const isOn = (k) => (k in S.on ? S.on[k] : !k.startsWith("x:"));          // Hermit and Phantom start on; the single products start off
   const reader = () => (S.pr.price_list.models || []).find((m) => m.model === S.model) || (S.pr.price_list.models || [])[0];
@@ -36,20 +36,36 @@
   const per100 = (sec) => perDollars(sec, 100);
   const fee100 = () => (S.kind === "live" ? S.pr.price_list.live_per_1k_cents : S.pr.price_list.report_per_1k_cents) / 1000;
   const plan = () => PLANS.find((p) => p[0] === S.plan);
-  const priceFor = (cents, period) => {                   // what a price of the list comes to for the chosen plan
-    if (!cents) return 0; const p = plan(), c = cents / 100;
-    if (S.plan === "trial") return 0; if (period === "once") return c; if (S.plan === "once") return c;
-    return c * p[2] / (SPAN[period] || 30);
+  const priceFor = (cents, period) => {                   // what a price of the list comes to for the chosen plan: per report, a month or a year; the trial is free
+    if (!cents || S.plan === "trial") return 0; const c = cents / 100;
+    if (S.plan === "use") return period === "once" ? c * S.reports : 0;
+    if (period === "once") return 0;
+    if (S.plan === "month") return period === "year" ? c / 12 : c;
+    return period === "month" ? c * 12 : c;
   };
 
-  /* the products: what each one is made of */
+  /* the price list of a product is a draft you edit here and publish with one tap */
+  const makeDraft = (cat) => ({ cur: (cat && cat.currency) || "USD", items: Object.fromEntries(((cat && cat.items) || []).map((it) => [it.key, { label: it.label || LABEL[it.key] || it.key, about: it.description, offered: it.offered !== false, price: it.price_cents ? (it.price_cents / 100).toFixed(2) : "", period: it.period || "" }])) });
+  const centsOf = (v) => { const c = v.price === "" ? 0 : Math.round(parseFloat(v.price) * 100); return Number.isFinite(c) && c > 0 ? c : 0; };
   function products() {
     const out = [];
     for (const [pid, title] of [["hermit", "Felixa Hermit"], ["phantom", "Felixa Phantom"]]) {
-      const cat = S.cat[pid] || { items: [], currency: "USD" };
-      out.push({ id: pid, title, cur: cat.currency || "USD", items: (cat.items || []).map((it) => ({ key: it.key, label: it.label || LABEL[it.key] || it.key, about: it.description, cents: it.price_cents, period: it.period, sec: OF[it.key] })) });
+      const D = S.draft[pid] || { cur: "USD", items: {} };
+      out.push({ id: pid, title, cur: D.cur, items: Object.entries(D.items).map(([k, v]) => ({ key: k, label: v.label, about: v.about, cents: centsOf(v), period: v.period, offered: v.offered, fixed: k === "analysis", sec: OF[k] })) });
     }
     return out;
+  }
+  async function publish(pid) {
+    const D = S.draft[pid], items = {};
+    for (const [k, v] of Object.entries(D.items)) {
+      if (k === "analysis") continue;
+      const c = v.price === "" ? null : Math.round(parseFloat(v.price) * 100);
+      if (c != null && (!Number.isFinite(c) || c < 0)) throw new Error(v.label + ": the price must be 0 or more.");
+      if (c && !v.period) throw new Error(v.label + ": choose a month, a year or one time for the price.");
+      items[k] = { offered: v.offered, price_cents: c || null, period: c ? v.period : null };
+    }
+    await api("api/license/admin/options", { product: pid, currency: D.cur, items });
+    S.cat[pid] = await api("api/license/admin/options?product=" + pid); S.draft[pid] = makeDraft(S.cat[pid]); S.dirty[pid] = false;
   }
 
   function draw() {
@@ -61,7 +77,7 @@
     const r1 = el("div", "bl-r"), r2 = el("div", "bl-r"), r3 = el("div", "bl-r");
     r1.append(sel((price.models || []).map((x) => [x.model, x.label]), m ? m.model : "", (v) => { S.model = v; draw(); }, "Reader"));
     r2.append(sel(PLANS.map((p) => [p[0], "Plan: " + p[1]]), S.plan, (v) => { S.plan = v; draw(); }, "Plan"), sel([["screening", "Screening"], ["in_depth", "In-depth"]], S.depth, (v) => { S.depth = v; draw(); }, "Depth"));
-    const n = el("input"); n.type = "number"; n.min = "0"; n.step = "100"; n.value = S.msgs; n.placeholder = "Messages a month"; n.setAttribute("aria-label", "Messages a month"); n.title = "Messages a month"; n.addEventListener("change", () => { S.msgs = Math.max(0, parseInt(n.value, 10) || 0); draw(); });
+    const per = S.plan === "use", n = el("input"); n.type = "number"; n.min = "0"; n.step = per ? "1" : "100"; n.value = per ? S.reports : S.msgs; n.placeholder = per ? "Reports" : "Messages a month"; n.setAttribute("aria-label", n.placeholder); n.title = n.placeholder + (per ? " (each reads 100 messages)" : ""); n.addEventListener("change", () => { const v = Math.max(0, parseInt(n.value, 10) || 0); if (per) S.reports = v; else S.msgs = v; draw(); });
     r3.append(sel([["report", "Reports"], ["live", "Live"]], S.kind, (v) => { S.kind = v; draw(); }, "Use"), n);
     bar.append(r1, r2, r3); root.append(bar);
 
@@ -85,25 +101,51 @@
     };
     const toggle = (k) => () => { S.on[k] = !isOn(k); draw(); };
     for (const P of products()) {
-      const pOn = isOn(key(P.id, "_")), kids = []; let licence = 0, ai = 0;
+      const pOn = isOn(key(P.id, "_")), kids = []; let licence = 0, ai = 0; const D = S.draft[P.id];
       for (const it of P.items) {
-        const k = key(P.id, it.key), on = isOn(k), price = priceFor(it.cents, it.period), a = it.sec ? per100(it.sec) : 0;
+        const v = D.items[it.key], on = v.offered, price = priceFor(it.cents, it.period), a = it.sec ? per100(it.sec) : 0;
         if (on) { licence += price; if (it.sec) ai += a; if (pOn) lines.push({ cur: P.cur, label: P.title + ": " + it.label, amount: price }); }
-        const bits = [it.cents ? money(it.cents / 100, P.cur) + " " + ({ month: "a month", year: "a year", once: "one time", days60: "every 60 days", days90: "every 90 days", months6: "every 6 months" }[it.period] || "") : "Included", it.sec ? "AI " + money(a) + " per 100 messages" : "no AI cost"];
-        kids.push(...row(k, it.label, bits.join(" · "), on, toggle(k), null, "pl-fn2"));
+        const fr = el("div", "pl-row pl-fn2 bl-fr"), nm = el("div", "pl-n"); nm.append(el("b", "", it.label), el("small", "", (it.sec ? "AI " + money(a) + " per 100 messages" : "no AI cost") + (it.fixed ? " · part of every plan" : "")));
+        const sw = el("button", "pl-sw" + (on ? " on" : "")); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on)); sw.setAttribute("aria-label", it.label + ": offered"); sw.title = on ? "Offered on the request form" : "Not offered"; sw.innerHTML = "<i></i>"; sw.disabled = it.fixed;
+        sw.addEventListener("click", () => { v.offered = !v.offered; S.dirty[P.id] = true; draw(); });
+        fr.append(nm, sw);
+        if (!it.fixed) {
+          const ed = el("div", "bl-ed"), pi = el("input"); pi.type = "number"; pi.min = "0"; pi.step = "0.01"; pi.placeholder = "Included"; pi.value = v.price; pi.setAttribute("aria-label", it.label + ": price");
+          pi.addEventListener("change", () => { v.price = pi.value; if (v.price !== "" && !v.period) v.period = "month"; S.dirty[P.id] = true; draw(); });
+          const se = el("select"); se.setAttribute("aria-label", it.label + ": charged per"); const opts = PERIODS.some((x) => x[0] === v.period) ? PERIODS : [...PERIODS, [v.period, v.period]]; for (const [pv, pl2] of opts) { const o = el("option", "", pl2); o.value = pv; se.append(o); } se.value = v.period;
+          se.addEventListener("change", () => { v.period = se.value; S.dirty[P.id] = true; draw(); });
+          ed.append(pi, se); fr.append(ed);
+        }
+        kids.push(fr);
       }
+      { const bar = el("div", "bl-pub"), cs = el("select"); cs.setAttribute("aria-label", P.title + ": currency"); for (const c of [...new Set(["USD", "CAD", "EUR", D.cur])]) { const o = el("option", "", c); o.value = c; cs.append(o); } cs.value = D.cur; cs.addEventListener("change", () => { D.cur = cs.value; S.dirty[P.id] = true; draw(); });
+        const msg = el("span", "bl-msg"), go = el("button", "pl-go", "Save the price list"); go.type = "button"; go.disabled = !S.dirty[P.id];
+        go.addEventListener("click", () => { const ok = el("button", "pl-conf yes", "Publish"), no = el("button", "pl-conf", "Cancel"); ok.type = no.type = "button"; bar.replaceChildren(cs, ok, no, msg); msg.textContent = "Shown to everyone on the request form."; no.addEventListener("click", draw);
+          ok.addEventListener("click", async () => { ok.disabled = true; try { await publish(P.id); draw(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); });
+        bar.append(cs, go, msg); kids.push(bar); }
       const k = key(P.id, "_"), on = isOn(k);
-      list.append(...row(k, P.title, (plan()[0] === "trial" ? "Free for the trial" : licence ? money(licence, P.cur) + " for " + plan()[3] : "No licence price") + " · AI " + money(ai) + " per 100 messages", on, toggle(k), kids));
+      list.append(...row(k, P.title, (plan()[0] === "trial" ? "Free for the trial" : licence ? money(licence, P.cur) + (S.plan === "use" ? " for " + S.reports + " reports" : " " + plan()[3]) : "No licence price") + " · AI " + money(ai) + " per 100 messages", on, toggle(k), kids));
     }
+    const SET = { wizard: "wizard_cents", vip: "vip_cents", decipher: "deciphier_cents", env: "environment_per_use_cents" };
     const one = (id, name, cents, cur, period, note) => {
-      const k = key("x", id), on = isOn(k), c = cents / 100, amount = S.plan === "trial" && id !== "decipher" && id !== "env" ? 0 : (period === "month" ? priceFor(cents, "month") : c);
+      if (!(id in S.single)) S.single[id] = (cents / 100).toFixed(2);
+      const v = S.single[id], cc = Math.round(parseFloat(v) * 100) || 0, k = key("x", id), on = isOn(k), c = cc / 100, amount = id === "decipher" || id === "env" ? c : (S.plan === "trial" || S.plan === "use" ? 0 : period === "month" ? priceFor(cc, "month") : c);
       if (on) lines.push({ cur, label: name, amount });
-      list.append(...row(k, name, money(c, cur) + (period === "month" ? " a month" : period === "once" ? " one time" : " each setup") + (note ? " · " + note : ""), on, toggle(k), null));
+      const r = row(k, name, (period === "month" ? "a month" : period === "once" ? "one time" : "each setup") + (note ? " · " + note : ""), on, toggle(k), null, "bl-fr");
+      const ed = el("div", "bl-ed"), pi = el("input"); pi.type = "number"; pi.min = "0"; pi.step = "0.01"; pi.value = v; pi.setAttribute("aria-label", name + ": price in " + cur); pi.title = "Price in " + cur;
+      pi.addEventListener("change", () => { S.single[id] = pi.value; S.sdirty = true; draw(); }); ed.append(el("span", "bl-u", sym(cur)), pi); r[0].append(ed);
+      list.append(...r);
     };
     one("wizard", "Felixa Wizard", (prod.wizard || {}).price_cents || 0, (prod.wizard || {}).currency || "CAD", "month", (prod.wizard || {}).trial_days ? (prod.wizard.trial_days + " free days") : "");
     one("vip", "Felixa VIP", (prod.vip || {}).price_cents || 0, (prod.vip || {}).currency || "USD", "month", ((prod.vip || {}).month_limit || 0) + " analyses a month");
     one("decipher", "Decipher", st.deciphier_cents, "USD", "once", "");
     one("env", "Environment setup", st.environment_per_use_cents, "USD", "use", "");
+    { const bar = el("div", "bl-pub"), msg = el("span", "bl-msg"), go = el("button", "pl-go", "Save these prices"); go.type = "button"; go.disabled = !S.sdirty;
+      go.addEventListener("click", () => { const ok = el("button", "pl-conf yes", "Save"), no = el("button", "pl-conf", "Cancel"); ok.type = no.type = "button"; bar.replaceChildren(ok, no, msg); msg.textContent = "Changes the prices for every organization.";
+        no.addEventListener("click", draw);
+        ok.addEventListener("click", async () => { ok.disabled = true; try { const body = {}; for (const [id, f] of Object.entries(SET)) { const c = Math.round(parseFloat(S.single[id]) * 100); if (!Number.isFinite(c) || c < 0) throw new Error("Check the price of " + id + "."); body[f] = c; }
+          await api("api/price", body); S.pr = await api("api/price?days=30"); S.single = {}; S.sdirty = false; draw(); } catch (e) { msg.textContent = e.message || "Could not save."; ok.disabled = false; } }); });
+      bar.append(go, msg); list.append(bar); }
     pl.append(list); root.append(pl);
 
     /* 4. the invoice built from what is on */
@@ -113,8 +155,8 @@
     for (const l of lines) { if (!l.amount) continue; const r = el("div", "bl-row"); r.append(el("span", "bl-n", l.label), el("span", "bl-v", money(l.amount, l.cur))); ib2.append(r); }
     if (!ib2.children.length) ib2.append(el("p", "note", S.plan === "trial" ? "The trial is free: nothing to invoice." : "Nothing is priced yet. Switch a product on, or give it a price."));
     for (const [c, v] of Object.entries(bycur)) if (v) { const r = el("div", "bl-row bl-tot"); r.append(el("span", "bl-n", "Total " + c), el("span", "bl-v", money(v, c))); ib2.append(r); }
-    const mo = S.msgs / 100, aiUse = (() => { let v = 0; for (const P of products()) for (const it of P.items) if (isOn(key(P.id, "_")) && isOn(key(P.id, it.key)) && it.sec) v += per100(it.sec); return v * mo + fee100() * mo; })();
-    ib2.append(el("p", "note", "Usage is billed on what is read: about " + money(aiUse) + " a month for " + S.msgs.toLocaleString() + " messages (AI and message fee)."));
+    const mo = (S.plan === "use" ? S.reports : S.msgs / 100) * (S.plan === "year" ? 12 : 1), aiUse = (() => { let v = 0; for (const P of products()) for (const it of P.items) if (isOn(key(P.id, "_")) && it.offered && it.sec) v += per100(it.sec); return v * mo + fee100() * mo; })();
+    ib2.append(el("p", "note", S.plan === "trial" ? "Usage is free during the trial." : "Usage is billed on what is read: about " + money(aiUse) + (S.plan === "use" ? " for " + S.reports + " reports of 100 messages" : S.plan === "year" ? " a year for " + S.msgs.toLocaleString() + " messages a month" : " a month for " + S.msgs.toLocaleString() + " messages") + " (AI and message fee)."));
     inv.append(ib2);
     const send = el("div", "bl-send"), acct = el("select"); acct.setAttribute("aria-label", "Send to"); { const o0 = el("option", "", "Send to…"); o0.value = ""; acct.append(o0); for (const o of S.orgs) { const o1 = el("option", "", o.org_name); o1.value = o.org_id; acct.append(o1); } }
     const btn = el("button", "pl-go", "Send invoice"); btn.type = "button"; const msg = el("span", "bl-msg");
@@ -138,7 +180,7 @@
     const root = $("billing"); if (!root || S.pr) { if (S.pr) draw(); return; }
     try {
       const [pr, h, p, ov] = await Promise.all([api("api/price?days=30"), api("api/license/admin/options?product=hermit").catch(() => ({ items: [], currency: "USD" })), api("api/license/admin/options?product=phantom").catch(() => ({ items: [], currency: "USD" })), api("api/license/admin/overview").catch(() => ({ orgs: [] }))]);
-      S.pr = pr; S.cat = { hermit: h, phantom: p }; S.orgs = (ov.orgs || []).filter((o) => !o.removed && !o.archived); S.model = ((pr.price_list.models || [])[0] || {}).model || "";
+      S.pr = pr; S.cat = { hermit: h, phantom: p }; S.draft = { hermit: makeDraft(h), phantom: makeDraft(p) }; S.dirty = {}; S.orgs = (ov.orgs || []).filter((o) => !o.removed && !o.archived); S.model = ((pr.price_list.models || [])[0] || {}).model || "";
       draw();
     } catch (e) { if (e.message !== "signed out") root.textContent = "Could not load the prices."; }
   }

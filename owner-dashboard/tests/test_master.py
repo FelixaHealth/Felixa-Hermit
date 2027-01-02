@@ -137,6 +137,17 @@ class T(unittest.TestCase):
         self.assertTrue(any(x["action"] == "price.set" for x in store.audit_log(20)))
         store.set_settings(**store.PRICE_DEFAULTS)
 
+    def test_wizard_and_vip_prices_are_set_with_the_other_prices(self):
+        s, d, _ = self.call("POST", "/api/price", {"wizard_cents": 899, "vip_cents": 599}, self.owner)
+        self.assertEqual(s, 200)
+        p = self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]
+        self.assertEqual((p["wizard"]["price_cents"], p["vip"]["price_cents"]), (899, 599))
+        for bad in ({"wizard_cents": -1}, {"vip_cents": 10**7}, {"vip_cents": "4.99"}):
+            self.assertEqual(self.call("POST", "/api/price", bad, self.owner)[0], 400, bad)
+        store.set_settings(**store.PRICE_DEFAULTS)
+        p = self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]
+        self.assertEqual((p["wizard"]["price_cents"], p["vip"]["price_cents"]), (699, 499))
+
     def test_defaults_charge_no_margin_and_deciphier_is_15_99(self):
         self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1999)
         self.assertEqual((store.PRICE_DEFAULTS["report_markup_pct"], store.PRICE_DEFAULTS["live_markup_pct"]), (0, 0))

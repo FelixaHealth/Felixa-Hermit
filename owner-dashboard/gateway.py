@@ -938,7 +938,7 @@ def _read(h, org, target, req):
     else:
         label, engine = engine_connector.reader_for_app()
         if _testing(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
-            pick = engine_connector.tester_reader((asked.get("key") if asked.get("key") in ("claude_cli", "ollama") else "claude_cli") if wiz else asked.get("key"), asked.get("model"))          # Wizard: the Claude login unless the tester picked the Hermit engine in the app; never the word rules
+            pick = engine_connector.tester_reader((asked.get("key") if asked.get("key") in ("claude_cli", "codex_cli", "ollama") else "claude_cli") if wiz else asked.get("key"), asked.get("model"))          # Wizard: the Claude login unless the tester picked the Hermit engine in the app; never the word rules
             if pick:
                 label, engine = pick
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"

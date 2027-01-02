@@ -180,39 +180,45 @@
     if (r.standalone) return [];
     const o = r.o, again = async () => { await load(); }, has = (k) => r.needs.some((n) => n.kind === k);
     const rows = [];
-    const add = (ic, label, sub, cls, run, extra) => rows.push({ ic, label, sub, cls: cls || "", run, extra, key: label });
+    const add = (ic, label, sub, cls, run, extra, opt) => rows.push({ ic, label, sub, cls: cls || "", run, extra, key: label, ...(opt || {}) });
     if (r.pending) { const q0 = r.pending[0];
-      add(IC.check, "Approve request", "A request waits for your answer", "urg go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; });
-      add(IC.x, "Deny request", "The person is told no", "", (host, back) => ask(host, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)); }
-    if (o.state === "setup") add(IC.check, "Set up access", "Reader, functions, caps, plan and code are chosen in one window", "urg go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); });
-    if (!r.ownerOrg || o.suspended) add(o.suspended ? IC.play : IC.pause, o.suspended ? "Resume access" : "Pause access", o.suspended ? "Paused: every device is locked" : "Every device locks at its next check", o.suspended ? "need" : "", (host, back) => ask(host, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back));
-    add(IC.phone, "Devices" + (o.installs ? " · " + o.installs : ""), o.last_seen ? "Last seen " + day(o.last_seen) : "No device has opened the app yet", "", () => { if (GO) GO("devices"); });
-    add(IC.key, "New code", "Lets a person open the app: up to 5 times in 14 days", "", (host, back, row) => ask(host, "Make", async () => { const d = await post("api/license/admin/code", { org_id: o.org_id }); row.sub.textContent = "Code: " + d.code + ". Send it to the customer."; back(); }, back));
-    if (o.state === "trial") add(IC.clock, "Trial +7 days", o.trial_ends ? "Ends " + day(o.trial_ends) : "Gives the trial seven more days", has("ending") ? "need" : "", (host, back) => ask(host, "Extend", async () => { await post("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }); await again(); }, back));
-    if ((o.product || "hermit") === "hermit") add(IC.flask, "Login AI", o.testing ? "On: people may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing });
-    add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back));
-    add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); });
-    if (!r.ownerOrg) add(IC.trash, "Remove", has("removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", has("removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back));
+      add(IC.check, "Approve request", "A request waits for your answer", "urg go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }, null, { short: "Approve", direct: true });
+      add(IC.x, "Deny request", "The person is told no", "", (host, back) => ask(host, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back), null, { short: "Deny" }); }
+    if (o.state === "setup") add(IC.check, "Set up access", "Reader, functions, caps, plan and code are chosen in one window", "urg go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }, null, { short: "Set up", direct: true });
+    if (!r.ownerOrg || o.suspended) add(o.suspended ? IC.play : IC.pause, o.suspended ? "Resume access" : "Pause access", o.suspended ? "Paused: every device is locked" : "Every device locks at its next check", o.suspended ? "need" : "", (host, back) => ask(host, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back), null, { short: o.suspended ? "Resume" : "Pause" });
+    add(IC.phone, "Devices" + (o.installs ? " · " + o.installs : ""), o.last_seen ? "Last seen " + day(o.last_seen) : "No device has opened the app yet", "", () => { if (GO) GO("devices"); }, null, { short: "Devices", direct: true });
+    add(IC.key, "New code", "Lets a person open the app: up to 5 times in 14 days", "", (host, back, row) => ask(host, "Make", async () => { const d = await post("api/license/admin/code", { org_id: o.org_id }); row.sub.textContent = "Code: " + d.code + ". Send it to the customer."; row.sub.hidden = false; back(); }, back), null, { short: "Code" });
+    if (o.state === "trial") add(IC.clock, "Trial +7 days", o.trial_ends ? "Ends " + day(o.trial_ends) : "Gives the trial seven more days", has("ending") ? "need" : "", (host, back) => ask(host, "Extend", async () => { await post("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }); await again(); }, back), null, { short: "Trial +7" });
+    if ((o.product || "hermit") === "hermit") add(IC.flask, "Login AI", o.testing ? "On: people may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing }, { short: "Login AI" });
+    add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back), null, { short: r.archived ? "Restore" : "Archive" });
+    add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); }, null, { short: "Edit", direct: true });
+    if (!r.ownerOrg) add(IC.trash, "Remove", has("removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", has("removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back), null, { short: "Remove" });
     return rows;
   }
   function actionKeys(keys, panel, r, link) {
     keys.textContent = ""; panel.textContent = ""; panel.hidden = true;
     const list = actionList(r); if (!list.length) return;
-    if (link) list.unshift({ ic: IC.open, label: "Open the folder", sub: "The full page of this account", cls: "", key: "Open the folder", run: () => { location.href = "organization.html?org=" + encodeURIComponent(r.o.org_id); } });
-    const frame = el("span", "mx-acts"), btns = new Map(); let cur = null;
+    if (link) list.unshift({ ic: IC.open, label: "Open the folder", sub: "The full page of this account", cls: "", key: "Open the folder", run: () => { location.href = "organization.html?org=" + encodeURIComponent(r.o.org_id); }, short: "Open", direct: true });
+    const frame = el("div", "mx-ak"), tiles = new Map(); let cur = null, defOnly = false;
     const swOf = (on) => { const sw = el("i", "mx-asw" + (on ? " on" : "")); sw.append(el("i")); return sw; };
-    const show = (d) => {
+    const close = () => { cur = null; panel.textContent = ""; panel.hidden = true; mark(); };
+    const show = (d, def) => {                                            // the row above the info: what the key is, its state and its question; the definition unfolds only from the name
       panel.textContent = ""; const row = el("div", "mx-ar " + d.cls), b = el("button", "mx-ab"); b.type = "button";
-      const ic = el("span", "mx-aic"); ic.append(icon(d.ic)); const t = el("span", "mx-at"), sub = el("small", "", d.sub); t.append(el("b", "", d.label), sub); b.append(ic, t); row.sub = sub;
+      const ic = el("span", "mx-aic"); ic.append(icon(d.ic)); const t = el("span", "mx-at"), sub = el("small", "", d.sub); sub.hidden = !def; t.append(el("b", "", d.label), sub); b.append(ic, t); row.sub = sub;
       const host = el("span", "mx-ah"), back = () => { host.textContent = ""; if (d.extra && "sw" in d.extra) host.append(swOf(d.extra.sw)); };
-      back(); b.addEventListener("click", () => { if (host.querySelector(".mx-conf")) return; d.run(host, back, row); });
+      back(); b.addEventListener("click", () => { if (def) { close(); return; } if (!host.querySelector(".mx-conf")) d.run(host, back, row); });
       row.append(b, host); panel.append(row); panel.hidden = false;
+      return { host, back, row };
     };
-    const mark = () => { for (const [k, btn] of btns) btn.classList.toggle("open", k === cur); };
+    const mark = () => { for (const [k, t] of tiles) t.classList.toggle("open", k === cur); };
     for (const d of list) {
-      const cls = (/\burg\b/.test(d.cls) ? "urg " : /\bneed\b/.test(d.cls) ? "need " : "") + (/\bbad\b/.test(d.cls) ? "bad " : "") + (d.extra && d.extra.sw ? "on" : "");
-      const btn = ibtn(d.ic, d.label, cls.trim(), () => { if (cur === d.key) { cur = null; panel.textContent = ""; panel.hidden = true; } else { cur = d.key; show(d); } mark(); });
-      btns.set(d.key, btn); frame.append(btn);
+      const cls = (/\burg\b/.test(d.cls) ? "urg " : /\bneed\b/.test(d.cls) ? "need " : "") + (/\bbad\b/.test(d.cls) ? "bad " : "") + (/\bgo\b/.test(d.cls) ? "go " : "") + (d.extra && d.extra.sw ? "on" : "");
+      const tile = el("div", "mx-kt " + cls.trim());
+      const btn = el("button", "mx-kb"); btn.type = "button"; btn.title = d.label; btn.setAttribute("aria-label", d.label); btn.append(icon(d.ic));
+      const nm = el("button", "mx-kl", d.short || d.label); nm.type = "button"; nm.title = "What it does";
+      btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (d.direct) { close(); d.run(); return; } if (cur === d.key && !defOnly) { close(); return; } cur = d.key; defOnly = false; const p = show(d, false); mark(); d.run(p.host, p.back, p.row); });
+      nm.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (cur === d.key && defOnly) { close(); return; } cur = d.key; defOnly = true; show(d, true); mark(); });
+      tile.append(btn, nm); tiles.set(d.key, tile); frame.append(tile);
     }
     keys.append(frame);
   }
@@ -296,7 +302,7 @@
     if (jump) { d.classList.add("jump"); d.tabIndex = 0; d.setAttribute("role", "button"); d.title = "Change"; d.append(el("i", "go")); const go = () => { if (GO) GO(jump); }; d.addEventListener("click", go); d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); }
     return d;
   };
-  const PLANS = [["trial", "Trial"], ["days30", "Billing every 30 days"], ["days60", "Billing every 60 days"], ["days90", "Billing every 90 days"], ["months6", "Billing every 6 months"], ["year", "Billing every year"], ["once", "One time use"]];
+  const PLANS = [["trial", "Trial"], ["once", "Pay per use"], ["days30", "Monthly"], ["year", "Yearly"]];
   const RENEW_FOR = { month: "days30", days60: "days60", days90: "days90", months6: "months6", year: "year" };
   /* The decision of a request, made in the open row: a plan, a big gold Approve and a big Deny. The gear opens every setting (reader, limits, functions, price) for that person. */
   function decision(r) {
@@ -330,7 +336,7 @@
   }
   /* ---- the cards of one account: swipe left and right (or tap a name) ---- */
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
-  const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
+  const PERIODS = [["", "not set"], ["once", "per report"], ["month", "monthly"], ["year", "yearly"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
   const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]), CUSTOM = {};      // CUSTOM: cards a page adds to the row of cards (the folder adds its dates)
@@ -351,7 +357,7 @@
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
     const plan = el("select"); for (const [v, t] of [["", "Keep the current plan"]].concat(PLANS)) { const op = el("option", "", t); op.value = v; plan.append(op); }
     const trial = inp("number", 14, { min: "1", max: "3650" }), price = inp("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01" }), cur = curSel(o.currency || "USD");
-    const per = el("select"); for (const [v, t] of PERIODS) { const op = el("option", "", t); op.value = v; per.append(op); } per.value = o.price_period || "";
+    const per = el("select"); for (const [v, t] of (PERIODS.some((x) => x[0] === (o.price_period || "")) ? PERIODS : [...PERIODS, [o.price_period, o.price_period]])) { const op = el("option", "", t); op.value = v; per.append(op); } per.value = o.price_period || "";
     const note = el("textarea"); note.rows = 2; note.maxLength = 500; note.value = o.pay_note || ""; note.placeholder = "Shown to the customer on the locked screen";
     const tf = field("Trial days", trial), pf = field("Per", per); tf.hidden = true;
     plan.addEventListener("change", () => { tf.hidden = plan.value !== "trial"; pf.hidden = !!plan.value; });
@@ -545,7 +551,7 @@
     requestAnimationFrame(() => { track.scrollLeft = PAGE * track.clientWidth; fit(); mark(); });
     return wrap;
   }
-  function detail(r) {
+  function detail(r, bare) {
     const d = el("div", "mx-d");
     { const dec = decision(r); if (dec) d.append(dec); }
     if (r.standalone) {
@@ -554,7 +560,7 @@
       if (x.note) g.append(fact("Note", x.note));
       d.append(g); return d;
     }
-    { const keys = el("div", "okeys"), panel = el("div", "oacard"); panel.hidden = true; d.append(keys, panel); actionKeys(keys, panel, r, true); }      // the keys of the account: a tap opens what it does above the info
+    if (!bare) { const keys = el("div", "okeys"), panel = el("div", "oacard"); panel.hidden = true; d.append(keys, panel); actionKeys(keys, panel, r, true); }      // the keys of the account: a tap opens what it does above the info
     const o = r.o, g = el("div", "mx-facts");
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
@@ -587,7 +593,7 @@
     } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
   }
 
-  window.maccess = { async actionKeys(id, keys, panel) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; actionKeys(keys, panel, r); return true; }, async detail(id, holder) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return null; OPEN = r.id; const d = detail(r); if (holder) holder.r = r; return d; }, async actions(id, box) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; box.textContent = ""; drawActs(box, r, true); return true; }, card(key, label, build) { if (!CARDS.some((c) => c[0] === key)) CARDS.splice(CARDS.findIndex((c) => c[0] === "keys") + 1, 0, [key, label]); CUSTOM[key] = build; }, jump: (key) => { if (GO) GO(key); }, onchange: null, needs: () => NEED, orgs: () => ORGSTAT, async ensure() { for (let i = 0; BUSY && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); if (!LOADED) await load(); }, go(filter) { WANTF = filter; if (filter === "orgs" || filter === "people") { LIST = filter; } if (location.hash === "#access") load(); else location.hash = "#access"; }, refresh: (quiet) => load(quiet), open(name) { WANT = String(name || ""); if (location.hash === "#access") load(); else location.hash = "#access"; }, show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
+  window.maccess = { async actionKeys(id, keys, panel) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; actionKeys(keys, panel, r); return true; }, async detail(id, holder, bare) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return null; OPEN = r.id; const d = detail(r, bare); if (holder) holder.r = r; return d; }, async actions(id, box) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; box.textContent = ""; drawActs(box, r, true); return true; }, card(key, label, build) { if (!CARDS.some((c) => c[0] === key)) CARDS.splice(CARDS.findIndex((c) => c[0] === "keys") + 1, 0, [key, label]); CUSTOM[key] = build; }, jump: (key) => { if (GO) GO(key); }, onchange: null, needs: () => NEED, orgs: () => ORGSTAT, async ensure() { for (let i = 0; BUSY && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); if (!LOADED) await load(); }, go(filter) { WANTF = filter; if (filter === "orgs" || filter === "people") { LIST = filter; } if (location.hash === "#access") load(); else location.hash = "#access"; }, refresh: (quiet) => load(quiet), open(name) { WANT = String(name || ""); if (location.hash === "#access") load(); else location.hash = "#access"; }, show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
   document.addEventListener("orgs-rendered", () => { if (document.getElementById("v-master") && document.getElementById("v-master").dataset.tab === "access") load(); });
   window.addEventListener("felixa-org-removed", () => { if (LOADED) load(); });
 })();

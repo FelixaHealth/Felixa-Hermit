@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=12"><link rel="stylesheet" href="maccess.css?v=7"><link rel="stylesheet" href="prodlist.css?v=1"><link rel="stylesheet" href="billing.css?v=1"><link rel="stylesheet" href="sidemenu.css?v=31"><script src="sidemenu.js?v=29" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
+<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=12"><link rel="stylesheet" href="maccess.css?v=8"><link rel="stylesheet" href="prodlist.css?v=1"><link rel="stylesheet" href="billing.css?v=3"><link rel="stylesheet" href="sidemenu.css?v=31"><script src="sidemenu.js?v=29" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
 <header>
  <span class="badge" id="demo" hidden>Demo data</span><span class="eng" id="eng" hidden></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button>
 </header>
@@ -44,8 +44,6 @@
     <label for="p-rm">Markup on AI cost</label><div class="inp"><input id="p-rm" type="number" min="0" max="1000" step="1"><em>%</em></div><div class="inp"><input id="p-lm" type="number" min="0" max="1000" step="1" aria-label="Live markup"><em>%</em></div>
     <label for="p-r1k">Fee per 1,000 messages</label><div class="inp"><em>$</em><input id="p-r1k" type="number" min="0" max="1000" step="0.01"></div><div class="inp"><em>$</em><input id="p-l1k" type="number" min="0" max="1000" step="0.01" aria-label="Live fee per 1,000 messages"></div>
     <label for="p-min" title="For every active organization">Monthly minimum</label><div class="inp"><em>$</em><input id="p-min" type="number" min="0" max="10000" step="1"></div><span></span>
-    <label for="p-env" title="Charged once for each setup">Setup fee</label><div class="inp"><em>$</em><input id="p-env" type="number" min="0" max="1000" step="0.01"></div><span></span>
-    <label for="p-dec">Deciphier, one time</label><div class="inp"><em>$</em><input id="p-dec" type="number" min="0" max="1000" step="0.01"></div><span></span>
    </div>
    <div class="row"><button class="ibtn pri" id="p-save">Save prices</button><span class="muted" id="p-msg" role="status"></span></div></section>
  </div>
@@ -92,4 +90,4 @@
   <p class="note">Outside models from the price list. Give one to an organization in its folder (the account card called Models); each one needs its own key. Costs are per million words of input / output.</p>
   <div class="scroll"><table class="tbl" id="mpricelist"><thead><tr><th>Model</th><th>Provider</th><th class="n">Cost in / out</th><th>Used by</th></tr></thead><tbody></tbody></table></div></section>
 </div>
-</main><script src="app.js?v=4"></script><script src="master.js"></script><script src="prodlist.js?v=2"></script><script src="billing.js?v=2"></script><script src="maccess.js"></script><script src="master-pwa.js"></script><script src="master-globe.js" defer></script></body></html>
+</main><script src="app.js?v=4"></script><script src="master.js"></script><script src="prodlist.js?v=2"></script><script src="billing.js?v=5"></script><script src="maccess.js"></script><script src="master-pwa.js"></script><script src="master-globe.js" defer></script></body></html>

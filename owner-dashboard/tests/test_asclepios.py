@@ -350,6 +350,50 @@ class Clusters(unittest.TestCase):
         self.assertEqual(C._every(5, 2), [(1, 2), (3, 5)])
 
 
+class PracticeCheck(unittest.TestCase):
+    def test_a_rater_answers_the_examples_right_before_each_sitting(self):
+        import asclepios_demo as M
+        d = tempfile.mkdtemp()
+        old, A.PATH = A.PATH, os.path.join(d, "a.db")
+        try:
+            pid, who = A.add_project("Study"), "r@example.com"
+            A.add_member(pid, who)
+            first = M.next_card(who, pid)
+            self.assertEqual((first["n"], first["of"]), (1, len(M.STANDARD)))
+            self.assertFalse(M.answer(who, pid, first["card"], "n")["ok"])
+            self.assertEqual(M.next_card(who, pid)["card"], first["card"])
+            for x in M.STANDARD:
+                self.assertTrue(M.answer(who, pid, M.next_card(who, pid)["card"], x["answer"])["ok"])
+            self.assertIsNone(M.next_card(who, pid))
+            with mock.patch("time.time", return_value=time.time() + A.BREAK + 60):
+                self.assertEqual(M.next_card(who, pid)["n"], 1)               # a new sitting starts with the check
+            M.configure(pid, [])
+            self.assertEqual(M.cards(pid), [])
+            self.assertRaises(LookupError, M.answer, "x@example.com", pid, first["card"], "y")
+        finally:
+            A.PATH = old
+
+    def test_a_shared_chat_cannot_move_into_a_study(self):
+        d = tempfile.mkdtemp()
+        old, A.PATH = A.PATH, os.path.join(d, "a.db")
+        try:
+            pid = A.add_project("Study")
+            cid = A.add_chat("c", "P1: a\nP2: b")
+            with A.db() as c:
+                c.execute("UPDATE chats SET app='app-x' WHERE id=?", (cid,))
+            self.assertRaises(ValueError, A.label_chat, cid, pid)
+        finally:
+            A.PATH = old
+
+
+class PlainWords(unittest.TestCase):
+    def test_everyday_words_follow_the_standard_definition_only(self):
+        import asclepios_questions as Q
+        self.assertEqual(set(Q.PLAIN), Q.KEYS)
+        self.assertTrue(Q.plain("tension", Q.BUILTIN[0][3]))
+        self.assertIsNone(Q.plain("tension", "The owner's own wording."))
+
+
 class Notes(Base):
     def test_a_scenario_keeps_its_description_until_it_is_deleted(self):
         A.describe_scenario("Gaming lobby", "Strangers playing together.")
@@ -530,6 +574,11 @@ class Routes(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/asclepios/projects", {"name": "p"}, owner)[0], 200)
         self.assertEqual(self.call("GET", "/api/asclepios/results?a=RTR-001&b=RTR-002", headers=rater)[0], 404)
         self.assertEqual(self.call("POST", "/api/asclepios/limits", {"key": "reply", "value": 5}, rater)[0], 403)
+        s, d, _ = self.call("GET", "/api/asclepios/next", headers=rater)                          # the practice check comes first
+        self.assertTrue(d["item"]["demo"]); self.assertNotIn("answer", d["item"])
+        self.assertFalse(self.call("POST", "/api/asclepios/demo", {"project": mine, "card": d["item"]["card"], "value": "n"}, rater)[1]["ok"])
+        self.assertEqual(self.call("POST", "/api/asclepios/projects/demo", {"id": mine, "cards": []}, rater)[0], 403)
+        self.assertEqual(self.call("POST", "/api/asclepios/projects/demo", {"id": mine, "cards": []}, owner)[0], 200)
         s, d, _ = self.call("GET", "/api/asclepios/next", headers=rater)
         self.assertEqual(s, 200); self.assertEqual(d["item"]["messages"][-1]["n"], d["item"]["n"])
         self.assertEqual(self.call("GET", "/api/asclepios/chat?id=%d" % d["item"]["chat"], headers=rater)[0], 404)

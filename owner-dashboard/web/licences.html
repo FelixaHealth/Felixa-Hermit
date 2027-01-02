@@ -24,7 +24,7 @@
  <div id="orgcards" class="acards"></div>
 </section>
 
-<div class="pp-top"><nav class="pp-tabs" id="pptabs" role="tablist" aria-label="Plans and prices"><button type="button" role="tab" data-p="new" aria-selected="true">Defaults</button><button type="button" role="tab" data-p="prices" aria-selected="false">Prices</button><button type="button" role="tab" data-p="vip" aria-selected="false">VIP</button><button type="button" role="tab" data-p="history" aria-selected="false">History <span class="count" id="pphist"></span></button></nav><span id="helpslot"></span></div>
+<div class="pp-top"><nav class="pp-tabs" id="pptabs" role="tablist" aria-label="Plans and prices"><button type="button" role="tab" data-p="new" aria-selected="true">Defaults</button><button type="button" role="tab" data-p="vip" aria-selected="false">VIP</button><button type="button" role="tab" data-p="history" aria-selected="false">History <span class="count" id="pphist"></span></button></nav><span id="helpslot"></span></div>
 
 <section class="pp-p" data-p="new" id="a-settings" aria-label="What a new account starts with">
  <div class="pp-card">
@@ -49,16 +49,6 @@
  </div>
 </section>
 
-<section class="pp-p" data-p="prices" id="a-price" aria-label="Price list on the request form" hidden>
- <div class="pp-card">
-  <div class="pp-line"><h2>Price list</h2><details class="pp-i"><summary title="About the price list" aria-label="About the price list">i</summary><p class="muted">Shown to everyone on the request form. An option with no price reads "Included". New analysis is part of every plan. You set every price: nothing is filled in for you.</p></details></div>
-  <form id="priceform" novalidate>
-   <div class="pp-row"><label class="pp-f">Product<select id="pl-prod" aria-label="Product"></select></label><label class="pp-f pp-cur">Currency<select id="pl-cur" aria-label="Currency"><option>USD</option><option>CAD</option><option>EUR</option></select></label></div>
-   <div class="tablewrap"><table id="pricetable"><thead><tr><th>Option</th><th>Offered on the form</th><th>Price</th><th>Per</th></tr></thead><tbody id="pricerows"></tbody></table></div>
-   <div class="btns"><button class="primary pp-save" type="submit">Save the price list</button></div>
-  </form>
- </div>
-</section>
 
 <section class="pp-p" data-p="vip" id="a-vip" aria-label="Felixa VIP" hidden>
  <div class="pp-card">
@@ -89,10 +79,10 @@
   <div class="sd-tabs" role="tablist" aria-label="Set up"><button type="button" role="tab" data-p="plan" aria-selected="true">Plan</button><button type="button" role="tab" data-p="reader" aria-selected="false">Reader</button><button type="button" role="tab" data-p="limits" aria-selected="false">Limits</button><button type="button" role="tab" data-p="functions" aria-selected="false">Functions</button></div>
   <section class="sd-p" data-p="plan">
    <div class="grid">
-    <label>Plan<select id="sd-plan"><option value="trial">Trial</option><option value="days30">Billing every 30 days</option><option value="days60">Billing every 60 days</option><option value="days90">Billing every 90 days</option><option value="months6">Billing every 6 months</option><option value="year">Billing every year</option><option value="once">One time use</option></select></label>
+    <label>Plan<select id="sd-plan"><option value="trial">Trial</option><option value="once">Pay per use</option><option value="days30">Monthly</option><option value="year">Yearly</option></select></label>
     <label id="sd-trial-l">Trial days<input type="number" min="1" max="3650" id="sd-trial"></label>
     <label>Price<input type="number" min="0" step="0.01" id="sd-price"></label>
-    <label>Per<select id="sd-period"><option value="">not set</option><option value="month">every 30 days</option><option value="days60">every 60 days</option><option value="days90">every 90 days</option><option value="months6">every 6 months</option><option value="year">year</option><option value="once">once</option></select></label>
+    <label>Per<select id="sd-period"><option value="">not set</option><option value="once">per report</option><option value="month">monthly</option><option value="year">yearly</option></select></label>
     <label>Currency<select id="sd-cur"><option>USD</option><option>CAD</option><option>EUR</option></select></label>
    </div>
    <details class="sd-i" id="sd-hint-i" hidden><summary title="Price list" aria-label="Price list">i</summary><p class="muted" id="sd-hint"></p></details>
