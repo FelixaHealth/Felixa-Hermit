@@ -32,7 +32,7 @@ class OrgFolder(Base):
         for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
         self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actions(o.org_id, ic)", js)
         for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Payments"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
-        for extra in ('card("dates", "Dates"', 'card("engines", "Engines"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
+        for extra in ('card("dates", "Dates"', 'card("models", "Models"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
         self.assertIn("const fold = (r, title, n, list)", mjs)
         for title in ('fold(r, "Activity"', 'fold(r, "Devices"', 'fold(r, "People"', 'fold(r, "Requests"', 'fold(r, "Entries"', 'fold(r, "Purchases"', 'fold(r, "Sent"'): self.assertIn(title, mjs, title)      # long lists are always folded
 
@@ -74,7 +74,7 @@ class OrgFolder(Base):
         for here in ('id="readers"', 'id="swClaude"', 'id="swCodex"', 'id="enginelist"', 'id="plist"', 'id="c-model"'):
             self.assertIn(here, v, here)
         self.assertNotIn('id="readers"', idx[:idx.index('id="v-engine"')])
-        self.assertIn('["engine", "Engine"', menu); self.assertIn("function engines()", js); self.assertIn("engine: 'v-engine'", js)
+        self.assertIn('["engine", "Readers"', menu); self.assertIn("function engines()", js); self.assertIn("engine: 'v-engine'", js)
         self.assertNotIn("'/api/engine/switches'", read("app.js"))
 
     def test_the_organizations_button_is_loaded_on_the_home_and_the_folder_page(self):
