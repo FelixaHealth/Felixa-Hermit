@@ -2,6 +2,14 @@
    One script for both pages. It folds to icons (the choice is kept in this browser) and on a phone it is a drawer behind a Menu button.
    What it shows comes from /api/me: the owner sees Felixa Master and the Training Lab, a rater sees only the Training Lab, anyone else sees the dashboard.
    Nothing here changes what a person is allowed to do: the server still decides every request. */
+/* Bright or dark, for the whole of Master: one switch in the menu, kept in this browser. */
+(() => {
+  const KEY = "mx.dark", root = document.documentElement;
+  const dark = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const paint = () => { const d = dark(); root.classList.toggle("mx-dark", d); root.classList.toggle("mx-bright", !d); document.querySelectorAll('[data-act="theme"] .tx').forEach((t) => { t.textContent = d ? "Bright view" : "Dark view"; }); document.dispatchEvent(new CustomEvent("mxtheme", { detail: { dark: d } })); };
+  window.mxTheme = { dark, toggle() { try { localStorage.setItem(KEY, dark() ? "0" : "1"); } catch (e) { root.classList.toggle("mx-dark"); root.classList.toggle("mx-bright"); return; } paint(); }, paint };
+  paint();
+})();
 (() => {
   "use strict";
   const KEY = "hermit.menu", GKEY = "hermit.menu.groups3", root = document.documentElement;
@@ -91,7 +99,7 @@
       li.append(b, sub); ul.append(li);
     };
     for (const g of groups) { if (g.special === "orgs") mkOrgs("orgs", "Organizations", ICON.org); else if (g.special === "people") mkOrgs("people", "Personal", ICON.person); else mkGroup(g.k, g.label, g.icon, g.items, g.href, g.home); }
-    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "upd", icon: ICON.refresh, label: "Check for updates" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "theme", icon: ICON.gear, label: (window.mxTheme && window.mxTheme.dark()) ? "Bright view" : "Dark view" }, { act: "upd", icon: ICON.refresh, label: "Check for updates" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -443,6 +451,7 @@
       if (b.dataset.act === "newuser") { if (mobile()) openDrawer(false); userDialog(); return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
       if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
+      if (b.dataset.act === "theme") { window.mxTheme.toggle(); return; }
       if (b.dataset.act === "upd") { checkUpdate(b); return; }
       if (b.dataset.act === "out") { signOut(); return; }
       if (b.matches("button.hsm-i[aria-controls]")) {

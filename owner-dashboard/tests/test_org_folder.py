@@ -420,11 +420,12 @@ class AccessTab(Base):
         self.assertIn('src="felixa-master-logo.webp"', h); self.assertIn('<h1 id="mh">Felixa Master</h1>', h); self.assertNotIn("<video", h); self.assertNotIn("felixa-infinity.js", h)
         self.assertNotIn("function decode", j); self.assertIn("felixa-master-logo.webp", open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
 
-    def test_the_hermit_and_phantom_pages_are_bright_and_a_switch_makes_them_dark(self):
-        css, js, idx = read("master.css"), read("master.js"), read("index.html")
-        self.assertIn('#v-app.dark[data-app="hermit"]{--gold:#FBD509', css); self.assertIn('#v-app.dark[data-app="phantom"]{--gold:#6ee7a0', css)
-        self.assertNotIn('\n#v-app[data-app="hermit"]{', css); self.assertNotIn('\n#v-app[data-app="phantom"]{--gold:#6ee7a0', css)
-        self.assertIn('id="app-theme"', idx); self.assertIn("localStorage.getItem('mx.appdark')", js); self.assertIn("'Bright view' : 'Dark view'", js)
+    def test_master_is_bright_and_one_switch_in_the_menu_makes_all_of_it_dark(self):
+        css, js, idx, side, mac, base = read("master.css"), read("master.js"), read("index.html"), read("sidemenu.js"), read("maccess.css"), read("style.css")
+        self.assertIn('html.mx-dark #v-app[data-app="hermit"]{--gold:#FBD509', css); self.assertIn('html.mx-dark body.master{--bg:#070605', css); self.assertNotIn("#v-app.dark", css)
+        self.assertIn("html.mx-dark .mx-r{", mac); self.assertIn("html.mx-dark{--page:#15110A", base); self.assertIn("html.mx-bright{--page:#F3F1EC", base)
+        for need in ("window.mxTheme", 'localStorage.getItem(KEY) === "1"', 'act: "theme"', 'window.mxTheme.toggle()', '"Bright view" : "Dark view"'): self.assertIn(need, side, need)
+        self.assertIn('id="app-theme"', idx); self.assertIn("window.mxTheme.toggle()", js); self.assertNotIn("mx.appdark", js)
 
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)

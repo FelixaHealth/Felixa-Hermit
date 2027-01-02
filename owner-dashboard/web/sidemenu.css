@@ -195,3 +195,4 @@ header .hback:hover,header .hback:focus-visible{background:#ffffff26}
 .hsm-tabs a{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(150,105,15,.3);background:#fff;color:#6f675e;font:600 14px/1 inherit;text-decoration:none;white-space:nowrap}.hsm-tabs a[aria-current=page]{color:#a8680a;border-color:#a8680a;background:#fff3d9}
 .hsm-tabs{overflow:visible;gap:4px;margin-right:6px}.hsm-tabs a{flex:1 1 auto;min-width:0;justify-content:center;padding:0 7px;font-size:13px}
 .hsm-tabs{margin-left:12px}
+html.mx-dark .hsm-tabs a{background:#17140f;border-color:rgba(255,194,26,.3);color:#b3a995}html.mx-dark .hsm-tabs a[aria-current=page]{background:#2a2110;color:#ffc21a;border-color:#ffc21a}
