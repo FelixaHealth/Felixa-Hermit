@@ -9,7 +9,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d === undefined || o.d === "" ? "" : ` data-d="${esc(String(o.d))}"`}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -39,7 +39,9 @@ async function loadRate() {
   const here = S.view === "project" && S.project !== null ? "?project=" + S.project : "";
   draft(S.st.done < S.st.total || S.st.clusters ? (await api("next" + here)).item : null);
 }
-const rating = () => !S.st || !S.st.owner || S.view === "rate" || (S.view === "project" && S.pane === "rate");
+/* A collaborator: not the owner, on at least one project's team. */
+const team = () => !!(S.st && !S.st.owner && Object.keys(S.st.team || {}).length);
+const rating = () => !S.st || (!S.st.owner && (!team() || S.view === "rate")) || S.view === "rate" || (S.view === "project" && S.pane === "rate");
 async function loadResults() {
   const rated = S.admin.people.filter((p) => p.rated).map((p) => p.rater_id);
   if (!rated.includes(S.pick[0])) S.pick[0] = rated[0] || null;
@@ -52,8 +54,10 @@ async function loadResults() {
   if (scope === "") S.bars = await Promise.all(S.admin.projects.filter((p) => p.kind !== "finetune").map(async (p) => ({ name: p.name, v: headline(await get(p.id)) })));
 }
 async function loadTab() {
+  if (!S.st) S.st = await api("state");
   if (rating()) await loadRate();
-  if (!S.st.owner) return;
+  if (!S.st.owner && !team()) return;
+  if (team() && S.view === "rate") return;
   S.admin = await api("admin"); S.confirm = null;
   const results = S.view === "results" || (S.view === "project" && S.pane === "results");
   if ((S.view === "home" && !S.fine) || results) S.cal = (await api("calendar")).sittings;
@@ -377,7 +381,7 @@ function scenarioHTML(space) {
   const train = S.training === space.id
     ? `<div class="row line"><span class="grow">${space.train ? `Remove ${space.sent} from training?` : fine ? "Licence checked?" : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}</div>`
     : toggle("train", "Finetune", "brain", space.train, false, space.train ? "Switch off" : "Switch on") + (space.train ? `<div class="row wrap"><span class="lbl">Trains</span>${S.admin.sets.filter((x) => space.signals.includes(x.id)).map((x) => btn("part", esc(famName(x)), { d: x.id, on: !space.skip.includes(x.id) })).join("")}</div>` : "") + (space.sent ? `<p class="meta">${space.sent} rows ready for training</p>` : "");
-  return `${rows}${fine ? "" : toggle("play", "Gamify", "play", space.play, space.started, space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on")}${train}`;
+  return `${rows}${fine ? "" : toggle("play", "Gamify", "play", space.play, space.started, space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on")}${team() ? "" : train}`;
 }
 function chatsHTML(space) {
   const f = S.f, used = Object.values(S.f).some((v) => v !== ""), chats = shownChats();
@@ -391,7 +395,7 @@ const inviteText = (x) => `Hello${x.name ? " " + x.name : ""},\n\nYou are invite
 function sentHTML() {
   const x = S.sent;
   if (!x) return "";
-  if (!x.link) return `<p class="meta" role="status">Invitation sent to ${esc(x.email)}</p>`;
+  if (!x.link) return `<p class="meta" role="status">${x.mail && x.mail !== "sent" ? `The e-mail to ${esc(x.email)} did not go. The owner can send it.` : `Invitation sent to ${esc(x.email)}`}</p>`;
   return `<div class="stack line"><b>Invitation for ${esc(x.name || x.email)}</b><span class="sub">The e-mail did not go. Send this message yourself.</span><textarea readonly aria-label="The invitation message">${esc(inviteText(x))}</textarea>
   <div class="row"><a class="b" title="Open in my e-mail app" aria-label="Open in my e-mail app" href="mailto:${encodeURIComponent(x.email).replace(/%40/g, "@")}?subject=${encodeURIComponent("Your invitation to rate")}&amp;body=${encodeURIComponent(inviteText(x))}">${icon("mail")}</a>${btn("copytext", icon("copy"), { title: "Copy the message" })}<span class="grow"></span>${btn("sentdone", icon("check"), { title: "Done" })}</div></div>`;
 }
@@ -414,7 +418,7 @@ function ratersHTML(space) {
     ${x.sittings.length ? `<table><tr><th>In</th><th>Out</th><th>Time</th><th>Msg</th></tr>${x.sittings.map((t) => `<tr><td>${when(t.start)}</td><td>${hm(t.end)}</td><td>${dur(t.secs)}</td><td>${t.messages}</td></tr>`).join("")}</table>` : ""}
     ${x.notes.map((n) => `<p class="def"><b>${n.kind} · ${esc(n.title)} ${n.n || ""}</b> ${esc(n.text)}</p>`).join("")}</div>`;
   }).join("");
-  return `${add}${sentHTML()}${stats}${rows}${space ? "" : `<div class="row"><span class="meta grow">${esc(S.mailed || "")}</span>${btn("testmail", icon("mail"), { title: "Send me a test e-mail" })}</div>`}`;
+  return `${team() && S.st.team[space.id] !== "full" ? "" : add + sentHTML()}${stats}${rows}${space ? "" : `<div class="row"><span class="meta grow">${esc(S.mailed || "")}</span>${btn("testmail", icon("mail"), { title: "Send me a test e-mail" })}</div>`}`;
 }
 /* The owner's examples for the practice check. */
 const demoCards = (pid) => { const p = S.admin.projects.find((x) => x.id === pid), keys = new Set(p.asked.map((q) => q[0])); return (p.demo || S.admin.demoStandard).filter((x) => keys.has(x.key)); };
@@ -444,12 +448,16 @@ function clustersHTML(space) {
   ${e.rule === "hand" ? "" : S.confirm === "clmake" ? `<div class="row"><span class="grow">Replace the clusters?</span>${btn("clmake", icon("check"), { title: "Replace" })}${btn("cancel", icon("close"), { title: "Cancel" })}</div>` : `<div class="row">${chats.some((c) => c.clusters) ? btn("ask", "Make clusters", { d: "clmake" }) : btn("clmake", "Make clusters", { ready: true })}</div>`}`;
   return `${setup}${chats.map((c) => `<div class="row line"><span class="grow cut">${esc(c.title)}</span><span class="meta">${c.n} msg</span><input type="text" class="crange" data-chat="${c.id}" value="${esc(c.clusters)}" placeholder="1-8, 9-15" aria-label="Clusters of ${esc(c.title)}"${fixed ? " disabled" : ""}></div>`).join("")}`;
 }
-const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["clusters", "Clusters"], ["practice", "Practice"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"]];
+const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["clusters", "Clusters"], ["practice", "Practice"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"], ["team", "Team"]];
 function projectHTML() {
   const space = S.admin.projects.find((p) => p.id === S.project);
   if (!space) return back("No project") + chatsHTML(null);
-  const body = { scenario: scenarioHTML, signals: signalsHTML, definitions: definitionsHTML, questions: questionsHTML, clusters: clustersHTML, practice: practiceHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML }[S.pane](space);
-  return `${back(space.name)}<nav class="row tabs">${PANES.map(([k, l]) => btn("pane", l, { d: k, on: S.pane === k })).join("")}</nav>${body}`;
+  const body = { scenario: scenarioHTML, signals: signalsHTML, definitions: definitionsHTML, questions: questionsHTML, clusters: clustersHTML, practice: practiceHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML, team: teamHTML }[S.pane](space);
+  const mine = team() ? S.st.team[space.id] : "";
+  const panes = team() ? PANES.filter(([k]) => k !== "rate") : PANES;
+  /* A collaborator who views changes nothing; one with full access changes this project, never the shared library. */
+  const shown_ = mine === "view" && !["team", "results", "raters"].includes(S.pane) ? `<fieldset class="ro" disabled>${body}</fieldset>` : body;
+  return `${back(space.name)}<nav class="row tabs">${panes.map(([k, l]) => btn("pane", l, { d: k, on: S.pane === k })).join("")}</nav><div class="stack${mine ? " collab " + mine : ""}">${shown_}</div>`;
 }
 const LIMIT_HELP = {
   reply: "A tense message counts as the start of tension when another person answers it with tension within this many messages.",
@@ -501,10 +509,32 @@ function calendarHTML() {
   ${list.map((x) => `<div class="row line"><span class="who" title="${esc(x.email)}">${esc(x.rater_id)}</span><span class="grow">${new Date(x.start * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · ${hm(x.start)}–${hm(x.end)}</span><span class="meta">${dur(x.secs)} · ${x.messages} msg</span></div>`).join("")}</div>`;
 }
 
+/* A collaborator's home: their projects, each marked with a pencil for full access or an eye for view. */
+function teamHomeHTML() {
+  const rows = S.admin.projects.map((p) => row({ id: p.id,
+    body: `${chip(initial(p.name), pColor(p))}<button type="button" class="open grow" data-act="project" data-d="${p.id}"><b>${esc(p.name)}</b><span class="sub">${sumOf(countOf(p.id))}</span></button>`,
+    right: `<span class="meta" title="${S.st.team[p.id] === "full" ? "Full access" : "View"}">${icon(S.st.team[p.id] === "full" ? "edit" : "eye")}</span>` })).join("");
+  return `<div class="row head"><h1 class="grow">Research Lab</h1>${S.st.total ? btn("view", icon("check"), { d: "rate", title: "Rate" }) : ""}</div>${rows}`;
+}
+/* The team: who works on the project with the owner, and everyone's notes. */
+function teamHTML(space) {
+  const t = space.team || { members: [], notes: [] }, owner = S.st.owner;
+  const people = !owner ? "" : `${t.members.map((m, i) => row({ id: m.email, del: { key: "tm" + i, act: "tmdel", d: m.email, ask: "Remove access?" },
+    body: `${chip(initial(m.name || m.email), "p" + (i % 5))}<span class="grow" title="${esc(m.email)}"><b>${esc(m.name || m.email)}</b></span>`,
+    right: btn("tmrole", icon(m.role === "full" ? "edit" : "eye"), { d: (m.role === "full" ? "view:" : "full:") + m.email, title: m.role === "full" ? "Full access: switch to view" : "View: switch to full access" }) })).join("")}
+  <div class="row">${field("tmname", S.tmname || "", { label: "Name", ph: "Name" })}</div>
+  <div class="row">${field("tmemail", S.tmemail || "", { type: "email", label: "E-mail (the invitation goes here)", ph: "E-mail" })}${btn("tmadd", icon("eye"), { d: "view", title: "Invite to view" })}${btn("tmadd", icon("edit"), { d: "full", title: "Invite with full access" })}</div>${sentHTML()}`;
+  const notes = t.notes.map((n) => row({ id: n.id, del: n.mine || owner ? { key: "nt" + n.id, act: "ntdel", d: n.id } : null,
+    body: `<span class="grow"><b>${esc(n.by)}</b> <span class="meta">${when(n.ts)}</span><span class="sub note">${esc(n.text)}</span></span>`,
+    right: owner && n.mine ? btn("ntshare", icon("eye"), { d: n.id, on: n.shared, title: n.shared ? "Shared with collaborators: tap to hide" : "Only you: tap to share" }) : "" })).join("");
+  return `${people}<div class="row"><textarea id="ntext" rows="2" maxlength="2000" placeholder="Note" aria-label="Note">${esc(S.ntext || "")}</textarea>${btn("ntadd", icon("plus"), { title: "Add the note" })}</div>${notes}`;
+}
 function screen() {
   if (!S.st) return "";
-  if (!S.st.owner) return `<h1>Research Lab</h1>${rateHTML()}`;
+  if (team() && S.view === "rate") return back("Rate") + rateHTML();
+  if (!S.st.owner && !team()) return `<h1>Research Lab</h1>${rateHTML()}`;
   if (!S.admin) return "";
+  if (team() && S.view !== "project") return teamHomeHTML();
   if (S.view === "project") return projectHTML();
   if (S.view === "results") return back("Results") + scopeRow() + resultsHTML(null);
   if (S.view === "db") return dbHTML();
@@ -607,7 +637,7 @@ const ACT = {
   addproject: async () => { await api("projects", { name: S.name }); S.name = ""; await loadTab(); },
   invite: async () => {
     const email = S.email.trim(), name = S.pname.trim(), ids = S.view === "project" ? [S.project] : S.chosen;
-    for (const id of ids) { const out = await api("invite", { id, email, name }); S.sent = { email, name, link: out.link, project: S.admin.projects.find((p) => p.id === id).name }; if (out.link) break; }
+    for (const id of ids) { const out = await api("invite", { id, email, name }); S.sent = { email, name, link: out.link, mail: out.mail, project: S.admin.projects.find((p) => p.id === id).name }; if (out.link) break; }
     S.email = S.pname = ""; S.chosen = []; await loadTab();
   },
   choose: (d) => { S.chosen = S.chosen.includes(+d) ? S.chosen.filter((x) => x !== +d) : [...S.chosen, +d]; },
@@ -620,6 +650,16 @@ const ACT = {
   filters: () => { S.showF = !S.showF; },
   clear: () => { S.f = NOFILTER(); },
   adding: () => { S.adding = !S.adding; },
+  tmadd: async (d) => {
+    const email = (S.tmemail || "").trim(), name = (S.tmname || "").trim(), p = S.admin.projects.find((x) => x.id === S.project);
+    const out = await api("team/add", { id: S.project, email, name, role: d });
+    S.sent = { email, name, link: out.link, project: p.name }; S.tmemail = S.tmname = ""; await loadTab();
+  },
+  tmrole: async (d) => { const i = d.indexOf(":"); await api("team/role", { id: S.project, email: d.slice(i + 1), role: d.slice(0, i) }); await loadTab(); },
+  tmdel: async (d) => { await api("team/remove", { id: S.project, email: d }); await loadTab(); },
+  ntadd: async () => { await api("note", { project: S.project, text: S.ntext }); S.ntext = ""; await loadTab(); },
+  ntshare: async (d) => { const n = S.admin.projects.find((x) => x.id === S.project).team.notes.find((x) => x.id === +d); await api("note/share", { project: S.project, id: +d, on: !n.shared }); await loadTab(); },
+  ntdel: async (d) => { await api("note/delete", { project: S.project, id: +d }); await loadTab(); },
   pickinv: async () => {
     const f = S.pick;
     if (/\.(txt|csv)$/i.test(f.name) && /^\s*(d\d+\s+)?(\d{1,2}:\d\d\s+)?[A-Z]{1,6}\d{0,2}(\s+[>#]\d+)*\s*:/.test(await f.text())) { S.pick = null; S.adding = true; S.form.text = await f.text(); S.form.title = f.name.replace(/\.[^.]*$/, "").slice(0, 60); }
@@ -657,6 +697,9 @@ async function run(el) {
 /* Typing keeps its place: only the button that waits for the text is switched on, the page is not redrawn. */
 function onInput(e) {
   const t = e.target, go = (act, ok) => { const b = document.querySelector(`[data-act="${act}"]`); if (b) { b.disabled = !ok; b.classList.toggle("ready", !!ok); } };
+  if (t.id === "tmname") S.tmname = t.value;
+  if (t.id === "tmemail") S.tmemail = t.value;
+  if (t.id === "ntext") S.ntext = t.value;
   if (t.id === "mt") S.mc.text = t.value;
   if (t.id === "mk") S.mc.key = t.value;
   if (t.id === "mw") S.mc.why = t.value;

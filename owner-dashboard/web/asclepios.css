@@ -146,6 +146,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 ul.def li.not{list-style:"✕  ";color:#a53416;font-weight:600}
 :root[data-theme="dark"] ul.def li.not{color:#ff9a7d}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) ul.def li.not{color:#ff9a7d}}
+fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:inherit}
+fieldset.ro .trash,fieldset.ro .grip,.collab [data-act=newlink],.collab [data-act=unsent],.collab [data-act=train],.collab [data-act=newq],.collab [data-act=editq],.collab [data-act=lockq],.collab [data-act=plock],.collab [data-act=addscen],.collab #scen,.collab .family .trash,.collab .family .grip,.collab [data-list=scenarios] .trash,.collab [data-list=scenarios] .grip,.collab.view .trash{display:none}
+#ntext{min-height:0}
+.sub.note{white-space:pre-wrap;overflow-wrap:anywhere}
 .filen{font-weight:700;font-size:14px}
 .rule{width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
 a.b{display:inline-flex;align-items:center;justify-content:center;flex:none}
