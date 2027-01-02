@@ -229,3 +229,4 @@ html.mx-dark .mx-chip{background:linear-gradient(180deg,#2c2416,#17140f);color:#
 .mx-bmore.open .mx-foldc{transform:rotate(180deg)}.mx-bmore{margin:0}
 .mx-chip{padding:0 10px;font-size:12.5px}.mx-chips{gap:5px}.mx-bpl .mx-chips{flex:1 1 100%}
 .mx-xrow{display:flex;justify-content:flex-end;gap:6px;padding:8px 2px 2px}.mx-xp{height:30px}
+.okeys-a{margin:2px 0 4px}.okeys-a .mx-ak{justify-content:flex-start;gap:6px}.okeys-a .mx-kt{flex:0 0 46px}.okeys-a .mx-kb{height:38px}
