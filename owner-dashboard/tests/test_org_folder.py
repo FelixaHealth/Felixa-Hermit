@@ -332,7 +332,7 @@ class AccessTab(Base):
     def test_the_icons_of_an_account_sit_at_its_name_and_every_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
         self.assertNotIn("mx-cardacts", mjs); self.assertNotIn('["codes", "Codes"]', mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
-        for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(acts, r.archived ? "Restore" : "Archive"', 'ask(acts, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
+        for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(host, r.archived ? "Restore" : "Archive"', 'ask(host, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
 
     def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")

@@ -93,3 +93,16 @@ input[type=checkbox]{accent-color:#f7a21b}
 
 .pp-tabs button{padding:0 12px;font-size:15px}.pp-tabs{flex-wrap:nowrap}#helpslot{flex:none}
 @media(max-width:640px){.pp-tabs{gap:4px}.pp-tabs button{padding:0 10px;font-size:14px;height:44px}}
+/* one look with the rest of Master: cream cards with a gold edge, slick keys, small gold info marks */
+.pp-card{background:linear-gradient(180deg,#fffdf6,#f8f2e2);border:1px solid rgba(255,194,26,.45);border-radius:14px;box-shadow:0 2px 0 rgba(150,105,20,.14)}
+.pp-card h2{font-size:18px}
+.pp-tabs button{border:1px solid rgba(255,194,26,.55);background:linear-gradient(180deg,#fffdf6,#f3e9d2);box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(150,105,20,.3)}
+.pp-tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffd166,#f7a21b);border-color:#c98410;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #b9730a}
+.pp-i summary{width:20px;height:20px;border-color:rgba(255,194,26,.6);color:#b36b00;font-size:11px;opacity:.85}.pp-i summary:hover,.pp-i[open] summary{opacity:1;background:rgba(255,194,26,.14)}
+.pp-switch input{accent-color:#f7a21b}
+.pp-f select,.pp-f input{border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);box-shadow:0 2px 0 rgba(150,105,20,.12)}
+html.mx-dark .pp-card{background:linear-gradient(180deg,#221c12,#17140f);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+html.mx-dark .pp-tabs button{background:linear-gradient(180deg,#2c2416,#17140f);color:#ffd166;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 3px 0 rgba(0,0,0,.6)}
+html.mx-dark .pp-tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffd166,#f7a21b);color:#1a1204}
+html.mx-dark .pp-i summary{color:#ffd166}
+html.mx-dark .pp-f select,html.mx-dark .pp-f input{background:linear-gradient(180deg,#221c12,#17140f);color:#f6f1e6}
