@@ -349,7 +349,7 @@
     const file = (location.pathname.split("/").pop() || "index.html");
     if (!owner || !["licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"].includes(file) || document.querySelector(".hsm-tabs, #ptabs")) return;
     const nav = document.createElement("nav"); nav.className = "hsm-tabs"; nav.setAttribute("aria-label", "Master");
-    for (const [t, h] of [["Overview", "./#master"], ["Access", "./#access"], ["Organizations", "./#orgs"], ["Engine", "./#engine"], ["Billing", "./#money"], ["Keys", "keys.html"]]) { const a = document.createElement("a"); a.href = h; a.textContent = t; if (h === file) a.setAttribute("aria-current", "page"); nav.append(a); }
+    for (const [t, h] of [["Overview", "./#master"], ["Access", "./#access"], ["Organizations", "./#orgs"], ["Engine", "./#engine"], ["Billing", "./#money"], ["Keys", "keys.html"]]) { const a = document.createElement("a"); a.href = h; if (t === "Organizations") { a.innerHTML = '<span class="lg">Organizations</span><span class="sh">Orgs</span>'; a.title = t; } else a.textContent = t; if (h === file) a.setAttribute("aria-current", "page"); nav.append(a); }
     const hd = document.querySelector("body > header"); if (hd) hd.after(nav); else document.body.prepend(nav);
   }
   async function signOut() {

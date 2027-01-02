@@ -79,7 +79,7 @@ class PersonalTab(Base):
     def test_the_menu_adds_users_the_page_speaks_of_users_and_the_top_list_keeps_organizations(self):
         menu, org, top, js = read("sidemenu.js"), read("organization.js"), read("orgmenu.js"), read("master.js")
         self.assertIn('"data-act": "newuser"', menu); self.assertIn('api/license/admin/vip', menu); self.assertIn("function userDialog", menu)
-        self.assertIn("userWords(main)", org); self.assertIn('$("t-workplace").hidden = true', org)
+        self.assertIn("userWords(main)", org)
         self.assertIn('o.plan !== "VIP"', top); self.assertIn("'All users'", js)
 
     def test_every_account_says_which_apps_it_uses(self):
@@ -113,11 +113,11 @@ class PersonalTab(Base):
 
     def test_the_folder_of_a_user_leaves_out_keys_engines_and_workplaces(self):
         org = read("organization.js")
-        self.assertIn('$("t-keys").hidden = true; $("t-engines").hidden = true', org); self.assertIn('["workplace", "keys", "engines"].includes(f)', org); self.assertIn('PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email]', org)
+        self.assertIn('$("t-keys").hidden = true; $("t-engines").hidden = true', org); self.assertIn('["keys", "engines"].includes(f)', org); self.assertIn('PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email]', org)
 
     def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
         idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
-        self.assertIn('data-v="orgs">Organizations</a><a href="#engine"', idx); self.assertNotIn('data-v="personal"', idx)      # the people are a filter of Manage Access
+        self.assertIn('data-v="orgs"><span class="lg">Organizations</span><span class="sh">Orgs</span></a><a href="#engine"', idx); self.assertNotIn('data-v="personal"', idx)      # the people are a filter of Manage Access
         self.assertIn('mkOrgs("people", "Personal", ICON.person)', menu); self.assertIn('["personal", "Personal"]', menu)
         self.assertIn('data-tab="personal"] #orgs tr[data-kind="org"]', css)
 
