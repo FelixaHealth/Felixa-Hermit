@@ -155,11 +155,9 @@ class Projects(Base):
         x = A.labelled()[0]
         self.assertEqual({k: x[k] for k in ("project", "day", "kind", "env", "n", "speakers", "start", "minutes")},
                          {"project": pid, "day": "2026-03-01", "kind": "voice", "env": "lunar analogue", "n": 5, "speakers": 2, "start": "09:00", "minutes": 360})
-        with self.assertRaises(ValueError):
-            A.delete_project(pid)
-        A.label_chat(cid, 0, "", "text", "office")
-        A.delete_project(pid)
-        self.assertEqual((A.projects(), A.labelled()[0]["env"]), ([], "office"))
+        A.label_chat(cid, pid, "", "text", "office")
+        A.delete_project(pid)                                    # the study goes, its chat stays in the database
+        self.assertEqual((A.projects(), A.labelled()[0]["project"], A.labelled()[0]["env"]), ([], 0, "office"))
         for bad in ((0, "1 March", "text", ""), (0, "", "video", "")):
             with self.assertRaises(ValueError):
                 A.label_chat(cid, *bad)
@@ -614,6 +612,43 @@ class Routes(unittest.TestCase):
         self.assertIn("unsent", people[0])
         self.assertEqual(self.call("POST", "/api/asclepios/file", {}, owner)[0], 400)          # only a file body is taken
         self.assertEqual(self.call("POST", "/api/asclepios/file", {}, rater)[0], 403)
+
+    def test_a_collaborator_reaches_their_project_only(self):
+        owner = self.sign_in("asc-owner@example.com")
+        mine, other = A.add_project("Team study"), A.add_project("Other study")
+        A.add_chat("theirs", "P1: a\nP2: b", mine); A.add_chat("secret", "P1: c\nP2: d", other)
+        import asclepios_team as W, mailout
+        real = mailout.send
+        mailout.send = lambda *a, **k: "outbox"
+        try:
+            s, d, _ = self.call("POST", "/api/asclepios/team/add", {"id": mine, "email": "co@example.com", "role": "full"}, owner)
+            self.assertEqual(s, 200)
+            _, _, r = self.call("POST", "/api/asclepios/join/use", {"token": d["link"].split("?t=")[1]})
+        finally:
+            mailout.send = real
+        co = {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
+        self.assertRaises(ValueError, A.add_member, mine, "co@example.com")
+        self.assertEqual(self.call("GET", "/research.html", headers=co)[0], 200)
+        data = self.call("GET", "/api/asclepios/admin", headers=co)[1]
+        self.assertEqual(([p["name"] for p in data["projects"]], [c["title"] for c in data["chats"]]), (["Team study"], ["theirs"]))
+        self.assertIsNone(self.call("GET", "/api/asclepios/next", headers=co)[1]["item"])          # they read results, so rate nothing
+        self.assertEqual(self.call("GET", "/api/asclepios/raters?space=%d" % other, headers=co)[0], 404)
+        for path, body in (("chats", {"project": other, "invented": True, "text": "P1: a\nP2: b"}), ("invite", {"id": other, "email": "x@example.com"}), ("projects", {"name": "n"}),
+                           ("sets/question", {"id": 0}), ("projects/train", {"id": mine}), ("raters/link", {"email": "x@example.com"}), ("team/add", {"id": mine, "email": "z@example.com", "role": "full"})):
+            self.assertEqual(self.call("POST", "/api/asclepios/" + path, body, co)[0], 403, path)
+        self.assertEqual(self.call("POST", "/api/asclepios/projects/play", {"id": mine, "on": True}, co)[0], 200)
+        self.assertNotIn("link", self.call("POST", "/api/asclepios/invite", {"id": mine, "email": "new-rater@example.com"}, co)[1])
+        self.assertEqual(self.call("POST", "/api/asclepios/note", {"project": other, "text": "x"}, co)[0], 404)
+        self.assertEqual(self.call("POST", "/api/asclepios/note", {"project": mine, "text": "from co"}, co)[0], 200)
+        self.call("POST", "/api/asclepios/note", {"project": mine, "text": "private"}, owner)
+        self.assertEqual([n["text"] for n in W.notes(mine, "co@example.com", False)], ["from co"])
+        private = next(n for n in W.notes(mine, "", True) if n["text"] == "private")
+        self.call("POST", "/api/asclepios/note/share", {"project": mine, "id": private["id"], "on": True}, owner)
+        self.assertEqual(len(W.notes(mine, "co@example.com", False)), 2)
+        self.call("POST", "/api/asclepios/team/role", {"id": mine, "email": "co@example.com", "role": "view"}, owner)
+        self.assertEqual(self.call("POST", "/api/asclepios/projects/play", {"id": mine, "on": False}, co)[0], 403)
+        self.call("POST", "/api/asclepios/team/remove", {"id": mine, "email": "co@example.com"}, owner)
+        self.assertNotEqual(self.call("GET", "/api/asclepios/admin", headers=co)[0], 200)
 
     def test_invitation_link_and_emailed_code(self):
         import asclepios_join as J, mailout, store

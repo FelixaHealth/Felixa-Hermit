@@ -48,7 +48,7 @@
       const nm = el("div", "pl-n"); nm.append(el("b", "", name), el("small", "", sub));
       const host = el("span", "pl-act");
       const draw = () => {
-        host.textContent = ""; const b = el("button", "pl-sw" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "switch"); b.setAttribute("aria-checked", String(on)); b.title = sw.title || (on ? "Switch off" : "Switch on"); b.setAttribute("aria-label", name + (on ? ": on" : ": off"));
+        host.textContent = ""; const b = el("button", "pl-sw" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "switch"); b.setAttribute("aria-checked", String(on)); b.title = sw.title || (on ? "Off" : "On"); b.setAttribute("aria-label", name + (on ? ": on" : ": off"));
         b.innerHTML = "<i></i>";
         if (!sw.fn) { b.disabled = true; b.title = sw.title || ""; } else b.addEventListener("click", () => { say(""); ask(host, sw.ask, () => run(sw.fn, sw.ok), draw); });
         host.append(b);
@@ -62,23 +62,23 @@
     if (wiz) {
       const fns = (o.wizard_functions || []).map((f) => ({ key: f.key, label: f.label, description: f.description })), have = o.wizard || {}, any = fns.some((f) => f.key !== "analysis" && have[f.key] !== false);
       const all = (v) => Object.fromEntries(fns.filter((f) => f.key !== "analysis").map((f) => [f.key, v]));
-      row("Wizard", "This is a Wizard account", any, { ask: any ? "Switch off" : "Switch on", fn: () => ctx.post("api/license/admin/wizard", { org_id: o.org_id, switches: all(!any) }), ok: "Saved." }, functions(fns, have, "", (b) => ctx.post("api/license/admin/wizard", { org_id: o.org_id, switches: b })));
+      row("Wizard", "This is a Wizard account", any, { ask: any ? "Off" : "On", fn: () => ctx.post("api/license/admin/wizard", { org_id: o.org_id, switches: all(!any) }), ok: "Saved." }, functions(fns, have, "", (b) => ctx.post("api/license/admin/wizard", { org_id: o.org_id, switches: b })));
     } else {
       const by = Object.fromEntries((fnCat.items || []).map((i) => [i.key, i])), keys = prod.feature_keys || Object.keys(o.features || {}), have = o.features || {};
       const items = keys.map((k) => by[k] || { key: k, label: LABEL[k] || k }), any = keys.some((k) => k !== "analysis" && have[k] !== false);
       const allv = (v) => Object.fromEntries(keys.filter((k) => k !== "analysis").map((k) => [k, v]));
-      row(prod.name || "Felixa Hermit", "The main product of this account", any, { ask: any ? "Switch off" : "Switch on", fn: () => ctx.post("api/license/admin/set", { org_id: o.org_id, features: allv(!any) }), ok: "Saved." }, functions(items, have, fnCat.currency || o.currency, (b) => ctx.post("api/license/admin/set", { org_id: o.org_id, features: b })));
+      row(prod.name || "Felixa Hermit", "The main product of this account", any, { ask: any ? "Off" : "On", fn: () => ctx.post("api/license/admin/set", { org_id: o.org_id, features: allv(!any) }), ok: "Saved." }, functions(items, have, fnCat.currency || o.currency, (b) => ctx.post("api/license/admin/set", { org_id: o.org_id, features: b })));
     }
     /* 2. Phantom */
     if (!wiz && pid === "hermit" && !ctx.personal) {
       const pc = phantomOn ? await cat("phantom") : null;
       const fold = phantomOn ? functions(pc.items || [], o.phantom_features || {}, pc.currency || o.currency, (b) => ctx.post("api/license/admin/phantom", { org_id: o.org_id, switches: b })) : el("p", "pl-note", "Switch Phantom on to choose its functions.");
-      row("Felixa Phantom", "Added on its own", phantomOn, { ask: phantomOn ? "Switch off" : "Switch on", fn: () => ctx.post("api/addons", { org_id: o.org_id, addon: "phantom", enabled: !phantomOn }), ok: "Saved." }, fold);
+      row("Felixa Phantom", "Added on its own", phantomOn, { ask: phantomOn ? "Off" : "On", fn: () => ctx.post("api/addons", { org_id: o.org_id, addon: "phantom", enabled: !phantomOn }), ok: "Saved." }, fold);
     }
     /* 2b. Environment setup, an optional add-on: off until it is switched on */
     { let env = { enabled: false, searches: 0, cents: 0 }, cur = "USD";
       try { const pr = await ctx.get("api/price?days=30"); cur = (pr.billing && pr.billing.currency) || cur; const b = ((pr.billing || {}).organizations || []).find((x) => x.id === o.org_id); if (b && b.environment) env = b.environment; } catch (e) { /* the row still shows its switch */ }
-      row("Environment setup", env.enabled ? env.searches + " searches · " + (env.cents / 100).toFixed(2) + " " + cur : "Optional add-on", env.enabled, { ask: env.enabled ? "Switch off" : "Switch on", fn: () => ctx.post("api/addons", { org_id: o.org_id, addon: "environment", enabled: !env.enabled }), ok: "Saved." },
+      row("Environment setup", env.enabled ? env.searches + " searches · " + (env.cents / 100).toFixed(2) + " " + cur : "Optional add-on", env.enabled, { ask: env.enabled ? "Off" : "On", fn: () => ctx.post("api/addons", { org_id: o.org_id, addon: "environment", enabled: !env.enabled }), ok: "Saved." },
         el("p", "pl-note", "It looks up a game, channel, server, community, company or platform by name, never a person. Each setup is billed once, whichever sources answer. Free sources (Wikipedia, Wikidata) come first. Each organization connects its own YouTube, Twitch and Reddit keys in its panel.")); }
     /* 3. Decipher */
     { const f = el("div", "pl-plain"), bar = el("div", "pl-save"); f.append(el("p", "pl-note", n ? "Bought " + n + (n === 1 ? " time." : " times.") + " A purchase stays on record." : "Not bought yet."));

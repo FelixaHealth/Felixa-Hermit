@@ -420,6 +420,7 @@ class T(unittest.TestCase):
             SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual(s, 200, d)
             pick.assert_called_with("ollama", "qwen")          # the page's model is handed over, and tester_reader replaces it with the owner's pick                                       # whatever the page asked for
             self.assertEqual(json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1])["engine"]["key"], "claude_cli")
+            self.assertEqual(json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1])["engine"]["tracks_model"], "m")          # Wizard reads the Tracks with the model it chose
         with mock.patch.object(gateway, "_plan", return_value={"brand": "hermit", "features": {}}), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=login) as pick:
             SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", {**ask, "wizard": True}, ck); self.assertEqual(s, 200, d)          # the Wizard door of a testing organization
             pick.assert_called_with("ollama", "qwen"); self.assertNotIn("wizard", json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1]))

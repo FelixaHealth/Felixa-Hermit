@@ -230,7 +230,7 @@ class ManageAccess(Base):
         for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
         js, mjs = read("organization.js"), read("maccess.js")
         self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
-        for need in ("api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "Pause access"):
+        for need in ("api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "Deactivate"):
             self.assertIn(need, js + mjs, need)
         for plan in ("Trial", "Pay per use", "Monthly", "Yearly"):
             self.assertIn(plan, read("licences.html")); self.assertIn(plan, mjs)
@@ -332,7 +332,7 @@ class AccessTab(Base):
     def test_the_icons_of_an_account_sit_at_its_name_and_every_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
         self.assertNotIn("mx-cardacts", mjs); self.assertNotIn('["codes", "Codes"]', mjs); self.assertNotIn("mx-cardacts", css); self.assertIn(".mx-acts{border:1px solid", css)
-        for need in ('ask(acts, o.suspended ? "Resume" : "Pause"', 'ask(host, r.archived ? "Restore" : "Archive"', 'ask(host, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
+        for need in ('ask(acts, o.suspended ? "On" : "Off"', 'ask(host, r.archived ? "Restore" : "Archive"', 'ask(host, "Remove"', 'ask(row, "Approve", approve, back)', 'ask(row, "Deny"', "Open the folder"): self.assertIn(need, mjs, need)
 
     def test_an_open_account_has_swipe_cards_and_each_change_asks_first(self):
         mjs, css = read("maccess.js"), read("maccess.css")
@@ -423,7 +423,7 @@ class AccessTab(Base):
         mjs = read("maccess.js"); cards = mjs[mjs.index("  const CARDS = ["):mjs.index("\n", mjs.index("  const CARDS = ["))]
         for gone in ('["plan"', '["devices"', '["decipher"', '["usage"', '["activity"', '["requests"', '["limits"'): self.assertNotIn(gone, cards, gone)
         for kept in ('["info"', '["payments"', '["reader"', '["products"', '["account"', '["keys"', '["people"', '["email"', '["notes"'): self.assertIn(kept, cards, kept)
-        for need in ('lazy("Usage"', 'lazy("Requests"', 'fill(r, ap, "activity")', 'planForm(r), fold(r, "Reports included"', 'extra(r, dv, "devices")'): self.assertIn(need, mjs, need)
+        for need in ('["history", "History"', '["payments", "Billing"', '["reader", "Reader"', '"People and notes"', 'sub("Usage"', 'sub("Keys"', 'sub("Notes"', 'fold(r, "Reports included"', 'extra(r, dv, "devices")'): self.assertIn(need, mjs, need)
 
     def test_the_side_menu_has_no_jump_box_and_lists_decipher_under_phantom_with_its_own_page(self):
         side, mjs, css = read("sidemenu.js"), read("master.js"), read("master.css")
@@ -457,7 +457,7 @@ class AccessTab(Base):
     def test_the_folder_of_an_organization_shows_its_state_in_words_and_the_actions_in_one_highlighted_row(self):
         js, css, idx = read("organization.js"), read("master.css"), read("index.html")
         mjs = read("maccess.js")
-        for need in ('"Resume access"', '"Pause access"', "Trial +7 days", '"Activate"', '"Testing"', 'o.suspended ? "need" : ""', "urg go"): self.assertIn(need, mjs, need)      # every action is a named row of the second card
+        for need in ('"Activate" : "Deactivate"', "Trial +7 days", '"Payment received"', '"Testing"', 'o.suspended ? "need" : ""', "urg go"): self.assertIn(need, mjs, need)      # every action is a named row of the second card
         for need in ('Active: devices can open the app', 'Not active: every device is locked at its next check'): self.assertIn(need, js, need)
         self.assertIn(".mx-ar.need{animation:mxgentle", read("maccess.css")); self.assertIn(".mx-ar.urg{animation:mxurgent", read("maccess.css")); self.assertIn('id="oactions"', read("organization.html")); self.assertIn("minmax(0,1fr)}}", css)
         self.assertIn('id="v-master" data-tab="access"', idx)      # the Billing boxes stay hidden even before the page script runs
@@ -699,22 +699,22 @@ class AccessLists(Base):
 
     def test_action_keys_are_large_tiles_with_a_short_name_that_unfolds_what_it_does(self):
         js, css = read("maccess.js"), read("maccess.css")
-        for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: paid ? "Renew" : "Activate"', 'short: "Trial +7"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
+        for need in ('el("div", "mx-ak")', 'el("button", "mx-kb")', 'el("button", "mx-kl", d.short || d.label)', 'short: "Paid"', 'short: "Trial +7"', "detail(r, bare)", "if (!bare)"): self.assertIn(need, js, need)
         for need in (".mx-ak{", ".mx-kb{", ".mx-kl{", ".mx-kt.on .mx-kb"): self.assertIn(need, css, need)
 
     def test_the_keys_are_only_billing_actions_and_the_rest_sits_in_the_account_card(self):
         js = read("maccess.js"); keys = js[js.index("  function actionList(r)"):js.index("  function accountList(r)")]
-        for need in ('"Approve request"', '"Set up access"', 'paid ? "Renew" : "Activate"', '"Pause access"', '"Trial +7 days"'): self.assertIn(need, keys, need)
-        for gone in ('"New code"', '"Devices"', '"Testing"', '"Archive"', 'add(IC.edit', '"Remove"'): self.assertNotIn(gone, keys, gone)
+        for need in ('"Approve request"', '"Set up access"', '"Payment received"', 'o.suspended ? "Activate" : "Deactivate"', '"Trial +7 days"'): self.assertIn(need, keys, need)
+        for gone in ('"New code"', '"Devices"', '"Testing"', '"Archive"', 'add(IC.edit'): self.assertNotIn(gone, keys, gone)
         acct = js[js.index("  function accountList(r)"):js.index("  function accountCard(r)")]
         for need in ('"Edit"', '"Testing"', '"Archive"', '"Remove"'): self.assertIn(need, acct, need)
         self.assertIn('["account", "Account"]', js)
 
-    def test_limits_sit_in_the_billing_card_with_an_invoice_and_environment_is_a_product(self):
+    def test_the_account_has_no_billing_window_of_its_own_only_a_link_to_the_billing_page(self):
         js, pl, idx = read("maccess.js"), read("prodlist.js"), read("index.html")
-        self.assertNotIn('["limits", "Limits"]', js); self.assertIn("limitsForm(r)", js)
         pay = js[js.index('} else if (tab === "payments") {'):js.index('} else if (tab === "products") {')]
-        for need in ('"Invoice"', "Send the invoice", 'fold(r, "Reports included"', '"Total"'): self.assertIn(need, pay, need)
+        self.assertNotIn("Send the invoice", pay); self.assertNotIn('"Invoice"', pay)
+        for need in ('go.href = "./#money"', '"Billing page"', "Price, limits and payments"): self.assertIn(need, js, need)
         self.assertIn('row("Environment setup"', pl); self.assertIn('addon: "environment"', pl); self.assertNotIn("Environment Setup, optional add-on", idx)
 
     def test_the_keys_sit_in_the_top_right_corner_of_the_card_at_the_level_of_the_name(self):
@@ -731,7 +731,21 @@ class AccessLists(Base):
         js = read("maccess.js"); pg = js[js.index("  function pager(r, facts) {"):js.index("  /* the whole account on its own page")] if js.index("  function pager(r, facts) {") < js.index("  /* the whole account on its own page") else js[js.index("  function pager(r, facts) {"):]
         for need in ('["Account", "account"', '["Products", "products"', '["Billing", "payments"', '"All details"', 'organization.html?org=', "billingCard(r, false)"): self.assertIn(need, pg, need)
         self.assertLess(pg.index('["Account", "account"'), pg.index('["Products", "products"')); self.assertLess(pg.index('["Products", "products"'), pg.index('["Billing", "payments"'))
-        for need in ("function fullPage", "billingCard(x, true)", "chipSel(PLANS", 'ask(host, "Switch to "'): self.assertIn(need, js, need)
+        for need in ("function fullPage", "billingCard(r, true)", "chipSel(PLANS", 'ask(host, "Switch to "'): self.assertIn(need, js, need)
+
+    def test_the_name_of_an_open_account_opens_its_page_and_each_card_has_a_close(self):
+        js = read("maccess.js")
+        for need in ('if (OPEN === r.id && !r.standalone && r.o) location.href = "organization.html?org="', 'el("button", "mx-chip mx-xp", "Close")'): self.assertIn(need, js, need)
+
+    def test_the_account_card_has_one_click_actions_and_the_billing_window_is_not_folded_twice(self):
+        js = read("maccess.js")
+        for need in ("actionKeys(ak, ap, r, false, accountList(r))", 'short: "Edit", direct: true', 'short: "Testing"', 'short: "Remove"', 'okeys okeys-a', 'extra(r, det, "payments")'): self.assertIn(need, js, need)
+        self.assertNotIn('"Billing window"', js)
+
+    def test_keys_blink_when_something_is_due_and_activate_deactivate_is_one_on_off_key(self):
+        js = read("maccess.js"); keys = js[js.index("  function actionList(r)"):js.index("  function accountList(r)")]
+        for need in ('o.suspended ? "Activate" : "Deactivate"', 'ask(host, o.suspended ? "On" : "Off"', 'has("unpaid") || ended ? "urg go"', 'has("removal") && !r.ownerOrg', '"urg bad"', 'o.reason === "trial_ended" ? "urg"'): self.assertIn(need, keys, need)
+        self.assertIn('removal: { ic: "out", card: "account"', js)
 
     def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
         js = read("billing.js")
