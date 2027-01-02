@@ -219,3 +219,13 @@ html.mx-dark .mx-kt.go .mx-kb{color:#3ecf8e}html.mx-dark .mx-kt.bad .mx-kb{color
 @media(prefers-reduced-motion:reduce){.mx-cfold.need .mx-foldh,.mx-cfold.urg .mx-foldh{animation:none}}
 .mx-cfold .mx-foldh small{display:none}
 .mx-info{display:flex;flex-direction:column;gap:6px}.mx-info>.mx-pane{margin:0;padding:0}.mx-info>.mx-pane:empty{display:none}.mx-info .mx-facts{margin-bottom:2px}
+/* small buttons to click, and the billing card */
+.mx-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.mx-chips::-webkit-scrollbar{display:none}
+.mx-chip{flex:none;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,194,26,.55);background:linear-gradient(180deg,#fffdf6,#f3e9d2);color:var(--ink);font:700 13px/1 inherit;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 2px 0 rgba(150,105,20,.28);white-space:nowrap}
+.mx-chip.on{background:linear-gradient(180deg,#ffd166,#f7a21b);border-color:#c98410;color:#2a1a00}
+.mx-chip.need{animation:mxgentle 2.6s ease-in-out infinite}.mx-chip.urg{animation:mxurgent .9s ease-in-out infinite}
+html.mx-dark .mx-chip{background:linear-gradient(180deg,#2c2416,#17140f);color:#ffd166;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 rgba(0,0,0,.6)}html.mx-dark .mx-chip.on{background:linear-gradient(180deg,#ffd166,#f7a21b);color:#2a1a00}
+.mx-pager .mx-pgn{display:flex;gap:6px;padding:8px 0 8px}.mx-bc{display:flex;flex-direction:column;gap:8px;padding:2px}.mx-bov{display:flex;flex-direction:column;gap:8px}.mx-bpl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.mx-bpl .mx-bq{font-weight:700}
+.mx-bmore.open .mx-foldc{transform:rotate(180deg)}.mx-bmore{margin:0}
+.mx-chip{padding:0 10px;font-size:12.5px}.mx-chips{gap:5px}.mx-bpl .mx-chips{flex:1 1 100%}
+.mx-xrow{display:flex;justify-content:flex-end;padding:8px 2px 2px}.mx-xp{height:30px}

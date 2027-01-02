@@ -8,7 +8,7 @@ const el = (tag, cls, ...kids) => {
   return n;
 };
 const ORG_ID = new URLSearchParams(location.search).get("org") || "";
-const CARD_OF = { access: "payments", products: "products", billing: "payments", time: "dates", payments: "payments", engines: "models", engine: "models", readers: "models", models: "models", keys: "keys", workplace: "products", devices: "account", people: "people" };   // an old link opens the matching card
+const CARD_OF = { access: "payments", products: "products", billing: "payments", time: "dates", payments: "payments", engines: "models", engine: "models", readers: "models", models: "models", keys: "keys", workplace: "products", devices: "account", people: "people", account: "account", reader: "reader", email: "email", notes: "notes" };   // an old link opens the matching card
 let ORG = null, CAT = null, PERSON = false, KEYS = null, PRICE_MODELS = null;
 const ENGINE_NAME = { claude_login: "Claude login", engine: "Hermit engine", engine_claude: "Hermit engine and Claude login", claude: "Claude key (cloud reader)", local: "Reader on the Phantom server" };
 
