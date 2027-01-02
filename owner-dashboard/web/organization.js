@@ -46,7 +46,7 @@ function drawHead() {
   right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
   if (o.removed) right.append(el("span", "ostate locked", "Removed"));
   box.append(left, right);
-  box.append(el("span", "olive " + (live ? "on" : "off"), live ? "Active: devices can open the app" : o.state === "setup" ? "Not active yet: the set-up is waiting" : "Not active: every device is locked at its next check")); box.hidden = false;
+  box.append(el("span", "olive " + (live ? "on" : "off"), live ? "Active: devices can open the app" : o.state === "setup" ? "Not active yet: the set-up is waiting" : "Not active: every device is locked at its next check")); box.append(el("div", "okeys")); box.lastChild.id = "okeys"; box.hidden = false;
 }
 
 /* ---------- 3. engine ---------- */
@@ -142,7 +142,7 @@ async function load() {
   PERSON = ORG.plan === "VIP" || !!(ORG.profile && ORG.profile.plan === "personal");
   if (window.maccess && !ORG.removed) await window.maccess.refresh(true);      // the list data first, so the icons and cards use it and nothing loads twice
   drawHead();
-  if (window.maccess && !ORG.removed) { await window.maccess.actionRows(ORG_ID, $("oactions")); $("oactions").hidden = false; } else $("oactions").hidden = true;
+  $("oactions").hidden = true; if (window.maccess && !ORG.removed) await window.maccess.actionKeys(ORG_ID, $("okeys"), $("oactions"));      // the keys sit in the overview; a tap opens what it does above the info
   const box0 = $("odetail");
   if (ORG.removed) {                                           // a removed account can be brought back; nothing else changes until then
     box0.textContent = ""; const c = el("section", "card"); c.append(el("p", "muted", "This account was removed. Nothing about its access can be changed until it is brought back."), el("div", "orow", button("Restore", "primary", () => act(async () => { await api("api/license/admin/restore-org", { org_id: ORG.org_id }); setTimeout(() => location.reload(), 700); }, ORG.org_name + " is back."))));

@@ -30,7 +30,7 @@ class OrgFolder(Base):
         html, js, mjs = read("organization.html"), read("organization.js"), read("maccess.js")
         self.assertIn('id="odetail"', html); self.assertNotIn('id="otabs"', html); self.assertNotIn('id="opager"', html)
         for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
-        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actionRows(ORG_ID, $(\"oactions\"))", js)
+        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js)
         for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Payments"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for extra in ('card("dates", "Dates"', 'card("models", "Models"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
         self.assertIn("const fold = (r, title, n, list)", mjs)
@@ -229,7 +229,7 @@ class ManageAccess(Base):
         self.assertIn("organization.html?org=", hjs); self.assertIn("AccessHelp.button", hjs); self.assertNotIn("openOrg", hjs)
         for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
         js, mjs = read("organization.js"), read("maccess.js")
-        self.assertIn("window.maccess.actionRows(ORG_ID, $(\"oactions\"))", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
+        self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
         for need in ("api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "Pause access"):
             self.assertIn(need, js + mjs, need)
         for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
