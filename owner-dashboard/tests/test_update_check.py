@@ -103,7 +103,7 @@ class PersonalTab(Base):
         s, r, _ = self.call("POST", "/api/purchases", {"org_id": org, "qty": 1}, headers=self.owner()); self.assertEqual(s, 200, r)
         s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
         self.assertEqual(row["decipher_qty"], 1); self.assertEqual(self.overview()[org]["apps"], ["Wizard", "Decipher"])
-        self.assertIn("function drawDecipher", read("organization.js")); self.assertIn("api/purchases", read("organization.js"))
+        self.assertIn("mxProducts.render", read("organization.js")); self.assertIn("api/purchases", read("prodlist.js"))
 
     def test_phantom_is_never_switched_on_for_a_personal_account(self):
         s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)

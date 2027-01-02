@@ -60,90 +60,10 @@ function drawHead() {
 }
 
 /* ---------- 1. products ---------- */
-function drawWizardProducts() {
-  const box = $("f-products"); box.textContent = ""; const o = ORG, fns = o.wizard_functions || [], have = o.wizard || {};
-  box.append(el("h2", "", "Products"));
-  box.append(el("p", "muted", "This account has Felixa Wizard (personal use). Switch off a function and the app hides it at its next licence check."));
-  const grid = el("div", "ofeats"), boxes = {};
-  for (const f of fns) {
-    const lab = el("label", "chk ofeat"), cb = input("checkbox"); cb.checked = have[f.key] !== false; boxes[f.key] = cb;
-    const t = el("span", "ot"); t.append(el("b", "", f.label), el("small", "muted", f.description));
-    lab.append(cb, t, el("span", "op", f.key === "analysis" ? "Part of every plan" : "Included")); grid.append(lab);
-  }
-  box.append(grid);
-  const row = el("div", "orow");
-  row.append(button("Save products", "primary", () => {
-    const body = {}; for (const [k, cb] of Object.entries(boxes)) if (cb.checked !== (have[k] !== false)) body[k] = cb.checked;
-    if (!Object.keys(body).length) { say("Nothing changed."); return; }
-    act(() => api("api/license/admin/wizard", { org_id: o.org_id, switches: body }), "Products saved.");
-  }));
-  box.append(row);
-  drawOtherProducts(box);
-}
-function drawDecipher() {                                  // Decipher is a product of its own: bought once, whatever other apps the user has
-  const o = ORG, box = $("f-products"), n = o.decipher_qty || 0;
-  box.append(block("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet", n > 0, button(n ? "Record another" : "Record a purchase", "", () => { if (confirm("Record a Decipher purchase for " + o.org_name + "?")) act(() => api("api/purchases", { org_id: o.org_id, qty: 1 }), "Recorded."); })));
-}
 function drawProducts() {
-  if (ORG && ORG.profile && ORG.profile.plan === "personal" && ORG.wizard_functions) return drawWizardProducts();
   const box = $("f-products"); box.textContent = "";
-  const o = ORG, labels = Object.fromEntries(((CAT && CAT.items) || []).map((i) => [i.key, i]));
-  box.append(el("h2", "", "Products"));
-  box.append(el("p", "muted", "This organization has " + ((CAT && CAT.productName) || o.product) + ". Switch off a function and the app hides it at its next licence check."));
-  const grid = el("div", "ofeats"), boxes = {};
-  for (const k of Object.keys(o.features)) {
-    const it = labels[k], lab = el("label", "chk ofeat"), cb = input("checkbox"); cb.checked = o.features[k] !== false; boxes[k] = cb;
-    const t = el("span", "ot"); t.append(el("b", "", it ? it.label : (k === "teach" ? "Sharing chats for training" : k)));
-    if (!it && k === "teach") t.append(el("small", "muted", "Your own switch: a customer cannot turn it on"));
-    if (it && it.description) t.append(el("small", "muted", it.description));
-    const price = it && it.price_cents ? (it.price_cents / 100).toFixed(2) + " " + (CAT.currency || "USD") + " " + (PER[it.period] || "") : "Included";
-    lab.append(cb, t, el("span", "op", k === "analysis" ? "Part of every plan" : price)); grid.append(lab);
-  }
-  box.append(grid);
-  const row = el("div", "orow");
-  row.append(button("Save products", "primary", () => {
-    const body = {}; for (const [k, cb] of Object.entries(boxes)) if (cb.checked !== (o.features[k] !== false)) body[k] = cb.checked;
-    if (!Object.keys(body).length) { say("Nothing changed."); return; }
-    if (!confirm("Save the functions of " + o.org_name + "?\n\n" + Object.entries(body).map(([k, v]) => (v ? "On: " : "Off: ") + ((labels[k] || {}).label || k)).join("\n"))) return;
-    act(() => api("api/license/admin/set", { org_id: o.org_id, features: body }), "Products saved.");
-  }));
-  box.append(row);
-  drawOtherProducts(box);
+  window.mxProducts.render(box, ORG, { get: (p) => api(p), post: (p, b) => api(p, b), products: PRODS, open: FOLDOPEN, personal: PERSON, reload: async (ok) => { await load(); if (ok) say(ok); } });
 }
-/* Phantom, Decipher, VIP and Wizard: what people add on their own, one block each */
-function block(title, sub, on, ...controls) {
-  const sec = el("section", "astep oprod"), row = el("div", "oprodrow"), t = el("div", "oprodt"); t.append(el("b", "", title), el("small", "muted", sub));
-  row.append(t, ...(on === null ? [] : [el("span", "ostate " + (on ? "active" : "locked"), on ? "on" : "off")]), ...controls); sec.append(row); return sec;
-}
-async function drawOtherProducts(box) {
-  const o = ORG, phantomOn = (o.engine_models || []).includes("phantom"), wiz = !!(o.profile && o.profile.plan === "personal");
-  if (!wiz && o.product === "hermit") {
-    const sec = block("Felixa Phantom", "Added on its own", phantomOn, button(phantomOn ? "Switch off" : "Switch on", "", () => { if (confirm((phantomOn ? "Switch off Phantom for " : "Switch on Phantom for ") + o.org_name + "?")) act(() => api("api/addons", { org_id: o.org_id, addon: "phantom", enabled: !phantomOn }), "Saved."); }));
-    if (phantomOn) {
-      let cat = { items: [] }; try { cat = await api("api/license/admin/options?product=phantom"); } catch (e) { /* none */ }
-      const have = o.phantom_features || {}, grid = el("div", "ofeats"), boxes = {};
-      for (const it of cat.items || []) {
-        const lab = el("label", "chk ofeat"), cb = input("checkbox"); cb.checked = have[it.key] !== false; boxes[it.key] = cb;
-        const t = el("span", "ot"); t.append(el("b", "", it.label)); if (it.description) t.append(el("small", "muted", it.description));
-        lab.append(cb, t, el("span", "op", it.key === "analysis" ? "Part of every plan" : it.price_cents ? (it.price_cents / 100).toFixed(2) + " " + (cat.currency || "USD") + " " + (PER[it.period] || "") : "Included")); grid.append(lab);
-      }
-      sec.append(grid, el("div", "orow", button("Save Phantom functions", "primary", () => {
-        const body = {}; for (const [k, cb] of Object.entries(boxes)) if (cb.checked !== (have[k] !== false)) body[k] = cb.checked;
-        if (!Object.keys(body).length) { say("Nothing changed."); return; }
-        if (confirm("Save the Phantom functions of " + o.org_name + "?")) act(() => api("api/license/admin/phantom", { org_id: o.org_id, switches: body }), "Phantom functions saved.");
-      })));
-    }
-    box.append(sec);
-  }
-  drawDecipher();
-  const vipOn = (o.vip_until || 0) * 1000 >= Date.now();
-  box.append(block("Felixa VIP", vipOn ? "Until " + day(o.vip_until) : "For one person", vipOn, button("Give 31 days", "", () => {
-    if (!o.contact_email) { say("This account has no e-mail address.", true); return; }
-    if (confirm("Give " + o.contact_email + " 31 days of VIP?")) act(() => api("api/license/admin/vip", { email: o.contact_email, days: 31 }), "VIP added.");
-  })));
-  if (!wiz) box.append(block("Wizard", "People start Wizard from its own page", null));
-}
-
 /* ---------- 2. time and volume ---------- */
 function drawTime() {
   const box = $("f-time"); box.textContent = ""; const o = ORG, L = o.limits || {}, U = o.used || {};
@@ -282,11 +202,11 @@ function drawPayments() {
   box.append(el("p", "muted", "Billing is recorded by hand: an entry can be added, never changed. Balance: " + money(o.balance_cents || 0, cur) + (o.balance_cents > 0 ? " owed." : ".")));
   const price = input("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01", placeholder: "No price" });
   const per = el("select"); for (const [v, t] of [["", "No period"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "per year"], ["once", "one time"]]) { const op = el("option"); op.value = v; op.textContent = t; per.append(op); } per.value = o.price_period || "";
-  const cu = input("text", cur, { maxlength: "3", size: "4" }), next = input("date", day(o.next_charge)), note = input("text", o.pay_note || "", { maxlength: "500" });
+  const cu = el("select"); for (const c of [...new Set(["USD", "CAD", "EUR", cur])]) { const op = el("option"); op.value = op.textContent = c; cu.append(op); } cu.value = cur; const next = input("date", day(o.next_charge)), note = input("text", o.pay_note || "", { maxlength: "500" });
   const g = el("div", "ogrid"); g.append(field("Price", price), field("Period", per), field("Currency", cu), field("Next charge", next), field("How they pay", note));
   box.append(g);
   box.append(el("div", "orow", button("Save price and pay note", "primary", () => {
-    const body = { org_id: o.org_id, price_cents: price.value === "" ? 0 : Math.round(parseFloat(price.value) * 100), price_period: per.value || null, currency: cu.value.trim().toUpperCase(), next_charge: endOfDay(next.value), pay_note: note.value };
+    const body = { org_id: o.org_id, price_cents: price.value === "" ? 0 : Math.round(parseFloat(price.value) * 100), price_period: per.value || null, currency: cu.value, next_charge: endOfDay(next.value), pay_note: note.value };
     if (Number.isNaN(body.price_cents) || body.price_cents < 0) { say("Check the price.", true); return; }
     if (!confirm("Save the price and the pay note of " + o.org_name + "?")) return;
     act(() => api("api/license/admin/set", body), "Saved.");
@@ -413,7 +333,7 @@ function drawAccess() {
 
 /* ---------- the folders ---------- */
 const DRAW = { access: drawAccess, products: drawProducts, billing: () => { drawTime(); drawPayments(); }, engines: drawEngines, keys: drawKeys };
-let PERSON = false;
+let PERSON = false, PRODS = {}, FOLDOPEN = {};
 function userWords(root) {                                  // a person's folder speaks of a user, never of an organization
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const t = n.nodeValue; if (!/rganization/.test(t) || n.parentNode.closest("input,textarea,script,style")) continue; n.nodeValue = t.replace(/organizations/g, "users").replace(/Organizations/g, "Users").replace(/organization/g, "user").replace(/Organization/g, "User"); }
@@ -440,7 +360,7 @@ async function load() {
   PRICE_MODELS = pl && pl.price_list ? pl.price_list.models : [];
   ORG = (ov.orgs || []).find((x) => x.org_id === ORG_ID);
   if (!ORG) { say("This organization was not found.", true); return; }
-  const pr = (ov.products || {})[ORG.product] || {};
+  PRODS = ov.products || {}; const pr = PRODS[ORG.product] || {};
   ORG.engine_keys = pr.engine_keys;
   CAT = await api("api/license/admin/options?product=" + encodeURIComponent(ORG.product)).catch(() => ({ items: [], currency: "USD" })); CAT.productName = pr.name || ORG.product;
   LEDGER = lg; KEYS = ks;
