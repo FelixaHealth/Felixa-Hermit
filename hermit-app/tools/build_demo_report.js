@@ -22,7 +22,7 @@ const BLOCK = /(<script type="application\/octet-stream" id="demo-report">)([\s\
     for (const k of ['id', 'space', 'project', 'made', 'title']) got[k] = old[k];
     const packed = zlib.gzipSync(Buffer.from(JSON.stringify(got)), { level: 9 }).toString('base64');
     fs.writeFileSync(page_, html.replace(BLOCK, (m, a, b, c) => a + packed + c));
-    console.log('graphs:', got.graphs.map(g => g.title).join(', '));
-    console.log('pages:', got.extra.map(x => x.title).join(', '), '| messages:', got.msgs.length, '| High Risk:', got.msgs.filter(m => m.hr).length, '| radar:', !!got.radar);
+    console.log('sections drawn from data');
+    console.log('messages:', got.msgs.length, '| High Risk:', got.msgs.filter(m => m.hr).length, '| tones:', ((got.vibe || {}).tones || []).length, '| score:', (got.vibe || {}).score, '| forecast:', got.forecast.length, '| calm:', (got.calm || []).length);
   } finally { await browser.close(); fs.unlinkSync(tmp); }
 })();
