@@ -366,3 +366,5 @@ html.mx-dark .ptabs a[aria-current=page],html.mx-dark .hsm-tabs a[aria-current=p
 .ptabs,.hsm-tabs{gap:4px}
 @media(max-width:420px){.ptabs a,.hsm-tabs a{font-size:14px;padding:0 3px}}
 @media(max-width:460px){body.master:has(#ptabs) .ptabs{padding:8px 4px 10px 52px;margin:0 -14px;max-width:none;gap:3px}.ptabs a,.hsm-tabs a{padding:0 4px;font-size:14px}}
+
+.speedsel{flex:none;border:1px solid #f7a21b;border-radius:12px;padding:0 10px;color:#1a1204;font:inherit;font-weight:600;background:linear-gradient(180deg,#ffc34d,#f7a21b);box-shadow:0 3px 0 #b9730a;cursor:pointer}

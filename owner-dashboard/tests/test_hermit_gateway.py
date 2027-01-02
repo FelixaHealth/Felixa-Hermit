@@ -400,8 +400,11 @@ class T(unittest.TestCase):
         ask = {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": {"key": "ollama", "model": "qwen"}}
         with mock.patch.object(gateway, "_plan", return_value=plan), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=login) as pick:
             SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual(s, 200, d)
-            pick.assert_called_with("claude_cli", None)                                       # whatever the page asked for
+            pick.assert_called_with("claude_cli", "qwen")          # the page's model is handed over, and tester_reader replaces it with the owner's pick                                       # whatever the page asked for
             self.assertEqual(json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1])["engine"]["key"], "claude_cli")
+        with mock.patch.object(gateway, "_plan", return_value={"brand": "hermit", "features": {}}), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=login) as pick:
+            SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", {**ask, "wizard": True}, ck); self.assertEqual(s, 200, d)          # the Wizard door of a testing organization
+            pick.assert_called_with("claude_cli", "qwen"); self.assertNotIn("wizard", json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1]))
         with mock.patch.object(gateway, "_plan", return_value=plan), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=None):
             SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual((s, d["code"]), (503, "engine_down"))     # the login is off: no silent word rules
             self.assertEqual([p for m, p, b in SEEN if p == "/api/analyse"], [])

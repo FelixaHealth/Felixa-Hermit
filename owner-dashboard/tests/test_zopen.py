@@ -45,7 +45,7 @@ class Testers(unittest.TestCase):
         eng = {"engines": [{"key": "claude_cli", "available": True}, {"key": "ollama", "available": True}, {"key": "rules", "available": True}, {"key": "openai", "available": True}]}
         with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "_engine", side_effect=lambda k: {"key": k}), \
              mock.patch.object(ec, "login_status", return_value={"logged_in": True}), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "1"}):
-            self.assertEqual(ec.tester_reader("claude_cli"), ("claude_login", {"key": "claude_cli"}))
+            self.assertEqual(ec.tester_reader("claude_cli"), ("claude_login", {"key": "claude_cli", "model": "haiku"}))
             self.assertEqual(ec.tester_reader("ollama")[0], "hermit_engine"); self.assertEqual(ec.tester_reader("rules")[0], "word_rules")
             self.assertIsNone(ec.tester_reader("openai")); self.assertIsNone(ec.tester_reader("anthropic")); self.assertIsNone(ec.tester_reader(None))
         with mock.patch.object(ec, "_get", return_value=eng), mock.patch.object(ec, "login_status", return_value={"logged_in": False}), mock.patch.dict(os.environ, {"HERMIT_CLAUDE_LOGIN": "1"}):

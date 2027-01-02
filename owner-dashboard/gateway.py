@@ -917,6 +917,8 @@ def _read(h, org, target, req):
     runs = [f for f in ("hermit", "phantom") if f in can and owned in (f, "both")]
     if not runs: return _msg(h, 503, "engine_down", "The Phantom engine is not available right now. Try again in a minute.")
     family = "both" if len(runs) == 2 else runs[0]
+    door = req.pop("wizard", None) is True
+    wiz = (_plan(org) or {}).get("brand") == "wizard" or door          # Wizard (a personal account, or the Wizard door of a testing organization): the Claude login, never the word rules
     asked, second = req.pop("engine", None), req.pop("alongside", None)              # Ollama beside the Claude login: only a testing organization's pick can ask for it
     asked = asked if isinstance(asked, dict) else {}
     service = None
@@ -927,17 +929,16 @@ def _read(h, org, target, req):
         label, engine, service = pick
     else:
         label, engine = engine_connector.reader_for_app()
-        wiz = (_plan(org) or {}).get("brand") == "wizard"           # Wizard reads with the Claude login (the owner's testing accounts) and never with the word rules
         if _testing(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
-            pick = engine_connector.tester_reader("claude_cli" if wiz else asked.get("key"), None if wiz else asked.get("model"))
+            pick = engine_connector.tester_reader("claude_cli" if wiz else asked.get("key"), asked.get("model"))
             if pick:
                 label, engine = pick
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
-    if engine.get("key") == "rules" and (_plan(org) or {}).get("brand") == "wizard": return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
+    if engine.get("key") == "rules" and wiz: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
     if asked.get("tension_layer") is True and engine.get("reader") == "hermit" and not _not_in_plan(org, "tension"):      # "Tension signals: On": only the AI reader can do it, and only when the plan has it
         engine = {**engine, "tension_layer": True}
-    if req.get("mood") and (_not_in_plan(org, "sentiment") or (_plan(org) or {}).get("brand") != "wizard"): req.pop("mood")          # the mood pass is Wizard's, and only while Master leaves Sentiment on for the account
+    if req.get("mood") and (_not_in_plan(org, "sentiment") or not wiz): req.pop("mood")          # the mood pass is Wizard's, and only while Master leaves Sentiment on for the account
     req["engine"] = {**engine, "family": family} if family != "hermit" else engine      # the owner's reader (or the person's allowed pick), whatever the page asked for; the family is the one Master assigned
     ref, accepted = None, []
     if config.LICENSE:                                               # one analysis of the plan is taken here and given back when the engine does not start it
