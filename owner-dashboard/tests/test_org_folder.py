@@ -434,6 +434,10 @@ class AccessTab(Base):
         self.assertIn('id="v-master" data-tab="access"', idx)      # the Billing boxes stay hidden even before the page script runs
         self.assertNotIn("Off for every organization until you turn it on</span></summary>", idx); self.assertNotIn('"/" + CARDS.length', read("maccess.js"))
 
+    def test_a_paused_account_shows_a_highlighted_resume_in_the_list_even_for_the_owners_own(self):
+        js, css = read("maccess.js"), read("maccess.css")
+        self.assertIn('if (!r.ownerOrg || o.suspended) acts.append(ibtn(', js); self.assertIn('o.suspended ? "on need" : ""', js); self.assertIn(".mx-i.need{", css)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

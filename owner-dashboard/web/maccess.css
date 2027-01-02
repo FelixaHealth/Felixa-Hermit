@@ -142,3 +142,4 @@ html.mx-dark /* the owner's own accounts: a light burgundy */
 .mx-r.mine{background:linear-gradient(180deg,#2b1820,#351e28);border-color:#8f5a68}
 html.mx-dark .mx-r.mine .mx-nm,html.mx-dark .mx-r.mine .mx-row b{color:#f0c6d0}
 html.mx-dark .mx-r.mine .mx-card{background:linear-gradient(180deg,#241419,#2b1820)}
+.mx-i.need{color:var(--gold);border:1px solid var(--gold);background:rgba(255,194,26,.14);animation:mxgentle 2.6s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.mx-i.need{animation:none}}
