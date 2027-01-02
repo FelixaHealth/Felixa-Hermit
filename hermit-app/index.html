@@ -19512,6 +19512,7 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     return s.join(' ');
   }
   function body(r){
+    r=screened(r);
     if(r.noai) return '<div class="rb">'+cover(r)+aboutFelixa()+blk('No findings in this report','','<p>This conversation was analysed without AI. Felixa reports findings only from an AI reading. Run the analysis with AI to produce the report.</p>')+'</div>';
     var f=facts(r), v=r.vibe||null, about_=r.about, B=r.big;
     var harmList=f.harm.map(function(m){ return chip('#'+m.n+' \u00b7 '+m.who+' \u00b7 '+(uniq(m.tox.map(function(t){ return say(t.name); })).join(', ')||'High Risk'),['\u201c'+m.text+'\u201d']); }).join('');
@@ -19565,12 +19566,25 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     });
     return t.innerHTML;
   }
+  var flat=function(t){ return String(t||'').toLowerCase().replace(/[\u2018\u2019']/g,'').replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim(); };
+  /* a sentence of the AI's summaries is left out when it names a message the record does not hold, or quotes words nobody wrote (suggested wording is not a quotation, so advice itself is not screened) */
+  function screened(r){
+    if(r.noai) return r;
+    var have={}, record=(r.msgs||[]).map(function(m){ have[m.n]=1; return flat(m.text); }).join(' | ');
+    var sound=function(s){
+      return (s.match(/#\d+/g)||[]).every(function(x){ return have[+x.slice(1)]; })
+        &&(s.match(/["\u201c][^"\u201c\u201d]{6,}["\u201d]/g)||[]).every(function(q){ var w=flat(q); return w.split(' ').length<3||record.indexOf(w)>=0; }); };
+    var keep=function(t){ return (String(t||'').match(/(?:["\u201c][^"\u201c\u201d]*["\u201d]|[^.!?]|["\u201c\u201d])+[.!?]*\s*/g)||[]).filter(sound).join('').trim(); };
+    var with_=function(o,k){ return Object.assign({},o,k); }, out=Object.assign({},r), G=r.guide, B=r.big;
+    if(G) out.guide=with_(G,{summary:keep(G.summary),working:G.working.map(function(x){ return with_(x,{body:keep(x.body)}); }).filter(function(x){ return x.body; }),next:G.next.map(function(x){ return with_(x,{why:keep(x.why)}); })});
+    if(B) out.big=with_(B,{head:keep(B.head),text:keep(B.text)});
+    return out;
+  }
   /* the release check: fixed code that compares the finished report with the record. A report that fails is not released. */
   function verify(r){
     if(r.noai) return [];
+    r=screened(r);
     var bad=[], msgs=r.msgs||[], have={}, f=facts(r);
-    var flat=function(t){ return String(t||'').toLowerCase().replace(/[\u2018\u2019']/g,'').replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim(); };
-    var said=msgs.map(function(m){ return flat(m.text); }), record=said.join(' | ');
     var add=function(t){ if(bad.indexOf(t)<0) bad.push(t); };
     var ref=function(n,where){ if(!have[n]) add(where+' names message '+n+', which is not in the record'); };
     msgs.forEach(function(m){ have[m.n]=1; if(!String(m.text||'').trim()) add('Message '+m.n+' has no text'); });
@@ -19579,13 +19593,6 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     (r.flows||[]).forEach(function(w){ w.steps.forEach(function(s){ ref(s.n,'A pattern'); }); });
     f.tries.forEach(function(t){ ref(t.n,'A calming move'); });
     var T=r.timing; if(T){ (T.slow||[]).forEach(function(x){ x.ns.forEach(function(n){ ref(n,'A slow reply'); }); }); (T.forms||[]).forEach(function(x){ x.ns.forEach(function(n){ ref(n,'A quiet behaviour'); }); }); }
-    /* text the AI wrote about what happened: its message numbers and its quotations (suggested wording is not a quotation) */
-    var G=r.guide, B=r.big, told=[];
-    if(G){ told.push(G.summary); G.working.forEach(function(x){ told.push(x.body); }); G.next.forEach(function(x){ told.push(x.why); }); }
-    if(B){ told.push(B.head,B.text); }
-    told.forEach(function(t){ t=String(t||'');
-      (t.match(/#\d+/g)||[]).forEach(function(x){ ref(+x.slice(1),'The AI summary'); });
-      (t.match(/["\u201c][^"\u201c\u201d]{6,}["\u201d]/g)||[]).forEach(function(q){ var w=flat(q); if(w.split(' ').length>2&&record.indexOf(w)<0) add('The AI summary quotes words nobody wrote: '+q); }); });
     /* counts that reach the report by different routes */
     if(r.count!==msgs.length) add('The cover counts '+r.count+' messages and the record holds '+msgs.length);
     var total=r.people.reduce(function(a,p){ return a+p.all; },0); if(total!==msgs.length) add('The people\u2019s message counts add to '+total+' and the record holds '+msgs.length);
@@ -19697,7 +19704,7 @@ html body .hr-host button.hr-k.on{background:#f7a21b!important;color:#140f05!imp
     var page='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(r.title)+'</title><style>body{margin:0 auto;max-width:460px;padding:8px;background:'+(paper()==='white'?'#fff':'#0b0a08')+';color:'+(paper()==='white'?'#1d190f':'#f4ecd8')+';font:14px/1.45 Inter,system-ui,sans-serif}h1{color:'+(paper()==='white'?'#8a5d00':'#f7a21b')+';font-size:19px;margin:0}'+LOOK+'@page{size:A4;margin:12mm 10mm 14mm;@bottom-left{content:url('+MARK+') "  Confidential \\2014  For authorized recipients only";font:7.5pt system-ui;color:#776c4c}@bottom-center{content:"'+SITE+'  \\2022  '+MAIL+'";font:7.5pt system-ui;color:#776c4c}@bottom-right{content:counter(page);font:7.5pt system-ui;color:#776c4c}}@page:first{@bottom-left{content:none}@bottom-center{content:none}}@media print{.rb p.foot{display:none}body{max-width:480px;padding:0;zoom:1.45}body>h1{display:none}.rb{padding:0}.rb .about .areas{columns:2;column-gap:14px}.rb .about{font-size:11px}.rb .about p{font-size:10.5px;line-height:1.32}.rb .about .par{margin-top:4px;break-inside:avoid}.rb .about{zoom:.82}.rb .pic>*{width:100%!important;max-width:100%!important}}</style><h1>'+esc(r.title)+'</h1>'+sheet(r);
     var a=document.createElement('a'), url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'})); a.href=url; a.download='Hermit '+r.title.replace(/:/g,'-').replace(/[^A-Za-z0-9 -]+/g,'').replace(/\s+/g,' ')+'.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },60000);
   }
-  window.HMREPORT={check:function(r){ return verify(r); },open:open,list:function(){ return every(); },show:function(id){ var r=every().filter(function(x){ return x.id===id; })[0]; if(r){ now=r; paint(); } },download:function(id){ var r=every().filter(function(x){ return x.id===id; })[0]; if(r) file(r); }};
+  window.HMREPORT={check:function(r){ return verify(r); },page:function(r){ return body(r); },open:open,list:function(){ return every(); },show:function(id){ var r=every().filter(function(x){ return x.id===id; })[0]; if(r){ now=r; paint(); } },download:function(id){ var r=every().filter(function(x){ return x.id===id; })[0]; if(r) file(r); }};
   if(window.HKEEP) window.HKEEP.space.then(function(sp){ space=sp||'local'; refresh(); }); else refresh();
   loadDemo().then(inPage);
   var pickSample=window.hmPickSample; if(pickSample) window.hmPickSample=function(k){ pickSample(k); inPage(); };
