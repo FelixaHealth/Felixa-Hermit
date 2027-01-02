@@ -496,7 +496,7 @@
 /* One line, never cut: a short text that does not fit its place on one line gets a smaller type until it does. */
 (() => {
   "use strict";
-  const SKIP = "script,style,svg,select,option,input,textarea,pre,code,table *:not(td):not(th),.hsm-menu *,.mx-ft small";
+  const SKIP = "[data-lines] *,script,style,svg,select,option,input,textarea,pre,code,table *:not(td):not(th),.hsm-menu *,.mx-ft small";
   let busy = false, timer = 0;
   const scrolls = (e) => { const o = getComputedStyle(e).overflowX; return o === "auto" || o === "scroll"; };
   const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top / 4))).size; };

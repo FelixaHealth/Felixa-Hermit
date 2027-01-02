@@ -9,6 +9,7 @@ Each rater's original codes are never changed after they are locked; the values 
 from __future__ import annotations
 import contextlib, hashlib, json, os, re, sqlite3, time
 import asclepios_questions as Q
+import asclepios_signals as S
 import config
 
 PATH = os.environ.get("HERMIT_ASCLEPIOS_DB") or os.path.join(config.DATA, "asclepios.db")
@@ -45,6 +46,7 @@ def conn():
     CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS members(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, email TEXT NOT NULL, PRIMARY KEY(project, email));
     CREATE TABLE IF NOT EXISTS simple(email TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS people(email TEXT PRIMARY KEY, name TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS pending(email TEXT NOT NULL, project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, by TEXT NOT NULL, PRIMARY KEY(email, project));
     CREATE TABLE IF NOT EXISTS links(token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS codes(email TEXT PRIMARY KEY, hash TEXT NOT NULL, expires INTEGER NOT NULL, tries INTEGER NOT NULL, sent INTEGER NOT NULL);
@@ -56,7 +58,7 @@ def conn():
     if "play" not in {r["name"] for r in c.execute("PRAGMA table_info(projects)")}:
         c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(projects)")}
-    for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''"),
+    for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''"), ("signals", "TEXT NOT NULL DEFAULT ''"), ("scenario", "TEXT NOT NULL DEFAULT ''"),
                        ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
         if name not in have:
             c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
@@ -80,7 +82,7 @@ def db():
 # ---- limits
 def limits() -> dict:
     with db() as c:
-        saved = {r["k"]: int(r["v"]) for r in c.execute("SELECT k, v FROM settings")}
+        saved = {r["k"]: int(r["v"]) for r in c.execute("SELECT k, v FROM settings") if r["k"] in LIMITS}      # lists and orders share the table
     return {k: saved.get(k, v[0]) for k, v in LIMITS.items()}
 
 
@@ -210,9 +212,11 @@ def projects() -> list:
     out = []
     for r in rows:
         qset = r["qset"] if r["qset"] >= 0 else 0 if r["topic"] == "escalation" else -1
-        questions = json.loads(r["frozen"]) if r["frozen"] else Q.BUILTIN if qset == 0 else library.get(qset, [])
+        used = json.loads(r["signals"]) if r["signals"] else [qset] if qset >= 0 else []       # the signal families ticked; before any tick, the one set
+        chosen = {x[0]: x for i in used for x in (Q.BUILTIN if i == 0 else library.get(i, []))}
+        questions = json.loads(r["frozen"]) if r["frozen"] else list(chosen.values())
         out.append({"kind": r["kind"], "source": r["source"], "licence": r["licence"], "id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], []), "train": bool(r["train"]), "play": bool(r["play"]),
-                    "started": r["id"] in begun or bool(r["frozen"]), "qset": qset, "questions": questions})
+                    "started": r["id"] in begun or bool(r["frozen"]), "qset": qset, "signals": used, "scenario": r["scenario"], "questions": questions})
     return out
 
 
@@ -276,7 +280,7 @@ def _own(sid: int) -> list:
 
 def delete_set(sid: int) -> None:
     _own(sid)
-    if any(p["qset"] == sid for p in projects()):
+    if any(sid in p["signals"] for p in projects()):
         raise ValueError("A project uses this set")
     with db() as c:
         c.execute("DELETE FROM sets WHERE id=?", (sid,))
@@ -322,7 +326,7 @@ def choose_set(pid: int, sid: int) -> None:
     if p["started"]:
         raise ValueError("The questions are fixed once rating starts")
     with db() as c:
-        c.execute("UPDATE projects SET qset=?, topic=? WHERE id=?", (sid, x["topic"], pid))
+        c.execute("UPDATE projects SET qset=?, topic=?, signals='' WHERE id=?", (sid, x["topic"], pid))
 
 
 def questions_by_chat() -> dict:
@@ -363,7 +367,7 @@ def set_topic(pid: int, topic: str) -> None:
     if space(pid)["started"]:
         raise ValueError("The questions are fixed once rating starts")
     with db() as c:
-        if not c.execute("UPDATE projects SET topic=?, qset=-1 WHERE id=?", (topic, pid)).rowcount:
+        if not c.execute("UPDATE projects SET topic=?, qset=-1, signals='' WHERE id=?", (topic, pid)).rowcount:
             raise LookupError("no such space")
 
 
@@ -475,6 +479,150 @@ def chat(cid: int) -> dict:
     return {"id": r["id"], "title": r["title"], "messages": json.loads(r["messages"])}
 
 
+# ---- signals, scenarios and the order of lists
+SCENARIOS = ["Lunar mission", "Gaming lobby", "Office team", "Hospital handover", "School group"]
+
+
+def _setting(key: str, default):
+    with db() as c:
+        r = c.execute("SELECT v FROM settings WHERE k=?", (key,)).fetchone()
+    return json.loads(r["v"]) if r else default
+
+
+def _put(key: str, value) -> None:
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO settings VALUES(?,?)", (key, json.dumps(value)))
+
+
+def seed() -> None:
+    """Puts the starting signal families in the library, once: a family the owner deletes stays deleted."""
+    if _setting("seeded", False):
+        return
+    _put("seeded", True)
+    with db() as c:
+        for i, (name, questions) in enumerate(S.FAMILIES):
+            rows = [[f"s{i}-{j}", short, q, ""] for j, (short, q) in enumerate(questions)]
+            c.execute("INSERT INTO sets(name, topic, questions, created) VALUES(?,?,?,?)", (name, "signals", json.dumps(rows), int(time.time())))
+
+
+def ordered(name: str, items: list) -> list:
+    """The items in the order the owner dragged them into; new ones follow."""
+    at = {x: i for i, x in enumerate(_setting("order:" + name, []))}
+    return sorted(items, key=lambda x: at.get(x["id"], len(at)))
+
+
+def set_order(name: str, ids) -> None:
+    if name not in ("projects", "sets") or not isinstance(ids, list) or not all(isinstance(x, int) for x in ids):
+        raise ValueError("That list cannot be ordered")
+    _put("order:" + name, ids[:500])
+
+
+def order_questions(sid: int, keys) -> None:
+    have = {x[0]: x for x in _own(sid)}
+    if not isinstance(keys, list) or sorted(map(str, keys)) != sorted(have):
+        raise ValueError("That order does not match the questions")
+    _write(sid, [have[k] for k in keys])
+
+
+def choose_signals(pid: int, ids) -> None:
+    if space(pid)["started"]:
+        raise ValueError("The questions are fixed once rating starts")
+    if not isinstance(ids, list):
+        raise ValueError("Choose the signals")
+    ids = list(dict.fromkeys(set_of(int(i))["id"] for i in ids))
+    with db() as c:
+        c.execute("UPDATE projects SET signals=? WHERE id=?", (json.dumps(ids), pid))
+
+
+def scenarios() -> list:
+    return _setting("scenarios", SCENARIOS)
+
+
+def set_scenarios(names) -> None:
+    if not isinstance(names, list):
+        raise ValueError("Give the scenarios")
+    _put("scenarios", list(dict.fromkeys(n for n in (" ".join(str(x).split())[:60] for x in names) if n))[:100])
+
+
+def set_scenario(pid: int, name: str) -> None:
+    if name and name not in scenarios():
+        raise ValueError("No such scenario")
+    space(pid)
+    with db() as c:
+        c.execute("UPDATE projects SET scenario=? WHERE id=?", (name, pid))
+
+
+def counts() -> dict:
+    """Per project: answers given, and the yes answers to the escalation questions once they are locked."""
+    keys, out = ("tension", "incident", "escalation", "breakdown", "deesc"), {}
+    with db() as c:
+        rows = c.execute("SELECT chats.project AS p, step1.codes, step1.locked FROM step1 JOIN chats ON chats.id = step1.chat").fetchall()
+    for r in rows:
+        x = out.setdefault(r["p"], {"rated": 0, **{k: 0 for k in keys}})
+        x["rated"] += 1
+        if r["locked"]:
+            codes = json.loads(r["codes"])
+            for k in keys:
+                x[k] += codes.get(k) == "y"
+    return out
+
+
+def set_name(email: str, name: str) -> None:
+    name = " ".join(str(name or "").split())[:60]
+    if name:
+        with db() as c:
+            c.execute("INSERT OR REPLACE INTO people VALUES(?,?)", (email.lower(), name))
+
+
+def raters(project: int | None = None) -> list:
+    """Everyone invited or rating, over all projects or one: their sittings (first and last answer of each), how many messages, whether Play is on for them,
+    and the notes and discussion comments of answers that are locked."""
+    spaces = {p["id"]: p for p in projects()}
+    with db() as c:
+        names = {r["email"]: r["name"] for r in c.execute("SELECT * FROM people")}
+        where = {r["id"]: (r["project"], r["title"]) for r in c.execute("SELECT id, project, title FROM chats")}
+        work = c.execute("SELECT * FROM work ORDER BY email, at, rowid").fetchall()
+        answers = c.execute("SELECT * FROM step1 ORDER BY ts").fetchall()
+        talk = c.execute("SELECT * FROM agreed WHERE note<>'' ORDER BY ts").fetchall()
+    inside = lambda cid: cid in where and (project is None or where[cid][0] == project)
+    out = {}
+    def person(email):
+        return out.setdefault(email, {"email": email, "name": names.get(email, ""), "projects": [], "play": [], "rated": set(), "secs": 0, "sittings": [], "notes": []})
+    for p in spaces.values():
+        if project is None or p["id"] == project:
+            for email in p["raters"]:
+                person(email)["projects"].append(p["id"])
+    last = {}
+    for r in work:
+        if not inside(r["chat"]):
+            continue
+        x, start = person(r["email"]), r["at"] - r["secs"]
+        s = last.get(r["email"])
+        if not s or start - s["end"] > BREAK:
+            s = last[r["email"]] = {"start": start, "end": r["at"], "secs": 0, "seen": set()}
+            x["sittings"].append(s)
+        s["end"] = r["at"]; s["secs"] += r["secs"]; s["seen"].add((r["chat"], r["n"]))
+        x["secs"] += r["secs"]
+    for r in answers:
+        if inside(r["chat"]):
+            x, pid = person(r["email"]), where[r["chat"]][0]
+            x["rated"].add((r["chat"], r["n"]))
+            if pid in spaces and pid not in x["projects"]:
+                x["projects"].append(pid)
+            if r["locked"] and r["note"]:
+                x["notes"].append({"title": where[r["chat"]][1], "n": r["n"], "text": r["note"], "kind": "Note", "at": r["ts"]})
+    for r in talk:
+        if inside(r["chat"]):
+            for email in (r["a"], r["b"]):
+                if email in out:
+                    out[email]["notes"].append({"title": where[r["chat"]][1], "n": r["n"], "text": r["note"], "kind": "Comment", "at": r["ts"]})
+    for x in out.values():
+        x["play"] = [i for i in x["projects"] if spaces[i]["play"]]
+        x["rated"] = len(x["rated"])
+        x["sittings"] = [{"start": s["start"], "end": s["end"], "secs": s["secs"], "messages": len(s["seen"])} for s in reversed(x["sittings"])]
+    return sorted(out.values(), key=lambda x: (x["name"] or x["email"]).lower())
+
+
 # ---- rating: one message at a time, later messages hidden
 def _order(email: str, cid: int, n: int) -> tuple:
     """Chats come in an order shuffled once for each rater; the messages of a chat come one after another, so later ones are never met first."""
@@ -518,9 +666,13 @@ def extract(email: str, cid: int, n: int) -> dict:
     return {"chat": cid, "n": n, "play": play_of(email, cid), "questions": questions_by_chat()[cid], "messages": [dict(msgs[i - 1], n=i) for i in range(first, n + 1)], "answer": answer}
 
 
-def next_item(email: str):
-    """The next message not yet coded: one chat at a time, its messages in order."""
-    todo = [(x["id"], n) for x in rating_chats(email) for n in range(1, len(x["messages"]) + 1)]
+def next_item(email: str, project: int | None = None):
+    """The next message not yet coded: one chat at a time, its messages in order. With a project given, the next one of that project."""
+    inside = None
+    if project is not None:
+        with db() as c:
+            inside = {r[0] for r in c.execute("SELECT id FROM chats WHERE project=?", (project,))}
+    todo = [(x["id"], n) for x in rating_chats(email) if inside is None or x["id"] in inside for n in range(1, len(x["messages"]) + 1)]
     with db() as c:
         mine = _mine(c, email)
     todo = [k for k in todo if k not in mine]

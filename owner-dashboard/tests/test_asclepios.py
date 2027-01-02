@@ -282,6 +282,42 @@ class Datasets(Base):
         self.assertEqual((msgs[0]["text"], msgs[1]["text"]), ("hi P3", "go away, P2"))
 
 
+class Planning(Base):
+    def test_signals_make_the_questions_and_stay_once_rating_starts(self):
+        A.seed(); A.seed()
+        names = [x["name"] for x in A.sets()]
+        self.assertEqual(names.count("TEM · Gaming"), 1)
+        pid, extra = A.add_project("P"), next(x["id"] for x in A.sets() if x["name"] == "Passive-aggressive")
+        A.choose_signals(pid, [0, extra])
+        self.assertEqual(A.space(pid)["questions"][:10], [list(q) for q in A.Q.BUILTIN])
+        self.assertEqual(len(A.space(pid)["questions"]), 12)
+        with self.assertRaises(ValueError):
+            A.delete_set(extra)                                             # a project asks it
+        cid = A.add_chat("x", CHAT, pid)
+        A.save_step1("a@x.org", cid, 1, dict.fromkeys(A.keys_of(cid), "n"), "", False)
+        with self.assertRaises(ValueError):
+            A.choose_signals(pid, [0])
+
+    def test_lists_and_settings_share_the_table(self):
+        A.set_scenarios(["Lunar", "Own", "Own", " "]); pid = A.add_project("P"); A.set_scenario(pid, "Own")
+        self.assertEqual((A.scenarios(), A.space(pid)["scenario"]), (["Lunar", "Own"], "Own"))
+        other = A.add_project("Q"); A.set_order("projects", [other, pid])
+        self.assertEqual([p["id"] for p in A.ordered("projects", A.projects())], [other, pid])
+        self.assertEqual(A.limits()["context"], A.LIMITS["context"][0])
+        with self.assertRaises(ValueError):
+            A.set_order("anything", [1])
+
+    def test_rater_numbers_by_project(self):
+        a, b = A.add_project("A"), A.add_project("B")
+        first = A.add_chat("x", CHAT, a); A.add_chat("y", CHAT, b)
+        A.add_member(a, "r@x.org"); A.add_member(b, "r@x.org"); A.set_name("R@x.org", " Rae ")
+        A.save_step1("r@x.org", first, 1, NO, "seen", True, 30)
+        x, = A.raters(a)
+        self.assertEqual((x["name"], x["rated"], x["secs"], x["sittings"][0]["messages"], x["notes"]), ("Rae", 1, 30, 1, []))      # a note shows once it is locked
+        self.assertEqual((A.raters(b)[0]["rated"], A.raters(None)[0]["projects"]), (0, [a, b]))
+        self.assertEqual(A.counts()[a]["rated"], 1)
+
+
 class Screen(unittest.TestCase):
     def test_a_button_keeps_the_value_zero(self):
         """The built-in question set is number 0: its open and copy buttons must carry that number."""
