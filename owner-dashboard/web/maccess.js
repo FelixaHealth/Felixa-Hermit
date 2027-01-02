@@ -126,7 +126,7 @@
     const head = el("button", "mx-name"); head.type = "button"; head.setAttribute("aria-expanded", String(OPEN === r.id));
     const dot = el("i", "mx-st st-" + stateWord(r).toLowerCase().replace("-", "")); dot.title = stateWord(r);
     const t = el("span", "mx-t"); t.append(el("b", "", r.name), el("small", "", r.apps.join(" · "))); head.append(dot, t);
-    head.addEventListener("click", () => toggle(r));
+    head.addEventListener("click", () => { if (OPEN === r.id && !r.standalone && r.o) location.href = "organization.html?org=" + encodeURIComponent(r.o.org_id); else toggle(r); });      // an open account: its name opens its own page
     row.append(head);
     const needs = el("span", "mx-needs");
     for (const n of r.needs) { const s = el("span", "mx-n" + (n.hot ? " hot" : "") + (n.urg ? " urg" : "") + (n.orange ? " warn" : "")); s.title = n.text; s.append(icon(IC[n.ic]), el("i", "mx-light")); needs.append(s); }
@@ -611,7 +611,7 @@
     const prodPane = el("div", "mx-pane"); extra(r, prodPane, "products");
     const defs = [["Account", "account", (c) => c.append(facts)], ["Products", "products", (c) => c.append(prodPane)], ["Billing", "payments", (c) => c.append(billingCard(r, false))]];
     const tabs = defs.map(([label, hash, fillCard], i) => {
-      const card = el("section", "mx-card"); card.setAttribute("aria-label", label); fillCard(card); { const xr = el("div", "mx-xrow"); xr.append(expand(hash === "account" ? "" : hash)); card.append(xr); }
+      const card = el("section", "mx-card"); card.setAttribute("aria-label", label); fillCard(card); { const xr = el("div", "mx-xrow"); { const cl = el("button", "mx-chip mx-xp", "Close"); cl.type = "button"; cl.title = "Close this account"; cl.addEventListener("click", () => toggle(r)); xr.append(cl); } xr.append(expand(hash === "account" ? "" : hash)); card.append(xr); }
       cards.push(card); track.append(card);
       const b = el("button", "mx-chip", label); b.type = "button"; b.addEventListener("click", () => go(i)); nav.append(b);
       const nd = needOf(hash); if (nd) b.classList.add(nd); return b;

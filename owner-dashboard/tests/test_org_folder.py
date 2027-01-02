@@ -733,6 +733,10 @@ class AccessLists(Base):
         self.assertLess(pg.index('["Account", "account"'), pg.index('["Products", "products"')); self.assertLess(pg.index('["Products", "products"'), pg.index('["Billing", "payments"'))
         for need in ("function fullPage", "billingCard(x, true)", "chipSel(PLANS", 'ask(host, "Switch to "'): self.assertIn(need, js, need)
 
+    def test_the_name_of_an_open_account_opens_its_page_and_each_card_has_a_close(self):
+        js = read("maccess.js")
+        for need in ('if (OPEN === r.id && !r.standalone && r.o) location.href = "organization.html?org="', 'el("button", "mx-chip mx-xp", "Close")'): self.assertIn(need, js, need)
+
     def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
         js = read("billing.js")
         for need in ("org.currency !== S.cur", "body.vip_currency = S.vipCur"): self.assertIn(need, js, need)
