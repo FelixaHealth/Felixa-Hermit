@@ -722,6 +722,11 @@ class AccessLists(Base):
         self.assertIn('el("div", "okeys okeys-h")', js); self.assertIn("row.append(keys)", js); self.assertIn("detail(r, !!panel, panel)", js)
         self.assertIn('"ohead-top"', og); self.assertIn("top.append(el(\"h1\"", og); self.assertIn(".okeys-h", css); self.assertIn(".ohead-top{", mcss)
 
+    def test_billing_has_three_highlighted_sections_products_reader_and_invoice_with_the_prices_inside(self):
+        js, css, idx = read("billing.js"), read("billing.css"), read("index.html")
+        for need in ('section("Products", "bl-products")', 'section("Reader", "bl-reader")', 'section("Invoice", "bl-invoice")', "root.append(PS.card, foldSection(RS, \"reader\"), IS.card)", 'foldBox("Prices"', 'ka.href = "keys.html"'): self.assertIn(need, js, need)
+        self.assertLess(js.index("root.append(PS.card"), js.index("IS.card);")); self.assertIn('id="pricescard"', idx); self.assertIn(".bl-sh{", css)
+
     def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
         js = read("billing.js")
         for need in ("org.currency !== S.cur", "body.vip_currency = S.vipCur"): self.assertIn(need, js, need)
