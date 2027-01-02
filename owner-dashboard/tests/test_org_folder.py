@@ -711,6 +711,11 @@ class AccessLists(Base):
         for need in ('"Invoice"', "Send the invoice", "pane.append(inv, limitsForm(r))", '"Total"'): self.assertIn(need, pay, need)
         self.assertIn('row("Environment setup"', pl); self.assertIn('addon: "environment"', pl); self.assertNotIn("Environment Setup, optional add-on", idx)
 
+    def test_the_keys_sit_in_the_top_right_corner_of_the_card_at_the_level_of_the_name(self):
+        js, css, og, mcss = read("maccess.js"), read("maccess.css"), read("organization.js"), read("master.css")
+        self.assertIn('el("div", "okeys okeys-h")', js); self.assertIn("row.append(keys)", js); self.assertIn("detail(r, !!panel, panel)", js)
+        self.assertIn('"ohead-top"', og); self.assertIn("top.append(el(\"h1\"", og); self.assertIn(".okeys-h", css); self.assertIn(".ohead-top{", mcss)
+
     def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
         js = read("billing.js")
         for need in ("org.currency !== S.cur", "body.vip_currency = S.vipCur"): self.assertIn(need, js, need)

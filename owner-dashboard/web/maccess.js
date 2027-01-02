@@ -131,9 +131,11 @@
     const needs = el("span", "mx-needs");
     for (const n of r.needs) { const s = el("span", "mx-n" + (n.hot ? " hot" : "") + (n.urg ? " urg" : "") + (n.orange ? " warn" : "")); s.title = n.text; s.append(icon(IC[n.ic]), el("i", "mx-light")); needs.append(s); }
     row.append(needs);
-    const acts = el("span", "mx-acts"); drawActs(acts, r); row.append(acts);
+    let panel = null;
+    if (OPEN === r.id && !r.standalone) { const keys = el("div", "okeys okeys-h"); panel = el("div", "oacard"); panel.hidden = true; actionKeys(keys, panel, r, true); row.append(keys); }      // the keys sit in the top right corner of the open card, at the level of its name
+    else { const acts = el("span", "mx-acts"); drawActs(acts, r); row.append(acts); }
     wrap.append(row);
-    if (OPEN === r.id) wrap.append(detail(r));
+    if (OPEN === r.id) wrap.append(detail(r, !!panel, panel));
     return wrap;
   }
 
@@ -585,7 +587,7 @@
     requestAnimationFrame(() => { track.scrollLeft = PAGE * track.clientWidth; fit(); mark(); });
     return wrap;
   }
-  function detail(r, bare) {
+  function detail(r, bare, panel) {
     const d = el("div", "mx-d");
     { const dec = decision(r); if (dec) d.append(dec); }
     if (r.standalone) {
@@ -594,7 +596,8 @@
       if (x.note) g.append(fact("Note", x.note));
       d.append(g); return d;
     }
-    if (!bare) { const keys = el("div", "okeys"), panel = el("div", "oacard"); panel.hidden = true; d.append(keys, panel); actionKeys(keys, panel, r, true); }      // the keys of the account: a tap opens what it does above the info
+    if (panel) d.append(panel);
+    else if (!bare) { const keys = el("div", "okeys"), p2 = el("div", "oacard"); p2.hidden = true; d.append(keys, p2); actionKeys(keys, p2, r, true); }      // the keys of the account: a tap opens what it does above the info
     const o = r.o, g = el("div", "mx-facts");
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
