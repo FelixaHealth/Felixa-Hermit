@@ -4,7 +4,7 @@
   python3 build_dataset.py teach_train.jsonl --out data/
 Writes data/train.jsonl and data/valid.jsonl (about 10% for the loss curve). An item needs both blocks answered. The held-out file never goes in here."""
 import argparse, hashlib, json, os
-from marks_task import SYSTEM, format_chat, to_answer, system_prompt
+from marks_task import SYSTEM, format_chat, to_answer, system_prompt, with_definitions
 
 
 def merge(rows):
@@ -14,6 +14,8 @@ def merge(rows):
             raise SystemExit("A held-out row is in the training file. Export the training set only (/api/teach/export/train).")
         it = items.setdefault(r["id"], {"messages": r["messages"], "marks": {}})
         t = r["target"]
+        if r.get("definitions"):
+            it["definitions"] = r["definitions"]
         if r["block"] == "tie":
             for k in ("T", "I", "E", "B"):
                 if t.get(k) is not None:
@@ -29,7 +31,7 @@ def merge(rows):
 
 
 def example(it, tprime: bool = False):
-    return {"messages": [{"role": "system", "content": system_prompt(tprime)}, {"role": "user", "content": format_chat(it["messages"])},
+    return {"messages": [{"role": "system", "content": with_definitions(system_prompt(tprime), it.get("definitions"))}, {"role": "user", "content": format_chat(it["messages"])},
                          {"role": "assistant", "content": to_answer(it["marks"])}]}
 
 

@@ -115,6 +115,7 @@ select.move{width:auto;max-width:9.5em;height:36px;flex:none}
 .bar3 .top{fill:color-mix(in srgb,var(--c) 55%,#fff)}
 .bar3 .side{fill:color-mix(in srgb,var(--c) 70%,#000)}
 .bar3 text{fill:var(--muted);font:600 10px var(--body);text-anchor:middle}
+.sub.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .filen{font-weight:700;font-size:14px}
 .rule{width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
 a.b{display:inline-flex;align-items:center;justify-content:center;flex:none}

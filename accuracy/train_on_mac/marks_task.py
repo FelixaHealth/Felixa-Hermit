@@ -35,6 +35,12 @@ def system_prompt(tprime: bool = False) -> str:
     return SYSTEM_V2 if tprime else SYSTEM
 
 
+def with_definitions(prompt: str, definitions: dict | None) -> str:
+    """The prompt with the owner's definitions of the marks added. Without any, the prompt is unchanged."""
+    lines = "".join(f"\n{k}: {definitions[k]}" for k in ("T", "I", "E", "B", "de_escalation") if (definitions or {}).get(k))
+    return prompt + "\nThe definitions the raters used. Where they differ from the lines above, these count:" + lines if lines else prompt
+
+
 def format_chat(messages: list[dict]) -> str:
     return "\n".join(f'{i + 1}. {m.get("who", "?")}: {m.get("text", "")}' for i, m in enumerate(messages))
 

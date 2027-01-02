@@ -26,7 +26,7 @@ def _admin() -> dict:
     people = sorted({e for p in A.projects() for e in p["raters"]} | set(A.rated()))
     sent = T.research_counts()
     return {"chats": A.labelled(), "projects": A.ordered("projects", [{**p, "asked": p["questions"], "questions": len(p["questions"]), "sent": sent.get(p["id"], 0)} for p in A.projects()]),
-            "sets": A.ordered("sets", A.sets()), "scenarios": A.scenarios(), "counts": A.counts(),
+            "sets": A.ordered("sets", A.sets()), "scenarios": A.scenarios(), "locks": A.locks(), "counts": A.counts(),
             "people": [{"email": e, "rater_id": T.rater_id(e), "rated": e in set(A.rated())} for e in people],
             "limits": A.limits(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
 
@@ -74,7 +74,7 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/projects/signals", "/api/asclepios/projects/scenario", "/api/asclepios/scenarios", "/api/asclepios/order", "/api/asclepios/sets/order", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/projects/signals", "/api/asclepios/projects/lock", "/api/asclepios/sets/lock", "/api/asclepios/projects/scenario", "/api/asclepios/scenarios", "/api/asclepios/order", "/api/asclepios/sets/order", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -104,6 +104,10 @@ def post(h, p: str, who) -> bool:
             A.choose_set(int(b.get("id")), int(b.get("set")))
         elif p == "/api/asclepios/projects/signals":
             A.choose_signals(int(b.get("id")), b.get("ids"))
+        elif p == "/api/asclepios/projects/lock":
+            A.lock_project(int(b.get("id")), bool(b.get("on")))
+        elif p == "/api/asclepios/sets/lock":
+            A.set_lock(str(b.get("key")), bool(b.get("on")))
         elif p == "/api/asclepios/projects/scenario":
             A.set_scenario(int(b.get("id")), str(b.get("name") or ""))
         elif p == "/api/asclepios/scenarios":
@@ -118,7 +122,7 @@ def post(h, p: str, who) -> bool:
         elif p == "/api/asclepios/sets/delete":
             A.delete_set(int(b.get("id")))
         elif p == "/api/asclepios/sets/question":
-            A.save_question(int(b.get("id")), str(b.get("key") or ""), b.get("q"), b.get("def"))
+            A.save_question(int(b.get("id")), str(b.get("key") or ""), b.get("q"), b.get("def"), b.get("name") or "")
         elif p == "/api/asclepios/sets/move":
             A.move_question(int(b.get("id")), str(b.get("key")), int(b.get("step")))
         elif p == "/api/asclepios/sets/question/delete":
