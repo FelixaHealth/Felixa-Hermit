@@ -33,7 +33,7 @@ from typing import Any, Callable, Collection, Mapping, Sequence
 
 from . import ai_run, big_picture, callers, categories, chat_danger, config, contexts, estimate, handoff_extra, hints as hints_mod, language_guess, levels, pattern_detect, pattern_lexicon as lex, patterns, patterns_ai, tracks as tracks_mod, tracks_ai, verify
 import logging
-from . import empathy_ai, empathy_read, empathy_result, empathy_words, escalation_adapter, fem_adapter, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
+from . import empathy_ai, empathy_read, empathy_result, empathy_words, escalation_adapter, fem_adapter, quiet_ai, fem_as_core, felixa_safety, hermit_look, hermit_reader, hermit_tem, talk_flow
 
 log = logging.getLogger("ptb")
 from .callers import FATAL, LlmError, plain
@@ -1301,7 +1301,8 @@ def run_hermit(st: dict, req: Mapping, caller, say: Callable[[str, int, int], No
             out["summary"]["notes"] = [*out["summary"].get("notes", []), TENSION_NOTE, ACTION_NOTE]
     if v2_parts and isinstance(out.get("fem"), dict): fem_adapter.apply_model_v2(out["fem"], prepared, v2_parts)                 # the finalised model: new fields under result["fem"]["model_v2"] only
     if isinstance(out.get("fem"), dict):
-        try: out["fem"]["quiet_forms"] = fem_adapter.quiet_forms(out["fem"], prepared)
+        say("Reading the silences", 0, 1)
+        try: out["fem"]["quiet_forms"] = asyncio.run(quiet_ai.read(prepared, caller, callers.tracks_model(engine_key, model) or model))
         except Exception: out["fem"]["quiet_forms"] = {"status": "off", "findings": []}            # noqa: BLE001  a failed reading of the silences never costs the rest of the result
     out["hermit"] = {"reader_version": hermit_reader.READER_VERSION, "escalation": {**{k: sorted(v) if isinstance(v, set) else v for k, v in hermit_reader.escalation_pass(res).items()}},
                      "high_risk": hermit_reader.high_risk_result(res, prepared, model), "not_read": {l: list(v) for l, v in res.not_read.items()}, "status_counts": {l: {k: v for k, v in c.items() if k in ("ok", "missing", "unparsable", "skipped", "unavailable")} for l, c in res.coverage.items()},
