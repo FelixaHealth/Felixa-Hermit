@@ -393,6 +393,19 @@ class T(unittest.TestCase):
         store.set_addon(oid, "hermit", False); self.assertEqual(self.start(code)[2], "phantom")             # Phantom only
         store.set_addon(oid, "phantom", False); s, d, fam = self.start(code); self.assertEqual((s, d["code"], fam), (403, "not_entitled", None))   # neither: refused, the engine never saw it
 
+    def test_wizard_reads_with_the_claude_login_and_never_with_the_word_rules(self):
+        global FAMILIES; FAMILIES = ["hermit"]
+        oid, code = self.org("Wizard Co", status="Active"); store.set_test_readers(oid, True); ck = self.signin(code); self.call("POST", "/api/upload", headers=ck, raw=b"--b\r\nfile\r\n--b--")
+        plan = {"brand": "wizard", "features": {}}; rules = ("word_rules", {"key": "rules"}); login = ("claude_login", {"key": "claude_cli", "model": "m", "consent_cloud": True})
+        ask = {"upload_id": "up_user0001", "timeframe": {"mode": "all"}, "engine": {"key": "ollama", "model": "qwen"}}
+        with mock.patch.object(gateway, "_plan", return_value=plan), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=login) as pick:
+            SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual(s, 200, d)
+            pick.assert_called_with("claude_cli", None)                                       # whatever the page asked for
+            self.assertEqual(json.loads([b for m, p, b in SEEN if p == "/api/analyse"][-1])["engine"]["key"], "claude_cli")
+        with mock.patch.object(gateway, "_plan", return_value=plan), mock.patch.object(engine_connector, "reader_for_app", return_value=rules), mock.patch.object(engine_connector, "tester_reader", return_value=None):
+            SEEN.clear(); s, d, _ = self.call("POST", "/api/analyse", ask, ck); self.assertEqual((s, d["code"]), (503, "engine_down"))     # the login is off: no silent word rules
+            self.assertEqual([p for m, p, b in SEEN if p == "/api/analyse"], [])
+
     def test_phantom_runs_only_where_the_engine_computer_can_run_it(self):
         global FAMILIES
         try:

@@ -6,6 +6,7 @@
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const NS = "http://www.w3.org/2000/svg";
   const IC = {
+    flask: "M9 3h6M10 3v6l-5 9.5A1.5 1.5 0 0 0 6.3 21h11.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3M8 15h8",
     inbox: "M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5", setup: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.4-.6-.6-2.4z", clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
     coin: "M12 3v18M16 7.500C16 6 14.200 5 12 5s-4 1-4 2.500 1.800 2.500 4 2.500 4 1 4 2.500S14.200 17 12 17s-4-1-4-2.500", user: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.5-4 3-6 7-6s6.500 2 7 6M19 8v6M16 11h6",
     star: "M12 3l2.800 5.700 6.200.9-4.500 4.400 1 6.200L12 17.200 6.500 20.200l1-6.200L3 9.600l6.200-.9z", key: "M14.500 9.500a4.500 4.500 0 1 1-1.300-3.200L21 14.100V17h-2.900v-1.700h-1.700V13.600h-1.700L11 11.900",
@@ -34,6 +35,13 @@
     const n = [];
     if (r.standalone) { if (r.pending) n.push({ ic: "inbox", text: "Request to approve", hot: true, urg: true, kind: "request", token: r.req && r.req.id }); return n; }
     for (const s of ctx.srv[r.id] || []) { const k = NEEDKIND[s.kind] || { ic: "inbox", card: "info" }; n.push({ ic: k.ic, text: s.text, hot: true, urg: true, orange: !!k.orange, kind: s.kind, token: s.token, card: k.card }); }
+    /* a reader must be allocated when none is chosen, and an engine that runs on a key needs that key */
+    { const o = r.o || {}, models = o.engine_models || [], logins = ["claude_login", "openai_login", "phantom"];
+      if (["trial", "active"].includes(o.state) && !r.archived && !n.some((x) => x.kind === "setup" || x.kind === "keyreq")) {
+        const none = !String(o.engine || "").trim() && !models.length, paid = models.filter((x) => !logins.includes(x)).length > 0, keyed = (ctx.ekeys[r.id] || []).some((k) => k.connected);
+        if (none) n.push({ ic: "key", text: "No reader is allocated", hot: true, urg: true, kind: "reader", card: "reader", local: true });
+        else if (paid && !keyed) n.push({ ic: "key", text: "The reader needs a key", hot: true, urg: true, kind: "reader", card: "keys", local: true });
+      } }
     const ev = ctx.unread[r.id] || {};
     if (ev.signup) n.push({ ic: "user", text: "New customer", hot: true });
     if (ev.activate) n.push({ ic: "phone", text: "New device or member", hot: true });
@@ -41,7 +49,7 @@
     return n;
   }
 
-  async function load() {
+  async function load(quiet) {
     if (BUSY) return; BUSY = true;
     try {
       const [ov, rq, ev, ks, mo, nd] = await Promise.all([get("api/license/admin/overview"), get("api/license/admin/requests"), get("api/license/admin/events"), get("api/keys/admin"), get("api/overview"), get("api/license/admin/needs")]);
@@ -51,7 +59,7 @@
       const unread = {}; for (const e of ev.events || []) if (!e.read && e.org_id) (unread[e.org_id] = unread[e.org_id] || {})[e.kind] = true;
       const keyreq = {}; for (const k of ks.requests || []) if (k.status === "pending") keyreq[k.org_id] = true;
       const pend = (rq.requests || []).filter((x) => x.status === "pending"), byOrg = {}; for (const x of pend) if (x.org_id) (byOrg[x.org_id] = byOrg[x.org_id] || []).push(x);
-      const ctx = { unread, srv };
+      const ekeys = Object.fromEntries((ks.orgs || []).map((x) => [x.org_id, x.engine_keys || []])), ctx = { unread, srv, ekeys };
       ROWS = (ov.orgs || []).filter((o) => !o.removed).map((o) => {
         const i = info[o.org_id] || {}, r = { id: o.org_id, name: o.org_name, o, personal: !!i.personal, apps: i.apps || [PRODUCT[o.product] || "Hermit"], archived: !!o.archived, pending: byOrg[o.org_id] || null, ownerOrg: !!o.owner_org };
         r.needs = needsOf(r, ctx); return r;
@@ -67,12 +75,12 @@
       let jump = false; if (WANT) { const w = ROWS.find((x) => x.name.toLowerCase() === WANT.toLowerCase()); WANT = ""; if (w) { FILTER = w.archived ? "arch" : "all"; LIST = w.personal ? "people" : "orgs"; OPEN = w.id; PAGE = 0; jump = true; } }
       draw(); if (jump) { const o = document.querySelector("#mx .mx-r.open"); if (o) o.scrollIntoView({ block: "start" }); } { const orgs = ROWS.filter((r) => !r.archived && !r.personal && !r.standalone), wk = Date.now() / 1000 - 7 * 86400; const live = (r) => !!(r.o.last_seen && r.o.last_seen >= wk), by = {}; for (const k of ["hermit", "phantom"]) { const g = orgs.filter((r) => r.apps.some((a) => a.toLowerCase() === k)); by[k] = { total: g.length, active: g.filter(live).length }; } ORGSTAT = { total: orgs.length, active: orgs.filter(live).length, by }; document.dispatchEvent(new CustomEvent("access-orgs", { detail: ORGSTAT })); } NEED = ROWS.filter((r) => !r.archived && r.needs.length).length; document.dispatchEvent(new CustomEvent("access-count", { detail: NEED }));
     } catch (e) { if (e.message !== "signed out") { const m = $("mx"); if (m) { m.textContent = ""; m.append(el("p", "note", "Could not load. Reload the page.")); } } }
-    finally { BUSY = false; }
+    finally { BUSY = false; if (quiet !== true && window.maccess && typeof window.maccess.onchange === "function") window.maccess.onchange(); }
   }
 
   const stateWord = (r) => r.standalone ? "New" : r.o.state === "trial" ? "Trial" : r.o.state === "active" ? "Active" : r.o.state === "setup" ? "Set-up" : r.o.suspended ? "Paused" : "Locked";
   /* what each filter asks for: approve a new customer, give a reader (engine), an open balance, or review a request */
-  const askOf = (r, n) => { const q = n.kind === "request" ? ((r.req && String(r.req.id) === String(n.token)) ? r.req : REQS.find((x) => String(x.id) === String(n.token))) : null; return q && q.renew_org ? "review" : n.kind === "request" ? "approve" : n.kind === "setup" || n.kind === "keyreq" ? "reader" : n.kind === "unpaid" ? "balance" : n.kind === "removal" ? "review" : ""; };
+  const askOf = (r, n) => { const q = n.kind === "request" ? ((r.req && String(r.req.id) === String(n.token)) ? r.req : REQS.find((x) => String(x.id) === String(n.token))) : null; return q && q.renew_org ? "review" : n.kind === "request" ? "approve" : n.kind === "setup" || n.kind === "keyreq" || n.kind === "reader" ? "reader" : n.kind === "unpaid" ? "balance" : n.kind === "removal" ? "review" : ""; };
   const WHAT = [["approve", "Approve"], ["reader", "Allocate reader"], ["balance", "Outstanding balance"], ["review", "Review request"]];
   const wants = (r, f) => f === "arch" ? !!r.archived : !r.archived && (f === "all" || (f === "needs" && r.needs.length > 0) || r.needs.some((n) => askOf(r, n) === f));
   function draw() {
@@ -136,9 +144,9 @@
     no.addEventListener("click", (e) => { e.stopPropagation(); back(); });
     acts.append(yes, no); yes.focus();
   }
-  function drawActs(acts, r) {                                              // the icons of one account, at the level of its name, in a tiny frame; each change asks once before it is applied
+  function drawActs(acts, r, f) {                                           // f: the folder page, where the folder and the pause button are already in the card                                              // the icons of one account, at the level of its name, in a tiny frame; each change asks once before it is applied
     acts.textContent = "";
-    const back = () => drawActs(acts, r), again = async () => { await load(); }, oops = (e) => { alert(e.message); back(); };
+    const back = () => drawActs(acts, r, f), again = async () => { await load(); }, oops = (e) => { alert(e.message); back(); };
     if (r.pending && OPEN !== r.id) {                                       // open: the same two actions are the buttons in the card
       const q0 = r.pending[0]; acts.append(ibtn(IC.check, "Approve", "go", () => { location.href = "licences.html?req=" + encodeURIComponent(q0.id) + "&approve=1"; }));
       acts.append(ibtn(IC.x, "Deny", "bad", () => ask(acts, "Deny", async () => { for (const q of r.pending) await post("api/license/admin/requests/decide", { request_id: q.id, decision: "deny" }); await again(); }, back)));
@@ -147,13 +155,26 @@
     if (r.standalone) return;
     const o = r.o;
     if (!r.pending && OPEN !== r.id && o.state === "setup") acts.append(ibtn(IC.check, "Set up", "go", () => { location.href = "licences.html?setup=" + encodeURIComponent(o.org_id); }));
-    acts.append(ibtn(IC.open, "Open the folder", "", () => { location.href = "organization.html?org=" + encodeURIComponent(o.org_id); }));
-    if (!r.ownerOrg || o.suspended) acts.append(ibtn(o.suspended && !r.archived ? IC.play : IC.pause, o.suspended ? "Resume" : "Pause", o.suspended ? "on need" : "", () => ask(acts, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back)));
+    if (!f) acts.append(ibtn(IC.open, "Open the folder", "", () => { location.href = "organization.html?org=" + encodeURIComponent(o.org_id); }));
+    if (!f && (!r.ownerOrg || o.suspended)) acts.append(ibtn(o.suspended && !r.archived ? IC.play : IC.pause, o.suspended ? "Resume" : "Pause", o.suspended ? "on need" : "", () => ask(acts, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back)));
+    if ((o.product || "hermit") === "hermit") acts.append(ibtn(IC.flask, o.testing ? "Login AI is on (testing and training). Tap to switch off" : "Login AI is off. Tap to allow the Claude and OpenAI login", o.testing ? "on" : "", () => ask(acts, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back)));      // the switch that lets this account use the Claude and OpenAI login
     acts.append(ibtn(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "on" : "", () => ask(acts, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back)));
-    acts.append(ibtn(IC.edit, "Edit", "", () => { if (window.editDialog) window.editDialog({ id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }); }));
-    if (!r.ownerOrg) acts.append(ibtn(IC.trash, "Remove", "bad", () => ask(acts, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); OPEN = null; await again(); }, back)));
+    acts.append(ibtn(IC.edit, "Edit", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); }));
+    if (!r.ownerOrg) acts.append(ibtn(IC.trash, "Remove", "bad", () => ask(acts, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); OPEN = null; if (f) { location.href = "./#access"; return; } await again(); }, back)));
   }
 
+  function editBox(o) {                                                       // the edit form on a page that has no list: name, e-mail and region, saved with one tap
+    const old = document.getElementById("org-edit"); if (old) old.remove();
+    const d = document.createElement("dialog"); d.className = "hsm-dlg"; d.id = "org-edit";
+    const name = el("input"); name.type = "text"; name.maxLength = 80; name.value = o.name; name.setAttribute("aria-label", "Name");
+    const mail = el("input"); mail.type = "email"; mail.maxLength = 200; mail.value = o.contact_email || ""; mail.placeholder = "E-mail"; mail.setAttribute("aria-label", "E-mail");
+    const reg = el("select"); for (const v of ["US", "EU"]) { const op = el("option", "", v); op.value = v; reg.append(op); } reg.value = o.region || "US";
+    const msg = el("p", "mx-msg"), close = el("button", "", "Close"), go = el("button", "go", "Save"); msg.hidden = true; close.type = "button"; go.type = "submit";
+    const form = el("form"); form.noValidate = true; const row = el("div", "row"); row.append(close, go); form.append(el("h2", "", o.personal ? "Edit user" : "Edit organization"), name, mail, ...(o.personal ? [] : [reg]), row, msg); d.append(form); document.body.append(d);
+    close.addEventListener("click", () => d.close()); d.addEventListener("close", () => d.remove());
+    form.addEventListener("submit", async (ev) => { ev.preventDefault(); go.disabled = true; try { const body = { org_id: o.id, name: name.value, contact_email: mail.value }; if (!o.personal) body.region = reg.value; await post("api/license/admin/edit-org", body); d.close(); await load(); } catch (e) { msg.textContent = e.message; msg.className = "mx-msg bad"; msg.hidden = false; go.disabled = false; } });
+    d.showModal(); name.focus(); name.select();
+  }
   async function toggle(r) {
     OPEN = OPEN === r.id ? null : r.id; TAB = "usage"; PAGE = 0; draw();
     if (OPEN && !r.standalone && r.needs.some((n) => n.hot && ["user", "phone", "star"].includes(n.ic))) {      // opening it reads its news
@@ -225,7 +246,7 @@
     for (const k of (o ? o.engine_keys : [])) if (k.connected) eng.push(k.provider + " key");
     for (const m of ["claude_login", "openai_login"]) if (models.includes(m) || (r.o.engine_models || []).includes(m)) eng.push(ENGINE[m]);
     if ((r.o.engine_models || []).includes("phantom")) eng.push("Phantom engine");
-    if (eng.length) { const e = el("div", "mx-k"); e.append(el("b", "", "Engines"), el("span", "mx-sub", eng.join(" · "))); box.append(e); }
+    if (eng.length) { const e = el("div", "mx-k"); e.append(el("b", "", "Readers"), el("span", "mx-sub", eng.join(" · "))); box.append(e); }
     pane.append(box, msg);
   }
 
@@ -271,7 +292,7 @@
   const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
   const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Payments"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
-  const FILLED = new Set(["usage", "activity", "keys"]);
+  const FILLED = new Set(["usage", "activity", "keys"]), CUSTOM = {};      // CUSTOM: cards a page adds to the row of cards (the folder adds its dates)
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
   const inp = (type, val, extra) => { const i = el("input"); i.type = type; i.value = val == null ? "" : val; if (type === "number") i.inputMode = "decimal"; Object.assign(i, extra || {}); return i; };
@@ -352,12 +373,20 @@
       const draw = () => {
         acts.textContent = "";
         if (n.card && n.card !== "info") { const b = el("button", "mx-b urg", "Open"); b.type = "button"; b.addEventListener("click", () => { if (GO) GO(n.card); }); acts.append(b); }
-        acts.append(ibtn(IC.check, "Mark done: no more reminders", "", () => ask(acts, "Done", async () => { await post("api/license/admin/need-done", { org_id: r.id, kind: n.kind, token: n.token }); NOTE = "Marked done."; await load(); }, draw)));
+        if (!n.local) acts.append(ibtn(IC.check, "Mark done: no more reminders", "", () => ask(acts, "Done", async () => { await post("api/license/admin/need-done", { org_id: r.id, kind: n.kind, token: n.token }); NOTE = "Marked done."; await load(); }, draw)));
       };
       draw(); box.append(row);
     }
     return box;
   }
+  /* long lists are always folded: one row with the name and the count; it opens on a tap and stays open while the account is open */
+  const fold = (r, title, n, list) => {
+    const key = r.id + ":list:" + title, w = el("div", "mx-fold"), h = el("button", "mx-foldh"); h.type = "button";
+    const cv = el("span", "mx-foldc"); cv.append(icon("M6 9l6 6 6-6")); h.append(el("b", "", title), el("small", "", String(n)), cv);
+    list.hidden = !FOLDOPEN[key]; w.classList.toggle("open", !list.hidden); h.setAttribute("aria-expanded", String(!list.hidden));
+    h.addEventListener("click", () => { list.hidden = !list.hidden; FOLDOPEN[key] = !list.hidden; w.classList.toggle("open", !list.hidden); h.setAttribute("aria-expanded", String(!list.hidden)); });
+    w.append(h, list); return w;
+  };
   const enc = encodeURIComponent;
   const kindWord = { payment: "Payment", charge: "Charge", fee: "Fee" };
   const TEMPLATES = [["Welcome", "Welcome", (o) => "Welcome to Felixa. Your access for " + o + " is ready. Reply to this e-mail if you need anything."], ["Payment", "A payment is open", (o) => "A payment for " + o + " is still open. Reply to this e-mail if you have a question about it."], ["Ending", "Your access ends soon", (o) => "Your access for " + o + " ends soon. Reply to this e-mail and we will extend it."], ["Thanks", "Thank you", (o) => "Thank you for using Felixa with " + o + ". Tell us what you would like to see next."]];
@@ -380,7 +409,8 @@
         pane.append(askBtn("need", "Make an activation code", "Make", async () => { const d = await post("api/license/admin/code", { org_id: r.id }); out.textContent = ""; out.append(el("code", "", d.code), ibtn(IC.copy, "Copy the code", "", () => { try { navigator.clipboard.writeText(d.code); } catch (e) { /* none */ } })); out.hidden = false; }, null, ""), out);
         const d = await get("api/license/admin/installs?org_id=" + enc(r.id));
         if (!d.installs.length) pane.append(el("p", "note", "No device has opened the app yet."));
-        for (const i of d.installs) { const row = rowK("Device " + i.token_prefix, "added " + day(i.created) + (i.last_seen ? " · seen " + day(i.last_seen) : "")); if (i.revoked) row.append(el("span", "mx-pill off", "revoked")); else iconAsk(row, IC.x, "Revoke this device", "bad", "Revoke", () => post("api/license/admin/revoke-install", { org_id: r.id, token_prefix: i.token_prefix })); pane.append(row); }
+        const dl = el("div"); for (const i of d.installs) { const row = rowK("Device " + i.token_prefix, "added " + day(i.created) + (i.last_seen ? " · seen " + day(i.last_seen) : "")); if (i.revoked) row.append(el("span", "mx-pill off", "revoked")); else iconAsk(row, IC.x, "Revoke this device", "bad", "Revoke", () => post("api/license/admin/revoke-install", { org_id: r.id, token_prefix: i.token_prefix })); dl.append(row); }
+        if (d.installs.length) pane.append(fold(r, "Devices", d.installs.length, dl));
       } else if (tab === "payments") {
         const lg = await get("api/license/admin/ledger?org_id=" + enc(r.id)), cur = lg.currency || o.currency || "USD", owed = lg.balance_cents > 0;
         const top = rowK("Balance", owed ? "An open amount" : ""); top.append(el("span", "mx-pill " + (owed ? "" : "ok"), owed ? "owed " + money(lg.balance_cents, cur) : "paid up")); pane.append(top);
@@ -392,7 +422,7 @@
           const body = { org_id: r.id, kind: kind.value, amount_cents: cents, label: lbl.value.trim() }; if (kind.value === "payment" && ext.value) body.extend_paid_days = parseInt(ext.value, 10);
           await post("api/license/admin/ledger", body);
         }, true, "Recorded."));
-        for (const e of lg.entries.slice(0, 8)) { const row = rowK(e.label, day(e.ts) + " · " + (kindWord[e.kind] || e.kind)); row.append(el("span", "mx-sub", money(e.amount_cents, cur))); pane.append(row); }
+        { const ll = el("div"); for (const e of lg.entries.slice(0, 8)) { const row = rowK(e.label, day(e.ts) + " · " + (kindWord[e.kind] || e.kind)); row.append(el("span", "mx-sub", money(e.amount_cents, cur))); ll.append(row); } if (lg.entries.length) pane.append(fold(r, "Entries", Math.min(8, lg.entries.length), ll)); }
       } else if (tab === "products") {
         /* the products: the same rows as the folder page, each folds open and has one switch */
         await window.mxProducts.render(pane, o, { get, post, products: PRODUCTS, open: FOLDOPEN, personal: r.personal, openDecipher: () => { if (GO) GO("decipher"); }, reload: async (ok) => { NOTE = ok || ""; await load(); } });
@@ -401,15 +431,16 @@
         else {
           const d = await get("api/orgs/" + enc(r.id) + "/members");
           if (!d.members.length && !d.pending.length) pane.append(el("p", "note", "Nobody has joined yet."));
-          for (const x of d.members) { const row = rowK(x.email, ""); const a = el("span", "mx-acts"), draw = () => { a.textContent = ""; const to = x.role === "admin" ? "viewer" : "admin"; const rb = el("button", "mx-b", x.role); rb.type = "button"; rb.title = "Make " + to; rb.addEventListener("click", () => ask(a, "Make " + to, guard(async () => { await post("api/orgs/" + enc(r.id) + "/members/role", { email: x.email, role: to }); await again(); }), draw)); a.append(rb, ibtn(IC.x, "Remove this person", "bad", () => ask(a, "Remove", guard(async () => { await post("api/orgs/" + enc(r.id) + "/members/remove", { email: x.email }); await again(); }), draw))); }; draw(); row.append(a); pane.append(row); }
-          for (const x of d.pending) { const row = rowK(x.email, "Invited as " + x.role); row.append(el("span", "mx-pill off", "invited")); iconAsk(row, IC.x, "Withdraw the invitation", "bad", "Withdraw", () => post("api/orgs/" + enc(r.id) + "/invites/revoke", { email: x.email })); pane.append(row); }
+          const pl = el("div"); for (const x of d.members) { const row = rowK(x.email, ""); const a = el("span", "mx-acts"), draw = () => { a.textContent = ""; const to = x.role === "admin" ? "viewer" : "admin"; const rb = el("button", "mx-b", x.role); rb.type = "button"; rb.title = "Make " + to; rb.addEventListener("click", () => ask(a, "Make " + to, guard(async () => { await post("api/orgs/" + enc(r.id) + "/members/role", { email: x.email, role: to }); await again(); }), draw)); a.append(rb, ibtn(IC.x, "Remove this person", "bad", () => ask(a, "Remove", guard(async () => { await post("api/orgs/" + enc(r.id) + "/members/remove", { email: x.email }); await again(); }), draw))); }; draw(); row.append(a); pl.append(row); }
+          for (const x of d.pending) { const row = rowK(x.email, "Invited as " + x.role); row.append(el("span", "mx-pill off", "invited")); iconAsk(row, IC.x, "Withdraw the invitation", "bad", "Withdraw", () => post("api/orgs/" + enc(r.id) + "/invites/revoke", { email: x.email })); pl.append(row); }
+          if (d.members.length + d.pending.length) pane.append(fold(r, "People", d.members.length + d.pending.length, pl));
           const mail = inp("email", "", { placeholder: "E-mail", autocomplete: "off" }), role = el("select"); for (const v of ["viewer", "admin"]) { const op = el("option", "", v); op.value = v; role.append(op); }
           const g = el("div", "mx-fg"); g.append(field("Invite", mail), field("As", role)); pane.append(g, askBtn("need", "Send the invitation", "Invite", async () => { if (!mail.value.trim()) throw new Error("Type an e-mail address."); await post("api/orgs/" + enc(r.id) + "/invites", { email: mail.value.trim(), role: role.value }); }, false, "Invitation sent."));
         }
       } else if (tab === "requests") {
         const mine = REQS.filter((x) => x.org_id === r.id || x.renew_org === r.id);
         if (!mine.length) pane.append(el("p", "note", "No request from this account."));
-        for (const x of mine) { const row = rowK(x.name + (x.renew_org ? " · more time" : ""), day(x.ts) + " · " + x.email + (x.note ? " · " + x.note : "")); row.append(el("span", "mx-pill " + (x.status === "pending" ? "" : x.status === "approved" ? "ok" : "off"), x.status === "reviewing" ? "waiting" : x.status)); pane.append(row); }
+        { const ql = el("div"); for (const x of mine) { const row = rowK(x.name + (x.renew_org ? " · more time" : ""), day(x.ts) + " · " + x.email + (x.note ? " · " + x.note : "")); row.append(el("span", "mx-pill " + (x.status === "pending" ? "" : x.status === "approved" ? "ok" : "off"), x.status === "reviewing" ? "waiting" : x.status)); ql.append(row); } if (mine.length) pane.append(fold(r, "Requests", mine.length, ql)); }
       } else if (tab === "notes") {
         const d = await get("api/license/admin/note?org_id=" + enc(r.id)), t = el("textarea"); t.rows = 6; t.maxLength = 2000; t.value = d.note || ""; t.placeholder = "Only you see this note";
         pane.append(field("Note", t), askBtn("need", "Save", "Save", () => post("api/license/admin/note", { org_id: r.id, note: t.value }), false, "Note saved."));
@@ -425,7 +456,7 @@
         }, true, "Recorded."));
         try {
           const all = await get("api/price?days=30");
-          for (const x of (all.purchases || []).filter((q) => q.org_id === r.id).slice(0, 12)) { const row = rowK(day(x.ts), x.note || ""); row.append(el("span", "mx-sub", "× " + x.qty + (x.amount_cents ? " · " + money(x.amount_cents, o.currency || "USD") : ""))); pane.append(row); }
+          const mineP = (all.purchases || []).filter((q) => q.org_id === r.id).slice(0, 12), pl2 = el("div"); for (const x of mineP) { const row = rowK(day(x.ts), x.note || ""); row.append(el("span", "mx-sub", "× " + x.qty + (x.amount_cents ? " · " + money(x.amount_cents, o.currency || "USD") : ""))); pl2.append(row); } if (mineP.length) pane.append(fold(r, "Purchases", mineP.length, pl2));
         } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
         pane.append(msg);
       } else if (tab === "email") {
@@ -438,7 +469,7 @@
           pane.append(field("To", to), tp, field("Subject", subj), field("Message", body), askBtn("need", "Send", "Send", async () => { await post("api/license/admin/mail", { org_id: r.id, to: to.value, subject: subj.value, body: body.value }); }, false, "Sent to the address."));
           pane.append(el("p", "mx-sub", "Signed The Felixa Health team. Nothing is sent before you confirm."));
         }
-        for (const s of d.sent.slice(0, 6)) { const row = rowK(s.subject || "(no subject)", day(s.ts) + " · " + s.to); pane.append(row); }
+        { const sl = el("div"); for (const s of d.sent.slice(0, 6)) sl.append(rowK(s.subject || "(no subject)", day(s.ts) + " · " + s.to)); if (d.sent.length) pane.append(fold(r, "Sent", Math.min(6, d.sent.length), sl)); }
       }
     } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
     pane.append(msg);
@@ -451,7 +482,7 @@
     const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };
     CARDS.forEach(([k, label], i) => {
       const card = el("section", "mx-card"); card.setAttribute("aria-label", label);
-      if (panes[k]) card.append(panes[k]); else { const p = el("div", "mx-pane"); card.append(p); if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); }
+      if (panes[k]) card.append(panes[k]); else { const p = el("div", "mx-pane"); card.append(p); if (CUSTOM[k]) CUSTOM[k](r, p); else if (FILLED.has(k)) fill(r, p, k); else extra(r, p, k); }
       const o = el("option", "", label); o.value = String(i); sel.append(o);
       cards.push(card); track.append(card);
     });
@@ -486,7 +517,7 @@
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
     const shown = wiz || feats, fv = el("span", "mx-pills"); shown.slice(0, 2).forEach((f) => fv.append(el("span", "mx-pill", f))); if (shown.length > 2) { const m = el("span", "mx-pill", "+" + (shown.length - 2)); m.title = shown.slice(2).join(", "); fv.append(m); }
-    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Engine", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
+    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Reader", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
       fact("Reports", String(o.reports_total) + (o.limits.month != null ? " · " + o.used.month + "/" + o.limits.month + " this month" : " · " + o.used.month + " this month"), "usage"),
       fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "plan"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : ""), "devices"), fact("Apps", r.apps.join(" · "), "products"));
     if (o.price_cents) g.append(fact("Price", money(o.price_cents, o.currency) + (o.price_period ? " per " + o.price_period : ""), "payments"));
@@ -507,14 +538,14 @@
       } else if (tab === "activity") {
         const d = await get("api/license/admin/activity?org_id=" + encodeURIComponent(r.id));
         if (!d.items.length) pane.append(el("p", "note", "Nothing yet."));
-        const list = el("div", "mx-log"); for (const it of d.items) { const row = el("div", "mx-l"); row.append(el("span", "when", stamp(it.ts)), el("span", "what", plain(it))); list.append(row); } pane.append(list);
+        const list = el("div", "mx-log"); for (const it of d.items) { const row = el("div", "mx-l"); row.append(el("span", "when", stamp(it.ts)), el("span", "what", plain(it))); list.append(row); } if (d.items.length) pane.append(fold(r, "Activity", d.items.length, list));
       } else {
         await drawKeys(r, pane);
       }
     } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
   }
 
-  window.maccess = { needs: () => NEED, orgs: () => ORGSTAT, async ensure() { for (let i = 0; BUSY && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); if (!LOADED) await load(); }, go(filter) { WANTF = filter; if (filter === "orgs" || filter === "people") { LIST = filter; } if (location.hash === "#access") load(); else location.hash = "#access"; }, refresh: load, open(name) { WANT = String(name || ""); if (location.hash === "#access") load(); else location.hash = "#access"; }, show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
+  window.maccess = { async detail(id, holder) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return null; OPEN = r.id; const d = detail(r); if (holder) holder.r = r; return d; }, async actions(id, box) { await this.ensure(); const r = ROWS.find((x) => x.id === id); if (!r) return false; box.textContent = ""; drawActs(box, r, true); return true; }, card(key, label, build) { if (!CARDS.some((c) => c[0] === key)) CARDS.splice(CARDS.findIndex((c) => c[0] === "keys") + 1, 0, [key, label]); CUSTOM[key] = build; }, jump: (key) => { if (GO) GO(key); }, onchange: null, needs: () => NEED, orgs: () => ORGSTAT, async ensure() { for (let i = 0; BUSY && i < 100; i++) await new Promise((r) => setTimeout(r, 100)); if (!LOADED) await load(); }, go(filter) { WANTF = filter; if (filter === "orgs" || filter === "people") { LIST = filter; } if (location.hash === "#access") load(); else location.hash = "#access"; }, refresh: (quiet) => load(quiet), open(name) { WANT = String(name || ""); if (location.hash === "#access") load(); else location.hash = "#access"; }, show() { if (!LOADED) { const m = $("mx"); if (m) m.append(el("p", "note", "Loading…")); } load(); } };
   document.addEventListener("orgs-rendered", () => { if (document.getElementById("v-master") && document.getElementById("v-master").dataset.tab === "access") load(); });
   window.addEventListener("felixa-org-removed", () => { if (LOADED) load(); });
 })();

@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=12"><link rel="stylesheet" href="maccess.css?v=2"><link rel="stylesheet" href="prodlist.css?v=1"><link rel="stylesheet" href="sidemenu.css?v=31"><script src="sidemenu.js?v=28" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
+<link rel="icon" type="image/png" href="icons/master-v2-tab-64.png"><link rel="apple-touch-icon" href="icons/master-v2-apple-180.png"><link rel="manifest" href="master.webmanifest"><meta name="theme-color" content="#070605"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Felixa Master"><title>Felixa Master</title><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="master.css?v=12"><link rel="stylesheet" href="maccess.css?v=3"><link rel="stylesheet" href="prodlist.css?v=1"><link rel="stylesheet" href="sidemenu.css?v=31"><script src="sidemenu.js?v=28" defer></script><link rel="stylesheet" href="hkey.css?v=1"><script src="hkey.js?v=1" defer></script></head><body class="master">
 <header>
  <span class="badge" id="demo" hidden>Demo data</span><span class="eng" id="eng" hidden></span><span class="who" id="who"></span><button class="link" id="out">Sign out</button>
 </header>
 <main>
-<nav class="ptabs" id="ptabs" aria-label="Master" hidden><a href="#master" data-v="master">Overview</a><a href="#access" data-v="access" title="Manage Access">Access</a><a href="#engine" data-v="engine">Engine</a><a href="#money" data-v="money">Billing</a><a href="keys.html" data-v="keys">Keys</a></nav>
-<div class="psub" id="psub" hidden><a href="#engine" data-v="engine">Engines</a><a href="#models" data-v="models">Trained models</a></div>
+<nav class="ptabs" id="ptabs" aria-label="Master" hidden><a href="#master" data-v="master">Overview</a><a href="#access" data-v="access" title="Manage Access">Access</a><a href="#engine" data-v="engine">Readers</a><a href="#money" data-v="money">Billing</a><a href="keys.html" data-v="keys">Keys</a></nav>
+<div class="psub" id="psub" hidden><a href="#engine" data-v="engine">Readers</a><a href="#models" data-v="models">Trained models</a></div>
 <div id="v-master" data-tab="access" role="tabpanel" aria-labelledby="tab-master">
  <section id="mm" hidden>
   <section class="aibar" data-t="over" aria-label="AI connections"><div class="tiles" id="ollama" aria-live="polite"><div class="hk-think" role="status"><span class="hk-key" aria-hidden="true"></span><span class="hk-cap">Checking the AI connections</span></div></div><div class="aisign" id="aisign" hidden></div></section>
@@ -58,8 +58,8 @@
 </div>
 
 <div id="v-engine" role="tabpanel" aria-labelledby="eng-h" hidden>
-<h2 id="eng-h" class="vh">Engine</h2>
- <section class="card" id="readers" hidden><div class="ch"><h2>Default engines</h2><details class="info"><summary aria-label="About the default engines" title="About the default engines">i</summary><div class="infobody"><p>Switch each one on or off. Hermit engine and Phantom engine are two separate engines with their own algorithms; off stops sending that engine its work. Off removes a login from the readers. When on, the chat text goes to that company only for a reader that needs it, and your switch is the consent. Made-up chats only.</p>
+<h2 id="eng-h" class="vh">Readers</h2>
+ <section class="card" id="readers" hidden><div class="ch"><h2>Default readers</h2><details class="info"><summary aria-label="About the default readers" title="About the default readers">i</summary><div class="infobody"><p>Switch each one on or off. Hermit engine and Phantom engine are two separate engines with their own algorithms; off stops sending that engine its work. Off removes a login from the readers. When on, the chat text goes to that company only for a reader that needs it, and your switch is the consent. Made-up chats only.</p>
   <ul><li><b>Hermit engine.</b> Hermit's own algorithm: escalation only. Read by Ollama on the engine computer.</li><li><b>Phantom engine.</b> Phantom's own algorithm, not Hermit's. Reads much more than Hermit: community health, vibe check, tracks and more. Also read by Ollama. Needs HERMIT_PHANTOM=1 on the engine computer.</li><li><b>Claude login.</b> Uses the Claude command on the engine computer, signed in with your Claude account.</li><li><b>OpenAI login.</b> Uses the Codex command on the engine computer, signed in with your ChatGPT account.</li></ul></div></details></div>
  <div class="engrow"><div class="tiles swtiles">
   <label class="tog tile" title="Hermit engine: Hermit's own algorithm, escalation only. Read by Ollama on the engine computer."><input type="checkbox" id="swHermit"><span class="eic big" data-ic="hermit"></span><div class="tt"><b>Hermit engine</b><span class="tstat"></span></div></label>
@@ -70,15 +70,15 @@
  <p class="note swmsg" id="swMsg" role="status"></p><div id="swRuns" class="scroll" hidden></div>
  <div class="tryit">
    <h3 class="tryh">Try it</h3>
-   <div class="row"><select id="c-model" aria-label="Engine"></select><select id="c-mode" aria-label="Live or Reports"><option value="report">Reports</option><option value="live">Live</option></select><input id="c-in" type="number" min="0" step="0.1" value="2" aria-label="Million tokens in"><span class="note">M in</span><input id="c-out" type="number" min="0" step="0.1" value="1" aria-label="Million tokens out"><span class="note">M out</span><input id="c-msg" type="number" min="0" step="100" value="5000" aria-label="Messages read"><span class="note">messages</span></div>
+   <div class="row"><select id="c-model" aria-label="Reader"></select><select id="c-mode" aria-label="Live or Reports"><option value="report">Reports</option><option value="live">Live</option></select><input id="c-in" type="number" min="0" step="0.1" value="2" aria-label="Million tokens in"><span class="note">M in</span><input id="c-out" type="number" min="0" step="0.1" value="1" aria-label="Million tokens out"><span class="note">M out</span><input id="c-msg" type="number" min="0" step="100" value="5000" aria-label="Messages read"><span class="note">messages</span></div>
    <p class="calc" id="c-res" aria-live="polite"></p>
  </div></section>
  <details class="card fold" id="prodcard"><summary>Who has Hermit and Phantom <span class="note" id="prodcount"></span></summary><div id="prodsw"></div>
   <details class="info"><summary aria-label="About these switches" title="About these switches">i</summary><div class="infobody"><p>One switch per organization and product. During the 14-day trial everything is open, whatever the switch says; after it the switch decides. Hermit is on unless you switch it off. Phantom is off until you switch it on (or a purchase does). The customer has no choice.</p></div></details></details>
- <details class="card fold" id="allengines"><summary>All engines <span class="note" id="enginecount"></span></summary><div class="scroll"><table class="tbl" id="enginelist"><thead><tr><th>Engine</th><th>Kind</th><th>Provider</th><th class="n">In / out per 1M tokens</th><th>Master switch</th><th>Organizations</th></tr></thead><tbody></tbody></table></div>
+ <details class="card fold" id="allengines"><summary>All readers <span class="note" id="enginecount"></span></summary><div class="scroll"><table class="tbl" id="enginelist"><thead><tr><th>Reader</th><th>Kind</th><th>Provider</th><th class="n">In / out per 1M tokens</th><th>Master switch</th><th>Organizations</th></tr></thead><tbody></tbody></table></div>
   <p class="note" id="enginenote"></p></details>
- <details class="card fold" id="pricecard"><summary>Engines, price per 1 million tokens <span class="note" id="pricecount"></span></summary>
-   <div class="scroll"><table class="tbl" id="plist"><thead><tr><th>Engine</th><th>Provider</th><th class="n">In</th><th class="n">Out</th><th class="n">Reports in / out</th><th class="n">Live in / out</th></tr></thead><tbody></tbody></table></div>
+ <details class="card fold" id="pricecard"><summary>Readers, price per 1 million tokens <span class="note" id="pricecount"></span></summary>
+   <div class="scroll"><table class="tbl" id="plist"><thead><tr><th>Reader</th><th>Provider</th><th class="n">In</th><th class="n">Out</th><th class="n">Reports in / out</th><th class="n">Live in / out</th></tr></thead><tbody></tbody></table></div>
    <p class="note" id="pl-note"></p>
 </details>
 </div>
@@ -87,7 +87,7 @@
   <div class="scroll"><table class="tbl" id="mtbl"><thead><tr><th>Version</th><th>Date</th><th>Gate</th><th>Status</th><th class="n">Chats trained</th><th class="n">Held-out</th><th class="n">T exact</th><th class="n">I exact</th><th class="n">E exact</th><th class="n">High Risk recall</th><th class="n">False alarms /100</th></tr></thead><tbody></tbody></table></div>
   <p class="note" id="mnote"></p></section>
  <section class="card"><div class="ch"><h2>AI models you can give to an organization</h2></div>
-  <p class="note">Outside models from the price list. Give one to an organization in its folder (Organizations button, Engine); each one needs its own key. Costs are per million words of input / output.</p>
+  <p class="note">Outside models from the price list. Give one to an organization in its folder (the account card called Models); each one needs its own key. Costs are per million words of input / output.</p>
   <div class="scroll"><table class="tbl" id="mpricelist"><thead><tr><th>Model</th><th>Provider</th><th class="n">Cost in / out</th><th>Used by</th></tr></thead><tbody></tbody></table></div></section>
 </div>
 </main><script src="app.js?v=3"></script><script src="master.js"></script><script src="prodlist.js?v=1"></script><script src="maccess.js"></script><script src="master-pwa.js"></script><script src="master-globe.js" defer></script></body></html>
