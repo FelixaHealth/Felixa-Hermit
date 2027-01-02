@@ -420,6 +420,12 @@ class AccessTab(Base):
         self.assertIn('src="felixa-master-logo.webp"', h); self.assertIn('<h1 id="mh">Felixa Master</h1>', h); self.assertNotIn("<video", h); self.assertNotIn("felixa-infinity.js", h)
         self.assertNotIn("function decode", j); self.assertIn("felixa-master-logo.webp", open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
 
+    def test_the_hermit_and_phantom_pages_are_bright_and_a_switch_makes_them_dark(self):
+        css, js, idx = read("master.css"), read("master.js"), read("index.html")
+        self.assertIn('#v-app.dark[data-app="hermit"]{--gold:#FBD509', css); self.assertIn('#v-app.dark[data-app="phantom"]{--gold:#6ee7a0', css)
+        self.assertNotIn('\n#v-app[data-app="hermit"]{', css); self.assertNotIn('\n#v-app[data-app="phantom"]{--gold:#6ee7a0', css)
+        self.assertIn('id="app-theme"', idx); self.assertIn("localStorage.getItem('mx.appdark')", js); self.assertIn("'Bright view' : 'Dark view'", js)
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)
