@@ -43,6 +43,9 @@ def conn():
     CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS sets(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, topic TEXT NOT NULL, questions TEXT NOT NULL, created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS clusters(chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, first INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY(chat, first, last));
+    CREATE TABLE IF NOT EXISTS step2(email TEXT NOT NULL, chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, first INTEGER NOT NULL, last INTEGER NOT NULL,
+        pattern TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', asked TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(email, chat, first, last));
     CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS members(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, email TEXT NOT NULL, PRIMARY KEY(project, email));
     CREATE TABLE IF NOT EXISTS simple(email TEXT PRIMARY KEY);
@@ -59,7 +62,7 @@ def conn():
         c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(projects)")}
     for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''"), ("signals", "TEXT NOT NULL DEFAULT ''"), ("scenario", "TEXT NOT NULL DEFAULT ''"),
-                       ("skip", "TEXT NOT NULL DEFAULT '[]'"), ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
+                       ("skip", "TEXT NOT NULL DEFAULT '[]'"), ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''"), ("cluster", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
         if name not in have:
             c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
