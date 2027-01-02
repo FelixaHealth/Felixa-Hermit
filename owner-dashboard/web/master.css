@@ -124,10 +124,10 @@ body.hasmenu.master header .who,body.hasmenu.master header #out{display:none}
 
 /* each app has its own colours: Master black and orange, Hermit gold shell and chrome (from the gold-shell logo), Phantom green */
 svg path.sp{stroke:var(--gold,#ffc21a)}
-#v-app.dark[data-app="hermit"]{--gold:#FBD509;--org:#E8930C;--line:rgba(251,194,7,.2);--line2:rgba(251,194,7,.42);--p1:#1E180F;--p2:#2A2115;--grad:linear-gradient(180deg,#FBE717 0%,#FBD509 24%,#FAC207 48%,#FCA203 74%,#E8930C 100%);--ink3:#A69A84}
-#v-app.dark[data-app="phantom"]{--gold:#6ee7a0;--org:#22c55e;--line:rgba(110,231,160,.2);--line2:rgba(110,231,160,.42);--p1:#0a1a12;--p2:#10261a;--grad:linear-gradient(180deg,#d4ffe6,#6ee7a0 55%,#16a34a);--ink3:#7ba08b}
-#v-app.dark[data-app="hermit"] .ibtn.pri,#v-app.dark[data-app="phantom"] .ibtn.pri{color:#2A1600}
-#v-app.dark[data-app="phantom"] .ibtn.pri{color:#04140a}
+html.mx-dark #v-app[data-app="hermit"]{--gold:#FBD509;--org:#E8930C;--line:rgba(251,194,7,.2);--line2:rgba(251,194,7,.42);--p1:#1E180F;--p2:#2A2115;--grad:linear-gradient(180deg,#FBE717 0%,#FBD509 24%,#FAC207 48%,#FCA203 74%,#E8930C 100%);--ink3:#A69A84}
+html.mx-dark #v-app[data-app="phantom"]{--gold:#6ee7a0;--org:#22c55e;--line:rgba(110,231,160,.2);--line2:rgba(110,231,160,.42);--p1:#0a1a12;--p2:#10261a;--grad:linear-gradient(180deg,#d4ffe6,#6ee7a0 55%,#16a34a);--ink3:#7ba08b}
+html.mx-dark #v-app[data-app="hermit"] .ibtn.pri,html.mx-dark #v-app[data-app="phantom"] .ibtn.pri{color:#2A1600}
+html.mx-dark #v-app[data-app="phantom"] .ibtn.pri{color:#04140a}
 
 /* the Organizations button of the top bar, and the organization page (folders) */
 .orgs-menu{position:relative;margin-left:12px}
@@ -320,11 +320,16 @@ body.master th,body.master td,body.master .chip,body.master .seg2 button,body.ma
 .itabs button{flex:1 1 auto;min-width:0;padding:10px 4px;text-align:center}
 /* the app pages: the title sits beside the menu button, never under it */
 #v-app .mbar{padding-left:56px;min-height:52px}
-/* the Hermit and Phantom pages keep their dark cards: the text inside them stays light */
-#v-app.dark[data-app="hermit"] .card,#v-app.dark[data-app="phantom"] .card{--ink:#f4efe6;--muted:#b8ad9a;--ink3:#a89c88}
 /* the top menu: six tabs in one row, the type gets smaller before anything is cut */
 .ptabs{flex-wrap:nowrap;gap:4px;margin-right:6px}.ptabs a{flex:1 1 auto;min-width:0;justify-content:center;padding:0 7px;height:36px;font-size:13px;white-space:nowrap}
 /* the app pages are bright like the rest of Master; the switch in the title row turns them dark. Phantom keeps its green accent. */
-#v-app[data-app="phantom"]:not(.dark){--gold:#15803d;--line:rgba(21,128,61,.25);--line2:rgba(21,128,61,.45)}
+html:not(.mx-dark) #v-app[data-app="phantom"]{--gold:#15803d;--line:rgba(21,128,61,.25);--line2:rgba(21,128,61,.45)}
 #app-theme{margin-left:auto;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:12px}#app-theme svg{width:19px;height:19px}
-#v-app .mbar{position:relative}#app-theme{position:absolute;right:0;top:0;margin:0;color:var(--ink)}#v-app.dark #app-theme{color:var(--gold);border-color:var(--line2);background:var(--p2)}
+#v-app .mbar{position:relative}#app-theme{position:absolute;right:0;top:0;margin:0;color:var(--ink)}html.mx-dark #app-theme{color:var(--gold);border-color:var(--line2);background:var(--p2)}
+
+/* the dark view: the earlier dark Master, for the whole of it */
+html.mx-dark body.master{--bg:#070605;--p1:#100e0b;--p2:#17140f;--line:rgba(255,194,26,.16);--line2:rgba(255,194,26,.34);--ink:#f5efe4;--muted:#b3a995;--ink3:#7d7464;--gold:#ffc21a;--org:#ff8a1f;--navy:#ffc21a;--ok:#3ddc84;--bad:#ff5a4d;--warn:#ffb020;--grad:linear-gradient(180deg,#fff0a0 0%,#ffc21a 45%,#ff7a1f 100%);background:radial-gradient(900px 260px at 50% -80px,rgba(255,138,31,.16),transparent 70%),var(--bg);color:var(--ink)}
+html.mx-dark body.master header{background:rgba(10,8,6,.88)}
+html.mx-dark .ptabs{background:linear-gradient(180deg,#070605 78%,rgba(7,6,5,0))}html.mx-dark .ptabs a:hover,html.mx-dark .itabs button:hover{color:#fff}
+html.mx-dark .tile .tt b{color:#fff}html.mx-dark .tile{background:linear-gradient(180deg,#1a150c,#100e0b)}html.mx-dark .aisign{background:#17110a}
+html.mx-dark body.master header .hback{background:rgba(255,255,255,.08);box-shadow:none}html.mx-dark body.master header .hback:hover{background:rgba(255,255,255,.14)}
