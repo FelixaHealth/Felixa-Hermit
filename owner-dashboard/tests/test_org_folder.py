@@ -45,7 +45,7 @@ class OrgFolder(Base):
 
     def test_currency_is_chosen_from_usd_cad_and_eur(self):
         self.assertIn('"USD", "CAD", "EUR"', read("maccess.js"))
-        h = read("licences.html"); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h); self.assertIn('P.title + ": currency"', read("billing.js")); self.assertIn('"USD", "CAD", "EUR", D.cur', read("billing.js"))
+        h = read("licences.html"); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h); self.assertIn('"Currency of every price"', read("billing.js")); self.assertIn('[["USD", "USD"], ["CAD", "CAD"], ["EUR", "EUR"]]', read("billing.js"))
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
         idx, js = read("index.html"), read("master.js")
@@ -434,7 +434,7 @@ class AccessTab(Base):
 
     def test_the_sign_in_page_has_one_row_for_the_owner_code(self):
         h, j = read("login.html"), read("login.js")
-        self.assertIn('id="ocode"', h); self.assertIn('aria-label="Sign in with the owner code"', h); self.assertIn("api/login/owner-code", j); self.assertIn("#f1[hidden] ~ #fo", read("login.css"))
+        self.assertIn('id="ocode"', h); self.assertIn('aria-label="Sign in with the Master code"', h); self.assertIn("api/login/owner-code", j); self.assertIn("#f1[hidden] ~ #fo", read("login.css"))
 
     def test_the_welcome_screen_is_the_still_logo_and_the_name_felixa_master(self):
         h, j = read("login.html"), read("login.js")
@@ -695,6 +695,7 @@ class AccessLists(Base):
 
     def test_billing_edits_the_wizard_vip_decipher_and_setup_prices(self):
         js = read("billing.js")
+        self.assertIn('api("api/price", { currency: v })', js); self.assertNotIn("currency\"); for (const c of [...new Set", js)
         for need in ('wizard: "wizard_cents"', 'vip: "vip_cents"', 'decipher: "deciphier_cents"', 'env: "environment_per_use_cents"', 'api/price'): self.assertIn(need, js, need)
         html = read("index.html")
         for gone in ('id="p-env"', 'id="p-dec"'): self.assertNotIn(gone, html, gone)
@@ -704,7 +705,7 @@ class AccessLists(Base):
         for plan in ('["trial", "Trial"', '["use", "Pay per use"', '["month", "Monthly"', '["year", "Yearly"'):
             self.assertIn(plan, js, plan)
         for gone in ("days60", "days90", "months6"): self.assertNotIn(gone, js, gone)
-        for need in ('api/license/admin/options", { product: pid, currency: D.cur, items }', "Save the price list", "Shown to everyone on the request form.", '[["", "-"], ["once", "per report"], ["month", "a month"], ["year", "a year"]]'): self.assertIn(need, js, need)
+        for need in ('api/license/admin/options", { product: pid, items }', "Save the price list", "Shown to everyone on the request form.", '[["", "-"], ["once", "per report"], ["month", "a month"], ["year", "a year"]]'): self.assertIn(need, js, need)
         self.assertIn('<option value="once">Pay per use</option><option value="days30">Monthly</option><option value="year">Yearly</option>', read("licences.html"))
         self.assertIn('["once", "Pay per use"], ["days30", "Monthly"], ["year", "Yearly"]', read("maccess.js"))
 

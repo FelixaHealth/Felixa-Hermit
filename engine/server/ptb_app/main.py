@@ -891,8 +891,8 @@ def create_app() -> FastAPI:
         if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
             scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
             raw = estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer")))
-            light = bool(req.get("light")); fac = speed.factor(eng["key"], light)                     # the promise follows the real speed of this reader on this computer
-            _promise[jid] = (eng["key"], light, raw, fac, time.monotonic())
+            light = bool(req.get("light")); tag = speed.tag(eng["key"], eng.get("model")); fac = speed.factor(tag, light)                     # the promise follows the real speed of this reader on this computer
+            _promise[jid] = (tag, light, raw, fac, time.monotonic())
             store.set_estimate(jid, int(round(raw * fac)))
         read_alongside(jid, body.alongside, up["messages"], dict(req))
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller, parents.of_messages(up["messages"])), daemon=True, name="ptb-job").start()
@@ -1641,10 +1641,10 @@ def _arm(jid: str, eng: dict, req: dict, messages: list) -> None:
     if eng["key"] == "rules": return
     scoped = pipeline.scope(messages, req["timeframe"], req["volume"])[0]
     raw = estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer")))
-    light = bool(req.get("light")); fac = speed.factor(eng["key"], light)
+    light = bool(req.get("light")); tag = speed.tag(eng["key"], eng.get("model")); fac = speed.factor(tag, light)
     if req.get("mood"):                                              # the mood pass follows the reading: one call for each window of messages
         a = estimate.call_seconds(eng["key"], eng.get("model"))[0]; raw += len(tracks_ai.make_windows(pipeline.prepare(scoped))) * a / max(1, config.ai_parallel(eng["key"])) * estimate.OVERHEAD
-    _promise[jid] = (eng["key"], light, raw, fac, time.monotonic())
+    _promise[jid] = (tag, light, raw, fac, time.monotonic())
     store.set_estimate(jid, int(round(raw * fac)))
 
 

@@ -160,8 +160,8 @@ function openSetup(mode, ref) {
   for (const k of prodRow) note.push('Also asked for ' + optLabel(k, product) + ': it has its own request page and licence.');
   $('sd-asked-i').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
   const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); $('sd-hint-i').hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
-  if (!$('sd-price').value) setCur($('sd-cur'), priceOf(product).currency || 'USD');
-  if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; setCur($('sd-cur'), 'CAD'); }       // a personal request: 14 days free, then CA$6.99 a month
+  if (!$('sd-price').value) setCur($('sd-cur'), priceOf(product).currency || 'CAD');
+  if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; setCur($('sd-cur'), priceOf(product).currency || 'CAD'); }       // a personal request: 14 days free, then CA$6.99 a month
   $('sd-later').hidden = mode !== 'request'; planChanged();
   if (!dlg.open) dlg.showModal();
 }
@@ -173,7 +173,7 @@ function planChanged() {
 $('sd-plan').addEventListener('change', planChanged);
 function readSetup() {
   return { plan: $('sd-plan').value, engine: readEngine(), openai_login: SETUP && SETUP.product !== 'phantom' ? ticked().includes('openai_login') : undefined, features: readFeats('sd-feats'), limits: { week: num($('sd-lw').value), month: num($('sd-lm').value), year: num($('sd-ly').value) },
-    trial_days: num($('sd-trial').value) || DTRIAL, price_cents: cents($('sd-price').value) || 0, price_period: $('sd-period').value || null, currency: $('sd-cur').value || 'USD', pay_note: $('sd-note').value };
+    trial_days: num($('sd-trial').value) || DTRIAL, price_cents: cents($('sd-price').value) || 0, price_period: $('sd-period').value || null, currency: $('sd-cur').value || 'CAD', pay_note: $('sd-note').value };
 }
 function setupSummary(s, product) {
   const off = offList(s.features, product), cap = v => (v == null ? 'no cap' : v);

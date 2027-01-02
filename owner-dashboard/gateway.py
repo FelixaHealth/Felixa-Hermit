@@ -850,7 +850,10 @@ def _live_read(h, org, target):
 
 def _testing(org):
     """A testing organization (the owner's tick), and for now every Wizard account: they are read by the Claude or OpenAI login when the owner switched it on."""
-    return store.test_readers(org) or (_plan(org) or {}).get("brand") == "wizard"
+    if store.test_readers(org) or (_plan(org) or {}).get("brand") == "wizard": return True
+    if not config.LICENSE: return False
+    import licensing
+    return licensing.owner_org(org)                    # the owner's own account is the master account: it picks the reader like a testing organization
 
 
 def _live_reader(org):
@@ -938,7 +941,7 @@ def _read(h, org, target, req):
     else:
         label, engine = engine_connector.reader_for_app()
         if _testing(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
-            pick = engine_connector.tester_reader((asked.get("key") if asked.get("key") in ("claude_cli", "ollama") else "claude_cli") if wiz else asked.get("key"), asked.get("model"))          # Wizard: the Claude login unless the tester picked the Hermit engine in the app; never the word rules
+            pick = engine_connector.tester_reader((asked.get("key") if asked.get("key") in ("claude_cli", "codex_cli", "ollama") else "claude_cli") if wiz else asked.get("key"), asked.get("model"))          # Wizard: the Claude login unless the tester picked the Hermit engine in the app; never the word rules
             if pick:
                 label, engine = pick
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"

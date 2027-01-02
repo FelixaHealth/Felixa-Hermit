@@ -148,6 +148,20 @@ class T(unittest.TestCase):
         p = self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]
         self.assertEqual((p["wizard"]["price_cents"], p["vip"]["price_cents"]), (699, 499))
 
+    def test_one_currency_applies_to_every_price(self):
+        self.assertEqual(self.call("GET", "/api/price?days=30", None, self.owner)[1]["currency"], "CAD")
+        self.assertEqual(self.call("POST", "/api/price", {"currency": "USD"}, self.owner)[0], 200)
+        self.assertEqual(self.call("POST", "/api/price", {"currency": "CAD"}, self.owner)[0], 200)
+        d = self.call("GET", "/api/price?days=30", None, self.owner)[1]
+        self.assertEqual((d["currency"], d["products"]["wizard"]["currency"], d["products"]["vip"]["currency"]), ("CAD", "CAD", "USD"))
+        self.assertEqual(self.call("POST", "/api/price", {"currency": "EUR"}, self.owner)[0], 200)
+        d = self.call("GET", "/api/price?days=30", None, self.owner)[1]; self.assertEqual((d["currency"], d["products"]["wizard"]["currency"], d["products"]["vip"]["currency"]), ("EUR", "EUR", "USD"))
+        for cur in ("GBP", "cad ", "", 5): self.assertEqual(self.call("POST", "/api/price", {"currency": cur}, self.owner)[0], 400, cur)
+        import licensing
+        with licensing._db() as c:
+            self.assertEqual((licensing.catalog(c, "hermit")["currency"], licensing.catalog(c, "phantom")["currency"]), ("EUR", "EUR"))
+        store.set_price_currency("CAD")
+
     def test_defaults_charge_no_margin_and_deciphier_is_15_99(self):
         self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1999)
         self.assertEqual((store.PRICE_DEFAULTS["report_markup_pct"], store.PRICE_DEFAULTS["live_markup_pct"]), (0, 0))
