@@ -141,7 +141,7 @@
       list.append(...r);
     };
     one("wizard", "Felixa Wizard", (prod.wizard || {}).price_cents || 0, S.cur, "month", (prod.wizard || {}).trial_days ? (prod.wizard.trial_days + " free days") : "");
-    if (!S.vipCur) S.vipCur = (prod.vip || {}).currency || "USD";
+    if (!S.vipCur) S.vipCur = (prod.vip || {}).currency || "CAD";
     one("vip", "Felixa VIP", (prod.vip || {}).price_cents || 0, S.vipCur, "month", ((prod.vip || {}).month_limit || 0) + " analyses a month");
     one("decipher", "Decipher", st.deciphier_cents, S.cur, "once", "");
     one("env", "Environment setup", st.environment_per_use_cents, S.cur, "use", "");
