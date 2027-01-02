@@ -33,6 +33,8 @@ def rows_of(project: int, chat: dict) -> list:
     if not hit or not Q.marked(A.questions_by_chat()[chat["id"]]):      # the marks need the ten built-in questions
         return []
     pair, codes = hit
+    asked = {x[0]: x[3] for x in A.questions_by_chat()[chat["id"]]}
+    defs = {m: asked[k] for m, k in (("T", "tension"), ("I", "incident"), ("E", "escalation"), ("B", "breakdown"), ("de_escalation", "deesc")) if asked.get(k)}
     msgs, lim = chat["messages"], A.limits()
     ex = A.exchanges(msgs, lim["silence"])
     marks = A.marks_of(msgs, codes, lim["silence"], lim["reply"])
@@ -48,7 +50,7 @@ def rows_of(project: int, chat: dict) -> list:
         clock = lambda m: "" if m["at"] is None else f"{m['at'] % 1440 // 60:02d}:{m['at'] % 60:02d}"
         out.append({"id": f"res-{project}-{chat['id']}-{e}", "chat": f"res-{project}-{chat['id']}",
                     "messages": [{"who": msgs[n - 1]["who"], "text": msgs[n - 1]["text"], "t": clock(msgs[n - 1])} for n in ns],
-                    "target": target, "rater_ids": [T.rater_id(x) for x in pair],
+                    "target": target, "definitions": defs, "rater_ids": [T.rater_id(x) for x in pair],
                     "research": {"answers": [codes[n] for n in ns], "t_prime": [at[n] for n in marks["T'"] if n in at], "de": [at[n] for n in marks["D"] if n in at]}})
     return out
 

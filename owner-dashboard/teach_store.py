@@ -788,7 +788,7 @@ def _research_rows(c, held_out: bool) -> list:
         out.append({"id": x["id"], "block": "tie", "source": "sample", "held_out": bool(held_out), "messages": scrub(x["messages"]), "target": x["target"], "choice": "n",
                     "readers": [], "reader_marks": [], "answers": len(x["rater_ids"]), "decision_ms": 0, "rater_ids": x["rater_ids"], "patterns": [],
                     "teacher_answers": [{"rater": i, "target": x["target"], "mode": "unknown", "taxonomy_version": None} for i in x["rater_ids"]],
-                    "consent": True, "label_source": "human", "product": "hermit", "trains": ["hermit", "phantom"], "tracks": [], "research": x["research"]})
+                    "consent": True, "label_source": "human", "product": "hermit", "trains": ["hermit", "phantom"], "tracks": [], "research": x["research"], "definitions": x.get("definitions", {})})
     return out
 
 

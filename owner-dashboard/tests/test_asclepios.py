@@ -211,11 +211,12 @@ class Play(Base):
 
 
 class Library(Base):
-    def test_a_project_answers_its_own_set_and_keeps_it_once_rating_starts(self):
+    def test_a_project_answers_its_own_set_and_keeps_it_while_locked(self):
         sid = A.add_set("Care", "empathy"); A.save_question(sid, "", "Does it show care?", "Kind words.")
         p = A.add_project("P"); A.choose_set(p, sid); cid = A.add_chat("x", CHAT, p)
         item = A.extract("a@x.org", cid, 1); key = item["questions"][0][0]
         A.save_step1("a@x.org", cid, 1, {key: "y"}, "", False)
+        A.lock_project(p, True)
         A.save_question(sid, key, "Another wording?", "")                           # the library moves on
         self.assertEqual(A.extract("a@x.org", cid, 2)["questions"][0][2], "Does it show care?")   # the project does not
         with self.assertRaises(ValueError):
@@ -229,16 +230,29 @@ class Library(Base):
         self.assertEqual(r["marks"]["T"]["n"], 0)                                   # no turning points without the ten
         self.assertEqual(A.locked_chat("a@x.org", cid)["auto"]["I"], [])
 
-    def test_the_builtin_set_is_protected_and_a_copy_keeps_the_marks(self):
+    def test_nothing_is_locked_until_the_owner_locks_it(self):
         import asclepios_questions as Q
-        with self.assertRaises(ValueError):
-            A.save_question(0, "tension", "New?", "")
-        sid = A.add_set("", "other", copy=0); copy = A.set_of(sid)
-        self.assertTrue(Q.marked(copy["questions"]))
-        A.move_question(sid, "tension", 1); A.save_question(sid, "", "Extra?", "")
-        self.assertTrue(Q.marked(A.set_of(sid)["questions"]))
-        A.delete_question(sid, "tension")
-        self.assertFalse(Q.marked(A.set_of(sid)["questions"]))
+        old = Q.BUILTIN[0]
+        A.save_question(0, "tension", old[2], "My own definition.", "Strain")            # the ten are open, and keep their keys
+        first = A.set_of(0)["questions"][0]
+        self.assertEqual(first, ["tension", "Strain", old[2], "My own definition."])
+        self.assertTrue(Q.marked(A.set_of(0)["questions"]))
+        A.set_lock("tension", True)
+        for act in (lambda: A.save_question(0, "tension", "New?", ""), lambda: A.delete_question(0, "tension")):
+            with self.assertRaises(ValueError):
+                act()
+        A.set_lock("tension", False)
+        A.delete_question(0, "tension")
+        self.assertFalse(Q.marked(A.set_of(0)["questions"]))
+
+    def test_a_definition_keeps_the_key_and_a_new_question_takes_a_new_one(self):
+        sid = A.add_set("Care", "other")
+        A.save_question(sid, "", "Does it show care?", "", "Care")
+        key = A.set_of(sid)["questions"][0][0]
+        A.save_question(sid, key, "Does it show care?", "Warmth towards a person.", "Care")
+        self.assertEqual(A.set_of(sid)["questions"][0], [key, "Care", "Does it show care?", "Warmth towards a person."])
+        A.save_question(sid, key, "Is it kind?", "Warmth towards a person.", "Care")
+        self.assertNotEqual(A.set_of(sid)["questions"][0][0], key)
 
 
 class Datasets(Base):
@@ -283,7 +297,7 @@ class Datasets(Base):
 
 
 class Planning(Base):
-    def test_signals_make_the_questions_and_stay_once_rating_starts(self):
+    def test_signals_make_the_questions_and_stay_only_when_the_owner_locks_them(self):
         A.seed(); A.seed()
         names = [x["name"] for x in A.sets()]
         self.assertEqual(names.count("TEM · Gaming"), 1)
@@ -295,8 +309,15 @@ class Planning(Base):
             A.delete_set(extra)                                             # a project asks it
         cid = A.add_chat("x", CHAT, pid)
         A.save_step1("a@x.org", cid, 1, dict.fromkeys(A.keys_of(cid), "n"), "", False)
+        A.choose_signals(pid, [0])                                      # rating does not lock anything
+        self.assertEqual(len(A.space(pid)["questions"]), 10)
+        A.lock_project(pid, True)
         with self.assertRaises(ValueError):
-            A.choose_signals(pid, [0])
+            A.choose_signals(pid, [0, extra])
+        A.save_question(0, "kind", "Is it warm?", "")
+        self.assertNotEqual(A.space(pid)["questions"][5][2], "Is it warm?")
+        A.lock_project(pid, False)
+        self.assertEqual(A.space(pid)["questions"][5][2], "Is it warm?")
 
     def test_lists_and_settings_share_the_table(self):
         A.set_scenarios(["Lunar", "Own", "Own", " "]); pid = A.add_project("P"); A.set_scenario(pid, "Own")

@@ -9,7 +9,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d === undefined || o.d === "" ? "" : ` data-d="${esc(String(o.d))}"`}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -19,8 +19,8 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const S = { view: "home", fold: null, person: null, people: [], pname: "", chosen: [], scope: "", scen: "", newq: null, pane: "scenario", fine: typeof location !== "undefined" && location.hash === "#finetune", words: "", found: null, busy: "", set: null, qe: null, open: null, setName: "", setTopic: "escalation", training: null, rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
 const $ = (s) => document.querySelector(s);
 
-async function api(path, body) {
-  const r = await fetch("api/asclepios/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+async function api(path, body, whole) {
+  const r = await fetch(whole ? path : "api/asclepios/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
   if (r.status === 401) { location.href = "login.html"; throw new Error("Not signed in"); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Something went wrong");
@@ -57,6 +57,7 @@ async function loadTab() {
   const results = S.view === "results" || (S.view === "project" && S.pane === "results");
   if ((S.view === "home" && !S.fine) || results) S.cal = (await api("calendar")).sittings;
   if (results) await loadResults();
+  if (S.view === "home" && S.fine) S.mac = await api("api/teach/trainer", undefined, true).catch(() => null);
   if (S.view === "raters" || (S.view === "project" && S.pane === "raters")) S.people = (await api("raters?space=" + (S.view === "project" ? S.project : S.scope))).people;
 }
 /* ---------- rating ---------- */
@@ -200,6 +201,20 @@ function homeHTML() {
   <h3 class="cap">Add data</h3>${envList()}${addRow()}${loose.map((c) => chatRow(c, true)).join("")}
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}`;
 }
+/* The Mac: what its training agent last reported, and the two files it learns from and is checked on. */
+function macHTML() {
+  const t = S.mac, s = t && t.status;
+  if (!t) return "";
+  const ago = s ? Math.max(0, (t.now || 0) - (s.received || 0)) : 0, when = ago < 90 ? "just now" : ago < 5400 ? Math.round(ago / 60) + " min ago" : ago < 172800 ? Math.round(ago / 3600) + " h ago" : Math.round(ago / 86400) + " days ago";
+  const meta = s ? [s.state, s.step, when].filter(Boolean).join(" · ") : "No run yet";
+  const d = s && s.dataset && s.dataset.items != null ? `${s.dataset.items} chats · ${s.dataset.train} training · ${s.dataset.valid} validation` : "";
+  const more = s ? [(s.steps || []).map((x) => x.name).join(" → "), d, s.error ? "Stopped because: " + s.error : ""].filter(Boolean) : [];
+  const open = S.open === "mac" && more.length;
+  return row({ body: `<button type="button" class="open grow" data-act="qinfo" data-d="mac"${more.length ? ` aria-expanded="${!!open}"` : " disabled"}><b>Your Mac</b><span class="sub">${esc(meta)}</span></button>`, right: more.length ? `<span class="fold${open ? " up" : ""}">${icon("down")}</span>` : "" })
+    + (open ? more.map((x) => `<p class="def">${esc(x)}</p>`).join("") : "");
+}
+const fileLink = (set, name) => `<span class="grow filen">${name}</span><a class="b" href="api/teach/export/${set}" download title="Download the ${name.toLowerCase()} file" aria-label="Download the ${name.toLowerCase()} file">${icon("save")}</a>`;
+const filesHTML = () => `<div class="sw"><div class="face">${fileLink("train", "Training")}<span class="rule"></span>${fileLink("heldout", "Held-out")}</div></div>`;
 /* Training: find a dataset, connect what the licence allows, and see what is ready. */
 function trainingHTML() {
   const ready = S.admin.projects.reduce((a, p) => a + (p.sent || 0), 0);
@@ -210,37 +225,52 @@ function trainingHTML() {
   const found = (S.found || []).filter((x) => !have.has(x.id)).map((x) => `<div class="row line"><span class="grow word">${esc(x.id)}</span><span class="meta">${esc(x.licence || "no licence")}</span>${x.open ? btn("connect", icon("plus"), { d: x.id, title: "Connect", off: !!S.busy }) : `<span class="tag" title="The licence does not allow training a product model">${icon("lock")}</span>`}</div>`).join("");
   return `${header()}<h3 class="cap">Datasets</h3><div class="row">${field("words", S.words, { label: "Search datasets", ph: "Search datasets" })}${btn("find", icon("search"), { title: "Search", off: !S.words.trim() || !!S.busy, ready: !!S.words.trim() })}</div>
   ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}
-  <section class="panel total"><h3>Rows ready for training</h3><b>${ready}</b></section>`;
+  <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${filesHTML()}`;
 }
 const dbHTML = () => `${back("Database", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${[{ id: 0, name: "No project" }, ...S.admin.projects].filter((p) => countOf(p.id).length).map((p) => `<h3 class="cap">${esc(p.name)}</h3>${countOf(p.id).map((c) => chatRow(c, true)).join("")}`).join("")}`;
 
 /* The library: one form writes a question; a changed wording is a new question. */
 function qForm() {
   const e = S.qe;
-  return `<div class="stack line"><input type="text" id="qq" maxlength="200" value="${esc(e.q)}" placeholder="Question" aria-label="Question">
-    <textarea id="qd" maxlength="600" placeholder="Explanation" aria-label="Explanation">${esc(e.def)}</textarea>
+  return `<div class="stack line"><input type="text" id="qn" maxlength="60" value="${esc(e.name)}" placeholder="Signal name" aria-label="Signal name">
+    <textarea id="qd" maxlength="1500" placeholder="Definition" aria-label="Definition">${esc(e.def)}</textarea>
+    <input type="text" id="qq" maxlength="200" value="${esc(e.q)}" placeholder="Question for raters" aria-label="Question for raters">
     <div class="row"><span class="grow"></span>${btn("closeq", "Cancel")}${btn("saveq", icon("check"), { title: "Save", off: !e.q.trim(), ready: !!e.q.trim() })}</div></div>`;
 }
+const isLocked = (key) => S.admin.locks.includes(key);
+const editing = (set, key) => S.qe && S.qe.set === set.id && S.qe.key === key;
+const lockBtn = (key) => btn("lockq", icon(isLocked(key) ? "lock" : "unlock"), { d: key, on: isLocked(key), title: isLocked(key) ? "Unlock" : "Lock" });
+const delOf = (set, key) => (isLocked(key) ? null : { key: "q" + key, act: "delq", d: set.id + ":" + key });
 function familyHTML(set, space) {
-  const used = space.signals.includes(set.id), open = S.fold === set.id, busy = space.started;
-  const tick = `<button type="button" class="tick${used ? " on" : ""}" data-act="signal" data-d="${set.id}" aria-pressed="${used}" aria-label="Ask ${esc(famName(set))}" title="${busy ? "Fixed once rating starts" : used ? "Asked" : "Ask"}"${busy ? " disabled" : ""}>${icon("check")}</button>`;
-  const inUse = S.admin.projects.some((p) => p.signals.includes(set.id));
-  const head = row({ id: set.id, drag: true, cls: "fhead", del: set.protected || inUse ? null : { key: "set" + set.id, act: "delset", d: set.id },
+  const used = space.signals.includes(set.id), open = S.fold === set.id, busy = space.locked;
+  const tick = `<button type="button" class="tick${used ? " on" : ""}" data-act="signal" data-d="${set.id}" aria-pressed="${used}" aria-label="Ask ${esc(famName(set))}" title="${busy ? "Locked" : used ? "Asked" : "Ask"}"${busy ? " disabled" : ""}>${icon("check")}</button>`;
+  const kept = set.id === 0 || S.admin.projects.some((p) => p.signals.includes(set.id)) || set.questions.some((q) => isLocked(q[0]));
+  const head = row({ id: set.id, drag: true, cls: "fhead", del: kept ? null : { key: "set" + set.id, act: "delset", d: set.id },
     body: `<button type="button" class="open grow row" data-act="fold" data-d="${set.id}" aria-expanded="${open}">${chip(initial(famName(set).replace("TEM · ", "")), famClass(set))}<b class="grow cut">${esc(famName(set))}</b><span class="meta">${set.questions.length}</span><span class="fold${open ? " up" : ""}">${icon("down")}</span></button>`,
     right: tick });
   if (!open) return `<div class="family ${famClass(set)}" data-id="${set.id}">${head}</div>`;
-  const qs = set.questions.map((q) => (S.qe && S.qe.key === q[0] ? qForm() : row({ id: q[0], drag: !set.protected, del: set.protected ? null : { key: "q" + q[0], act: "delq", d: q[0] },
-    body: `${qChip(set, q)}<button type="button" class="open grow" data-act="${set.protected ? "qinfo" : "editq"}" data-d="${q[0]}"><b>${esc(q[1])}</b>${q[1] === q[2] ? "" : `<span class="sub">${esc(q[2])}</span>`}</button>` }) + (S.open === q[0] ? `<p class="def">${esc(q[3])}</p>` : ""))).join("");
-  const foot = set.protected ? `<div class="row">${btn("copyset", icon("copy"), { d: set.id, title: "Copy to change" })}</div>` : S.qe && !S.qe.key ? qForm() : `<div class="row">${btn("newq", icon("plus"), { title: "Add question", off: set.questions.length >= 60 })}</div>`;
+  const qs = set.questions.map((q) => (editing(set, q[0]) ? qForm() : row({ id: q[0], drag: true, del: delOf(set, q[0]),
+    body: `${qChip(set, q)}<button type="button" class="open grow" data-act="${isLocked(q[0]) ? "qinfo" : "editq"}" data-d="${set.id}:${q[0]}"><b>${esc(q[1])}</b>${q[2].startsWith(q[1]) ? "" : `<span class="sub">${esc(q[2])}</span>`}</button>` }) + (S.open === `${set.id}:${q[0]}` ? `<p class="def">${esc(q[3])}</p>` : ""))).join("");
+  const foot = S.qe && S.qe.set === set.id && !S.qe.key ? qForm() : `<div class="row">${btn("newq", icon("plus"), { d: set.id, title: "Add a signal", off: set.questions.length >= 60 })}${set.id === 0 ? btn("copyset", icon("copy"), { d: set.id, title: "Copy the set" }) : ""}</div>`;
   return `<div class="family ${famClass(set)} open-f" data-id="${set.id}">${head}${list("q:" + set.id, qs)}${foot}</div>`;
 }
-const askedCount = (space) => `<p class="meta">${space.questions} question${space.questions === 1 ? "" : "s"} a message${space.started ? " · fixed" : ""}</p>`;
-const signalsHTML = (space) => `${askedCount(space)}${list("sets", S.admin.sets.map((x) => familyHTML(x, space)).join(""))}
+/* Definitions: what each signal means, for the raters and for training. The signals of this project, each with its own lock. */
+function definitionsHTML(space) {
+  const groups = S.admin.sets.filter((x) => space.signals.includes(x.id)).map((set) => {
+    const rows = set.questions.map((q) => (editing(set, q[0]) ? qForm() : row({ id: q[0], del: delOf(set, q[0]), right: lockBtn(q[0]),
+      body: `${qChip(set, q)}<button type="button" class="open grow" data-act="${isLocked(q[0]) ? "qinfo" : "editq"}" data-d="${set.id}:${q[0]}"><b>${esc(q[1])}</b><span class="sub clip">${esc(q[3] || "No definition")}</span></button>` }) + (S.open === `${set.id}:${q[0]}` ? `<p class="def">${esc(q[3])}</p>` : ""))).join("");
+    const foot = S.qe && S.qe.set === set.id && !S.qe.key ? qForm() : `<div class="row">${btn("newq", icon("plus"), { d: set.id, title: "Add a signal", off: set.questions.length >= 60 })}</div>`;
+    return `<div class="family ${famClass(set)}"><span class="label ${famClass(set)}">${esc(famName(set))}</span>${rows}${foot}</div>`;
+  }).join("");
+  return groups || `<p class="meta">Tick a group under Signals</p>`;
+}
+const askedCount = (space) => `<p class="meta">${space.questions} question${space.questions === 1 ? "" : "s"} a message${space.locked ? " · locked" : ""}</p>`;
+const signalsHTML = (space) => `${toggle("plock", "Lock questions", "lock", space.locked, false, space.locked ? "Unlock" : "Lock")}${askedCount(space)}${list("sets", S.admin.sets.map((x) => familyHTML(x, space)).join(""))}
   <div class="row">${field("setname", S.setName, { label: "Signal name", ph: "New signal group" })}${btn("addset", icon("plus"), { title: "Create", off: !S.setName.trim(), ready: !!S.setName.trim() })}</div>`;
 /* The questions as a rater meets them, under the family each comes from. */
 function questionsHTML(space) {
   const left = new Map(space.asked.map((q) => [q[0], q]));
-  const groups = S.admin.sets.filter((x) => space.signals.includes(x.id) || (space.started && x.questions.some((q) => left.has(q[0])))).map((set) => {
+  const groups = S.admin.sets.filter((x) => space.signals.includes(x.id) || (space.locked && x.questions.some((q) => left.has(q[0])))).map((set) => {
     const rows = set.questions.filter((q) => left.has(q[0])).map((q) => { left.delete(q[0]); return row({ id: q[0], body: `${qChip(set, q)}<button type="button" class="open grow" data-act="qinfo" data-d="${q[0]}">${esc(q[2])}</button>` }) + (S.open === q[0] && q[3] ? `<p class="def">${esc(q[3])}</p>` : ""); }).join("");
     return rows ? `<div class="family ${famClass(set)}"><span class="label ${famClass(set)}">${esc(famName(set))}</span>${rows}</div>` : "";
   }).join("");
@@ -296,11 +326,11 @@ function ratersHTML(space) {
   }).join("");
   return `${add}${sentHTML()}${stats}${rows}`;
 }
-const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["questions", "Questions"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"]];
+const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"]];
 function projectHTML() {
   const space = S.admin.projects.find((p) => p.id === S.project);
   if (!space) return back("No project") + chatsHTML(null);
-  const body = { scenario: scenarioHTML, signals: signalsHTML, questions: questionsHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML }[S.pane](space);
+  const body = { scenario: scenarioHTML, signals: signalsHTML, definitions: definitionsHTML, questions: questionsHTML, chats: chatsHTML, rate: rateHTML, results: resultsHTML, raters: ratersHTML }[S.pane](space);
   return `${back(space.name)}<nav class="row tabs">${PANES.map(([k, l]) => btn("pane", l, { d: k, on: S.pane === k })).join("")}</nav>${body}`;
 }
 const LIMIT_HELP = {
@@ -418,11 +448,13 @@ const ACT = {
   delset: async (d) => { await api("sets/delete", { id: +d }); await loadTab(); },
   pane: async (d) => { S.pane = d; S.adding = S.showF = false; S.sent = S.qe = S.open = S.confirm = S.fold = S.item = S.chat = null; await loadTab(); },
   qinfo: (d) => { S.open = S.open === d ? null : d; },
-  newq: () => { S.set = S.fold; S.qe = { key: "", q: "", def: "" }; S.confirm = null; },
-  editq: (d) => { const x = S.admin.sets.find((y) => y.id === S.set).questions.find((y) => y[0] === d); S.qe = { key: d, q: x[2], def: x[3] }; S.confirm = S.open = null; },
+  newq: (d) => { S.qe = { set: +d, key: "", name: "", q: "", def: "" }; S.confirm = null; },
+  lockq: async (d) => { await api("sets/lock", { key: d, on: !S.admin.locks.includes(d) }); S.qe = null; await loadTab(); },
+  plock: async () => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/lock", { id: p.id, on: !p.locked }); await loadTab(); },
+  editq: (d) => { const [sid, key] = d.split(":"), x = S.admin.sets.find((y) => y.id === +sid).questions.find((y) => y[0] === key); S.qe = { set: +sid, key, name: x[2].startsWith(x[1]) ? "" : x[1], q: x[2], def: x[3] }; S.confirm = S.open = null; },
   closeq: () => { S.qe = S.confirm = null; },
-  saveq: async () => { await api("sets/question", { id: S.set, ...S.qe }); S.qe = null; await loadTab(); },
-  delq: async (d) => { await api("sets/question/delete", { id: S.fold, key: d }); S.qe = null; await loadTab(); },
+  saveq: async () => { await api("sets/question", { ...S.qe, id: S.qe.set }); S.qe = null; await loadTab(); },
+  delq: async (d) => { const [sid, key] = d.split(":"); await api("sets/question/delete", { id: +sid, key }); S.qe = null; await loadTab(); },
   find: async () => { S.busy = "Searching…"; render(); try { S.found = (await api("datasets/search?q=" + encodeURIComponent(S.words))).found; } finally { S.busy = ""; } },
   connect: async (d) => { S.busy = "Connecting and preparing…"; render(); try { await api("datasets", { id: d }); await loadTab(); } finally { S.busy = ""; } },
   deldata: async (d) => { await api("datasets/delete", { id: +d }); await loadTab(); },
@@ -476,6 +508,7 @@ function onInput(e) {
   if (t.id === "setname") { S.setName = t.value; go("addset", t.value.trim()); }
   if (t.id === "qq") { S.qe.q = t.value; go("saveq", t.value.trim()); }
   if (t.id === "qd") S.qe.def = t.value;
+  if (t.id === "qn") S.qe.name = t.value;
   if (t.id === "eday") S.edit.day = t.value;
   if (t.id === "eenv") S.edit.env = t.value;
   if (t.id === "eproject") S.edit.project = +t.value;

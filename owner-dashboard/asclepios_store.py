@@ -209,14 +209,14 @@ def projects() -> list:
         begun = {r[0] for r in c.execute("SELECT DISTINCT chats.project FROM step1 JOIN chats ON chats.id = step1.chat")}
         library = {r["id"]: json.loads(r["questions"]) for r in c.execute("SELECT id, questions FROM sets")}
         rows = c.execute("SELECT * FROM projects ORDER BY id").fetchall()
-    out = []
+    out, ten = [], builtin()
     for r in rows:
         qset = r["qset"] if r["qset"] >= 0 else 0 if r["topic"] == "escalation" else -1
         used = json.loads(r["signals"]) if r["signals"] else [qset] if qset >= 0 else []       # the signal families ticked; before any tick, the one set
-        chosen = {x[0]: x for i in used for x in (Q.BUILTIN if i == 0 else library.get(i, []))}
+        chosen = {x[0]: x for i in used for x in (ten if i == 0 else library.get(i, []))}
         questions = json.loads(r["frozen"]) if r["frozen"] else list(chosen.values())
         out.append({"kind": r["kind"], "source": r["source"], "licence": r["licence"], "id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], []), "train": bool(r["train"]), "play": bool(r["play"]),
-                    "started": r["id"] in begun or bool(r["frozen"]), "qset": qset, "signals": used, "scenario": r["scenario"], "questions": questions})
+                    "started": r["id"] in begun, "locked": bool(r["frozen"]), "qset": qset, "signals": used, "scenario": r["scenario"], "questions": questions})
     return out
 
 
@@ -240,11 +240,16 @@ def delete_dataset(pid: int) -> None:
 
 
 # ---- the question library
+def builtin() -> list:
+    """The ten escalation signals, as the owner has them now."""
+    return _setting("builtin", Q.BUILTIN)
+
+
 def sets() -> list:
-    """The built-in set first, then the owner's own."""
+    """The escalation set first, then the owner's own."""
     with db() as c:
-        own = [{"id": r["id"], "name": r["name"], "topic": r["topic"], "protected": False, "questions": json.loads(r["questions"])} for r in c.execute("SELECT * FROM sets ORDER BY topic, id")]
-    return [{"id": 0, "name": "Ten questions", "topic": "escalation", "protected": True, "questions": Q.BUILTIN}, *own]
+        own = [{"id": r["id"], "name": r["name"], "topic": r["topic"], "questions": json.loads(r["questions"])} for r in c.execute("SELECT * FROM sets ORDER BY topic, id")]
+    return [{"id": 0, "name": "Ten questions", "topic": "escalation", "questions": builtin()}, *own]
 
 
 def set_of(sid: int) -> dict:
@@ -267,34 +272,59 @@ def add_set(name: str, topic: str, copy: int | None = None) -> int:
 
 
 def _write(sid: int, questions: list) -> None:
+    if sid == 0:
+        _put("builtin", questions); return
     with db() as c:
         c.execute("UPDATE sets SET questions=? WHERE id=?", (json.dumps(questions), sid))
 
 
 def _own(sid: int) -> list:
-    x = set_of(sid)
-    if x["protected"]:
-        raise ValueError("Copy this set to change it")
-    return x["questions"]
+    return set_of(sid)["questions"]
+
+
+# ---- locks: only the owner sets one, and only the owner opens it
+def locks() -> list:
+    return _setting("locks", [])
+
+
+def set_lock(key: str, on: bool) -> None:
+    if not any(x[0] == key for s in sets() for x in s["questions"]):
+        raise LookupError("no such signal")
+    have = [k for k in locks() if k != key]
+    _put("locks", have + [key] if on else have)
+
+
+def _open(key: str) -> None:
+    if key in locks():
+        raise ValueError("Unlock it first")
 
 
 def delete_set(sid: int) -> None:
-    _own(sid)
+    if sid == 0:
+        raise ValueError("The escalation set stays")
+    for x in _own(sid):
+        _open(x[0])
     if any(sid in p["signals"] for p in projects()):
         raise ValueError("A project uses this set")
     with db() as c:
         c.execute("DELETE FROM sets WHERE id=?", (sid,))
 
 
-def save_question(sid: int, key: str, q: str, definition: str) -> None:
-    """Adds a question (no key) or rewrites one. New wording gets a new key; the same wording keeps the old one."""
-    questions, new = _own(sid), Q.question(q, definition)
+def save_question(sid: int, key: str, q: str, definition: str, name: str = "") -> None:
+    """Adds a question (no key) or rewrites one. A changed question gets a new key, so earlier answers stay with the words they answered; a changed name
+    or definition keeps it, and so do the ten escalation signals, which are found by their keys."""
+    questions = _own(sid)
     if not key:
         if len(questions) >= Q.MAX_QUESTIONS:
             raise ValueError(f"A set can hold {Q.MAX_QUESTIONS} questions")
-        _write(sid, [*questions, new]); return
+        _write(sid, [*questions, Q.question(q, definition, name)]); return
+    _open(key)
     i = _at(questions, key)
-    if (questions[i][2], questions[i][3]) != (new[2], new[3]):
+    old = questions[i]
+    new = Q.question(q, definition, name or (old[1] if old[1] != old[2][:Q.MAX_NAME] else ""))
+    if new[2] == old[2] or key in Q.KEYS:
+        new[0] = key
+    if new != old:
         questions[i] = new
         _write(sid, questions)
 
@@ -316,6 +346,7 @@ def move_question(sid: int, key: str, step: int) -> None:
 
 
 def delete_question(sid: int, key: str) -> None:
+    _open(key)
     questions = _own(sid)
     del questions[_at(questions, key)]
     _write(sid, questions)
@@ -323,8 +354,8 @@ def delete_question(sid: int, key: str) -> None:
 
 def choose_set(pid: int, sid: int) -> None:
     x, p = set_of(sid), space(pid)
-    if p["started"]:
-        raise ValueError("The questions are fixed once rating starts")
+    if p["locked"]:
+        raise ValueError("Unlock the questions first")
     with db() as c:
         c.execute("UPDATE projects SET qset=?, topic=?, signals='' WHERE id=?", (sid, x["topic"], pid))
 
@@ -333,11 +364,11 @@ def questions_by_chat() -> dict:
     """{chat: its questions}: those of its project, the built-in ten for a chat in no project."""
     mine = {p["id"]: p["questions"] for p in projects()}
     with db() as c:
-        return {r["id"]: mine.get(r["project"], Q.BUILTIN) for r in c.execute("SELECT id, project FROM chats")}
+        return {r["id"]: mine.get(r["project"], builtin()) for r in c.execute("SELECT id, project FROM chats")}
 
 
 def keys_of(cid: int) -> set:
-    return {x[0] for x in questions_by_chat().get(cid, Q.BUILTIN)}
+    return {x[0] for x in questions_by_chat().get(cid, builtin())}
 
 
 def space(pid: int) -> dict:
@@ -364,8 +395,8 @@ def add_project(name: str, topic: str = "escalation") -> int:
 
 def set_topic(pid: int, topic: str) -> None:
     topic = _topic(topic)
-    if space(pid)["started"]:
-        raise ValueError("The questions are fixed once rating starts")
+    if space(pid)["locked"]:
+        raise ValueError("Unlock the questions first")
     with db() as c:
         if not c.execute("UPDATE projects SET topic=?, qset=-1, signals='' WHERE id=?", (topic, pid)).rowcount:
             raise LookupError("no such space")
@@ -525,8 +556,8 @@ def order_questions(sid: int, keys) -> None:
 
 
 def choose_signals(pid: int, ids) -> None:
-    if space(pid)["started"]:
-        raise ValueError("The questions are fixed once rating starts")
+    if space(pid)["locked"]:
+        raise ValueError("Unlock the questions first")
     if not isinstance(ids, list):
         raise ValueError("Choose the signals")
     ids = list(dict.fromkeys(set_of(int(i))["id"] for i in ids))
@@ -706,17 +737,13 @@ def save_step1(email: str, cid: int, n: int, codes, note: str, unsure: bool, sec
         seq = old["seq"] if old else c.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM step1 WHERE email=?", (email.lower(),)).fetchone()[0]
         c.execute("INSERT OR REPLACE INTO step1 VALUES(?,?,?,?,?,?,0,?,?)", (email.lower(), cid, n, json.dumps(codes), note, int(bool(unsure)), seq, int(time.time())))
         c.execute("INSERT INTO work VALUES(?,?,?,?,?)", (email.lower(), cid, n, int(time.time()), max(0, min(int(secs), MAX_SECS))))
-    freeze(cid)
 
 
-def freeze(cid: int) -> None:
-    """The first answer in a project fixes its questions, so every rater in it answers the same wording."""
+def lock_project(pid: int, on: bool) -> None:
+    """The owner's lock on a project's questions: locked, they stay as they are now; unlocked, they follow the signals."""
+    p = space(pid)
     with db() as c:
-        r = c.execute("SELECT project FROM chats WHERE id=?", (cid,)).fetchone()
-    p = next((p for p in projects() if r and p["id"] == r["project"]), None)
-    if p:
-        with db() as c:
-            c.execute("UPDATE projects SET frozen=? WHERE id=? AND frozen=''", (json.dumps(p["questions"]), p["id"]))
+        c.execute("UPDATE projects SET frozen=? WHERE id=?", (json.dumps(p["questions"]) if on else "", pid))
 
 
 def lock(email: str) -> None:
@@ -869,7 +896,7 @@ def kappa(pairs: list):
 def results(a: str, b: str, space: int | None = None) -> dict:
     a, b = a.lower(), b.lower()
     lim = limits()
-    codes, labels = {k: [] for k in QUESTIONS}, {x[0]: x[1] for x in Q.BUILTIN}
+    codes, labels = {k: [] for k in QUESTIONS}, {x[0]: x[1] for x in builtin()}
     asked = questions_by_chat()
     marks = {k: [] for k in ("T", "I", "E", "B")}
     fields = {k: [] for k in FOLLOW}
