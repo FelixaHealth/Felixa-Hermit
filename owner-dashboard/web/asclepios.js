@@ -9,7 +9,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { upload: "M12 16V4M7 9l5-5 5 5M5 20h14", scene: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { addto: "M3 6h6l2 2h10v11H3zM12 11v5M9.5 13.5h5", upload: "M12 16V4M7 9l5-5 5 5M5 20h14", scene: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d === undefined || o.d === "" ? "" : ` data-d="${esc(String(o.d))}"`}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -208,7 +208,7 @@ function headline(res) {
 const countOf = (id) => S.admin.chats.filter((c) => c.project === id);
 const research = () => S.admin.projects.filter((p) => p.kind !== "finetune");
 const datasets = () => S.admin.projects.filter((p) => p.kind === "finetune");
-const header = () => `<div class="row head">${btn("mode", "Research", { d: "research", on: !S.fine })}${btn("mode", "Training", { d: "training", on: S.fine })}<span class="grow"></span>${btn("view", icon("check"), { d: "rate", title: "Rate" })}${btn("view", icon("people"), { d: "raters", title: "Raters" })}${btn("view", icon("chart"), { d: "results", title: "Results" })}</div>`;
+const header = () => `<div class="row head">${btn("mode", "Research", { d: "research", on: !S.fine && S.view !== "db" })}${btn("mode", "Training", { d: "training", on: S.fine && S.view !== "db" })}${btn("view", icon("db"), { d: "db", title: "Database", on: S.view === "db" })}<span class="grow"></span>${btn("view", icon("check"), { d: "rate", title: "Rate" })}${btn("view", icon("people"), { d: "raters", title: "Raters" })}${btn("view", icon("chart"), { d: "results", title: "Results" })}</div>`;
 const back = (title, right = "") => `<div class="row head">${btn("view", icon("back"), { d: "home", title: "Back" })}<h2 class="grow cut">${esc(title)}</h2>${right}</div>`;
 
 function cardsHTML() {
@@ -220,14 +220,23 @@ function cardsHTML() {
     ${card("Raters this month", `<button type="button" class="mini" data-act="view" data-d="results" aria-label="Open the rating calendar" title="Open the rating calendar">${Array.from({ length: last }, (_, i) => `<span class="${days.has(i + 1) ? "hit" : ""}">${i + 1}</span>`).join("")}</button>`)}
     ${card("Signals found", bars([["T", "tension", "s1"], ["I", "incident", "s2"], ["E", "escalation", "s3"], ["B", "breakdown", "s4"], ["D", "deesc", "sd"]].map(([name, k, cls]) => ({ name, v: sum(k), cls }))))}</div>`;
 }
+/* Where a chat can be filed: every project that is not a training-only store. */
+const targets = () => S.admin.projects.filter((p) => p.source !== "real" && p.source !== "apps");
+/* One tile a project, and one for "no project": drop a chat on it, or tap it under the chat. */
+function targetTiles(c, act) {
+  const all = [...targets().map((p) => ({ id: p.id, name: p.name, mark: chip(initial(p.name), pColor(p)) })), { id: 0, name: "No project", mark: icon("db") }];
+  return all.map((p) => act ? `<button type="button" class="b target${c.project === p.id ? " on" : ""}" data-act="${act}" data-d="${c.id}:${p.id}">${p.mark}<span>${esc(p.name)}</span></button>`
+    : `<div class="target" data-drop="${p.id}">${p.mark}<span>${esc(p.name)}</span></div>`).join("");
+}
 function chatRow(c, move, q) {
   const found = q && !c.title.toLowerCase().includes(q) ? c.peek.toLowerCase().indexOf(q) : -1;
   const meta = [c.day, c.start, c.kind === "voice" ? "Voice" : "Text", c.env, c.n + " msg", c.minutes === null ? "" : c.minutes + " min", c.speakers + " speakers"].filter(Boolean).join(" · ");
   const e = S.edit && S.edit.id === c.id ? S.edit : null;
   const agreed = c.app && ((S.admin.shared || {}).consent || {})[c.id];
-  const right = agreed ? btn("about", "i", { d: String(c.id), title: "When the sharer agreed", on: S.about === String(c.id) }) : move && !c.app ? `<select class="move" data-chat="${c.id}" aria-label="Move to project" title="Move to project"><option value="">Move to…</option>${S.admin.projects.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>` : "";
-  return row({ id: c.id, cls: c.app ? "shared" : "own", del: { key: "del" + c.id, act: "del", d: c.id, ask: "Delete with its answers?" }, right,
-    body: `<button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${marked(c.title, q)}</b><span class="sub">${esc(meta)}</span>${found < 0 ? "" : `<span class="sub">…${marked(c.peek.slice(Math.max(0, found - 20), found + 60), q)}…</span>`}</button>` }) + (agreed && S.about === String(c.id) ? `<p class="def">Agreed to share for training on ${new Date(agreed.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, terms ${esc(agreed.terms)}. Taking the chat back removes it here.</p>` : "") + (e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
+  const movable = move && !c.app && targets().some((p) => p.id === c.project || !c.project);
+  const right = agreed ? btn("about", "i", { d: String(c.id), title: "When the sharer agreed", on: S.about === String(c.id) }) : movable ? btn("filing", icon("addto"), { d: c.id, title: "Add to project", on: S.filing === c.id }) : "";
+  return row({ id: c.id, cls: c.app ? "shared" : "own", drag: movable, del: { key: "del" + c.id, act: "del", d: c.id, ask: "Delete with its answers?" }, right,
+    body: `<button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${marked(c.title, q)}</b><span class="sub">${esc(meta)}</span>${found < 0 ? "" : `<span class="sub">…${marked(c.peek.slice(Math.max(0, found - 20), found + 60), q)}…</span>`}</button>` }) + (movable && S.filing === c.id ? `<div class="row targets">${targetTiles(c, "file")}</div>` : "") + (agreed && S.about === String(c.id) ? `<p class="def">Agreed to share for training on ${new Date(agreed.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, terms ${esc(agreed.terms)}. Taking the chat back removes it here.</p>` : "") + (e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
   <div class="row">${field("eenv", e.env, { label: "Environment", ph: "Environment", list: "envs" })}<select id="eproject" aria-label="Project">${[{ id: 0, name: "No project" }, ...S.admin.projects].map((p) => `<option value="${p.id}"${p.id === e.project ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${btn("save", icon("check"), { title: "Save", ready: true })}</div>` : "");
 }
 const addForm = () => { const f = S.form; return `<div class="row">${field("title", f.title, { label: "Title", ph: "Title" })}<label class="b" title="Upload a file">${icon("file")}<input type="file" id="file" accept=".txt,.csv,text/plain" hidden></label>${btn("help", "i", { title: "How to write a chat", on: f.help })}</div>
@@ -266,7 +275,7 @@ function chatBox() {
   const sh = S.admin.shared || {}, box = sh.inbox || {}, waits = (box.waiting || 0) + (box.reading || 0);
   const status = waits || box.failed ? row({ body: `<span class="grow">Being read</span><span class="meta">${waits} waiting${box.failed ? " · " + box.failed + " failed" : ""}</span>`, right: sh.key ? btn("workerkey", icon(S.keyed ? "check" : "copy"), { title: "Copy the key for the computer that reads them" }) : "" }) : "";
   const filed = S.admin.projects.map((p) => [p, countOf(p.id).filter((c) => !c.app && hit(c))]).filter((x) => x[1].length);
-  return `${loose.map((c) => chatRow(c, true, q)).join("")}${filed.map(([p, cs]) => `<h3 class="cap">${esc(p.name)}</h3>${cs.map((c) => chatRow(c, true, q)).join("")}`).join("")}
+  return `${list("chats", [...loose, ...filed.flatMap((x) => x[1])].length ? loose.map((c) => chatRow(c, true, q)).join("")+ filed.map(([p, cs]) => `<h3 class="cap">${esc(p.name)}</h3>${cs.map((c) => chatRow(c, true, q)).join("")}`).join("") : "")}
   ${shared.length || fresh || status ? `<h3 class="cap">From Hermit · training only</h3>${status}${fresh}${shared.map((c) => chatRow(c, false, q)).join("")}` : ""}
   ${q && !loose.length && !filed.length && !shared.length ? `<p class="meta">Nothing found</p>` : ""}`;
 }
@@ -323,7 +332,7 @@ function trainingHTML() {
   ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}${apps}
   <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${scoresHTML()}${filesHTML()}`;
 }
-const dbHTML = () => `${back("Files", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${addRow()}
+const dbHTML = () => `${header()}${envList()}${addRow()}<div class="row targets drops">${targetTiles(null)}</div>
   <div class="row">${field("chatq", S.cq || "", { type: "search", label: "Search chats", ph: "Search chats" })}</div><div id="chatbox" class="stack">${chatBox()}</div>
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}`;
 
@@ -577,7 +586,7 @@ async function step1Forward() {
 const saveCluster = () => api("projects/cluster", { id: S.cl.id, setup: { rule: S.cl.rule, size: +S.cl.size, question: S.cl.question, patterns: S.cl.patterns.split("\n") } });
 const ACT = {
   view: async (d) => { S.view = d; S.project = S.day = S.edit = S.set = S.qe = S.open = S.fold = S.item = S.chat = null; S.adding = S.showF = false; await loadTab(); window.scrollTo(0, 0); },
-  mode: async (d) => { S.fine = d === "training"; history.replaceState(null, "", S.fine ? "#finetune" : location.pathname + location.search); await loadTab(); },
+  mode: async (d) => { S.view = "home"; S.fine = d === "training"; history.replaceState(null, "", S.fine ? "#finetune" : location.pathname + location.search); await loadTab(); },
   scope: async (d) => { S.scope = d === "all" ? "" : d; S.day = null; await loadTab(); },
   fold: (d) => { S.fold = S.fold === +d ? null : +d; S.set = S.fold; S.qe = S.open = S.confirm = null; },
   signal: async (d) => { const p = S.admin.projects.find((x) => x.id === S.project), id = +d; await api("projects/signals", { id: p.id, ids: p.signals.includes(id) ? p.signals.filter((x) => x !== id) : [...p.signals, id] }); await loadTab(); },
@@ -666,6 +675,8 @@ const ACT = {
   filters: () => { S.showF = !S.showF; },
   clear: () => { S.f = NOFILTER(); },
   adding: () => { S.adding = !S.adding; },
+  filing: (d) => { S.filing = S.filing === +d ? null : +d; },
+  file: async (d) => { const [cid, pid] = d.split(":").map(Number); await fileChat(cid, pid); },
   tmadd: async (d) => {
     const email = (S.tmemail || "").trim(), name = (S.tmname || "").trim(), p = S.admin.projects.find((x) => x.id === S.project);
     const out = await api("team/add", { id: S.project, email, name, role: d });
@@ -743,6 +754,11 @@ function onInput(e) {
   if (t.id === "text") { S.form.text = t.value; go("add", S.form.invented && t.value.trim()); }
 }
 
+async function fileChat(cid, pid) {
+  const c = S.admin.chats.find((x) => x.id === cid);
+  S.filing = null;
+  if (c.project !== pid) { await api("chats/labels", { ...c, project: pid }); await loadTab(); }
+}
 /* Swipe a row left for its trash; drag it by the dots to move it. */
 async function reorder(name, ids) {
   if (name === "projects") await api("order", { list: "projects", ids: ids.map(Number) });
@@ -758,13 +774,19 @@ function gestures(app) {
     if (grip) {
       const box = grip.closest("[data-list]"); if (!box) return;
       const item = [...box.children].find((x) => x.contains(grip));
-      g = { drag: item, box, y: e.clientY, over: null }; item.classList.add("lifted"); grip.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      g = { drag: item, box, x: e.clientX, y: e.clientY, over: null }; item.classList.add("lifted"); grip.setPointerCapture(e.pointerId); e.preventDefault(); return;
     }
     const face = e.target.closest(".face.slides");
     if (face && !e.target.closest("select,input")) g = { face, x: e.clientX, y: e.clientY };
   });
   app.addEventListener("pointermove", (e) => {
     if (!g) return;
+    if (g.drag && g.box.dataset.list === "chats") {          // a chat is carried onto a project tile
+      g.drag.style.transform = `translate(${e.clientX - g.x}px, ${e.clientY - g.y}px)`;
+      const over = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.dataset.drop !== undefined) || null;
+      if (g.over !== over) { g.over?.classList.remove("over"); over?.classList.add("over"); g.over = over; }
+      return;
+    }
     if (g.drag) {
       const after = itemsOf(g.box).find((x) => x !== g.drag && e.clientY < x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2);
       if (after) g.box.insertBefore(g.drag, after); else g.box.appendChild(g.drag);
@@ -780,6 +802,12 @@ function gestures(app) {
     if (!done.drag) return;
     done.drag.classList.remove("lifted");
     S.err = "";
+    if (done.box.dataset.list === "chats") {
+      done.drag.style.transform = "";
+      done.over?.classList.remove("over");
+      if (done.over) { try { await fileChat(+done.drag.dataset.id, +done.over.dataset.drop); } catch (e) { S.err = e.message; } render(); }
+      return;
+    }
     try { await reorder(done.box.dataset.list, itemsOf(done.box).map((x) => x.dataset.id)); await loadTab(); } catch (e) { S.err = e.message; }
     render();
   };
@@ -800,10 +828,6 @@ function start() {
   app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "words") document.querySelector('[data-act="find"]').click(); });
   app.addEventListener("change", (e) => {
     const again = (work) => work.then(loadTab).then(render).catch((x) => { S.err = x.message; render(); });
-    if (e.target.classList.contains("move") && e.target.value) {
-      const c = S.admin.chats.find((x) => x.id === +e.target.dataset.chat);
-      again(api("chats/labels", { ...c, project: +e.target.value })); return;
-    }
     if (e.target.classList.contains("crange")) { again(api("clusters/chat", { chat: +e.target.dataset.chat, ranges: e.target.value })); return; }
     if (e.target.id === "file2" && e.target.files[0]) { S.dropped = e.target.files[0]; S.added = ""; S.adding = false; render(); return; }
     const file = (e.target.id === "file") && e.target.files[0];
