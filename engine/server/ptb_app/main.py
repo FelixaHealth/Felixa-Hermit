@@ -660,7 +660,6 @@ def create_app() -> FastAPI:
         anth = [{"id": i, "label": l} for i, l in config.ANTHROPIC_MODELS]
         cli = callers.claude_cli_available(); codex = callers.codex_cli_available()
         engines = [
-            {"key": "rules", "label": "Word rules (no AI)", "available": True, "models": [], "note": "Runs on this computer. No AI. It finds words that say it directly. It can miss hints."},
             {"key": "claude_cli", "label": "Claude", "available": cli, "models": [{"id": i, "label": l} for i, l in config.CLAUDE_CLI_MODELS], "default_model": config.CLAUDE_CLI_DEFAULT_MODEL,
              "cloud": True, "testing_only": True, "requires_consent": True, "consent_text": CONSENT_TEXT["claude_cli"], "chat_consent_text": CHAT_CONSENT_TEXT["claude_cli"],
              "note": ("Uses the Claude command on this computer and your own Claude login. No key needed. Your chat text is sent to Anthropic." if cli else
@@ -679,7 +678,7 @@ def create_app() -> FastAPI:
              "note": ("Uses the Codex command on this computer and your own ChatGPT login. No key needed. Your chat text is sent to OpenAI." if codex else
                       "The Codex command was not found on this computer.")},
         ]
-        default = "claude_cli" if cli else "rules"
+        default = "claude_cli" if cli else "ollama"          # every reader is an AI
         for e in engines:
             e["default"] = e["key"] == default; e["modes"] = estimate.mode_options("claude_cli" if e["key"] == "codex_cli" else e["key"], e.get("default_model"))          # codex_cli: no timing was measured; the Claude login figures are shown as the guess
             if e["key"] != "rules": e["tracks_model"] = callers.tracks_model(e["key"], e.get("default_model"), models or [])          # the model that reads the Tracks on this engine: the stronger one (the local engine: the strongest installed)
