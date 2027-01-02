@@ -427,6 +427,13 @@ class AccessTab(Base):
         for need in ("window.mxTheme", 'localStorage.getItem(KEY) === "1"', 'act: "theme"', 'window.mxTheme.toggle()', '"Bright view" : "Dark view"'): self.assertIn(need, side, need)
         self.assertIn('id="app-theme"', idx); self.assertIn("window.mxTheme.toggle()", js); self.assertNotIn("mx.appdark", js)
 
+    def test_the_folder_of_an_organization_shows_its_state_in_words_and_the_actions_in_one_highlighted_row(self):
+        js, css, idx = read("organization.js"), read("master.css"), read("index.html")
+        for need in ('"Resume access"', '"Pause access"', 'Active: devices can open the app', 'Not active: every device is locked at its next check', 'suspended: false', '"New code"', '"pri need"'): self.assertIn(need, js, need)
+        self.assertIn(".oacts button.need{animation:ogentle", css); self.assertIn("minmax(0,1fr)}}", css)
+        self.assertIn('id="v-master" data-tab="access"', idx)      # the Billing boxes stay hidden even before the page script runs
+        self.assertNotIn("Off for every organization until you turn it on</span></summary>", idx); self.assertNotIn('"/" + CARDS.length', read("maccess.js"))
+
     def test_the_overview_card_counts_the_actions_and_opens_manage_access(self):
         js = read("master.js"); self.assertIn("href: '#access'", js); self.assertIn("'Actions'", js); self.assertIn("access-count", js)
         self.assertNotIn("['Installs', fmt(a.installs), `+${a.installs_week} ${wk}`, '', a.series.installs], ['Downloads'", js)

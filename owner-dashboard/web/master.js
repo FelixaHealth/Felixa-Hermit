@@ -25,6 +25,7 @@
 
   /* ---- tabs ---- */
   const APPS = {'app-hermit': ['Hermit app', 'hermit'], 'app-phantom': ['Phantom', 'phantom'], 'app-community': ['Phantom', 'phantom'], 'app-decipher': ['Decipher', 'decipher']};
+  const onId = (id, ev, fn) => { const e = document.getElementById(id); if (e) e.addEventListener(ev, fn); };      // a missing element never stops the rest of the page
   async function appView(v) {                                              // each app has its own dashboard: the same numbers, filtered to that app
     const [name, key] = APPS[v];
     for (const k in VIEWS) $(VIEWS[k]).hidden = true;
@@ -299,18 +300,18 @@
 
   window.masterInit = function () {
     if (!ME || !ME.is_owner) return;
-    $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
+    onId('app-open', 'click', () => window.hermitOpenAs && window.hermitOpenAs());
     { const SUN = 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', MOON = 'M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z';      // the same switch as the menu: bright or dark for the whole of Master
       const paint = () => { const dark = !!(window.mxTheme && window.mxTheme.dark()), b = $('app-theme'); b.setAttribute('aria-pressed', String(dark)); b.title = dark ? 'Bright view' : 'Dark view'; b.setAttribute('aria-label', b.title); $('app-theme-ic').setAttribute('d', dark ? SUN : MOON); };
-      $('app-theme').addEventListener('click', () => window.mxTheme && window.mxTheme.toggle()); document.addEventListener('mxtheme', paint); paint(); }
+      onId('app-theme', 'click', () => window.mxTheme && window.mxTheme.toggle()); document.addEventListener('mxtheme', paint); paint(); }
     initTabs(); $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
     addEventListener('hashchange', route); addEventListener('resize', () => { clearTimeout(window.__mxc); window.__mxc = setTimeout(columns, 120); });
-    $('allcols').addEventListener('click', () => { allcols = !allcols; try { localStorage.setItem('hermit.master.allcols', allcols ? '1' : '0'); } catch (e) { /* none */ } columns(); });
+    onId('allcols', 'click', () => { allcols = !allcols; try { localStorage.setItem('hermit.master.allcols', allcols ? '1' : '0'); } catch (e) { /* none */ } columns(); });
     if (window.MutationObserver) { let t = 0; const again = () => { clearTimeout(t); t = setTimeout(columns, 60); }; ['orgtable'].forEach(id => new MutationObserver(again).observe($(id), {childList: true, subtree: true})); }
     qa('.rng').forEach(b => b.addEventListener('click', () => { days = +b.dataset.r; qa('.rng').forEach(x => x.setAttribute('aria-pressed', String(x === b))); loadMaster(); }));
-    $('evsel').addEventListener('change', () => { filt = $('evsel').value; if (ACT) feed(); });
+    onId('evsel', 'change', () => { filt = $('evsel').value; if (ACT) feed(); });
     ['c-model', 'c-mode', 'c-in', 'c-out', 'c-msg'].forEach(id => $(id).addEventListener('input', calc));
-    $('p-save').addEventListener('click', async () => {
+    onId('p-save', 'click', async () => {
       const msg = $('p-msg'), cents = id => Math.round(parseFloat($(id).value) * 100), whole = id => parseInt($(id).value, 10);
       const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec'), environment_per_use_cents: cents('p-env')};
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }

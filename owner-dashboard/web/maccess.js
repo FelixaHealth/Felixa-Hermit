@@ -475,7 +475,7 @@
     GO = (key) => { const i = CARDS.findIndex((c) => c[0] === key); if (i >= 0) go(i); };
     const fit = () => { const c = cards[PAGE]; if (c) track.style.height = c.offsetHeight + "px"; };
     const mark = () => {
-      CARDS.forEach(([k, label], i) => { const o = sel.options[i]; const n = needOf(k); o.textContent = (n ? "● " : "") + label + "  ·  " + (i + 1) + "/" + CARDS.length; });
+      CARDS.forEach(([k, label], i) => { const o = sel.options[i]; const n = needOf(k); o.textContent = (n ? "● " : "") + label; });
       sel.value = String(PAGE); prev.disabled = PAGE <= 0; next.disabled = PAGE >= CARDS.length - 1;
       const here = needOf(CARDS[PAGE][0]); const other = CARDS.some(([k], i) => i !== PAGE && needOf(k) === "urg") ? "urg" : CARDS.some(([k], i) => i !== PAGE && needOf(k)) ? "need" : "";
       box.classList.remove("need", "urg"); const st = here || other; if (st) box.classList.add(st);

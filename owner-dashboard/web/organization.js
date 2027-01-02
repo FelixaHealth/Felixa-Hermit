@@ -39,11 +39,24 @@ function drawHead() {
   const bits = (PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email] : [(CAT && CAT.productName) || o.product, o.region, o.contact_email]).filter(Boolean).join(" · ");      // a user: the app, not the region
   left.append(el("div", "muted", bits));
   { const p = o.profile || {}; [p.goals && p.goals.length ? "Goals: " + p.goals.join(", ") : "", p.detail ? "About the goal: " + p.detail : "", !PERSON && p.size ? "Group size: " + p.size + (p.estimate ? " (about " + p.estimate + ")" : "") : "", !PERSON && (p.admins != null || p.devices != null) ? "Admins: " + (p.admins ?? "?") + ", devices: " + (p.devices ?? "?") : "", !PERSON && p.features && p.features.length ? "Features asked for: " + p.features.join(", ") : ""].filter(Boolean).forEach(x => left.append(el("div", "muted", x))); }
-  const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", paid until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : "Locked" + (o.reason ? " (" + String(o.reason).replace(/_/g, " ") + ")" : "");
+  const why = { suspended: "Paused", trial_ended: "Trial ended", over_limit: "Over its limit", expired: "Paid time ended", removed: "Removed" };
+  const state = o.state === "trial" ? "Trial" + (o.trial_ends ? ", ends " + day(o.trial_ends) : "") : o.state === "active" ? "Active" + (o.paid_until ? ", paid until " + day(o.paid_until) : "") : o.state === "setup" ? "Waiting for setup" : o.suspended ? "Paused" : (why[o.reason] || "Locked" + (o.reason ? ": " + String(o.reason).replace(/_/g, " ") : ""));
+  const live = o.state === "trial" || o.state === "active";
   const right = el("div", "ohead-r"); right.append(el("span", "ostate " + o.state, state));
   right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
   if (o.removed) right.append(el("span", "ostate locked", "Removed"));
-  box.append(left, right); box.hidden = false;
+  box.append(left, right);
+  const acts = el("div", "oacts"), mark = (b, c) => { b.classList.add(...c.split(" ")); return b; };
+  acts.append(el("span", "olive " + (live ? "on" : "off"), live ? "Active: devices can open the app" : o.state === "setup" ? "Not active yet: the set-up is waiting" : "Not active: every device is locked at its next check"));
+  if (!o.removed && o.state !== "setup") {
+    acts.append(o.suspended
+      ? mark(button("Resume access", "", () => { if (confirm("Give access back to " + o.org_name + "?")) act(() => api("api/license/admin/set", { org_id: o.org_id, suspended: false }), "Access is back."); }), "pri need")
+      : button("Pause access", "", () => { if (confirm("Pause access of " + o.org_name + "?\n\nEvery device locks at its next check. Nothing is deleted.")) act(() => api("api/license/admin/set", { org_id: o.org_id, suspended: true }), "Paused."); }));
+    acts.append(button("Devices" + (o.installs ? " · " + o.installs : ""), "", () => { const t = $("t-access"); if (t) { t.click(); setTimeout(() => { const d = $("a-code"); if (d) d.scrollIntoView({ block: "start", behavior: "smooth" }); }, 120); } }));
+    acts.append(button("New code", "", () => { if (!confirm("Make an activation code for " + o.org_name + "? It works up to 5 times for 14 days.")) return; api("api/license/admin/code", { org_id: o.org_id }).then((d) => say("Code: " + d.code + ". Send it to the customer.")).catch((e) => say(e.message, true)); }));
+    if (o.state === "trial") acts.append(button("Trial +7 days", "", () => { if (confirm("Extend the trial of " + o.org_name + " by 7 days?")) act(() => api("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }), "Trial extended."); }));
+  }
+  box.append(acts); box.hidden = false;
 }
 
 /* ---------- 1. products ---------- */
