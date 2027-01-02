@@ -300,6 +300,10 @@
   window.masterInit = function () {
     if (!ME || !ME.is_owner) return;
     $('app-open').addEventListener('click', () => window.hermitOpenAs && window.hermitOpenAs());
+    { const SUN = 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', MOON = 'M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z';      // the app pages: bright, or dark with the switch
+      const paint = () => { let dark = false; try { dark = localStorage.getItem('mx.appdark') === '1'; } catch (e) { /* bright */ } $('v-app').classList.toggle('dark', dark); const b = $('app-theme'); b.setAttribute('aria-pressed', String(dark)); b.title = dark ? 'Bright view' : 'Dark view'; b.setAttribute('aria-label', b.title); $('app-theme-ic').setAttribute('d', dark ? SUN : MOON); };
+      $('app-theme').addEventListener('click', () => { let dark = false; try { dark = localStorage.getItem('mx.appdark') === '1'; localStorage.setItem('mx.appdark', dark ? '0' : '1'); } catch (e) { $('v-app').classList.toggle('dark'); return; } paint(); });
+      paint(); }
     initTabs(); $('mm').hidden = false; $('audit').hidden = false; $('totals').hidden = true; $('h1').textContent = 'Organizations';
     addEventListener('hashchange', route); addEventListener('resize', () => { clearTimeout(window.__mxc); window.__mxc = setTimeout(columns, 120); });
     $('allcols').addEventListener('click', () => { allcols = !allcols; try { localStorage.setItem('hermit.master.allcols', allcols ? '1' : '0'); } catch (e) { /* none */ } columns(); });
