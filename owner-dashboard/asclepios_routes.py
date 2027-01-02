@@ -2,9 +2,10 @@
 an invited rater rates and sees only their own answers. Sign-in and the same-origin check happen in server.py."""
 from __future__ import annotations
 import re
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlsplit, unquote
 import store, teach_store as T
-import asclepios_clusters as C, asclepios_datasets as D, asclepios_demo as M, asclepios_join as J, asclepios_store as A, asclepios_train as R
+import asclepios_clusters as C, asclepios_import as F, asclepios_datasets as D, asclepios_demo as M, asclepios_join as J, asclepios_store as A, asclepios_train as R
+import config, contribute, mailout, teach_routes as TR
 
 MAX_BODY = 512 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
@@ -28,7 +29,7 @@ def _admin() -> dict:
     people = sorted({e for p in A.projects() for e in p["raters"]} | set(A.rated()))
     sent = T.research_counts()
     cut, spans, own = C.setups(), C.ranges(), M.setups()
-    return {"chats": [{**x, "clusters": spans.get(x["id"], "")} for x in A.labelled()], "clusterDefault": C.DEFAULT, "demoStandard": M.STANDARD, "projects": A.ordered("projects", [{**p, "cluster": cut.get(p["id"]), "patterned": C.started(p["id"]), "demo": own.get(p["id"]), "asked": p["questions"], "questions": len(p["questions"]), "sent": sent.get(p["id"], 0)} for p in A.projects()]),
+    return {"chats": [{**x, "clusters": spans.get(x["id"], "")} for x in A.labelled()], "clusterDefault": C.DEFAULT, "shared": _shared_chats(), "demoStandard": M.STANDARD, "projects": A.ordered("projects", [{**p, "cluster": cut.get(p["id"]), "patterned": C.started(p["id"]), "demo": own.get(p["id"]), "asked": p["questions"], "questions": len(p["questions"]), "sent": sent.get(p["id"], 0)} for p in A.projects()]),
             "sets": A.ordered("sets", A.sets()), "scenarios": A.scenarios(), "notes": A.scenario_notes(), "locks": A.locks(), "counts": A.counts(),
             "people": [{"email": e, "rater_id": T.rater_id(e), "rated": e in set(A.rated())} for e in people],
             "limits": A.limits(), "apps": A.apps_waiting(), "ranges": {k: v[1:] for k, v in A.LIMITS.items()}}
@@ -64,7 +65,7 @@ def get(h, p: str, who) -> bool:
         if p == "/api/asclepios/datasets/search":
             h._json(200, {"found": D.search(q.get("q", ""))}); return True
         if p == "/api/asclepios/raters":
-            h._json(200, {"people": [{**x, "rater_id": T.rater_id(x["email"])} for x in A.raters(int(q["space"]) if q.get("space") else None)]}); return True
+            h._json(200, {"people": _people(int(q["space"]) if q.get("space") else None)}); return True
         if p == "/api/asclepios/admin":
             h._json(200, _admin()); return True
         if p == "/api/asclepios/calendar":
@@ -79,16 +80,88 @@ def get(h, p: str, who) -> bool:
     return False
 
 
+MAX_FILE = 25 * 1024 * 1024
+
+
+def _file(h, who) -> bool:
+    """The owner adds a chat export: the body is the file, X-Filename its name, ?real=1 for real chats, which go into training only."""
+    if not who[1]:
+        h._err(403, "Only the owner can do this"); return True
+    if not h._same_origin() or "application/octet-stream" not in (h.headers.get("Content-Type") or ""):
+        h._err(400, "Bad request"); return True
+    n = int(h.headers.get("Content-Length") or 0)
+    if not 0 < n <= MAX_FILE:
+        h._err(413, "The file is empty or larger than 25 MB"); return True
+    real = parse_qs(urlsplit(h.path).query).get("real", ["0"])[0] == "1"
+    name = unquote(h.headers.get("X-Filename") or "chat.txt")[:120]
+    try:
+        added = F.bring(name, h.rfile.read(n), real)
+    except ValueError as e:
+        h._err(400, str(e)); return True
+    store.audit(who[0], "asclepios.file", None, f"{added} chats, {'real' if real else 'invented'}")
+    h._json(200, {"added": added}); return True
+
+
+def _people(space) -> list:
+    """The rater list: the study's people, or everyone, with the raters of the earlier queue and any invitation still waiting to be sent."""
+    people = A.raters(space)
+    old = {t["email"]: t for t in TR.rater_screen() if t.get("status") != "removed"}
+    if space is None:
+        have = {x["email"] for x in people}
+        people += [{"email": e, "name": "", "projects": [], "play": [], "rated": 0, "secs": 0, "sittings": [], "notes": []}
+                   for e in old if e not in have and not (store.get_owner(e) or {"is_owner": 0})["is_owner"]]
+    waiting = {}
+    for m in reversed(mailout.list_outbox()):
+        if m.get("kind") == "invite":
+            waiting[str(m.get("to", "")).lower()] = m.get("body", "")
+    return [{**x, "rater_id": T.rater_id(x["email"]), "old": x["email"] in old, "answered": (old.get(x["email"]) or {}).get("answered", 0), "unsent": waiting.get(x["email"], "")} for x in people]
+
+
+def _new_link(email: str, by: str) -> dict:
+    """A fresh way in for someone who is locked out. For an account with a password it resets the password and authenticator."""
+    u = store.get_owner(email)
+    if u and u["is_owner"]:
+        raise LookupError("no such rater")
+    spaces = sorted(A.spaces_of(email))
+    if spaces and J.simple(email):
+        return J.invite(spaces[0], email, by)
+    if u and T.is_teacher(email):
+        link = TR.new_link(email)
+        out = TR._invite_mail(email, link)
+        return {"mail": out.get("emailed"), **({} if out.get("emailed") == "sent" else {"link": config.PUBLIC_URL + link})}
+    if spaces:
+        return J.invite(spaces[0], email, by)
+    raise LookupError("no such rater")
+
+
+def _shared_chats() -> dict:
+    """For the chats people shared from Hermit: when each one's sharer agreed, and what still waits to be read."""
+    if not config.CONTRIBUTE:
+        return {}
+    data = contribute.contributors()
+    by = {x["install_id"]: x for x in data["installs"]}
+    with contribute._db() as c:
+        items = {r["item_id"]: by.get(r["install_id"]) for r in c.execute("SELECT item_id, install_id FROM contrib_items")}
+    with A.db() as c:
+        chats = {r["id"]: r["app"] for r in c.execute("SELECT id, app FROM chats WHERE app!=''")}
+    return {"consent": {cid: {"at": items[item]["consented_at"], "terms": items[item]["terms_version"]} for cid, item in chats.items() if items.get(item)},
+            "inbox": data["inbox"], "key": bool(config.CONTRIB_WORKER == "pull" and config.WORKER_KEY)}
+
+
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/projects/signals", "/api/asclepios/projects/lock", "/api/asclepios/projects/part", "/api/asclepios/sets/lock", "/api/asclepios/projects/scenario", "/api/asclepios/scenarios", "/api/asclepios/scenarios/describe", "/api/asclepios/order", "/api/asclepios/sets/order", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/apps", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed", "/api/asclepios/projects/cluster", "/api/asclepios/clusters/make", "/api/asclepios/clusters/chat", "/api/asclepios/projects/demo")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/projects/signals", "/api/asclepios/projects/lock", "/api/asclepios/projects/part", "/api/asclepios/sets/lock", "/api/asclepios/projects/scenario", "/api/asclepios/scenarios", "/api/asclepios/scenarios/describe", "/api/asclepios/order", "/api/asclepios/sets/order", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/apps", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed", "/api/asclepios/projects/cluster", "/api/asclepios/clusters/make", "/api/asclepios/clusters/chat", "/api/asclepios/projects/demo", "/api/asclepios/raters/link")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
+    if p == "/api/asclepios/file":
+        return _file(h, who)
     try:
         b = h._body(limit=MAX_BODY)
         if p == "/api/asclepios/step1":
             A.save_step1(who[0], int(b.get("chat")), int(b.get("n")), b.get("codes"), b.get("note"), bool(b.get("unsure")), int(b.get("secs") or 0))
+            if A.project_of(int(b.get("chat"))) in A.solo_projects():
+                R.sync()
         elif p == "/api/asclepios/demo":
             h._json(200, M.answer(who[0], int(b.get("project")), str(b.get("card")), str(b.get("value")))); return True
         elif p == "/api/asclepios/projects/demo":
@@ -167,11 +240,15 @@ def post(h, p: str, who) -> bool:
                 raise ValueError("That e-mail address is not valid")
             if p.endswith("uninvite"):
                 J.uninvite(int(b.get("id")), email); store.audit(who[0], "asclepios.uninvite", None, email)
-            elif A.space(int(b.get("id")))["source"] == A.APPS:
-                raise ValueError("Only you can rate chats shared through apps")
+            elif A.space(int(b.get("id")))["source"] in A.SOLO:
+                raise ValueError("Only you can rate real chats")
             else:
                 out = J.invite(int(b.get("id")), email, who[0]); A.set_name(email, b.get("name")); store.audit(who[0], "asclepios.invite", None, email)
                 h._json(200, out); return True
+        elif p == "/api/asclepios/raters/link":
+            email = str(b.get("email") or "").strip().lower()
+            out = _new_link(email, who[0]); store.audit(who[0], "asclepios.link", None, email)
+            h._json(200, out); return True
         elif p == "/api/asclepios/projects/delete":
             A.delete_project(int(b.get("id")))
         elif p == "/api/asclepios/chats/delete":

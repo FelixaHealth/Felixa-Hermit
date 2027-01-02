@@ -67,7 +67,7 @@ class Served(unittest.TestCase):
         for gone in ('class="tabs"', 'class="brand"', "Felixa Hermit</div>", 'aria-label="Training Lab pages"', "Teaching dashboard</a>"):
             self.assertNotIn(gone, js, gone)
         menu = read("sidemenu.js")
-        for label in ('"Play"', '"Rate chats"', '"Chats and raters"', '"Research Lab"'):
+        for label in ('"Play"', '"Rate chats"', '"Research Lab"'):
             self.assertIn(label, menu, label)
         self.assertNotIn('"Home", "teach.html#overview"', menu); self.assertIn('home: "research.html"', menu)         # the owner's Training Lab row opens the Research Lab; no extra Home item
         self.assertNotIn('["overview", "Overview"', menu); self.assertNotIn('"Teaching dashboard"', menu)      # no menu row called Overview (the Jump window knows the tabs of the Master page, which is not a row)

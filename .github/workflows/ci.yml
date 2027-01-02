@@ -7,8 +7,19 @@ on:
     paths:
       - "owner-dashboard/**"
       - "engine/**"
-      - "accuracy/**"
       - ".github/workflows/ci.yml"
+      # The Research Lab has its own check (research.yml): a change to the lab alone does not run this one.
+      - "!owner-dashboard/asclepios_*.py"
+      - "!owner-dashboard/teach_*.py"
+      - "!owner-dashboard/contribute.py"
+      - "!owner-dashboard/pull_worker.py"
+      - "!owner-dashboard/web/asclepios*"
+      - "!owner-dashboard/web/research*"
+      - "!owner-dashboard/web/teach*"
+      - "!owner-dashboard/tests/test_asclepios.py"
+      - "!owner-dashboard/tests/test_teach_*.py"
+      - "!owner-dashboard/tests/test_contribute*.py"
+      - "!accuracy/**"
   push:
     branches: [main, hermit-master]
   workflow_dispatch:

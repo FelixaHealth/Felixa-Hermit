@@ -1,4 +1,4 @@
-/* The side menu of the owner screens: Felixa Master, Training Lab (for the owner Chats and raters and the Research Lab; for a rater Play and Rate chats), Settings (Change password, Sign out).
+/* The side menu of the owner screens: Felixa Master, Training Lab (for the owner the Research Lab; for a rater Play and Rate chats), Settings (Change password, Sign out).
    One script for both pages. It folds to icons (the choice is kept in this browser) and on a phone it is a drawer behind a Menu button.
    What it shows comes from /api/me: the owner sees Felixa Master and the Training Lab, a rater sees only the Training Lab, anyone else sees the dashboard.
    Nothing here changes what a person is allowed to do: the server still decides every request. */
@@ -67,7 +67,7 @@
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
     if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] }, { k: "decipher", label: "Decipher", icon: ICON.rate, href: "./#app-decipher", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
     if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["access", "Manage Access", "./#access", ICON.people], ["plans", "Plans and prices", "licences.html", ICON.bars], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "research.html", home: "research.html", items: [["data", "Chats and raters", "teach.html#data", ICON.people]].concat(asc) });
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "research.html", home: "research.html", items: asc });
     else if (teacher || asc.length) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: teacher ? "teach.html" : "research.html", home: teacher ? "teach.html#overview" : "research.html", items: (teacher ? [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] : []).concat(asc) });
     if (owner) groups.push({ k: "about", label: "About", icon: ICON.apps, items: [["appdocs", "App documentation", "appdocs.html", ICON.apps]] });
     if (!owner && !(me && me.orgs && me.orgs.length) && (teacher || asc.length)) groups.shift();      // a rater who has no organization sees only the Training Lab
