@@ -255,6 +255,48 @@ class Library(Base):
         self.assertNotEqual(A.set_of(sid)["questions"][0][0], key)
 
 
+class Parts(Base):
+    """Research trains different parts: each ticked group on its own, and only with what raters were asked."""
+    def rate(self, pid, cid, key):
+        keys = A.keys_of(cid)
+        for who in ("a@x.org", "b@x.org"):
+            for n in range(1, len(A.chat(cid)["messages"]) + 1):
+                A.save_step1(who, cid, n, {k: "y" if k == key and n == 2 else "n" for k in keys}, "", False)
+            A.lock(who)
+
+    def lab(self):
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "accuracy", "train_on_mac"))
+        import asclepios_train, research_tasks
+        return asclepios_train, research_tasks
+
+    def test_each_group_is_a_part_and_one_can_be_left_out(self):
+        import json
+        AT, R = self.lab()
+        sid = A.add_set("Care", "empathy"); A.save_question(sid, "", "Does it show care?", "Warmth towards a person.", "Care")
+        pid = A.add_project("P"); A.choose_signals(pid, [sid]); cid = A.add_chat("x", CHAT, pid)     # no escalation signals at all
+        A.set_train(pid, True, True); self.rate(pid, cid, A.set_of(sid)["questions"][0][0])
+        rows = AT.rows_of(pid, A.chat(cid))
+        self.assertEqual([(p["part"], p["marks"]) for p in rows[0]["research"]["parts"]], [("Care", False)])
+        made = [e["messages"] for _, e in R.examples(rows)]
+        self.assertNotIn("toxic", made[0][0]["content"])
+        self.assertIn("Care: Warmth towards a person.", made[0][0]["content"])
+        self.assertIn(2, [n for m in made for n in json.loads(m[2]["content"])["Care"]])
+        self.assertEqual(R.score(rows[:1], lambda system, user: made[0][2]["content"])["Care"]["unreadable"], 0)
+        A.set_part(pid, sid, False)
+        self.assertEqual(AT.rows_of(pid, A.chat(cid)), [])
+
+    def test_the_escalation_part_says_nothing_about_toxic_or_high_risk(self):
+        import json
+        AT, R = self.lab()
+        pid = A.add_project("P"); cid = A.add_chat("x", CHAT, pid); self.rate(pid, cid, "tension")
+        made = [e["messages"] for _, e in R.examples(AT.rows_of(pid, A.chat(cid)))]
+        marks = next(m for m in made if m[0]["content"].startswith("You read a chat between people and mark"))
+        for word in ("toxic", "high_risk"):
+            self.assertNotIn(word, marks[0]["content"] + marks[2]["content"])
+        self.assertIn("T", json.loads(marks[2]["content"]))
+
+
 class Datasets(Base):
     def fake(self, licence="cc-by-4.0"):
         rows = [{"row": {"dialogue_id": i // 3, "context": f"You again, Anna {i}", "response": "Please stop."}} for i in range(6)]

@@ -43,12 +43,16 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("train_jsonl"); ap.add_argument("--out", default="data")
     ap.add_argument("--tprime", action="store_true", help="use the second task prompt (SYSTEM_V2, with the T-prime paragraph). Default: the old prompt")
     o = ap.parse_args()
+    import research_tasks as R
     rows = [json.loads(x) for x in open(o.train_jsonl) if x.strip()]
-    items = merge(rows)
+    plain, research = R.split(rows)
+    items = merge(plain)
     os.makedirs(o.out, exist_ok=True)
     out = {"train": [], "valid": []}
     for k, it in sorted(items.items()):
         out[split(k)].append(example(it, o.tprime))
+    for chat, ex in R.examples(research):
+        out[split(chat)].append(ex)
     if not out["valid"] and len(out["train"]) > 1:
         out["valid"].append(out["train"].pop())
     for name, ex in out.items():
@@ -56,4 +60,4 @@ if __name__ == "__main__":
             f.write("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in ex))
     if not o.tprime and any(it["marks"].get("T_react") for it in items.values()):
         print("note: some answers carry T_react but the old prompt does not describe it; add --tprime to train with SYSTEM_V2", file=__import__("sys").stderr)
-    print(f"{len(items)} complete items from {len(rows)} rows: {len(out['train'])} train, {len(out['valid'])} valid")
+    print(f"{len(items)} complete items and {len({R.chat_of(r) for r in research})} research chats from {len(rows)} rows: {len(out['train'])} train, {len(out['valid'])} valid")

@@ -286,7 +286,7 @@ function scenarioHTML(space) {
     + `<div class="row">${field("scen", S.scen, { label: "Your own scenario", ph: "Your own scenario" })}${btn("addscen", icon("plus"), { title: "Create", off: !S.scen.trim(), ready: !!S.scen.trim() })}</div>`;
   const train = S.training === space.id
     ? `<div class="row line"><span class="grow">${space.train ? `Remove ${space.sent} from training?` : fine ? "Licence checked?" : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}</div>`
-    : toggle("train", "Finetune", "brain", space.train, false, space.train ? "Switch off" : "Switch on") + (space.sent ? `<p class="meta">${space.sent} rows ready for training</p>` : "");
+    : toggle("train", "Finetune", "brain", space.train, false, space.train ? "Switch off" : "Switch on") + (space.train ? `<div class="row wrap"><span class="lbl">Trains</span>${S.admin.sets.filter((x) => space.signals.includes(x.id)).map((x) => btn("part", esc(famName(x)), { d: x.id, on: !space.skip.includes(x.id) })).join("")}</div>` : "") + (space.sent ? `<p class="meta">${space.sent} rows ready for training</p>` : "");
   return `${rows}${fine ? "" : toggle("play", "Gamify", "play", space.play, space.started, space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on")}${train}`;
 }
 function chatsHTML(space) {
@@ -450,6 +450,7 @@ const ACT = {
   qinfo: (d) => { S.open = S.open === d ? null : d; },
   newq: (d) => { S.qe = { set: +d, key: "", name: "", q: "", def: "" }; S.confirm = null; },
   lockq: async (d) => { await api("sets/lock", { key: d, on: !S.admin.locks.includes(d) }); S.qe = null; await loadTab(); },
+  part: async (d) => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/part", { id: p.id, set: +d, on: p.skip.includes(+d) }); await loadTab(); },
   plock: async () => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/lock", { id: p.id, on: !p.locked }); await loadTab(); },
   editq: (d) => { const [sid, key] = d.split(":"), x = S.admin.sets.find((y) => y.id === +sid).questions.find((y) => y[0] === key); S.qe = { set: +sid, key, name: x[2].startsWith(x[1]) ? "" : x[1], q: x[2], def: x[3] }; S.confirm = S.open = null; },
   closeq: () => { S.qe = S.confirm = null; },

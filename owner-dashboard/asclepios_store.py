@@ -59,7 +59,7 @@ def conn():
         c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(projects)")}
     for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''"), ("signals", "TEXT NOT NULL DEFAULT ''"), ("scenario", "TEXT NOT NULL DEFAULT ''"),
-                       ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
+                       ("skip", "TEXT NOT NULL DEFAULT '[]'"), ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
         if name not in have:
             c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
@@ -216,7 +216,7 @@ def projects() -> list:
         chosen = {x[0]: x for i in used for x in (ten if i == 0 else library.get(i, []))}
         questions = json.loads(r["frozen"]) if r["frozen"] else list(chosen.values())
         out.append({"kind": r["kind"], "source": r["source"], "licence": r["licence"], "id": r["id"], "name": r["name"], "topic": r["topic"], "raters": people.get(r["id"], []), "train": bool(r["train"]), "play": bool(r["play"]),
-                    "started": r["id"] in begun, "locked": bool(r["frozen"]), "qset": qset, "signals": used, "scenario": r["scenario"], "questions": questions})
+                    "started": r["id"] in begun, "locked": bool(r["frozen"]), "qset": qset, "signals": used, "skip": json.loads(r["skip"]), "scenario": r["scenario"], "questions": questions})
     return out
 
 
@@ -409,6 +409,14 @@ def set_train(pid: int, on: bool, consent: bool = False) -> None:
     with db() as c:
         if not c.execute("UPDATE projects SET train=? WHERE id=?", (int(bool(on)), pid)).rowcount:
             raise LookupError("no such project")
+
+
+def set_part(pid: int, sid: int, on: bool) -> None:
+    """Whether a group of signals goes into training from this project."""
+    p = space(pid)
+    skip = [x for x in p["skip"] if x != sid] + ([] if on else [sid])
+    with db() as c:
+        c.execute("UPDATE projects SET skip=? WHERE id=?", (json.dumps(skip), pid))
 
 
 def set_play(pid: int, on: bool) -> None:

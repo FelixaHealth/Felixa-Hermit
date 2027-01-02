@@ -152,5 +152,17 @@ class TeachWeakItems(unittest.TestCase):
         self.assertEqual(sum(r["id"].startswith("bench_") for r in BC.prepare_gold([dict(r, held_out=False) for r in F.rows_for(bid, F.ESC)], None, 0.0)[0]), 0)
 
 
+class ResearchOnly(unittest.TestCase):
+    """The lab's rows alone are enough to build a run."""
+    def test_research_rows_train_without_training_lab_items(self):
+        rows = [{"id": f"res-1-{i}-1", "block": "tie", "source": "sample", "held_out": False, "messages": [{"who": "P1", "text": f"fine {i}."}, {"who": "P2", "text": "no."}],
+                 "target": {"T": 0, "I": None, "E": None, "B": None}, "research": {"answers": [{}, {}], "de": []}} for i in range(12)]
+        with tempfile.TemporaryDirectory() as d:
+            man = BC.build([], [], [], d, research_rows=rows)
+            self.assertEqual(man["counts"]["research_train"] + man["counts"]["research_valid"], 12)
+            with open(os.path.join(d, "stage1", "train.jsonl")) as f:
+                self.assertNotIn("toxic", f.read())
+
+
 if __name__ == "__main__":
     unittest.main()
