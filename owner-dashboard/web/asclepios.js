@@ -220,9 +220,10 @@ function chatRow(c, move, q) {
   const found = q && !c.title.toLowerCase().includes(q) ? c.peek.toLowerCase().indexOf(q) : -1;
   const meta = [c.day, c.start, c.kind === "voice" ? "Voice" : "Text", c.env, c.n + " msg", c.minutes === null ? "" : c.minutes + " min", c.speakers + " speakers"].filter(Boolean).join(" · ");
   const e = S.edit && S.edit.id === c.id ? S.edit : null;
-  const right = move && !c.app ? `<select class="move" data-chat="${c.id}" aria-label="Move to project" title="Move to project"><option value="">Move to…</option>${S.admin.projects.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>` : "";
+  const agreed = c.app && ((S.admin.shared || {}).consent || {})[c.id];
+  const right = agreed ? btn("about", "i", { d: String(c.id), title: "When the sharer agreed", on: S.about === String(c.id) }) : move && !c.app ? `<select class="move" data-chat="${c.id}" aria-label="Move to project" title="Move to project"><option value="">Move to…</option>${S.admin.projects.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>` : "";
   return row({ id: c.id, drag: !!(move && !c.app && q !== undefined), cls: c.app ? "shared" : "own", del: { key: "del" + c.id, act: "del", d: c.id, ask: "Delete with its answers?" }, right,
-    body: `<button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${marked(c.title, q)}</b><span class="sub">${esc(meta)}</span>${found < 0 ? "" : `<span class="sub">…${marked(c.peek.slice(Math.max(0, found - 20), found + 60), q)}…</span>`}</button>` }) + (e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
+    body: `<button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${marked(c.title, q)}</b><span class="sub">${esc(meta)}</span>${found < 0 ? "" : `<span class="sub">…${marked(c.peek.slice(Math.max(0, found - 20), found + 60), q)}…</span>`}</button>` }) + (agreed && S.about === String(c.id) ? `<p class="def">Agreed to share for training on ${new Date(agreed.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, terms ${esc(agreed.terms)}. Taking the chat back removes it here.</p>` : "") + (e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
   <div class="row">${field("eenv", e.env, { label: "Environment", ph: "Environment", list: "envs" })}<select id="eproject" aria-label="Project">${[{ id: 0, name: "No project" }, ...S.admin.projects].map((p) => `<option value="${p.id}"${p.id === e.project ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${btn("save", icon("check"), { title: "Save", ready: true })}</div>` : "");
 }
 const addForm = () => { const f = S.form; return `<div class="row">${field("title", f.title, { label: "Title", ph: "Title" })}<label class="b" title="Upload a file">${icon("file")}<input type="file" id="file" accept=".txt,.csv,text/plain" hidden></label>${btn("help", "i", { title: "How to write a chat", on: f.help })}</div>
@@ -231,7 +232,20 @@ const addForm = () => { const f = S.form; return `<div class="row">${field("titl
   ${f.help ? '<p class="def">One message a line: 14:05 P1: words. Add &gt;3 for a direct reply to message 3, #2 for a second conversation, d2 for day two. People appear as codes. Voice is added as written-out text.</p>' : ""}
   <textarea id="text" placeholder="09:02 P1: …" aria-label="Messages">${esc(f.text)}</textarea>
   <div class="row bar">${btn("invented", "Invented chat", { on: f.invented })}${btn("add", "Add chat", { ready: f.invented && !!f.text.trim(), off: !(f.invented && f.text.trim()) })}</div>`; };
-const addRow = () => `<div class="row addbox">${btn("adding", "Add a chat", { on: S.adding })}<span class="grow"></span><label class="b on" title="Choose a file">Choose file<input type="file" id="file2" accept=".txt,.csv,text/plain" hidden></label></div>${S.adding ? addForm() : ""}`;
+const addRow = () => `<div class="row addbox">${btn("adding", "Add a chat", { on: S.adding })}<span class="grow"></span><label class="b on" title="Choose a file">Choose file<input type="file" id="file2" hidden></label></div>${pickHTML()}${S.adding ? addForm() : ""}`;
+/* A chosen or dropped file asks one thing, in one row: which kind of chat it holds. */
+const pickHTML = () => (S.busyFile ? `<p class="meta" role="status">${S.busyFile}</p>` : S.pick ? `<div class="row line"><span class="grow cut">${esc(S.pick.name)}</span>${btn("pickinv", "Invented", { title: "Invented chats, for research" })}${btn("pickreal", "Real, mine", { title: "Real chats you have the right to use: names are coded and they train the model only" })}${btn("pickno", icon("close"), { title: "Cancel" })}</div>` : S.added ? `<p class="meta" role="status">${esc(S.added)}</p>` : "");
+async function bring(real) {
+  const file = S.pick;
+  S.pick = null; S.busyFile = "Reading the file…"; render();
+  try {
+    const r = await fetch("api/asclepios/file?real=" + (real ? 1 : 0), { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) }, body: file });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Something went wrong");
+    S.added = `${d.added} chat${d.added === 1 ? "" : "s"} added${real ? " to Real chats, under Training" : ""}`;
+    await loadTab();
+  } finally { S.busyFile = ""; }
+}
 
 /* Chats waiting for a study (drag one onto it by the dots), then the chats people shared from Hermit, which train the model only. */
 const marked = (text, q) => { const i = q ? text.toLowerCase().indexOf(q) : -1; return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`; };
@@ -239,8 +253,10 @@ function chatBox() {
   const q = (S.cq || "").trim().toLowerCase(), hit = (c) => !q || [c.title, c.env, c.day, c.peek].some((x) => String(x).toLowerCase().includes(q));
   const loose = countOf(0).filter(hit), shared = S.admin.chats.filter((c) => c.app && hit(c));
   const fresh = S.admin.apps ? row({ body: `<span class="grow">New from Hermit</span><span class="meta">${S.admin.apps}</span>`, right: btn("appsin", icon("plus"), { title: "Bring them in" }) }) : "";
+  const sh = S.admin.shared || {}, box = sh.inbox || {}, waits = (box.waiting || 0) + (box.reading || 0);
+  const status = waits || box.failed ? row({ body: `<span class="grow">Being read</span><span class="meta">${waits} waiting${box.failed ? " · " + box.failed + " failed" : ""}</span>`, right: sh.key ? btn("workerkey", icon(S.keyed ? "check" : "copy"), { title: "Copy the key for the computer that reads them" }) : "" }) : "";
   return `${list("chats", loose.map((c) => chatRow(c, true, q)).join(""))}
-  ${shared.length || fresh ? `<h3 class="cap">From Hermit · training only</h3>${fresh}${shared.map((c) => chatRow(c, false, q)).join("")}` : ""}
+  ${shared.length || fresh || status ? `<h3 class="cap">From Hermit · training only</h3>${status}${fresh}${shared.map((c) => chatRow(c, false, q)).join("")}` : ""}
   ${q && !loose.length && !shared.length ? `<p class="meta">Nothing found</p>` : ""}`;
 }
 function homeHTML() {
@@ -384,21 +400,21 @@ function ratersHTML(space) {
   const spaces = S.admin.projects, name = (id) => (spaces.find((p) => p.id === id) || {}).name || "";
   const add = `<div class="row">${field("pname", S.pname, { label: "Name", ph: "Name" })}</div>
   <div class="row">${field("email", S.email, { type: "email", label: "E-mail (the invitation goes here)", ph: "E-mail" })}${btn("invite", icon("check"), { title: "Add the rater", ready: canAdd(), off: !canAdd() })}</div>
-  ${space ? "" : `<div class="row wrap">${spaces.map((p) => btn("choose", esc(p.name), { d: p.id, on: S.chosen.includes(p.id) })).join("")}</div>`}`;
+  ${space ? "" : `<div class="row wrap">${spaces.filter((p) => !["apps", "real"].includes(p.source)).map((p) => btn("choose", esc(p.name), { d: p.id, on: S.chosen.includes(p.id) })).join("")}</div>`}`;
   const total = (k) => S.people.reduce((a, x) => a + k(x), 0);
   const stats = `<div class="row stats"><span><b>${S.people.length}</b>raters</span><span><b>${total((x) => x.rated)}</b>messages</span><span><b>${dur(total((x) => x.secs))}</b>time</span></div>`;
   const rows = S.people.map((x, i) => {
     const open = S.person === x.email, last = x.sittings[0];
-    const meta = [x.rated + " msg", x.secs ? dur(x.secs) : "", last ? when(last.start) + "–" + hm(last.end) : "Not started", x.play.length ? "Gamified" : "Plain", x.notes.length ? x.notes.length + " notes" : ""].filter(Boolean).join(" · ");
-    const head = row({ id: x.email, del: space && space.raters.includes(x.email) ? { key: "un" + i, act: "uninvite", d: x.email, ask: "Remove access?" } : null,
+    const meta = [x.rated + " msg", x.answered ? x.answered + " earlier chats" : "", x.secs ? dur(x.secs) : "", last ? when(last.start) + "–" + hm(last.end) : "Not started", x.play.length ? "Gamified" : "Plain", x.notes.length ? x.notes.length + " notes" : ""].filter(Boolean).join(" · ");
+    const head = row({ id: x.email, del: space && space.raters.includes(x.email) ? { key: "un" + i, act: "uninvite", d: x.email, ask: "Remove access?" } : !space && x.old && !x.projects.length ? { key: "un" + i, act: "oldoff", d: x.email, ask: "Remove access?" } : null,
       body: `${chip(initial(x.name || x.email), "p" + (i % 5))}<button type="button" class="open grow" data-act="person" data-d="${esc(x.email)}" aria-expanded="${open}" title="${esc(x.email)}"><b>${esc(x.name || x.email)}</b><span class="sub">${esc(meta)}</span></button>`,
-      right: `<span class="fold${open ? " up" : ""}">${icon("down")}</span>` });
+      right: `${x.unsent ? btn("unsent", icon(S.copied === x.email ? "check" : "mail"), { d: x.email, title: "Invitation not sent: copy it" }) : ""}${(x.projects.length || x.old ? btn("newlink", icon("send"), { d: x.email, title: "Send a new sign-in link" }) : "")}<span class="fold${open ? " up" : ""}">${icon("down")}</span>` });
     if (!open) return head;
     return head + `<div class="stack line"><span class="sub">${esc([x.email, x.rater_id, ...(space ? [] : x.projects.map((id) => name(id) + (x.play.includes(id) ? " (gamified)" : "")))].join(" · "))}</span>
     ${x.sittings.length ? `<table><tr><th>In</th><th>Out</th><th>Time</th><th>Msg</th></tr>${x.sittings.map((t) => `<tr><td>${when(t.start)}</td><td>${hm(t.end)}</td><td>${dur(t.secs)}</td><td>${t.messages}</td></tr>`).join("")}</table>` : ""}
     ${x.notes.map((n) => `<p class="def"><b>${n.kind} · ${esc(n.title)} ${n.n || ""}</b> ${esc(n.text)}</p>`).join("")}</div>`;
   }).join("");
-  return `${add}${sentHTML()}${stats}${rows}`;
+  return `${add}${sentHTML()}${stats}${rows}${space ? "" : `<div class="row"><span class="meta grow">${esc(S.mailed || "")}</span>${btn("testmail", icon("mail"), { title: "Send me a test e-mail" })}</div>`}`;
 }
 /* The owner's examples for the practice check. */
 const demoCards = (pid) => { const p = S.admin.projects.find((x) => x.id === pid), keys = new Set(p.asked.map((q) => q[0])); return (p.demo || S.admin.demoStandard).filter((x) => keys.has(x.key)); };
@@ -604,6 +620,19 @@ const ACT = {
   filters: () => { S.showF = !S.showF; },
   clear: () => { S.f = NOFILTER(); },
   adding: () => { S.adding = !S.adding; },
+  pickinv: async () => {
+    const f = S.pick;
+    if (/\.(txt|csv)$/i.test(f.name) && /^\s*(d\d+\s+)?(\d{1,2}:\d\d\s+)?[A-Z]{1,6}\d{0,2}(\s+[>#]\d+)*\s*:/.test(await f.text())) { S.pick = null; S.adding = true; S.form.text = await f.text(); S.form.title = f.name.replace(/\.[^.]*$/, "").slice(0, 60); }
+    else await bring(false);
+  },
+  pickreal: async () => { await bring(true); },
+  pickno: () => { S.pick = null; },
+  about: (d) => { S.about = S.about === d ? null : d; },
+  newlink: async (d) => { const out = await api("raters/link", { email: d }); const x = S.people.find((p) => p.email === d); S.sent = { email: d, name: x.name, link: out.link, project: "Felixa Research Lab" }; await loadTab(); },
+  unsent: async (d) => { await navigator.clipboard.writeText(S.people.find((p) => p.email === d).unsent); S.copied = d; },
+  oldoff: async (d) => { await api("api/teach/raters/remove", { email: d }, true); await loadTab(); },
+  testmail: async () => { const d = await api("api/teach/mail/test", {}, true); S.mailed = `Test e-mail to ${d.to}: ${d.master === "sent" ? "sent" : "not sent"}`; },
+  workerkey: async () => { const d = await api("api/teach/worker-key", undefined, true); await navigator.clipboard.writeText(d.key); S.keyed = true; },
   fkind: (d) => { S.f.kind = d === "all" ? "" : d; },
   kind: (d) => { S.form.kind = d; },
   ekind: (d) => { S.edit.kind = d; },
@@ -710,6 +739,9 @@ function gestures(app) {
     try { await reorder(done.box.dataset.list, itemsOf(done.box).map((x) => x.dataset.id)); await loadTab(); } catch (e) { S.err = e.message; }
     render();
   };
+  const box = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files") && e.target.closest?.(".addbox");
+  app.addEventListener("dragover", (e) => { if (box(e)) e.preventDefault(); });
+  app.addEventListener("drop", (e) => { if (!box(e)) return; e.preventDefault(); S.pick = e.dataTransfer.files[0]; S.added = ""; S.adding = false; render(); });
   app.addEventListener("pointerup", end);
   app.addEventListener("pointercancel", end);
 }
@@ -727,7 +759,8 @@ function start() {
       again(api("chats/labels", { ...c, project: +e.target.value })); return;
     }
     if (e.target.classList.contains("crange")) { again(api("clusters/chat", { chat: +e.target.dataset.chat, ranges: e.target.value })); return; }
-    const file = (e.target.id === "file" || e.target.id === "file2") && e.target.files[0];
+    if (e.target.id === "file2" && e.target.files[0]) { S.pick = e.target.files[0]; S.added = ""; S.adding = false; render(); return; }
+    const file = (e.target.id === "file") && e.target.files[0];
     if (file) file.text().then((text) => { S.form.text = text; S.form.title ||= file.name.replace(/\.[^.]*$/, ""); S.adding = true; render(); });
   });
   gestures(app);

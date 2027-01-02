@@ -18,7 +18,7 @@ The owner pays for minutes beyond the plan's free allowance and has set a monthl
   - App and site checks: `hermit-app/checks/*.js` and `site/*_check.js` (Playwright, they never run in CI).
 - Push in batches: commit locally as often as you like, push when a piece of work is finished, not after every small edit.
 - One pull request per piece of work. Do not open duplicate or throw-away pull requests.
-- CI runs only on pull requests that touch `owner-dashboard/`, `engine/`, `accuracy/` or the workflow, and once per merge to `main`. Branch pushes without a pull request start no run. Documents, the website and the app alone start no run, so check those locally.
+- The Research Lab has its own check (`.github/workflows/research.yml`): lab and training changes run only the research tests. The full check runs on pull requests that touch anything else in `owner-dashboard/`, `engine/` or the workflow, and once per merge. Branch pushes without a pull request start no run. Documents, the website and the app alone start no run, so check those locally.
 - Older runs of the same branch are cancelled automatically. Do not re-run a failed job more than once, and never re-run to "see if it passes": read the failure first.
 - Merge `main` into your branch to pick up this workflow if your branch still has the old one (the old one ran twice per push).
 - If a run fails with "payments have failed or your spending limit needs to be increased", it is billing, not your code: tell the owner and stop pushing. Do not retry.

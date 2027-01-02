@@ -729,6 +729,7 @@ function agreementGate() {
 (async () => {
   try {
     S.me = await api("api/teach/me");
+    if (S.me && (S.me.owner || S.me.is_owner) && typeof location.replace === "function") { location.replace("research.html"); return; }    // the owner works in the Research Lab; raters of the earlier queue keep this page
     S.progress = S.me.progress || S.progress;
     if (S.me.needs_agreement) await agreementGate();            // nothing is loaded or shown before this: Home, Play and the rating screen start after it
     await ensureLib();
