@@ -134,39 +134,6 @@ $('selfsignup').addEventListener('change', ev => {
 });
 function hintTotal(r) { return money(r.price_hint_cents, r.price_hint_currency) + (r.price_hint_period ? ' ' + PERWORD[r.price_hint_period] : ', ' + (r.price_hint_note || 'mixed periods')); }
 function hintText(r) { return r.price_hint_cents == null ? '' : ' (price list total ' + hintTotal(r) + ')'; }
-// ---- the price list: shown to everyone on the request form, every price set here
-function renderPriceList() {
-  const prod = $('pl-prod').value || 'hermit', pl = priceOf(prod);
-  setCur($('pl-cur'), pl.currency); const tb = $('pricerows'); tb.textContent = '';
-  for (const it of pl.items) {
-    const tr = el('tr'), opt = el('td', 'opt'), off = el('td'), pr = el('td'), per = el('td'), fixed = it.key === 'analysis';
-    opt.append(el('strong', '', it.label), el('div', 'muted', it.description)); tr.dataset.k = it.key;
-    const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = it.offered; ck.disabled = fixed; ck.setAttribute('aria-label', it.label + ': offered on the form'); ck.className = 'pl-off'; off.append(ck);
-    if (fixed) { pr.append(el('span', 'muted', 'Part of every plan')); }
-    else {
-      const pi = document.createElement('input'); pi.type = 'number'; pi.min = '0'; pi.step = '0.01'; pi.className = 'pl-price'; pi.placeholder = 'Included'; pi.value = it.price_cents ? (it.price_cents / 100).toFixed(2) : ''; pi.setAttribute('aria-label', it.label + ': price'); pr.append(pi);
-      const se = document.createElement('select'); se.className = 'pl-per'; se.setAttribute('aria-label', it.label + ': charged per');
-      for (const [v, l] of [['', '-'], ['month', 'per month'], ['year', 'per year'], ['once', 'one time']]) se.add(new Option(l, v));
-      se.value = it.period || ''; per.append(se);
-    }
-    tr.append(opt, off, pr, per); tb.append(tr);
-  }
-}
-$('priceform').addEventListener('submit', ev => {
-  ev.preventDefault();
-  const prod = $('pl-prod').value || 'hermit', cur = $('pl-cur').value.trim().toUpperCase(), items = {}, priced = [], hidden = [];
-  if (!/^[A-Z]{3}$/.test(cur)) { say('The currency is 3 letters, for example USD.', true); return; }
-  for (const tr of $('pricerows').querySelectorAll('tr')) {
-    const k = tr.dataset.k, label = optLabel(k, prod); if (k === 'analysis') continue;
-    const offered = tr.querySelector('.pl-off').checked, c = cents(tr.querySelector('.pl-price').value), period = tr.querySelector('.pl-per').value || null;
-    if (c != null && (!Number.isInteger(c) || c < 0)) { say(label + ': the price must be 0 or more.', true); return; }
-    if (c && !period) { say(label + ': choose per month, per year or one time for the price.', true); return; }
-    items[k] = { offered, price_cents: c || null, period: c ? period : null };
-    if (c) priced.push(label + ' ' + money(c, cur) + ' ' + PERWORD[period]); if (!offered) hidden.push(label);
-  }
-  if (!confirm('Publish the ' + pname(prod) + ' price list?\n\nIt is shown to everyone on its request form.\n\nPriced: ' + (priced.join('; ') || 'nothing (every option reads Included)') + (hidden.length ? '\nNot offered: ' + hidden.join(', ') : ''))) return;
-  act(() => api('api/license/admin/options', { product: prod, currency: cur, items }), 'Price list saved.');
-});
 // ---- the setup dialog: reader, functions, caps and fees, chosen before any code is released
 function openSetup(mode, ref) {
   // mode 'request': ref is a request row (the organisation is made on approval); mode 'org': ref is an organisation row waiting for setup
@@ -180,7 +147,7 @@ function openSetup(mode, ref) {
   $('sd-trial').value = DTRIAL; $('sd-plan').value = 'trial';
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
   $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
-  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; setCur($('sd-cur'), org ? org.currency : (priceOf(product).currency || 'USD'));
+  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; { const sp = $('sd-period'), pv = org ? (org.price_period || '') : ''; if (![...sp.options].some(o => o.value === pv)) sp.add(new Option(pv, pv)); sp.value = pv; } setCur($('sd-cur'), org ? org.currency : (priceOf(product).currency || 'USD'));
   $('sd-note').value = org ? org.pay_note : '';
   // what the person asked for on the request form: those functions start ticked (plus New analysis); the owner stays the authority and can tick anything
   // a product row on the form (Felixa Phantom on the Hermit form) is not a switch: it has its own request page and licence
@@ -305,13 +272,12 @@ $('readall').addEventListener('click', () => act(() => api('api/license/admin/ev
 function fillProducts(id) { const s = $(id), keep = s.value; s.textContent = ''; for (const k of Object.keys(PRODUCTS)) s.add(new Option(pname(k), k)); if (keep && PRODUCTS[keep]) s.value = keep; }
 function drawDefaults() { const prod = $('prod-def').value || 'hermit', P = pk(prod); drawFeats('deffeats', P.default_features || {}, prod); fillEngines('deng', prod); $('deng').value = P.default_engine; }
 $('prod-def').addEventListener('change', drawDefaults);
-$('pl-prod').addEventListener('change', renderPriceList);
 async function loadAll() {
   const [o, r, e] = await Promise.all([api('api/license/admin/overview'), api('api/license/admin/requests'), api('api/license/admin/events')]);
   PRODUCTS = o.products || PRODUCTS;
   const keys = Object.keys(PRODUCTS), lists = await Promise.all(keys.map(k => api('api/license/admin/options?product=' + encodeURIComponent(k))));
   PRICES = Object.fromEntries(keys.map((k, i) => [k, lists[i]]));
-  fillProducts('prod-def'); fillProducts('pl-prod'); renderPriceList();
+  fillProducts('prod-def');
   ORGS = o.orgs; SELF = o.self_signup; $('selfsignup').checked = SELF;
   DLIM = o.default_limits || [null, null, null]; DTRIAL = o.trial_days || 14; drawDefaults();
   REQS = r.requests; renderOrgs(); renderRequests(r.requests); renderWaiting(r.requests); renderEvents(e);
@@ -357,8 +323,7 @@ loadAll().then(openFromLink).catch(e => say(e.message, true));
 const HUB_STEPS = [
   { title: 'Plans and prices', text: 'What every new account starts with and what customers see on the request form. Requests, organizations and their plans are in Manage Access.', target: null },
   { title: '1. Settings for new organizations', text: 'The reader and the functions every NEW organization starts with. Organizations that already exist keep their own.', target: '#a-settings' },
-  { title: '2. Price list', text: 'The prices shown on the request form. An option with no price reads Included. You set every price.', target: '#a-price' },
-  { title: '3. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
+  { title: '2. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
 ];
 $('helpslot').append(AccessHelp.button(HUB_STEPS));
 

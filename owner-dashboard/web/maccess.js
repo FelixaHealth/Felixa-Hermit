@@ -296,7 +296,7 @@
     if (jump) { d.classList.add("jump"); d.tabIndex = 0; d.setAttribute("role", "button"); d.title = "Change"; d.append(el("i", "go")); const go = () => { if (GO) GO(jump); }; d.addEventListener("click", go); d.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); }
     return d;
   };
-  const PLANS = [["trial", "Trial"], ["days30", "Billing every 30 days"], ["days60", "Billing every 60 days"], ["days90", "Billing every 90 days"], ["months6", "Billing every 6 months"], ["year", "Billing every year"], ["once", "One time use"]];
+  const PLANS = [["trial", "Trial"], ["once", "Pay per use"], ["days30", "Monthly"], ["year", "Yearly"]];
   const RENEW_FOR = { month: "days30", days60: "days60", days90: "days90", months6: "months6", year: "year" };
   /* The decision of a request, made in the open row: a plan, a big gold Approve and a big Deny. The gear opens every setting (reader, limits, functions, price) for that person. */
   function decision(r) {
@@ -330,7 +330,7 @@
   }
   /* ---- the cards of one account: swipe left and right (or tap a name) ---- */
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
-  const PERIODS = [["", "not set"], ["month", "every 30 days"], ["days60", "every 60 days"], ["days90", "every 90 days"], ["months6", "every 6 months"], ["year", "year"], ["once", "once"]];
+  const PERIODS = [["", "not set"], ["once", "per report"], ["month", "monthly"], ["year", "yearly"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
   const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["limits", "Limits"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]), CUSTOM = {};      // CUSTOM: cards a page adds to the row of cards (the folder adds its dates)
@@ -351,7 +351,7 @@
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
     const plan = el("select"); for (const [v, t] of [["", "Keep the current plan"]].concat(PLANS)) { const op = el("option", "", t); op.value = v; plan.append(op); }
     const trial = inp("number", 14, { min: "1", max: "3650" }), price = inp("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01" }), cur = curSel(o.currency || "USD");
-    const per = el("select"); for (const [v, t] of PERIODS) { const op = el("option", "", t); op.value = v; per.append(op); } per.value = o.price_period || "";
+    const per = el("select"); for (const [v, t] of (PERIODS.some((x) => x[0] === (o.price_period || "")) ? PERIODS : [...PERIODS, [o.price_period, o.price_period]])) { const op = el("option", "", t); op.value = v; per.append(op); } per.value = o.price_period || "";
     const note = el("textarea"); note.rows = 2; note.maxLength = 500; note.value = o.pay_note || ""; note.placeholder = "Shown to the customer on the locked screen";
     const tf = field("Trial days", trial), pf = field("Per", per); tf.hidden = true;
     plan.addEventListener("change", () => { tf.hidden = plan.value !== "trial"; pf.hidden = !!plan.value; });
