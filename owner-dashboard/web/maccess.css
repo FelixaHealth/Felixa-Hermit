@@ -173,3 +173,16 @@ html.mx-dark .mx-foldh{background:linear-gradient(180deg,#221c12,#17140f);color:
 .mx-asw{position:relative;display:inline-block;width:46px;height:26px;border-radius:999px;border:1px solid rgba(120,90,20,.35);background:linear-gradient(180deg,#d9d2c3,#eee8da);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}.mx-asw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#fff,#e9e3d6);box-shadow:0 2px 4px rgba(0,0,0,.35)}.mx-asw.on{background:var(--grad);border-color:#d88a0c}.mx-asw.on i{left:22px}
 html.mx-dark .mx-ar{background:linear-gradient(180deg,#221c12,#17140f);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 rgba(0,0,0,.5)}html.mx-dark .mx-aic{background:rgba(255,255,255,.05)}html.mx-dark .mx-asw{background:linear-gradient(180deg,#0e0b06,#2a2115)}html.mx-dark .mx-asw.on{background:var(--grad)}
 @media(prefers-reduced-motion:reduce){.mx-ar.need,.mx-ar.urg{animation:none}}
+
+/* the keys of the folder page and the panel that opens above the info: the text never runs under the confirmation */
+.okeys{margin-top:10px}.okeys .mx-acts{flex-wrap:wrap;gap:2px;justify-content:flex-start}
+.mx-i.open{background:rgba(255,194,26,.22);color:var(--gold)}
+.mx-i.urg{color:#c4382d;border:1px solid #ff9a3c;background:rgba(255,154,60,.14);animation:mxurgent .9s ease-in-out infinite}
+.mx-ar:has(.mx-conf){flex-wrap:wrap}.mx-ar:has(.mx-conf) .mx-ab{flex:1 1 100%}.mx-ar:has(.mx-conf) .mx-ah{flex:1 1 100%;justify-content:flex-end;padding:0 0 8px}
+.mx-at small{white-space:normal!important}
+.oacard{margin:8px 0}.oacard[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.mx-i.urg{animation:none}}
+
+/* an open account shows its keys in the card, so the row of icons at the name steps aside */
+.mx-r.open .mx-row .mx-acts{display:none}
+.mx-d>.okeys{margin:10px 0 0}

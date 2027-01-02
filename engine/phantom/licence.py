@@ -170,6 +170,11 @@ def change_members(token: str, action: str, body: dict) -> tuple[int, dict]:
     return _call('POST', '/api/license/members' + ('' if action == 'add' else '/' + action), body, token)
 
 
+def wish(token: str, text: str) -> tuple[int, dict]:
+    """"Request a source": the words go to the Felixa team, who get an e-mail."""
+    return _call('POST', '/api/license/wish', {'text': text, 'product': PRODUCT}, token)
+
+
 def request_url() -> str:
     """Where "I need a code" goes: the request form on the website's Phantom page. FELIXA_REQUEST_URL may name that page or only the site. Either way the link lands on the form:
     a bare site address means the Phantom page (the front page of the site belongs to Hermit), and a page address gets the form's anchor, so nobody has to scroll to find it.
@@ -186,6 +191,20 @@ def request_url() -> str:
     if path == REQUEST_PAGE.rstrip('/'):
         path = REQUEST_PAGE                      # the site answers /phantom with a redirect to /phantom/; go there directly
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, parts.query, parts.fragment or REQUEST_FORM))
+
+
+def terms(token: str) -> tuple[int, dict]:
+    """The Felixa agreement's accept screen for this device: the boxes word for word, or {'needed': False}. The master keeps the text and the record."""
+    return _call('GET', '/api/license/terms', token=token)
+
+
+def accept_terms(token: str, body: dict) -> tuple[int, dict]:
+    return _call('POST', '/api/license/terms', body, token=token)
+
+
+def terms_url() -> str:
+    """Where the agreement can be read, or '' with no master."""
+    return master() + '/legal/terms' if enabled() else ''
 
 
 def summary(st: dict) -> dict:

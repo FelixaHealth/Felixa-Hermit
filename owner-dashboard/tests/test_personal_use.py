@@ -21,6 +21,16 @@ class Personal(unittest.TestCase):
         rows = dict(L._profile_rows(p)); self.assertIn("Date of birth", rows)
         self.assertNotIn("plan", L._profile({"plan": "personal", "dob": "2015-01-01", "profile": {"features": ["Wizard"]}}))
 
+    def test_the_consents_are_dated_and_both_required_ones_are_needed(self):
+        b = {"plan": "personal", "dob": "1990-05-17", "disclaimer": True, "profile": {"features": ["Wizard"]}}
+        self.assertEqual(L._consents({**b, "consents": {"terms": True, "ai": True}})[0], True)
+        for c in ({}, {"terms": True}, {"ai": True}, {"terms": "yes", "ai": True}): self.assertFalse(L._consents({**b, "consents": c})[0])
+        p = L._profile({**b, "consents": {"terms": True, "ai": True, "training": True}})
+        self.assertRegex(p["terms_at"], r"^\d{4}-\d{2}-\d{2}$"); self.assertTrue(p["training"].startswith("yes "))
+        self.assertTrue(L._profile({**b, "consents": {"terms": True, "ai": True}})["training"].startswith("no "))
+        self.assertNotIn("terms_at", L._profile(b))
+        rows = dict(L._profile_rows(p)); self.assertIn("Agreed: terms and privacy policy", rows); self.assertIn("Agreed: chats are read by an AI", rows); self.assertTrue(rows["Sharing chats for training"].startswith("yes "))
+
     def test_the_disclaimer_is_dated_when_agreed(self):
         p = L._profile({"plan": "personal", "dob": "1990-05-17", "disclaimer": True, "profile": {"features": ["Wizard"]}})
         self.assertRegex(p["disclaimer_at"], r"^\d{4}-\d{2}-\d{2}$")

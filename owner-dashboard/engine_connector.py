@@ -17,6 +17,15 @@ def _codex_login_on(): return _switch("codex_login", "HERMIT_CODEX_LOGIN")
 def switches(): return {"claude_login": _claude_login_on(), "codex_login": _codex_login_on()}
 def set_switches(claude_login, codex_login):
     store.set_setting("switch_claude_login", "on" if claude_login else "off"); store.set_setting("switch_codex_login", "on" if codex_login else "off")
+CLAUDE_MODELS = ("haiku", "sonnet")
+def claude_model():
+    """Which Claude model the Claude login reads with, in every app: the owner's pick, Haiku (fast) until one is made."""
+    try: v = store.get_setting("claude_model")
+    except Exception: v = None
+    return v if v in CLAUDE_MODELS else "haiku"
+def set_claude_model(v):
+    if v not in CLAUDE_MODELS: raise ValueError("bad request")
+    store.set_setting("claude_model", v)
 def _family_on(f):
     """The owner's switch of an engine family on the dashboard: on until the owner turns it off. Hermit and Phantom are separate engines with separate algorithms."""
     try: return store.get_setting("switch_family_" + f) != "off"
@@ -72,7 +81,8 @@ def _engine(key):
     if key == "rules": return {"key": "rules"}
     e = {"key": key, "reader": "hermit"}
     if key in ("claude_cli", "codex_cli"): e["consent_cloud"] = True
-    else:
+    if key == "claude_cli": e["model"] = claude_model()
+    if key not in ("claude_cli", "codex_cli"):
         m = ollama_model(registry_first=True)             # the model the owner approved for Master's per-message reader (task hermit_reader), else the owner's setting, else the engine's default
         if m and (models_registry.active_model("master", "hermit_reader") or os.environ.get("HERMIT_OLLAMA_MODEL")): e["model"] = m
     return e
@@ -150,7 +160,7 @@ def tester_reader(key, model=None):
           "hermit_engine": bool(engines.get("ollama", {}).get("available")), "word_rules": True}[want]
     if not ok: return None
     engine = _engine(KEYS[want])
-    if want == "claude_login" and isinstance(model, str) and model: engine["model"] = model          # which Claude model (the engine checks it is on its list)
+    if want == "claude_login": engine["model"] = claude_model()          # which Claude model: the owner's pick in Master, for every app (a model the page asks for is not used)
     return want, engine
 
 # the paid engines a licensed customer may pick: the price list's id -> (the engine's key, the service its tokens are billed as, the name people see)

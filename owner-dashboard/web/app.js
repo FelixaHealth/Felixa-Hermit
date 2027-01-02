@@ -331,12 +331,12 @@ async function engine() {
     const e = await api('api/engine'), el = $('eng'); el.hidden = false;
     el.className = 'eng ' + (e.engine === 'hermit_engine' ? 'ok' : e.connected ? 'warn' : 'down');
     el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected (Ollama)' : e.engine === 'claude_login' ? 'Testing: Claude login' : e.engine === 'codex_login' ? 'Testing: OpenAI login' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
-    drawRuns(); $('readers').hidden = false; $('swHermit').checked = !(e.engines && e.engines.hermit === false); $('swPhantom').checked = !(e.engines && e.engines.phantom === false); $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login);
+    drawRuns(); $('readers').hidden = false; $('swHermit').checked = !(e.engines && e.engines.hermit === false); $('swPhantom').checked = !(e.engines && e.engines.phantom === false); $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login); $('swModel').value = e.claude_model || 'haiku';
   } catch (e) {}
 }
 async function saveSwitches() {
   const m = $('swMsg'); m.textContent = '';
-  try { const r = await fetch('api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hermit: $('swHermit').checked, phantom: $('swPhantom').checked, claude_login: $('swClaude').checked, codex_login: $('swCodex').checked}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
+  try { const r = await fetch('api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hermit: $('swHermit').checked, phantom: $('swPhantom').checked, claude_login: $('swClaude').checked, codex_login: $('swCodex').checked, claude_model: $('swModel').value}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
   catch (e) { m.textContent = 'Could not save.'; }
 }
 async function drawRuns() {
@@ -356,5 +356,5 @@ $('swSpeed').addEventListener('click', async () => {
   try { const r = await fetch('api/engine/speed', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}), j = await r.json();
     m.textContent = !r.ok ? 'Could not run.' : j.ok ? 'Claude login: ' + j.seconds.map(s => s + ' s').join(' · ') + (j.seconds[0] > 20 || j.seconds[j.seconds.length - 1] > 20 ? ' · slow' : ' · fast') : (j.message || 'No answer.'); }
   catch (e) { m.textContent = 'Could not run.'; } b.disabled = false; });
-['swHermit', 'swPhantom', 'swClaude', 'swCodex'].forEach(k => $(k).addEventListener('change', saveSwitches));
+['swHermit', 'swPhantom', 'swClaude', 'swCodex', 'swModel'].forEach(k => $(k).addEventListener('change', saveSwitches));
 load().then(() => { engine(); if (window.masterInit) masterInit(); }); setInterval(engine, 30000);

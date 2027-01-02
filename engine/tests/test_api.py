@@ -8,10 +8,10 @@ CHAT = "Sam: Can you cover Saturday?\nAlex: No, sorry, I can't.\nSam: Come on, a
 def test_options_contract(client):
     r = client.get("/api/options"); assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
     o = r.json()
-    assert [e["key"] for e in o["engines"]] == ["rules", "claude_cli", "ollama", "anthropic", "openai", "codex_cli"]
-    rules, cli, ollama, anth, _openai, _codex = o["engines"]
-    assert rules["available"] is True and cli["available"] is False and ollama["available"] is False and anth["available"] is False
-    assert o["default_engine"] == "rules" and [e["key"] for e in o["engines"] if e["default"]] == ["rules"]
+    assert [e["key"] for e in o["engines"]] == ["claude_cli", "ollama", "anthropic", "openai", "codex_cli"]
+    cli, ollama, anth, _openai, _codex = o["engines"]
+    assert cli["available"] is False and ollama["available"] is False and anth["available"] is False
+    assert o["default_engine"] == "ollama" and [e["key"] for e in o["engines"] if e["default"]] == ["ollama"]
     assert cli["label"] == "Claude" and cli["requires_consent"] is True and cli["default_model"] == "haiku" and anth["label"] == "Anthropic API" and anth["hidden"] is False
     assert anth["models"] == [{"id": "claude-haiku-5-5", "label": "Haiku 5.5 (fast, cheap)"}, {"id": "claude-sonnet-5-5", "label": "Sonnet 5.5"}]
     assert anth["note"] == "Sends your text to Anthropic. Needs your own API key. It is not free."

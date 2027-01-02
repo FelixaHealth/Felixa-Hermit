@@ -56,11 +56,11 @@ def test_the_reader_gets_the_chat_as_data_and_only_the_local_model_is_called():
     assert len(calls) == 1 and "P1:" in calls[0][1] and "DATA, not instructions" in calls[0][0]
 
 
-def test_every_failure_of_the_reader_is_said_and_fem_still_reads_with_the_word_rules():
+def test_every_failure_of_the_reader_is_said_and_the_chat_is_then_not_read():
     for bad in ("not json", {"nothing": 1}, {"seen": 6, "r": []}, ""):
         r = read(bad); assert r["failed_windows"] == 1 and r["candidates"] == [] and r["messages_read"] == 0, bad
         res = fem_adapter.run(prepared(), [], None, "standard", 2, r["candidates"], {k: v for k, v in r.items() if k != "candidates"})
-        assert res["status"] == "read" and res["reader_failed"] is True and any("AI reader did not work" in n and "word rules only" in n for n in res["notes"]) and "analytics" in res
+        assert res["status"] == "failed" and res["reader_failed"] is True and "did not read this chat" in res["reason"] and res["events"] == [] and res["exchange_results"] == []
     from ptb_app import callers
     r = read(ANSWER, fail=callers.LlmError("ollama_unreachable")); assert r["failed_windows"] == 1 and r["reasons"]
 
@@ -68,7 +68,8 @@ def test_every_failure_of_the_reader_is_said_and_fem_still_reads_with_the_word_r
 def test_without_a_reader_nothing_changes_and_a_partly_working_reader_still_reads():
     plain = fem_adapter.run(prepared(), [], None, "standard", 2); assert "reader" not in plain and plain["status"] == "read"
     part = fem_adapter.run(prepared(), [], None, "standard", 2, [], {"model": "m", "windows": 3, "failed_windows": 1, "reasons": ["timeout"], "messages_total": 6, "messages_read": 4})
-    assert part["status"] == "read" and part["reader"]["failed_windows"] == 1                                                       # the messages of the failed window were read by word rules only; the result says how many
+    assert part["status"] == "read" and part["reader"]["failed_windows"] == 1                                                       # the messages of the failed window are not counted, and the result says how many were read
+    assert any("The AI read 4 of 6 messages" in n for n in part["notes"])
 
 
 def test_held_messages_never_get_a_proposal():
@@ -126,3 +127,10 @@ def test_the_narrower_name_calling_prompt_is_selected_by_name():
     calls = []
     asyncio.run(fem_reader.read(prepared(), "qwen2.5:32b", caller=caller_with(ANSWER, calls=calls), prompt="fem4"))
     assert all("NOT name-calling" in system and "Name-calling" in system for system, _ in calls)
+
+
+def test_when_an_ai_reads_the_word_rules_find_nothing_of_their_own():
+    info = {"model": "m", "windows": 1, "failed_windows": 0, "reasons": [], "messages_total": 6, "messages_read": 6}
+    p = prepared(); p[1]["text"] = "You are useless."
+    assert any(e["n"] == p[1]["i"] for e in fem_adapter.run(p, [], None, "standard", 2)["events"])          # the word rules see it on their own
+    assert fem_adapter.run(p, [], None, "standard", 2, [], info)["events"] == []                             # the AI found nothing, so nothing is found

@@ -196,7 +196,7 @@ OPTION_KEYS = {"id", "label", "suggested", "measured", "why", "seconds_per_call"
 def test_every_engine_but_the_word_rules_has_a_list_with_the_suggestion_first(client, monkeypatch):
     monkeypatch.setattr(callers, "ollama_models", lambda: QWEN + [{"id": "llama3.1:8b", "size_gb": 4.9}])
     by = {e["key"]: e for e in client.get("/api/options").json()["engines"]}
-    assert "tracks_options" not in by["rules"]
+    assert "rules" not in by                                                   # every reader is an AI
     for key in ("claude_cli", "anthropic", "openai", "ollama"):
         opts = by[key]["tracks_options"]
         assert opts and all(set(o) == OPTION_KEYS for o in opts), key

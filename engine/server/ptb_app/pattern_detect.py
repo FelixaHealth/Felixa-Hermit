@@ -958,6 +958,14 @@ W_STEPBACK = 40                      # messages after a clear step back in which
 _ASKISH = ("ask", "check", "alt", "smallask", "bargain", "reframe")          # a request, an invitation, a plea to answer, a smaller or other ask, an offer, a no treated as a test
 
 
+_SORRY = re.compile(r"\b(?:i(?:\s+a)?['\u2019]?m\s+(?:so |really |truly |very )?)?sorry\b", re.I)
+
+
+def _only_sorry(ctx: Ctx, i: int) -> bool:
+    """True for an apology that asks for nothing. "Sorry" alone is tagged as a plea for a reply, so the message has to plead without it to count as asking on."""
+    return ctx.has(i, "apology") and not ctx.has(i, *(t for t in _ASKISH if t != "check")) and not lex._CHECK.search(_SORRY.sub(" ", lex.normalise(str(ctx.m[i]["text"]))))
+
+
 def detect_asking_after_stepback(ctx: Ctx) -> list[dict]:
     """One side says clearly that they are stepping back (not open to this, not interested, stop asking ...), and the other side asks or invites anyway, once or more. The step back counts until the same person
     takes it back with warm words (then the asks after that are not counted, and the message that takes it back is shown as counter-evidence).
@@ -972,7 +980,7 @@ def detect_asking_after_stepback(ctx: Ctx) -> list[dict]:
             end = min(ctx.N, sb + W_STEPBACK + 1)
             wd = next((i for i in range(sb + 1, end) if not ctx.skip[i] and ctx.who[i] == y and ctx.has(i, "withdraw", "pull", "warmreply", "accept") and not ctx.has(i, "decline", "stepback", "cold")), None)
             stop = end if wd is None else wd
-            asks = [i for i in range(sb + 1, stop) if not ctx.skip[i] and ctx.who[i] != y and ctx.who[i] and ctx.has(i, *_ASKISH) and not ctx.has(i, "decline", "stepback")]
+            asks = [i for i in range(sb + 1, stop) if not ctx.skip[i] and ctx.who[i] != y and ctx.who[i] and ctx.has(i, *_ASKISH) and not ctx.has(i, "decline", "stepback") and not _only_sorry(ctx, i)]
             if not asks: continue
             again = [s for s in sbs if sb < s < stop]
             cycles.append({"sb": sb, "asks": asks, "again": again, "wd": wd, "x": Counter(ctx.who[i] for i in asks).most_common(1)[0][0], "start": sb, "end": max(asks + again)})

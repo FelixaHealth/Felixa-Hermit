@@ -45,14 +45,14 @@ def body(up, **eng): return analyse_body(up, engine={"key": "claude_cli", "conse
 
 def test_options_default_engine_is_claude_cli_when_available(client, fake):
     o = client.get("/api/options").json(); e = engine(o, "claude_cli")
-    assert e["available"] is True and e["label"] == "Claude" and o["default_engine"] == "claude_cli" and e["default"] is True and engine(o, "rules")["default"] is False
+    assert e["available"] is True and e["label"] == "Claude" and o["default_engine"] == "claude_cli" and e["default"] is True and "rules" not in [x["key"] for x in o["engines"]]
     assert [m["id"] for m in e["models"]] == ["haiku", "sonnet"] and e["default_model"] == "haiku" and e["requires_consent"] is True
     assert e["consent_text"] == "My chat text and any question I type go to Anthropic through my Claude login. People are shown as P1 and P2, and names written inside a message are replaced where they can be found, not every name. Common emails, phone numbers, links and addresses are hidden, not every kind."          # what really leaves (tests/test_audit2_words.py)
     assert engine(o, "anthropic")["hidden"] is False and engine(o, "anthropic")["available"] is False and engine(o, "anthropic")["label"] == "Anthropic API"
 
 
-def test_options_without_the_command_fall_back_to_rules(client):
-    o = client.get("/api/options").json(); assert engine(o, "claude_cli")["available"] is False and o["default_engine"] == "rules"
+def test_options_without_the_command_fall_back_to_ollama(client):
+    o = client.get("/api/options").json(); assert engine(o, "claude_cli")["available"] is False and o["default_engine"] == "ollama"
 
 
 def test_consent_and_availability_are_required(client, monkeypatch):

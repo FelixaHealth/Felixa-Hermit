@@ -1,5 +1,5 @@
 """The Master's top bar has an Organizations button, the old top tabs and the Distribution view are gone, and each organization has its own folder page (owner only)."""
-import os, re, sys, time, unittest
+import json, os, re, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_license import Base
 import licensing as L
@@ -30,7 +30,7 @@ class OrgFolder(Base):
         html, js, mjs = read("organization.html"), read("organization.js"), read("maccess.js")
         self.assertIn('id="odetail"', html); self.assertNotIn('id="otabs"', html); self.assertNotIn('id="opager"', html)
         for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
-        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actionRows(ORG_ID, $(\"oactions\"))", js)
+        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js)
         for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Payments"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for extra in ('card("dates", "Dates"', 'card("models", "Models"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
         self.assertIn("const fold = (r, title, n, list)", mjs)
@@ -229,7 +229,7 @@ class ManageAccess(Base):
         self.assertIn("organization.html?org=", hjs); self.assertIn("AccessHelp.button", hjs); self.assertNotIn("openOrg", hjs)
         for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
         js, mjs = read("organization.js"), read("maccess.js")
-        self.assertIn("window.maccess.actionRows(ORG_ID, $(\"oactions\"))", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
+        self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
         for need in ("api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "Pause access"):
             self.assertIn(need, js + mjs, need)
         for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
@@ -608,7 +608,7 @@ class PersonalPrice(Base):
     """A personal request (Wizard) is approved at CA$6.99 a month after 14 free days, unless the owner says otherwise."""
     def ask(self, personal=True, **extra):
         body = {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", **extra}
-        if personal: body.update({"plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}})
+        if personal: body.update({"plan": "personal", "dob": "1991-05-14", "disclaimer": True, "consents": {"terms": True, "ai": True, "training": False}, "profile": {}})
         s, d, _ = self.call("POST", "/api/license/request", body); self.assertEqual(s, 201, d); return d["request_id"]
 
     def row(self, org):
@@ -646,6 +646,14 @@ class PersonalPrice(Base):
         self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"nonsense": True}}, headers=self.owner())[0], 400)
         self.assertEqual(self.call("POST", "/api/license/admin/wizard", {"org_id": org, "switches": {"live": False}}, headers=None)[0] in (401, 403, 404), True)
 
+    def test_a_personal_request_without_the_two_consents_is_refused(self):
+        body = {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": "Maya", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}
+        for c in (None, {"terms": True}, {"ai": True}):
+            s, d, _ = self.call("POST", "/api/license/request", {**body, **({"consents": c} if c else {})}); self.assertEqual(s, 400, d)
+        s, d, _ = self.call("POST", "/api/license/request", {**body, "consents": {"terms": True, "ai": True, "training": True}}); self.assertEqual(s, 201, d)
+        got = json.dumps(self.call("GET", "/api/license/admin/requests", headers=self.owner())[1])
+        self.assertIn('"training": "yes ', got); self.assertIn('"ai_at"', got)
+
     def test_the_approve_window_fills_in_the_personal_price(self):
         self.assertIn("$('sd-price').value = '6.99'", read("licences.js")); self.assertIn("'CAD'", read("licences.js"))
 
@@ -664,4 +672,12 @@ class AccessLists(Base):
     def test_allocate_reader_lists_accounts_without_a_reader_or_whose_engine_needs_a_key(self):
         mjs = read("maccess.js")
         for need in ('text: "No reader is allocated"', 'text: "The reader needs a key"', 'kind: "reader"', 'n.kind === "reader" ? "reader"', "local: true", "if (!n.local) acts.append(ibtn(IC.check"): self.assertIn(need, mjs, need)
+
+    def test_the_health_function_has_a_name_and_the_default_readers_fit_a_phone(self):
+        self.assertIn('health: "Community Health"', read("prodlist.js")); self.assertIn('health: "Community Health"', read("maccess.js"))
+        css = read("master.css"); self.assertIn(".engrow{flex-wrap:wrap}", css); self.assertIn(".engrow .tiles{flex:1 1 100%}", css)
+
+    def test_an_open_account_shows_its_keys_and_the_panel_above_the_info(self):
+        mjs, css = read("maccess.js"), read("maccess.css")
+        self.assertIn("actionKeys(keys, panel, r, true)", mjs); self.assertIn('"Open the folder"', mjs); self.assertIn(".mx-r.open .mx-row .mx-acts{display:none}", css)
 

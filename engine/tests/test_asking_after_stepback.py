@@ -116,3 +116,11 @@ def test_the_ai_may_name_it_with_the_same_checks():
     got = pai.validate(good, win, {"P1": "Sam", "P2": "Alex"}); assert len(got) == 1 and got[0]["roles_who"] == {"answering": "Alex Rowe", "asking": "Sam Lee"}
     inst = pai.to_instance(got[0], {m["i"]: m for m in prep}, ["Sam Lee", "Alex Rowe"]); assert inst["key"] == KEY and inst["source"] == "ai" and inst["span"] == (2, 5)
     assert KEY in pai.system_prompt() and "asking_after_stepback = asks that go on after a clear step back" in pai.system_prompt()
+
+
+def test_an_apology_that_asks_for_nothing_is_not_asking_on():
+    sorry = ("Sam Lee", "I was out of line yesterday. I am sorry.")
+    assert found(HELLO + [STEP, sorry]) == []
+    got = found(HELLO + [STEP, ("Sam Lee", "Can we talk tonight?"), sorry])
+    assert got[0]["repeats"] == 1 and [s["n"] for s in got[0]["steps"]] == [3, 4]
+    assert found(HELLO + [STEP, ("Sam Lee", "I'm sorry. Please talk to me.")])

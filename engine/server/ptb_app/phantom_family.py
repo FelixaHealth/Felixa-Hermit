@@ -16,7 +16,7 @@ from typing import Callable, Mapping, Sequence
 from . import pipeline
 from .pipeline import AnalysisError
 
-SOURCE_COMMIT = "58d69cd"                                  # engine/PHANTOM_SOURCE.md (a test keeps the two equal)
+SOURCE_COMMIT = "8755438"                                  # engine/PHANTOM_SOURCE.md (a test keeps the two equal)
 VERSION = f"phantom-{SOURCE_COMMIT}"
 ENGINE_DIR = Path(__file__).resolve().parents[2]            # engine/: it holds phantom/ and phantom_bridge/ beside server/
 SENSITIVITY = {"careful": "low", "balanced": "medium", "sensitive": "medium", "very_sensitive": "high"}     # Hermit's four levels onto Phantom's three (the client sets one control). Phantom's "low" reads quieter; "medium" and "high" read alike.

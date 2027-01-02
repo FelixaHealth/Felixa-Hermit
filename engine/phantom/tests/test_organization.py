@@ -18,6 +18,15 @@ def check(aid, day, health, n=100, **kw):
             'empathy': kw.get('empathy'), 'passive': None, 'heated': kw.get('heated'), 'episodes': None}
 
 
+def three_communities():
+    """Three checked communities to compare: five, three and four weeks of checks."""
+    import demo_data
+    for name, channel, checks in (('Night Owls Community', 'Discord', 5), ('Guild Officers', 'Discord', 3), ('Open Forum', 'Reddit', 4)):
+        chats = tuple((f'chat {i}', demo_data.CHATS[i % 3][1]) for i in range(checks))
+        demo_data._build(dict(name=name, kind='Online community', area='Gaming', channel=channel, members=10, goals=['Is my community healthy?'],
+                              chats=chats, folder='Chats'), demo_data.newest())
+
+
 class Catalog(unittest.TestCase):
     def test_every_platform_has_a_unique_key_a_group_and_an_icon(self):
         keys = [p['key'] for p in communities.PLATFORMS]
@@ -125,7 +134,7 @@ class Pages(AppCase):
         for p in communities.PLATFORMS:
             self.assertIn(f'value="{p["key"]}"', page)
         self.assertIn('action="/communities/new"', page)
-        self.assertIn('Public communities', page)
+        self.assertIn('Public environments', page)
         self.assertIn('Customer conversations', page)
         self.assertIn('checked', self.client.get('/communities/new?platform=reddit').text.split('value="reddit"')[1][:40])
 
@@ -147,12 +156,12 @@ class Pages(AppCase):
         a = self.store.create_community('Felixa server', 'discord')
         b = self.store.create_community('Felixa subreddit', 'reddit')
         page = self.client.get('/organization').text
-        for needle in ('Felixa server', 'Felixa subreddit', 'Communities', 'Add community', 'Messages', 'Folders'):
+        for needle in ('Felixa server', 'Felixa subreddit', 'Environments', 'Add environment', 'Messages', 'Folders'):
             self.assertIn(needle, page, needle)
-        self.assertIn(f'/analysis/{a}/workspace#edit', page)      # each row opens into its details (the arrow)
-        self.assertIn(f'/analysis/{b}/workspace#edit', page)
+        self.assertIn(f'/analysis/{a}/setup/1', page)      # the pen on each row
+        self.assertIn(f'/analysis/{b}/setup/1', page)
         self.assertIn('Latest Analysis', page)
-        self.assertIn(f'action="/analysis/{a}/delete" data-confirm="Remove Felixa server?', page)      # a minus that asks first
+        self.assertIn(f'action="/analysis/{a}/delete" class="cm-ask"', page)      # a minus that asks first, in the row
         self.assertIn(f'/database?open={a}', page)      # and a link to its folder
         self.assertEqual(page.count('<summary class="cm-row'), len(self.store.workplace_names()))   # one row per community, nothing else
         for gone in ('og-card', 'og-row', 'Overview', 'Competitive analysis'):
@@ -166,30 +175,27 @@ class Pages(AppCase):
         self.assertIn('Felixa Gaming', self.client.get('/organization').text)
 
     def test_a_community_with_checks_has_a_score_and_its_own_usual_reading(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         items = organization.cards()
         self.assertGreaterEqual(len(items), 2)
         night = next(c for c in items if c['name'].startswith('Night Owls'))
         self.assertEqual(night['platform'], 'discord')
         self.assertGreaterEqual(night['checks'], 5)
-        self.assertIsNotNone(night['usual'])                                                     # six checks: enough history
+        self.assertIsNotNone(night['usual'])                                                     # five checks: enough history
         forum = next(c for c in items if c['name'].startswith('Open Forum'))
         self.assertEqual(forum['platform'], 'reddit')
-        team = next(c for c in items if c['name'].startswith('Harbour'))
+        team = next(c for c in items if c['name'].startswith('Guild Officers'))
         self.assertIsNone(team['usual'])                                                         # three checks: not yet
 
     def test_compare_communities_has_every_community_and_a_row_for_the_own_usual(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         page = self.client.get('/compare').text
-        for needle in ('Night Owls Community', 'Harbour Support Team', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
+        for needle in ('Night Owls Community', 'Guild Officers', 'Health score', 'Vibe Check', 'Heated per 100', 'Care per 100', 'Against its own usual', 'Not enough history yet'):
             self.assertIn(needle, page, needle)
         self.assertIn('class="side-link sub on" href="/compare"', page)
 
     def test_compare_reads_as_cards_and_says_what_to_do_when_a_timeframe_is_empty(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         page = self.client.get('/compare?mode=timeframes&days=30').text
         self.assertEqual(page.count('class="cmt-row'), 5, 'four measures and the checks row')
         self.assertIn('data-k="Last 30 days"', page, 'each value says which timeframe it is, which the phone layout shows')
@@ -201,8 +207,7 @@ class Pages(AppCase):
         self.assertIn('class="table-wrap cm-wide"', people, 'the table stays for wider screens')
 
     def test_compare_timeframes_for_the_organization_and_for_one_community(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         first = self.store.workplace_names()[0]['id']
         for url in ('/compare?mode=timeframes', f'/compare?mode=timeframes&community={first}&days=90&against=year', '/compare?mode=timeframes&days=7'):
             r = self.client.get(url)
@@ -221,7 +226,7 @@ class Pages(AppCase):
         for w in self.store.workplace_names(limit=500):
             self.store.delete_analysis(w['id'])
         page = self.client.get('/compare').text
-        self.assertIn('There are no communities to compare yet.', page)
+        self.assertIn('There are no environments to compare yet.', page)
 
     def test_the_side_menu_leads_to_the_organization_the_community_and_the_comparison(self):
         self.new_analysis(name='Menu test')
@@ -246,8 +251,8 @@ if __name__ == '__main__':
 class CreateAsksThreeThings(AppCase):
     def test_the_form_asks_name_then_place_then_live_or_upload_and_remembers_the_choice(self):
         page = self.client.get('/communities/new').text
-        self.assertLess(page.index('What is it called?'), page.index('<b>2</b>Where do they talk?'))
-        self.assertLess(page.index('<b>2</b>Where do they talk?'), page.index('How do the messages arrive?'))
+        self.assertLess(page.index('name="name"'), page.index('Where do they talk?'))
+        self.assertLess(page.index('Where do they talk?'), page.index('How the messages arrive'))
         for needle in ('value="upload"', 'value="live"', 'Coming soon'):
             self.assertIn(needle, page)
         self.client.post('/communities/new', data={'platform': 'discord', 'name': 'Live one', 'connection': 'live'}, follow_redirects=False)
@@ -260,8 +265,7 @@ class CreateAsksThreeThings(AppCase):
 
 class DatabaseAndDepth(AppCase):
     def test_the_database_is_a_calendar_and_one_folder_for_each_community(self):
-        import demo_data
-        demo_data.load()
+        three_communities()
         page = self.client.get('/database').text
         for needle in ('dbx-cal', 'dbx-folders', 'Mon', 'Sun', ' analytic', 'dbx-rows', 'messages'):
             self.assertIn(needle, page, needle)
@@ -342,3 +346,26 @@ class OrganizationLogo(unittest.TestCase):
         self.assertEqual(organization.clean_logo(png), png)
         for bad in ('', 'javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,' + base64.b64encode(b'GIF89a').decode(), 'data:image/png;base64,!!!'):
             self.assertEqual(organization.clean_logo(bad), '', bad)
+
+
+class OrganizationUsageTab(AppCase):
+    """Overview | Usage is there only when a licence counted analyses; the figures are the licence's own."""
+    def setUp(self):
+        self.g = self.app.templates.env.globals
+        self.saved = self.g['licence_view'], self.app.licence_view
+
+    def tearDown(self):
+        self.g['licence_view'], self.app.licence_view = self.saved
+
+    def test_no_switch_without_a_licence(self):
+        page = self.client.get('/organization?tab=usage').text
+        self.assertNotIn('orx-sw', page)
+        self.assertIn('orx-top', page)
+
+    def test_the_usage_tab_shows_the_counted_analyses(self):
+        view = lambda: {'used': {'week': 2}, 'limits': {'week': 7}, 'org_name': 'Acme'}
+        self.g['licence_view'] = self.app.licence_view = view
+        self.assertIn('orx-sw', self.client.get('/organization').text)
+        page = self.client.get('/organization?tab=usage').text
+        self.assertIn('<b>2 / 7</b>', page)
+        self.assertNotIn('orx-top', page)

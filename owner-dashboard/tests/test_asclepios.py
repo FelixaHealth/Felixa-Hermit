@@ -297,6 +297,69 @@ class Parts(Base):
         self.assertIn("T", json.loads(marks[2]["content"]))
 
 
+class SharedFromApps(unittest.TestCase):
+    def test_shared_chats_come_in_once_and_leave_when_taken_back(self):
+        d = tempfile.mkdtemp()
+        a, t, A.PATH, TS.PATH = A.PATH, TS.PATH, os.path.join(d, "a.db"), os.path.join(d, "t.db")
+        try:
+            msgs = json.dumps([{"who": "P1", "text": "You said\nyou would."}, {"who": "P2", "text": "I will."}])
+            with TS.db() as c:
+                c.execute("INSERT INTO items(id, source, messages, reader_a, reader_b, a, b, blocks, rank, created) VALUES(?, 'real', ?, '', '', '{}', '{}', '[]', 1, 1)", ("app-" + "a" * 24, msgs))
+            self.assertEqual((A.apps_waiting(), A.add_apps(), A.add_apps(), A.apps_waiting()), (1, 1, 0, 0))
+            self.assertEqual(A.labelled()[-1]["n"], 2)
+            self.assertEqual(A.prune_app(), 0)
+            TS.delete_item("app-" + "a" * 24)
+            self.assertEqual((A.prune_app(), A.labelled()), (1, []))
+        finally:
+            A.PATH, TS.PATH = a, t
+
+
+class Clusters(unittest.TestCase):
+    def test_a_rater_locks_the_messages_then_names_the_pattern_of_each_cluster(self):
+        import asclepios_clusters as C
+        d = tempfile.mkdtemp()
+        old, A.PATH = A.PATH, os.path.join(d, "a.db")
+        try:
+            pid, who = A.add_project("Study"), "r@example.com"
+            A.add_member(pid, who)
+            cid = A.add_chat("c", "P1: a\nP2: b\nP1: c\nP2: d\nP1: e", pid)
+            C.configure(pid, {**C.DEFAULT, "size": 2})
+            self.assertEqual(C.make(pid), 2)
+            self.assertEqual(C.ranges()[cid], "1-2, 3-5")
+            self.assertIsNone(C.next_item(who))                       # the messages come first
+            for n in range(1, 6):
+                A.save_step1(who, cid, n, {k: "n" for k in A.keys_of(cid)}, "", False)
+            self.assertTrue(C.next_item(who)["seal"])
+            self.assertRaises(LookupError, C.save, who, cid, 1, 2, "Repair", "")
+            C.open_chat(who, cid)
+            item = C.next_item(who)
+            self.assertEqual((item["first"], item["last"], len(item["messages"])), (1, 2, 2))
+            self.assertRaises(ValueError, C.save, who, cid, 1, 2, C.OTHER, "")
+            C.save(who, cid, 1, 2, "Repair", "")
+            self.assertRaises(ValueError, C.configure, pid, None)     # started: the setup stays
+            self.assertRaises(ValueError, C.set_ranges, cid, "1-5")
+            C.save(who, cid, 3, 5, C.NONE, "")
+            self.assertIsNone(C.next_item(who))
+            self.assertEqual(C.agreement(who, who)["pct"], 100)
+        finally:
+            A.PATH = old
+
+    def test_flags_make_clusters_only_after_every_rater_finished(self):
+        import asclepios_clusters as C
+        self.assertEqual(C._around([2, 3, 12], 14, 4), [(1, 4), (10, 13)])
+        self.assertEqual(C._every(5, 2), [(1, 2), (3, 5)])
+
+
+class Notes(Base):
+    def test_a_scenario_keeps_its_description_until_it_is_deleted(self):
+        A.describe_scenario("Gaming lobby", "Strangers playing together.")
+        self.assertEqual(A.scenario_notes(), {"Gaming lobby": "Strangers playing together."})
+        with self.assertRaises(ValueError):
+            A.describe_scenario("Nowhere", "x")
+        A.set_scenarios([n for n in A.scenarios() if n != "Gaming lobby"])
+        self.assertEqual(A.scenario_notes(), {})
+
+
 class Datasets(Base):
     def fake(self, licence="cc-by-4.0"):
         rows = [{"row": {"dialogue_id": i // 3, "context": f"You again, Anna {i}", "response": "Please stop."}} for i in range(6)]

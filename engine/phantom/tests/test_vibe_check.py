@@ -1366,14 +1366,14 @@ class Forecast(unittest.TestCase):
 
     def test_trend_health_and_recommendation_agree_at_every_cutoff(self):
         """One change in score was named differently by each of them: a gain of exactly 0.5 points was "Trending upward" in the trend line
-        and "A stable community" in the recommendation, and a gain of 0.3 was "Holding steady" there but "an upward journey" in the health lines."""
+        and "A stable environment" in the recommendation, and a gain of 0.3 was "Holding steady" there but "an upward journey" in the health lines."""
         def lines(diff):
             p = build_progress([snap(1, 5.0, 30, 40, 30), snap(8, round(5.0 + diff, 1), 30, 40, 30)])
             return p['trend']['text'], p['recommendations'][0]['text'], ' '.join(h['text'] for h in p['health'])
 
         for diff, trend, rec, journey in ((2.0, 'Major improvement', 'is rising', True), (0.5, 'Trending upward', 'is rising', True),
-                                          (0.4, 'Holding steady', 'stable community', False), (0.1, 'Holding steady', 'stable community', False),
-                                          (0.0, 'Stable', 'stable community', False), (-0.5, 'Slight dip', 'stable community', False),
+                                          (0.4, 'Holding steady', 'stable environment', False), (0.1, 'Holding steady', 'stable environment', False),
+                                          (0.0, 'Stable', 'stable environment', False), (-0.5, 'Slight dip', 'stable environment', False),
                                           (-0.6, 'Declining', 'dipped', False)):
             t, r, h = lines(diff)
             self.assertIn(trend, t, diff)
@@ -1592,7 +1592,7 @@ class Charts(unittest.TestCase):
 
     def test_colours_are_theme_variables_with_documented_fallbacks(self):
         svg = charts.to_svg(charts.sentiment_bar(1, 1, 1), 'x')
-        for token in ('var(--vc-pos,#1f66bf)', 'var(--vc-neu,#898781)', 'var(--vc-neg,#c93838)'):
+        for token in ('var(--vc-pos,#1f7a3a)', 'var(--vc-neu,#898781)', 'var(--vc-neg,#c93838)'):
             self.assertIn(token, svg)
         self.assertEqual(charts.ROLES['dark']['neu'], '#c3c2b7')
 
@@ -1804,7 +1804,7 @@ class Render(unittest.TestCase):
         for chain in figures:
             self.assertTrue(within(chain, 'vc-keep'), 'a chart stands apart from its heading')
         for chain in page.chains:
-            if chain[-1][0] == 'details':
+            if chain[-1][0] == 'details' and 'vc-i' not in chain[-1][1]:          # the small "i" holds a sentence or two, not a table
                 self.assertFalse(within(chain, 'vc-keep'), 'a fold in a block that cannot be split')
 
     def test_the_flagged_trend_note_names_the_rates_when_the_runs_differ_in_size(self):
@@ -2067,7 +2067,7 @@ class CapsAndStyling(unittest.TestCase):
 
 class SafetySentence(unittest.TestCase):
     """The flagged messages say what to do when one of them describes a real risk, but only when one of them is a threat or hate speech."""
-    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your community's safety process or contact local emergency services."
+    SAFETY = "A model can be wrong. If a message describes a real risk to someone, follow your environment's safety process or contact local emergency services."
 
     def flag(self, kind, severity=9):
         return {'message': 'you will regret this', 'type': kind, 'severity': severity, 'source': 'chat.csv', 'role': None, 'timestamp': None}

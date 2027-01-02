@@ -61,10 +61,10 @@ def test_the_ai_reader_runs_on_the_local_model_and_its_findings_go_through_the_c
     assert "reader" not in base and f["status"] in ("read", "not_read")
 
 
-def test_when_no_window_of_the_reader_works_fem_reads_with_the_word_rules_and_says_so(client, monkeypatch):
+def test_when_no_window_of_the_reader_works_fem_says_the_chat_was_not_read(client, monkeypatch):
     jid = finished(client); _fake_reader(monkeypatch, fail=True)
     f = client.post(f"/api/jobs/{jid}/fem", json={"reader_model": "qwen-test:1b"}).json()["fem"]
-    assert f["status"] == "read" and f["reader_failed"] is True and any("AI reader did not work" in n for n in f["notes"]) and f["analytics"]["messages"] > 0
+    assert f["status"] == "failed" and f["reader_failed"] is True and "did not read this chat" in f["reason"] and f["events"] == []
 
 
 def test_the_reader_needs_a_model_that_is_installed_on_this_computer(client, monkeypatch):

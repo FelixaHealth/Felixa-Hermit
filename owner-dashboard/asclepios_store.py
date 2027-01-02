@@ -43,6 +43,9 @@ def conn():
     CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS sets(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, topic TEXT NOT NULL, questions TEXT NOT NULL, created INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS clusters(chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, first INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY(chat, first, last));
+    CREATE TABLE IF NOT EXISTS step2(email TEXT NOT NULL, chat INTEGER NOT NULL REFERENCES chats(id) ON DELETE CASCADE, first INTEGER NOT NULL, last INTEGER NOT NULL,
+        pattern TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', asked TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(email, chat, first, last));
     CREATE TABLE IF NOT EXISTS work(email TEXT NOT NULL, chat INTEGER NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, secs INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS members(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, email TEXT NOT NULL, PRIMARY KEY(project, email));
     CREATE TABLE IF NOT EXISTS simple(email TEXT PRIMARY KEY);
@@ -59,11 +62,11 @@ def conn():
         c.execute("ALTER TABLE projects ADD COLUMN play INTEGER NOT NULL DEFAULT 0")
     have = {r["name"] for r in c.execute("PRAGMA table_info(projects)")}
     for name, kind in (("qset", "INTEGER NOT NULL DEFAULT -1"), ("frozen", "TEXT NOT NULL DEFAULT ''"), ("signals", "TEXT NOT NULL DEFAULT ''"), ("scenario", "TEXT NOT NULL DEFAULT ''"),
-                       ("skip", "TEXT NOT NULL DEFAULT '[]'"), ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
+                       ("skip", "TEXT NOT NULL DEFAULT '[]'"), ("kind", "TEXT NOT NULL DEFAULT 'research'"), ("source", "TEXT NOT NULL DEFAULT ''"), ("licence", "TEXT NOT NULL DEFAULT ''"), ("cluster", "TEXT NOT NULL DEFAULT ''")):       # -1: the topic decides; frozen: the questions once rating starts
         if name not in have:
             c.execute(f"ALTER TABLE projects ADD COLUMN {name} {kind}")
     have = {r["name"] for r in c.execute("PRAGMA table_info(chats)")}
-    for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''")):
+    for name, kind in (("project", "INTEGER NOT NULL DEFAULT 0"), ("day", "TEXT NOT NULL DEFAULT ''"), ("kind", "TEXT NOT NULL DEFAULT 'text'"), ("env", "TEXT NOT NULL DEFAULT ''"), ("app", "TEXT NOT NULL DEFAULT ''")):
         if name not in have:
             c.execute(f"ALTER TABLE chats ADD COLUMN {name} {kind}")
     return c
@@ -237,6 +240,56 @@ def delete_dataset(pid: int) -> None:
     with db() as c:
         c.execute("DELETE FROM chats WHERE project=?", (pid,))
         c.execute("DELETE FROM projects WHERE id=?", (pid,))
+
+
+# ---- chats shared through the apps: their sharers agreed to training and to invited raters who signed, not to research
+APPS = "apps"
+
+
+def _shared() -> dict:
+    """The masked chats people shared through the apps and have not taken back."""
+    import teach_store as T
+    with T.db() as c:
+        return {r["id"]: json.loads(r["messages"]) for r in c.execute("SELECT id, messages FROM items WHERE id LIKE 'app-%' ORDER BY created, id")}
+
+
+def apps_waiting() -> int:
+    with db() as c:
+        have = {r[0] for r in c.execute("SELECT app FROM chats WHERE app!=''")}
+    return len(set(_shared()) - have)
+
+
+def add_apps() -> int:
+    """Brings the shared chats that are new into one training set of their own, which only the owner rates."""
+    shared, now, added = _shared(), int(time.time()), 0
+    with db() as c:
+        have = {r[0] for r in c.execute("SELECT app FROM chats WHERE app!=''")}
+        row = c.execute("SELECT id FROM projects WHERE source=? AND kind='finetune'", (APPS,)).fetchone()
+        for item, msgs in shared.items():
+            if item in have:
+                continue
+            try:
+                out = parse("\n".join(f"{m['who']}: {' '.join(str(m['text']).split())}" for m in msgs))
+            except (ValueError, KeyError, TypeError):
+                continue
+            if not row:
+                row = (c.execute("INSERT INTO projects(name, created, topic, kind, source, licence) VALUES(?,?,?,?,?,?)", ("Shared from apps", now, "escalation", "finetune", APPS, "Shared for training")).lastrowid,)
+            added += 1
+            c.execute("INSERT INTO chats(title, messages, created, project, day, kind, env, app) VALUES(?,?,?,?,?,?,?,?)", (f"Shared {item[4:10]}", json.dumps(out), now, row[0], "", "text", "Apps", item))
+    return added
+
+
+def prune_app() -> int:
+    """A chat its sharer took back leaves the lab, with its ratings."""
+    with db() as c:
+        mine = {r[0]: r[1] for r in c.execute("SELECT id, app FROM chats WHERE app!=''")}
+    if not mine:
+        return 0
+    kept = _shared()
+    gone = [(cid,) for cid, item in mine.items() if item not in kept]
+    with db() as c:
+        c.executemany("DELETE FROM chats WHERE id=?", gone)
+    return len(gone)
 
 
 # ---- the question library
@@ -580,7 +633,24 @@ def scenarios() -> list:
 def set_scenarios(names) -> None:
     if not isinstance(names, list):
         raise ValueError("Give the scenarios")
-    _put("scenarios", list(dict.fromkeys(n for n in (" ".join(str(x).split())[:60] for x in names) if n))[:100])
+    kept = list(dict.fromkeys(n for n in (" ".join(str(x).split())[:60] for x in names) if n))[:100]
+    _put("scenarios", kept)
+    _put("scenario_notes", {n: t for n, t in scenario_notes().items() if n in kept})
+
+
+def scenario_notes() -> dict:
+    """The owner's own description of each scenario."""
+    return _setting("scenario_notes", {})
+
+
+def describe_scenario(name: str, text: str) -> None:
+    if name not in scenarios():
+        raise ValueError("No such scenario")
+    text = str(text or "").strip()
+    if len(text) > 1500:
+        raise ValueError("That is too long")
+    notes = {n: t for n, t in scenario_notes().items() if n != name}
+    _put("scenario_notes", {**notes, name: text} if text else notes)
 
 
 def set_scenario(pid: int, name: str) -> None:

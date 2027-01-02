@@ -131,6 +131,11 @@ def model_v2(chosen: bool | None = None) -> bool:
     return _switch(chosen, "PTB_MODEL_V2")
 
 
+def first_look_enabled() -> bool:
+    """The early word-rules result sent while the AI is still reading. Off: every result a person gets is the AI's."""
+    return os.environ.get("PTB_FIRST_LOOK") == "1"
+
+
 def phantom_enabled(chosen: bool | None = None) -> bool:
     """The Phantom engine (engine.family "phantom" or "both": the sealed copy of the Phantom app in engine/phantom/, run by engine/phantom_bridge/). OFF by default: a request for it is then refused and nothing else changes.
     `chosen` is a test's own choice; left out, HERMIT_PHANTOM=1 (true, yes or on) switches it on."""

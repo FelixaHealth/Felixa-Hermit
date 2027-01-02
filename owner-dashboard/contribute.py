@@ -445,6 +445,8 @@ def revoke(h) -> None:
                 gone += T.delete_item(item, c)
         c.execute("INSERT INTO contrib_consents(ts, install_id, version, hash, action) VALUES(?,?,?,?,'revoke')", (_now(), iid, inst["terms_version"], inst["terms_hash"]))
     store.audit("contributor:" + iid, "contribute.revoke", None, f"{gone} windows")
+    import asclepios_train
+    asclepios_train.sync()      # the copies the Research Lab holds leave with the chats
     log.info("contribute revoke %s inbox=%d items=%d", iid, waiting, gone)
     _notify(f"Hermit: a person stopped sharing ({iid})",
             f"Time: {_stamp()}\nInstall: {iid}\nTerms version: {inst['terms_version']}\nChats removed from the waiting list: {waiting}\nWindows removed from the queue: {gone}\n\nThis notice holds no personal data.\n", "contribute.revoke",

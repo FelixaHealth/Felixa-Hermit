@@ -172,3 +172,47 @@ def test_reader_output_becomes_candidates_and_a_bad_answer_is_none_not_calm():
     from ptb_app import felixa_fem
     r2 = felixa_fem.analyze([{k: v for k, v in m.items()} for m in [{"n": i, "message_id": f"M{i}", "speaker": s, "text": t, "t": 1000.0 + 60 * i} for i, s, t in rows]], parse_reader_output(json.dumps({"findings": [{"n": 99, "signs": ["3"], "strength": 3, "stance": "endorsed", "target": "A"}]})))
     assert r2["events"] == [] and any("left out" in n for n in r2["notes"])                                  # a message number the chat does not have is dropped by the checker
+
+
+# ---- a flag names its target by name; the candidates use the run's pseudonyms ----
+def named(rows):
+    """[(writer name, text)] as pipeline.prepare shapes it: the name and the pseudonym of the run."""
+    who = list(dict.fromkeys(w for w, _ in rows))
+    return [{"i": n, "speaker": w, "label": f"P{who.index(w) + 1}", "text": t, "src_id": f"M{n}", "t": 1000.0 + 60 * n} for n, (w, t) in enumerate(rows, 1)]
+
+
+def flag(behaviour, target, *ns):
+    return {"behaviour": {"id": behaviour}, "target": target, "risk": {"level": 3}, "evidence": [{"n": n} for n in ns]}
+
+
+def flagged(res):
+    return sorted(e["n"] for e in res["events"] if "flags" in e.get("sources", []) and e["kind"] == "harm")
+
+
+OFFICE = [("Sana", "The printer queue is stuck again."), ("Tomas", "I restarted it this morning."),
+          ("Sana", "Can we please keep this friendly."), ("Lee", "Maybe learn to do your job, Sana.")]
+
+
+def test_the_targets_own_message_is_never_read_as_the_attack_on_them():
+    res = run(named(OFFICE), [flag("M05", "Sana", 3, 4)])          # the flag lists the plea and the attack on the writer of the plea
+    assert counted(res, 3) is None, res["events"]
+    assert counted(res, 4) and "ESC-02" in counted(res, 4)["codes"] and counted(res, 4)["target"] == "P1", res["events"]
+
+
+def test_a_third_writers_message_in_the_same_flag_is_still_read():
+    rows = OFFICE[:2] + [("Tomas", "Sana cannot even work a printer."), ("Lee", "Maybe learn to do your job, Sana.")]
+    res = run(named(rows), [flag("M05", "Sana", 3, 4)])
+    assert counted(res, 3) and counted(res, 4), res["events"]
+
+
+def test_a_flag_that_lists_only_the_targets_message_keeps_it():
+    res = run(named(OFFICE), [flag("M05", "Sana", 3)])             # nothing else is listed, so the engine's finding is not thrown away
+    assert counted(res, 3), res["events"]
+
+
+def test_live_reading_leaves_the_targets_own_message_out_too():
+    live = fa.Live()
+    rows = named(OFFICE)
+    for m in rows[:-1]: live.add(m)
+    live.add(rows[-1], [flag("M05", "Sana", 3, 4)])
+    assert [c["n"] for c in live.flag] == [4] and live.flag[0]["target"] == "P1"
