@@ -737,6 +737,11 @@ class AccessLists(Base):
         js = read("maccess.js")
         for need in ('if (OPEN === r.id && !r.standalone && r.o) location.href = "organization.html?org="', 'el("button", "mx-chip mx-xp", "Close")'): self.assertIn(need, js, need)
 
+    def test_the_account_card_has_one_click_actions_and_the_billing_window_is_not_folded_twice(self):
+        js = read("maccess.js")
+        for need in ("actionKeys(ak, ap, r, false, accountList(r))", 'short: "Edit", direct: true', 'short: "Testing"', 'short: "Remove"', 'okeys okeys-a', 'extra(r, det, "payments"); box.append(ov, det)'): self.assertIn(need, js, need)
+        self.assertNotIn('"Billing window"', js)
+
     def test_the_invoice_waits_for_an_account_set_up_in_the_same_currency(self):
         js = read("billing.js")
         for need in ("org.currency !== S.cur", "body.vip_currency = S.vipCur"): self.assertIn(need, js, need)

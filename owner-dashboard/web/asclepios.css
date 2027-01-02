@@ -86,7 +86,13 @@ h3.cap{font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;c
 .face .open{min-width:0}
 .face .open.row{display:flex;gap:10px}
 .face .b{min-height:36px;min-width:36px}
-select.move{width:auto;max-width:9.5em;height:36px;flex:none}
+.targets{gap:6px;flex-wrap:wrap}
+.targets.drops{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0}
+.target{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1 1 66px;min-width:66px;max-width:96px;padding:6px;border:1px solid rgba(128,110,60,.25);border-radius:12px;font-size:12px;font-weight:600}
+button.target{height:auto}
+.target span:last-child{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;text-align:center;overflow-wrap:anywhere;white-space:normal}
+.target.over{border:2px solid #f7a21b;background:rgba(247,162,27,.22);transform:scale(1.06)}
+[data-list=chats] .sw.lifted{pointer-events:none;position:relative;z-index:9;opacity:.9}
 .chip{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:32px;height:30px;border-radius:10px;font:800 12px var(--body);color:var(--on,#fffdf6);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 66%,#fff),var(--c) 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 color-mix(in srgb,var(--c) 64%,#000)}
 .label{align-self:flex-start;border-radius:9px;padding:4px 11px;margin:6px 0 7px;font:800 12px var(--body);color:var(--on,#fffdf6);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 66%,#fff),var(--c) 62%);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 64%,#000)}
 .family{display:flex;flex-direction:column;border-radius:17px;padding:3px 7px 5px;margin-bottom:6px;background:color-mix(in srgb,var(--c) 15%,var(--card));border:1px solid color-mix(in srgb,var(--c) 40%,var(--card));box-shadow:0 4px 0 color-mix(in srgb,var(--c) 40%,var(--line))}
@@ -102,6 +108,9 @@ select.move{width:auto;max-width:9.5em;height:36px;flex:none}
 .switch.on{background:linear-gradient(#ffbc4d,#f7a21b);border-color:#b97600;justify-content:flex-end}
 .switch:disabled{opacity:.45;cursor:default}
 .addbox{border:1px dashed #d8b64a;border-radius:13px;padding:6px}
+.addbox.over{border:2px solid #f7a21b;background:rgba(247,162,27,.18)}
+.store .mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:linear-gradient(#ffb93f,#f7a21b);color:#2b1a00;box-shadow:0 3px 0 #b87708}
+.store:not(.addbox){border:1px solid rgba(128,110,60,.25);border-radius:13px;padding:6px}
 .panel{flex:none;border-radius:17px;padding:10px 14px;background:linear-gradient(var(--card),color-mix(in srgb,var(--card) 60%,var(--bg2)));border:1px solid var(--line);box-shadow:0 4px 0 color-mix(in srgb,#b08a2e 30%,var(--line)),0 12px 18px -14px rgba(90,60,10,.6)}
 .panel h3{font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .panel .big{display:block;font:800 40px/1.1 var(--body)}
@@ -146,6 +155,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 ul.def li.not{list-style:"✕  ";color:#a53416;font-weight:600}
 :root[data-theme="dark"] ul.def li.not{color:#ff9a7d}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) ul.def li.not{color:#ff9a7d}}
+fieldset.ro{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:inherit}
+fieldset.ro .trash,fieldset.ro .grip,.collab [data-act=newlink],.collab [data-act=unsent],.collab [data-act=train],.collab [data-act=newq],.collab [data-act=editq],.collab [data-act=lockq],.collab [data-act=plock],.collab [data-act=addscen],.collab #scen,.collab .family .trash,.collab .family .grip,.collab [data-list=scenarios] .trash,.collab [data-list=scenarios] .grip,.collab.view .trash{display:none}
+#ntext{min-height:0}
+.sub.note{white-space:pre-wrap;overflow-wrap:anywhere}
 .filen{font-weight:700;font-size:14px}
 .rule{width:1px;align-self:stretch;margin:6px 2px;background:var(--line)}
 a.b{display:inline-flex;align-items:center;justify-content:center;flex:none}

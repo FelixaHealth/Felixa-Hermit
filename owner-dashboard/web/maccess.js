@@ -207,11 +207,11 @@
   function accountList(r) {                                           // what the owner may still do to the account itself, apart from billing
     if (r.standalone) return [];
     const o = r.o, again = async () => { await load(); }, rows = [];
-    const add = (ic, label, sub, cls, run, extra) => rows.push({ ic, label, sub, cls: cls || "", run, extra, key: label });
-    add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); });
-    if ((o.product || "hermit") === "hermit") add(IC.flask, "Testing", o.testing ? "On: this account tests and trains, and may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Off" : "On", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing });
-    add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back));
-    if (!r.ownerOrg) add(IC.trash, "Remove", r.needs.some((n) => n.kind === "removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", r.needs.some((n) => n.kind === "removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back));
+    const add = (ic, label, sub, cls, run, extra, opt) => rows.push({ ic, label, sub, cls: cls || "", run, extra, key: label, ...(opt || {}) });
+    add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); }, null, { short: "Edit", direct: true });
+    if ((o.product || "hermit") === "hermit") add(IC.flask, "Testing", o.testing ? "On: this account tests and trains, and may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Off" : "On", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing }, { short: "Testing" });
+    add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back), null, { short: r.archived ? "Restore" : "Archive" });
+    if (!r.ownerOrg) add(IC.trash, "Remove", r.needs.some((n) => n.kind === "removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", r.needs.some((n) => n.kind === "removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back), null, { short: "Remove" });
     return rows;
   }
   function accountCard(r) {
@@ -225,9 +225,9 @@
     if (!r.standalone) { const dv = el("div", "mx-pane"); box.append(dv); extra(r, dv, "devices"); }          // the devices and the manual code live here: a person gets in with a code by themselves
     return box;
   }
-  function actionKeys(keys, panel, r, link) {
+  function actionKeys(keys, panel, r, link, only) {
     keys.textContent = ""; panel.textContent = ""; panel.hidden = true;
-    const list = actionList(r); if (!list.length) return;
+    const list = only || actionList(r); if (!list.length) return;
     if (link) list.unshift({ ic: IC.open, label: "Open the folder", sub: "The full page of this account", cls: "", key: "Open the folder", run: () => { location.href = "organization.html?org=" + encodeURIComponent(r.o.org_id); }, short: "Open", direct: true });
     const frame = el("div", "mx-ak"), tiles = new Map(); let cur = null, defOnly = false;
     const close = () => { cur = null; panel.textContent = ""; panel.hidden = true; mark(); };
@@ -580,10 +580,7 @@
     ov.append(host, g);
     get("api/license/admin/ledger?org_id=" + enc(r.id)).then((lg) => { bal.textContent = lg.balance_cents > 0 ? "owed " + money(lg.balance_cents, lg.currency || o.currency) : "paid up"; }).catch(() => { bal.textContent = "–"; });
     if (!full) { box.append(ov); return box; }                                                   // on the swipe card: the overview only; its full window is on the account's page
-    const more = el("button", "mx-foldh mx-bmore"); more.type = "button"; const cv = el("span", "mx-foldc"); cv.append(icon("M6 9l6 6 6-6")); more.append(el("b", "", "Billing window"), cv);
-    let built = false; const set = (open) => { det.hidden = !open; more.setAttribute("aria-expanded", String(open)); more.classList.toggle("open", open); FOLDOPEN[key] = open; if (open && !built) { built = true; extra(r, det, "payments"); } };
-    more.addEventListener("click", () => set(det.hidden)); set(FOLDOPEN[key] !== false);
-    box.append(ov, more, det); box.expand = () => set(true); return box;
+    extra(r, det, "payments"); box.append(ov, det); return box;                                // the billing window is right there, not folded again
   }
   /* the whole account on its own page: its facts, then a fold for each aspect, the billing window open */
   function fullPage(r, facts) {
@@ -609,7 +606,8 @@
     const expand = (hash) => { const b = el("button", "mx-chip mx-xp", "All details"); b.type = "button"; b.title = "The whole page of this account"; b.addEventListener("click", () => { location.href = "organization.html?org=" + enc(r.o.org_id) + (hash ? "#" + hash : ""); }); return b; };
     const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };
     const prodPane = el("div", "mx-pane"); extra(r, prodPane, "products");
-    const defs = [["Account", "account", (c) => c.append(facts)], ["Products", "products", (c) => c.append(prodPane)], ["Billing", "payments", (c) => c.append(billingCard(r, false))]];
+    const ak = el("div", "okeys okeys-a"), ap = el("div", "oacard"); ap.hidden = true; actionKeys(ak, ap, r, false, accountList(r));
+    const defs = [["Account", "account", (c) => c.append(ak, ap, facts)], ["Products", "products", (c) => c.append(prodPane)], ["Billing", "payments", (c) => c.append(billingCard(r, false))]];
     const tabs = defs.map(([label, hash, fillCard], i) => {
       const card = el("section", "mx-card"); card.setAttribute("aria-label", label); fillCard(card); { const xr = el("div", "mx-xrow"); { const cl = el("button", "mx-chip mx-xp", "Close"); cl.type = "button"; cl.title = "Close this account"; cl.addEventListener("click", () => toggle(r)); xr.append(cl); } xr.append(expand(hash === "account" ? "" : hash)); card.append(xr); }
       cards.push(card); track.append(card);
