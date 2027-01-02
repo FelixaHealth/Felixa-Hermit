@@ -182,3 +182,7 @@ html.mx-dark .mx-ar{background:linear-gradient(180deg,#221c12,#17140f);box-shado
 .mx-at small{white-space:normal!important}
 .oacard{margin:8px 0}.oacard[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.mx-i.urg{animation:none}}
+
+/* an open account shows its keys in the card, so the row of icons at the name steps aside */
+.mx-r.open .mx-row .mx-acts{display:none}
+.mx-d>.okeys{margin:10px 0 0}
