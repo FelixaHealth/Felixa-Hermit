@@ -211,3 +211,4 @@ html.mx-dark .mx-kt.go .mx-kb{color:#3ecf8e}html.mx-dark .mx-kt.bad .mx-kb{color
 .mx-r.open .mx-row{align-items:flex-start;padding:10px 10px 6px 12px}.mx-r.open .mx-name{flex:1 1 auto;min-width:0}.mx-r.open .mx-t{min-width:0}.mx-r.open .mx-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .mx-d{padding-top:0}.mx-d>.oacard{margin:0 0 6px}.mx-r.open .oacard{margin:0}
 .mx-form{gap:6px}.mx-fl{margin:0}.mx-fl span{font-size:12.5px}.mx-form input,.mx-form select,.mx-form textarea{min-height:40px}
+.mx-foldh small:empty{display:none}
