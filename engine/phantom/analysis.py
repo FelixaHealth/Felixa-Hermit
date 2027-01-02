@@ -225,7 +225,10 @@ Return JSON only:
  "confidence":"LOW|MODERATE|HIGH",
  "confidence_reason":"..."
 }
-Recommendations should be specific, practical, and connected to the stated goal. If evidence cannot support a conclusion, say what additional evidence is needed."""
+Recommendations should be specific, practical, and connected to the stated goal.
+Write for the leaders of the organization that ordered this report. Guide them in bringing out the best in their people and keeping them safe, so that productivity, retention and revenue can grow. Treat those as aims, never as measured results, and promise no figure. Say why each step matters for the organization's people, and never call anything a hypothesis.
+"working" lists strengths seen in the messages that the organization can build on. Every recommendation is something its leaders can do with their people.
+Never mention data fields, missing goals or context, metric names or definitions, sample size, coverage, raters, confidence, validation, software, or how any analysis or system could be improved. Write plain language with no abbreviations."""
 
 
 def generate_guidance(aid, call=None, coverage=None):

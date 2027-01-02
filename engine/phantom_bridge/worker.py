@@ -98,6 +98,7 @@ def main(argv) -> int:
         fields = {"vibe_sensitivity": opts.get("sensitivity") or "medium"}
         if opts.get("volume") is not None:
             fields["check_volume"] = int(opts["volume"])
+        fields["goal_text"] = "Bring out the best in people, keep them safe, and increase productivity, retention and revenue."
         store.update_analysis(aid, **fields)
         store.add_units(aid, run["units"], "PASTE")
         jid = store.create_job(aid, "full")

@@ -37,6 +37,7 @@ def build(end):
         time.sleep(1)
     ph = (j.get("result") or {}).get("phantom") or {}
     assert j["state"] == "done" and ph.get("status") == "complete", "Phantom did not finish: %s" % (ph.get("message") or j.get("error"))
+    assert ph.get("pages_base"), "no pages: %s" % {k: v for k, v in ph.items() if k in ("status", "message", "pages_error", "pages")}
     base = ph["pages_base"]
 
     pages, q = {}, collections.deque(["results"])
