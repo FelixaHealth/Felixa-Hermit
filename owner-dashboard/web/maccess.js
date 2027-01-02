@@ -30,7 +30,7 @@
   let ROWS = [], FILTER = "all", LIST = "orgs", OPEN = null, TAB = "usage", UNIT = "day", KEYS = null, LOADED = false, BUSY = false, NEED = 0, NOTE = "", PAGE = 0, PRODUCTS = {}, GO = null, REQS = [], FOLDOPEN = {}, WANT = "", WANTF = "", ORGSTAT = { total: 0, active: 0, by: {} };
 
   /* what asks for the owner: the Master lists it (and mails it again until it is marked done); new customers, devices and wishes come from the news */
-  const NEEDKIND = { request: { ic: "inbox", card: "info" }, setup: { ic: "setup", card: "info" }, ending: { ic: "clock", card: "plan", orange: true }, unpaid: { ic: "coin", card: "payments", orange: true }, removal: { ic: "out", card: "info", orange: true }, keyreq: { ic: "key", card: "keys" } };
+  const NEEDKIND = { request: { ic: "inbox", card: "info" }, setup: { ic: "setup", card: "info" }, ending: { ic: "clock", card: "payments", orange: true }, unpaid: { ic: "coin", card: "payments", orange: true }, removal: { ic: "out", card: "info", orange: true }, keyreq: { ic: "key", card: "keys" } };
   function needsOf(r, ctx) {                                  // small lights: [{ic, text, hot, urg, orange, kind, token, card}]; urg = approval, extension, money, smooth running
     const n = [];
     if (r.standalone) { if (r.pending) n.push({ ic: "inbox", text: "Request to approve", hot: true, urg: true, kind: "request", token: r.req && r.req.id }); return n; }
@@ -194,6 +194,12 @@
         no.addEventListener("click", (e) => { e.stopPropagation(); back(); }); host.append(sel, yes, no);
       }, null, { short: paid ? "Renew" : "Activate" });
     }
+    if (!r.ownerOrg) add(IC.coin, "Record a Decipher purchase", (o.decipher_qty ? "Bought " + o.decipher_qty + (o.decipher_qty === 1 ? " time" : " times") + ". " : "") + "Quantity and amount are kept on record and reach the invoice", "", (host, back) => {
+      host.textContent = ""; const q = el("input", "mx-psel"), am = el("input", "mx-psel"); q.type = am.type = "number"; q.min = "1"; q.step = "1"; q.value = "1"; am.min = "0"; am.step = "0.01"; am.placeholder = "Amount"; q.setAttribute("aria-label", "Quantity"); am.setAttribute("aria-label", "Amount");
+      const yes = el("button", "mx-conf yes", "Record"), no = el("button", "mx-conf", "Cancel"); yes.type = no.type = "button";
+      yes.addEventListener("click", async (e) => { e.stopPropagation(); const n = parseInt(q.value, 10); if (!(n >= 1)) { q.focus(); return; } yes.disabled = true; yes.textContent = "…"; try { const body = { org_id: o.org_id, qty: n }; if (am.value !== "") body.amount_cents = Math.round(parseFloat(am.value) * 100); await post("api/purchases", body); await again(); } catch (er) { yes.textContent = "Could not"; setTimeout(back, 1800); } });
+      no.addEventListener("click", (e) => { e.stopPropagation(); back(); }); host.append(q, am, yes, no);
+    }, null, { short: "Decipher" });
     if (!r.ownerOrg || o.suspended) add(o.suspended ? IC.play : IC.pause, o.suspended ? "Resume access" : "Pause access", o.suspended ? "Paused: every device is locked" : "Every device locks at its next check", o.suspended ? "need" : "", (host, back) => ask(host, o.suspended ? "Resume" : "Pause", async () => { await post("api/license/admin/set", { org_id: o.org_id, suspended: !o.suspended }); await again(); }, back), null, { short: o.suspended ? "Resume" : "Pause" });
     if (o.state === "trial") add(IC.clock, "Trial +7 days", o.trial_ends ? "Ends " + day(o.trial_ends) : "Gives the trial seven more days", has("ending") ? "need" : "", (host, back) => ask(host, "Extend", async () => { await post("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }); await again(); }, back), null, { short: "Trial +7" });
     return rows;
@@ -203,19 +209,20 @@
     const o = r.o, again = async () => { await load(); }, rows = [];
     const add = (ic, label, sub, cls, run, extra) => rows.push({ ic, label, sub, cls: cls || "", run, extra, key: label });
     add(IC.edit, "Edit", "Name, e-mail and region", "", () => { const eo = { id: o.org_id, name: o.org_name, contact_email: o.contact_email, region: o.region, personal: r.personal }; if (window.editDialog) window.editDialog(eo); else editBox(eo); });
-    if ((o.product || "hermit") === "hermit") add(IC.flask, "Login AI", o.testing ? "On: people may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing });
+    if ((o.product || "hermit") === "hermit") add(IC.flask, "Testing", o.testing ? "On: this account tests and trains, and may pick the Claude or OpenAI login in the app" : "Off: the Claude and OpenAI login are not offered", "", (host, back) => ask(host, o.testing ? "Switch off" : "Switch on", async () => { await post("api/orgs/" + encodeURIComponent(o.org_id) + "/appaccess", { action: "testing", on: !o.testing }); await again(); }, back), { sw: !!o.testing });
     add(IC.box, r.archived ? "Take out of the archive" : "Archive", r.archived ? "It is hidden from the list" : "Hides it from the list; nothing is deleted", r.archived ? "need" : "", (host, back) => ask(host, r.archived ? "Restore" : "Archive", async () => { await post("api/license/admin/archive-org", { org_id: o.org_id, archive: !r.archived }); await again(); }, back));
     if (!r.ownerOrg) add(IC.trash, "Remove", r.needs.some((n) => n.kind === "removal") ? "Asks to be removed" : "Locks it for good; it can be brought back", r.needs.some((n) => n.kind === "removal") ? "urg bad" : "bad", (host, back) => ask(host, "Remove", async () => { await post("api/license/admin/remove-org", { org_id: o.org_id, confirm_name: o.org_name }); window.dispatchEvent(new CustomEvent("felixa-org-removed", { detail: { id: o.org_id } })); location.href = "./#access"; }, back));
     return rows;
   }
   function accountCard(r) {
-    const box = el("div", "mx-form"); box.append(cardTop("Account"));
+    const box = el("div", "mx-form");
     for (const d of accountList(r)) {
       const row = el("div", "mx-ar " + d.cls), b = el("button", "mx-ab"); b.type = "button";
       const ic = el("span", "mx-aic"); ic.append(icon(d.ic)); const tx = el("span", "mx-at"); tx.append(el("b", "", d.label), el("small", "", d.sub)); b.append(ic, tx);
       const host = el("span", "mx-ah"), back = () => { host.textContent = ""; if (d.extra && "sw" in d.extra) host.append(swOf(d.extra.sw)); };
       back(); b.addEventListener("click", () => { if (!host.querySelector(".mx-conf")) d.run(host, back, row); }); row.append(b, host); box.append(row);
     }
+    if (!r.standalone) { const dv = el("div", "mx-pane"); box.append(dv); extra(r, dv, "devices"); }          // the devices and the manual code live here: a person gets in with a code by themselves
     return box;
   }
   function actionKeys(keys, panel, r, link) {
@@ -360,7 +367,7 @@
   const FLABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
   const PERIODS = [["", "not set"], ["once", "per report"], ["month", "monthly"], ["year", "yearly"]];
   const PENAME = { claude_login: "Claude login", openai_login: "OpenAI login", ollama: "Ollama (local models)", claude: "Claude key (cloud reader)" };
-  const CARDS = [["info", "Info"], ["plan", "Plan"], ["payments", "Billing"], ["reader", "Reader"], ["products", "Products"], ["decipher", "Decipher"], ["usage", "Usage"], ["activity", "Activity"], ["devices", "Devices"], ["account", "Account"], ["keys", "Keys"], ["people", "People"], ["requests", "Requests"], ["email", "Email"], ["notes", "Notes"]];
+  const CARDS = [["info", "Info"], ["payments", "Billing"], ["reader", "Reader"], ["products", "Products"], ["account", "Account"], ["keys", "Keys"], ["people", "People"], ["email", "Email"], ["notes", "Notes"]];
   const FILLED = new Set(["usage", "activity", "keys"]), CUSTOM = {};      // CUSTOM: cards a page adds to the row of cards (the folder adds its dates)
   const cardTop = (title) => { const t = el("div", "mx-ctop"); t.append(ibtn(IC.back, "Back to the account", "mx-back", () => { if (GO) GO("info"); }), el("b", "", title)); return t; };
   const field = (label, ctl) => { const l = el("label", "mx-fl"); l.append(el("span", "", label), ctl); return l; };
@@ -375,7 +382,7 @@
   }
   const curSel = (v) => { const s = el("select"); for (const c of [...new Set(["USD", "CAD", "EUR", v])]) { const op = el("option", "", c); op.value = c; s.append(op); } s.value = v; return s; };      // the three currencies; one already set stays
   const bad = (msg, t) => { msg.textContent = t; msg.className = "mx-msg bad"; msg.hidden = false; return null; };
-  function planCard(r) {
+  function planForm(r) {
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
     const plan = el("select"); for (const [v, t] of [["", "Keep the current plan"]].concat(PLANS)) { const op = el("option", "", t); op.value = v; plan.append(op); }
     const trial = inp("number", 14, { min: "1", max: "3650" }), price = inp("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01" }), cur = curSel(o.currency || "USD");
@@ -383,7 +390,7 @@
     const note = el("textarea"); note.rows = 2; note.maxLength = 500; note.value = o.pay_note || ""; note.placeholder = "Shown to the customer on the locked screen";
     const tf = field("Trial days", trial), pf = field("Per", per); tf.hidden = true;
     plan.addEventListener("change", () => { tf.hidden = plan.value !== "trial"; pf.hidden = !!plan.value; });
-    const g = el("div", "mx-fg"); g.append(field("Price", price), field("Currency", cur)); box.append(cardTop("Plan"), field("Plan", plan), tf, g, pf, field("How to pay", note), msg);
+    const g = el("div", "mx-fg"); g.append(field("Price", price), field("Currency", cur)); box.append(field("Plan", plan), tf, g, pf, field("How to pay", note), msg);
     box.append(saveRow(r, msg, (m2) => {
       const body = {};
       if (plan.value) { body.plan = plan.value; if (plan.value === "trial") { const td = parseInt(trial.value, 10); if (!(td >= 1 && td <= 3650)) return bad(m2, "Trial days: a whole number from 1 to 3650."); body.trial_days = td; } }
@@ -419,7 +426,7 @@
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true; const L = o.limits || {}, U = o.used || {}, ins = {};
     const g = el("div", "mx-fg3");
     for (const [k, t] of [["week", "Per 7 days"], ["month", "Per 30 days"], ["year", "Per 365 days"]]) { ins[k] = inp("number", L[k] == null ? "" : L[k], { min: "0", step: "1", placeholder: "no cap" }); g.append(field(t + " · used " + (U[k] || 0), ins[k])); }
-    box.append(el("h3", "mx-ctitle", "Reports included"), g, msg);
+    box.append(g, msg);
     box.append(saveRow(r, msg, (m2) => {
       const lim = {}; for (const k of Object.keys(ins)) { const v = ins[k].value === "" ? null : parseInt(ins[k].value, 10); if (v !== null && !(v >= 0)) return bad(m2, "A cap is a whole number or empty."); if (v !== (L[k] == null ? null : L[k])) lim[k] = v; }
       return Object.keys(lim).length ? { limits: lim } : bad(m2, "Nothing changed.");
@@ -495,7 +502,8 @@
             const L = ["Invoice for " + o.org_name, ""]; for (const [lab, c, cu] of lines) L.push(lab + ": " + money(c, cu)); L.push(""); for (const [cu, c] of Object.entries(tot)) L.push("Total " + cu + ": " + money(c, cu)); L.push("", "The Felixa team");
             await post("api/license/admin/mail", { org_id: r.id, to, subject: "Invoice from Felixa", body: L.join("\n") });
           }, false, "Invoice sent."));
-          pane.append(inv, limitsForm(r)); }
+          const plw = (PLANS.find((x) => x[0] === (o.state === "trial" ? "trial" : o.price_period === "year" ? "year" : o.price_period === "once" ? "once" : "days30")) || ["", ""])[1];
+          pane.append(inv, fold(r, "Plan", plw, planForm(r)), fold(r, "Reports included", o.limits && o.limits.month != null ? o.used.month + "/" + o.limits.month : "", limitsForm(r))); }
         const top = rowK("Balance", owed ? "An open amount" : ""); top.append(el("span", "mx-pill " + (owed ? "" : "ok"), owed ? "owed " + money(lg.balance_cents, cur) : "paid up")); pane.append(top);
         const kind = el("select"); for (const [v, t] of [["payment", "Payment received"], ["charge", "Charge"], ["fee", "Fee"]]) { const op = el("option", "", t); op.value = v; kind.append(op); }
         const amt = inp("number", "", { min: "0.01", step: "0.01", placeholder: "Amount" }), lbl = inp("text", "", { maxLength: 120, placeholder: "What it is for" }), ext = inp("number", "", { min: "1", step: "1", placeholder: "Days" });
@@ -505,6 +513,10 @@
           const body = { org_id: r.id, kind: kind.value, amount_cents: cents, label: lbl.value.trim() }; if (kind.value === "payment" && ext.value) body.extend_paid_days = parseInt(ext.value, 10);
           await post("api/license/admin/ledger", body);
         }, true, "Recorded."));
+        try {                                                                  // what was bought on its own (Decipher), so the invoice above can be checked
+          const all = await get("api/price?days=30"), mineP = (all.purchases || []).filter((q) => q.org_id === r.id).slice(0, 12);
+          if (mineP.length) { const pl2 = el("div"); for (const x of mineP) { const row = rowK(day(x.ts), x.note || "Decipher"); row.append(el("span", "mx-sub", "× " + x.qty + (x.amount_cents ? " · " + money(x.amount_cents, o.currency || "USD") : ""))); pl2.append(row); } pane.append(fold(r, "Decipher purchases", mineP.length, pl2)); }
+        } catch (e) { /* the list stays out */ }
         { const ll = el("div"); for (const e of lg.entries.slice(0, 8)) { const row = rowK(e.label, day(e.ts) + " · " + (kindWord[e.kind] || e.kind)); row.append(el("span", "mx-sub", money(e.amount_cents, cur))); ll.append(row); } if (lg.entries.length) pane.append(fold(r, "Entries", Math.min(8, lg.entries.length), ll)); }
       } else if (tab === "products") {
         /* the products: the same rows as the folder page, each folds open and has one switch */
@@ -527,21 +539,6 @@
       } else if (tab === "notes") {
         const d = await get("api/license/admin/note?org_id=" + enc(r.id)), t = el("textarea"); t.rows = 6; t.maxLength = 2000; t.value = d.note || ""; t.placeholder = "Only you see this note";
         pane.append(field("Note", t), askBtn("need", "Save", "Save", () => post("api/license/admin/note", { org_id: r.id, note: t.value }), false, "Note saved."));
-      } else if (tab === "decipher") {
-        /* Decipher is bought on its own: what this account holds, one place to record a purchase, and the purchases so far */
-        const n = o.decipher_qty || 0, top = rowK("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet"); top.append(el("span", "mx-pill " + (n ? "ok" : "off"), n ? "on" : "off")); pane.append(top);
-        const qty = inp("number", "1", { min: "1", step: "1" }), amt = inp("number", "", { min: "0", step: "0.01" }), note = inp("text", "", { maxLength: 120 });
-        const g = el("div", "mx-fg3 mx-fgd"); g.append(field("Quantity", qty), field("Amount", amt), field("Note", note)); pane.append(g);
-        pane.append(askBtn(n ? "" : "need", "Record", "Record", async () => {
-          const q = parseInt(qty.value, 10); if (!(q >= 1)) throw new Error("Give a quantity.");
-          const body = { org_id: r.id, qty: q, note: note.value.trim() }; if (amt.value !== "") body.amount_cents = Math.round(parseFloat(amt.value) * 100);
-          await post("api/purchases", body);
-        }, true, "Recorded."));
-        try {
-          const all = await get("api/price?days=30");
-          const mineP = (all.purchases || []).filter((q) => q.org_id === r.id).slice(0, 12), pl2 = el("div"); for (const x of mineP) { const row = rowK(day(x.ts), x.note || ""); row.append(el("span", "mx-sub", "× " + x.qty + (x.amount_cents ? " · " + money(x.amount_cents, o.currency || "USD") : ""))); pl2.append(row); } if (mineP.length) pane.append(fold(r, "Purchases", mineP.length, pl2));
-        } catch (e) { if (e.message !== "signed out") pane.append(el("p", "note", "Could not load this.")); }
-        pane.append(msg);
       } else if (tab === "email") {
         const d = await get("api/license/admin/mail?org_id=" + enc(r.id));
         if (!d.to.length) { pane.append(el("p", "note", "This account has no e-mail address yet.")); }
@@ -559,7 +556,7 @@
   }
   function pager(r, facts) {
     const wrap = el("div", "mx-pager"), nav = el("div", "mx-pgn"), track = el("div", "mx-pg"), cards = [];
-    const panes = { info: facts, plan: planCard(r), reader: readerCard(r), account: accountCard(r) };
+    const panes = { info: facts, reader: readerCard(r), account: accountCard(r) };
     const prev = el("button", "mx-pa"), next = el("button", "mx-pa"), box = el("span", "mx-sel"), sel = el("select", "mx-filter mx-pcs");
     prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous card"); next.setAttribute("aria-label", "Next card"); prev.title = "Previous"; next.title = "Next"; prev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; next.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
     const needOf = (k) => { const need = r.needs.filter((n) => n.card === k); return need.length ? (need.some((n) => n.urg) ? "urg" : "need") : ""; };
@@ -572,7 +569,7 @@
     box.append(sel); nav.append(prev, box, next);
     const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(CARDS.length - 1, i)) * track.clientWidth, behavior: "smooth" });
     prev.addEventListener("click", () => go(PAGE - 1)); next.addEventListener("click", () => go(PAGE + 1)); sel.addEventListener("change", () => go(+sel.value));
-    GO = (key) => { const i = CARDS.findIndex((c) => c[0] === key); if (i >= 0) go(i); };
+    GO = (key) => { key = { plan: "payments", devices: "account", decipher: "products" }[key] || key; const i = CARDS.findIndex((c) => c[0] === key); if (i >= 0) go(i); };
     const fit = () => { const c = cards[PAGE]; if (c) track.style.height = c.offsetHeight + "px"; };
     const mark = () => {
       CARDS.forEach(([k, label], i) => { const o = sel.options[i]; const n = needOf(k); o.textContent = (n ? "● " : "") + label; });
@@ -602,11 +599,14 @@
     const feats = Object.entries(o.features || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k);
     const wiz = r.personal && o.profile && o.profile.plan === "personal" ? Object.entries(o.wizard || {}).filter(([, v]) => v).map(([k]) => FEAT[k] || k) : null;
     const shown = wiz || feats, fv = el("span", "mx-pills"); shown.slice(0, 2).forEach((f) => fv.append(el("span", "mx-pill", f))); if (shown.length > 2) { const m = el("span", "mx-pill", "+" + (shown.length - 2)); m.title = shown.slice(2).join(", "); fv.append(m); }
-    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "devices"), fact("Reader", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
-      fact("Reports", String(o.reports_total) + (o.limits.month != null ? " · " + o.used.month + "/" + o.limits.month + " this month" : " · " + o.used.month + " this month"), "usage"),
-      fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "plan"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : ""), "devices"), fact("Apps", r.apps.join(" · "), "products"));
+    g.append(fact("E-mail", o.contact_email || "–", "email"), fact("Activated", o.first_seen ? day(o.first_seen) : "Not yet", "account"), fact("Reader", (String(o.engine).split(",").map((k) => ENGINE[k] || k).join(", ")) || "–", "reader"), fact("Features", shown.length ? fv : "None", "products"),
+      fact("Reports", String(o.reports_total) + (o.limits.month != null ? " · " + o.used.month + "/" + o.limits.month + " this month" : " · " + o.used.month + " this month")),
+      fact(o.state === "active" ? "Paid until" : "Ends", day(o.state === "active" ? o.paid_until : o.trial_ends), "payments"), fact("Devices", o.installs + (o.last_seen ? " · seen " + day(o.last_seen) : ""), "account"), fact("Apps", r.apps.join(" · "), "products"));
     if (o.price_cents) g.append(fact("Price", money(o.price_cents, o.currency) + (o.price_period ? " per " + o.price_period : ""), "payments"));
     const info = el("div", "mx-info"); const np = needsPanel(r); if (np) info.append(np); info.append(g);
+    /* what is only to be read sits folded in the Info card, loaded when it is opened; a card exists only for what needs an action */
+    const lazy = (title, build) => { const list = el("div", "mx-pane"), w = fold(r, title, "", list); let done = false; w.querySelector(".mx-foldh").addEventListener("click", () => { if (!done && !list.hidden) { done = true; build(list); } }); if (!list.hidden) { done = true; build(list); } info.append(w); };
+    lazy("Usage", (l) => fill(r, l, "usage")); lazy("Requests", (l) => extra(r, l, "requests")); { const ap = el("div", "mx-pane"); info.append(ap); fill(r, ap, "activity"); }      // the activity list folds itself
     d.append(pager(r, info)); return d;
   }
 
