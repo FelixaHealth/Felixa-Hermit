@@ -23,6 +23,7 @@ import argparse, hashlib, json, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 import build_dataset as BD
+import research_tasks as R
 
 LICENCES = {"civil_comments": "CC0-1.0", "cga_wiki": "UNVERIFIED", "cga_cmv": "UNVERIFIED", "conda": "UNVERIFIED"}
 
@@ -136,7 +137,8 @@ def weak_items(rows: list) -> list:
 # ---- build
 def build(gold_rows: list, weak_rows: list, heldout_rows: list | None, out_dir: str, weak_max_share: float = 0.6, gold_repeat: int = 3, seed: int = 7,
           valid_share: float = 0.10, heldout_share: float = C.HELD_OUT_SHARE, calm_share: float = 0.4, keep_tie_unknown: bool = False, drop_unsure: bool = False,
-          consensus_rows: list | None = None, consensus_only: bool = False, inputs: dict | None = None, max_seq_tokens: int = 3700) -> dict:
+          consensus_rows: list | None = None, consensus_only: bool = False, inputs: dict | None = None, max_seq_tokens: int = 3700,
+          research_rows: list | None = None) -> dict:
     if not 0 <= weak_max_share < 1:
         _fail("--weak-max-share must be at least 0 and below 1.")
     if gold_repeat < 1:
@@ -166,7 +168,12 @@ def build(gold_rows: list, weak_rows: list, heldout_rows: list | None, out_dir: 
     leak_weak = [w["id"] for w in weak if w["text_hash"] in held_hashes]
     if leak_weak:
         _fail(f"{len(leak_weak)} weak item(s) have the same text as a held-out item (first: {leak_weak[0][:40]}). Nothing was written.")
-    if not gold:
+    research = {"train": [], "valid": []}                      # Research Lab chats count as gold: two raters agreed on them
+    for chat, ex in R.examples(research_rows or [], max_seq_tokens):
+        research[BD.split(chat, valid_share)].append(ex)
+    if not research["valid"] and len(research["train"]) > 1:
+        research["valid"].append(research["train"].pop())
+    if not gold and not research["train"]:
         _fail("No complete gold items. Stage 1 and validation need gold.")
     drops = {"weak_copy_of_gold": 0, "weak_duplicate": 0, "weak_tie_unknown": 0, "weak_unsure": 0, "weak_too_long": too_long_weak, "gold_too_long": len(too_long_gold)}
     kept, seen = [], set()
@@ -187,13 +194,13 @@ def build(gold_rows: list, weak_rows: list, heldout_rows: list | None, out_dir: 
         split[BD.split(k, valid_share)].append(k)
     if not split["valid"] and len(split["train"]) > 1:
         split["valid"].append(split["train"].pop())
-    if not split["train"]:
+    if not split["train"] and not research["train"]:
         _fail("Not enough gold items for a training and a validation part.")
     gold_train = [{"id": k, **gold[k]} for k in split["train"]]
-    valid = [BD.example(gold[k]) for k in split["valid"]]
+    valid = [BD.example(gold[k]) for k in split["valid"]] + research["valid"]
     stage1 = []
     for rep in range(gold_repeat):
-        stage1 += [BD.example(g) for g in _hash_order(gold_train, seed, f"rep{rep}")]
+        stage1 += [BD.example(g) for g in _hash_order(gold_train, seed, f"rep{rep}")] + research["train"]
     cap = int(math.floor(weak_max_share / (1 - weak_max_share) * len(stage1))) if weak_max_share > 0 else 0
     picked = balanced_pick(kept, cap, calm_share, seed)
     stage0 = [BD.example(w) for w in _hash_order(picked, seed, "s0")]
@@ -210,11 +217,11 @@ def build(gold_rows: list, weak_rows: list, heldout_rows: list | None, out_dir: 
     man = {"schema": 1, "seed": seed,
            "params": {"weak_max_share": weak_max_share, "gold_repeat": gold_repeat, "valid_share": valid_share, "heldout_share": heldout_share, "calm_share": calm_share,
                       "keep_tie_unknown": keep_tie_unknown, "drop_unsure": drop_unsure, "consensus_only": consensus_only},
-           "counts": {"gold_items": len(gold), "gold_train_items": len(gold_train), "gold_valid_items": len(valid), "weak_rows_items": len(weak), "weak_after_filters": len(kept),
+           "counts": {"research_train": len(research["train"]), "research_valid": len(research["valid"]), "gold_items": len(gold), "gold_train_items": len(gold_train), "gold_valid_items": len(valid), "weak_rows_items": len(weak), "weak_after_filters": len(kept),
                       "weak_used": len(stage0), "stage0_train": len(stage0), "stage1_train": len(stage1), "valid": len(valid), "heldout_items_checked": len(held_ids)},
            "weak_by_kind": dict(sorted(by_kind.items())), "weak_by_corpus": dict(sorted(by_corpus.items())), "dropped": drops, "gold_rows": grep, "max_seq_tokens": max_seq_tokens, "gold_too_long_ids": too_long_gold,
            "shares": {"weak_of_all_training_examples": (len(stage0) / total) if total else 0.0, "gold_of_all_training_examples": (len(stage1) / total) if total else 0.0,
-                      "weak_of_unique_items": len(stage0) / (len(stage0) + len(gold_train))},
+                      "weak_of_unique_items": len(stage0) / ((len(stage0) + len(gold_train)) or 1)},
            "heldout_checked": heldout_rows is not None, "mapping_hashes": sorted({w["mapping_hash"] for w in picked if w.get("mapping_hash")}),
            "licences": {c: LICENCES.get(c, "UNVERIFIED") for c in sorted(by_corpus)}, "inputs": inputs or {},
            "files": {rel: C.sha256_file(os.path.join(out_dir, rel)) for rel in sorted(files)},

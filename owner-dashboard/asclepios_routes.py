@@ -10,7 +10,7 @@ MAX_BODY = 512 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 
 
-SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "projects/signals", "sets/question", "sets/question/delete", "datasets/delete", "projects/train"))  # what can change what training holds
+SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "projects/signals", "projects/part", "sets/question", "sets/question/delete", "datasets/delete", "projects/train"))  # what can change what training holds
 
 
 def can_rate(who) -> bool:
@@ -74,7 +74,7 @@ def get(h, p: str, who) -> bool:
 def post(h, p: str, who) -> bool:
     if not can_rate(who):
         h._err(404, "Not found"); return True
-    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/projects/signals", "/api/asclepios/projects/lock", "/api/asclepios/sets/lock", "/api/asclepios/projects/scenario", "/api/asclepios/scenarios", "/api/asclepios/order", "/api/asclepios/sets/order", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
+    owner_only = p in ("/api/asclepios/chats", "/api/asclepios/chats/delete", "/api/asclepios/chats/practice", "/api/asclepios/chats/labels", "/api/asclepios/projects", "/api/asclepios/projects/delete", "/api/asclepios/projects/topic", "/api/asclepios/projects/train", "/api/asclepios/projects/play", "/api/asclepios/projects/set", "/api/asclepios/projects/signals", "/api/asclepios/projects/lock", "/api/asclepios/projects/part", "/api/asclepios/sets/lock", "/api/asclepios/projects/scenario", "/api/asclepios/scenarios", "/api/asclepios/order", "/api/asclepios/sets/order", "/api/asclepios/datasets", "/api/asclepios/datasets/delete", "/api/asclepios/sets", "/api/asclepios/sets/delete", "/api/asclepios/sets/question", "/api/asclepios/sets/move", "/api/asclepios/sets/question/delete", "/api/asclepios/invite", "/api/asclepios/uninvite", "/api/asclepios/limits", "/api/asclepios/agreed")
     if owner_only and not who[1]:
         h._err(403, "Only the owner can do this"); return True
     try:
@@ -106,6 +106,8 @@ def post(h, p: str, who) -> bool:
             A.choose_signals(int(b.get("id")), b.get("ids"))
         elif p == "/api/asclepios/projects/lock":
             A.lock_project(int(b.get("id")), bool(b.get("on")))
+        elif p == "/api/asclepios/projects/part":
+            A.set_part(int(b.get("id")), int(b.get("set")), bool(b.get("on")))
         elif p == "/api/asclepios/sets/lock":
             A.set_lock(str(b.get("key")), bool(b.get("on")))
         elif p == "/api/asclepios/projects/scenario":

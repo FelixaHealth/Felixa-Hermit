@@ -17,6 +17,7 @@ iterations from epochs, early stopping on GOLD validation loss, seed. mlx_lm.lor
 early_stopping.eval_every iterations, reads the last "Val loss" line of each chunk, keeps the best adapter and stops after `patience` chunks without a gain."""
 import argparse, copy, datetime, json, math, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import research_tasks as RS
 import common as C, aggregate as A, build_curriculum as BC, eval_report as ER, gate as G, publish_model as PM, rights as RT
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -374,12 +375,19 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
         train_rows = held_rows = []
     else:
         train_rows, held_rows = C.read_jsonl(tr_path), C.read_jsonl(he_path)
-        ctx.say("  " + json.dumps(export_check(train_rows, held_rows, cfg["curriculum"].get("heldout_share", C.HELD_OUT_SHARE), 1 if not ctx.dry else 0)))
+    # Research rows have their own tasks and their own held-out rule (whole chats), so they are set apart before the Training Lab checks
+    train_rows, research_train = RS.split(train_rows)
+    held_rows, research_held = RS.split(held_rows)
+    if {RS.chat_of(r) for r in research_train} & {RS.chat_of(r) for r in research_held}:
+        raise PipelineError("A research chat is in both exports.")
+    if have:
+        ctx.say(f"  research rows: {len(research_train)} for training, {len(research_held)} held out")
+        ctx.say("  " + json.dumps(export_check(train_rows, held_rows, cfg["curriculum"].get("heldout_share", C.HELD_OUT_SHARE), 0 if ctx.dry or research_train else 1)))
     held_sha = C.sha256_file(he_path) if have else "0" * 64
 
     ctx.say("== 2. aggregate (consensus, agreement, human ceiling)")
     ceiling = None
-    if have and not ctx.dry:
+    if have and not ctx.dry and train_rows and held_rows:
         ag = cfg["aggregate"]
         A.run(train_rows, os.path.join(agg_dir, "train"), ag["method"], ag["gate"])
         A.run(held_rows, os.path.join(agg_dir, "heldout"), ag["method"], ag["gate"])
@@ -399,14 +407,16 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
         weak_rows = [r for w in pa["weak"] for r in C.read_jsonl(ctx.p(w))]
         train_rows, drop_gold = RT.filter_rows(train_rows, purpose, policy)
         weak_rows, drop_weak = RT.filter_rows(weak_rows, purpose, policy)
-        rights_info = {"purpose": purpose, "data_rights": RT.run_rights(train_rows + weak_rows, purpose, policy), "dropped": dict(drop_gold + drop_weak),
-                       "summary": RT.summary(train_rows + weak_rows, policy)["by_code"]}
+        research_train, drop_research = RT.filter_rows(research_train, purpose, policy)
+        every = train_rows + research_train + weak_rows
+        rights_info = {"purpose": purpose, "data_rights": RT.run_rights(every, purpose, policy), "dropped": dict(drop_gold + drop_weak + drop_research),
+                       "summary": RT.summary(every, policy)["by_code"]}
         ctx.say(f"  rights: purpose {purpose}, run data_rights {rights_info['data_rights']}, dropped {rights_info['dropped'] or 'none'}")
-        if not train_rows:
+        if not train_rows and not research_train:
             raise PipelineError("No training rows are left after the rights filter. Check data_rights.json or run with purpose research.")
         man = BC.build(train_rows, weak_rows, held_rows, data_dir, cu["weak_max_share"], cu["gold_repeat"], cfg["lora"]["seed"], cu["valid_share"],
-                       cu.get("heldout_share", C.HELD_OUT_SHARE), cu["calm_share"], consensus_rows=C.read_jsonl(cons_path) if cu["use_consensus"] else None,
-                       consensus_only=cu["consensus_only"], inputs={tr_path: C.sha256_file(tr_path), he_path: held_sha}, max_seq_tokens=cfg["lora"]["max_seq_length"] - 396)
+                       cu.get("heldout_share", C.HELD_OUT_SHARE), cu["calm_share"], consensus_rows=C.read_jsonl(cons_path) if cu["use_consensus"] and train_rows and os.path.exists(cons_path) else None,
+                       consensus_only=cu["consensus_only"], inputs={tr_path: C.sha256_file(tr_path), he_path: held_sha}, max_seq_tokens=cfg["lora"]["max_seq_length"] - 396, research_rows=research_train)
         ctx.say(f"  stage0 {man['counts']['stage0_train']} weak, stage1 {man['counts']['stage1_train']} gold, valid {man['counts']['valid']}; weak share {man['shares']['weak_of_all_training_examples']:.0%}")
         n0, n1 = man["counts"]["stage0_train"], man["counts"]["stage1_train"]
         manifest_sha = C.sha256_file(os.path.join(data_dir, "manifest.json"))
@@ -416,7 +426,7 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
         rights_info = {"purpose": cfg.get("purpose", "research"), "data_rights": "research_only", "dropped": {}, "summary": {}}
 
     ctx.say("== 4. baseline eval")
-    base_dir = baseline_report(ctx, held_rows, held_sha, model_key, ceiling)
+    base_dir = baseline_report(ctx, held_rows, held_sha, model_key, ceiling) if held_rows or ctx.dry else ""
 
     ctx.say("== 5. train: stage 0 (weak), then stage 1 (gold, resumed from stage 0)")
     ad0, ad1 = os.path.join(run_dir, "adapters", "stage0"), os.path.join(run_dir, "adapters", "stage1")
@@ -431,7 +441,13 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
     ctx.say("== 7. eval on held-out, then the gate")
     rep_dir = os.path.join(run_dir, "report")
     verdict = {"verdict": "dry-run"}
-    if not ctx.dry:
+    if research_held and not ctx.dry:                          # part by part, on research chats the model never saw
+        parts = RS.score(research_held, RS.ollama(cfg["eval"]["url"], cand))
+        C.write_json(os.path.join(run_dir, "research_report.json"), parts)
+        ctx.say("  research parts: " + json.dumps(parts))
+    if not ctx.dry and not held_rows:
+        verdict = {"verdict": "inconclusive"}                  # no human benchmark yet: research parts are reported, nothing goes live
+    elif not ctx.dry:
         ev = cfg["eval"]
         ER.run(held_rows, ctx.client_factory(cand), rep_dir, cand, ev["samples"], _engine(ctx), ceiling, ev["n_boot"], ev["seed"], held_sha)
         verdict = G.evaluate(json.load(open(os.path.join(base_dir, "report.json"))), json.load(open(os.path.join(rep_dir, "report.json"))), ev["min_chats"], ev["n_boot"], ev["seed"])
@@ -466,7 +482,7 @@ def run_pipeline(ctx: Ctx, model_key: str | None = None) -> dict:
         ctx.say(f"{verdict['verdict'].upper()}: {version} is recorded as rejected. The live model '{cfg['serve']['ollama_name']}' is unchanged.")
     save_registry(reg_path, reg)
     pub = _publisher(ctx)
-    if pub.enabled:
+    if pub.enabled and os.path.exists(os.path.join(rep_dir, "report.json")):
         gate_doc = verdict if isinstance(verdict, dict) else None
         counts = json.load(open(os.path.join(data_dir, "manifest.json")))["counts"] if os.path.exists(os.path.join(data_dir, "manifest.json")) else None
         entry = PM.build_entry(reg["records"][-1], json.load(open(os.path.join(rep_dir, "report.json"))), gate_doc, counts)

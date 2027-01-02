@@ -27,21 +27,50 @@ def agreed_codes(cid: int, size: int):
     return None
 
 
+def parts_of(project: int, questions: list, marked: bool) -> list:
+    """The groups of signals this project trains: the escalation group learns the turning points, every group learns its other signals."""
+    p = A.space(project)
+    asked, turning = {x[0]: x for x in questions}, set(DECIDING) | {"deesc"}
+    library = {s["id"]: s for s in A.sets()}
+    out = []
+    for sid in p["signals"]:
+        if sid in p["skip"] or sid not in library:
+            continue
+        marks = sid == 0 and marked
+        keys = [x[0] for x in library[sid]["questions"] if x[0] in asked and not (marks and x[0] in turning)]
+        signals = [{"key": k, "name": asked[k][1], "question": asked[k][2], "definition": asked[k][3]} for k in keys]
+        if marks or signals:
+            out.append({"part": "Escalation" if sid == 0 else library[sid]["name"], "marks": marks, "signals": signals})
+    return out
+
+
 def rows_of(project: int, chat: dict) -> list:
     """The training rows of one chat: the marks are worked out per exchange, so T, I, E and B keep their order inside each row."""
     hit = agreed_codes(chat["id"], len(chat["messages"]))
-    if not hit or not Q.marked(A.questions_by_chat()[chat["id"]]):      # the marks need the ten built-in questions
+    if not hit:
         return []
     pair, codes = hit
-    asked = {x[0]: x[3] for x in A.questions_by_chat()[chat["id"]]}
+    questions = A.questions_by_chat()[chat["id"]]
+    marked = Q.marked(questions)                                           # the turning points need the ten escalation signals
+    parts = parts_of(project, questions, marked)
+    asked = {x[0]: x[3] for x in questions}
     defs = {m: asked[k] for m, k in (("T", "tension"), ("I", "incident"), ("E", "escalation"), ("B", "breakdown"), ("de_escalation", "deesc")) if asked.get(k)}
     msgs, lim = chat["messages"], A.limits()
     ex = A.exchanges(msgs, lim["silence"])
-    marks = A.marks_of(msgs, codes, lim["silence"], lim["reply"])
+    marks = A.marks_of(msgs, codes, lim["silence"], lim["reply"]) if marked else {k: [] for k in ("T", "T'", "I", "E", "B", "D")}
     out = []
     for e in sorted(set(ex)):
         ns = [n for n in range(1, len(msgs) + 1) if ex[n - 1] == e]
-        if not 2 <= len(ns) <= T.MAX_MSG or any(codes[n][k] == "c" for n in ns for k in DECIDING):
+        if not 2 <= len(ns) <= T.MAX_MSG:
+            continue
+        unsure = lambda keys: any(codes[n].get(k) == "c" for n in ns for k in keys)
+        here = []                                                     # a part with an answer nobody could give is left out of this exchange
+        for p in parts:
+            turning = p["marks"] and not unsure(DECIDING)
+            signals = p["signals"] if not unsure([s["key"] for s in p["signals"]]) else []
+            if turning or signals:
+                here.append({"part": p["part"], "marks": turning, "signals": signals})
+        if not here:
             continue
         at = {n: i for i, n in enumerate(ns)}
         target = {m: next((at[n] for n in marks[m] if n in at), None) for m in MARKS}
@@ -51,7 +80,7 @@ def rows_of(project: int, chat: dict) -> list:
         out.append({"id": f"res-{project}-{chat['id']}-{e}", "chat": f"res-{project}-{chat['id']}",
                     "messages": [{"who": msgs[n - 1]["who"], "text": msgs[n - 1]["text"], "t": clock(msgs[n - 1])} for n in ns],
                     "target": target, "definitions": defs, "rater_ids": [T.rater_id(x) for x in pair],
-                    "research": {"answers": [codes[n] for n in ns], "t_prime": [at[n] for n in marks["T'"] if n in at], "de": [at[n] for n in marks["D"] if n in at]}})
+                    "research": {"parts": here, "answers": [codes[n] for n in ns], "t_prime": [at[n] for n in marks["T'"] if n in at], "de": [at[n] for n in marks["D"] if n in at]}})
     return out
 
 
