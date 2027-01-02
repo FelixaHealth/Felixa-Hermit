@@ -75,6 +75,11 @@
       const fold = phantomOn ? functions(pc.items || [], o.phantom_features || {}, pc.currency || o.currency, (b) => ctx.post("api/license/admin/phantom", { org_id: o.org_id, switches: b })) : el("p", "pl-note", "Switch Phantom on to choose its functions.");
       row("Felixa Phantom", "Added on its own", phantomOn, { ask: phantomOn ? "Switch off" : "Switch on", fn: () => ctx.post("api/addons", { org_id: o.org_id, addon: "phantom", enabled: !phantomOn }), ok: "Saved." }, fold);
     }
+    /* 2b. Environment setup, an optional add-on: off until it is switched on */
+    { let env = { enabled: false, searches: 0, cents: 0 }, cur = "USD";
+      try { const pr = await ctx.get("api/price?days=30"); cur = (pr.billing && pr.billing.currency) || cur; const b = ((pr.billing || {}).organizations || []).find((x) => x.id === o.org_id); if (b && b.environment) env = b.environment; } catch (e) { /* the row still shows its switch */ }
+      row("Environment setup", env.enabled ? env.searches + " searches · " + (env.cents / 100).toFixed(2) + " " + cur : "Optional add-on", env.enabled, { ask: env.enabled ? "Switch off" : "Switch on", fn: () => ctx.post("api/addons", { org_id: o.org_id, addon: "environment", enabled: !env.enabled }), ok: "Saved." },
+        el("p", "pl-note", "It looks up a game, channel, server, community, company or platform by name, never a person. Each setup is billed once, whichever sources answer. Free sources (Wikipedia, Wikidata) come first. Each organization connects its own YouTube, Twitch and Reddit keys in its panel.")); }
     /* 3. Decipher */
     { const f = el("div", "pl-plain"), bar = el("div", "pl-save"); f.append(el("p", "pl-note", n ? "Bought " + n + (n === 1 ? " time." : " times.") + " A purchase stays on record." : "Not bought yet."));
       const back = () => { bar.textContent = ""; const b = el("button", "pl-go", n ? "Record another purchase" : "Record a purchase"); b.type = "button"; b.addEventListener("click", () => { say(""); ask(bar, "Record", () => run(() => ctx.post("api/purchases", { org_id: o.org_id, qty: 1 }), "Recorded."), back); }); bar.append(b); if (ctx.openDecipher) { const op = el("button", "pl-sm", "Open"); op.type = "button"; op.addEventListener("click", ctx.openDecipher); bar.append(op); } };

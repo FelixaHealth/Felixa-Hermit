@@ -394,6 +394,31 @@ class PlainWords(unittest.TestCase):
         self.assertIsNone(Q.plain("tension", "The owner's own wording."))
 
 
+class ChatImport(unittest.TestCase):
+    def test_a_real_export_is_coded_and_trains_after_the_owner_rates_it(self):
+        import asclepios_import as F, asclepios_train as R, teach_ingest as I
+        d = tempfile.mkdtemp()
+        a, t, A.PATH, TS.PATH = A.PATH, TS.PATH, os.path.join(d, "a.db"), os.path.join(d, "t.db")
+        try:
+            msgs = [{"who": w, "text": x, "at": f"2026-05-01T10:0{i}:00"} for i, (w, x) in enumerate([("Anna Nowak", "Bob you broke it"), ("Bob", "no I did not"), ("Anna Nowak", "you did"), ("Bob", "ok sorry")])]
+            with mock.patch.object(I, "read_file", return_value={"messages": msgs}):
+                self.assertEqual(F.bring("WhatsApp Chat with Anna.txt", b"x", True), 1)
+                self.assertEqual(F.bring("made up.json", b"x", False), 1)
+            real, loose = A.labelled()[0], A.labelled()[1]
+            self.assertEqual((real["title"], loose["project"], loose["title"]), ("Real chat 1", 0, "made up"))
+            self.assertNotIn("Anna", real["peek"]); self.assertNotIn("Bob", real["peek"])
+            self.assertIn(real["project"], A.solo_projects())
+            self.assertRaises(ValueError, A.label_chat, real["id"], 0)
+            owner = "own@example.com"
+            with mock.patch.object(A, "_owner", return_value=True):
+                for n in range(1, 5):
+                    item = A.next_item(owner, real["project"])
+                    A.save_step1(owner, real["id"], item["n"], {q[0]: "n" for q in item["questions"]}, "", False)
+            self.assertTrue(R.rows_of(real["project"], [c for c in A.chats() if c["id"] == real["id"]][0]))
+        finally:
+            A.PATH, TS.PATH = a, t
+
+
 class Notes(Base):
     def test_a_scenario_keeps_its_description_until_it_is_deleted(self):
         A.describe_scenario("Gaming lobby", "Strangers playing together.")
@@ -582,6 +607,13 @@ class Routes(unittest.TestCase):
         s, d, _ = self.call("GET", "/api/asclepios/next", headers=rater)
         self.assertEqual(s, 200); self.assertEqual(d["item"]["messages"][-1]["n"], d["item"]["n"])
         self.assertEqual(self.call("GET", "/api/asclepios/chat?id=%d" % d["item"]["chat"], headers=rater)[0], 404)
+        self.assertEqual(self.call("POST", "/api/asclepios/raters/link", {"email": "asc-rater@example.com"}, rater)[0], 403)
+        self.assertEqual(self.call("POST", "/api/asclepios/raters/link", {"email": "asc-owner@example.com"}, owner)[0], 404)
+        self.assertEqual(self.call("POST", "/api/asclepios/raters/link", {"email": "asc-rater@example.com"}, owner)[0], 200)
+        people = self.call("GET", "/api/asclepios/raters", headers=owner)[1]["people"]
+        self.assertIn("unsent", people[0])
+        self.assertEqual(self.call("POST", "/api/asclepios/file", {}, owner)[0], 400)          # only a file body is taken
+        self.assertEqual(self.call("POST", "/api/asclepios/file", {}, rater)[0], 403)
 
     def test_invitation_link_and_emailed_code(self):
         import asclepios_join as J, mailout, store

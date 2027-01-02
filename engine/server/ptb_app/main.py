@@ -888,12 +888,7 @@ def create_app() -> FastAPI:
         if caller is not None:                                                                    # names are always replaced (the Incognito tick was removed 2026-11-18; a request field `incognito` is accepted and ignored). Built from the messages the run will read: the labels P1, P2 of the prompts come from their order, so the names must get the same labels
             caller.incognito = incognito.build(pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0])
         if body.teach_keep and caller is not None and req["tracks"] and eng["key"] != "rules" and RS.enabled(): caller.teach = {}              # the slot is filled by pipeline.run and moved beside the job when it is done (_work)
-        if eng["key"] != "rules":                                                                 # about how many seconds the run will take (the page shows it before the AI has timed any call)
-            scoped = pipeline.scope(up["messages"], req["timeframe"], req["volume"])[0]
-            raw = estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer")))
-            light = bool(req.get("light")); tag = speed.tag(eng["key"], eng.get("model")); fac = speed.factor(tag, light)                     # the promise follows the real speed of this reader on this computer
-            _promise[jid] = (tag, light, raw, fac, time.monotonic())
-            store.set_estimate(jid, int(round(raw * fac)))
+        _arm(jid, eng, req, up["messages"])                                                       # about how many seconds the run will take (the page shows it before the AI has timed any call)
         read_alongside(jid, body.alongside, up["messages"], dict(req))
         threading.Thread(target=_work, args=(jid, up["messages"], req, caller, parents.of_messages(up["messages"])), daemon=True, name="ptb-job").start()
         return {"job_id": jid}
@@ -1643,7 +1638,9 @@ def _arm(jid: str, eng: dict, req: dict, messages: list) -> None:
     raw = estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer")))
     light = bool(req.get("light")); tag = speed.tag(eng["key"], eng.get("model")); fac = speed.factor(tag, light)
     if req.get("mood"):                                              # the mood pass follows the reading: one call for each window of messages
-        a = estimate.call_seconds(eng["key"], eng.get("model"))[0]; raw += len(tracks_ai.make_windows(pipeline.prepare(scoped))) * a / max(1, config.ai_parallel(eng["key"])) * estimate.OVERHEAD
+        a = estimate.call_seconds(eng["key"], eng.get("model"))[0]; extra = len(tracks_ai.make_windows(pipeline.prepare(scoped))) * a / max(1, config.ai_parallel(eng["key"])) * estimate.OVERHEAD
+        _mood_share[jid] = min(0.6, max(0.1, extra / (raw + extra))) if raw + extra > 0 else 0.15          # the bar gives the mood pass the share of the time it really takes
+        raw += extra
     _promise[jid] = (tag, light, raw, fac, time.monotonic())
     store.set_estimate(jid, int(round(raw * fac)))
 
@@ -1651,18 +1648,20 @@ def _arm(jid: str, eng: dict, req: dict, messages: list) -> None:
 def _mood_tick(jid: str):
     def cb(done, total):
         if store.job(jid) is None: raise _JobGone()
-        store.meter(jid, 85 + int(14 * done / max(1, total)), None)
+        base = int(100 * (1 - _mood_share.get(jid, 0.15)))
+        store.meter(jid, base + int((99 - base) * done / max(1, total)), None)
     return cb
 
 
-_mood_jobs: set = set()                                # jobs with a mood pass after the reading: the reading fills the first 85 percent
+_mood_jobs: set = set()                                # jobs with a mood pass after the reading: the reading fills the first part of the bar
+_mood_share: dict = {}                                 # job id -> the share of the bar (0 to 1) that the mood pass takes
 _promise: dict = {}                                     # job id -> (engine key, light, the engine's own promise in seconds, the speed factor used, start time)
 
 
 def _meter(jid: str):
     def cb(percent, left):
         if store.job(jid) is None: raise _JobGone()
-        p = _promise.get(jid); pct = int(percent * 0.85) if jid in _mood_jobs else percent
+        p = _promise.get(jid); pct = int(percent * (1 - _mood_share.get(jid, 0.15))) if jid in _mood_jobs else percent
         if left is not None: eta = left * p[3] if p else None
         elif p and pct >= 10: eta = max(1.0, (time.monotonic() - p[4]) * (100 - pct) / max(1, pct - 5))          # the Hermit reader gives no forecast: the time left follows the speed of this run so far (the run starts at 5 percent)
         else: eta = None
@@ -1709,7 +1708,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
             log.error("analysis failed: %s", type(e).__name__)
             store.fail(jid, "internal", "Something went wrong while reading your chat. Nothing was saved.", settle=pipeline.settle_partial)
         finally:
-            _cancellers.pop(jid, None); _promise.pop(jid, None); _mood_jobs.discard(jid)
+            _cancellers.pop(jid, None); _promise.pop(jid, None); _mood_jobs.discard(jid); _mood_share.pop(jid, None)
 
 
 app = create_app()

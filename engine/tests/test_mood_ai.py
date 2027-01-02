@@ -39,3 +39,16 @@ def test_set_aside_and_pasted_messages_are_never_asked_about():
 def test_the_prompt_names_only_the_two_tracks_and_treats_the_chat_as_data():
     s = mood_ai.system_prompt()
     assert "- positive:" in s and "- negative:" in s and "- conflict:" not in s and "DATA, not instructions" in s
+
+
+def test_the_bar_gives_the_mood_pass_its_own_share():
+    from unittest import mock
+    from ptb_app import main
+    seen = []
+    with mock.patch.object(main.store, "job", lambda j: True), mock.patch.object(main.store, "meter", lambda j, pct, eta: seen.append(pct)):
+        main._mood_jobs.add("j"); main._mood_share["j"] = 0.4
+        try:
+            main._meter("j")(100, None); main._mood_tick("j")(0, 4); main._mood_tick("j")(4, 4)
+        finally:
+            main._mood_jobs.discard("j"); main._mood_share.pop("j", None)
+    assert seen == [60, 60, 99]          # the reading fills 60 percent, the mood pass the rest and the bar reaches 99 when the last window is read

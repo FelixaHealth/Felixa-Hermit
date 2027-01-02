@@ -186,9 +186,11 @@ def add_chat(title: str, text: str, project=0, day="", kind="text", env="") -> i
 def label_chat(cid: int, project=0, day="", kind="text", env="") -> None:
     labels = _labels(project, day, kind, env)
     with db() as c:
+        was = c.execute("SELECT p.source FROM chats c JOIN projects p ON p.id=c.project WHERE c.id=? AND p.kind='finetune'", (cid,)).fetchone()
         shared = c.execute("SELECT app FROM chats WHERE id=?", (cid,)).fetchone()
-        if shared and shared["app"] and not c.execute("SELECT 1 FROM projects WHERE id=? AND source=?", (labels[0], APPS)).fetchone():
-            raise ValueError("A chat shared through an app stays in training")
+        source = APPS if shared and shared["app"] else was["source"] if was and was["source"] in SOLO else None
+        if source and not c.execute("SELECT 1 FROM projects WHERE id=? AND source=?", (labels[0], source)).fetchone():
+            raise ValueError("A real chat stays in training")
         if not c.execute("UPDATE chats SET project=?, day=?, kind=?, env=? WHERE id=?", (*labels, cid)).rowcount:
             raise LookupError("no such chat")
 
@@ -248,6 +250,28 @@ def delete_dataset(pid: int) -> None:
 
 # ---- chats shared through the apps: their sharers agreed to training and to invited raters who signed, not to research
 APPS = "apps"
+REAL = "real"
+SOLO = (APPS, REAL)               # training sets of real people's chats: only the owner rates them, one rating is enough
+
+
+def solo_projects() -> set:
+    return {p["id"] for p in projects() if p["kind"] == "finetune" and p["source"] in SOLO}
+
+
+def _owner(email: str) -> bool:
+    try:
+        import store
+        return bool((store.get_owner(email) or {"is_owner": 0})["is_owner"])
+    except Exception:
+        return False
+
+
+def real_set() -> int:
+    """The one training set of the owner's real chats."""
+    with db() as c:
+        row = c.execute("SELECT id FROM projects WHERE source=? AND kind='finetune'", (REAL,)).fetchone()
+        return row[0] if row else c.execute("INSERT INTO projects(name, created, topic, kind, source, licence, train) VALUES(?,?,?,?,?,?,1)",
+                                            ("Real chats", int(time.time()), "escalation", "finetune", REAL, "Owner's own chats")).lastrowid
 
 
 def _shared() -> dict:
@@ -277,7 +301,7 @@ def add_apps() -> int:
             except (ValueError, KeyError, TypeError):
                 continue
             if not row:
-                row = (c.execute("INSERT INTO projects(name, created, topic, kind, source, licence) VALUES(?,?,?,?,?,?)", ("Shared from apps", now, "escalation", "finetune", APPS, "Shared for training")).lastrowid,)
+                row = (c.execute("INSERT INTO projects(name, created, topic, kind, source, licence, train) VALUES(?,?,?,?,?,?,1)", ("Shared from apps", now, "escalation", "finetune", APPS, "Shared for training")).lastrowid,)
             added += 1
             c.execute("INSERT INTO chats(title, messages, created, project, day, kind, env, app) VALUES(?,?,?,?,?,?,?,?)", (f"Shared {item[4:10]}", json.dumps(out), now, row[0], "", "text", "Apps", item))
     return added
@@ -535,6 +559,8 @@ def rating_chats(email: str) -> list:
     apart = {p["id"] for p in projects() if p["kind"] == "finetune"}              # dataset chats reach only the people invited to them
     with db() as c:
         where = {r["id"]: r["project"] for r in c.execute("SELECT id, project FROM chats")}
+    if not mine and _owner(email):
+        apart -= solo_projects()                                                 # real chats have no other rater
     return [x for x in chats() if (where[x["id"]] in mine if mine else where[x["id"]] not in apart) and questions[x["id"]]]
 
 

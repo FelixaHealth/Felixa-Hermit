@@ -284,14 +284,7 @@
         h('td', {class: 'n'}, `${usd(m.report_in)} / ${usd(m.report_out)}`), h('td', {class: 'n'}, `${usd(m.live_in)} / ${usd(m.live_out)}`))));
       { const pc = $('pricecount'); if (pc) pc.textContent = pl.models.length; } $('pl-note').textContent = `${pl.models.length} engines. Reports markup ${pl.report_markup_pct}%, Live markup ${pl.live_markup_pct}%. Ollama and word rules have no AI cost.`;
       const sel = $('c-model'), keep = sel.value; clear(sel).append(...pl.models.map(m => h('option', {value: m.model}, m.label))); if (keep) sel.value = keep; calc();
-      const gone = await goneIds();
-      const ev = clear($('envs')), live = b.organizations.filter(o => !gone.has(o.id));
-      ev.append(...live.map(o => { const on = o.environment.enabled;
-        return h('div', {class: 'envrow'}, h('span', {}, o.name), h('span', {class: 'muted'}, `${fmt(o.environment.searches)} searches · ${money(o.environment.cents)}`),
-          h('button', {class: 'ibtn' + (on ? ' pri' : ''), 'aria-pressed': String(on), onclick: async () => {
-            if (!confirm(`${on ? 'Turn off' : 'Turn on'} Environment Setup for ${o.name}?`)) return;
-            try { await post('api/addons', {org_id: o.id, addon: 'environment', enabled: !on}); price(); } catch (e) { fail($('envs'), e.message); } }}, on ? 'On' : 'Off')); }));
-    } catch (e) { if (e.message !== 'signed out') fail($('envs'), 'Could not load the prices.'); }
+    } catch (e) { if (e.message !== 'signed out') fail($('p-msg'), 'Could not load the prices.'); }
   }
   function calc() {
     if (!PR) return; const pl = PR.price_list, m = pl.models.find(x => x.model === $('c-model').value); if (!m) return;

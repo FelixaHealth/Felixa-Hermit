@@ -203,3 +203,29 @@ html.mx-dark .mx-kt.go .mx-kb{color:#3ecf8e}html.mx-dark .mx-kt.bad .mx-kb{color
 
 .mx-psel{height:34px;min-width:0;max-width:112px;padding:0 6px;border-radius:10px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);color:var(--ink);font-family:inherit;font-weight:600;font-size:13px}html.mx-dark .mx-psel{background:linear-gradient(180deg,#221c12,#17140f);color:#f6f1e6}
 .mx-ar:has(.mx-psel){flex-wrap:wrap}.mx-ar:has(.mx-psel) .mx-ab{flex:1 1 100%;padding-bottom:0}.mx-ar:has(.mx-psel) .mx-ah{flex:1 1 100%;justify-content:flex-end;padding:0 0 8px}.mx-ah .mx-psel{flex:1 1 auto}
+.mx-inv{margin:0 0 12px}.mx-inv .mx-k{align-items:baseline}.mx-tot{border-top:1px solid rgba(255,194,26,.35);border-bottom:0}.mx-tot b{font-size:15px}.mx-form .mx-ctitle{margin:12px 0 6px}
+.mx-tot b{margin-left:auto}.mx-pane .mx-ctitle,.mx-form .mx-ctitle{color:var(--ink)}
+/* the keys in the top right corner of a card, at the level of its name: small tiles, no spare room around them */
+.okeys-h{flex:none;margin:0!important}.okeys-h .mx-ak{flex:none;gap:2px;padding:0;overflow:visible}
+.okeys-h .mx-kt{flex:0 0 38px;min-width:38px;gap:2px}.okeys-h .mx-kb{max-width:none;height:34px;border-radius:11px}.okeys-h .mx-kb svg{width:18px;height:18px}.okeys-h .mx-kl{font-size:9px}
+.mx-r.open .mx-row{align-items:flex-start;padding:10px 10px 6px 12px}.mx-r.open .mx-name{flex:1 1 auto;min-width:0}.mx-r.open .mx-t{min-width:0}.mx-r.open .mx-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.mx-d{padding-top:0}.mx-d>.oacard{margin:0 0 6px}.mx-r.open .oacard{margin:0}
+.mx-form{gap:6px}.mx-fl{margin:0}.mx-fl span{font-size:12.5px}.mx-form input,.mx-form select,.mx-form textarea{min-height:40px}
+.mx-foldh small:empty{display:none}
+/* one card: facts first, then a fold for each aspect */
+.mx-stack{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}.mx-stack>.mx-info{margin:0}
+.mx-cfold{margin:0}.mx-cfold .mx-cf-body{padding:6px 2px 2px}.mx-cf-body .mx-ctop,.mx-cf-body .eng-h .mx-ctitle,.mx-cf-body>.mx-pane>.mx-ctitle:first-child{display:none}
+.mx-cfold.need .mx-foldh{animation:mxgentle 2.6s ease-in-out infinite}.mx-cfold.urg .mx-foldh{animation:mxurgent .9s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mx-cfold.need .mx-foldh,.mx-cfold.urg .mx-foldh{animation:none}}
+.mx-cfold .mx-foldh small{display:none}
+.mx-info{display:flex;flex-direction:column;gap:6px}.mx-info>.mx-pane{margin:0;padding:0}.mx-info>.mx-pane:empty{display:none}.mx-info .mx-facts{margin-bottom:2px}
+/* small buttons to click, and the billing card */
+.mx-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.mx-chips::-webkit-scrollbar{display:none}
+.mx-chip{flex:none;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,194,26,.55);background:linear-gradient(180deg,#fffdf6,#f3e9d2);color:var(--ink);font:700 13px/1 inherit;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 2px 0 rgba(150,105,20,.28);white-space:nowrap}
+.mx-chip.on{background:linear-gradient(180deg,#ffd166,#f7a21b);border-color:#c98410;color:#2a1a00}
+.mx-chip.need{animation:mxgentle 2.6s ease-in-out infinite}.mx-chip.urg{animation:mxurgent .9s ease-in-out infinite}
+html.mx-dark .mx-chip{background:linear-gradient(180deg,#2c2416,#17140f);color:#ffd166;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 rgba(0,0,0,.6)}html.mx-dark .mx-chip.on{background:linear-gradient(180deg,#ffd166,#f7a21b);color:#2a1a00}
+.mx-pager .mx-pgn{display:flex;gap:6px;padding:8px 0 8px}.mx-bc{display:flex;flex-direction:column;gap:8px;padding:2px}.mx-bov{display:flex;flex-direction:column;gap:8px}.mx-bpl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.mx-bpl .mx-bq{font-weight:700}
+.mx-bmore.open .mx-foldc{transform:rotate(180deg)}.mx-bmore{margin:0}
+.mx-chip{padding:0 10px;font-size:12.5px}.mx-chips{gap:5px}.mx-bpl .mx-chips{flex:1 1 100%}
+.mx-xrow{display:flex;justify-content:flex-end;padding:8px 2px 2px}.mx-xp{height:30px}

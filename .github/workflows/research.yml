@@ -1,0 +1,41 @@
+name: research
+# The Research Lab and model training, checked on their own: nothing about prices or the other products runs here.
+# A change to shared files (sign-in, server, menu) runs the full check (ci.yml) as well.
+on:
+  pull_request:
+    paths:
+      - "owner-dashboard/asclepios_*.py"
+      - "owner-dashboard/teach_*.py"
+      - "owner-dashboard/contribute.py"
+      - "owner-dashboard/pull_worker.py"
+      - "owner-dashboard/web/asclepios*"
+      - "owner-dashboard/web/research*"
+      - "owner-dashboard/web/teach*"
+      - "owner-dashboard/tests/test_asclepios.py"
+      - "owner-dashboard/tests/test_teach_*.py"
+      - "owner-dashboard/tests/test_contribute*.py"
+      - "accuracy/**"
+      - ".github/workflows/research.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: research-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Research Lab tests
+        run: pip install pytest cryptography && cd owner-dashboard && python -m pytest -q tests/test_asclepios.py tests/test_teach_*.py tests/test_contribute*.py
+      - name: Training tools
+        run: |
+          pip install numpy
+          (cd accuracy && python tests/test_metrics.py)
+          python accuracy/train_on_mac/test_marks.py
+          python accuracy/tests/test_teach_queue.py

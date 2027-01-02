@@ -1,5 +1,5 @@
 /* Billing: the filters, the estimate, the products with their switches, the invoice */
-.bl-bar .bl-r{display:flex;gap:6px;margin:0 0 6px}.bl-bar select,.bl-bar input{flex:1 1 0;min-width:0;height:44px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);color:var(--ink);font:600 15px/1 inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 0 rgba(0,0,0,.12)}
+.bl-r{display:flex;gap:6px;margin:0 0 6px;align-items:center}.bl-r select,.bl-r input{flex:1 1 0;min-width:0;height:44px;padding:0 10px;border-radius:12px;border:1px solid rgba(255,194,26,.45);background:linear-gradient(180deg,#fff,#f6f1e6);color:var(--ink);font:600 15px/1 inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 0 rgba(0,0,0,.12)}
 .bl-bar .bl-u{flex:1 1 0;align-self:center;color:var(--muted);font-size:14px}
 .bl-t{display:flex;flex-direction:column}.bl-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,194,26,.16)}
 .bl-n{min-width:0}.bl-v{font-weight:800;white-space:nowrap}.bl-tot{border-bottom:0;font-size:16px}
@@ -14,3 +14,15 @@ html.mx-dark .bl-ed input,html.mx-dark .bl-ed select,html.mx-dark .bl-pub select
 
 .bl-r .bl-cur{flex:0 0 84px}.bl-r .bl-msg{flex:1 1 auto}.bl-r .pl-conf{flex:none}
 .bl-bar .bl-r{align-items:center}.bl-r .pl-conf{height:44px}
+
+/* each section is a card of its own with a gold band for its name */
+.bl-sec.card{padding:0;margin:0 0 14px;border:1px solid rgba(255,194,26,.6);border-radius:16px;overflow:hidden;box-shadow:0 3px 0 rgba(150,105,20,.22),0 10px 22px -16px rgba(150,105,20,.5)}
+.bl-sh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:linear-gradient(180deg,#ffd166,#f7a21b);color:#2a1a00;border-bottom:1px solid #c98410;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.bl-sh h2{margin:0;font-size:18px;color:#2a1a00}.bl-sb{padding:10px 12px 12px}
+.bl-folding .bl-sh{cursor:pointer}.bl-fc{width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .15s}.bl-folding.open .bl-sh .bl-fc{transform:rotate(-135deg);margin:4px 4px 0 0}
+.bl-est .ch h3{margin:0 0 6px;font-size:16px}.bl-keys{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.bl-keys .pl-go{text-decoration:none;display:inline-flex;align-items:center;height:36px;padding:0 16px}
+.bl-fold{margin:10px 0 0;border:1px solid rgba(255,194,26,.4);border-radius:12px;overflow:hidden}.bl-fh{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border:0;background:linear-gradient(180deg,#fffdf6,#f3e9d2);color:var(--ink);font:700 15px/1 inherit;cursor:pointer}
+.bl-fold.open .bl-fc{transform:rotate(-135deg);margin:4px 4px 0 0}.bl-fold>div{padding:8px 10px}
+.bl-prices .card{border:0;background:none;padding:0;margin:0;box-shadow:none}.bl-prices #pricescard>.ch{display:none}.bl-prices .row{margin-top:6px}
+html.mx-dark .bl-fh{background:linear-gradient(180deg,#2c2416,#17140f);color:#ffd166}
+.bl-prices #pricescard{border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}.bl-prices #pricescard label{font-size:13px}

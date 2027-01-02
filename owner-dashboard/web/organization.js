@@ -8,7 +8,7 @@ const el = (tag, cls, ...kids) => {
   return n;
 };
 const ORG_ID = new URLSearchParams(location.search).get("org") || "";
-const CARD_OF = { access: "plan", products: "products", billing: "payments", time: "dates", payments: "payments", engines: "models", engine: "models", readers: "models", models: "models", keys: "keys", workplace: "products", devices: "devices", people: "people" };   // an old link opens the matching card
+const CARD_OF = { access: "payments", products: "products", billing: "payments", time: "dates", payments: "payments", engines: "models", engine: "models", readers: "models", models: "models", keys: "keys", workplace: "products", devices: "account", people: "people", account: "account", reader: "reader", email: "email", notes: "notes" };   // an old link opens the matching card
 let ORG = null, CAT = null, PERSON = false, KEYS = null, PRICE_MODELS = null;
 const ENGINE_NAME = { claude_login: "Claude login", engine: "Hermit engine", engine_claude: "Hermit engine and Claude login", claude: "Claude key (cloud reader)", local: "Reader on the Phantom server" };
 
@@ -35,7 +35,7 @@ const button = (text, cls, fn) => { const b = el("button", cls || "", text); b.t
 function drawHead() {
   const o = ORG, box = $("ohead"); box.textContent = "";
   const left = el("div", "ohead-l");
-  left.append(el("h1", "", o.org_name));
+  const top = el("div", "ohead-top"), ks = el("div", "okeys okeys-h"); ks.id = "okeys"; top.append(el("h1", "", o.org_name), ks);      // the keys sit in the top right corner, at the level of the name
   const bits = (PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email] : [(CAT && CAT.productName) || o.product, o.region, o.contact_email]).filter(Boolean).join(" · ");      // a user: the app, not the region
   left.append(el("div", "muted", bits));
   { const p = o.profile || {}; [p.goals && p.goals.length ? "Goals: " + p.goals.join(", ") : "", p.detail ? "About the goal: " + p.detail : "", !PERSON && p.size ? "Group size: " + p.size + (p.estimate ? " (about " + p.estimate + ")" : "") : "", !PERSON && (p.admins != null || p.devices != null) ? "Admins: " + (p.admins ?? "?") + ", devices: " + (p.devices ?? "?") : "", !PERSON && p.features && p.features.length ? "Features asked for: " + p.features.join(", ") : ""].filter(Boolean).forEach(x => left.append(el("div", "muted", x))); }
@@ -45,8 +45,8 @@ function drawHead() {
   const right = el("div", "ohead-r"); right.append(el("span", "ostate " + o.state, state));
   right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
   if (o.removed) right.append(el("span", "ostate locked", "Removed"));
-  box.append(left, right);
-  box.append(el("span", "olive " + (live ? "on" : "off"), live ? "Active: devices can open the app" : o.state === "setup" ? "Not active yet: the set-up is waiting" : "Not active: every device is locked at its next check")); box.append(el("div", "okeys")); box.lastChild.id = "okeys"; box.hidden = false;
+  box.append(top, left, right);
+  box.append(el("span", "olive " + (live ? "on" : "off"), live ? "Active: devices can open the app" : o.state === "setup" ? "Not active yet: the set-up is waiting" : "Not active: every device is locked at its next check")); box.hidden = false;
 }
 
 /* ---------- 3. engine ---------- */
