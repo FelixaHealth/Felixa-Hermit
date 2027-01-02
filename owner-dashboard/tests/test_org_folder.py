@@ -31,7 +31,7 @@ class OrgFolder(Base):
         self.assertIn('id="odetail"', html); self.assertNotIn('id="otabs"', html); self.assertNotIn('id="opager"', html)
         for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
         self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actionKeys(ORG_ID, $(\"okeys\"), $(\"oactions\"))", js)
-        for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Payments"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
+        for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Billing"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for extra in ('card("dates", "Dates"', 'card("models", "Models"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
         self.assertIn("const fold = (r, title, n, list)", mjs)
         for title in ('fold(r, "Activity"', 'fold(r, "Devices"', 'fold(r, "People"', 'fold(r, "Requests"', 'fold(r, "Entries"', 'fold(r, "Purchases"', 'fold(r, "Sent"'): self.assertIn(title, mjs, title)      # long lists are always folded
@@ -347,7 +347,7 @@ class AccessTab(Base):
 
     def test_an_open_account_has_every_card_and_the_urgent_things_blink_faster(self):
         mjs, css = read("maccess.js"), read("maccess.css")
-        for card in ('["payments", "Payments"]', '["products", "Products"]', '["devices", "Devices"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
+        for card in ('["payments", "Billing"]', '["products", "Products"]', '["devices", "Devices"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for need in ("api/license/admin/needs", "api/license/admin/need-done", "api/license/admin/mail", "api/license/admin/note", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/ledger", "/members/role", "/invites/revoke", "function needsPanel", 'fact("E-mail", o.contact_email || "–", "email")'): self.assertIn(need, mjs, need)
         for need in ("api/license/admin/wizard", "api/purchases", "api/addons"): self.assertIn(need, read("prodlist.js"), need)
         self.assertIn("@keyframes mxgentle", css); self.assertIn("@keyframes mxurgent", css); self.assertIn("animation:mxurgent .9s", css); self.assertIn("animation:mxgentle 2.6s", css)
@@ -680,4 +680,10 @@ class AccessLists(Base):
     def test_an_open_account_shows_its_keys_and_the_panel_above_the_info(self):
         mjs, css = read("maccess.js"), read("maccess.css")
         self.assertIn("actionKeys(keys, panel, r, true)", mjs); self.assertIn('"Open the folder"', mjs); self.assertIn(".mx-r.open .mx-row .mx-acts{display:none}", css)
+
+    def test_billing_is_one_page_with_the_readers_plans_products_estimates_and_the_invoice(self):
+        js, idx, css = read("billing.js"), read("index.html"), read("billing.css")
+        for need in ("AI cost per 100 messages", "Tension signals", "Reading (semantic analysis)", '"Felixa Wizard"', '"Felixa VIP"', '"Decipher"', '"Environment setup"', "api/license/admin/mail", "Send invoice", 'role", "switch"', "One time"): self.assertIn(need, js, need)
+        self.assertIn('id="billing"', idx); self.assertIn("billing.js", idx); self.assertIn('"billing.js"', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
+        self.assertIn('window.mxBilling.init()', read("master.js")); self.assertIn('gear.href = "./#money"', read("maccess.js"))
 

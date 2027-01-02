@@ -86,6 +86,7 @@
     { const t = $('v-master').dataset.tab, tt = $('orgtitle'); if (tt) tt.textContent = t === 'personal' ? 'Users' : 'Organizations'; { const ft = q('#orgs-foot td'); if (ft) ft.textContent = t === 'personal' ? 'All users' : 'All organizations'; } const h1 = $('h1'); if (h1 && ME && ME.is_owner) h1.textContent = t === 'personal' ? 'All users' : 'All organizations'; }
     if (typeof closePanel === 'function' && !$('panel').hidden) closePanel();      // the details of one account stay with the tab they were opened in
     if (key === 'access' && window.maccess) window.maccess.show();
+    if (key === 'money' && window.mxBilling) window.mxBilling.init();
     columns(); window.scrollTo(0, 0);
     if (v === 'models') models();
     if (v === 'engine') { readerIcons(); engines(); }
@@ -317,7 +318,7 @@
       const body = {report_markup_pct: whole('p-rm'), live_markup_pct: whole('p-lm'), report_per_1k_cents: cents('p-r1k'), live_per_1k_cents: cents('p-l1k'), min_monthly_cents: cents('p-min'), deciphier_cents: cents('p-dec'), environment_per_use_cents: cents('p-env')};
       if (Object.values(body).some(Number.isNaN)) { msg.textContent = 'Fill in every price.'; return; }
       if (!confirm('Change the prices for every organization?')) return;
-      try { await post('api/price', body); msg.textContent = 'Saved.'; price(); } catch (e) { msg.textContent = e.message; }
+      try { await post('api/price', body); msg.textContent = 'Saved.'; price(); if (window.mxBilling) window.mxBilling.reload(); } catch (e) { msg.textContent = e.message; }
     });
     try { if (!location.hash && !sessionStorage.getItem('mx.start')) { sessionStorage.setItem('mx.start', '1'); history.replaceState(null, '', '#access'); } } catch (e) { /* no storage: the Overview opens */ }      // a new visit starts on Manage Access; the Overview is one tap away
     loadMaster(); route(); setInterval(() => { if (!$('v-master').hidden) loadMaster(); }, 60000);
