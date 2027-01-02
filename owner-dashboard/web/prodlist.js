@@ -3,7 +3,8 @@
 (() => {
   "use strict";
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const LABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts" };
+  const LABEL = { analysis: "New analysis", upload: "Upload chats and screenshots", live: "Live (Radar, live sources)", stage: "Stage chart and Profiles", escalation: "Escalation (FEM)", toxic: "Toxic (TEM)", deescalation: "De-escalation (DEM)", patternmap: "Pattern Map", results: "Results and Insights", predictive: "Forecast", tension: "Tension layer", decipher: "Deciphier", chat: "Felixa Chat", teach: "Sharing chats for training", tracks: "Track graphs", highrisk: "High Risk", pdf: "Report", vibe: "Vibe Check", sentiment: "Sentiment", heated: "Heated language", empathy: "Empathy", badges: "Badges & Alerts", health: "Community Health" };
+  const ABOUT = { health: "The community overview and trends: Vibe Check, Sentiment, Badges & Alerts, Heated language and Empathy." };
   const PER = { month: "per month", year: "per year", once: "one time", days60: "every 60 days", days90: "every 90 days", months6: "every 6 months" };
   const day = (ts) => (ts ? new Date(ts * 1000).toISOString().slice(0, 10) : "");
   const INFO = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8h.01M11 12h1v5h1", CHEV = "M6 9l6 6 6-6";
@@ -22,8 +23,8 @@
       const wrap = el("div", "pl-fns"), list = el("div", "pl-list"), bx = {};
       for (const it of items) {
         const l = el("label", "pl-fn"), c = document.createElement("input"); c.type = "checkbox"; c.checked = have[it.key] !== false; bx[it.key] = c;
-        const t = el("span", "pl-ft"), top = el("span", "pl-fh"); top.append(el("b", "", it.label || LABEL[it.key] || it.key)); t.append(top);
-        if (it.description) { const s = el("small", "", it.description); s.hidden = true; top.append(icon(INFO, "What it does", "pl-fi", () => { s.hidden = !s.hidden; })); t.append(s); }
+        const t = el("span", "pl-ft"), top = el("span", "pl-fh"), about = it.description || ABOUT[it.key]; top.append(el("b", "", it.label || LABEL[it.key] || it.key)); t.append(top);
+        if (about) { const s = el("small", "", about); s.hidden = true; top.append(icon(INFO, "What it does", "pl-fi", () => { s.hidden = !s.hidden; })); t.append(s); }
         const tag = it.key === "analysis" ? "Part of every plan" : it.price_cents ? (it.price_cents / 100).toFixed(2) + " " + (cur || "") + " " + (PER[it.period] || "") : "Included";
         l.append(c, t, el("span", "pl-fp", tag)); list.append(l);
       }
