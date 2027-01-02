@@ -104,6 +104,20 @@ class OwnerNeeds(Base):
         self.assertEqual(self.call("GET", "/api/reset/" + tok)[0], 404); self.assertEqual(self.call("POST", "/api/reset", {"token": tok, "password": "another long pass 1"})[0], 404)
         auth._fails.clear(); s, d, _ = self.call("POST", "/api/forgot", {"email": "owner-lic@example.com"}); self.assertEqual(s, 200); self.assertEqual([to for to, _ in sent], ["owner-lic@example.com"])
 
+    def test_the_owner_code_signs_the_owner_in_to_master_and_wrong_guesses_are_counted(self):
+        import auth
+        os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+        auth._fails.clear()
+        s, d, r = self.call("POST", "/api/login/owner-code", {"code": "2222"}); self.assertEqual((s, d["error"]), (401, "The code is not right")); self.assertIsNone(r.getheader("Set-Cookie"))
+        s, d, r = self.call("POST", "/api/login/owner-code", {"code": " 1-1 1 1 "}); self.assertEqual(s, 200, d); ck = r.getheader("Set-Cookie").split(";")[0]      # pasted with spaces or dashes: the same code
+        s, me, _ = self.call("GET", "/api/me", headers={"Cookie": ck}); self.assertTrue(me["is_owner"])
+        auth._fails.clear()
+        for _ in range(5): self.assertEqual(self.call("POST", "/api/login/owner-code", {"code": "0000"})[0], 401)
+        self.assertEqual(self.call("POST", "/api/login/owner-code", {"code": "1111"})[0], 429)      # five wrong guesses from one address lock that address for 15 minutes
+        auth._fails.clear(); os.environ.pop("HERMIT_OWNER_CODE", None)
+        self.assertEqual(self.call("POST", "/api/login/owner-code", {"code": "1111"})[0], 401)      # no owner code set: the door is shut
+        auth._fails.clear()
+
     def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
         org = self.signup()["org_id"]
         self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})

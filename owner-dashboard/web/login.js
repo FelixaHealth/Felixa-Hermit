@@ -16,6 +16,9 @@ $('f1').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, a
   if (d.step === 'code') { ticket = d.ticket; $('f1').hidden = true; $('f2').hidden = false; title('Check it is you'); $('code').focus(); }
   else { await remember(); location.href = onward(); }
 }); });
+$('fo').addEventListener('submit', e => { e.preventDefault(); run(e.submitter || $('fo').querySelector('button'), async () => {
+  await post('api/login/owner-code', {code: $('ocode').value.trim(), remember: $('keep').checked}); await remember(); location.href = onward();
+}); });
 $('forgot').addEventListener('click', () => { $('f1').hidden = true; $('f3').hidden = false; $('femail').value = $('email').value; $('err').hidden = true; title('Forgot password', 700); $('femail').focus(); });
 $('back').addEventListener('click', () => { $('f3').hidden = true; $('f1').hidden = false; $('err').hidden = true; title('Sign in', 600); });
 $('f3').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, async () => {
@@ -27,26 +30,8 @@ $('f2').addEventListener('submit', e => { e.preventDefault(); run(e.submitter, a
   await post('api/login/code', {ticket, code: $('code').value.trim(), remember: $('keep').checked}); await remember(); location.href = onward();
 }); });
 
-/* the title letters scramble into code and decode left to right, like the Hermit app's welcome screen */
-const GL = '01ABCDEF23456789#$%&*+=<>/?!@;:~^', rnd = () => GL[Math.floor(Math.random() * GL.length)];
-function decode(el, text, ms = 800) {
-  text = text || el.textContent; el.textContent = '';
-  const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = text; el.append(sr);
-  const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true'); el.append(vis);
-  const slots = [];
-  text.split(' ').forEach((w, wi, a) => { const ws = document.createElement('span'); ws.className = 'ww';
-    for (const ch of w) { const c = document.createElement('span'); c.className = 'wch'; c.textContent = ch; ws.append(c); slots.push({c, ch}); }
-    vis.append(ws); if (wi < a.length - 1) vis.append(' '); });
-  slots.forEach(s => s.w = s.c.getBoundingClientRect().width);            // each slot keeps the width of its real letter: nothing jumps
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const t0 = Date.now(), n = slots.length;
-  slots.forEach((s, i) => { s.c.style.width = s.w + 'px'; s.c.className = 'wch wx'; s.c.textContent = rnd(); s.at = t0 + 300 + i / Math.max(1, n - 1) * ms * .82 + Math.random() * ms * .18; });
-  const timer = setInterval(() => { let left = 0;
-    slots.forEach(s => { if (s.done) return; if (Date.now() >= s.at) { s.done = true; s.c.textContent = s.ch; s.c.className = 'wch'; } else { left++; if (Math.random() < .55) s.c.textContent = rnd(); } });
-    if (!left) clearInterval(timer); }, 45);
-}
-/* the sign-in step shows no heading (it is still there for screen readers); the other steps name themselves */
-function title(t, ms) { const h = $('mh'), plain = t === 'Sign in'; h.classList.toggle('sr', plain); if (plain) h.textContent = t; else decode(h, t, ms); }
+/* the name Felixa Master stays; the steps after the first name themselves under it */
+function title(t) { const s = $('step'), plain = t === 'Sign in'; s.hidden = plain; s.textContent = plain ? '' : t; }
 title('Sign in');
 
 /* Face ID, Touch ID or Windows Hello: the device checks your face or finger and signs a one-time challenge.

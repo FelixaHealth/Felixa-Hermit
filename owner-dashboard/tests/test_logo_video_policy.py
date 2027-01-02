@@ -32,8 +32,8 @@ class LogoVideoPolicy(unittest.TestCase):
         c.request("GET", "/" + name); r = c.getresponse(); r.read(); out = (r.status, r.getheader("Content-Security-Policy") or ""); c.close(); return out
 
     def test_the_sign_in_pages_load_the_logo_script(self):
-        for name in SIGNIN_PAGES:
-            self.assertIn("felixa-infinity.js", (WEB / name).read_text(encoding="utf-8"), name)
+        for name in SIGNIN_PAGES + ("account.html",):                 # the welcome screen is the still logo and the name, on every Master page
+            h = (WEB / name).read_text(encoding="utf-8"); self.assertIn("felixa-master-logo.webp", h, name); self.assertIn("Felixa Master</h1>", h, name); self.assertNotIn("<video", h, name); self.assertNotIn("felixa-infinity.js", h, name)
 
     def test_the_policy_that_comes_with_them_lets_the_logo_video_in(self):
         for name in SIGNIN_PAGES:

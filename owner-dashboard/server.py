@@ -24,12 +24,12 @@ def _build() -> str:
 
 
 BUILD = _build()
-PUBLIC = {"terms-globe.webp", "terms-name.png", "terms-name-vip.png", "orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "felixa-logo.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "maccess.js", "maccess.css", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "asclepios.css", "asclepios.js", "join.html", "join.js", "research.webmanifest", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js", "terms-accept.html", "terms-accept.js"}
+PUBLIC = {"terms-globe.webp", "terms-name.png", "terms-name-vip.png", "orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "felixa-master-logo.webp", "felixa-logo.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "maccess.js", "maccess.css", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "asclepios.css", "asclepios.js", "join.html", "join.js", "research.webmanifest", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js", "terms-accept.html", "terms-accept.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
 CSP = "default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"          # media-src: the Felixa Infinity logo is a video inside felixa-infinity.js (a data: address)
 log = logging.getLogger("hermit")
 BEFORE_TERMS_PAGES = ("login.html", "accept.html", "reset.html", "renew.html", "terms-accept.html", "join.html")      # what opens before the agreement is accepted
-BEFORE_TERMS_POSTS = ("/api/login", "/api/login/code", "/api/logout", "/api/accept", "/api/forgot", "/api/reset", "/api/reset/done", "/api/password",
+BEFORE_TERMS_POSTS = ("/api/login", "/api/login/owner-code", "/api/login/code", "/api/logout", "/api/accept", "/api/forgot", "/api/reset", "/api/reset/done", "/api/password",
                       "/api/asclepios/join/look", "/api/asclepios/join/use", "/api/asclepios/join/code", "/api/asclepios/join/verify")
 MAX_UPLOAD = 25 * 1024 * 1024
 _jobs: dict = {}                      # chat jobs: numbers only, never the text
@@ -432,6 +432,7 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/passkey/"): return self._passkey(p)
             if p == "/api/account/code": return self._code_setting()
             if p == "/api/login": return self._login()
+            if p == "/api/login/owner-code": return self._login_owner_code()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
             if p == "/api/reset": return self._reset_done()
@@ -908,6 +909,21 @@ class H(BaseHTTPRequestHandler):
         except Exception:
             log.exception("forgot password: the reset link could not be made or sent"); sent = False          # the answer stays the same as for a stranger
         return self._json(200, {"ok": True, "mail": mailer.enabled(), "sent": bool(sent) if mailer.enabled() else False})
+
+    def _login_owner_code(self):
+        """The owner's own code (HERMIT_OWNER_CODE) signs the owner in to Master. Guesses are counted per address and across all addresses; the audit log records every sign-in made this way."""
+        b = self._body(); key = "oc|" + self._ip()
+        with auth._lock:
+            recent = [t for t in auth._fails.get("oc|all", []) if t > time.time() - 900]; auth._fails["oc|all"] = recent
+        if auth.blocked(key) or len(recent) >= 30: return self._err(429, "Too many tries. Try again in 15 minutes.")
+        want = licensing._owner_code(); got = licensing._norm_code(str(b.get("code", ""))[:64])
+        if not want or not hmac.compare_digest(got.encode(), want.encode()):
+            auth.fail(key); auth.fail("oc|all"); return self._err(401, "The code is not right")
+        owners = store.owner_emails()
+        if not owners: return self._err(401, "The code is not right")
+        em = (os.environ.get("HERMIT_OWNER_EMAIL", "").strip().lower() or owners[0]); em = em if em in owners else owners[0]
+        auth.clear(key); store.audit(em, "login.owner_code"); log.warning("Master sign-in with the owner code from %s", self._ip())
+        self._finish(em, b.get("remember") is not False)
 
     def _login_code(self):
         b = self._body(); email = auth.read_ticket(str(b.get("ticket", "")))
