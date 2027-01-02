@@ -12,6 +12,11 @@ from test_patterns_ai import LOOP
 REQ = dict(timeframe={"mode": "all"}, volume={"mode": "all"}, sensitivity="sensitive", context={"key": "general", "areas": []})
 
 
+
+@pytest.fixture(autouse=True)
+def _first_look(monkeypatch):
+    monkeypatch.setenv("PTB_FIRST_LOOK", "1")
+
 def eng(key="claude_cli", mode=None, model="haiku"):
     e = {"key": key, "model": model}
     if mode: e["mode"] = mode

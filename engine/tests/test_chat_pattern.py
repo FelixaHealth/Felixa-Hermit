@@ -9,6 +9,11 @@ from test_chat import Fake, fake, ask, setup_cli, LLM, PERSON, KEYS             
 from test_plain_language import check
 
 
+
+@pytest.fixture(autouse=True)
+def _first_look(monkeypatch):
+    monkeypatch.setenv("PTB_FIRST_LOOK", "1")
+
 @pytest.fixture()
 def run(client):
     """(upload id, job id, result) of the demo chat with the word rules and the Very sensitive choice, so that there are several patterns."""

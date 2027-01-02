@@ -1671,7 +1671,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
             req["focus_plan"] = _focus_plan(req, caller, messages)
             with_mood = bool(req.get("mood")) and caller is not None and req["engine"]["key"] != "rules"
             if with_mood: _mood_jobs.add(jid)
-            result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid), meter=_meter(jid))
+            result = pipeline.run(messages, req, caller, _progress(jid), partial=_partial(jid) if config.first_look_enabled() else None, meter=_meter(jid))
             if with_mood: result["mood"] = _mood(messages, req, caller, _mood_tick(jid))
             ph = result.get("phantom")
             if isinstance(ph, dict) and "pages" in ph:                                       # Phantom's own result pages stay beside the job, not in the result the app downloads

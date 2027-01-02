@@ -12631,7 +12631,7 @@ html.hm #vr-flash{background:#2a2414;border-color:#5a4d22;color:#f0d68a}
         t.heat=new Worker(BASE+'alert.js',{type:'module'});
         t.heat.onerror=function(){ t.heatOn=false; t.heatFailed=true; };
         t.heat.onmessage=function(e){ if(S!==t) return; if(e.data.failed) t.heatFailed=true; if(e.data.ready){ t.heatOn=true; t.levels=[]; } if(e.data.kind) alarm(t,e.data.kind); if(e.data.error) heard(e.data.error,'Error');
-          if(e.data.line){ var x=e.data; try{ if(localStorage.getItem('rec.sens')==='0') x.early=false; }catch(no){} x.over=performance.now()-(t.overAt||-1e9)<4000; moment(t,x); t.line=x.line; t.tags=marks(x); heard(t.line,t.tags); var who=x.who||0; (t.people=Math.max(t.people||0,who+1)); dots(t.people,who); x.tags=t.tags; window.LiveRadar.add('Speaker '+(who+1),x.line,x); if(x.eased||x.calm) palmFlash(t,'green'); else if(t.stage&&(t.tags.length||x.hit)&&window.LiveRadar.confirmed()){ palmFlash(t,t.stage===3?'red':'yellow'); if(!t.alarmed||performance.now()-t.alarmed>20000) alarm(t,t.stage===3?'Stop':'Slow down'); } } };
+          if(e.data.line){ var x=e.data; try{ if(localStorage.getItem('rec.sens')==='0') x.early=false; }catch(no){} x.over=performance.now()-(t.overAt||-1e9)<4000; x.kinds=(x.kinds||[]).filter(function(v){ return v==='Threat'; }); x.early=false; x.calm=false; moment(t,x); t.line=x.line; t.tags=marks(x); heard(t.line,t.tags); var who=x.who||0; (t.people=Math.max(t.people||0,who+1)); dots(t.people,who); x.tags=t.tags; window.LiveRadar.add('Speaker '+(who+1),x.line,x); if(x.eased||x.calm) palmFlash(t,'green'); else if(t.stage&&(t.tags.length||x.hit)&&window.LiveRadar.confirmed()){ palmFlash(t,t.stage===3?'red':'yellow'); if(!t.alarmed||performance.now()-t.alarmed>20000) alarm(t,t.stage===3?'Stop':'Slow down'); } } };
         t.tap=t.ctx.createScriptProcessor(4096,1,1);
         t.tap.onaudioprocess=function(e){ if(!t.since||!t.live||performance.now()<(t.deaf||0)) return;
           var msg={pcm:new Float32Array(e.inputBuffer.getChannelData(0)),rate:t.ctx.sampleRate};
@@ -14130,7 +14130,7 @@ html.hm .cs-msg.bad{color:#ffb3a8}
     var cards='', live=null;
     if(!seen.length&&window.LiveRadar&&LiveRadar.found){ try{ live=WZLIVE(LiveRadar.found()); }catch(e){ live=null; } }
     if(live&&live.rows.length){ cards+='<div class="wz-c"><b>What is happening <span class="wz-i" title="These are readings of the messages, not proof of what anyone means.">i</span></b>'+live.rows.map(function(r){ return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(r.name)+'</b><span>'+esc2(r.text)+'</span></div></div>'; }).join('')+'</div>'; hint=live.hint; if(top&&top.s<2&&live.rows[0]) head=esc2(live.rows[0].head)+' <span class="wz-i" title="Tap a dot to say who you are.">i</span>'; }
-    if(!seen.length&&!(live&&live.rows.length)&&ps.length&&window.LiveRadar&&LiveRadar.aiState){ var as=LiveRadar.aiState(); cards+='<div class="wz-c"><b>What is happening</b><p>'+(as==='off'?'The AI reader is not available right now. Only word rules are listening.':as==='wait'?'Reading the latest messages.':'Nothing worrying so far.')+'</p></div>'; }
+    if(!seen.length&&!(live&&live.rows.length)&&ps.length&&window.LiveRadar&&LiveRadar.aiState){ var as=LiveRadar.aiState(); cards+='<div class="wz-c"><b>What is happening</b><p>'+(as==='off'?'The AI reader is not available right now.':as==='wait'?'Reading the latest messages.':'Nothing worrying so far.')+'</p></div>'; }
     if(seen.length){ cards+='<div class="wz-c"><b>What is happening <span class="wz-i" title="These are readings of the messages, not proof of what anyone means.">i</span></b>'+seen.map(function(s){ var nm=((window.QCATS||[])[s.k]||{}).short||'';
         return '<div class="wz-f"><i class="wz-d"></i><div><b>'+esc2(nm)+'</b><span>'+esc2(String(s.w||'Someone'))+' '+esc2(WZSAY[s.k]||'')+'</span></div></div>'; }).join('')+'</div>';
       hint=((WZREPLYENV[wizEnv()]||WZREPLY)[seen[0].k])||''; }
@@ -16030,7 +16030,7 @@ A tap on the pill removes it, through the row's own remove button. The handle an
 #vr-win[data-mini][data-stage=listen] .vr-big{flex:none;padding:4px}
 body.live-radar #radar{padding-bottom:150px}</style>
 <script id="hm-liverad">/* The microphone on Hermit's Radar. Each sentence heard becomes a message with a mark by the escalation model (T, I, E, or calm), made on this device
-   from word rules; nothing is sent anywhere. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
+   from the sound of the voice and threats heard; the AI reads the words. The analysis on the other pages is left as it was, and the Radar goes back to it when the recording window closes. */
 window.LiveRadar=(function(){
   var msgs=[],marks=[],stages=[],stage=0,shown=false,drawn=false,full=null,phan=null,deep=null,past=[],ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0},idle=false,gen=0,off=false,busy={},again={},lifted=0,lift=0;
   function reset(){ unplay(); zoom(''); msgs=[]; marks=[]; stages=[]; stage=0; full=null; phan=null; deep=null; past=[]; clearTimeout(ai.timer); ai={busy:false,off:false,seen:0,at:0,timer:0,failed:0}; started=0; noted={at:0,text:''}; gen++; off=false; busy={}; again={}; lifted=0; lift=0; dismissed=0; hush=false; strip(); }
@@ -16043,21 +16043,20 @@ window.LiveRadar=(function(){
     else if(heard.hit) mark(n,stage===3?'E':'I');
     else if(stage===1&&!was) mark(n,'T');
     var k=msgs.length; if(k>3&&msgs[k-2].who===who&&msgs[k-3].who===who&&msgs[k-4].who!==who) mark(n,'Q');      /* third message in a row with no answer */
-    stages.push(stage); draw(); say(); ask('hermit'); ask('phantom'); askAI();
+    stages.push(stage); draw(); say(); ask('hermit'); askAI();
   }
-  /* every word-rule method of Hermit and of Phantom reads the lines on the server (POST /api/live/read): no AI, nothing stored, no analysis of the plan taken */
+  /* the danger check: the server screens the lines for threats and danger and answers at once. Only its safety findings are used; every other reading comes from the AI */
   function ask(engine){
     if(off) return;
     if(busy[engine]){ again[engine]=true; return; }
     busy[engine]=true;
     var mine=gen, first=Math.max(0,msgs.length-120), sent=msgs.slice(first);
     fetch('/api/live/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engine:engine,sensitivity:SENS[sens()][0],context:PLACES[place()][1],messages:sent.map(function(m){ return {who:m.who.slice(0,80),text:m.text.slice(0,400),t:Date.parse(m.at)/1000}; })})})
-      .then(function(r){ if(r.status===401||r.status===404&&engine==='hermit') off=true; return r.ok?r.json():null; })
-      .then(function(j){ if(!j||mine!==gen) return; if(engine==='hermit'&&j.result){ full={res:j.result,first:first}; escalated(); draw(); } else if(j.phantom){ phan=j.phantom; } strip(); },function(){})
-      .then(function(){ if(mine!==gen) return; busy[engine]=false; if(again[engine]){ again[engine]=false; setTimeout(function(){ if(mine===gen) ask(engine); },engine==='phantom'?4000:600); } });
+      .then(function(r){ if(r.status===401||r.status===404) off=true; return r.ok?r.json():null; })
+      .then(function(j){ if(!j||mine!==gen||!j.result) return; full={res:{safety:j.result.safety},first:first}; draw(); strip(); },function(){})
+      .then(function(){ if(mine!==gen) return; busy[engine]=false; if(again[engine]){ again[engine]=false; setTimeout(function(){ if(mine===gen) ask(engine); },600); } });
   }
-  /* the AI reading: the same reader as a full analysis, asked in the background. It is slower than the word rules (several seconds), so they stay the fast alarm and the AI then places
-     tension (T) and the tense replies (T prime) by their definition, and adds what the word lists miss. The server picks the reader; where it has none, nothing changes */
+  /* the AI reading: the same reader as a full analysis, asked in the background. It places the stages, tension (T) and the tense replies (T prime) by their definition. The server picks the reader; where it has none, nothing changes */
   function askAI(){
     var wiz=document.documentElement.classList.contains('wiz'), fresh=msgs.length-ai.seen;
     if(ai.off||ai.busy||ai.timer||msgs.length<2||msgs.length<=ai.seen) return;
@@ -16151,11 +16150,12 @@ window.LiveRadar=(function(){
     if(top) lift=Math.min(3,top);
   }
   function model(){
-    var ns=msgs.map(function(m){ return m.n; }), r=full?full.res:{}, deep=engineStages(), seen={}, all=[];
-    var at=function(n,i){ return marks.some(function(m){ return m.n===n&&m.mark==='G'; })?stages[i]:Math.max(stages[i],deep[n]||0); };      /* a calming line keeps its step down */
+    var ns=msgs.map(function(m){ return m.n; }), whole=deep&&!deep.first?deep.res:null, r=whole||{}, safe=full&&!full.first?full.res.safety:null, deepStages=engineStages(), seen={}, all=[];
+    var at=function(n,i){ return marks.some(function(m){ return m.n===n&&m.mark==='G'; })?stages[i]:Math.max(stages[i],deepStages[n]||0); };      /* a calming line keeps its step down */
     engineMarks().concat(notT(marks)).forEach(function(m){ var k=m.n+m.mark; if(!seen[k]){ seen[k]=1; all.push(m); } });
     var out={fem:{status:'read',exchange_results:msgs.length?[{exchange_id:'mic',ns:ns,loud:{by_message:ns.map(function(n,i){ return {n:n,stage:at(n,i)}; })}}]:[],marks:all},patterns:[],summary:r.summary||{}};
-    if(full&&!full.first){ out.patterns=r.patterns||[]; if(r.dem) out.dem=r.dem; if(r.safety) out.safety=r.safety; }
+    if(whole){ out.patterns=r.patterns||[]; if(r.dem) out.dem=r.dem; if(r.safety) out.safety=r.safety; }
+    if(safe) out.safety=safe;
     return out;
   }
   function strip(){ say(); }
