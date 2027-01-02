@@ -243,6 +243,9 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys":
                 if not is_owner: return self._err(404, "Not found")
                 return self._json(200, {"keys": store.list_keys()})
+            if p == "/api/master-code":
+                if not is_owner: return self._err(404, "Not found")
+                return self._json(200, {"source": licensing.master_code_source()})
             if p in ("/api/activity", "/api/fleet", "/api/audit", "/api/price", "/api/ollama", "/api/engines", "/api/addons", "/api/models"):          # Felixa Master: the owner only
                 if not is_owner: return self._err(404, "Not found")
                 try: days = int((q.get("days") or ["30"])[0])
@@ -264,7 +267,7 @@ class H(BaseHTTPRequestHandler):
                     import models_registry; return self._json(200, models_registry.list_models())
                 if p == "/api/addons": return self._json(200, {"addons": store.list_addons()})
                 if p == "/api/audit": return self._json(200, {"log": store.audit_log(100, (q.get("org") or [None])[0])})
-                return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "addons": store.list_addons(), "purchases": store.list_purchases(), "currency": store.price_currency(), "products": {"wizard": {**licensing.PERSONAL_PRICE, "price_cents": store.get_settings()["wizard_cents"], "currency": store.price_currency()}, "vip": {"price_cents": vip.price_cents(), "price_period": "month", "currency": store.price_currency(), "month_limit": vip.MONTH_LIMIT}}})
+                return self._json(200, {"settings": store.get_settings(), "price_list": store.price_list(), "billing": store.billing(days), "addons": store.list_addons(), "purchases": store.list_purchases(), "currency": store.price_currency(), "products": {"wizard": {**licensing.PERSONAL_PRICE, "price_cents": store.get_settings()["wizard_cents"], "currency": store.price_currency()}, "vip": {"price_cents": vip.price_cents(), "price_period": "month", "currency": store.vip_currency(), "month_limit": vip.MONTH_LIMIT}}})
             if m and self._role(who, m.group(1)):
                 if m.group(2): r = store.results(m.group(1), int(m.group(2)), is_owner)
                 else: r = store.workplaces(m.group(1), is_owner)
@@ -404,6 +407,7 @@ class H(BaseHTTPRequestHandler):
                 store.audit(who[0], "engine.switches", None, f"claude={'on' if b['claude_login'] else 'off'},openai={'on' if b['codex_login'] else 'off'}")
                 return self._json(200, {"switches": engine_connector.switches(), **engine_connector.status()})
             if p in ("/api/price", "/api/purchases", "/api/addons"): return self._price_owner(p)
+            if p == "/api/master-code": return self._master_code()
             if p in ("/api/models", "/api/models/active"): return self._models_machine(p)
             if p in ("/api/models/approve", "/api/models/rollback"): return self._models_owner(p)
             if p == "/api/orgs": return self._org_new()
@@ -547,12 +551,22 @@ class H(BaseHTTPRequestHandler):
                 store.set_addon(str(b.get("org_id") or ""), str(b.get("addon") or ""), b.get("enabled"))
                 store.audit(who[0], "addon.on" if b.get("enabled") else "addon.off", str(b.get("org_id")), str(b.get("addon"))); return self._json(200, {"ok": True})
             vals = {k: b[k] for k in store.PRICE_DEFAULTS if k in b}
-            if "currency" in b:
-                cur = store.set_price_currency(b["currency"]); store.audit(who[0], "price.currency", None, cur)
-                if not vals: return self._json(200, {"currency": cur, "settings": store.get_settings()})
+            if "currency" in b or "vip_currency" in b:
+                if "currency" in b: cur = store.set_price_currency(b["currency"]); store.audit(who[0], "price.currency", None, cur)
+                if "vip_currency" in b: vc = store.set_vip_currency(b["vip_currency"]); store.audit(who[0], "price.vip_currency", None, vc)
+                if not vals: return self._json(200, {"currency": store.price_currency(), "vip_currency": store.vip_currency(), "settings": store.get_settings()})
             if not vals: return self._err(400, "Nothing to change")
             res = store.set_settings(**vals); store.audit(who[0], "price.set", None, ",".join(f"{k}={v}" for k, v in vals.items())); return self._json(200, {"settings": res})
         except ValueError as e: return self._err(400, str(e))
+
+    def _master_code(self):
+        """Settings: the owner chooses the Master code. Signed-in owner only; the code is stored as a hash and never shown."""
+        who = self._who()
+        if not who or not who[1]: return self._err(404, "Not found")
+        try: src = licensing.set_master_code(self._body().get("code"))
+        except ValueError as e: return self._err(400, str(e))
+        store.audit(who[0], "master_code.set", None, None); log.warning("The Master code was changed by %s", who[0])
+        return self._json(200, {"ok": True, "source": src})
 
     def _models_machine(self, p):
         """The owner's Mac reports a training run (/api/models) and which model is live (/api/models/active). Same X-Hermit-Key as the usage numbers. A 4xx stays in the Mac's outbox."""
@@ -921,13 +935,13 @@ class H(BaseHTTPRequestHandler):
         with auth._lock:
             recent = [t for t in auth._fails.get("oc|all", []) if t > time.time() - 900]; auth._fails["oc|all"] = recent
         if auth.blocked(key) or len(recent) >= 30: return self._err(429, "Too many tries. Try again in 15 minutes.")
-        want = licensing._owner_code(); got = licensing._norm_code(str(b.get("code", ""))[:64])
-        if not want or not hmac.compare_digest(got.encode(), want.encode()):
+        got = licensing._norm_code(str(b.get("code", ""))[:64])
+        if not got or not licensing._is_owner_code(got):
             auth.fail(key); auth.fail("oc|all"); return self._err(401, "The code is not right")
         owners = store.owner_emails()
         if not owners: return self._err(401, "The code is not right")
         em = (os.environ.get("HERMIT_OWNER_EMAIL", "").strip().lower() or owners[0]); em = em if em in owners else owners[0]
-        auth.clear(key); store.audit(em, "login.owner_code"); log.warning("Master sign-in with the owner code from %s", self._ip())
+        auth.clear(key); store.audit(em, "login.owner_code"); log.warning("Master sign-in with the Master code from %s", self._ip())
         self._finish(em, b.get("remember") is not False)
 
     def _login_code(self):

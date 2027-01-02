@@ -714,6 +714,7 @@ def get_settings(c=None):
     return {k: (int(got[k]) if k in got and re.fullmatch(r"\d+", got[k]) else d) for k, d in PRICE_DEFAULTS.items()}
 
 CURRENCIES = ("USD", "CAD", "EUR")
+CURRENCY_DEFAULT = "CAD"                # every price and every setup, until the owner chooses another
 
 def price_currency(c=None):
     """The one currency of every price Master shows and invoices: plan, products and setup."""
@@ -721,8 +722,22 @@ def price_currency(c=None):
         if c is None:
             with db() as c2: r = c2.execute("SELECT v FROM settings WHERE k='price_currency'").fetchone()
         else: r = c.execute("SELECT v FROM settings WHERE k='price_currency'").fetchone()
-    except Exception: return "USD"
-    return r["v"] if r and r["v"] in CURRENCIES else "USD"
+    except Exception: return CURRENCY_DEFAULT
+    return r["v"] if r and r["v"] in CURRENCIES else CURRENCY_DEFAULT
+
+def vip_currency(c=None):
+    """The currency of the VIP payment link. It changes only when the owner has changed that link."""
+    try:
+        if c is None:
+            with db() as c2: r = c2.execute("SELECT v FROM settings WHERE k='vip_currency'").fetchone()
+        else: r = c.execute("SELECT v FROM settings WHERE k='vip_currency'").fetchone()
+    except Exception: return CURRENCY_DEFAULT
+    return r["v"] if r and r["v"] in CURRENCIES else CURRENCY_DEFAULT
+
+def set_vip_currency(cur):
+    if not isinstance(cur, str) or cur not in CURRENCIES: raise ValueError("Choose USD, CAD or EUR")
+    with db() as c: c.execute("INSERT OR REPLACE INTO settings(k,v) VALUES('vip_currency',?)", (cur,))
+    return cur
 
 def set_price_currency(cur, c=None):
     if not isinstance(cur, str) or cur not in CURRENCIES: raise ValueError("Choose USD, CAD or EUR")

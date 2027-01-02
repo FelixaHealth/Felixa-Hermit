@@ -99,7 +99,7 @@
       li.append(b, sub); ul.append(li);
     };
     for (const g of groups) { if (g.special === "orgs") mkOrgs("orgs", "Organizations", ICON.org); else if (g.special === "people") mkOrgs("people", "Personal", ICON.person); else mkGroup(g.k, g.label, g.icon, g.items, g.href, g.home); }
-    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "theme", icon: ICON.gear, label: (window.mxTheme && window.mxTheme.dark()) ? "Bright view" : "Dark view" }, { act: "upd", icon: ICON.refresh, label: "Check for updates" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, ...(owner ? [{ act: "mcode", icon: ICON.key, label: "Master code" }] : []), { act: "theme", icon: ICON.gear, label: (window.mxTheme && window.mxTheme.dark()) ? "Bright view" : "Dark view" }, { act: "upd", icon: ICON.refresh, label: "Check for updates" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -144,6 +144,34 @@
     else if (lastFocus && lastFocus.focus) { lastFocus.focus(); lastFocus = null; }
   }
 
+  function codeDialog() {                                    // the code that signs the owner in to Master and opens the owner's own places; kept as a hash, never shown
+    let d = document.getElementById("hsm-mc");
+    if (d) d.remove();
+    const msg = el("p", { class: "msg", role: "status", "aria-live": "polite" });
+    const nw = el("input", { id: "hsm-mcnew", type: "password", autocomplete: "off", autocapitalize: "none", spellcheck: "false", required: true, placeholder: "New Master code" });
+    const go = el("button", { class: "go", type: "submit" }, "Change code"), cancel = el("button", { type: "button" }, "Close");
+    const form = el("form", { novalidate: true }, el("h2", {}, "Master code"), nw, msg, el("div", { class: "row" }, cancel, go));
+    d = el("dialog", { class: "hsm-dlg", id: "hsm-mc", "aria-labelledby": "hsm-mc-h" }, form); form.querySelector("h2").id = "hsm-mc-h";
+    document.body.append(d);
+    cancel.onclick = () => d.close();
+    d.addEventListener("close", () => d.remove());
+    let ask = false;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); msg.className = "msg"; msg.textContent = "";
+      if (!ask) { if (nw.value.trim().length < 4) { msg.className = "msg err"; msg.textContent = "4 to 64 letters or digits"; return; } ask = true; go.textContent = "Yes, change"; msg.textContent = "The old code stops working."; return; }
+      go.disabled = true;
+      try {
+        const r = await fetch("api/master-code", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: nw.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 401) { location.href = "login.html"; return; }
+        if (!r.ok) throw new Error(j.error || "Something went wrong");
+        msg.className = "msg ok"; msg.textContent = "Master code changed."; form.reset(); cancel.textContent = "Done"; go.hidden = true;
+      } catch (er) { msg.className = "msg err"; msg.textContent = er.message; ask = false; go.textContent = "Change code"; }
+      go.disabled = false;
+    });
+    nw.addEventListener("input", () => { ask = false; go.textContent = "Change code"; });
+    d.showModal(); nw.focus();
+  }
   function passwordDialog() {
     let d = document.getElementById("hsm-pw");
     if (d) d.remove();
@@ -450,6 +478,7 @@
       if (b.dataset.act === "neworg") { if (mobile()) openDrawer(false); const ob = document.getElementById("orgs-btn"); if (ob) { if (ob.getAttribute("aria-expanded") !== "true") ob.click(); setTimeout(() => { const nb = document.querySelector(".orgs-newbtn"); if (nb && nb.getAttribute("aria-expanded") !== "true") nb.click(); }, 80); } else location.href = "./"; return; }
       if (b.dataset.act === "newuser") { if (mobile()) openDrawer(false); userDialog(); return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
+      if (b.dataset.act === "mcode") { if (mobile()) openDrawer(false); codeDialog(); return; }
       if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
       if (b.dataset.act === "theme") { window.mxTheme.toggle(); return; }
       if (b.dataset.act === "upd") { checkUpdate(b); return; }
