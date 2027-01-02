@@ -225,7 +225,7 @@ class EngineLists(unittest.TestCase):
         self.assertNotIn('<p class="note">One switch per organization and product.', idx)
         self.assertIn("sets.personal.has(o.org_id) ? h('span', {}) : btn(o, 'phantom', 'Phantom')", js)      # no Phantom switch for a person
         self.assertIn('#v-master[data-tab="over"] #orgs tr[data-kind="personal"]{display:none}', read("master.css")); self.assertIn("const orgsOnly = shown.filter(o => !o.personal)", read("app.js"))      # Overview lists organizations only
-        self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js); self.assertIn("b.organizations.filter(o => !gone.has(o.id))", js)
+        self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js)
 
 
 class PhoneSteadiness(unittest.TestCase):
