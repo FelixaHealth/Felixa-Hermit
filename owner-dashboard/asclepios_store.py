@@ -580,7 +580,24 @@ def scenarios() -> list:
 def set_scenarios(names) -> None:
     if not isinstance(names, list):
         raise ValueError("Give the scenarios")
-    _put("scenarios", list(dict.fromkeys(n for n in (" ".join(str(x).split())[:60] for x in names) if n))[:100])
+    kept = list(dict.fromkeys(n for n in (" ".join(str(x).split())[:60] for x in names) if n))[:100]
+    _put("scenarios", kept)
+    _put("scenario_notes", {n: t for n, t in scenario_notes().items() if n in kept})
+
+
+def scenario_notes() -> dict:
+    """The owner's own description of each scenario."""
+    return _setting("scenario_notes", {})
+
+
+def describe_scenario(name: str, text: str) -> None:
+    if name not in scenarios():
+        raise ValueError("No such scenario")
+    text = str(text or "").strip()
+    if len(text) > 1500:
+        raise ValueError("That is too long")
+    notes = {n: t for n, t in scenario_notes().items() if n != name}
+    _put("scenario_notes", {**notes, name: text} if text else notes)
 
 
 def set_scenario(pid: int, name: str) -> None:

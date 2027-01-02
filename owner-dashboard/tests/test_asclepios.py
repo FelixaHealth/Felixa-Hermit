@@ -297,6 +297,16 @@ class Parts(Base):
         self.assertIn("T", json.loads(marks[2]["content"]))
 
 
+class Notes(Base):
+    def test_a_scenario_keeps_its_description_until_it_is_deleted(self):
+        A.describe_scenario("Gaming lobby", "Strangers playing together.")
+        self.assertEqual(A.scenario_notes(), {"Gaming lobby": "Strangers playing together."})
+        with self.assertRaises(ValueError):
+            A.describe_scenario("Nowhere", "x")
+        A.set_scenarios([n for n in A.scenarios() if n != "Gaming lobby"])
+        self.assertEqual(A.scenario_notes(), {})
+
+
 class Datasets(Base):
     def fake(self, licence="cc-by-4.0"):
         rows = [{"row": {"dialogue_id": i // 3, "context": f"You again, Anna {i}", "response": "Please stop."}} for i in range(6)]

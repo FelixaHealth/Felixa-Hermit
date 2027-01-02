@@ -78,6 +78,7 @@ h3.cap{font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;c
 .face.slides{touch-action:pan-y}
 .sw.swiped>.face.slides,.sw:has(>.trash:focus-visible)>.face{transform:translateX(-50px)}
 .trash{position:absolute;right:0;top:0;bottom:0;width:50px;border:0;background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.trash{color:var(--muted)}.trash svg{width:14px;height:14px;stroke-width:1.8}
 .face>svg{flex:none}
 .grip{display:flex;flex:none;width:18px;justify-content:center;color:var(--muted);opacity:.55;cursor:grab;touch-action:none}
 .lifted{opacity:.75;transform:scale(1.02)}

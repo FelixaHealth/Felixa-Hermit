@@ -129,7 +129,7 @@ const sumOf = (list) => `${list.length} chat${list.length === 1 ? "" : "s"} · $
 /* One thing, one row: drag it by the dots, swipe it left for the trash, which asks once in the same row. */
 function row(o) {
   const del = o.del ? (S.confirm === o.del.key
-    ? `<span class="ask2">${o.del.ask ? `<span class="meta">${o.del.ask}</span>` : ""}${btn(o.del.act, icon("check"), { d: o.del.d, title: "Delete" })}${btn("cancel", icon("close"), { title: "Keep" })}</span>`
+    ? `<span class="ask2"><span class="meta">${o.del.ask || "Delete?"}</span>${btn(o.del.act, icon("check"), { d: o.del.d, title: "Delete" })}${btn("cancel", icon("close"), { title: "Keep" })}</span>`
     : "") : "";
   return `<div class="sw${o.cls ? " " + o.cls : ""}" data-id="${esc(String(o.id ?? ""))}">${o.del && !del ? `<button type="button" class="trash" data-act="ask" data-d="${esc(o.del.key)}" aria-label="Delete" title="Delete">${icon("trash")}</button>` : ""}<div class="face${o.del && !del ? " slides" : ""}">${o.drag ? `<span class="grip" aria-hidden="true">${icon("grip")}</span>` : ""}${o.body}${del || o.right || ""}</div></div>`;
 }
@@ -280,9 +280,12 @@ function questionsHTML(space) {
 const toggle = (act, name, ic, on, off, title) => `<div class="sw"><div class="face">${icon(ic)}<b class="grow">${name}</b><button type="button" class="switch${on ? " on" : ""}" data-act="${act}" role="switch" aria-checked="${on}" aria-label="${name}" title="${title}"${off ? " disabled" : ""}><i></i></button></div></div>`;
 function scenarioHTML(space) {
   const fine = space.kind === "finetune";
+  const note = (n, i) => (S.note && S.note.name === n
+    ? `<div class="stack line"><textarea id="sn" maxlength="1500" placeholder="Description" aria-label="Description of ${esc(n)}">${esc(S.note.text)}</textarea><div class="row"><span class="grow"></span>${btn("closenote", "Cancel")}${btn("savenote", icon("check"), { title: "Save" })}</div></div>`
+    : "");
   const rows = fine ? "" : list("scenarios", S.admin.scenarios.map((n, i) => row({ id: n, drag: true, del: { key: "sc" + i, act: "delscen", d: n },
-    body: `${chip(initial(n), "p" + (i % 5))}<b class="grow cut">${esc(n)}</b>`,
-    right: `<button type="button" class="tick${space.scenario === n ? " on" : ""}" data-act="scenario" data-d="${esc(n)}" aria-pressed="${space.scenario === n}" aria-label="Choose ${esc(n)}" title="Choose">${icon("check")}</button>` })).join(""))
+    body: `${chip(initial(n), "p" + (i % 5))}<button type="button" class="open grow" data-act="note" data-d="${esc(n)}" title="Edit the description"><b>${esc(n)}</b>${S.admin.notes[n] ? `<span class="sub clip">${esc(S.admin.notes[n])}</span>` : ""}</button>`,
+    right: `<button type="button" class="tick${space.scenario === n ? " on" : ""}" data-act="scenario" data-d="${esc(n)}" aria-pressed="${space.scenario === n}" aria-label="Choose ${esc(n)}" title="Choose">${icon("check")}</button>` }) + note(n, i)).join(""))
     + `<div class="row">${field("scen", S.scen, { label: "Your own scenario", ph: "Your own scenario" })}${btn("addscen", icon("plus"), { title: "Create", off: !S.scen.trim(), ready: !!S.scen.trim() })}</div>`;
   const train = S.training === space.id
     ? `<div class="row line"><span class="grow">${space.train ? `Remove ${space.sent} from training?` : fine ? "Licence checked?" : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}</div>`
@@ -417,6 +420,9 @@ const ACT = {
   signal: async (d) => { const p = S.admin.projects.find((x) => x.id === S.project), id = +d; await api("projects/signals", { id: p.id, ids: p.signals.includes(id) ? p.signals.filter((x) => x !== id) : [...p.signals, id] }); await loadTab(); },
   scenario: async (d) => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/scenario", { id: p.id, name: p.scenario === d ? "" : d }); await loadTab(); },
   addscen: async () => { await api("scenarios", { names: [...S.admin.scenarios, S.scen] }); S.scen = ""; await loadTab(); },
+  note: (d) => { S.note = S.note && S.note.name === d ? null : { name: d, text: S.admin.notes[d] || "" }; S.confirm = null; },
+  closenote: () => { S.note = null; },
+  savenote: async () => { await api("scenarios/describe", S.note); S.note = null; await loadTab(); },
   delscen: async (d) => { await api("scenarios", { names: S.admin.scenarios.filter((x) => x !== d) }); await loadTab(); },
   info: () => { S.info = !S.info; },
   ask: (d) => { S.confirm = d; },
@@ -504,6 +510,7 @@ function onInput(e) {
   if (t.id === "name") { S.name = t.value; go("addproject", t.value.trim()); }
   if (t.id === "pname") S.pname = t.value;
   if (t.id === "email") { S.email = t.value; go("invite", canAdd()); }
+  if (t.id === "sn") S.note.text = t.value;
   if (t.id === "scen") { S.scen = t.value; go("addscen", t.value.trim()); }
   if (t.id === "words") { S.words = t.value; go("find", t.value.trim()); }
   if (t.id === "setname") { S.setName = t.value; go("addset", t.value.trim()); }
