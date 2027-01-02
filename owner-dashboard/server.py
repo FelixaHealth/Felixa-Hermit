@@ -5,7 +5,7 @@ from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit, parse_qs
 import hashlib, hmac
-import atrest, auth, config, gateway, passkey, recordings, store, teach_routes, teach_store, terms
+import asclepios_join, asclepios_routes, atrest, auth, config, gateway, passkey, recordings, store, teach_routes, teach_store, terms
 import contribute, keys, licensing, owner_unlock, vip
 
 WEB = os.path.join(config.ROOT, "web")
@@ -24,12 +24,13 @@ def _build() -> str:
 
 
 BUILD = _build()
-PUBLIC = {"terms-globe.webp", "terms-name.png", "terms-name-vip.png", "orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "felixa-logo.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js", "terms-accept.html", "terms-accept.js"}
+PUBLIC = {"prodlist.js", "prodlist.css", "terms-globe.webp", "terms-name.png", "terms-name-vip.png", "orgmenu.js", "organization.js", "keys.js", "licences.js", "subscriptions.js", "access.css", "accesshelp.js", "licences.css", "licences.html", "hermit-logo.png", "mail-globe.gif", "phantom-logo.png", "phantom-icon.png", "key.svg", "hkey.css", "hkey.js", "master-logo.png", "master-dial.png", "galaxy-globe.png", "felixa-globe.gif", "master-globe-map.webp", "felixa-infinity.js", "felixa-infinity.gif", "felixa-infinity-poster.webp", "felixa-master-logo.webp", "theme.js", "felixa-logo.webp", "master-globe.js", "teach.webmanifest", "icons/teach-192.png", "icons/training-lab-logo.webp", "icons/teach-512.png", "icons/teach-512-maskable.png", "icons/teach-apple-180.png", "icons/teach-favicon-64.png", "master.webmanifest", "master-sw.js", "master-pwa.js", "icons/master-v2-192.png", "icons/master-v2-512.png", "icons/master-v2-maskable-512.png", "icons/master-v2-apple-180.png", "icons/master-v2-tab-64.png", "accept.html", "accept.js", "account.html", "account.js", "app.js", "favicon.svg", "hermit-emblem.png", "login.css", "login.html", "login.js", "master.css", "master.js", "maccess.js", "maccess.css", "sidemenu.js", "sidemenu.css", "reset.html", "reset.js", "style.css", "teach.css", "teach.js", "asclepios.css", "asclepios.js", "join.html", "join.js", "research.webmanifest", "teach_dash.js", "teach_data.js", "teach_from_app.js", "teach_lab.css", "teach_lab.js", "teach_play.css", "teach_play.js", "teach_rate.css", "teach_results.js", "teach_ui.js", "renew.html", "renew.js", "renew.css", "appdocs.css", "hermit-crab.png", "phantom-frog.png", "unlock.js", "terms-accept.html", "terms-accept.js"}
 TYPES = {"webmanifest": "application/manifest+json", "html": "text/html", "css": "text/css", "js": "text/javascript", "svg": "image/svg+xml", "png": "image/png", "webp": "image/webp", "gif": "image/gif"}
 CSP = "default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"          # media-src: the Felixa Infinity logo is a video inside felixa-infinity.js (a data: address)
 log = logging.getLogger("hermit")
-BEFORE_TERMS_PAGES = ("login.html", "accept.html", "reset.html", "renew.html", "terms-accept.html")      # what opens before the agreement is accepted
-BEFORE_TERMS_POSTS = ("/api/login", "/api/login/code", "/api/logout", "/api/accept", "/api/forgot", "/api/reset", "/api/reset/done", "/api/password")
+BEFORE_TERMS_PAGES = ("login.html", "accept.html", "reset.html", "renew.html", "terms-accept.html", "join.html")      # what opens before the agreement is accepted
+BEFORE_TERMS_POSTS = ("/api/login", "/api/login/owner-code", "/api/login/code", "/api/logout", "/api/accept", "/api/forgot", "/api/reset", "/api/reset/done", "/api/password",
+                      "/api/asclepios/join/look", "/api/asclepios/join/use", "/api/asclepios/join/code", "/api/asclepios/join/verify")
 MAX_UPLOAD = 25 * 1024 * 1024
 _jobs: dict = {}                      # chat jobs: numbers only, never the text
 _jobs_lock = threading.Lock()
@@ -177,7 +178,7 @@ class H(BaseHTTPRequestHandler):
             return self._json(200, {"email": inv["email"], "organization": inv["org_name"]}) if inv else self._err(404, "This invitation is not valid any more")
         if p.startswith("/api/reset/"):
             em = store.read_reset(auth.token_hash(p.rsplit("/", 1)[-1]))
-            return self._json(200, {"email": em}) if em else self._err(404, "This link is not valid any more")
+            return self._json(200, {"email": em}) if em and self._may_use_master(em) else self._err(404, "This link is not valid any more")
         if p in contribute.TRAINER_PATHS:                               # the Mac training agent's routes (worker key): they do not depend on contributions being on
             return contribute.worker_get(self, p)
         if p.startswith("/api/contribute/"):                            # the Hermit app's contribution routes (token in the header, no cookie); 404 unless HERMIT_CONTRIBUTE=1
@@ -201,6 +202,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/api/keys/admin":                                  # the keys kept in Master: requests and what is stored (owner only; no secret)
                 if not is_owner: return self._err(403, "Only the owner can do this")
                 return self._json(200, keys.admin_view())
+            if p.startswith("/api/asclepios/"):
+                return None if asclepios_routes.get(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/teach/"):
                 return None if teach_routes.get(self, p, who) else self._err(404, "Not found")
             m = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/workplaces(?:/(\d+)/results)?", p)
@@ -209,7 +212,7 @@ class H(BaseHTTPRequestHandler):
                 return self._json(200, {"keys": store.list_passkeys(email)})
             if p == "/api/me":
                 names = store.org_names(set(orgs))
-                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "demo": config.DEMO, "license": bool(config.LICENSE and is_owner), "code_at_sign_in": not (store.get_owner(email) or {"totp_off": 0})["totp_off"],
+                return self._json(200, {"email": email, "is_owner": is_owner, "teacher": teach_routes.can_teach(who), "asclepios": asclepios_routes.can_rate(who), "demo": config.DEMO, "license": bool(config.LICENSE and is_owner), "code_at_sign_in": not (store.get_owner(email) or {"totp_off": 0})["totp_off"],
                                         "orgs": [{"id": i, "name": names.get(i, i), "role": r} for i, r in orgs.items()]})
             if p == "/api/engine":
                 if not is_owner: return self._err(404, "Not found")
@@ -223,6 +226,10 @@ class H(BaseHTTPRequestHandler):
                     gone, kept = (licensing.removed_ids(), licensing.archived_ids()) if config.LICENSE else (set(), set())
                     for o in ov.get("organizations", []): o["personal"] = o["id"] in people; o["removed"] = o["id"] in gone; o["archived"] = o["id"] in kept
                     mails = licensing.contact_emails() if config.LICENSE else {}
+                    apps = licensing.apps_of() if config.LICENSE else {}
+                    for o in ov.get("organizations", []): o["apps"] = apps.get(o["id"], [])
+                    mine = licensing.owner_org_ids() if config.LICENSE else set()
+                    for o in ov.get("organizations", []): o["owner_org"] = o["id"] in mine
                     for o in ov.get("organizations", []): o["contact_email"] = mails.get(o["id"], "")
                 return self._json(200, ov)
             mo = re.fullmatch(r"/api/orgs/([a-z0-9_-]+)/appaccess", p)
@@ -277,8 +284,16 @@ class H(BaseHTTPRequestHandler):
                 return self._json(200, {k: j[k] for k in ("state", "error", "numbers")})
             return self._err(404, "Not found")
         f = "index.html" if p == "/" else unquote(p).lstrip("/")
+        if f == "asclepios.html":                                          # links already sent out keep working
+            return self._send(302, headers=[("Location", "research.html")])
         if f == "index.html" and not self._owner():
             return self._send(302, headers=[("Location", "login.html")])
+        if f == "index.html" and not self._may_use_master(self._owner()):        # a customer who still holds a Master session from before is sent to the sign-in page
+            return self._send(302, headers=[("Location", "login.html"), self._cookie("", 0)])
+        if f == "index.html":                                             # a person who only rates goes to the rating page
+            who = self._who()
+            if who and not who[1] and not who[2] and asclepios_routes.can_rate(who) and not teach_routes.can_teach(who):
+                return self._send(302, headers=[("Location", "research.html")])
         if f.endswith(".html") and f not in BEFORE_TERMS_PAGES and terms.active():
             em = self._owner()
             if em and terms.needed(self, em): return self._send(302, headers=[("Location", "terms-accept.html" + ("" if f == "index.html" else "?next=" + f))])
@@ -286,6 +301,10 @@ class H(BaseHTTPRequestHandler):
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "login.html")])
             if not teach_routes.can_teach(who): return self._send(404, b"Not found", "text/plain")
+        elif f == "research.html":                                       # the practice area: the owner and the raters the owner chose
+            who = self._who()
+            if not who: return self._send(302, headers=[("Location", "join.html")])
+            if not asclepios_routes.can_rate(who): return self._send(404, b"Not found", "text/plain")
         elif f == "keys.html":                                            # the owner's keys page; 404 for everyone else
             who = self._who()
             if not who: return self._send(302, headers=[("Location", "login.html")])
@@ -351,11 +370,21 @@ class H(BaseHTTPRequestHandler):
                     else: keys.set_key(who[0], str(b.get("org_id") or ""), str(b.get("source") or ""), b.get("secret"), bool(b.get("remove")))
                 except ValueError as e: return self._err(400, str(e))
                 return self._json(200, {"ok": True})
+            if p.startswith("/api/asclepios/join/"):                      # before sign-in: the invitation link and the e-mailed code
+                return None if asclepios_join.post(self, p) else self._err(404, "Not found")
+            if p.startswith("/api/asclepios/"):
+                who = self._who()
+                if not who: return self._err(401, "Not signed in")
+                return None if asclepios_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/teach/"):
                 who = self._who()
                 if not who: return self._err(401, "Not signed in")
                 return None if teach_routes.post(self, p, who) else self._err(404, "Not found")
             if p.startswith("/api/keys/"): return self._keys_owner(p)
+            if p == "/api/engine/runs":
+                who = self._who()
+                if not who or not who[1]: return self._err(404, "Not found")
+                import engine_connector; return self._json(200, engine_connector.speed_runs())
             if p == "/api/engine/speed":
                 who = self._who()
                 if not who or not who[1]: return self._err(404, "Not found")
@@ -403,6 +432,7 @@ class H(BaseHTTPRequestHandler):
             if p.startswith("/api/passkey/"): return self._passkey(p)
             if p == "/api/account/code": return self._code_setting()
             if p == "/api/login": return self._login()
+            if p == "/api/login/owner-code": return self._login_owner_code()
             if p == "/api/login/code": return self._login_code()
             if p == "/api/accept": return self._accept()
             if p == "/api/reset": return self._reset_done()
@@ -511,6 +541,7 @@ class H(BaseHTTPRequestHandler):
                 pid = store.record_purchase(str(b.get("org_id") or ""), "deciphier", b.get("qty", 1), b.get("amount_cents"), b.get("note", ""))
                 store.audit(who[0], "purchase.deciphier", str(b.get("org_id")), str(pid)); return self._json(200, {"id": pid})
             if p == "/api/addons":
+                if str(b.get("addon") or "") == "phantom" and config.LICENSE and str(b.get("org_id") or "") in licensing.personal_ids(): return self._err(409, "Phantom is not offered for personal accounts.")
                 store.set_addon(str(b.get("org_id") or ""), str(b.get("addon") or ""), b.get("enabled"))
                 store.audit(who[0], "addon.on" if b.get("enabled") else "addon.off", str(b.get("org_id")), str(b.get("addon"))); return self._json(200, {"ok": True})
             vals = {k: b[k] for k in store.PRICE_DEFAULTS if k in b}
@@ -700,6 +731,8 @@ class H(BaseHTTPRequestHandler):
     def _reset_done(self):
         b = self._body(); tok = str(b.get("token", "")); pw = str(b.get("password", ""))
         if len(pw) < config.MIN_PASSWORD or len(pw) > 200: return self._err(400, f"Use a password of at least {config.MIN_PASSWORD} characters")
+        em0 = store.read_reset(auth.token_hash(tok))
+        if em0 and not self._may_use_master(em0): return self._err(404, "This link is not valid any more")          # a customer has no password to reset on Master
         secret = None if config.NO_2FA else auth.new_totp_secret(); email = store.complete_reset(auth.token_hash(tok), auth.hash_password(pw), secret)
         if not email: return self._err(404, "This link is not valid any more")
         store.audit(email, "reset_done")
@@ -757,8 +790,18 @@ class H(BaseHTTPRequestHandler):
         store.audit(email, "terms.accept")
         self._json(200, out, headers=heads)
 
+    def _may_use_master(self, email):
+        """Master is for the owner and for the people the owner chose for the Training Lab and the Research Lab. A customer, whatever organization they belong to, never signs in here: they use the Hermit app."""
+        u = store.get_owner(email)
+        if not u: return False
+        if u["is_owner"]: return True
+        who = (email, False, {})
+        return bool(teach_routes.can_teach(who) or asclepios_routes.can_rate(who))
+
     def _finish(self, email, remember=True):
         u = store.get_owner(email)
+        if not self._may_use_master(email):
+            store.audit(email, "login.refused_master"); return self._err(401, "Email or password is not right")          # the same words as a wrong password: nothing tells a customer that the account exists
         if u and not u["is_owner"] and store.all_memberships(email) and not store.memberships_of(email):
             store.audit(email, "login.blocked"); return self._err(403, "Your organization is paused or its trial has ended. Contact Felixa.")
         store.audit(email, "login")
@@ -775,6 +818,8 @@ class H(BaseHTTPRequestHandler):
         if not (o and auth.check_password(pw, o["pw_hash"])):
             if not o: auth.check_password(pw, "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")   # same work either way
             auth.fail(key); auth.fail(self._ip()); return self._err(401, "Email or password is not right")
+        if not self._may_use_master(email):
+            auth.fail(key); auth.fail(self._ip()); store.audit(email, "login.refused_master"); return self._err(401, "Email or password is not right")      # a customer learns nothing, not even that the password was right
         if auth.needs_code(o): return self._json(200, {"step": "code", "ticket": auth.make_ticket(email)})
         auth.clear(key); self._finish(email, b.get("remember") is not False)
 
@@ -858,12 +903,27 @@ class H(BaseHTTPRequestHandler):
         auth.fail(key)                                                                      # counts every ask: five an address per 15 minutes
         sent = False
         try:
-            if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email):          # no mail set up: no link is made (a link nobody receives would only cancel the one an admin sent)
+            if mailer.enabled() and re.fullmatch(r"[^@\s]{1,64}@[^@\s]{1,200}", email) and store.get_owner(email) and self._may_use_master(email):          # no mail set up: no link is made (a link nobody receives would only cancel the one an admin sent)
                 tok = auth.new_token(); store.create_reset(email, auth.token_hash(tok), hours=2); store.audit(email, "forgot_password")
                 sent = mailer.reset_password(email, f"/reset.html?token={tok}")
         except Exception:
             log.exception("forgot password: the reset link could not be made or sent"); sent = False          # the answer stays the same as for a stranger
         return self._json(200, {"ok": True, "mail": mailer.enabled(), "sent": bool(sent) if mailer.enabled() else False})
+
+    def _login_owner_code(self):
+        """The owner's own code (HERMIT_OWNER_CODE) signs the owner in to Master. Guesses are counted per address and across all addresses; the audit log records every sign-in made this way."""
+        b = self._body(); key = "oc|" + self._ip()
+        with auth._lock:
+            recent = [t for t in auth._fails.get("oc|all", []) if t > time.time() - 900]; auth._fails["oc|all"] = recent
+        if auth.blocked(key) or len(recent) >= 30: return self._err(429, "Too many tries. Try again in 15 minutes.")
+        want = licensing._owner_code(); got = licensing._norm_code(str(b.get("code", ""))[:64])
+        if not want or not hmac.compare_digest(got.encode(), want.encode()):
+            auth.fail(key); auth.fail("oc|all"); return self._err(401, "The code is not right")
+        owners = store.owner_emails()
+        if not owners: return self._err(401, "The code is not right")
+        em = (os.environ.get("HERMIT_OWNER_EMAIL", "").strip().lower() or owners[0]); em = em if em in owners else owners[0]
+        auth.clear(key); store.audit(em, "login.owner_code"); log.warning("Master sign-in with the owner code from %s", self._ip())
+        self._finish(em, b.get("remember") is not False)
 
     def _login_code(self):
         b = self._body(); email = auth.read_ticket(str(b.get("ticket", "")))

@@ -132,6 +132,13 @@ def speed_test(rounds=2):
         secs.append(round(time.monotonic() - t0, 1))
     return {"ok": True, "seconds": secs}
 
+def speed_runs():
+    """The last timed readings of the engine and their middle speed: seconds and counts only, no chat and no file name."""
+    try: r = _get("/api/speed", 5)
+    except Exception: return {"ok": False, "runs": [], "message": "The engine did not answer."}
+    return {"ok": True, **r} if isinstance(r, dict) else {"ok": False, "runs": []}
+
+
 def tester_reader(key, model=None):
     """(label, engine object) for a testing organization's pick, or None. Only the Claude login and the OpenAI login (each when the owner switched it on and it is signed in), the Hermit engine and the word rules; never a key-based API."""
     want = {"claude_cli": "claude_login", "codex_cli": "codex_login", "ollama": "hermit_engine", "rules": "word_rules"}.get(key)

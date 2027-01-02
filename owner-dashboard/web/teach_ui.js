@@ -70,5 +70,8 @@ const UI = (() => {
     requestAnimationFrame(() => requestAnimationFrame(() => rings.forEach((c) => c.setAttribute("stroke-dasharray", c.dataset.to + " " + c.dataset.c))));
   }
   const goalText = (st) => (st.today > st.goal ? `${st.today} chats today` : `${st.today} of ${st.goal} chats today`);
-  return { goalText, icon, ring, flame, badge, xpBar, mascot, confetti, head, themeBtn, animateRings, reduced, levelName };
+  /* the two engines, drawn as on the Master connection tiles: the crab for Hermit, the frog for Phantom */
+  const ENGINE_SVG = { hermit: '<path d="M6.5 14.5c0-2.8 2.4-4.6 5.5-4.6s5.5 1.8 5.5 4.6c0 2.4-2.4 3.6-5.5 3.6s-5.5-1.2-5.5-3.6z"/><path d="M10 9.9V7.4M14 9.9V7.4"/><circle cx="10" cy="6.7" r=".9" fill="currentColor"/><circle cx="14" cy="6.7" r=".9" fill="currentColor"/><path d="M6.6 13.2C4.6 12.6 3.6 11 3.6 8.8"/><path d="M3.6 8.8c-1.4-.6-1.8-2.2-1.2-3.5 1 .2 1.8 1 2 2M3.6 8.8c.4-1.6 1.7-2.4 3-2.2-.1 1.4-1.2 2.3-3 2.2z"/><path d="M17.4 13.2c2-.6 3-2.2 3-4.4"/><path d="M20.4 8.8c1.4-.6 1.8-2.2 1.2-3.5-1 .2-1.8 1-2 2M20.4 8.8c-.4-1.6-1.7-2.4-3-2.2.1 1.4 1.2 2.3 3 2.2z"/><path d="M8 17.6l-1.8 2.2M10.2 18.1l-.8 2.4M13.8 18.1l.8 2.4M16 17.6l1.8 2.2"/>', phantom: '<path d="M3.6 15.2c0-3.2 3.6-5.6 8.4-5.6s8.4 2.4 8.4 5.6c0 3-3.6 5-8.4 5s-8.4-2-8.4-5z"/><circle cx="7.6" cy="8.6" r="2.6"/><circle cx="16.4" cy="8.6" r="2.6"/><circle cx="7.6" cy="8.5" r=".9" fill="currentColor"/><circle cx="16.4" cy="8.5" r=".9" fill="currentColor"/><path d="M7.6 16c2.8 2.2 6.8 2.2 8.8 0"/><path d="M11 13.2h.01M13 13.2h.01"/>' };
+  const engineIcon = (k, px) => `<span class="engic" style="--s:${px}px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ENGINE_SVG[k] || ""}</svg></span>`;
+  return { engineIcon, goalText, icon, ring, flame, badge, xpBar, mascot, confetti, head, themeBtn, animateRings, reduced, levelName };
 })();

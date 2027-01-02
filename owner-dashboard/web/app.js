@@ -38,7 +38,7 @@ function rowActions(o) {                                                    // e
   const stop = fn => ev => { ev.preventDefault(); ev.stopPropagation(); fn(ev); };
   const b = (cls, title, icon, fn) => h('button', {type: 'button', class: 'rbtn ' + cls, title, 'aria-label': title + ' ' + o.name, onclick: stop(fn)}, ricon(icon));
   const box = h('span', {class: 'racts'});
-  const idle = () => { clear(box).append(b('edit', 'Edit', ICON_P.edit, () => editDialog(o)), b(o.archived ? 'unarch on' : 'arch', o.archived ? 'Take out of the archive' : 'Archive', ICON_P.box, async () => { try { await rpost('api/license/admin/archive-org', {org_id: o.id, archive: !o.archived}); load(); } catch (e) { alert(e.message); } }), b('del', 'Remove', ICON_P.trash, ask)); };
+  const idle = () => { clear(box).append(b('edit', 'Edit', ICON_P.edit, () => editDialog(o)), b(o.archived ? 'unarch on' : 'arch', o.archived ? 'Take out of the archive' : 'Archive', ICON_P.box, async () => { try { await rpost('api/license/admin/archive-org', {org_id: o.id, archive: !o.archived}); load(); } catch (e) { alert(e.message); } }), ...(o.owner_org ? [] : [b('del', 'Remove', ICON_P.trash, ask)])); };      // your own organizations (the ones your code opens) have no remove icon
   const ask = () => { const yes = h('button', {type: 'button', class: 'rconf yes', onclick: stop(async () => { yes.disabled = true; yes.textContent = 'Removing\u2026'; try { await rpost('api/license/admin/remove-org', {org_id: o.id, confirm_name: o.name}); window.dispatchEvent(new CustomEvent('felixa-org-removed', {detail: {id: o.id}})); load(); } catch (e) { yes.textContent = 'Could not remove'; setTimeout(idle, 2200); } })}, 'Remove'), no = h('button', {type: 'button', class: 'rconf', onclick: stop(idle)}, 'Cancel'); clear(box).append(yes, no); yes.focus(); setTimeout(() => { if (box.contains(yes) && !yes.disabled) idle(); }, 8000); };
   idle(); return box;
 }
@@ -75,18 +75,19 @@ async function load() {
     $('thSetup').hidden = !me.is_owner; $('thTok').hidden = $('thCost').hidden = $('thRdr').hidden = $('thApp').hidden = !me.is_owner;
     const owner = me.is_owner, all = d.organizations, kept = all.filter(o => !o.removed), shown = kept.filter(o => SHOW_ARCH || !o.archived), nArch = kept.filter(o => o.archived).length;
     d.organizations = shown;
-    const t = {...d.totals, organizations: shown.length, workplaces: shown.reduce((a, o) => a + o.workplaces, 0), people: shown.reduce((a, o) => a + o.people, 0)};
+    const orgsOnly = shown.filter(o => !o.personal);      // the numbers on Overview and Organizations count organizations; the users are in Personal
+    const t = {...d.totals, organizations: orgsOnly.length, workplaces: orgsOnly.reduce((a, o) => a + o.workplaces, 0), people: orgsOnly.reduce((a, o) => a + o.people, 0)};
     clear($('totals')).append(...[['Organizations', fmt(t.organizations)], ['Workplaces', fmt(t.workplaces)], ['People', fmt(t.people)],
       ['Flags this week', fmt(t.flags_week)], ...(t.tokens === undefined ? [] : [['Tokens, 30 days', short(t.tokens)], ['Cost, 30 days', usd(t.cost), t.prices_confirmed ? '' : 'Estimated']])]
       .map(([l, v, tag]) => h('div', {class: 'tot'}, h('b', {}, v), h('span', {}, l), tag ? h('em', {class: 'tag'}, tag) : null)));
     $('empty').hidden = d.organizations.length > 0;
     clear($('orgs')).append(...d.organizations.map(o => {
-      const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': 'Show workplaces of ' + o.name, 'data-id': o.id, 'data-kind': o.personal ? 'personal' : 'org'},
-        h('td', {}, owner ? h('div', {class: 'nrow'}, h('span', {class: 'nm'}, o.name), rowActions(o)) : o.name), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
+      const tr = h('tr', {tabindex: 0, role: 'button', 'aria-label': (owner ? 'Open ' : 'Show workplaces of ') + o.name, 'data-id': o.id, 'data-kind': o.personal ? 'personal' : 'org'},
+        h('td', {}, owner ? h('div', {class: 'nrow'}, h('span', {class: 'nm'}, o.name), rowActions(o)) : o.name), h('td', {class: 'apps'}, ...(o.apps || []).map(a => h('span', {class: 'apill'}, a))), h('td', {}, o.region), h('td', {}, o.plan), h('td', {}, h('span', {class: 'st ' + (o.state || o.status), title: o.trial_end ? 'Trial ends ' + new Date(o.trial_end * 1000).toLocaleDateString() : ''}, o.state || o.status)),
         ...(me.is_owner ? [h('td', {title: o.setup && o.setup.next ? 'Next: ' + o.setup.next : 'All steps done'}, o.setup ? h('span', {class: 'pill' + (o.setup.done === o.setup.total ? '' : ' warn')}, o.setup.done + '/' + o.setup.total) : '–')] : []),
         h('td', {class: 'n'}, o.workplaces), h('td', {class: 'n'}, fmt(o.people)), ...(me.is_owner ? [h('td', {class: 'n'}, short(o.tokens)), h('td', {class: 'n'}, usd(o.cost)), h('td', {}, READER[o.reader] || o.reader || '–'), h('td', {}, o.app_version ? 'v' + o.app_version : '–')] : []), h('td', {}, o.last_active));
       if (o.archived) tr.classList.add('archived');
-      const go = () => showOrg(tr, o.id);
+      const go = () => owner && window.maccess ? window.maccess.open(o.name) : owner ? (location.href = 'organization.html?org=' + encodeURIComponent(o.id)) : showOrg(tr, o.id);      // the owner's row opens that account's card in Manage Access
       tr.addEventListener('click', go); tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       return tr;
     }));
@@ -330,7 +331,7 @@ async function engine() {
     const e = await api('api/engine'), el = $('eng'); el.hidden = false;
     el.className = 'eng ' + (e.engine === 'hermit_engine' ? 'ok' : e.connected ? 'warn' : 'down');
     el.textContent = e.engine === 'hermit_engine' ? 'Hermit engine connected (Ollama)' : e.engine === 'claude_login' ? 'Testing: Claude login' : e.engine === 'codex_login' ? 'Testing: OpenAI login' : e.engine === 'word_rules' ? 'Backup: word rules' : 'Engine not reachable';
-    $('readers').hidden = false; $('swHermit').checked = !(e.engines && e.engines.hermit === false); $('swPhantom').checked = !(e.engines && e.engines.phantom === false); $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login);
+    drawRuns(); $('readers').hidden = false; $('swHermit').checked = !(e.engines && e.engines.hermit === false); $('swPhantom').checked = !(e.engines && e.engines.phantom === false); $('swClaude').checked = !!(e.switches && e.switches.claude_login); $('swCodex').checked = !!(e.switches && e.switches.codex_login);
   } catch (e) {}
 }
 async function saveSwitches() {
@@ -338,42 +339,22 @@ async function saveSwitches() {
   try { const r = await fetch('api/engine/switches', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({hermit: $('swHermit').checked, phantom: $('swPhantom').checked, claude_login: $('swClaude').checked, codex_login: $('swCodex').checked}), credentials: 'same-origin'}); if (!r.ok) throw new Error('save'); m.textContent = 'Saved.'; engine(); }
   catch (e) { m.textContent = 'Could not save.'; }
 }
+async function drawRuns() {
+  const box = $('swRuns');
+  try { const r = await fetch('api/engine/runs', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}), j = await r.json();
+    if (!r.ok || !j.ok || !j.runs.length) { box.hidden = true; return; }
+    const t = s => s < 90 ? s + ' s' : Math.round(s / 60) + ' min', names = {claude_cli: 'Claude login', codex_cli: 'OpenAI login', ollama: 'Hermit engine', anthropic: 'Claude', openai: 'OpenAI'};
+    box.textContent = ''; const head = document.createElement('p'); head.className = 'note';
+    head.textContent = 'Middle speed: ' + (j.seconds_per_message != null ? j.seconds_per_message + ' s per message' : 'not enough readings') + ' · typical reading ' + t(j.typical_seconds) + ' · last ' + j.runs.length + ' readings'; box.append(head);
+    const tb = document.createElement('table'); tb.className = 'tbl'; const hr = tb.createTHead().insertRow();
+    for (const h of ['When', 'Engine', 'Messages', 'Told', 'Took']) { const c = document.createElement('th'); c.textContent = h; if (h !== 'When' && h !== 'Engine') c.className = 'n'; hr.append(c); }
+    const bd = tb.createTBody();
+    for (const x of j.runs) { const row = bd.insertRow(); [new Date(x.at * 1000).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), (names[x.engine] || x.engine) + (x.light ? '' : ' · full'), x.messages, t(x.told), t(x.took)].forEach((v, i) => { const c = row.insertCell(); c.textContent = v; if (i > 1) c.className = 'n'; }); }
+    box.append(tb); box.hidden = false; } catch (e) { box.hidden = true; } }
 $('swSpeed').addEventListener('click', async () => {
   const b = $('swSpeed'), m = $('swMsg'); b.disabled = true; m.textContent = 'Timing…';
   try { const r = await fetch('api/engine/speed', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', credentials: 'same-origin'}), j = await r.json();
     m.textContent = !r.ok ? 'Could not run.' : j.ok ? 'Claude login: ' + j.seconds.map(s => s + ' s').join(' · ') + (j.seconds[0] > 20 || j.seconds[j.seconds.length - 1] > 20 ? ' · slow' : ' · fast') : (j.message || 'No answer.'); }
   catch (e) { m.textContent = 'Could not run.'; } b.disabled = false; });
 ['swHermit', 'swPhantom', 'swClaude', 'swCodex'].forEach(k => $(k).addEventListener('change', saveSwitches));
-/* ---- keys (owner only): remembered keys, allowed per organization or workplace ---- */
-const KIND = {radar_source: 'Radar source', discord_bot: 'Discord bot', youtube: 'YouTube', reddit: 'Reddit', other: 'Other'};
-async function kpost(path, body) {
-  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), credentials: 'same-origin'});
-  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Could not do that'); return d;
-}
-async function keys() {
-  if (!ME || !ME.is_owner) return; $('keys').hidden = false;
-  try {
-    const [kd, ov] = await Promise.all([api('api/keys'), api('api/overview')]);
-    const orgs = await Promise.all(ov.organizations.map(async o => ({id: o.id, name: o.name, wps: (await api(`api/orgs/${o.id}/workplaces`)).workplaces})));
-    const msg = $('kmsg'), box = clear($('keylist'));
-    if (!kd.keys.length) box.append(h('p', {class: 'empty'}, 'No keys yet. Radar tells Hermit about each new key, or remember one below.'));
-    kd.keys.forEach(k => {
-      const has = (o, w) => k.grants.some(g => g.org_id === o && g.workplace_id === w);
-      const tick = (o, w, text) => { const cb = h('input', {type: 'checkbox', 'aria-label': text}); cb.checked = has(o, w);
-        cb.addEventListener('change', async () => { try { await kpost('api/keys/grant', {id: k.id, org_id: o, workplace_id: w, allowed: cb.checked}); msg.textContent = 'Saved.'; keys(); } catch (e) { msg.textContent = e.message; cb.checked = !cb.checked; } });
-        return h('label', {class: 'tick'}, cb, ' ' + text); };
-      const secret = h('code', {class: 'sec', hidden: true});
-      box.append(h('div', {class: 'wp', style: 'cursor:default'},
-        h('b', {}, k.label), h('small', {}, `${KIND[k.kind] || k.kind} · fingerprint ${k.fingerprint} · ${k.revoked ? 'Revoked' : k.grants.length ? 'Allowed for ' + k.grants.length : 'Not allowed anywhere yet'} · last used ${k.last_used ? new Date(k.last_used * 1000).toLocaleString() : 'never'}`),
-        h('div', {class: 'row'}, h('button', {class: 'ibtn', onclick: async () => { try { const d = await kpost('api/keys/reveal', {id: k.id}); secret.textContent = d.secret; secret.hidden = false; } catch (e) { msg.textContent = e.message; } }}, 'Show key'),
-          h('button', {class: 'ibtn', onclick: async () => { try { await kpost('api/keys/revoke', {id: k.id, revoked: !k.revoked}); keys(); } catch (e) { msg.textContent = e.message; } }}, k.revoked ? 'Restore' : 'Revoke')),
-        secret,
-        ...orgs.map(o => h('div', {class: 'kg'}, h('b', {}, o.name), tick(o.id, 0, 'Whole organization'), ...o.wps.map(w => tick(o.id, w.id, w.name))))));
-    });
-  } catch (e) { if (e.message !== 'signed out') fail($('keylist'), 'Could not load the keys.'); }
-}
-$('kadd').addEventListener('click', async () => {
-  try { await kpost('api/keys/add', {kind: $('kkind').value, label: $('klabel').value, secret: $('ksecret').value}); $('ksecret').value = ''; $('klabel').value = ''; $('kmsg').textContent = 'Remembered. Now allow it below.'; keys(); }
-  catch (e) { $('kmsg').textContent = e.message; }
-});
-load().then(() => { engine(); keys(); if (window.masterInit) masterInit(); }); setInterval(engine, 30000);
+load().then(() => { engine(); if (window.masterInit) masterInit(); }); setInterval(engine, 30000);

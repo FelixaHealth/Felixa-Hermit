@@ -226,3 +226,4 @@ tr.hl{background:var(--accent-soft)}
 .eng:focus-visible{outline:3px solid #d4890f;outline-offset:2px}
 .engnote{margin:6px 0 0;font-size:12px;opacity:.75}
 .addbar{margin:8px 0}
+.engic{flex:none;display:grid;place-items:center;width:var(--s,44px);height:var(--s,44px);border-radius:50%;border:2px solid #a8680a;color:#a8680a;box-sizing:border-box}.engic svg{width:56%;height:56%}

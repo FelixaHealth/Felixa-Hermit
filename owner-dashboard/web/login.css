@@ -63,3 +63,20 @@ body.mlogin .frame{z-index:1}
 video.logo.sil{width:300px;max-width:78vw;height:auto;aspect-ratio:1/1;object-fit:contain;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 11%,#000 89%,transparent),linear-gradient(to bottom,transparent,#000 11%,#000 89%,transparent);mask-composite:intersect}
 @media(max-height:760px){video.logo.sil{width:200px}}
 .tl{margin:14px 0 0;font-size:13px}.tl a{color:#ffd75e;text-underline-offset:3px}
+
+/* the rater's way in */
+.join .go{width:100%}
+.join .lnk{display:inline-block;margin-top:12px}
+.join .go[hidden],.join .lnk[hidden]{display:none}
+
+/* the owner code: one row under the passkey button, a field and a round arrow */
+.ocode{display:flex;gap:8px;margin:12px 0 0}.ocode input{flex:1;min-width:0}.ocode .go{flex:none;width:46px;height:46px;margin:0;padding:0;display:grid;place-items:center;border-radius:12px}
+.ocode[hidden]{display:none}
+#f1[hidden] ~ #fo{display:none}
+
+/* the welcome screen: the Felixa Master logo and its name, still */
+.mlogo{display:block;width:240px;max-width:62vw;height:auto;margin:0 auto 12px;border-radius:22px;box-shadow:0 0 44px rgba(255,194,26,.16),0 0 0 1px rgba(255,194,26,.18)}
+@media(max-height:760px){.mlogo{width:170px}}
+.step{margin:2px 0 8px;text-align:center;color:#d6ccb8;font-size:15px;font-weight:600}.step[hidden]{display:none}
+#f1[hidden] ~ .face{display:none!important}
+.ttl{margin-bottom:12px}

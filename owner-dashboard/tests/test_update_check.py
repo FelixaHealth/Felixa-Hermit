@@ -54,7 +54,7 @@ class RowRemoval(unittest.TestCase):
         menu, hub, css = read("sidemenu.js"), read("licences.js"), read("sidemenu.css")
         self.assertIn("window.FelixaRowX = rowX", menu); self.assertIn('"pointermove"', menu); self.assertIn("dx < -56", menu)
         self.assertIn('api/license/admin/remove-org', menu); self.assertIn("rowX(r, o.name", menu)
-        self.assertIn("rowx(a, o.org_name", hub); self.assertIn("if (!p.addon) rowx(row, p.name", hub)      # a VIP add-on belongs to an organization that stays
+        self.assertIn("rowx(a, o.org_name", hub); self.assertIn("if (!p.addon && !(ORGS.find(x => x.org_id === p.org_id) || {}).owner_org) rowx(row, p.name", hub)      # a VIP add-on belongs to an organization that stays
         for c in (".rdx", ".rd-strip", ".rd-yes"): self.assertIn(c, css)
         self.assertNotIn("#4aa3ff", css)      # no blue dot
 
@@ -79,13 +79,46 @@ class PersonalTab(Base):
     def test_the_menu_adds_users_the_page_speaks_of_users_and_the_top_list_keeps_organizations(self):
         menu, org, top, js = read("sidemenu.js"), read("organization.js"), read("orgmenu.js"), read("master.js")
         self.assertIn('"data-act": "newuser"', menu); self.assertIn('api/license/admin/vip', menu); self.assertIn("function userDialog", menu)
-        self.assertIn("userWords(main)", org); self.assertIn('$("t-workplace").hidden = true', org)
+        self.assertIn("PERSON", org)
         self.assertIn('o.plan !== "VIP"', top); self.assertIn("'All users'", js)
+
+    def test_every_account_says_which_apps_it_uses(self):
+        L = __import__("licensing")
+        org = self.signup()["org_id"]
+        s, a, _ = self.call("POST", "/api/license/admin/vip", {"email": f"v{time.time_ns()}@example.com", "name": "Vera Vip", "days": 31}, headers=self.owner()); self.assertEqual(s, 200, a)
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); rid = d["request_id"]
+        s, w, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": rid, "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, w)
+        ov = self.overview()
+        self.assertEqual(ov[org]["apps"], ["Hermit"]); self.assertEqual(ov[a["org_id"]]["apps"], ["Felixa VIP"]); self.assertEqual(ov[w["org_id"]]["apps"], ["Wizard"])
+        import store; store.record_purchase(w["org_id"], "deciphier", 1, 1999, ""); self.assertEqual(self.overview()[w["org_id"]]["apps"], ["Wizard", "Decipher"])
+        self.assertIn("'apps'", read("master.js")); self.assertIn("<th>Apps</th>", read("index.html"))
+
+    def test_decipher_is_a_product_of_its_own_bought_once_whatever_other_apps_the_account_has(self):
+        L = __import__("licensing")
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a); org = a["org_id"]
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
+        self.assertEqual(row["decipher_qty"], 0); self.assertNotIn("decipher", [f["key"] for f in row["wizard_functions"]])      # not a function of Wizard
+        self.assertEqual(self.overview()[org]["apps"], ["Wizard"])
+        s, r, _ = self.call("POST", "/api/purchases", {"org_id": org, "qty": 1}, headers=self.owner()); self.assertEqual(s, 200, r)
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
+        self.assertEqual(row["decipher_qty"], 1); self.assertEqual(self.overview()[org]["apps"], ["Wizard", "Decipher"])
+        self.assertIn("mxProducts.render", read("maccess.js")); self.assertIn("api/purchases", read("prodlist.js"))
+
+    def test_phantom_is_never_switched_on_for_a_personal_account(self):
+        s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
+        s, a, _ = self.call("POST", "/api/license/admin/requests/decide", {"request_id": d["request_id"], "decision": "approve", "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, a)
+        s, r, _ = self.call("POST", "/api/addons", {"org_id": a["org_id"], "addon": "phantom", "enabled": True}, headers=self.owner()); self.assertEqual(s, 409, r); self.assertIn("not offered for personal", r["error"])
+        org = self.signup()["org_id"]; s, r, _ = self.call("POST", "/api/addons", {"org_id": org, "addon": "phantom", "enabled": True}, headers=self.owner()); self.assertEqual(s, 200, r)      # an organization may have it
+
+    def test_the_folder_of_a_user_leaves_out_keys_engines_and_workplaces(self):
+        org = read("organization.js")
+        self.assertIn('if (PERSON) { box.textContent = ""; box.append(el("p", "muted", "A user has no engine models."));', org); self.assertIn('PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email]', org)
 
     def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
         idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
-        self.assertIn('data-v="orgs">Organizations</a><a href="#personal" data-v="personal">Personal</a><a href="#engine"', idx)
-        self.assertIn('mkOrgs("people", "Personal", ICON.person)', menu); self.assertIn('["personal", "Personal"]', menu)
+        self.assertIn('data-v="access" title="Manage Access">Access</a><a href="#engine"', idx); self.assertNotIn('data-v="personal"', idx)      # organizations and people are the two tabs of Manage Access
+        self.assertIn('mkOrgs("people", "Personal", ICON.person)', menu); self.assertNotIn('["personal", "Personal"]', menu)
         self.assertIn('data-tab="personal"] #orgs tr[data-kind="org"]', css)
 
 
@@ -94,7 +127,8 @@ class Restore(Base):
         os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
         s, d, _ = self.call("POST", "/api/license/activate", {"code": "1111"}); self.assertEqual(s, 200, d); org, tok = d["org_id"], d["token"]
         self.assertEqual(self.status(tok)["state"], "trial" if self.status(tok)["state"] == "trial" else "active")
-        s, r, _ = self.call("POST", "/api/license/admin/remove-org", {"org_id": org, "confirm_name": d["org_name"]}, headers=self.owner()); self.assertEqual(s, 200, r)
+        s, r, _ = self.call("POST", "/api/license/admin/remove-org", {"org_id": org, "confirm_name": d["org_name"]}, headers=self.owner()); self.assertEqual(s, 409, r)      # the owner's own organisation is never removed now
+        with __import__("licensing")._db(immediate=True) as c: c.execute("UPDATE licenses SET removed=? WHERE org_id=?", (int(time.time()), org))      # one removed before that rule
         st = self.status(tok); self.assertEqual((st["state"], st["reason"]), ("locked", "removed"))
         s, r, _ = self.call("POST", "/api/license/admin/restore-org", {"org_id": org}, headers=self.viewer()); self.assertIn(s, (403, 404))      # only the owner
         s, r, _ = self.call("POST", "/api/license/admin/restore-org", {"org_id": org}, headers=self.owner()); self.assertEqual(s, 200, r)
@@ -115,6 +149,18 @@ class Restore(Base):
 
     def overview_name(self, org):
         s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); return next(o["org_name"] for o in ov["orgs"] if o["org_id"] == org)
+
+    def test_the_owner_code_at_the_wizard_door_opens_master_wizard_a_personal_account_of_its_own(self):
+        os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+        s, h, _ = self.call("POST", "/api/license/activate", {"code": "1111"}); self.assertEqual(s, 200, h)
+        s, w, _ = self.call("POST", "/api/license/activate", {"code": "1111", "door": "wizard"}); self.assertEqual(s, 200, w)
+        self.assertEqual(w["org_name"], "Master Wizard"); self.assertNotEqual(w["org_id"], h["org_id"]); self.assertEqual(h["org_name"], "Master")
+        L = __import__("licensing"); pl = L.plan_of(w["org_id"]); self.assertEqual(pl.get("brand"), "wizard"); self.assertIn(pl["state"], ("trial", "active"))      # what the full web app is held to
+        self.assertTrue(set(k for k, v in pl["features"].items() if v) <= set(L.WIZARD_FEATURES) | {"record"})
+        self.assertIn(w["org_id"], __import__("licensing").personal_ids()); self.assertNotIn(h["org_id"], __import__("licensing").personal_ids())
+        s, w2, _ = self.call("POST", "/api/license/activate", {"code": "1111", "door": "wizard"}); self.assertEqual(w2["org_id"], w["org_id"])      # the same place every time
+        self.assertNotEqual(L.plan_of(h["org_id"]).get("brand"), "wizard")
+        self.assertIn("door: 'wizard'", read("gate-login.js"))
 
     def test_the_restore_buttons_exist(self):
         self.assertIn("restore-org", read("licences.js")); self.assertIn("'Restore'", read("licences.js")); self.assertIn("restore-org", read("organization.js"))
@@ -163,6 +209,69 @@ class ArchiveEdit(Base):
         js, css = read("app.js"), read("master.css")
         for t in ("api/license/admin/archive-org", "api/license/admin/edit-org", "api/license/admin/remove-org", "function rowActions", "function archChip", "All users" if False else "function editDialog"): self.assertIn(t, js)
         self.assertIn(".rbtn", css); self.assertNotIn("#6fb3ff", css)      # no blue pill
+
+
+class EngineLists(unittest.TestCase):
+    def test_the_engine_lists_are_folded_and_leave_out_removed_and_archived_organizations(self):
+        idx, js = read("index.html"), read("master.js")
+        self.assertIn('<details class="card fold" id="prodcard">', idx); self.assertIn('<details class="card fold" id="allengines">', idx)
+        self.assertNotIn('<details class="card fold" id="prodcard" open', idx)
+        self.assertIn('<details class="card fold" id="pricecard">', idx)      # the price table is folded; the calculator sits in Default engines
+        self.assertLess(idx.index('id="readers"'), idx.index('id="c-model"')); self.assertLess(idx.index('id="c-model"'), idx.index('id="prodcard"'))
+        self.assertIn("const crab = pic(", js); self.assertIn("const frog = pic(", js); self.assertNotIn("src: 'hermit-emblem.png'", js); self.assertNotIn("src: 'phantom-frog.png'", js)      # a crab for Hermit, a frog for Phantom, drawn to fit the ring
+        self.assertIn("closePanel();      // the details of one account stay with the tab", js)
+        self.assertIn("owner && window.maccess ? window.maccess.open(o.name) : owner ? (location.href = 'organization.html?org='", read("app.js"))      # the owner's row opens that account in Manage Access (its folder as a fallback), never the workplace panel
+        self.assertIn("class: 'prodrow'", js); self.assertIn("class: 'pchip'", js); self.assertIn('<details class="info"><summary aria-label="About these switches"', idx)      # one slim row per account, the long text behind an i
+        self.assertNotIn('<p class="note">One switch per organization and product.', idx)
+        self.assertIn("sets.personal.has(o.org_id) ? h('span', {}) : btn(o, 'phantom', 'Phantom')", js)      # no Phantom switch for a person
+        self.assertIn('#v-master[data-tab="over"] #orgs tr[data-kind="personal"]{display:none}', read("master.css")); self.assertIn("const orgsOnly = shown.filter(o => !o.personal)", read("app.js"))      # Overview lists organizations only
+        self.assertIn("goneIds", js); self.assertIn("filter(o => !gone.has(o.org_id))", js); self.assertIn("b.organizations.filter(o => !gone.has(o.id))", js)
+
+
+class PhoneSteadiness(unittest.TestCase):
+    def test_fields_never_trigger_the_browser_zoom_and_the_page_never_slides_sideways(self):
+        side, mast, top = read("sidemenu.css"), read("master.css"), read("orgmenu.js")
+        self.assertIn("@media (pointer:coarse){input:not([type=checkbox])", side); self.assertIn("font-size:16px!important", side)
+        self.assertIn("html,body{max-width:100%;overflow-x:clip}", side)
+        self.assertIn("body.master header{z-index:50}", mast)      # the Organizations list opens above the tabs (z-index 30)
+        self.assertIn(".orgs-pop{position:fixed;left:8px;right:8px;width:auto", mast); self.assertIn("pop.style.top = Math.round(btn.getBoundingClientRect().bottom + 8)", top)
+
+
+class OwnOrgs(Base):
+    def post(self, path, body): return self.call("POST", "/api/license/admin/" + path, body, headers=self.owner())
+
+    def test_master_master_phantom_and_master_wizard_cannot_be_removed_and_others_can(self):
+        os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+        ids = {}
+        for door, prod in (("", "hermit"), ("", "phantom"), ("wizard", "hermit")):
+            s, d, _ = self.call("POST", "/api/license/activate", {"code": "1111", "product": prod, **({"door": door} if door else {})}); self.assertEqual(s, 200, d); ids[d["org_name"]] = d["org_id"]
+        self.assertEqual(sorted(ids), ["Master", "Master Phantom", "Master Wizard"])
+        for name, org in ids.items():
+            s, r, _ = self.post("remove-org", {"org_id": org, "confirm_name": name}); self.assertEqual(s, 409, (name, r)); self.assertIn("own organisation", r["error"])
+        s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); rows = {o["org_id"]: o for o in ov["orgs"]}
+        for org in ids.values(): self.assertTrue(rows[org]["owner_org"]); self.assertFalse(rows[org]["removed"])
+        other = self.signup(); s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); self.assertFalse(next(o for o in ov["orgs"] if o["org_id"] == other["org_id"])["owner_org"])
+        name = next(o["org_name"] for o in ov["orgs"] if o["org_id"] == other["org_id"]); s, r, _ = self.post("remove-org", {"org_id": other["org_id"], "confirm_name": name}); self.assertEqual(s, 200, r)
+
+    def test_the_screens_leave_out_the_remove_controls_of_the_owner_organisations(self):
+        self.assertIn("...(o.owner_org ? [] : [b('del'", read("app.js")); self.assertIn("rm: !o.owner_org", read("sidemenu.js"))
+        self.assertIn("if (!o.owner_org) rowx(a,", read("licences.js")); self.assertIn("if (!r.ownerOrg) acts.append(ibtn(IC.trash", read("maccess.js"))
+
+
+class FaceIdMessages(unittest.TestCase):
+    def test_face_id_says_why_it_did_not_work_and_stops_asking_on_a_device_that_has_a_key(self):
+        menu = read("sidemenu.js")
+        for t in ('e.name === "InvalidStateError"', "This device is already added. Next time press Sign in with Face ID.", 'e.name === "NotAllowedError"', 'e.name === "SecurityError"', "api/passkey/list"): self.assertIn(t, menu)
+        self.assertNotIn('catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }', menu)
+
+
+class KeysPage(unittest.TestCase):
+    def test_the_remembered_keys_live_in_keys_and_access_not_on_overview(self):
+        idx, keys, page, app = read("index.html"), read("keys.js"), read("keys.html"), read("app.js")
+        self.assertNotIn('id="keys"', idx); self.assertNotIn('id="keylist"', idx); self.assertNotIn("async function keys()", app); self.assertNotIn("keys();", app)
+        self.assertIn('id="mkeys"', page); self.assertIn('id="kadd"', page); self.assertIn("Remembered keys", page)
+        for t in ("api/keys/add", "api/keys/grant", "api/keys/reveal", "api/keys/revoke", "drawMasterKeys"): self.assertIn(t, keys)
+        for t in ("o.removed || o.archived || o.personal", "DATA.orgs.filter(x => !HIDE.has(x.org_id))", "DATA.requests.filter(q => !HIDE.has(q.org_id))", "iconBtn(PENCIL", "rowx(row, label + ' key of '"): self.assertIn(t, keys)      # removed accounts leave the lists; a key row has a pencil and an x
 
 
 class EngineRow(unittest.TestCase):

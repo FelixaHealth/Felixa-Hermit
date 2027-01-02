@@ -145,10 +145,7 @@ class Customers(T):
         return tok, a["secret"], pw
 
     def sign_in(self, email, secret, pw):
-        auth._fails.clear(); store.set_totp_last(email, 0)
-        _, d, _ = self.call("POST", "/api/login", {"email": email, "password": pw})
-        s, _, r = self.call("POST", "/api/login/code", {"ticket": d["ticket"], "code": auth._code(secret, int(time.time()) // 30)}); self.assertEqual(s, 200)
-        return {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
+        t = auth.new_token(); store.add_session(auth.token_hash(t), email, 12); return {"Cookie": "hermit_session=" + t}      # a customer never signs in to Master: their session is made directly, to try what it may reach
 
     def test_customer_sees_only_own_org_and_no_money(self):
         _, sec, pw = self.make_customer("northwind", "admin@nw.test", "admin"); h = self.sign_in("admin@nw.test", sec, pw)
@@ -253,13 +250,9 @@ class Customers(T):
         self.assertEqual(self.call("POST", "/api/orgs/harbor/members/reset", {"email": "p@rs.test"}, ha)[0], 404)   # not their organization
         s, d, _ = self.call("POST", "/api/orgs/rs/members/reset", {"email": "p@rs.test"}, ha); self.assertEqual(s, 200)
         tok = d["link"].split("token=")[1]
-        self.assertEqual(self.call("GET", f"/api/reset/{tok}")[1]["email"], "p@rs.test")
-        self.assertEqual(self.call("POST", "/api/reset", {"token": tok, "password": "short"})[0], 400)
-        s, r, _ = self.call("POST", "/api/reset", {"token": tok, "password": "brand new password 9"}); self.assertEqual(s, 200)
-        self.assertEqual(self.call("POST", "/api/reset", {"token": tok, "password": "brand new password 9"})[0], 404)   # once only
-        self.assertEqual(self.call("GET", "/api/me", headers=hp)[0], 401)                      # the old session ended
-        auth._fails.clear(); self.assertEqual(self.call("POST", "/api/login", {"email": "p@rs.test", "password": pw2})[0], 401)   # old password no longer works
-        self.assertEqual(self.call("GET", "/api/me", headers=self.sign_in("p@rs.test", r["secret"], "brand new password 9"))[0], 200)
+        self.assertEqual(self.call("GET", f"/api/reset/{tok}")[0], 404)                                                       # a customer has no password to reset on Master: they use the Hermit app
+        self.assertEqual(self.call("POST", "/api/reset", {"token": tok, "password": "brand new password 9"})[0], 404)
+        self.assertEqual(self.call("GET", "/api/me", headers=hp)[0], 200)                                                    # nothing changed for the person
 
     def test_change_own_password(self):
         _, sec, pw = self.make_customer("harbor", "chg@hg.test", "viewer"); h1 = self.sign_in("chg@hg.test", sec, pw); h2 = self.sign_in("chg@hg.test", sec, pw)

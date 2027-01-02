@@ -34,10 +34,7 @@ class Routes(unittest.TestCase):
         return r.status, data, r
 
     def sign_in(self, email, secret, pw):
-        auth._fails.clear(); store.set_totp_last(email, 0)
-        s, d, _ = self.call("POST", "/api/login", {"email": email, "password": pw}); self.assertEqual(d["step"], "code")
-        s, d, r = self.call("POST", "/api/login/code", {"ticket": d["ticket"], "code": auth._code(secret, int(time.time()) // 30)}); self.assertEqual(s, 200)
-        return {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
+        t = auth.new_token(); store.add_session(auth.token_hash(t), email, 12); return {"Cookie": "hermit_session=" + t}      # a customer never signs in to Master: their session is made directly, to try what it may reach
 
     def owner(self): return self.sign_in("owner@example.com", self.secret, PW)
 

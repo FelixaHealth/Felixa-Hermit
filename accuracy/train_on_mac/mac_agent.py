@@ -14,7 +14,7 @@ It proves that a human judgement from Teach Play changes model weights and ends 
 import argparse, array, datetime, json, math, os, platform, shutil, struct, subprocess, sys, tempfile, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import common as C, build_dataset as BD, rights as RT, run_pipeline as RP, publish_model as PM
+import common as C, build_dataset as BD, research_tasks as R, rights as RT, run_pipeline as RP, publish_model as PM
 
 SMOKE_MODEL = {"hf": "Qwen/Qwen2.5-0.5B-Instruct", "ollama": "qwen2.5:0.5b", "quantized": False, "licence": "Apache-2.0"}
 NEED = {"smoke": {"mem_gb": 6, "disk_gb": 8}, "7b": {"mem_gb": 30, "disk_gb": 40}, "14b": {"mem_gb": 36, "disk_gb": 40}}
@@ -153,18 +153,22 @@ def build_examples(train_rows: list, data_dir: str, blind_only: bool = False) ->
     """Complete items (both blocks answered) -> mlx chat examples. blind_only keeps only rows whose latest answer was given blind in Play."""
     if blind_only:
         train_rows = [r for r in train_rows if (r.get("teacher_answers") or [{}])[0].get("mode") == "play_blind"]
-    items = BD.merge(train_rows)
+    plain, research = R.split(train_rows)
+    items = BD.merge(plain)
     out = {"train": [], "valid": []}
     for k, it in sorted(items.items()):
         out[BD.split(k)].append(BD.example(it))
+    for chat, ex in R.examples(research):
+        out[BD.split(chat)].append(ex)
+    ids = sorted(set(items) | {R.chat_of(r) for r in research})
     if not out["valid"] and len(out["train"]) > 1:
         out["valid"].append(out["train"].pop())
-    if len(items) < 2 or not out["train"]:
-        raise AgentError(f"Not enough data: {len(items)} complete chats (both blocks answered); training needs at least 2. Answer more chats in Teach Play.")
+    if len(ids) < 2 or not out["train"]:
+        raise AgentError(f"Not enough data: {len(ids)} finished chats; training needs at least 2. Answer more chats in the Research Lab or the Training Lab.")
     os.makedirs(data_dir, exist_ok=True)
     for name, ex in out.items():
         C.write_jsonl(os.path.join(data_dir, name + ".jsonl"), ex)
-    return {"items": len(items), "train": len(out["train"]), "valid": len(out["valid"]), "item_ids": sorted(items)}
+    return {"items": len(ids), "train": len(out["train"]), "valid": len(out["valid"]), "item_ids": ids}
 
 
 # ---- weight check -------------------------------------------------------------------------------------------------------
@@ -253,7 +257,7 @@ def smoke(args, runner=None, which=shutil.which, client_factory=None, mem=None, 
         compat, fmt = "untested", None
         if not args.dry_run:
             ask = (client_factory or (lambda m: __import__("eval_report").ollama_client(cfg["eval"]["url"], m)))(name)
-            probe = list(C.items_from_rows(held).values())[:3] or list(C.items_from_rows(train).values())[:1]
+            probe = list(C.items_from_rows(R.split(held)[0]).values())[:3] or list(C.items_from_rows(train).values())[:1]
             ok = 0
             from marks_task import parse_answer
             for it in probe:

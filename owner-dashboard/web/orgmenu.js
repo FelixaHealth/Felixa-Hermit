@@ -58,6 +58,7 @@
     };
     const open = async (on) => {
       pop.hidden = !on; btn.setAttribute("aria-expanded", String(on));
+      if (on && window.matchMedia("(max-width: 640px)").matches) pop.style.top = Math.round(btn.getBoundingClientRect().bottom + 8) + "px";      // on a phone the list sits right under the button
       if (!on) return;
       draw(); find.focus();
       if (!ORGS) { try { ORGS = await list(); } catch (e) { ORGS = []; } draw(); }

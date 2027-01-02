@@ -399,8 +399,8 @@ function applyHints(root = document) {
 }
 /* The engine strip: which engine is being trained (the crab or the frog). On every desktop page, at the top of the content. */
 function engineStripHTML() {
-  const e = S.engine, card = (k, img, name, sub) => `<button type="button" class="eng${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}"><img src="${img}" alt="" width="44" height="44"><span><b>${name}</b><small>${sub}</small></span></button>`;
-  return `<section class="engine" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="engrow">${card("hermit", "hermit-crab.png", "Hermit", "Escalation, tension, High Risk")}${card("phantom", "phantom-frog.png", "Phantom", "Tones, Track, High Risk")}</div>
+  const e = S.engine, card = (k, img, name, sub) => `<button type="button" class="eng${e === k ? " on" : ""}" data-engine="${k}" aria-pressed="${e === k}">${UI.engineIcon(k, 46)}<span><b>${name}</b><small>${sub}</small></span></button>`;
+  return `<section class="engine" aria-label="Which engine are you training?"><h2>Which engine are you training?</h2><div class="engrow">${card("hermit", "", "Hermit", "Escalation, tension, High Risk")}${card("phantom", "", "Phantom", "Tones, Track, High Risk")}</div>
     <p class="engnote">${e === "phantom" ? "Chats shared by Phantom clients who agreed, and training sets you add, wait here." : "Hermit's own chats and training sets wait here."} What you mark in Empathy, Conflict, Passive-aggressive, Escalation and High Risk teaches both engines.</p></section>`;
 }
 function wireEngine() {

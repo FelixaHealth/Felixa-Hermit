@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import APP_VERSION, alongside, atrest, callers, categories, chat, chat_names, ingest, config, contexts, estimate, speed, mood_ai, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
+from . import APP_VERSION, alongside, atrest, callers, categories, chat, chat_names, ingest, config, contexts, estimate, speed, mood_ai, tracks_ai, file_messages as fm, filetypes, handoff_extra, incognito, levels, limits, mask, parsing, patterns, pipeline, reading, secrets_mem, tracks, tracks_models, transcribe
 from .engine import ptb_config
 from .store import Sweeper, store, SWEEP_SECONDS
 from . import tracks as tracks_mod
@@ -702,6 +702,11 @@ def create_app() -> FastAPI:
             "transcribe": transcribe.status(),
         }
 
+    @app.get("/api/speed")
+    def speed_report():
+        """The last timed runs and the middle speed, for Master. Seconds and counts only."""
+        return speed.report()
+
     @app.post("/api/estimate")
     def estimate_run(body: EstimateIn):
         """About how long the analysis would take for this chat, in plain words, for Screening and In-depth (the word rules have no choice), and what to do when the chat has more messages than the AI reads in one run
@@ -1021,6 +1026,7 @@ def create_app() -> FastAPI:
         jid = store.new_job(uid)
         if body and body.light: req["light"] = True
         if body and body.mood: req["mood"] = True
+        _arm(jid, eng, req, msgs)
         _requests[jid] = {k: req[k] for k in ("timeframe", "volume", "sensitivity", "context", "focus", "ignored_lines", "repeated_messages")}
         caller = callers.make_caller(eng["key"])                                 # None for the word rules
         if hasattr(caller, "cancel"): _cancellers[jid] = caller.cancel
@@ -1630,6 +1636,19 @@ def _mood(messages, req, caller, tick=None) -> dict:
         return {"status": "unavailable", "read": 0, "positive": [], "negative": []}
 
 
+def _arm(jid: str, eng: dict, req: dict, messages: list) -> None:
+    """The reader a run uses and about how many seconds it will take (the page shows both before the AI has timed any call); the promise follows the real speed of this reader on this computer."""
+    store.set_reader(jid, eng["key"], eng.get("model"))
+    if eng["key"] == "rules": return
+    scoped = pipeline.scope(messages, req["timeframe"], req["volume"])[0]
+    raw = estimate.seconds(len(scoped), eng["key"], eng["model"], eng["mode"], pipeline.substantive_estimate(scoped), len(req["tracks"]), categories=not (req["focus"] or {}).get("none"), tracks_model=eng.get("tracks_model"), empathy="empathy" in req["tracks"], tension=eng.get("reader") == "hermit" and config.tension_layer(eng.get("tension_layer")))
+    light = bool(req.get("light")); fac = speed.factor(eng["key"], light)
+    if req.get("mood"):                                              # the mood pass follows the reading: one call for each window of messages
+        a = estimate.call_seconds(eng["key"], eng.get("model"))[0]; raw += len(tracks_ai.make_windows(pipeline.prepare(scoped))) * a / max(1, config.ai_parallel(eng["key"])) * estimate.OVERHEAD
+    _promise[jid] = (eng["key"], light, raw, fac, time.monotonic())
+    store.set_estimate(jid, int(round(raw * fac)))
+
+
 def _mood_tick(jid: str):
     def cb(done, total):
         if store.job(jid) is None: raise _JobGone()
@@ -1644,8 +1663,11 @@ _promise: dict = {}                                     # job id -> (engine key,
 def _meter(jid: str):
     def cb(percent, left):
         if store.job(jid) is None: raise _JobGone()
-        p = _promise.get(jid)
-        store.meter(jid, int(percent * 0.85) if jid in _mood_jobs else percent, None if left is None or not p else left * p[3])
+        p = _promise.get(jid); pct = int(percent * 0.85) if jid in _mood_jobs else percent
+        if left is not None: eta = left * p[3] if p else None
+        elif p and pct >= 10: eta = max(1.0, (time.monotonic() - p[4]) * (100 - pct) / max(1, pct - 5))          # the Hermit reader gives no forecast: the time left follows the speed of this run so far (the run starts at 5 percent)
+        else: eta = None
+        store.meter(jid, pct, eta)
     return cb
 
 
@@ -1660,6 +1682,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
     with _slots:
         try:
             if store.job(jid) is None: return                       # stopped while it waited for its turn: nothing is read and nothing is sent, and the place is free again at once
+            if jid in _promise: _promise[jid] = (*_promise[jid][:4], time.monotonic())          # the time of a run starts when it has its turn, not while it waited
             if caller is None:
                 caller = callers.make_caller(req["engine"]["key"])
                 if hasattr(caller, "cancel"): _cancellers.setdefault(jid, caller.cancel)
@@ -1678,7 +1701,7 @@ def _work(jid: str, messages: list[dict], req: dict, caller=None, people: dict |
             if isinstance(getattr(caller, "teach", None), dict): store.set_teach(jid, caller.teach)          # before `finish`: a page that sees "done" finds the slot
             store.finish(jid, result)
             p = _promise.pop(jid, None)
-            if p: speed.record(p[0], p[1], p[2], time.monotonic() - p[4])
+            if p: speed.record(p[0], p[1], p[2], time.monotonic() - p[4], len(messages), p[2] * p[3])
         except _JobGone:
             pass
         except pipeline.AnalysisError as e:

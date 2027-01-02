@@ -28,6 +28,7 @@ const FLABEL = { analysis: 'New analysis', upload: 'Upload chats and screenshots
   teach: 'Sharing chats for training', tracks: 'Track graphs', highrisk: 'High Risk', pdf: 'Report', vibe: 'Vibe Check', sentiment: 'Sentiment', heated: 'Heated language', empathy: 'Empathy', badges: 'Badges & Alerts' };
 const feats = p => pk(p).feature_keys.map(k => [k, FLABEL[k] || k]);      // the switches of one product
 const isOn = (f, k) => f[k] !== false;                                // every switch is on unless it says false
+function setCur(sel, v) { v = v || 'USD'; if (![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v)); sel.value = v; }      // USD, CAD or EUR; a currency already set stays listed
 const priceOf = p => PRICES[p] || { currency: 'USD', items: [] };
 const PERWORD = { month: 'per month', year: 'per year', once: 'one time', days60: 'every 60 days', days90: 'every 90 days', months6: 'every 6 months' };
 const PLANWORD = { trial: 'Trial', days30: 'Billing every 30 days', days60: 'Billing every 60 days', days90: 'Billing every 90 days', months6: 'Billing every 6 months', year: 'Billing every year', once: 'One time use (1 analysis, valid 30 days)' };
@@ -77,7 +78,9 @@ function featChanges(was, now, p) { const on = [], off = []; for (const [k, l] o
 function featOrgText(f, p) { const o = offList(f, p); return o.length ? 'off: ' + o.join(', ') : 'all on'; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button.fall'); if (!b) return; for (const i of $(b.dataset.for).querySelectorAll('input')) { i.checked = b.dataset.v === '1'; featStatus(i); } });
 const orgLink = (id) => 'organization.html?org=' + encodeURIComponent(id) + '#access';
-function openRemoved() { if (location.hash === '#removed' && !$('removedcard').hidden) { $('removedcard').open = true; $('removedcard').scrollIntoView(); } }      // licences.html#removed opens the list of removed organizations
+function ppTab(p) { document.querySelectorAll('#pptabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p))); document.querySelectorAll('.pp-p').forEach(s => { s.hidden = s.dataset.p !== p; }); }
+$('pptabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ppTab(b.dataset.p); });
+function openRemoved() { if (location.hash === '#removed' && !$('removedcard').hidden) { ppTab('history'); $('removedcard').scrollIntoView(); } }      // licences.html#removed opens the list of removed organizations
 function renderRemoved() {
   const gone = ORGS.filter(o => o.removed), box = $('remlist'); box.textContent = ''; $('removedcard').hidden = !gone.length; $('remcount').textContent = gone.length || '';
   openRemoved();
@@ -107,7 +110,7 @@ function renderOrgs() {
     const cap = k => (o.limits[k] == null ? '\u221e' : o.limits[k]);
     a.append(el('div', 'sub', 'Used ' + ['week', 'month', 'year'].map(k => o.used[k] + '/' + cap(k)).join(' \u00b7 ') + ' \u00b7 ' + o.installs + ' device' + (o.installs === 1 ? '' : 's')));
     if (o.removal_requested) a.append(el('span', 'apill', 'Removal requested ' + day(o.removal_requested)));
-    a.append(el('span', 'go', 'Manage access \u2192')); box.append(a); rowx(a, o.org_name, removeRow(o.org_id, o.org_name));
+    a.append(el('span', 'go', 'Manage access \u2192')); box.append(a); if (!o.owner_org) rowx(a, o.org_name, removeRow(o.org_id, o.org_name));
   }
 }
 const PLANDAYS2 = { month: 30, days60: 60, days90: 90, months6: 182, year: 365, once: 30 };
@@ -134,7 +137,7 @@ function hintText(r) { return r.price_hint_cents == null ? '' : ' (price list to
 // ---- the price list: shown to everyone on the request form, every price set here
 function renderPriceList() {
   const prod = $('pl-prod').value || 'hermit', pl = priceOf(prod);
-  $('pl-cur').value = pl.currency; const tb = $('pricerows'); tb.textContent = '';
+  setCur($('pl-cur'), pl.currency); const tb = $('pricerows'); tb.textContent = '';
   for (const it of pl.items) {
     const tr = el('tr'), opt = el('td', 'opt'), off = el('td'), pr = el('td'), per = el('td'), fixed = it.key === 'analysis';
     opt.append(el('strong', '', it.label), el('div', 'muted', it.description)); tr.dataset.k = it.key;
@@ -170,13 +173,14 @@ function openSetup(mode, ref) {
   const org = mode === 'org' ? ref : null, product = (mode === 'request' ? ref.product : org.product) || 'hermit', dlg = $('setupdlg'), DEFF = pk(product).default_features || {};
   fillEngines('sd-engine', product);
   SETUP = { mode, ref, product };
-  $('sd-h').textContent = 'Set up access · ' + pname(product);
-  $('sd-who').textContent = mode === 'request' ? ref.name + ' · ' + ref.org_name + ' · the code goes to ' + ref.email : org.org_name + ' · the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)');
+  $('sd-h').textContent = mode === 'request' ? ref.org_name : org.org_name;
+  $('sd-who').textContent = pname(product) + ' · ' + (mode === 'request' ? ref.name + ' · the code goes to ' + ref.email : 'the code goes to ' + (ref.request_email || org.contact_email || 'nobody (no address on file)'));
+  sdTab('plan');
   $('sd-engine').value = org ? org.engine : pk(product).default_engine; drawEngines(product, org ? org.engine : pk(product).default_engine, org ? org.engine_models : []);
   $('sd-trial').value = DTRIAL; $('sd-plan').value = 'trial';
   const lim = org ? org.limits : { week: DLIM[0], month: DLIM[1], year: DLIM[2] };
   $('sd-lw').value = lim.week ?? ''; $('sd-lm').value = lim.month ?? ''; $('sd-ly').value = lim.year ?? '';
-  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; $('sd-cur').value = org ? org.currency : (priceOf(product).currency || 'USD');
+  $('sd-price').value = org && org.price_cents ? (org.price_cents / 100).toFixed(2) : ''; $('sd-period').value = org ? (org.price_period || '') : ''; setCur($('sd-cur'), org ? org.currency : (priceOf(product).currency || 'USD'));
   $('sd-note').value = org ? org.pay_note : '';
   // what the person asked for on the request form: those functions start ticked (plus New analysis); the owner stays the authority and can tick anything
   // a product row on the form (Felixa Phantom on the Hermit form) is not a switch: it has its own request page and licence
@@ -187,10 +191,10 @@ function openSetup(mode, ref) {
   const note = [];
   if (fn.length) note.push('Asked for: ' + fn.map(k => optLabel(k, product)).join(', ') + '. Ticked below; change anything you like.');
   for (const k of prodRow) note.push('Also asked for ' + optLabel(k, product) + ': it has its own request page and licence.');
-  $('sd-asked').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
-  const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); hint.hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
-  if (!$('sd-price').value) $('sd-cur').value = priceOf(product).currency || 'USD';
-  if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; $('sd-cur').value = 'CAD'; }       // a personal request: 14 days free, then CA$6.99 a month
+  $('sd-asked-i').hidden = !note.length; $('sd-asked').textContent = note.join(' ');
+  const hint = $('sd-hint'), hh = !!(req && req.price_hint_cents != null); $('sd-hint-i').hidden = !hh; hint.textContent = hh ? 'Price list total for what was asked: ' + hintTotal(req) + '. Not filled in: you set the price.' : '';
+  if (!$('sd-price').value) setCur($('sd-cur'), priceOf(product).currency || 'USD');
+  if (isPersonal((mode === 'request' ? ref : (ref.request || {})).profile) && !(org && org.price_cents)) { $('sd-trial').value = 14; $('sd-price').value = '6.99'; $('sd-period').value = 'month'; setCur($('sd-cur'), 'CAD'); }       // a personal request: 14 days free, then CA$6.99 a month
   $('sd-later').hidden = mode !== 'request'; planChanged();
   if (!dlg.open) dlg.showModal();
 }
@@ -210,10 +214,12 @@ function setupSummary(s, product) {
     + '\nPlan: ' + PLANWORD[s.plan] + (s.plan === 'trial' ? ', ' + s.trial_days + ' days from now' : ', access for ' + PLANDAYS[s.plan] + ' days from now') + (s.price_cents ? '\nPrice: ' + money(s.price_cents, s.currency) + ' ' + (PERWORD[s.price_period] || '') : '');
 }
 $('sd-cancel').addEventListener('click', () => $('setupdlg').close());
+function sdTab(p) { document.querySelectorAll('#setupdlg .sd-tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === p))); document.querySelectorAll('#setupdlg .sd-p').forEach(s => { s.hidden = s.dataset.p !== p; }); }
+document.querySelector('#setupdlg .sd-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sdTab(b.dataset.p); });
 $('setupform').addEventListener('submit', ev => {
   ev.preventDefault(); if (!SETUP) return;
   const later = ev.submitter && ev.submitter.value === 'later', { mode, ref, product } = SETUP, s = readSetup();
-  if (s.plan === 'trial' && (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650)) { say('Trial days must be a whole number from 1 to 3650.', true); return; }
+  if (s.plan === 'trial' && (!Number.isInteger(s.trial_days) || s.trial_days < 1 || s.trial_days > 3650)) { sdTab('plan'); say('Trial days must be a whole number from 1 to 3650.', true); return; }
   if (mode === 'request') {
     const who = ref.name + ' <' + ref.email + '>';
     if (later) {
@@ -287,7 +293,7 @@ function renderWaiting(reqs) {
   }
 }
 function renderEvents(d) {
-  const box = $('evrows'); box.textContent = ''; $('evcount').textContent = d.unread || '';
+  const box = $('evrows'); box.textContent = ''; $('evcount').textContent = d.unread || ''; $('pphist').textContent = d.unread || '';
   if (!d.events.length) box.append(el('p', 'muted', 'Nothing yet.'));
   for (const e of d.events.slice(0, 50)) {
     const row = el('div'), t = el('div', 't' + (e.read ? '' : ' unread'), day(e.ts) + ' · ' + e.kind + ' · ' + e.text);
@@ -326,7 +332,7 @@ function renderVip(v) {
     if (p.addon) row.append(el('span', 'apill', 'Add-on'));
     row.append(el('span', 'apill ' + (p.on ? 'active' : 'locked'), p.on ? 'to ' + new Date(p.until * 1000).toLocaleDateString('en-CA', { day: 'numeric', month: 'short' }) : 'Ended'), el('span', 'muted', p.used + '/' + v.month_limit), more);
     box.append(row);
-    if (!p.addon) rowx(row, p.name, removeRow(p.org_id, p.name));      // an add-on belongs to an organization that stays
+    if (!p.addon && !(ORGS.find(x => x.org_id === p.org_id) || {}).owner_org) rowx(row, p.name, removeRow(p.org_id, p.name));      // an add-on belongs to an organization that stays
   }
 }
 $('vipform').addEventListener('submit', e => {
@@ -341,18 +347,18 @@ function openFromLink() {
   if (so) { const rq = (REQS || []).find(r => r.org_id === so.org_id && r.status === 'reviewing'); openSetup('org', { ...so, request_email: rq ? rq.email : '', request: rq || null }); history.replaceState(null, '', location.pathname); return; }
   if (org && ORGS.some(x => x.org_id === org)) { location.replace(orgLink(org)); return; }               // the organization's own folder is the place now
   else if (org) say('This organisation is no longer on the list.', true);
-  if (req) { const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }
+  const ask = req && q.get('approve') && (REQS || []).find(r => String(r.id) === req && r.status === 'pending' && !r.renew_org);       // the Approve icon of Manage Access: this person's plan dialog opens at once
+  if (ask) { openSetup('request', ask); history.replaceState(null, '', location.pathname); return; }
+  if (req) { $('a-need').hidden = false; const row = document.getElementById('req-' + req); if (row) { row.classList.add('hl'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else say('This request is no longer on the list.', true); }
   if (org || req) history.replaceState(null, '', location.pathname);
 }
 loadAll().then(openFromLink).catch(e => say(e.message, true));
 
 const HUB_STEPS = [
-  { title: 'Welcome', text: 'Manage Access works one organization at a time. This guide walks through the page; press Next, or the dots, to move.', target: null },
-  { title: '1. Requests that need you', text: 'People who ask for the app appear here. Press Approve, choose a plan (a trial, billing every 30, 60 or 90 days, 6 months or a year, or one time use) and the code is e-mailed when you confirm.', target: '#a-need' },
-  { title: '2. Open an organization', text: 'Each organization has a card with its state, how long it has left and what it used. Press a card to open its Manage Access: plan, pause, activation code, devices and requests.', target: '#a-orgs' },
-  { title: '3. Settings for new organizations', text: 'What every NEW organization starts with: the reader and the functions. Organizations that already exist keep their own.', target: '#a-settings' },
-  { title: '4. Price list', text: 'The prices shown on the request form. An option with no price reads Included. You set every price.', target: '#a-price' },
-  { title: '5. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
+  { title: 'Plans and prices', text: 'What every new account starts with and what customers see on the request form. Requests, organizations and their plans are in Manage Access.', target: null },
+  { title: '1. Settings for new organizations', text: 'The reader and the functions every NEW organization starts with. Organizations that already exist keep their own.', target: '#a-settings' },
+  { title: '2. Price list', text: 'The prices shown on the request form. An option with no price reads Included. You set every price.', target: '#a-price' },
+  { title: '3. Events', text: 'A short log: new requests, locks, removals. Unread ones carry a number.', target: '#a-events' },
 ];
 $('helpslot').append(AccessHelp.button(HUB_STEPS));
 

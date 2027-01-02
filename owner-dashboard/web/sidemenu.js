@@ -2,6 +2,14 @@
    One script for both pages. It folds to icons (the choice is kept in this browser) and on a phone it is a drawer behind a Menu button.
    What it shows comes from /api/me: the owner sees Felixa Master and the Training Lab, a rater sees only the Training Lab, anyone else sees the dashboard.
    Nothing here changes what a person is allowed to do: the server still decides every request. */
+/* Bright or dark, for the whole of Master: one switch in the menu, kept in this browser. */
+(() => {
+  const KEY = "mx.dark", root = document.documentElement;
+  const dark = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const paint = () => { const d = dark(); root.classList.toggle("mx-dark", d); root.classList.toggle("mx-bright", !d); document.querySelectorAll('[data-act="theme"] .tx').forEach((t) => { t.textContent = d ? "Bright view" : "Dark view"; }); document.dispatchEvent(new CustomEvent("mxtheme", { detail: { dark: d } })); };
+  window.mxTheme = { dark, toggle() { try { localStorage.setItem(KEY, dark() ? "0" : "1"); } catch (e) { root.classList.toggle("mx-dark"); root.classList.toggle("mx-bright"); return; } paint(); }, paint };
+  paint();
+})();
 (() => {
   "use strict";
   const KEY = "hermit.menu", GKEY = "hermit.menu.groups3", root = document.documentElement;
@@ -46,29 +54,29 @@
     person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c.6-4 3.4-6.5 7.500-6.500s6.900 2.500 7.500 6.500",
     ghost: "M5 21V11a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2zM9.5 11h.01M14.5 11h.01",
   };
-  const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" ? "lab" : p === "" ? "master" : "", file: p, hash: location.hash.slice(1) }; };
+  const here = () => { const p = location.pathname.replace(/^.*\//, "").replace(/^index\.html$/, ""); return { page: p === "teach.html" || p === "research.html" ? "lab" : p === "" ? "master" : "", file: p, hash: location.hash.slice(1) }; };
 
   let me = null, menu, groupsOpen = {};
   try { groupsOpen = JSON.parse(store.get(GKEY) || "{}") || {}; } catch (e) { groupsOpen = {}; }
 
   function build() {
     const owner = !!(me && (me.is_owner || me.owner)), teacher = !!(me && me.teacher);
+    const asc = me && me.asclepios ? [["asclepios", "Research Lab", "research.html", ICON.rate]] : [];      // the study's practice area: the owner and the raters chosen for it
     const groups = [];
     if (owner) groups.push({ k: "orgs", special: "orgs" }, { k: "people", special: "people" });
     else groups.push({ k: "master", label: "Dashboard", icon: ICON.master, href: "./", items: [] });
-    if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
-    if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["licences", "Manage Access", "licences.html", ICON.people], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
-    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]] });
-    else if (teacher) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] });
+    if (owner) groups.push({ k: "hermit", label: "Hermit", icon: "hermit-emblem.png", href: "./#app-hermit", items: [] }, { k: "phantom", label: "Phantom", icon: "phantom-icon.png", href: "./#app-phantom", items: [] }, { k: "decipher", label: "Decipher", icon: ICON.rate, href: "./#app-decipher", items: [] });      // each customer app sits at the same level as the Training Lab; Hermit opens as an organization, Felixa Phantom is not online yet
+    if (owner) groups.push({ k: "access", label: "Keys and access", icon: ICON.key, items: [["keys", "Keys", "keys.html", ICON.key]].concat(me && me.license ? [["access", "Manage Access", "./#access", ICON.people], ["plans", "Plans and prices", "licences.html", ICON.bars], ["subscriptions", "Subscriptions", "subscriptions.html", ICON.mail]] : []) });
+    if (owner) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: "teach.html", home: "teach.html#overview", items: [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate], ["data", "Chats and raters", "teach.html#data", ICON.people], ["dashboard", "Results", "teach.html#dashboard", ICON.bars]].concat(asc) });
+    else if (teacher || asc.length) groups.push({ k: "lab", label: "Training Lab", icon: "icons/teach-192.png", href: teacher ? "teach.html" : "research.html", home: teacher ? "teach.html#overview" : "research.html", items: (teacher ? [["play", "Play", "teach.html#play", ICON.play], ["rate", "Rate chats", "teach.html#rate", ICON.rate]] : []).concat(asc) });
     if (owner) groups.push({ k: "about", label: "About", icon: ICON.apps, items: [["appdocs", "App documentation", "appdocs.html", ICON.apps]] });
-    if (!owner && !(me && me.orgs && me.orgs.length) && teacher) groups.shift();      // a rater who has no organization sees only the Training Lab
+    if (!owner && !(me && me.orgs && me.orgs.length) && (teacher || asc.length)) groups.shift();      // a rater who has no organization sees only the Training Lab
 
     const aside = el("aside", { class: "hsm", id: "hsm", "aria-label": "Side menu" });
     const fold = el("button", { class: "hsm-fold", type: "button", "aria-expanded": "true", "aria-controls": "hsm-nav", "aria-label": "Fold the menu", title: "Fold the menu" }, svg(ICON.fold));
     aside.append(el("div", { class: "hsm-top" }, el("a", { class: "hsm-home", href: here().page === "lab" ? "teach.html" : "./", title: "Home" }, (here().page === "lab" ? el("img", { src: "icons/teach-192.png", alt: "", width: "38", height: "38", class: "hsm-logo round" }) : el("img", { src: "master-dial.png", alt: "", width: "38", height: "38", class: "hsm-logo round" })), el("span", { class: "hsm-brand" }, el("small", {}, "Felixa"), el("b", {}, here().page === "lab" ? "Training Lab" : "Master"))), fold));
 
     const ul = el("ul", {}), nav = el("nav", { class: "hsm-nav", id: "hsm-nav", "aria-label": "Main" }, ul);
-    if (owner || teacher) aside.append(el("button", { class: "hsm-jump", type: "button", "aria-haspopup": "dialog", title: "Jump to any page, organization or action (press / or Ctrl K)" }, svg(ICON.search, "ic"), el("span", { class: "tx" }, "Jump to\u2026"), el("kbd", {}, "/")));
     const mkOrgs = (g, label, icon) => {                      // every organization (and, in its own group, every person) is listed: one click opens its folder
       const li = el("li", { "data-g": g }), sid = "hsm-g-" + g, open = groupsOpen[g] === true;
       const b = el("button", { class: "hsm-i", type: "button", "aria-expanded": String(open), "aria-controls": sid, title: label, "data-g": g }, svg(icon, "ic"), el("span", { class: "tx" }, label), svg(ICON.chev, "chev"));
@@ -91,7 +99,7 @@
       li.append(b, sub); ul.append(li);
     };
     for (const g of groups) { if (g.special === "orgs") mkOrgs("orgs", "Organizations", ICON.org); else if (g.special === "people") mkOrgs("people", "Personal", ICON.person); else mkGroup(g.k, g.label, g.icon, g.items, g.href, g.home); }
-    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "upd", icon: ICON.refresh, label: "Check for updates" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
+    mkGroup("settings", "Account and settings", ICON.gear, [{ act: "face", icon: ICON.key, label: "Face ID login" }, { act: "pw", icon: ICON.key, label: "Change password" }, { act: "theme", icon: ICON.gear, label: (window.mxTheme && window.mxTheme.dark()) ? "Bright view" : "Dark view" }, { act: "upd", icon: ICON.refresh, label: "Check for updates" }, { act: "out", icon: ICON.out, label: "Sign out" }]);
     aside.append(nav);
     if (me && me.email) aside.append(el("div", { class: "hsm-who", title: me.email }, me.email));
     return aside;
@@ -102,7 +110,7 @@
     menu.querySelectorAll("[aria-current]").forEach((n) => n.removeAttribute("aria-current"));
     menu.querySelectorAll(".here").forEach((n) => n.classList.remove("here"));
     const RESULTS = ["dashboard", "accuracy", "marks", "models", "study"];
-    const want = h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
+    const want = h.file === "research.html" ? "lab:asclepios" : h.page === "master" && h.hash === "access" ? "access:access" : h.page === "master" && h.hash.startsWith("app-") ? h.hash.slice(4) : h.page === "lab" ? (RESULTS.includes(h.hash) ? "lab:dashboard" : h.hash === "play" ? "lab:play" : h.hash === "rate" ? "lab:rate" : h.hash === "data" ? "lab:data" : "lab:overview")
       : h.page === "master" ? "master:" + (["engine", "models"].includes(h.hash) || "master") : here().file === "organization.html" ? "org:" + (new URLSearchParams(location.search).get("org") || "") : "";
     let a = want && menu.querySelector(`a[data-k="${want}"]`);
     if (!a && want === "master:master") { const gb = menu.querySelector('li[data-g="master"] > button.hsm-i'); if (gb) { gb.classList.add("here"); gb.setAttribute("aria-current", "page"); } }      // Master home: the header is the item
@@ -223,7 +231,12 @@
         const o = await api("api/passkey/register/options", {});
         let cred;
         try { cred = await navigator.credentials.create({ publicKey: { challenge: B64.dec(o.challenge), rp: o.rp, user: { id: B64.dec(o.user.id), name: o.user.name, displayName: o.user.displayName }, pubKeyCredParams: o.pubKeyCredParams, timeout: o.timeout, attestation: "none", authenticatorSelection: o.authenticatorSelection, excludeCredentials: o.excludeCredentials.map((c) => ({ type: "public-key", id: B64.dec(c.id) })) } }); }
-        catch (e) { throw new Error("Face ID was cancelled or is not set up on this device."); }
+        catch (e) {                                          // the browser's own reason, said plainly
+          if (e && e.name === "InvalidStateError") { try { localStorage.setItem("hermit.face", "1"); } catch (e2) {} throw new Error("This device is already added. Next time press Sign in with Face ID."); }
+          if (e && e.name === "NotAllowedError") throw new Error("Face ID was cancelled, or this device did not allow it. Check that Face ID and a passcode are on in the phone settings, then try again.");
+          if (e && e.name === "SecurityError") throw new Error("This address cannot use Face ID. Open Master at www.felixahealth.com/master.");
+          throw new Error("Face ID could not start on this device" + (e && e.name ? " (" + e.name + ")" : "") + ".");
+        }
         const r = cred.response, ua = navigator.userAgent, label = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
         const j = await api("api/passkey/register", { ticket: o.ticket, id: cred.id, clientDataJSON: B64.enc(r.clientDataJSON), attestationObject: B64.enc(r.attestationObject), label });
         try { localStorage.setItem("hermit.face", "1"); } catch (e) {}
@@ -237,8 +250,13 @@
       if (!window.PublicKeyCredential || localStorage.getItem("hermit.face") === "1") return;
       const until = Number(localStorage.getItem("hermit.face.later") || 0); if (Date.now() < until) return;
     } catch (e) { return; }
-    fetch("api/passkey/available", { credentials: "same-origin" }).then((r) => r.json()).then((j) => {
+    fetch("api/passkey/available", { credentials: "same-origin" }).then((r) => r.json()).then(async (j) => {
       if (!j.enabled) return;
+      try {                                                   // this device already has a key: say nothing and never ask again
+        const ua = navigator.userAgent, mine = /iPhone|iPad/.test(ua) ? "iPhone or iPad" : /Android/.test(ua) ? "Android phone" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows PC" : "This device";
+        const have = await (await fetch("api/passkey/list", { credentials: "same-origin" })).json();
+        if ((have.keys || []).some((k) => k.label === mine) && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) { localStorage.setItem("hermit.face", "1"); return; }
+      } catch (e) { /* ask as before */ }
       const box = el("div", { class: "hsm-suggest", role: "status" }, el("b", {}, "Sign in with your face or fingerprint"), el("span", {}, "No password next time."),
         el("div", { class: "row" }, el("button", { type: "button", class: "later" }, "Not now"), el("button", { type: "button", class: "go" }, "Set up")));
       box.querySelector(".go").onclick = () => { box.remove(); faceDialog(); };
@@ -248,6 +266,19 @@
   }
   const buildNow = async () => { try { const r = await fetch("healthz", { cache: "no-store", credentials: "same-origin" }); return r.ok ? ((await r.json()).build || "") : null; } catch (e) { return null; } };
   const loadedBuild = buildNow();      // the mark of the pages this screen was opened with
+  /* a screen kept open on a phone (or an installed app) shows the pages it was opened with: when it comes back to the front or every few minutes it asks the server for the mark, and loads the new pages when the mark changed. A field being typed in is never lost: the screen then says an update is ready. */
+  let seenNew = false;
+  async function autoUpdate() {
+    if (seenNew || document.hidden) return;
+    const then = await loadedBuild, now = await buildNow();
+    if (!then || now === null || now === then) return;
+    seenNew = true;
+    const a = document.activeElement;
+    if (a && /^(input|textarea|select)$/i.test(a.tagName)) {
+      const b = el("button", { class: "hsm-upd", type: "button" }, "Update ready: tap to load"); b.addEventListener("click", () => location.reload()); document.body.append(b);
+    } else location.reload();
+  }
+  document.addEventListener("visibilitychange", autoUpdate); window.addEventListener("pageshow", autoUpdate); window.addEventListener("focus", autoUpdate); setInterval(autoUpdate, 5 * 60 * 1000);
   async function checkUpdate(b) {      // the row itself tells the answer, then returns to its name
     if (b.disabled) return;
     const tx = b.querySelector(".tx"), name = tx.textContent; b.disabled = true; tx.textContent = "Checking\u2026";
@@ -300,6 +331,27 @@
     row.addEventListener("click", (e) => { if (Date.now() < suppress && !e.target.closest(".rd-strip")) { e.preventDefault(); e.stopPropagation(); } }, true);      // the tap that ends a swipe is not a click on the link
   }
   window.FelixaRowX = rowX;
+  /* the pages opened from the dashboard carry one arrow in the header: it goes back to the page you came from */
+  (() => {
+    const file = (location.pathname.split("/").pop() || "index.html");
+    if (!["licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html", "unlock.html"].includes(file)) return;
+    const put = () => {
+      const hd = document.querySelector("body > header"); if (!hd || hd.querySelector(".hback")) return;
+      const a = document.createElement("a"); a.className = "hback"; a.href = "./#access"; a.title = "Back"; a.setAttribute("aria-label", "Back");
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+      a.addEventListener("click", (e) => { let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (er) { /* none */ } if (history.length > 1 && same) { e.preventDefault(); history.back(); } });
+      hd.prepend(a);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", put); else put();
+  })();
+  /* the pages opened from the dashboard carry the same top menu: Overview, Access, Organizations, Engine, Billing and Keys */
+  function ownerTabs(owner) {
+    const file = (location.pathname.split("/").pop() || "index.html");
+    if (!owner || !["licences.html", "subscriptions.html", "appdocs.html", "keys.html", "organization.html"].includes(file) || document.querySelector(".hsm-tabs, #ptabs")) return;
+    const nav = document.createElement("nav"); nav.className = "hsm-tabs"; nav.setAttribute("aria-label", "Master");
+    for (const [t, h] of [["Overview", "./#master"], ["Access", "./#access"], ["Readers", "./#engine"], ["Billing", "./#money"], ["Keys", "keys.html"]]) { const a = document.createElement("a"); a.href = h; a.textContent = t; if (h === file) a.setAttribute("aria-current", "page"); nav.append(a); }
+    const hd = document.querySelector("body > header"); if (hd) hd.after(nav); else document.body.prepend(nav);
+  }
   async function signOut() {
     try { await fetch("api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (e) { /* the sign-in page follows anyway */ }
     location.href = "login.html";
@@ -308,7 +360,7 @@
   /* ---- the organizations of the menu, the sections of the Master page, and the Jump palette ---- */
   const get = async (u) => { const r = await fetch(u, { credentials: "same-origin" }); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
   async function orgList() {
-    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state, rm: true, personal: o.plan === "VIP" || !!(o.profile && o.profile.plan === "personal") })); }
+    try { const d = await get("api/license/admin/overview"); return d.orgs.filter((o) => !o.removed).map((o) => ({ id: o.org_id, name: o.org_name, state: o.state, rm: !o.owner_org, personal: o.plan === "VIP" || !!(o.profile && o.profile.plan === "personal") })); }
     catch (e) { /* the licence layer is off: the plain overview has the organizations */ }
     const d = await get("api/overview");
     return (d.organizations || []).map((o) => ({ id: o.id, name: o.name, state: String(o.status || "").toLowerCase() }));
@@ -344,7 +396,7 @@
     menu.querySelectorAll('li[data-g="orgs"],li[data-g="people"]').forEach((g) => { const c = g.querySelector(".hsm-count"); if (c) c.textContent = String(g.querySelectorAll("li.hsm-org").length); });
   });
 
-  const TAB_LABELS = [["master", "Overview"], ["orgs", "Organizations"], ["personal", "Personal"], ["engine", "Engine"], ["models", "Trained models"], ["money", "Billing"]];      // the tabs of the Master page, for the Jump window on the other pages
+  const TAB_LABELS = [["master", "Overview"], ["access", "Manage Access"], ["engine", "Readers"], ["models", "Trained models"], ["money", "Billing"]];      // the tabs of the Master page, for the Jump window on the other pages
 
   const owner = () => !!(me && (me.is_owner || me.owner));
   function items() {                                         // everything the Jump palette can open: the rows of the menu
@@ -399,6 +451,7 @@
       if (b.dataset.act === "newuser") { if (mobile()) openDrawer(false); userDialog(); return; }
       if (b.dataset.act === "pw") { if (mobile()) openDrawer(false); passwordDialog(); return; }
       if (b.dataset.act === "face") { if (mobile()) openDrawer(false); faceDialog(); return; }
+      if (b.dataset.act === "theme") { window.mxTheme.toggle(); return; }
       if (b.dataset.act === "upd") { checkUpdate(b); return; }
       if (b.dataset.act === "out") { signOut(); return; }
       if (b.matches("button.hsm-i[aria-controls]")) {
@@ -444,7 +497,47 @@
     const skip = document.querySelector("a.skip"); if (skip) skip.after(back, burger, menu); else document.body.prepend(back, burger, menu);      // the menu comes first in the tab order, after the skip link
     const f = root.classList.contains("hsm-folded"); const fb = menu.querySelector(".hsm-fold"); fb.setAttribute("aria-expanded", String(!f)); if (f) { fb.setAttribute("aria-label", "Unfold the menu"); fb.title = "Unfold the menu"; }
     wire(); mark(); suggestFace();
-    fillOrgs();
+    fillOrgs(); ownerTabs(owner);
   }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+/* One line, never cut: a short text that does not fit its place on one line gets a smaller type until it does. */
+(() => {
+  "use strict";
+  const SKIP = "[data-lines] *,script,style,svg,select,option,input,textarea,pre,code,table *:not(td):not(th),.hsm-menu *,.mx-ft small";
+  let busy = false, timer = 0;
+  const scrolls = (e) => { const o = getComputedStyle(e).overflowX; return o === "auto" || o === "scroll"; };
+  const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top / 4))).size; };
+  const textW = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
+  const flat = (e) => [...e.children].every((c) => !c.children.length && /^(B|I|EM|STRONG|SPAN|SMALL|A|U)$/.test(c.tagName) && getComputedStyle(c).display === "inline");
+  function over(e) {
+    let k = 1; const tw = textW(e), cs = getComputedStyle(e), box = e.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (box > 0 && tw > box - 0.5 && cs.display !== "inline") k = Math.min(k, (box - 1) / tw);
+    for (let p = e.parentElement, n = 0; p && p !== document.body && n < 3; p = p.parentElement, n++) { if (scrolls(p)) break; if (p.scrollWidth > p.clientWidth + 1) k = Math.min(k, p.clientWidth / p.scrollWidth); }
+    return k;
+  }
+  function fit(e) {
+    if (e.dataset.fs) { e.style.fontSize = ""; e.style.whiteSpace = ""; e.style.minWidth = ""; delete e.dataset.fs; }
+    const cs0 = getComputedStyle(e); const clip = cs0.overflowX !== "visible" && e.scrollWidth > e.clientWidth + 1;
+    const spill = cs0.display !== "inline" && e.clientWidth > 0 && textW(e) > e.clientWidth - (parseFloat(cs0.paddingLeft) || 0) - (parseFloat(cs0.paddingRight) || 0) + 1;
+    if (lines(e) < 2 && !clip && !spill) return;
+    e.style.whiteSpace = "nowrap"; e.style.minWidth = "0"; e.dataset.fs = "1";
+    let size = parseFloat(getComputedStyle(e).fontSize) || 14;
+    for (let i = 0; i < 4; i++) { const k = over(e); if (k >= 1) break; size = Math.max(9, size * k * 0.98); e.style.fontSize = size + "px"; if (size <= 9) break; }
+  }
+  function run() {
+    busy = true;
+    try {
+      const all = document.body.querySelectorAll("*");
+      for (const e of all) {
+        if (!flat(e) || !e.textContent.trim() || e.textContent.length > 90 || e.matches(SKIP) || e.closest(".hsm-menu")) continue;
+        if (!e.getClientRects().length) continue;
+        fit(e);
+      }
+    } finally { busy = false; }
+  }
+  const later = () => { if (busy) return; clearTimeout(timer); timer = setTimeout(run, 90); };
+  const start = () => { new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"] }); addEventListener("resize", later); if (document.fonts && document.fonts.ready) document.fonts.ready.then(later); later(); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

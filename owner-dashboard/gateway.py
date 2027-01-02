@@ -927,12 +927,14 @@ def _read(h, org, target, req):
         label, engine, service = pick
     else:
         label, engine = engine_connector.reader_for_app()
+        wiz = (_plan(org) or {}).get("brand") == "wizard"           # Wizard reads with the Claude login (the owner's testing accounts) and never with the word rules
         if _testing(org):                                  # a testing organization: its people may pick the Claude or OpenAI login (the owner switched it on), the Hermit engine or the word rules
-            pick = engine_connector.tester_reader(asked.get("key"), asked.get("model"))
+            pick = engine_connector.tester_reader("claude_cli" if wiz else asked.get("key"), None if wiz else asked.get("model"))
             if pick:
                 label, engine = pick
                 if second == "ollama" and engine["key"] == "claude_cli": req["alongside"] = "ollama"
     if not engine: return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
+    if engine.get("key") == "rules" and (_plan(org) or {}).get("brand") == "wizard": return _msg(h, 503, "engine_down", "Reading is not available right now. Try again in a minute.")
     if asked.get("tension_layer") is True and engine.get("reader") == "hermit" and not _not_in_plan(org, "tension"):      # "Tension signals: On": only the AI reader can do it, and only when the plan has it
         engine = {**engine, "tension_layer": True}
     if req.get("mood") and (_not_in_plan(org, "sentiment") or (_plan(org) or {}).get("brand") != "wizard"): req.pop("mood")          # the mood pass is Wizard's, and only while Master leaves Sentiment on for the account

@@ -59,7 +59,9 @@ class Base(unittest.TestCase):
         return {"Cookie": r.getheader("Set-Cookie").split(";")[0]}
 
     def owner(self): return self.sign_in("owner-lic@example.com", self.secret)
-    def viewer(self): return self.sign_in("viewer-lic@example.com", self.rsec)
+    def session(self, email):                         # a signed-in person made directly: a person who is neither the owner nor chosen for a lab cannot sign in to Master, so the owner-only routes are tried with a session of theirs
+        t = auth.new_token(); store.add_session(auth.token_hash(t), email, 12); return {"Cookie": "hermit_session=" + t}
+    def viewer(self): return self.session("viewer-lic@example.com")
     def bearer(self, tok): return {"Authorization": "Bearer " + tok}
 
     def signup(self, name=None, email=None, **kw):
@@ -641,7 +643,7 @@ class Owner(Base):
 
     def test_the_page_is_for_the_owner_only(self):
         self.assertEqual(self.call("GET", "/licences.html")[0], 302); self.assertEqual(self.call("GET", "/licences.html", headers=self.viewer())[0], 404)
-        s, b, r = self.call("GET", "/licences.html", headers=self.owner()); self.assertEqual(s, 200); self.assertIn("Manage Access", str(b)); self.assertIn("text/html", r.getheader("Content-Type"))
+        s, b, r = self.call("GET", "/licences.html", headers=self.owner()); self.assertEqual(s, 200); self.assertIn("Plans and prices", str(b)); self.assertIn("text/html", r.getheader("Content-Type"))
         for f in ("/licences.js", "/licences.css"): self.assertEqual(self.call("GET", f)[0], 200)
 
     def test_the_dashboard_knows_the_owner_may_see_the_link(self):

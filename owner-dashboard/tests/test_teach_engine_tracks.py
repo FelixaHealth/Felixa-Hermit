@@ -22,7 +22,7 @@ class TeachScreens(unittest.TestCase):
     def test_the_chooser_is_on_the_desktop_pages_and_on_the_play_home(self):
         js, play = read("teach.js"), read("teach_play.js")
         self.assertIn("function engineStripHTML", js); self.assertIn("addEngineStrip(); wireTop(); wireEngine();", js)
-        self.assertIn("hermit-crab.png", js); self.assertIn("phantom-frog.png", js)
+        self.assertIn("UI.engineIcon(k, 46)", js)      # the crab and the frog are drawn as on the Master connection tiles
         self.assertIn("function engineHomeHTML", play); self.assertIn("${engineHomeHTML()}", play); self.assertIn('wireEngine()', play)
         for css in ("teach.css", "teach_play.css"):
             self.assertRegex(read(css), r"\.pl-engb|\.engrow")
