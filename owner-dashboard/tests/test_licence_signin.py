@@ -62,6 +62,7 @@ class Licence(Gate):
     def test_a_request_for_access_is_approved_and_the_code_opens_the_app(self):
         """The same steps as gate-login.js: ask, wait, the owner approves in Master, the code is read back with the secret, and in."""
         L._HITS.clear()
+        with L._db() as c: c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES('auto_trials','0')")         # the owner decides each request
         s, d, _ = self.call("POST", "/api/license/request", {"name": "Test Person", "email": "ask@example.test", "org_name": "Asking Co"}); self.assertEqual(s, 201, d)
         url = "/api/license/request/" + d["request_id"] + "?secret=" + d["poll_secret"]
         s, j, _ = self.call("GET", url); self.assertEqual((s, j["status"]), (200, "pending"), j)

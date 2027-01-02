@@ -164,6 +164,24 @@ def _now() -> int:
 
 
 # ---- settings, defaults, notices
+class _Quiet:
+    """Stands in for a request while the system decides one: keeps the answer instead of sending it."""
+    out = None
+    def _json(self, status, d): self.out = (status, d)
+    def _err(self, status, msg): self.out = (status, {"error": msg})
+
+
+def auto_trials(c=None) -> bool:
+    """An access request becomes a trial at once, and its code goes to the person's address. Off: the owner decides each request."""
+    def read(cc):
+        r = cc.execute("SELECT value FROM lic_settings WHERE key='auto_trials'").fetchone()
+        return config.AUTO_TRIALS if r is None else r["value"] == "1"
+    if c is not None:
+        return read(c)
+    with _db() as cc:
+        return read(cc)
+
+
 def self_signup(c=None) -> bool:
     def read(cc):
         r = cc.execute("SELECT value FROM lic_settings WHERE key='self_signup'").fetchone()
@@ -276,7 +294,9 @@ def _save_catalog(c, me: str, b: dict) -> dict:
     state = catalog(c, product)
     cur = state["currency"]
     if "currency" in b:
-        cur = store.set_price_currency(b["currency"], c)           # the currency is one for the whole organization
+        cur = b["currency"].upper() if isinstance(b["currency"], str) else b["currency"]
+        if cur not in store.CURRENCIES:
+            raise ValueError("currency must be USD, CAD or EUR")
     items = b.get("items", {})
     if not isinstance(items, dict):
         raise ValueError("items must be an object")
@@ -306,6 +326,7 @@ def _save_catalog(c, me: str, b: dict) -> dict:
             raise ValueError(f"{key}: give a period (month, year or once) with a price")
         if key == "analysis" and (it["price_cents"] is not None or not it["offered"]):
             raise ValueError("New analysis is part of every plan: it has no price and is always offered")
+    store.set_price_currency(cur, c)                                  # the currency is one for the whole organization; saved with the list, after the list was checked
     c.execute("INSERT INTO lic_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (_skey("options_catalog", product), json.dumps({"currency": cur, "items": have})))
     priced = sorted(k for k, it in have.items() if it["price_cents"])
     store_audit(c, me, "lic.options", None, f"{product}; {cur}; priced: {', '.join(priced) or 'none'}; hidden: {', '.join(sorted(k for k, it in have.items() if not it['offered'])) or 'none'}")
@@ -1527,13 +1548,25 @@ def request_access(h) -> None:
         c.execute("UPDATE lic_requests SET app=? WHERE id=?", (product, rid))
         store_audit(c, name, "lic.request", None, rid)
         asked = _asked_for(c, opts, product)
+        auto = auto_trials(c)
         _event(c, "request", None, f"{name} <{email}> asks for access to {pname(product)} for {org_name}. Request {rid}." + (f" Asked for: {asked}." if asked else "") + (f" Note: {note}" if note else ""), product=product)
         app = mail_html.app_of(product)
         short = mail_html.APPS[app][0].split()[-1]
         _notify_form("request", f"{short} access request: {org_name}", app, f"New {short} access request",
-                     f"Someone asked for access to {mail_html.APPS[app][0]}. Review it in Master: approve it to create the organisation and send the code, or deny it.",
+                     f"Someone asked for access to {mail_html.APPS[app][0]}. " + ("It is approved: a trial has started and the code was sent." if auto else "Review it in Master: approve it to create the organisation and send the code, or deny it."),
                      [("Organisation name", org_name), ("Name", name), ("E-mail", email)] + ([("Asked for", asked)] if asked else []) + _profile_rows(prof) + [("Note", note), ("Request ID", rid)],
-                     "Review in Master", f"{config.PUBLIC_URL}/licences.html?req={rid}")
+                     "Open in Master" if auto else "Review in Master", f"{config.PUBLIC_URL}/licences.html?req={rid}")
+        if auto:                                                       # a trial needs nobody: the organisation is made with the default trial and the code is mailed
+            q = _Quiet(); c.execute("SAVEPOINT auto_trial")
+            try:
+                _admin_decide(q, c, "Felixa", {"request_id": rid, "decision": "approve", "setup": {}})
+                ok = bool(q.out) and q.out[0] == 200
+            except Exception:
+                log.exception("automatic trial for %s failed", rid); ok = False
+            if ok:
+                c.execute("RELEASE auto_trial")
+            else:
+                c.execute("ROLLBACK TO auto_trial"); c.execute("RELEASE auto_trial"); log.warning("automatic trial for %s was not made: %s; the owner decides it", rid, q.out)
     return _reply(h, 201, {"request_id": rid, "poll_secret": secret})
 
 

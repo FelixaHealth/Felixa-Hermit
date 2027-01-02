@@ -24,8 +24,8 @@ class Base(unittest.TestCase):
     def tearDownClass(cls): cls.httpd.shutdown()
 
     def setUp(self):
-        self.keep = {k: getattr(config, k) for k in ("LICENSE", "SELF_SIGNUP", "CONTRIB_ORIGINS", "MASTER_EMAIL", "MAIL_FROM", "SMTP_HOST", "APP_FILE", "DEFAULT_LIMITS", "TRIAL_DAYS", "STATUS_TTL", "DEFAULT_FEATURES")}
-        config.LICENSE = True; config.SELF_SIGNUP = True; config.CONTRIB_ORIGINS = {ORIGIN}; config.MASTER_EMAIL = "master@example.com"; config.MAIL_FROM = "master@example.com"
+        self.keep = {k: getattr(config, k) for k in ("LICENSE", "SELF_SIGNUP", "AUTO_TRIALS", "CONTRIB_ORIGINS", "MASTER_EMAIL", "MAIL_FROM", "SMTP_HOST", "APP_FILE", "DEFAULT_LIMITS", "TRIAL_DAYS", "STATUS_TTL", "DEFAULT_FEATURES")}
+        config.LICENSE = True; config.SELF_SIGNUP = True; config.AUTO_TRIALS = False; config.CONTRIB_ORIGINS = {ORIGIN}; config.MASTER_EMAIL = "master@example.com"; config.MAIL_FROM = "master@example.com"
         config.SMTP_HOST = ""; config.DEFAULT_LIMITS = (10, 30, 200); config.TRIAL_DAYS = 14; config.STATUS_TTL = 3600
         config.APP_FILE = os.path.join(tempfile.mkdtemp(), "none.html")
         self.old_sync, self.old_now, self.old_outbox = L.SYNC_MAIL, L._now, mailer.OUTBOX
@@ -552,6 +552,17 @@ class Requests(Base):
         s, p, _ = self.poll(d); self.assertEqual((p["status"], p["code"]), ("approved", a["code"]))
         s, act, _ = self.call("POST", "/api/license/activate", {"code": p["code"]}); self.assertEqual(s, 200); self.assertEqual(act["org_id"], a["org_id"]); self.assertEqual(act["state"], "trial")
         with store.db() as c: self.assertEqual(c.execute("SELECT name FROM orgs WHERE id=?", (a["org_id"],)).fetchone()[0], body["org_name"])
+
+    def test_a_request_is_approved_at_once_as_a_trial_and_the_code_is_sent(self):
+        config.AUTO_TRIALS = True
+        body, d = self.ask(note="please")
+        s, p, _ = self.poll(d); self.assertEqual((s, p["status"]), (200, "approved")); self.assertRegex(p["code"], r"^[A-HJ-NP-Z2-9]{12}$")
+        mails = [m for m in self.outbox() if m["to"] == body["email"]]; self.assertEqual(len(mails), 1); self.assertIn(p["code"], mails[0]["body"])
+        s, act, _ = self.call("POST", "/api/license/activate", {"code": p["code"]}); self.assertEqual((s, act["state"]), (200, "trial"))
+        self.assertEqual(self.decide(d["request_id"], "approve")[0], 409)                 # nothing is left to decide
+        with L._db() as c:
+            c.execute("INSERT OR REPLACE INTO lic_settings(key, value) VALUES('auto_trials','0')")
+        _, d2 = self.ask(); self.assertEqual(self.poll(d2)[1]["status"], "pending")        # switched off: the owner decides
 
     def test_approve_into_an_existing_organisation(self):
         org = self.signup()["org_id"]; _, d = self.ask(); s, a, _ = self.decide(d["request_id"], "approve", org_id=org); self.assertEqual((s, a["org_id"]), (200, org))
