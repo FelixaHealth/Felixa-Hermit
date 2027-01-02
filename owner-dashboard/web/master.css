@@ -371,3 +371,5 @@ html.mx-dark .ptabs a[aria-current=page],html.mx-dark .hsm-tabs a[aria-current=p
 /* the default readers on a phone: the four switches take one full row, the model and the speed button the row below */
 @media(max-width:700px){.engrow{flex-wrap:wrap}.engrow .tiles{flex:1 1 100%}.engrow .speedsel{flex:1 1 0;min-width:0}.engrow .speedbtn{width:52px}
  #readers .tiles .tile{padding:8px 2px}#readers .tiles .tile .tt{align-items:center}#readers .tiles .tile .tt b{font-size:11px;line-height:1.15;white-space:normal;text-align:center;overflow-wrap:normal;word-break:normal}#readers .tiles .tile .tstat{font-size:11px}}
+.ohead-top{flex:1 1 100%;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-width:0}.ohead-top h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}.ohead-top .okeys{flex:none;margin:0}
+.ohead{gap:4px 24px}.ohead-l .muted{margin:0}
