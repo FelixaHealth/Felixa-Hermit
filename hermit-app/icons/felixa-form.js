@@ -87,13 +87,16 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
     mailBox.after(dob);
     var plan = document.createElement('div'); plan.className = 'plan'; plan.hidden = true; plan.innerHTML = '<b>Wizard</b><br>14 days free, then CA$6.99 a month.'; s1.append(plan);
     var ack = document.createElement('label'); ack.className = 'field'; ack.hidden = true; ack.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-top:10px'; ack.innerHTML = '<input type="checkbox" name="ack" style="width:22px;height:22px;margin:2px 0 0;flex:none"><span>I understand that Wizard cannot recognise an emergency. When I or someone else needs urgent help, I call my local emergency number or someone I trust.</span>'; s1.append(ack);
+    var cons = document.createElement('div'); cons.hidden = true; cons.style.cssText = 'display:grid;gap:10px;margin-top:10px';
+    cons.innerHTML = [['terms', 'I agree to the <a href="/terms" style="color:#ffc15a" target="_blank" rel="noopener">terms</a> and the <a href="/privacy-policy" style="color:#ffc15a" target="_blank" rel="noopener">privacy policy</a>.'], ['ai', 'I understand that an AI reads my chats to make my reports. It is Claude, by Anthropic.'], ['training', 'Optional: Felixa may keep chats I choose to share, to improve Wizard. I can change this later.']].map(function (c) {
+      return '<label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="c_' + c[0] + '" style="width:22px;height:22px;margin:2px 0 0;flex:none"><span>' + c[1] + '</span></label>'; }).join(''); s1.append(cons);
     function adult() { var d = +form.elements.dd.value, m = +form.elements.mm.value, y = +form.elements.yy.value, n = new Date();
       if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1900 && y <= n.getFullYear())) { return null; }
       var b = new Date(y, m - 1, d); if (b.getFullYear() !== y || b.getMonth() !== m - 1 || b.getDate() !== d) { return null; }
       var a = n.getFullYear() - y - ((n.getMonth() < m - 1 || (n.getMonth() === m - 1 && n.getDate() < d)) ? 1 : 0); return { ok: a >= 18, iso: y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2) }; }
     function setPersonal(on) { personal = on;
       [].forEach.call(seg.children, function (b) { b.classList.toggle('on', (b.dataset.p === '1') === on); b.classList.toggle('pers', b.dataset.p === '1' && on); });
-      orgBox.hidden = on; form.elements.org.disabled = on; tail.forEach(function (e) { e.hidden = on; }); sec[1].hidden = on; dob.hidden = !on; plan.hidden = !on; ack.hidden = !on;
+      orgBox.hidden = on; form.elements.org.disabled = on; tail.forEach(function (e) { e.hidden = on; }); sec[1].hidden = on; dob.hidden = !on; plan.hidden = !on; ack.hidden = !on; cons.hidden = !on;
       [].forEach.call(dob.querySelectorAll('input'), function (i) { i.disabled = !on; });
       var sm = s1.querySelector('small'); if (sm) { sm.textContent = on ? 'All three fields are required.' : 'All three fields are required.'; }
       root.querySelector('.page').style.background = on ? 'radial-gradient(ellipse at 80% 0,#7a1f38,transparent 45%),#3a0f1c' : ''; if (!on) { update(); } }
@@ -117,8 +120,8 @@ h3 img{position:static;left:auto;top:auto;height:34px;width:auto;vertical-align:
         if (!form.elements.person.value.trim() || !/.+@.+\..+/.test(form.elements.email.value.trim())) { say('Give your name and a valid e-mail address.', true); return; }
         if (!ag) { say('Give a valid date of birth.', true); return; }
         if (!ag.ok) { say('You must be 18 or older to use Felixa.', true); return; }
-        if (!form.elements.ack.checked) { say('Tick the box to continue.', true); return; }
-        var nm = form.elements.person.value.trim(), pd = { name: nm, org_name: nm, email: form.elements.email.value.trim(), plan: 'personal', dob: ag.iso, disclaimer: true, profile: { features: ['Wizard'] }, options: ['live'] };
+        if (!form.elements.ack.checked || !form.elements.c_terms.checked || !form.elements.c_ai.checked) { say('Tick the three boxes to continue.', true); return; }
+        var nm = form.elements.person.value.trim(), pd = { name: nm, org_name: nm, email: form.elements.email.value.trim(), plan: 'personal', dob: ag.iso, disclaimer: true, consents: { terms: true, ai: true, training: form.elements.c_training.checked }, profile: { features: ['Wizard'] }, options: ['live'] };
         busy = true; var pb = $('button[type=submit]'); pb.disabled = true; say(trial ? 'Setting up your trial ...' : 'Sending ...');
         Promise.resolve(o.onSubmit ? o.onSubmit(pd) : null).then(function (r) { busy = false; pb.disabled = false; if (r && r.error) { say(r.error, true); return; } say(''); close(); if (o.onDone) { o.onDone(r, pd); } }, function () { busy = false; pb.disabled = false; say('Cannot reach Felixa. Check the connection and try again.', true); });
         return;

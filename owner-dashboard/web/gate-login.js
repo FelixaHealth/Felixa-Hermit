@@ -183,7 +183,7 @@
   function region() { try { return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'US' : 'EU'; } catch (e) { return 'EU'; } }
   function withForm(fn) {                                    // the form is the one the app on the website uses
     if (window.FelixaForm) { fn(); return; }
-    var s = document.createElement('script'); s.src = "/icons/felixa-form.js?v=3"; s.onload = fn; s.onerror = function () { say('The form did not load. Check the connection and try again.'); }; document.head.appendChild(s);      // (double quotes: the website's pass-through moves "/icons/ under its own path)
+    var s = document.createElement('script'); s.src = "/icons/felixa-form.js?v=4"; s.onload = fn; s.onerror = function () { say('The form did not load. Check the connection and try again.'); }; document.head.appendChild(s);      // (double quotes: the website's pass-through moves "/icons/ under its own path)
   }
   $('trial').onclick = function () {
     if (cond) cond.abort(); say('');
@@ -192,7 +192,7 @@
         lead: days ? 'Your ' + days + '-day trial starts now.' : 'Your trial starts now.',
         onBack: function () { show('f'); },
         onSubmit: function (d) {
-          return lic('signup', { org_name: d.org_name, contact_name: d.name, contact_email: d.email, region: region(), want_code: true, profile: d.profile, options: d.options, plan: d.plan, dob: d.dob, disclaimer: d.disclaimer }).then(function (a) {
+          return lic('signup', { org_name: d.org_name, contact_name: d.name, contact_email: d.email, region: region(), want_code: true, profile: d.profile, options: d.options, plan: d.plan, dob: d.dob, disclaimer: d.disclaimer, consents: d.consents }).then(function (a) {
             var s = a[0].status, j = a[1]; if (s === 201 && (j.code || j.mailed)) return { j: j };
             return { error: s === 409 ? 'That e-mail already has an organisation. Go back and sign in instead.' : j.error === 'self_signup_off' ? 'Free trials are switched off.' : s === 429 ? 'Too many tries. Wait a little and try again.' : s === 400 ? 'The Felixa team did not accept these details. Check them.' : 'That did not work (error ' + s + ').' };
           });
@@ -244,7 +244,7 @@
       window.FelixaForm.open({ personal: /^\/wizard\//.test(location.pathname), mode: 'access', logo: "/icons/felixa-infinity-poster.webp", video: "/icons/felixa-infinity.mp4", icons: { hermit: "/icons/hermit-form-logo.png", phantom: "/icons/phantom-form-logo.png" },
         onBack: function () { show('f'); },
         onSubmit: function (d) {
-          return lic('request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile, options: d.options, plan: d.plan, dob: d.dob, disclaimer: d.disclaimer }).then(function (a) {
+          return lic('request', { name: d.name, email: d.email, org_name: d.org_name, profile: d.profile, options: d.options, plan: d.plan, dob: d.dob, disclaimer: d.disclaimer, consents: d.consents }).then(function (a) {
             var s = a[0].status, j = a[1]; if (s === 201 && j.request_id) { sent = { id: j.request_id, secret: j.poll_secret, email: d.email }; return { ok: true }; }
             return { error: s === 429 ? 'Too many requests. Wait a little and try again.' : s === 400 ? 'The Felixa team did not accept these details.' : 'That did not work (error ' + s + ').' };
           });

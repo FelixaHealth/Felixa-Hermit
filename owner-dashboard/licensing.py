@@ -396,7 +396,23 @@ def _profile(b) -> dict:
         out["features"] = ["Wizard"]
         if b.get("disclaimer") is True:
             out["disclaimer_at"] = time.strftime("%Y-%m-%d", time.gmtime())
+        ok_c, got = _consents(b)
+        if ok_c:
+            today = time.strftime("%Y-%m-%d", time.gmtime())
+            out["terms_at"] = today; out["ai_at"] = today
+            out["training"] = "yes " + today if got["training"] else "no " + today
     return {k: v for k, v in out.items() if v not in ([], None, "")}
+
+
+def _consents(b):
+    """What a personal sign-up agreed to: (True when the terms and the reading of chats by an AI are both agreed, {"terms": bool, "ai": bool, "training": bool})."""
+    c = b.get("consents") if isinstance(b, dict) else None
+    c = c if isinstance(c, dict) else {}
+    got = {k: c.get(k) is True for k in ("terms", "ai", "training")}
+    return got["terms"] and got["ai"], got
+
+
+CONSENT_MESSAGE = "Please agree to the terms and privacy policy, and to Wizard reading your chats with an AI"
 
 
 def _personal(b):
@@ -441,6 +457,12 @@ def _profile_rows(p: dict) -> list:
         rows.append(("Date of birth", p.get("dob", "")))
         if p.get("disclaimer_at"):
             rows.append(("Agreed: Wizard cannot recognise an emergency", p["disclaimer_at"]))
+        if p.get("terms_at"):
+            rows.append(("Agreed: terms and privacy policy", p["terms_at"]))
+        if p.get("ai_at"):
+            rows.append(("Agreed: chats are read by an AI", p["ai_at"]))
+        if p.get("training"):
+            rows.append(("Sharing chats for training", p["training"]))
     if p.get("goals"):
         rows.append(("Goals", ", ".join(p["goals"])))
     if p.get("detail"):
@@ -1034,6 +1056,8 @@ def signup(h) -> None:
             return _fail(h, 400, "You must be 18 or older to use Felixa")
         if adult and b.get("disclaimer") is not True:
             return _fail(h, 400, "Please confirm that you understand Wizard cannot recognise an emergency")
+        if adult and not _consents(b)[0]:
+            return _fail(h, 400, CONSENT_MESSAGE)
         if adult:
             org_name = contact
         email = (b.get("contact_email") or "").strip().lower() if isinstance(b.get("contact_email"), str) else ""
@@ -1409,6 +1433,8 @@ def request_access(h) -> None:
         return _fail(h, 400, "You must be 18 or older to use Felixa")
     if adult and b.get("disclaimer") is not True:
         return _fail(h, 400, "Please confirm that you understand Wizard cannot recognise an emergency")
+    if adult and not _consents(b)[0]:
+        return _fail(h, 400, CONSENT_MESSAGE)
     if adult:
         org_name = name
     email = (b.get("email") or "").strip().lower() if isinstance(b.get("email"), str) else ""
