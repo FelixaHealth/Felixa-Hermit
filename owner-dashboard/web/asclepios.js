@@ -9,7 +9,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d === undefined || o.d === "" ? "" : ` data-d="${esc(String(o.d))}"`}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -19,8 +19,8 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const S = { view: "home", fold: null, person: null, people: [], pname: "", chosen: [], scope: "", scen: "", newq: null, pane: "scenario", fine: typeof location !== "undefined" && location.hash === "#finetune", words: "", found: null, busy: "", set: null, qe: null, open: null, setName: "", setTopic: "escalation", training: null, rspace: "", inviting: false, email: "", sent: null, topic: "escalation", project: null, edit: null, f: NOFILTER(), showF: false, adding: false, name: "", cal: null, month: null, day: null, since: 0, st: null, tab: "rate", item: null, ans: null, chat: null, q: 0, info: false, confirm: null, admin: null, res: null, pick: [null, null], form: NOFORM(), err: "" };
 const $ = (s) => document.querySelector(s);
 
-async function api(path, body) {
-  const r = await fetch("api/asclepios/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+async function api(path, body, whole) {
+  const r = await fetch(whole ? path : "api/asclepios/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
   if (r.status === 401) { location.href = "login.html"; throw new Error("Not signed in"); }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Something went wrong");
@@ -57,6 +57,7 @@ async function loadTab() {
   const results = S.view === "results" || (S.view === "project" && S.pane === "results");
   if ((S.view === "home" && !S.fine) || results) S.cal = (await api("calendar")).sittings;
   if (results) await loadResults();
+  if (S.view === "home" && S.fine) S.mac = await api("api/teach/trainer", undefined, true).catch(() => null);
   if (S.view === "raters" || (S.view === "project" && S.pane === "raters")) S.people = (await api("raters?space=" + (S.view === "project" ? S.project : S.scope))).people;
 }
 /* ---------- rating ---------- */
@@ -200,6 +201,20 @@ function homeHTML() {
   <h3 class="cap">Add data</h3>${envList()}${addRow()}${loose.map((c) => chatRow(c, true)).join("")}
   ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}`;
 }
+/* The Mac: what its training agent last reported, and the two files it learns from and is checked on. */
+function macHTML() {
+  const t = S.mac, s = t && t.status;
+  if (!t) return "";
+  const ago = s ? Math.max(0, (t.now || 0) - (s.received || 0)) : 0, when = ago < 90 ? "just now" : ago < 5400 ? Math.round(ago / 60) + " min ago" : ago < 172800 ? Math.round(ago / 3600) + " h ago" : Math.round(ago / 86400) + " days ago";
+  const meta = s ? [s.state, s.step, when].filter(Boolean).join(" · ") : "No run yet";
+  const d = s && s.dataset && s.dataset.items != null ? `${s.dataset.items} chats · ${s.dataset.train} training · ${s.dataset.valid} validation` : "";
+  const more = s ? [(s.steps || []).map((x) => x.name).join(" → "), d, s.error ? "Stopped because: " + s.error : ""].filter(Boolean) : [];
+  const open = S.open === "mac" && more.length;
+  return row({ body: `<button type="button" class="open grow" data-act="qinfo" data-d="mac"${more.length ? ` aria-expanded="${!!open}"` : " disabled"}><b>Your Mac</b><span class="sub">${esc(meta)}</span></button>`, right: more.length ? `<span class="fold${open ? " up" : ""}">${icon("down")}</span>` : "" })
+    + (open ? more.map((x) => `<p class="def">${esc(x)}</p>`).join("") : "");
+}
+const fileLink = (set, name) => `<span class="grow filen">${name}</span><a class="b" href="api/teach/export/${set}" download title="Download the ${name.toLowerCase()} file" aria-label="Download the ${name.toLowerCase()} file">${icon("save")}</a>`;
+const filesHTML = () => `<div class="sw"><div class="face">${fileLink("train", "Training")}<span class="rule"></span>${fileLink("heldout", "Held-out")}</div></div>`;
 /* Training: find a dataset, connect what the licence allows, and see what is ready. */
 function trainingHTML() {
   const ready = S.admin.projects.reduce((a, p) => a + (p.sent || 0), 0);
@@ -210,7 +225,7 @@ function trainingHTML() {
   const found = (S.found || []).filter((x) => !have.has(x.id)).map((x) => `<div class="row line"><span class="grow word">${esc(x.id)}</span><span class="meta">${esc(x.licence || "no licence")}</span>${x.open ? btn("connect", icon("plus"), { d: x.id, title: "Connect", off: !!S.busy }) : `<span class="tag" title="The licence does not allow training a product model">${icon("lock")}</span>`}</div>`).join("");
   return `${header()}<h3 class="cap">Datasets</h3><div class="row">${field("words", S.words, { label: "Search datasets", ph: "Search datasets" })}${btn("find", icon("search"), { title: "Search", off: !S.words.trim() || !!S.busy, ready: !!S.words.trim() })}</div>
   ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}
-  <section class="panel total"><h3>Rows ready for training</h3><b>${ready}</b></section>`;
+  <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${filesHTML()}`;
 }
 const dbHTML = () => `${back("Database", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${[{ id: 0, name: "No project" }, ...S.admin.projects].filter((p) => countOf(p.id).length).map((p) => `<h3 class="cap">${esc(p.name)}</h3>${countOf(p.id).map((c) => chatRow(c, true)).join("")}`).join("")}`;
 
