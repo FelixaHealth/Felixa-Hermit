@@ -32,7 +32,7 @@ class Settings(AppCase):
             self.assertIn(f'<dt>{kept}</dt>', page)
 
     def test_saved_defaults_come_back_and_are_used_by_new_workplaces_and_new_checks(self):
-        r = self.client.post('/settings', data={'default_engine': 'rules:words', 'default_sensitivity': 'low'})          # a Settings page from before the engine list left it
+        r = self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'low'})                      # a Settings page from before the engine list left it
         self.assertIn('Settings saved', flash(r))
         page = self.client.get('/settings').text
         self.assertRegex(page, r'name="default_sensitivity" value="low" checked')
@@ -40,7 +40,7 @@ class Settings(AppCase):
         self.assertEqual(self.store.get_analysis(aid)['vibe_sensitivity'], 'low')
         self.store.new_check(aid)
         engine_page = self.client.get(f'/analysis/{aid}/check/6').text
-        self.assertRegex(engine_page, r'value="rules:words"\s+checked')
+        self.assertNotIn('rules:words', engine_page)                                                 # an AI reader only
         self.client.post('/settings', data={'default_engine': '', 'default_sensitivity': 'medium'})
         self.store.new_check(aid)
 

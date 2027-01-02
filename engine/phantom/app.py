@@ -1648,7 +1648,6 @@ def engine_choices():
         out += [(f'claudecode:{m}', f'{name} · {about}', 'Your Claude login') for m, name, about, _s in cloud.LOGIN_MODELS]
     if config.local_model_enabled():
         out.append((config.model_name(), f'{config.model_name()} · runs on this computer', 'Felixa engine'))
-    out.append(('rules:words', 'Word rules · no AI, nothing leaves this computer', 'Other engines'))
     if cloud.available():
         out += [(f'claude:{m}', f'{name} · {about}', 'Anthropic API') for m, name, about, _s in cloud.CLAUDE_MODELS]
     if cloud.openai_available():
@@ -2072,9 +2071,9 @@ def quick_picks(rows) -> list:
     ready = {e['name']: e for e in rows if e['ready']}
     local = sorted((e for e in ready.values() if e['kind'] == 'local'), key=lambda e: e['billions'])
     small, large, own = [e['name'] for e in local[:1]], [e['name'] for e in local[-1:]], [config.model_name()]
-    orders = (('cheap', 'Least expensive', ['claudecode:haiku', *small, 'claude:claude-haiku-5-5', 'openai:gpt-4o-mini', 'codex:default', 'rules:words']),
-              ('balanced', 'Most balanced', [USUAL_LOGIN, *own, 'claude:claude-sonnet-5-5', 'openai:gpt-4o', 'codex:default', *small, 'rules:words']),
-              ('best', 'Best', ['claudecode:opus', 'claude:claude-opus-5-5', 'openai:gpt-4o', 'codex:default', *large, 'rules:words']))
+    orders = (('cheap', 'Least expensive', ['claudecode:haiku', *small, 'claude:claude-haiku-5-5', 'openai:gpt-4o-mini', 'codex:default']),
+              ('balanced', 'Most balanced', [USUAL_LOGIN, *own, 'claude:claude-sonnet-5-5', 'openai:gpt-4o', 'codex:default', *small]),
+              ('best', 'Best', ['claudecode:opus', 'claude:claude-opus-5-5', 'openai:gpt-4o', 'codex:default', *large]))
     out = []
     for key, label, order in orders:
         name = next((n for n in order if n in ready), '')
