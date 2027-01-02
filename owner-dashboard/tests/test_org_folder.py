@@ -20,31 +20,31 @@ class OrgFolder(Base):
     def test_the_page_is_for_the_owner_only(self):
         s, _, r = self.get("/organization.html?org=x"); self.assertEqual((s, r.getheader("Location")), (302, "login.html"))
         s, body, _ = self.get("/organization.html?org=x", self.viewer()); self.assertEqual(s, 404)
-        s, body, _ = self.get("/organization.html?org=x", self.owner()); self.assertEqual(s, 200); self.assertIn(b"otabs", body)
+        s, body, _ = self.get("/organization.html?org=x", self.owner()); self.assertEqual(s, 200); self.assertIn(b"odetail", body)
 
     def test_the_scripts_are_served(self):
         for f in ("organization.js", "orgmenu.js"):
             s, body, r = self.get("/" + f); self.assertEqual(s, 200, f); self.assertTrue(r.getheader("Content-Type").startswith("text/javascript"))
 
-    def test_the_folder_has_five_tabs_in_one_row_and_five_cards_you_swipe_between(self):
-        html, js, css = read("organization.html"), read("organization.js"), read("master.css")
-        self.assertEqual(re.findall(r'<button role="tab" id="t-(\w+)"', html), ["access", "products", "billing", "engines", "keys"])
-        self.assertIn(">Engine<", html); self.assertNotIn(">Engines<", html); self.assertNotIn(">Manage Access<", html)
-        for k in ("access", "products", "billing", "engines", "keys"):
-            self.assertIn(f'id="f-{k}"', html)
-        self.assertIn('id="f-time"', html); self.assertIn('id="f-payments"', html)          # time and volume and payments share the Billing card
-        self.assertIn('id="opager"', html); self.assertIn("scroll-snap-type:x mandatory", css); self.assertIn(".otabs{flex-wrap:nowrap", css)
-        self.assertIn('billing: () => { drawTime(); drawPayments(); }', js); self.assertIn('OLD = { time: "billing", payments: "billing", workplace: "products" }', js)
+    def test_the_folder_shows_the_same_row_of_cards_as_manage_access_and_each_kind_of_information_has_its_own_card(self):
+        html, js, mjs = read("organization.html"), read("organization.js"), read("maccess.js")
+        self.assertIn('id="odetail"', html); self.assertNotIn('id="otabs"', html); self.assertNotIn('id="opager"', html)
+        for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
+        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actions(o.org_id, ic)", js)
+        for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Payments"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
+        for extra in ('card("dates", "Dates"', 'card("engines", "Engines"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
+        self.assertIn("const fold = (r, title, n, list)", mjs)
+        for title in ('fold(r, "Activity"', 'fold(r, "Devices"', 'fold(r, "People"', 'fold(r, "Requests"', 'fold(r, "Entries"', 'fold(r, "Purchases"', 'fold(r, "Sent"'): self.assertIn(title, mjs, title)      # long lists are always folded
 
     def test_the_folder_and_manage_access_draw_the_same_product_rows_each_folds_and_has_one_switch(self):
         js, pl, css = read("organization.js"), read("prodlist.js"), read("prodlist.css")
-        self.assertIn("window.mxProducts.render(box, ORG", js); self.assertIn("mxProducts.render(pane, o", read("maccess.js"))
+        self.assertIn("mxProducts.render(pane, o", read("maccess.js"))
         for k in ('row("Felixa Phantom"', 'row("Decipher"', 'row("Felixa VIP"', 'row("Wizard"', 'role", "switch"', "pl-cv", "api/addons", "api/license/admin/phantom", "api/license/admin/vip", "api/purchases"): self.assertIn(k, pl, k)
         self.assertIn(".pl-sw.on", css); self.assertIn("prodlist.js", read("organization.html")); self.assertIn("prodlist.js", read("index.html"))
         self.assertIn('"prodlist.js"', open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")).read())
 
     def test_currency_is_chosen_from_usd_cad_and_eur(self):
-        for f in ("maccess.js", "organization.js"): self.assertIn('"USD", "CAD", "EUR"', read(f), f)
+        self.assertIn('"USD", "CAD", "EUR"', read("maccess.js"))
         h = read("licences.html"); self.assertIn('<select id="pl-cur"', h); self.assertIn('<select id="sd-cur">', h); self.assertIn("<option>EUR</option>", h)
 
     def test_the_top_tabs_and_the_distribution_view_are_gone(self):
@@ -89,11 +89,11 @@ class OrgFolder(Base):
             with L._db() as c: return L._org_row(c, o)
         self.assertFalse(row()["testing"])
         store.set_test_readers(o, True); self.assertTrue(row()["testing"])
-        self.assertIn('"/appaccess", { action: "testing"', read("organization.js"))
+        self.assertIn('"/appaccess", { action: "testing"', read("organization.js"))      # the Testing switch is in the Engines card of the folder
 
     def test_the_folders_use_only_routes_that_exist_and_show_no_secret(self):
         js = read("organization.js")
-        for route in ("api/license/admin/overview", "api/license/admin/set", "api/license/admin/ledger", "api/license/admin/options", "api/keys/admin", "api/keys/admin/set"):
+        for route in ("api/license/admin/overview", "api/license/admin/set", "api/keys/admin", "api/keys/admin/set", "api/price?days=30"):
             self.assertIn(route, js, route)
         self.assertNotRegex(js, r"innerHTML|document\.write|eval\(")
 
@@ -151,7 +151,7 @@ class EngineModels(Base):
 
     def test_the_master_pages_list_the_phantom_engine(self):
         self.assertIn("Phantom engine", read("master.js")); self.assertIn("'phantom'", read("master.js"))
-        org = read("organization.js"); self.assertIn("Phantom engine", org); self.assertIn('PHANTOM = "phantom"', org)
+        org = read("organization.js"); self.assertIn("Phantom engine", org); self.assertIn('PHANTOM = "phantom"', org)      # the engines card of the folder
 
     def test_the_openai_login_can_be_assigned_as_a_reader(self):
         o = self.signup()["org_id"]
@@ -228,12 +228,12 @@ class ManageAccess(Base):
         self.assertEqual([i for i in sorted(ids) if f'id="{i}"' not in hub], [], "licences.js reads an id the page does not have: the page would break on load")
         self.assertIn("organization.html?org=", hjs); self.assertIn("AccessHelp.button", hjs); self.assertNotIn("openOrg", hjs)
         for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
-        ojs = read("organization.js"); self.assertIn("AccessHelp.button", ojs); self.assertIn("api/license/admin/remove-org", ojs)
-        js = read("organization.js")
-        for need in ("drawAccess", "api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "api/license/admin/requests", "Apply the plan", "Pause access"):
-            self.assertIn(need, js, need)
+        js, mjs = read("organization.js"), read("maccess.js")
+        self.assertIn("window.maccess.actions(o.org_id, ic)", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
+        for need in ("api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "Pause access"):
+            self.assertIn(need, js + mjs, need)
         for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
-            self.assertIn(plan, read("licences.html")); self.assertIn(plan, js)
+            self.assertIn(plan, read("licences.html")); self.assertIn(plan, mjs)
 
     def test_a_billing_plan_grants_its_first_period_at_approval_without_a_trial(self):
         for plan, days, per in (("days30", 30, "month"), ("days60", 60, "days60"), ("days90", 90, "days90"), ("months6", 182, "months6"), ("year", 365, "year")):
@@ -456,7 +456,7 @@ class AccessTab(Base):
 
     def test_a_paused_account_shows_a_highlighted_resume_in_the_list_even_for_the_owners_own(self):
         js, css = read("maccess.js"), read("maccess.css")
-        self.assertIn('if (!r.ownerOrg || o.suspended) acts.append(ibtn(', js); self.assertIn('o.suspended ? "on need" : ""', js); self.assertIn(".mx-i.need{", css)
+        self.assertIn('if (!f && (!r.ownerOrg || o.suspended)) acts.append(ibtn(', js); self.assertIn('o.suspended ? "on need" : ""', js); self.assertIn(".mx-i.need{", css)
 
     def test_the_saved_dark_choice_is_applied_before_the_first_paint_and_the_folder_has_no_workplace_tab(self):
         th = read("theme.js"); self.assertIn('localStorage.getItem("mx.dark") === "1"', th); self.assertIn('"mx-dark" : "mx-bright"', th)
@@ -652,10 +652,14 @@ class AccessLists(Base):
     """Manage Access: Organizations and Personal are two tabs you swipe between, and the filter lists what needs an action."""
     def test_two_swipe_tabs_and_the_filter_of_open_actions(self):
         mjs, css, idx, menu = read("maccess.js"), read("maccess.css"), read("index.html"), read("sidemenu.js")
-        for need in ('["orgs", "Organizations"', '["people", "Personal"', "mx-lp", "mx-tab2", "scroll-snap-type:x mandatory" if False else "mx-lpage"): self.assertIn(need, mjs + css, need)
+        for need in ('["orgs", "Organizations"', '["people", "Personal"', "mx-lp", "mx-tab2", "mx-lpage"): self.assertIn(need, mjs + css, need)
         self.assertIn("scroll-snap-type:x mandatory", css)
         for lab in ('["approve", "Approve"]', '["reader", "Allocate reader"]', '["balance", "Outstanding balance"]', '["review", "Review request"]', '["needs", "Needs you"]'): self.assertIn(lab, mjs, lab)
         self.assertNotIn('["orgs", "Organizations"], ["people", "Personal"], ["arch"', mjs)      # the two lists are no longer entries of the filter
         self.assertNotIn('data-v="orgs"', idx); self.assertNotIn('["Organizations", "./#orgs"]', menu)
         self.assertIn("window.maccess.go(v === 'personal' ? 'people' : 'orgs')", read("master.js"))      # an old link to the lists opens the matching tab
+
+    def test_allocate_reader_lists_accounts_without_a_reader_or_whose_engine_needs_a_key(self):
+        mjs = read("maccess.js")
+        for need in ('text: "No reader is allocated"', 'text: "The reader needs a key"', 'kind: "reader"', 'n.kind === "reader" ? "reader"', "local: true", "if (!n.local) acts.append(ibtn(IC.check"): self.assertIn(need, mjs, need)
 

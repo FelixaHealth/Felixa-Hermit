@@ -79,7 +79,7 @@ class PersonalTab(Base):
     def test_the_menu_adds_users_the_page_speaks_of_users_and_the_top_list_keeps_organizations(self):
         menu, org, top, js = read("sidemenu.js"), read("organization.js"), read("orgmenu.js"), read("master.js")
         self.assertIn('"data-act": "newuser"', menu); self.assertIn('api/license/admin/vip', menu); self.assertIn("function userDialog", menu)
-        self.assertIn("userWords(main)", org)
+        self.assertIn("PERSON", org)
         self.assertIn('o.plan !== "VIP"', top); self.assertIn("'All users'", js)
 
     def test_every_account_says_which_apps_it_uses(self):
@@ -103,7 +103,7 @@ class PersonalTab(Base):
         s, r, _ = self.call("POST", "/api/purchases", {"org_id": org, "qty": 1}, headers=self.owner()); self.assertEqual(s, 200, r)
         s, ov, _ = self.call("GET", "/api/license/admin/overview", headers=self.owner()); row = next(o for o in ov["orgs"] if o["org_id"] == org)
         self.assertEqual(row["decipher_qty"], 1); self.assertEqual(self.overview()[org]["apps"], ["Wizard", "Decipher"])
-        self.assertIn("mxProducts.render", read("organization.js")); self.assertIn("api/purchases", read("prodlist.js"))
+        self.assertIn("mxProducts.render", read("maccess.js")); self.assertIn("api/purchases", read("prodlist.js"))
 
     def test_phantom_is_never_switched_on_for_a_personal_account(self):
         s, d, _ = self.call("POST", "/api/license/request", {"name": "Maya Torres", "email": f"maya{time.time_ns()}@example.com", "org_name": f"Maya {time.time_ns()}", "plan": "personal", "dob": "1991-05-14", "disclaimer": True, "profile": {}}); self.assertEqual(s, 201, d)
@@ -113,7 +113,7 @@ class PersonalTab(Base):
 
     def test_the_folder_of_a_user_leaves_out_keys_engines_and_workplaces(self):
         org = read("organization.js")
-        self.assertIn('$("t-keys").hidden = true; $("t-engines").hidden = true', org); self.assertIn('["keys", "engines"].includes(f)', org); self.assertIn('PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email]', org)
+        self.assertIn('if (PERSON) { box.textContent = ""; box.append(el("p", "muted", "A user has no engine models."));', org); self.assertIn('PERSON ? [o.plan === "VIP" ? "Felixa VIP" : "Wizard", o.contact_email]', org)
 
     def test_the_tab_sits_between_organizations_and_engine_and_the_menu_has_its_own_group(self):
         idx, menu, css = read("index.html"), read("sidemenu.js"), read("master.css")
@@ -255,7 +255,7 @@ class OwnOrgs(Base):
 
     def test_the_screens_leave_out_the_remove_controls_of_the_owner_organisations(self):
         self.assertIn("...(o.owner_org ? [] : [b('del'", read("app.js")); self.assertIn("rm: !o.owner_org", read("sidemenu.js"))
-        self.assertIn("if (!o.owner_org) rowx(a,", read("licences.js")); self.assertIn("if (o.owner_org) { z.append", read("organization.js"))
+        self.assertIn("if (!o.owner_org) rowx(a,", read("licences.js")); self.assertIn("if (!r.ownerOrg) acts.append(ibtn(IC.trash", read("maccess.js"))
 
 
 class FaceIdMessages(unittest.TestCase):
