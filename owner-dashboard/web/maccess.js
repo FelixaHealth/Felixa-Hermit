@@ -262,11 +262,12 @@
     setTimeout(() => { const f = row.closest(".mx-form"); if (!f) return; const mark = () => { row.dataset.dirty = "1"; }; f.addEventListener("input", mark); f.addEventListener("change", mark); }, 0);
     return row;
   }
+  const curSel = (v) => { const s = el("select"); for (const c of [...new Set(["USD", "CAD", "EUR", v])]) { const op = el("option", "", c); op.value = c; s.append(op); } s.value = v; return s; };      // the three currencies; one already set stays
   const bad = (msg, t) => { msg.textContent = t; msg.className = "mx-msg bad"; msg.hidden = false; return null; };
   function planCard(r) {
     const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
     const plan = el("select"); for (const [v, t] of [["", "Keep the current plan"]].concat(PLANS)) { const op = el("option", "", t); op.value = v; plan.append(op); }
-    const trial = inp("number", 14, { min: "1", max: "3650" }), price = inp("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01" }), cur = inp("text", o.currency || "USD", { maxLength: 3 });
+    const trial = inp("number", 14, { min: "1", max: "3650" }), price = inp("number", o.price_cents ? (o.price_cents / 100).toFixed(2) : "", { min: "0", step: "0.01" }), cur = curSel(o.currency || "USD");
     const per = el("select"); for (const [v, t] of PERIODS) { const op = el("option", "", t); op.value = v; per.append(op); } per.value = o.price_period || "";
     const note = el("textarea"); note.rows = 2; note.maxLength = 500; note.value = o.pay_note || ""; note.placeholder = "Shown to the customer on the locked screen";
     const tf = field("Trial days", trial), pf = field("Per", per); tf.hidden = true;
@@ -277,7 +278,7 @@
       if (plan.value) { body.plan = plan.value; if (plan.value === "trial") { const td = parseInt(trial.value, 10); if (!(td >= 1 && td <= 3650)) return bad(m2, "Trial days: a whole number from 1 to 3650."); body.trial_days = td; } }
       else if ((per.value || null) !== (o.price_period || null)) body.price_period = per.value || null;
       const pc = price.value === "" ? 0 : Math.round(parseFloat(price.value) * 100); if (!(pc >= 0)) return bad(m2, "The price is a number."); if (pc !== (o.price_cents || 0)) body.price_cents = pc;
-      if (!/^[A-Za-z]{3}$/.test(cur.value)) return bad(m2, "The currency has 3 letters."); if (cur.value.toUpperCase() !== (o.currency || "")) body.currency = cur.value;
+      if (cur.value !== (o.currency || "")) body.currency = cur.value;
       if (note.value.trim() !== (o.pay_note || "")) body.pay_note = note.value;
       return Object.keys(body).length ? body : bad(m2, "Nothing changed.");
     }, "Plan"));
@@ -319,27 +320,6 @@
   function fname(t, name, text) {                                           // one line for the name; what it does opens behind an "i"
     const top = el("span", "mx-fh"); top.append(el("b", "", name)); t.append(top); if (!text) return;
     const small = el("small", "", text); small.hidden = true; top.append(ibtn("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8h.01M11 12h1v5h1", "What it does", "mx-fi", () => { small.hidden = !small.hidden; })); t.append(small);
-  }
-  async function functionsList(r, scope) {
-    const o = r.o, box = el("div", "mx-form"), msg = el("p", "mx-msg"); msg.hidden = true;
-    const wiz = !scope && !!(o.profile && o.profile.plan === "personal" && o.wizard_functions), product = scope || o.product || "hermit";
-    let items = [], cur = o.currency || "USD";
-    if (wiz) items = o.wizard_functions.map((f) => ({ key: f.key, label: f.label, description: f.description }));
-    else { let cat = { items: [] }; try { cat = await get("api/license/admin/options?product=" + encodeURIComponent(product)); } catch (e) { /* the plain names are used */ } cur = cat.currency || cur; const by = Object.fromEntries((cat.items || []).map((i) => [i.key, i])); items = scope ? (cat.items || []) : ((PRODUCTS[product] || {}).feature_keys || Object.keys(o.features || {})).map((k) => by[k] || { key: k, label: FLABEL[k] || k }); }
-    const have = (scope ? o.phantom_features : wiz ? o.wizard : o.features) || {}, bx = {}, list = el("div", "mx-frs");
-    for (const it of items) {
-      const l = el("label", "mx-fr"), c = el("input"); c.type = "checkbox"; c.checked = have[it.key] !== false; bx[it.key] = c;
-      const t = el("span", "mx-ft"); fname(t, it.label || FLABEL[it.key] || it.key, it.description);
-      const tag = it.key === "analysis" ? "Part of every plan" : it.price_cents ? money(it.price_cents, cur) + " " + (PERW[it.period] || "") : "Included";
-      l.append(c, t, el("span", "mx-fp", tag)); list.append(l);
-    }
-    const all = el("div", "mx-allrow"); for (const [t, v] of [["All on", true], ["All off", false]]) { const b = el("button", "mx-sm", t); b.type = "button"; b.addEventListener("click", () => { for (const k of Object.keys(bx)) bx[k].checked = v; }); all.append(b); }
-    box.append(all, list, msg);
-    box.append(saveRow(r, msg, (m2) => {
-      const body = {}; for (const k of Object.keys(bx)) if (bx[k].checked !== (have[k] !== false)) body[k] = bx[k].checked;
-      return Object.keys(body).length ? (scope ? { phantom: body } : wiz ? { wizard: body } : { features: body }) : bad(m2, "Nothing changed.");
-    }, "Functions"));
-    return box;
   }
   /* the Needs you rows of the Info card: what is open, the card where it is dealt with, and Done (mailed again until it is done) */
   function needsPanel(r) {
@@ -393,23 +373,8 @@
         }, true, "Recorded."));
         for (const e of lg.entries.slice(0, 8)) { const row = rowK(e.label, day(e.ts) + " · " + (kindWord[e.kind] || e.kind)); row.append(el("span", "mx-sub", money(e.amount_cents, cur))); pane.append(row); }
       } else if (tab === "products") {
-        /* what people can add on their own, one row each: the state, and one button that asks first */
-        const wiz = !!(o.profile && o.profile.plan === "personal"), vipOn = (o.vip_until || 0) * 1000 >= Date.now(), phantomOn = (o.engine_models || []).includes("phantom"), n = o.decipher_qty || 0;
-        const prod = (name, sub, on, label, what, fn, ok, fold) => {
-          const row = rowK(name, sub); row.classList.add("mx-prow");
-          if (fold) { const key = r.id + ":" + name; fold.hidden = !FOLDOPEN[key]; const cv = ibtn(IC.chev, "Functions of " + name, FOLDOPEN[key] ? "on mx-chev" : "mx-chev", () => { fold.hidden = !fold.hidden; FOLDOPEN[key] = !fold.hidden; cv.classList.toggle("on", !fold.hidden); }); row.append(cv); }
-          row.append(el("span", "mx-pill " + (on ? "ok" : "off"), on ? "on" : "off"));
-          if (fn) { const a = el("span", "mx-pact"), draw = () => { a.textContent = ""; const bt = el("button", "mx-b", label); bt.type = "button"; bt.addEventListener("click", () => ask(a, what, guard(async () => { await fn(); NOTE = ok || ""; await load(); }), draw)); a.append(bt); }; draw(); row.append(a); }
-          pane.append(row); if (fold) pane.append(fold);
-        };
-        const mainFold = el("div", "mx-pfold"); mainFold.append(await functionsList(r));
-        if (wiz) prod("Wizard", "This is a Wizard account", true, "", "", null, "", mainFold);
-        else prod((PRODUCTS[o.product || "hermit"] || {}).name || "Felixa Hermit", "The main product of this account", true, "", "", null, "", mainFold);
-        if (!wiz && (o.product || "hermit") === "hermit" && !r.personal) { const pf = phantomOn ? el("div", "mx-pfold") : null; if (pf) pf.append(await functionsList(r, "phantom")); prod("Felixa Phantom", "Added on its own", phantomOn, phantomOn ? "Switch off" : "Switch on", phantomOn ? "Switch off" : "Switch on", () => post("api/addons", { org_id: r.id, addon: "phantom", enabled: !phantomOn }), "Saved.", pf); }
-        prod("Decipher", n ? "Bought " + n + (n === 1 ? " time" : " times") : "Not bought yet", n > 0, "", "", null, "");
-        { const open = el("button", "mx-b", "Open"); open.type = "button"; open.addEventListener("click", () => { if (GO) GO("decipher"); }); pane.lastElementChild.append(open); }
-        prod("Felixa VIP", vipOn ? "Until " + day(o.vip_until) : "For one person", vipOn, "Give 31 days", "Give", () => { if (!o.contact_email) throw new Error("This account has no e-mail address."); return post("api/license/admin/vip", { email: o.contact_email, days: 31 }); }, "VIP added.");
-        if (!wiz) prod("Wizard", "People start Wizard from its own page", false);
+        /* the products: the same rows as the folder page, each folds open and has one switch */
+        await window.mxProducts.render(pane, o, { get, post, products: PRODUCTS, open: FOLDOPEN, personal: r.personal, openDecipher: () => { if (GO) GO("decipher"); }, reload: async (ok) => { NOTE = ok || ""; await load(); } });
       } else if (tab === "people") {
         if (r.personal) { pane.append(el("p", "note", "A person has no members.")); }
         else {
