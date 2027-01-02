@@ -153,9 +153,9 @@ class T(unittest.TestCase):
         self.assertEqual(self.call("POST", "/api/price", {"currency": "USD"}, self.owner)[0], 200)
         self.assertEqual(self.call("POST", "/api/price", {"currency": "CAD"}, self.owner)[0], 200)
         d = self.call("GET", "/api/price?days=30", None, self.owner)[1]
-        self.assertEqual((d["currency"], d["products"]["wizard"]["currency"], d["products"]["vip"]["currency"]), ("CAD", "CAD", "USD"))
+        self.assertEqual((d["currency"], d["products"]["wizard"]["currency"], d["products"]["vip"]["currency"]), ("CAD", "CAD", "CAD"))
         self.assertEqual(self.call("POST", "/api/price", {"currency": "EUR"}, self.owner)[0], 200)
-        d = self.call("GET", "/api/price?days=30", None, self.owner)[1]; self.assertEqual((d["currency"], d["products"]["wizard"]["currency"], d["products"]["vip"]["currency"]), ("EUR", "EUR", "USD"))
+        d = self.call("GET", "/api/price?days=30", None, self.owner)[1]; self.assertEqual((d["currency"], d["products"]["wizard"]["currency"], d["products"]["vip"]["currency"]), ("EUR", "EUR", "CAD"))
         for cur in ("GBP", "cad ", "", 5): self.assertEqual(self.call("POST", "/api/price", {"currency": cur}, self.owner)[0], 400, cur)
         import licensing
         with licensing._db() as c:
@@ -163,13 +163,13 @@ class T(unittest.TestCase):
         store.set_price_currency("CAD")
 
     def test_the_vip_currency_is_its_own_setting(self):
-        self.assertEqual(self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]["vip"]["currency"], "USD")
-        self.assertEqual(self.call("POST", "/api/price", {"vip_currency": "CAD"}, self.owner)[0], 200)
         self.assertEqual(self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]["vip"]["currency"], "CAD")
+        self.assertEqual(self.call("POST", "/api/price", {"vip_currency": "EUR"}, self.owner)[0], 200)
+        self.assertEqual(self.call("GET", "/api/price?days=30", None, self.owner)[1]["products"]["vip"]["currency"], "EUR")
         self.assertEqual(self.call("POST", "/api/price", {"vip_currency": "GBP"}, self.owner)[0], 400)
         import licensing, vip
-        self.assertTrue(vip.price_text().endswith(" CAD"))
-        store.set_vip_currency("USD"); self.assertTrue(vip.price_text().startswith("US$"))
+        self.assertEqual(vip.price_text(), "€4.99")
+        store.set_vip_currency("USD"); self.assertTrue(vip.price_text().startswith("US$")); store.set_vip_currency("CAD")
 
     def test_defaults_charge_no_margin_and_deciphier_is_15_99(self):
         self.assertEqual(store.PRICE_DEFAULTS["deciphier_cents"], 1999)

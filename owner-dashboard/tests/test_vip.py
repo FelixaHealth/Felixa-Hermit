@@ -65,7 +65,7 @@ class Vip(Base):
         for _ in range(2):
             self.assertEqual(self.stripe("checkout.session.completed", obj, eid="evt_same_" + email)[0], 200)
         (lic,) = self.of(email)
-        self.assertEqual((lic["org_plan"], lic["org_status"], lic["limit_month"], lic["price_cents"], lic["currency"]), ("VIP", "Active", 20, 499, "USD"))
+        self.assertEqual((lic["org_plan"], lic["org_status"], lic["limit_month"], lic["price_cents"], lic["currency"]), ("VIP", "Active", 20, 499, "CAD"))
         self.assertGreater(lic["vip_until"], self.t + 30 * DAY)
         (mail,) = self.mail_to(email)
         self.assertIn("Welcome to Felixa VIP", mail["subject"])
@@ -114,7 +114,7 @@ class Vip(Base):
     def test_a_trial_is_offered_vip_and_a_paid_licence_has_the_microphone(self):
         org, email = self.trial()
         plan = L.plan_of(org)
-        self.assertEqual((plan["features"]["record"], plan["brand"], plan["vip"]["price"]), (False, "", "US$4.99"), plan)
+        self.assertEqual((plan["features"]["record"], plan["brand"], plan["vip"]["price"]), (False, "", "CA$4.99"), plan)
         self.assertIn("client_reference_id=" + org, plan["vip"]["url"])
         with L._db(immediate=True) as c:
             c.execute("UPDATE licenses SET paid_until=? WHERE org_id=?", (self.t + 30 * DAY, org))

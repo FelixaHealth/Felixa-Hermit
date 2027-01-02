@@ -25,7 +25,7 @@ def price_cents(c=None) -> int:
 
 def price_text(db=None) -> str:
     c, cur = price_cents(db), store.vip_currency(db)        # VIP is paid through one Stripe payment link: its currency is set here to match that link
-    return ("US$%d.%02d" % (c // 100, c % 100)) if cur == "USD" else ("%d.%02d %s" % (c // 100, c % 100, cur))
+    return {"USD": "US$", "CAD": "CA$", "EUR": "€"}.get(cur, cur + " ") + "%d.%02d" % (c // 100, c % 100)
 MONTH_LIMIT = 20
 MONTH_DAYS = 31
 GRACE_DAYS = 3                      # a card that fails on the day of renewal is tried again before anything closes

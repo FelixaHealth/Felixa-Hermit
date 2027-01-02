@@ -731,8 +731,8 @@ def vip_currency(c=None):
         if c is None:
             with db() as c2: r = c2.execute("SELECT v FROM settings WHERE k='vip_currency'").fetchone()
         else: r = c.execute("SELECT v FROM settings WHERE k='vip_currency'").fetchone()
-    except Exception: return "USD"
-    return r["v"] if r and r["v"] in CURRENCIES else "USD"
+    except Exception: return CURRENCY_DEFAULT
+    return r["v"] if r and r["v"] in CURRENCIES else CURRENCY_DEFAULT
 
 def set_vip_currency(cur):
     if not isinstance(cur, str) or cur not in CURRENCIES: raise ValueError("Choose USD, CAD or EUR")
