@@ -46,18 +46,7 @@ function drawHead() {
   right.append(el("span", "muted", o.installs + " device" + (o.installs === 1 ? "" : "s") + (o.last_seen ? ", last seen " + day(o.last_seen) : "")));
   if (o.removed) right.append(el("span", "ostate locked", "Removed"));
   box.append(left, right);
-  const acts = el("div", "oacts"), mark = (b, c) => { b.classList.add(...c.split(" ")); return b; };
-  acts.append(el("span", "olive " + (live ? "on" : "off"), live ? "Active: devices can open the app" : o.state === "setup" ? "Not active yet: the set-up is waiting" : "Not active: every device is locked at its next check"));
-  if (!o.removed && o.state !== "setup") {
-    acts.append(o.suspended
-      ? mark(button("Resume access", "", () => { if (confirm("Give access back to " + o.org_name + "?")) act(() => api("api/license/admin/set", { org_id: o.org_id, suspended: false }), "Access is back."); }), "pri need")
-      : button("Pause access", "", () => { if (confirm("Pause access of " + o.org_name + "?\n\nEvery device locks at its next check. Nothing is deleted.")) act(() => api("api/license/admin/set", { org_id: o.org_id, suspended: true }), "Paused."); }));
-    acts.append(button("Devices" + (o.installs ? " · " + o.installs : ""), "", () => { if (window.maccess) window.maccess.jump("devices"); }));
-    acts.append(button("New code", "", () => { if (!confirm("Make an activation code for " + o.org_name + "? It works up to 5 times for 14 days.")) return; api("api/license/admin/code", { org_id: o.org_id }).then((d) => say("Code: " + d.code + ". Send it to the customer.")).catch((e) => say(e.message, true)); }));
-    if (o.state === "trial") acts.append(button("Trial +7 days", "", () => { if (confirm("Extend the trial of " + o.org_name + " by 7 days?")) act(() => api("api/license/admin/set", { org_id: o.org_id, extend_trial_days: 7 }), "Trial extended."); }));
-  }
-  const ic = el("span", "mx-acts"); acts.append(ic); if (window.maccess) window.maccess.actions(o.org_id, ic);      // archive, edit and remove: the same icons as in the list
-  box.append(acts); box.hidden = false;
+  box.append(el("span", "olive " + (live ? "on" : "off"), live ? "Active: devices can open the app" : o.state === "setup" ? "Not active yet: the set-up is waiting" : "Not active: every device is locked at its next check")); box.hidden = false;
 }
 
 /* ---------- 3. engine ---------- */
@@ -153,6 +142,7 @@ async function load() {
   PERSON = ORG.plan === "VIP" || !!(ORG.profile && ORG.profile.plan === "personal");
   if (window.maccess && !ORG.removed) await window.maccess.refresh(true);      // the list data first, so the icons and cards use it and nothing loads twice
   drawHead();
+  if (window.maccess && !ORG.removed) { await window.maccess.actionRows(ORG_ID, $("oactions")); $("oactions").hidden = false; } else $("oactions").hidden = true;
   const box0 = $("odetail");
   if (ORG.removed) {                                           // a removed account can be brought back; nothing else changes until then
     box0.textContent = ""; const c = el("section", "card"); c.append(el("p", "muted", "This account was removed. Nothing about its access can be changed until it is brought back."), el("div", "orow", button("Restore", "primary", () => act(async () => { await api("api/license/admin/restore-org", { org_id: ORG.org_id }); setTimeout(() => location.reload(), 700); }, ORG.org_name + " is back."))));

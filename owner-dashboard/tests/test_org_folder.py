@@ -30,7 +30,7 @@ class OrgFolder(Base):
         html, js, mjs = read("organization.html"), read("organization.js"), read("maccess.js")
         self.assertIn('id="odetail"', html); self.assertNotIn('id="otabs"', html); self.assertNotIn('id="opager"', html)
         for k in ("maccess.js", "prodlist.js", "maccess.css"): self.assertIn(k, html, k)
-        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actions(o.org_id, ic)", js)
+        self.assertIn("window.maccess.detail(ORG_ID)", js); self.assertIn("window.maccess.actionRows(ORG_ID, $(\"oactions\"))", js)
         for card in ('["info", "Info"]', '["plan", "Plan"]', '["payments", "Payments"]', '["reader", "Reader"]', '["limits", "Limits"]', '["products", "Products"]', '["decipher", "Decipher"]', '["usage", "Usage"]', '["activity", "Activity"]', '["devices", "Devices"]', '["keys", "Keys"]', '["people", "People"]', '["requests", "Requests"]', '["email", "Email"]', '["notes", "Notes"]'): self.assertIn(card, mjs, card)
         for extra in ('card("dates", "Dates"', 'card("models", "Models"'): self.assertIn(extra, js, extra)      # what only the folder has: the dates and the engine models
         self.assertIn("const fold = (r, title, n, list)", mjs)
@@ -229,7 +229,7 @@ class ManageAccess(Base):
         self.assertIn("organization.html?org=", hjs); self.assertIn("AccessHelp.button", hjs); self.assertNotIn("openOrg", hjs)
         for f in ("/accesshelp.js", "/access.css"): self.assertEqual(self.call("GET", f)[0], 200, f)
         js, mjs = read("organization.js"), read("maccess.js")
-        self.assertIn("window.maccess.actions(o.org_id, ic)", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
+        self.assertIn("window.maccess.actionRows(ORG_ID, $(\"oactions\"))", js); self.assertIn("api/license/admin/remove-org", mjs)      # removing sits with the other actions, in the folder and in the list
         for need in ("api/license/admin/installs", "api/license/admin/revoke-install", "api/license/admin/code", "Pause access"):
             self.assertIn(need, js + mjs, need)
         for plan in ("Trial", "Billing every 30 days", "Billing every 60 days", "Billing every 90 days", "Billing every 6 months", "Billing every year", "One time use"):
@@ -449,8 +449,10 @@ class AccessTab(Base):
 
     def test_the_folder_of_an_organization_shows_its_state_in_words_and_the_actions_in_one_highlighted_row(self):
         js, css, idx = read("organization.js"), read("master.css"), read("index.html")
-        for need in ('"Resume access"', '"Pause access"', 'Active: devices can open the app', 'Not active: every device is locked at its next check', 'suspended: false', '"New code"', '"pri need"'): self.assertIn(need, js, need)
-        self.assertIn(".oacts button.need{animation:ogentle", css); self.assertIn("minmax(0,1fr)}}", css)
+        mjs = read("maccess.js")
+        for need in ('"Resume access"', '"Pause access"', "Trial +7 days", '"New code"', '"Login AI"', 'o.suspended ? "need" : ""', "urg go"): self.assertIn(need, mjs, need)      # every action is a named row of the second card
+        for need in ('Active: devices can open the app', 'Not active: every device is locked at its next check'): self.assertIn(need, js, need)
+        self.assertIn(".mx-ar.need{animation:mxgentle", read("maccess.css")); self.assertIn(".mx-ar.urg{animation:mxurgent", read("maccess.css")); self.assertIn('id="oactions"', read("organization.html")); self.assertIn("minmax(0,1fr)}}", css)
         self.assertIn('id="v-master" data-tab="access"', idx)      # the Billing boxes stay hidden even before the page script runs
         self.assertNotIn("Off for every organization until you turn it on</span></summary>", idx); self.assertNotIn('"/" + CARDS.length', read("maccess.js"))
 
