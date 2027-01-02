@@ -24,7 +24,7 @@
   };
   const OF = { analysis: "reading", escalation: "reading", toxic: "reading", deescalation: "reading", tension: "tension", patternmap: "look", tracks: "tracks", empathy: "empathy", health: "empathy" };          // the section a function is read in; the others need no AI
 
-  const S = { cur: "USD", pr: null, cat: {}, draft: {}, dirty: {}, single: {}, sdirty: false, orgs: [], model: "", plan: "month", depth: "screening", kind: "report", msgs: 1000, reports: 10, on: {}, open: {} };
+  const S = { cur: "CAD", pr: null, cat: {}, draft: {}, dirty: {}, single: {}, sdirty: false, orgs: [], model: "", plan: "month", depth: "screening", kind: "report", msgs: 1000, reports: 10, on: {}, open: {} };
   const key = (p, k) => p + ":" + k;
   const isOn = (k) => (k in S.on ? S.on[k] : !k.startsWith("x:"));          // Hermit and Phantom start on; the single products start off
   const reader = () => (S.pr.price_list.models || []).find((m) => m.model === S.model) || (S.pr.price_list.models || [])[0];
@@ -140,7 +140,7 @@
       list.append(...r);
     };
     one("wizard", "Felixa Wizard", (prod.wizard || {}).price_cents || 0, S.cur, "month", (prod.wizard || {}).trial_days ? (prod.wizard.trial_days + " free days") : "");
-    one("vip", "Felixa VIP", (prod.vip || {}).price_cents || 0, S.cur, "month", ((prod.vip || {}).month_limit || 0) + " analyses a month");
+    one("vip", "Felixa VIP", (prod.vip || {}).price_cents || 0, (prod.vip || {}).currency || "USD", "month", ((prod.vip || {}).month_limit || 0) + " analyses a month");
     one("decipher", "Decipher", st.deciphier_cents, S.cur, "once", "");
     one("env", "Environment setup", st.environment_per_use_cents, S.cur, "use", "");
     { const bar = el("div", "bl-pub"), msg = el("span", "bl-msg"), go = el("button", "pl-go", "Save these prices"); go.type = "button"; go.disabled = !S.sdirty;
@@ -183,7 +183,7 @@
     const root = $("billing"); if (!root || S.pr) { if (S.pr) draw(); return; }
     try {
       const [pr, h, p, ov] = await Promise.all([api("api/price?days=30"), api("api/license/admin/options?product=hermit").catch(() => ({ items: [], currency: "USD" })), api("api/license/admin/options?product=phantom").catch(() => ({ items: [], currency: "USD" })), api("api/license/admin/overview").catch(() => ({ orgs: [] }))]);
-      S.pr = pr; S.cur = pr.currency || "USD"; S.cat = { hermit: h, phantom: p }; S.draft = { hermit: makeDraft(h), phantom: makeDraft(p) }; S.dirty = {}; S.orgs = (ov.orgs || []).filter((o) => !o.removed && !o.archived); S.model = ((pr.price_list.models || [])[0] || {}).model || "";
+      S.pr = pr; S.cur = pr.currency || "CAD"; S.cat = { hermit: h, phantom: p }; S.draft = { hermit: makeDraft(h), phantom: makeDraft(p) }; S.dirty = {}; S.orgs = (ov.orgs || []).filter((o) => !o.removed && !o.archived); S.model = ((pr.price_list.models || [])[0] || {}).model || "";
       draw();
     } catch (e) { if (e.message !== "signed out") root.textContent = "Could not load the prices."; }
   }

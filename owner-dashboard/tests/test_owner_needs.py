@@ -118,6 +118,26 @@ class OwnerNeeds(Base):
         self.assertEqual(self.call("POST", "/api/login/owner-code", {"code": "1111"})[0], 401)      # no owner code set: the door is shut
         auth._fails.clear()
 
+    def test_the_master_code_is_changed_in_settings_kept_as_a_hash_and_replaces_the_old_one(self):
+        import auth, store, licensing as L
+        def undo():
+            with store.db() as c: c.execute("DELETE FROM settings WHERE k='master_code'")
+            L._MC.clear()
+        self.addCleanup(undo)
+        os.environ["HERMIT_OWNER_CODE"] = "1111"; self.addCleanup(os.environ.pop, "HERMIT_OWNER_CODE", None)
+        auth._fails.clear()
+        s, d, r = self.call("POST", "/api/login/owner-code", {"code": "1111"}); self.assertEqual(s, 200, d); ck = r.getheader("Set-Cookie").split(";")[0]
+        self.assertEqual(self.call("GET", "/api/master-code", headers={"Cookie": ck})[1]["source"], "environment")
+        self.assertEqual(self.call("POST", "/api/master-code", {"code": "ab"}, headers={"Cookie": ck})[0], 400)
+        self.assertEqual(self.call("POST", "/api/master-code", {"code": "9999"})[0], 404)                  # not signed in: nothing changes
+        s, d, _ = self.call("POST", "/api/master-code", {"code": "Blue-Door 42"}, headers={"Cookie": ck}); self.assertEqual((s, d["source"]), (200, "settings"))
+        with store.db() as c: stored = c.execute("SELECT v FROM settings WHERE k='master_code'").fetchone()[0]
+        self.assertTrue(stored.startswith("pbkdf2$")); self.assertNotIn("BLUEDOOR42", stored.upper())     # a hash, never the code
+        auth._fails.clear()
+        self.assertEqual(self.call("POST", "/api/login/owner-code", {"code": "1111"})[0], 401)             # the old code stops working
+        self.assertEqual(self.call("POST", "/api/login/owner-code", {"code": "blue door-42"})[0], 200)     # spaces, dashes and case do not matter
+        self.assertTrue(L._is_owner_code("BLUEDOOR42") and not L._is_owner_code("1111"))
+
     def test_an_unpaid_balance_and_an_ending_trial_are_items_and_a_new_balance_is_a_new_item(self):
         org = self.signup()["org_id"]
         self.post("/api/license/admin/ledger", {"org_id": org, "kind": "charge", "amount_cents": 2500, "label": "Setup"})

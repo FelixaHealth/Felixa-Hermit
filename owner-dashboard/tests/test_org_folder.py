@@ -434,7 +434,7 @@ class AccessTab(Base):
 
     def test_the_sign_in_page_has_one_row_for_the_owner_code(self):
         h, j = read("login.html"), read("login.js")
-        self.assertIn('id="ocode"', h); self.assertIn('aria-label="Sign in with the owner code"', h); self.assertIn("api/login/owner-code", j); self.assertIn("#f1[hidden] ~ #fo", read("login.css"))
+        self.assertIn('id="ocode"', h); self.assertIn('aria-label="Sign in with the Master code"', h); self.assertIn("api/login/owner-code", j); self.assertIn("#f1[hidden] ~ #fo", read("login.css"))
 
     def test_the_welcome_screen_is_the_still_logo_and_the_name_felixa_master(self):
         h, j = read("login.html"), read("login.js")
@@ -620,7 +620,7 @@ class PersonalPrice(Base):
 
     def test_an_empty_setup_gives_the_personal_price_and_the_14_free_days(self):
         s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a)
-        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"], r["state"]), (699, "month", L.store.price_currency(), "trial"))
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"], r["state"]), (699, "month", "CAD", "trial"))
         self.assertAlmostEqual(r["trial_ends"], time.time() + 14 * 86400, delta=120)
 
     def test_what_the_owner_sets_wins_over_the_personal_price(self):
@@ -635,7 +635,7 @@ class PersonalPrice(Base):
     def test_a_personal_request_held_for_setup_gets_the_price_when_it_is_confirmed(self):
         s, a, _ = self.decide(self.ask(), hold=True); self.assertEqual(s, 200, a)
         s, d, _ = self.call("POST", "/api/license/admin/setup/confirm", {"org_id": a["org_id"], "setup": {}}, headers=self.owner()); self.assertEqual(s, 200, d)
-        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"]), (699, "month", L.store.price_currency()))
+        r = self.row(a["org_id"]); self.assertEqual((r["price_cents"], r["price_period"], r["currency"]), (699, "month", "CAD"))
 
     def test_a_personal_account_has_every_wizard_function_on_and_master_can_switch_one_off(self):
         s, a, _ = self.decide(self.ask(), setup={}); self.assertEqual(s, 200, a); org = a["org_id"]
