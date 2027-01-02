@@ -534,6 +534,9 @@ def settled(a: str, b: str, cid: int) -> dict:
 
 def delete_project(pid: int) -> None:
     with db() as c:
+        p = c.execute("SELECT kind, source FROM projects WHERE id=?", (pid,)).fetchone()
+        if p and p["kind"] != "finetune" and p["source"] not in SOLO:
+            c.execute("UPDATE chats SET project=0 WHERE project=?", (pid,))      # a study's chats outlive it, in the database
         if c.execute("SELECT 1 FROM chats WHERE project=?", (pid,)).fetchone():
             raise ValueError("Delete or move its chats first")
         if c.execute("SELECT 1 FROM members WHERE project=?", (pid,)).fetchone():

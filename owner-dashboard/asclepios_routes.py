@@ -11,7 +11,7 @@ MAX_BODY = 512 * 1024
 EMAIL = re.compile(r"[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s.]{2,}")
 
 
-SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "chats/delete", "chats/labels", "projects/topic", "projects/set", "projects/signals", "projects/part", "sets/question", "sets/question/delete", "datasets/delete", "projects/train"))  # what can change what training holds
+SYNCS = tuple("/api/asclepios/" + x for x in ("lock", "agreed", "limits", "projects/delete", "chats/delete", "chats/labels", "projects/topic", "projects/set", "projects/signals", "projects/part", "sets/question", "sets/question/delete", "datasets/delete", "projects/train"))  # what can change what training holds
 
 
 def can_rate(who) -> bool:
@@ -331,7 +331,14 @@ def post(h, p: str, who) -> bool:
             out = _new_link(email, who[0]); store.audit(who[0], "asclepios.link", None, email)
             h._json(200, out); return True
         elif p == "/api/asclepios/projects/delete":
-            A.delete_project(int(b.get("id")))
+            pid = int(b.get("id")); space = A.space(pid)
+            if space["kind"] != "finetune" and space["source"] not in A.SOLO:   # its people lose their way in with it
+                for email in space["raters"]:
+                    J.uninvite(pid, email)
+                for m in W.members(pid):
+                    J.remove_collaborator(pid, m["email"])
+            A.delete_project(pid)
+            store.audit(who[0], "asclepios.project.delete", None, str(pid))
         elif p == "/api/asclepios/chats/delete":
             A.delete_chat(int(b.get("id")))
             store.audit(who[0], "asclepios.chat.delete", None, str(b.get("id")))

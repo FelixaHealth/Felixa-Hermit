@@ -9,7 +9,7 @@ const YESNO = ANS.slice(0, 2);
 const LIMIT_NAMES = { reply: "Messages to reply", outsider: "Messages after an outsider", silence: "Hours of silence ending an exchange", followed: "Messages for what followed", context: "Earlier messages shown" };
 const NAMES = Object.assign({}, { repair: "Repair", resp: "Response", later: "Calming after", restored: "Cooperation back" });
 const VAL = { y: "Yes", n: "No", c: "?", unresolved: "Unresolved" };
-const PATHS = { eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
+const PATHS = { scene: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14", eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", unlock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 7.5-2", save: "M12 4v11M7 10l5 5 5-5M5 20h14", people: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 11a3 3 0 1 0 0-6M18 14a6 6 0 0 1 4 6", search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4 4", list: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", edit: "M4 20h4L19 9l-4-4L4 16z", up: "M5 15l7-7 7 7", down: "M5 9l7 7 7-7", copy: "M9 9h11v11H9zM5 15V4h11", flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 1 1-2 0-4 0-6z", back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", check: "M5 12.500l4.500 4.500L19 7.500", close: "M6 6l12 12M18 6L6 18", calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5", chart: "M5 20V11M12 20V5M19 20v-6", db: "M12 3c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 6v12c0 2 3 3 7 3s7-1 7-3V6M5 12c0 2 3 3 7 3s7-1 7-3", sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", paste: "M7 3h7l4 4v14H7zM14 3v4h4", grip: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", play: "M8 5l11 7-11 7z", brain: "M12 5a3 3 0 0 0-6 1 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1zM12 5a3 3 0 0 1 6 1 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1z", filter: "M4 6h16M7 12h10M10 18h4", file: "M12 16V4M7 9l5-5 5 5M5 20h14", mail: "M4 6h16v12H4zM4 7l8 6 8-6", send: "M4 12l16-8-6 16-3-7z", trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13", minus: "M5 12h14", plus: "M12 5v14M5 12h14", lock: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" };
 const icon = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const btn = (act, label, o = {}) => `<button type="button" class="b${o.on ? " on" : ""}${o.ready ? " ready" : ""}" data-act="${act}"${o.d === undefined || o.d === "" ? "" : ` data-d="${esc(String(o.d))}"`}${o.title ? ` title="${esc(o.title)}" aria-label="${esc(o.title)}"` : ""}${o.on === undefined ? "" : ` aria-pressed="${o.on}"`}${o.off ? " disabled" : ""}>${label}</button>`;
 
@@ -226,7 +226,7 @@ function chatRow(c, move, q) {
   const e = S.edit && S.edit.id === c.id ? S.edit : null;
   const agreed = c.app && ((S.admin.shared || {}).consent || {})[c.id];
   const right = agreed ? btn("about", "i", { d: String(c.id), title: "When the sharer agreed", on: S.about === String(c.id) }) : move && !c.app ? `<select class="move" data-chat="${c.id}" aria-label="Move to project" title="Move to project"><option value="">Move to…</option>${S.admin.projects.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>` : "";
-  return row({ id: c.id, drag: !!(move && !c.app && q !== undefined), cls: c.app ? "shared" : "own", del: { key: "del" + c.id, act: "del", d: c.id, ask: "Delete with its answers?" }, right,
+  return row({ id: c.id, cls: c.app ? "shared" : "own", del: { key: "del" + c.id, act: "del", d: c.id, ask: "Delete with its answers?" }, right,
     body: `<button type="button" class="open grow" data-act="edit" data-d="${c.id}" title="Labels"><b>${marked(c.title, q)}</b><span class="sub">${esc(meta)}</span>${found < 0 ? "" : `<span class="sub">…${marked(c.peek.slice(Math.max(0, found - 20), found + 60), q)}…</span>`}</button>` }) + (agreed && S.about === String(c.id) ? `<p class="def">Agreed to share for training on ${new Date(agreed.at * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, terms ${esc(agreed.terms)}. Taking the chat back removes it here.</p>` : "") + (e ? `<div class="row">${field("eday", e.day, { type: "date", label: "Date" })}${kindBtns("ekind", e.kind)}</div>
   <div class="row">${field("eenv", e.env, { label: "Environment", ph: "Environment", list: "envs" })}<select id="eproject" aria-label="Project">${[{ id: 0, name: "No project" }, ...S.admin.projects].map((p) => `<option value="${p.id}"${p.id === e.project ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${btn("save", icon("check"), { title: "Save", ready: true })}</div>` : "");
 }
@@ -259,19 +259,17 @@ function chatBox() {
   const fresh = S.admin.apps ? row({ body: `<span class="grow">New from Hermit</span><span class="meta">${S.admin.apps}</span>`, right: btn("appsin", icon("plus"), { title: "Bring them in" }) }) : "";
   const sh = S.admin.shared || {}, box = sh.inbox || {}, waits = (box.waiting || 0) + (box.reading || 0);
   const status = waits || box.failed ? row({ body: `<span class="grow">Being read</span><span class="meta">${waits} waiting${box.failed ? " · " + box.failed + " failed" : ""}</span>`, right: sh.key ? btn("workerkey", icon(S.keyed ? "check" : "copy"), { title: "Copy the key for the computer that reads them" }) : "" }) : "";
-  return `${list("chats", loose.map((c) => chatRow(c, true, q)).join(""))}
+  const filed = S.admin.projects.map((p) => [p, countOf(p.id).filter((c) => !c.app && hit(c))]).filter((x) => x[1].length);
+  return `${loose.map((c) => chatRow(c, true, q)).join("")}${filed.map(([p, cs]) => `<h3 class="cap">${esc(p.name)}</h3>${cs.map((c) => chatRow(c, true, q)).join("")}`).join("")}
   ${shared.length || fresh || status ? `<h3 class="cap">From Hermit · training only</h3>${status}${fresh}${shared.map((c) => chatRow(c, false, q)).join("")}` : ""}
-  ${q && !loose.length && !shared.length ? `<p class="meta">Nothing found</p>` : ""}`;
+  ${q && !loose.length && !filed.length && !shared.length ? `<p class="meta">Nothing found</p>` : ""}`;
 }
 function homeHTML() {
-  const rows = research().map((p) => row({ id: p.id, drag: true, del: !countOf(p.id).length && !p.raters.length ? { key: "pr" + p.id, act: "delproject", d: p.id } : null,
+  const rows = research().map((p) => row({ id: p.id, drag: true, del: { key: "pr" + p.id, act: "delproject", d: p.id },
     body: `${chip(initial(p.name), pColor(p))}<button type="button" class="open grow" data-act="project" data-d="${p.id}"><b>${esc(p.name)}</b><span class="sub">${sumOf(countOf(p.id))}</span></button>`,
     right: btn("project", icon("next"), { d: p.id, title: "Open" }) })).join("");
   return `${header()}${cardsHTML()}<h3 class="cap">Projects</h3>${list("projects", rows)}
-  <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>
-  <h3 class="cap">Chats</h3>${envList()}${addRow()}
-  <div class="row">${field("chatq", S.cq || "", { type: "search", label: "Search chats", ph: "Search chats" })}</div><div id="chatbox" class="stack">${chatBox()}</div>
-  ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}`;
+  <div class="row">${field("name", S.name, { label: "Project name", ph: "New project" })}${btn("addproject", icon("plus"), { title: "Create", off: !S.name.trim(), ready: !!S.name.trim() })}</div>`;
 }
 /* The Mac: what its training agent last reported, and the two files it learns from and is checked on. */
 function macHTML() {
@@ -318,7 +316,9 @@ function trainingHTML() {
   ${S.busy ? `<p class="meta" role="status">${S.busy}</p>` : S.found && !S.found.length ? `<p class="meta">Nothing found</p>` : found}${mine}${apps}
   <section class="panel total"><h3>Research rows ready</h3><b>${ready}</b></section>${macHTML()}${scoresHTML()}${filesHTML()}`;
 }
-const dbHTML = () => `${back("Database", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${[{ id: 0, name: "No project" }, ...S.admin.projects].filter((p) => countOf(p.id).length).map((p) => `<h3 class="cap">${esc(p.name)}</h3>${countOf(p.id).map((c) => chatRow(c, true)).join("")}`).join("")}`;
+const dbHTML = () => `${back("Database", `<span class="meta">${sumOf(S.admin.chats)}</span>`)}${envList()}${addRow()}
+  <div class="row">${field("chatq", S.cq || "", { type: "search", label: "Search chats", ph: "Search chats" })}</div><div id="chatbox" class="stack">${chatBox()}</div>
+  ${S.admin.chats.length ? "" : `<div class="row">${btn("practice", "Add practice chats")}</div>`}`;
 
 /* The library: one form writes a question; a changed wording is a new question. */
 function qForm() {
@@ -369,19 +369,25 @@ function questionsHTML(space) {
   return askedCount(space) + groups + rest;
 }
 const toggle = (act, name, ic, on, off, title) => `<div class="sw"><div class="face">${icon(ic)}<b class="grow">${name}</b><button type="button" class="switch${on ? " on" : ""}" data-act="${act}" role="switch" aria-checked="${on}" aria-label="${name}" title="${title}"${off ? " disabled" : ""}><i></i></button></div></div>`;
-function scenarioHTML(space) {
-  const fine = space.kind === "finetune";
-  const note = (n, i) => (S.note && S.note.name === n
+/* The scenarios, in a window of their own: one tap chooses and goes back to the project. */
+function scenesHTML() {
+  const space = S.admin.projects.find((p) => p.id === S.project);
+  const note = (n) => (S.note && S.note.name === n
     ? `<div class="stack line"><textarea id="sn" maxlength="1500" placeholder="Description" aria-label="Description of ${esc(n)}">${esc(S.note.text)}</textarea><div class="row"><span class="grow"></span>${btn("closenote", "Cancel")}${btn("savenote", icon("check"), { title: "Save" })}</div></div>`
     : "");
-  const rows = fine ? "" : list("scenarios", S.admin.scenarios.map((n, i) => row({ id: n, drag: true, del: { key: "sc" + i, act: "delscen", d: n },
+  const rows = list("scenarios", S.admin.scenarios.map((n, i) => row({ id: n, drag: true, del: { key: "sc" + i, act: "delscen", d: n },
     body: `${chip(initial(n), "p" + (i % 5))}<button type="button" class="open grow" data-act="note" data-d="${esc(n)}" title="Edit the description"><b>${esc(n)}</b>${S.admin.notes[n] ? `<span class="sub clip">${esc(S.admin.notes[n])}</span>` : ""}</button>`,
-    right: `<button type="button" class="tick${space.scenario === n ? " on" : ""}" data-act="scenario" data-d="${esc(n)}" aria-pressed="${space.scenario === n}" aria-label="Choose ${esc(n)}" title="Choose">${icon("check")}</button>` }) + note(n, i)).join(""))
+    right: `<button type="button" class="tick${space.scenario === n ? " on" : ""}" data-act="scenario" data-d="${esc(n)}" aria-pressed="${space.scenario === n}" aria-label="Choose ${esc(n)}" title="Choose">${icon("check")}</button>` }) + note(n)).join(""))
     + `<div class="row">${field("scen", S.scen, { label: "Your own scenario", ph: "Your own scenario" })}${btn("addscen", icon("plus"), { title: "Create", off: !S.scen.trim(), ready: !!S.scen.trim() })}</div>`;
+  const mine = team() ? S.st.team[space.id] : "";
+  return `<div class="row head">${btn("backp", icon("back"), { title: "Back" })}<h2 class="grow cut">Scenarios</h2></div><div class="stack${mine ? " collab " + mine : ""}">${mine === "view" ? `<fieldset class="ro" disabled>${rows}</fieldset>` : rows}</div>`;
+}
+function scenarioHTML(space) {
+  const fine = space.kind === "finetune";
   const train = S.training === space.id
     ? `<div class="row line"><span class="grow">${space.train ? `Remove ${space.sent} from training?` : fine ? "Licence checked?" : "Everyone consented?"}</span>${btn("trainyes", icon("check"), { title: space.train ? "Remove" : "Confirm" })}${btn("trainno", icon("close"), { title: "Cancel" })}</div>`
     : toggle("train", "Finetune", "brain", space.train, false, space.train ? "Switch off" : "Switch on") + (space.train ? `<div class="row wrap"><span class="lbl">Trains</span>${S.admin.sets.filter((x) => space.signals.includes(x.id)).map((x) => btn("part", esc(famName(x)), { d: x.id, on: !space.skip.includes(x.id) })).join("")}</div>` : "") + (space.sent ? `<p class="meta">${space.sent} rows ready for training</p>` : "");
-  return `${rows}${fine ? "" : toggle("play", "Gamify", "play", space.play, space.started, space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on")}${team() ? "" : train}`;
+  return `${fine ? "" : toggle("play", "Gamify", "play", space.play, space.started, space.started ? "Fixed once rating starts" : space.play ? "Switch off" : "Switch on")}${team() ? "" : train}`;
 }
 function chatsHTML(space) {
   const f = S.f, used = Object.values(S.f).some((v) => v !== ""), chats = shownChats();
@@ -448,7 +454,7 @@ function clustersHTML(space) {
   ${e.rule === "hand" ? "" : S.confirm === "clmake" ? `<div class="row"><span class="grow">Replace the clusters?</span>${btn("clmake", icon("check"), { title: "Replace" })}${btn("cancel", icon("close"), { title: "Cancel" })}</div>` : `<div class="row">${chats.some((c) => c.clusters) ? btn("ask", "Make clusters", { d: "clmake" }) : btn("clmake", "Make clusters", { ready: true })}</div>`}`;
   return `${setup}${chats.map((c) => `<div class="row line"><span class="grow cut">${esc(c.title)}</span><span class="meta">${c.n} msg</span><input type="text" class="crange" data-chat="${c.id}" value="${esc(c.clusters)}" placeholder="1-8, 9-15" aria-label="Clusters of ${esc(c.title)}"${fixed ? " disabled" : ""}></div>`).join("")}`;
 }
-const PANES = [["scenario", "Scenario"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["clusters", "Clusters"], ["practice", "Practice"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"], ["team", "Team"]];
+const PANES = [["scenario", "Setup"], ["signals", "Signals"], ["definitions", "Definitions"], ["questions", "Questions"], ["clusters", "Clusters"], ["practice", "Practice"], ["chats", "Chats"], ["raters", "Raters"], ["rate", "Rate"], ["results", "Results"], ["team", "Team"]];
 function projectHTML() {
   const space = S.admin.projects.find((p) => p.id === S.project);
   if (!space) return back("No project") + chatsHTML(null);
@@ -457,7 +463,7 @@ function projectHTML() {
   const panes = team() ? PANES.filter(([k]) => k !== "rate") : PANES;
   /* A collaborator who views changes nothing; one with full access changes this project, never the shared library. */
   const shown_ = mine === "view" && !["team", "results", "raters"].includes(S.pane) ? `<fieldset class="ro" disabled>${body}</fieldset>` : body;
-  return `${back(space.name)}<nav class="row tabs">${panes.map(([k, l]) => btn("pane", l, { d: k, on: S.pane === k })).join("")}</nav><div class="stack${mine ? " collab " + mine : ""}">${shown_}</div>`;
+  return `${back(space.name, space.kind === "finetune" ? "" : btn("scenes", icon("scene"), { title: space.scenario || "Scenario", on: !!space.scenario }))}<nav class="row tabs">${panes.map(([k, l]) => btn("pane", l, { d: k, on: S.pane === k })).join("")}</nav><div class="stack${mine ? " collab " + mine : ""}">${shown_}</div>`;
 }
 const LIMIT_HELP = {
   reply: "A tense message counts as the start of tension when another person answers it with tension within this many messages.",
@@ -534,10 +540,11 @@ function screen() {
   if (team() && S.view === "rate") return back("Rate") + rateHTML();
   if (!S.st.owner && !team()) return `<h1>Research Lab</h1>${rateHTML()}`;
   if (!S.admin) return "";
-  if (team() && S.view !== "project") return teamHomeHTML();
+  if (team() && S.view !== "project" && S.view !== "scen") return teamHomeHTML();
   if (S.view === "project") return projectHTML();
   if (S.view === "results") return back("Results") + scopeRow() + resultsHTML(null);
   if (S.view === "db") return dbHTML();
+  if (S.view === "scen") return scenesHTML();
   if (S.view === "raters") return back("Raters") + scopeRow() + ratersHTML(S.admin.projects.find((p) => String(p.id) === S.scope));
   if (S.view === "limits") return back("Limits") + limitsHTML();
   if (S.view === "rate") return back("Rate", btn("view", icon("sliders"), { d: "limits", title: "Limits" })) + rateHTML();
@@ -567,7 +574,9 @@ const ACT = {
   scope: async (d) => { S.scope = d === "all" ? "" : d; S.day = null; await loadTab(); },
   fold: (d) => { S.fold = S.fold === +d ? null : +d; S.set = S.fold; S.qe = S.open = S.confirm = null; },
   signal: async (d) => { const p = S.admin.projects.find((x) => x.id === S.project), id = +d; await api("projects/signals", { id: p.id, ids: p.signals.includes(id) ? p.signals.filter((x) => x !== id) : [...p.signals, id] }); await loadTab(); },
-  scenario: async (d) => { const p = S.admin.projects.find((x) => x.id === S.project); await api("projects/scenario", { id: p.id, name: p.scenario === d ? "" : d }); await loadTab(); },
+  scenes: () => { S.view = "scen"; S.confirm = S.note = null; window.scrollTo(0, 0); },
+  backp: async () => { S.view = "project"; S.confirm = S.note = null; await loadTab(); },
+  scenario: async (d) => { const p = S.admin.projects.find((x) => x.id === S.project), name = p.scenario === d ? "" : d; await api("projects/scenario", { id: p.id, name }); if (name) { S.view = "project"; S.note = null; } await loadTab(); },
   addscen: async () => { await api("scenarios", { names: [...S.admin.scenarios, S.scen] }); S.scen = ""; await loadTab(); },
   note: (d) => { S.note = S.note && S.note.name === d ? null : { name: d, text: S.admin.notes[d] || "" }; S.confirm = null; },
   closenote: () => { S.note = null; },
@@ -749,12 +758,6 @@ function gestures(app) {
   });
   app.addEventListener("pointermove", (e) => {
     if (!g) return;
-    if (g.drag && g.box.dataset.list === "chats") {          // a chat is carried onto a study, not re-ordered
-      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-list="projects"] > .sw') || null;
-      if (g.over !== over) { g.over?.classList.remove("drop"); over?.classList.add("drop"); g.over = over; }
-      if (e.clientY < 90) scrollBy(0, -14); else if (e.clientY > innerHeight - 90) scrollBy(0, 14);
-      return;
-    }
     if (g.drag) {
       const after = itemsOf(g.box).find((x) => x !== g.drag && e.clientY < x.getBoundingClientRect().top + x.getBoundingClientRect().height / 2);
       if (after) g.box.insertBefore(g.drag, after); else g.box.appendChild(g.drag);
@@ -770,15 +773,6 @@ function gestures(app) {
     if (!done.drag) return;
     done.drag.classList.remove("lifted");
     S.err = "";
-    if (done.box.dataset.list === "chats") {
-      done.over?.classList.remove("drop");
-      if (done.over) {
-        const c = S.admin.chats.find((x) => x.id === +done.drag.dataset.id);
-        try { await api("chats/labels", { ...c, project: +done.over.dataset.id }); await loadTab(); } catch (e) { S.err = e.message; }
-        render();
-      }
-      return;
-    }
     try { await reorder(done.box.dataset.list, itemsOf(done.box).map((x) => x.dataset.id)); await loadTab(); } catch (e) { S.err = e.message; }
     render();
   };

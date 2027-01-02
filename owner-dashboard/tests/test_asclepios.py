@@ -155,11 +155,9 @@ class Projects(Base):
         x = A.labelled()[0]
         self.assertEqual({k: x[k] for k in ("project", "day", "kind", "env", "n", "speakers", "start", "minutes")},
                          {"project": pid, "day": "2026-03-01", "kind": "voice", "env": "lunar analogue", "n": 5, "speakers": 2, "start": "09:00", "minutes": 360})
-        with self.assertRaises(ValueError):
-            A.delete_project(pid)
-        A.label_chat(cid, 0, "", "text", "office")
-        A.delete_project(pid)
-        self.assertEqual((A.projects(), A.labelled()[0]["env"]), ([], "office"))
+        A.label_chat(cid, pid, "", "text", "office")
+        A.delete_project(pid)                                    # the study goes, its chat stays in the database
+        self.assertEqual((A.projects(), A.labelled()[0]["project"], A.labelled()[0]["env"]), ([], 0, "office"))
         for bad in ((0, "1 March", "text", ""), (0, "", "video", "")):
             with self.assertRaises(ValueError):
                 A.label_chat(cid, *bad)
